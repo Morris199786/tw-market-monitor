@@ -152,6 +152,43 @@ def price_history(ticker,start,end):
         o,c=positive(r.get("Open")),positive(r.get("Close"))
         if o and c:result.append(dict(date=day.date().isoformat(),open=o,close=c,split=float(r.get("Stock Splits",0) or 0)))
     return result
+def nasdaq_fill_prices(ticker,base,expected):
+    # Only fill missing sessions after verifying overlapping official OHLC
+    # against the existing Yahoo share basis; never replace valid observations.
+    if not base or base[-1]["date"]>=expected:return base
+    start=(dt.date.fromisoformat(base[-1]["date"])-dt.timedelta(days=21)).isoformat()
+    url=f"https://api.nasdaq.com/api/quote/{quote(ticker)}/historical"
+    response=SESSION.get(url,params={"assetclass":"stocks","fromdate":start,"todate":expected,"limit":100},headers={"User-Agent":"Mozilla/5.0","Accept":"application/json","Referer":"https://www.nasdaq.com/"},timeout=40)
+    response.raise_for_status()
+    data=response.json()["data"]
+    if data["symbol"].upper()!=ticker:raise ValueError("Nasdaq symbol mismatch")
+    def px(v):return positive(str(v).replace("$","").replace(",",""))
+    official={}
+    for r in data["tradesTable"]["rows"]:
+        day=dt.datetime.strptime(r["date"],"%m/%d/%Y").date().isoformat()
+        o,c=px(r["open"]),px(r["close"])
+        if o and c and start<=day<=expected:official[day]=dict(date=day,open=o,close=c,split=0,source="Nasdaq historical")
+    original={r["date"]:r for r in base}
+    overlap=sorted(original.keys()&official.keys())
+    if len(overlap)<2:raise ValueError("Insufficient overlapping price evidence")
+    for day in overlap:
+        if any(abs(official[day][k]-original[day][k])>max(.015,original[day][k]*.0005) for k in ("open","close")):raise ValueError("Nasdaq/Yahoo OHLC share basis mismatch")
+    # Do not infer corporate actions from price moves. Require Yahoo event
+    # metadata for the missing tail and reject a split in that interval.
+    from datetime import timezone
+    from zoneinfo import ZoneInfo
+    p1=int(dt.datetime.fromisoformat(start).replace(tzinfo=timezone.utc).timestamp())
+    p2=int((dt.datetime.fromisoformat(expected)+dt.timedelta(days=2)).replace(tzinfo=timezone.utc).timestamp())
+    q=SESSION.get(f"https://query1.finance.yahoo.com/v8/finance/chart/{quote(ticker)}",params={"period1":p1,"period2":p2,"interval":"1d","events":"splits"},headers={"User-Agent":"Mozilla/5.0"},timeout=30)
+    q.raise_for_status(); chart=q.json()["chart"]["result"][0]
+    if chart["meta"]["symbol"].upper()!=ticker:raise ValueError("Yahoo event symbol mismatch")
+    for event in chart.get("events",{}).get("splits",{}).values():
+        day=dt.datetime.fromtimestamp(event["date"],ZoneInfo("America/New_York")).date().isoformat()
+        if base[-1]["date"]<day<=expected:raise ValueError("Split in missing tail; cannot safely splice")
+    for day,r in official.items():
+        if day>base[-1]["date"]:original[day]=r
+    return [original[d] for d in sorted(original)]
+
 def calc(rows,prices):
     # Aggregate disclosed events by ticker, owner, filing day; avoid using transaction-date entry.
     grouped=defaultdict(float)
@@ -217,7 +254,7 @@ def main():
         print(ticker,coverage[ticker]["status"],count,flush=True)
     rows,quarantine=clean(raw)
     rows=[classify(x) for x in rows if start<=x["date"]<=today.isoformat()]
-    for ticker in sorted({x["ticker"] for x in rows}):
+    for ticker in sorted(tickers):
         old=prior_prices.get(ticker,[])
         old=[x for x in old if x["date"]<=expected]
         best=old
@@ -232,6 +269,9 @@ def main():
                 if best and best[-1]["date"]==expected:break
             except Exception as e:errors.append(str(e))
             if attempt<2:time.sleep(2**attempt)
+        if best and best[-1]["date"]<expected:
+            try:best=nasdaq_fill_prices(ticker,best,expected)
+            except Exception as e:errors.append("Nasdaq fallback: "+str(e))
         if best:prices[ticker]=best
         coverage[ticker]["price_as_of"]=best[-1]["date"] if best else None
         coverage[ticker]["price_status"]="ok" if best and best[-1]["date"]==expected else "stale" if best else "missing"
@@ -245,7 +285,7 @@ def main():
         r["raw_price"]=r["price"];r["raw_shares"]=r["shares"];r["price"]/=factor;r["shares"]*=factor
     n=sum(x["status"]=="scanned" for x in coverage.values())
     if n!=len(tickers):raise RuntimeError(f"Incomplete SEC scan {n}/{len(tickers)}; preserve previous output")
-    bad=sorted(t for t in {x["ticker"] for x in rows} if coverage[t]["price_status"]!="ok")
+    bad=sorted(t for t in tickers if coverage[t].get("price_status")!="ok")
     print(f"SEC cache hits={hits}, downloads={downloads}; expected price date={expected}; stale/missing={bad}",flush=True)
     # Publish SEC records independently of market-data freshness. Never represent stale quotes as current.
     for t in bad:
