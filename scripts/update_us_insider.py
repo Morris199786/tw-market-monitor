@@ -55,12 +55,12 @@ def filing_rows(blob,ticker,accession,filed,url):
         if (code,side) not in (("P","A"),("S","D")):continue
         shares=positive(val(t,"transactionAmounts/transactionShares/value"))
         price=positive(val(t,"transactionAmounts/transactionPricePerShare/value"))
-        date=val(t,"transactionDate/value")
+        date=val(t,"transactionDate/value")[:10]
         security=val(t,"securityTitle/value")
         if not shares or not price or not date:continue
         # Exclude non-common instruments; retain unclassified titles for manual review.
         if re.search(r"preferred|warrant|option|unit|convertible|restricted stock",security,re.I):continue
-        rows.append(dict(ticker=ticker,issuer_cik=val(root,"issuer/issuerCik"),accession=accession,row=i,date=date,filed=filed,owner=owner,owner_id=owner_id,owner_ids=[x[0] for x in owners],role=role,shares=shares,price=price,amount=shares*price,ownership=val(t,"ownershipNature/directOrIndirectOwnership/value"),security=security,post_shares=positive(val(t,"postTransactionAmounts/sharesOwnedFollowingTransaction/value")) if val(t,"postTransactionAmounts/sharesOwnedFollowingTransaction/value") not in ("0","0.0") else 0,url=url,amendment=val(root,"documentType")=="4/A",original_date=val(root,"dateOfOriginalSubmission"),joint=len(owners)>1,plan_10b5=truth(val(root,"aff10b5One")),transaction_code=code,side="buy" if code=="P" else "sell",footnotes=[footnote_map[f.get("id")] for f in t.iter("footnoteId") if f.get("id") in footnote_map],filing_footnotes=list(footnote_map.values()),remarks=val(root,"remarks")))
+        rows.append(dict(ticker=ticker,issuer_cik=val(root,"issuer/issuerCik"),accession=accession,row=i,date=date,filed=filed,owner=owner,owner_id=owner_id,owner_ids=[x[0] for x in owners],role=role,shares=shares,price=price,amount=shares*price,ownership=val(t,"ownershipNature/directOrIndirectOwnership/value"),security=security,post_shares=positive(val(t,"postTransactionAmounts/sharesOwnedFollowingTransaction/value")) if val(t,"postTransactionAmounts/sharesOwnedFollowingTransaction/value") not in ("0","0.0") else 0,url=url,amendment=val(root,"documentType")=="4/A",original_date=val(root,"dateOfOriginalSubmission")[:10],joint=len(owners)>1,plan_10b5=truth(val(root,"aff10b5One")),transaction_code=code,side="buy" if code=="P" else "sell",footnotes=[footnote_map[f.get("id")] for f in t.iter("footnoteId") if f.get("id") in footnote_map],filing_footnotes=list(footnote_map.values()),remarks=val(root,"remarks")))
     return rows
 def get_filings(cik,start):
     r=get(f"{DSEC}/submissions/CIK{int(cik):010d}.json")
@@ -233,6 +233,24 @@ def nasdaq_fill_prices(ticker,base,expected):
         if base[-1]["date"]<day<=expected:raise ValueError("Split in missing tail; cannot safely splice")
     for day,r in official.items():
         if day>base[-1]["date"]:original[day]=r
+    # A completed regular session may appear in the quote endpoint before
+    # its OHLC history is published. Require agreement of two providers,
+    # a closed market, matching timestamp and genuine daily open.
+    if expected not in original and chart.get("timestamp"):
+        from zoneinfo import ZoneInfo
+        zone=ZoneInfo("America/New_York")
+        meta=chart["meta"]
+        day=dt.datetime.fromtimestamp(meta["regularMarketTime"],zone).date().isoformat()
+        quote_data=chart["indicators"]["quote"][0]
+        ix=[i for i,t in enumerate(chart["timestamp"]) if dt.datetime.fromtimestamp(t,zone).date().isoformat()==expected]
+        if day==expected and len(ix)==1:
+            nr=SESSION.get(f"https://api.nasdaq.com/api/quote/{quote(ticker)}/info",params={"assetclass":"stocks"},headers={"User-Agent":"Mozilla/5.0","Accept":"application/json","Referer":"https://www.nasdaq.com/"},timeout=30)
+            nr.raise_for_status(); info=nr.json()["data"]; primary=info["primaryData"]
+            official_day=dt.datetime.strptime(primary["lastTradeTimestamp"],"%b %d, %Y").date().isoformat()
+            close=px(primary["lastSalePrice"]); yahoo_close=positive(meta.get("regularMarketPrice")); op=positive(quote_data["open"][ix[0]])
+            if info["symbol"].upper()==ticker and info["marketStatus"]=="Closed" and official_day==expected and close and yahoo_close and op and abs(close-yahoo_close)<=.005:
+                original[expected]=dict(date=expected,open=op,close=close,split=0,source="Nasdaq closed-session quote confirmed by Yahoo regular market metadata; Yahoo daily open")
+
     return [original[d] for d in sorted(original)]
 
 def calc(rows,prices):
@@ -293,7 +311,7 @@ def main():
                         entry={"filed":filed,"doc":doc,"rows":filing_rows(blob,ticker,acc,filed,url),"amendment_evidence_version":1}
                         downloads+=1
                     retained[key]=entry
-                    raw.extend(dict(x) for x in entry["rows"]);count+=1
+                    raw.extend(dict(x,date=x["date"][:10],original_date=x.get("original_date","")[:10]) for x in entry["rows"]);count+=1
                 except Exception as e:errors.append(acc+": "+str(e))
         except Exception as e:errors.append(str(e))
         coverage[ticker]={"status":"partial" if errors else "scanned","filings":count,"errors":errors,"raw_purchase_rows":len(raw)-before}
