@@ -116,15 +116,15 @@ CFTC_FIELDS = {
 }
 def refresh_cftc(old, stamp):
     from urllib.parse import urlencode
-    saved = old.get('rows', [])
+    saved = [r for r in old.get('rows', []) if r['date'] >= '2011-01-01']
     latest = max((r['date'] for r in saved), default=None)
     query = {'cftc_contract_market_code':'209742','$limit':5000,
              '$order':'report_date_as_yyyy_mm_dd ASC',
              '$select':','.join(['report_date_as_yyyy_mm_dd','cftc_contract_market_code','futonly_or_combined']+list(CFTC_FIELDS.values()))}
-    if latest:
-        from datetime import timedelta
-        start=(datetime.fromisoformat(latest)-timedelta(days=35)).date().isoformat()
-        query['$where']="report_date_as_yyyy_mm_dd >= '"+start+"T00:00:00'"
+    from datetime import timedelta
+    complete = bool(saved and min(r['date'] for r in saved) <= '2011-01-11')
+    start = max('2011-01-01',(datetime.fromisoformat(latest)-timedelta(days=35)).date().isoformat()) if complete else '2011-01-01'
+    query['$where']="report_date_as_yyyy_mm_dd >= '"+start+"T00:00:00'"
     raw=json.loads(fetch(CFTC+'?'+urlencode(query)))
     if not isinstance(raw,list) or not raw or len(raw)>=5000:
         raise ValueError('CFTC response empty or truncated')
@@ -147,7 +147,7 @@ def refresh_cftc(old, stamp):
         row['leveraged_net_pct']=round(100*row['leveraged_net']/oi,6)
         incoming[day]=row
     if latest and max(incoming)<latest:raise ValueError('CFTC source regressed')
-    if not saved and (len(incoming)<900 or min(incoming)>'2007-01-01'):
+    if not complete and (len(incoming)<750 or min(incoming)>'2011-01-11'):
         raise ValueError('CFTC historical coverage incomplete')
     merged={r['date']:r for r in saved}
     merged.update(incoming)
