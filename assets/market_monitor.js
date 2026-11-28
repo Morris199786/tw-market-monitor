@@ -565,14 +565,14 @@ function getTwBreadth() {
   us.hidden = true;
   us.innerHTML = `
     <div class="us-head">
-      <div><span class="us-eyebrow">US MARKET · RISK MONITOR</span><h2>美股市場監測</h2><p>以表格總覽最新指標，並用共用時間軸觀察各指標與股價的連動關係。</p></div>
+      <div><span class="us-eyebrow">US MARKET · RISK MONITOR</span><h2>美股市場監測</h2></div>
       <button type="button" class="us-refresh" data-us-refresh aria-label="重新讀取美股資料">↻ 更新資料</button>
     </div>
-    <p class="us-status" data-us-status role="status">首次開啟美股分頁後讀取最新資料</p>
+    <p class="us-status" data-us-status role="status" hidden></p>
 
     <section class="us-overview-card">
       <div class="us-section-title us-section-title--tight">
-        <div><h3>市場指標總覽</h3><p>單一大表格集中比較五項核心指標；不同來源以各自的實際資料日期為準。</p></div>
+        <div><h3>市場指標總覽</h3></div>
       </div>
       <div class="us-table-wrap">
         <table class="us-overview-table">
@@ -580,57 +580,34 @@ function getTwBreadth() {
           <tbody data-us-overview-rows></tbody>
         </table>
       </div>
-      <p class="us-table-note">Fear &amp; Greed / VIX / HY OAS / IG OAS 為每日資料；FINRA 融資為月資料，因此不強制對齊到同一天。</p>
+      
     </section>
 
     <div class="us-section-title">
-      <div><h3>股價 × 指標疊合</h3><p>一張大圖比較股價與所選市場指標，雙 Y 軸、同日期查價線。</p></div>
+      <div><h3>股價 × 指標疊合</h3></div>
       <div class="us-periods" role="group" aria-label="圖表觀察區間">
         <button type="button" data-us-range="3m">3M</button><button type="button" data-us-range="6m">6M</button><button type="button" data-us-range="1y" aria-pressed="true">1Y</button><button type="button" data-us-range="3y">3Y</button><button type="button" data-us-range="all">全部</button>
       </div>
     </div>
     <section class="us-main-chart" data-us-chart-container>
       <div class="us-compare-controls">
-        <label>比較指標<select data-us-compare-metric aria-label="選擇要與股價比較的市場指標"><option value="cnn_fear_greed">CNN Fear &amp; Greed</option><option value="vix">VIX 恐慌指數</option><option value="hy_oas_pct">HY OAS 高收益債利差</option><option value="ig_oas_pct">IG OAS 投資級債利差</option><option value="cftc_net_pct">CFTC 槓桿基金淨部位占比</option><option value="cftc_net">CFTC 槓桿基金淨部位</option><option value="cftc_long">CFTC 槓桿基金多單</option><option value="cftc_short">CFTC 槓桿基金空單</option></select></label>
+        <label>比較指標<select data-us-compare-metric aria-label="選擇要與股價比較的市場指標"><option value="cnn_fear_greed">CNN Fear &amp; Greed</option><option value="vix">VIX 恐慌指數</option><option value="hy_oas_pct">HY OAS 高收益債利差</option><option value="ig_oas_pct">IG OAS 投資級債利差</option><option value="cftc_net_pct">CFTC 槓桿基金淨部位占比</option><option value="cftc_net">CFTC 槓桿基金淨部位</option><option value="cftc_both">CFTC 槓桿基金多空比較</option><option value="finra_balance">FINRA 融資餘額</option><option value="finra_mom">FINRA 融資月增率</option><option value="finra_yoy">FINRA 融資年增率</option><option value="finra_relative">FINRA 融資相對 S&amp;P 500</option></select></label>
         <label>股價指數<select data-us-compare-price aria-label="選擇股價指數"><option value="nasdaq_composite">Nasdaq 綜合指數</option><option value="sp500">S&amp;P 500</option></select></label>
       </div>
       <div data-us-groups></div>
-      <p class="us-chart-hint">左軸：股價指數點位｜右軸：所選指標原始數值。雙軸僅供比較時間關係，不代表兩者數值可直接比較；空缺日期不補零。</p>
-    </section>
-
-    <section class="us-margin-section"><div class="us-section-title"><div><h3>CFTC｜Nasdaq 100 期貨籌碼</h3><p data-us-cftc-date>持倉統計日（非公布日）</p></div></div><div class="us-table-wrap"><table class="us-overview-table"><thead><tr><th>交易人</th><th>多單</th><th>空單</th><th>淨部位</th><th>較前次</th></tr></thead><tbody data-us-cftc-rows></tbody></table></div><p class="us-table-note" data-us-cftc-note></p><details class="us-month-chart-details"><summary>展開槓桿基金多空歷史圖</summary><div data-us-cftc-chart></div></details></section>
-    <section class="us-margin-section">
-      <div class="us-section-title"><div><h3>FINRA 融資監控</h3><p>月資料獨立檢視，不與每日情緒或信用利差混合。重點放在與 S&amp;P 500 的月度連動。</p></div></div>
-      <div class="us-table-wrap us-table-wrap--margin">
-        <table class="us-overview-table us-margin-table">
-          <thead><tr><th>欄位</th><th>最新數值</th><th>補充</th></tr></thead>
-          <tbody data-us-margin-summary></tbody>
-        </table>
-      </div>
-      <details class="us-month-chart-details"><summary>展開 FINRA 融資與股價月度比較圖</summary><div data-us-month-chart-group></div></details>
-      <details class="us-month-details"><summary>查看近 12 個月融資數據</summary>
-        <div class="us-month-scroll"><table><thead><tr><th>月份</th><th>餘額（億美元）</th><th>月增率</th><th>年增率</th><th>S&amp;P 500 月報酬</th><th>相對大盤</th></tr></thead><tbody data-us-month-rows></tbody></table></div>
-      </details>
+      
     </section>
 
     <dialog class="us-info-dialog" data-us-info-dialog aria-label="指標說明">
       <div class="us-info-top"><strong data-us-info-title>指標說明</strong><button type="button" data-us-info-close aria-label="關閉說明">×</button></div>
       <div data-us-info-content class="us-info-content"></div>
     </dialog>
-    <details class="us-method"><summary>資料來源、更新頻率與計算說明</summary>
-      <p><b>Fear &amp; Greed</b>：0～100，數字越低代表市場越恐懼；0–24 為極度恐懼，25–44 為恐懼，45–55 為中性，56–75 為貪婪，76 以上為極度貪婪。</p>
-      <p><b>VIX</b>：S&amp;P 500 選擇權隱含的未來 30 天預期波動率；越高通常表示市場不確定性越高。<b>HY / IG OAS</b>：高收益 / 投資級公司債信用利差，單位為百分點；擴大通常表示信用風險溢酬上升。</p>
-      <p><b>股價圖</b>：上方價格面板以區間起點 = 100 的相對表現呈現，方便直接對照 Nasdaq 與 S&amp;P 500；不是原始指數點位。情緒與信用圖使用原始數值。所有每日圖表以 2011 年後實際可得資料為準。</p>
-      <p><b>FINRA 融資</b>：月資料；相對大盤＝融資月增率 − S&amp;P 500 同月報酬率（百分點）。不把月度槓桿變化視為日內交易訊號。</p>
-      <p>來源：<a href="https://www.cnn.com/markets/fear-and-greed" target="_blank" rel="noopener">CNN Fear &amp; Greed</a>、<a href="https://fred.stlouisfed.org/" target="_blank" rel="noopener">FRED</a>、<a href="https://www.finra.org/rules-guidance/key-topics/margin-accounts/margin-statistics" target="_blank" rel="noopener">FINRA</a>、Yahoo Finance（市場指數）；歷史快照請以資料檔的來源記錄為準。</p>
-    </details>`;
+`;
   root.append(tabs, taiwan, us);
 
   const status = us.querySelector('[data-us-status]');
   const overviewRows = us.querySelector('[data-us-overview-rows]');
   const groups = us.querySelector('[data-us-groups]');
-  const marginSummaryBody = us.querySelector('[data-us-margin-summary]');
-  const monthChartGroup = us.querySelector('[data-us-month-chart-group]');
   let sentiment = null, margin = null, loading = null, range = '1y';
 
   const formats = {
@@ -730,13 +707,28 @@ function getTwBreadth() {
       ]
     }
   };
+  const cftcCommon='CFTC 每週公布（通常美東週五15:30，台灣週六夏令03:30／冬令04:30；假日可能延後，頻率如有官方調整以公告為準）。持倉通常統計至週二，畫面顯示持倉統計日而非公布日；回測需用實際公布日。Nasdaq 100 E-mini，TFF Futures Only。期貨可能用於避險或套利，不等同現貨買賣。';
+  const infoMeta={
+    'Fear & Greed':['每日／美股交易日更新；依 CNN 實際公布時間。','https://www.cnn.com/markets/fear-and-greed'],
+    'VIX':['每個美股交易日更新；收盤後依來源供應時間。','https://fred.stlouisfed.org/series/VIXCLS'],
+    'HY OAS':['每個交易日資料，FRED 可能延遲數日公布。','https://fred.stlouisfed.org/series/BAMLH0A0HYM2'],
+    'IG OAS':['每個交易日資料，FRED 可能延遲數日公布。','https://fred.stlouisfed.org/series/BAMLC0A0CM'],
+    'FINRA 融資':['每月公布，通常次月第三週左右；依 FINRA 實際發布日期。月度疊合以統計月最後一個日曆日標示，不補每日數字。','https://www.finra.org/rules-guidance/key-topics/margin-accounts/margin-statistics']
+  };
+  for(const [name,desc] of [['CFTC 槓桿基金','避險基金、CTA等槓桿交易人。'],['CFTC 資產管理機構','退休基金、保險、基金等資產管理交易人。'],['CFTC 非申報交易人','低於申報門檻的持倉合計，非必然等同散戶。'],['槓桿基金淨部位占比','淨部位＝多單減空單；占比＝淨部位／市場總未平倉量×100%，並非基金自身淨槓桿率。歷史百分位為最近260次申報中小於或等於目前占比的比例；近4次變化為與四次申報前的淨口數差。']]){
+    indicatorInfo[name]={title:name,paragraphs:[desc,'多單及空單為未平倉口數；淨部位為多單減空單；較前次為淨部位與上次申報的差額。']};
+    infoMeta[name]=[cftcCommon,'https://publicreporting.cftc.gov/Commitments-of-Traders/TFF-Futures-Only/gpe5-46if'];
+  }
   const infoDialog=us.querySelector('[data-us-info-dialog]');
   us.querySelector('[data-us-info-close]').addEventListener('click',()=>infoDialog.close());
   infoDialog.addEventListener('click',e=>{if(e.target===infoDialog)infoDialog.close();});
   function showIndicatorInfo(key){
     const detail=indicatorInfo[key];if(!detail)return;
     us.querySelector('[data-us-info-title]').textContent=detail.title;
-    us.querySelector('[data-us-info-content]').replaceChildren(...detail.paragraphs.map(t=>el('p','',t)));
+    const meta=infoMeta[key], content=us.querySelector('[data-us-info-content]');
+    content.replaceChildren(...(meta?[meta[0],...detail.paragraphs]:detail.paragraphs).map(t=>el('p','',t)));
+    if(meta){const link=el('a','','官方資料來源');link.href=meta[1];link.target='_blank';link.rel='noopener noreferrer';content.append(link);}
+    content.append(el('p','','疊合圖左軸為原始股價指數點位（Yahoo Finance／既有行情來源），右軸為所選指標原始單位。查價線只顯示實際日期數值；低頻資料不補零、不視為每日觀測。'));
     if(infoDialog.open)infoDialog.close();
     if(typeof infoDialog.showModal==='function')infoDialog.showModal();else infoDialog.setAttribute('open','');
   }
@@ -757,6 +749,13 @@ function getTwBreadth() {
     if(latest){entries.push({name:'FINRA 融資',value:num(latest.margin_million/100,0)+' 億美元',changeLines:[
       ['月增',signed(latest.mom_pct,2,'%')],['年增',signed(latest.yoy_pct,2,'%')],['相對大盤',signed(latest.relative_pp,2,'pp')]
     ],date:latest.month});}
+    const x=margin?.cftc?.rows?.at(-1);
+    if(x){
+      for(const [k,name] of [['leveraged','CFTC 槓桿基金'],['asset','CFTC 資產管理機構'],['small','CFTC 非申報交易人']]){
+        entries.push({name,value:signed(x[k+'_net'],0,'口'),valueLines:['多 '+num(x[k+'_long'],0),'空 '+num(x[k+'_short'],0)],changeLines:[['較前次',signed(x[k+'_net_change'],0,'口')]],date:x.date});
+      }
+      entries.push({name:'槓桿基金淨部位占比',value:signed(x.leveraged_net_pct,2,'%'),changeLines:[['近4次',signed(x.leveraged_net_4report_change,0,'口')],['百分位',num(x.leveraged_net_pct_percentile,1)+'%']],date:x.date});
+    }
     if(!entries.length){const tr=el('tr'),td=el('td','us-empty','尚未取得美股資料');td.colSpan=4;tr.append(td);overviewRows.append(tr);return;}
     for(const row of entries){
       const tr=el('tr');
@@ -766,7 +765,7 @@ function getTwBreadth() {
       button.append(el('span','us-info-icon','ⓘ'));
       button.addEventListener('click',()=>showIndicatorInfo(row.name));
       th.append(button,el('small','us-row-date',row.date));tr.append(th);
-      tr.append(el('td','us-table-value',row.value));
+      const valueCell=el('td','us-table-value',row.value);for(const v of row.valueLines||[])valueCell.append(el('small','us-row-date',v));tr.append(valueCell);
       const ch=el('td','us-table-change');
       if(row.changeLines){
         for(const [label,value] of row.changeLines){const line=el('div','us-change-line');line.append(el('span','',label),el('b','',value));ch.append(line);}
@@ -884,13 +883,32 @@ function getTwBreadth() {
     const s=sentiment.series||{};
     const priceKey=us.querySelector('[data-us-compare-price]').value;
     const metricKey=us.querySelector('[data-us-compare-metric]').value;
-    const cftcField={cftc_net_pct:"leveraged_net_pct",cftc_net:"leveraged_net",cftc_long:"leveraged_long",cftc_short:"leveraged_short"}[metricKey];
-    const priceData=s[priceKey]||{},metricData=cftcField?Object.fromEntries((margin?.cftc?.rows||[]).map(r=>[r.date,r[cftcField]])):s[metricKey]||{};
+    const cftcField={cftc_net_pct:"leveraged_net_pct",cftc_net:"leveraged_net",cftc_both:"leveraged_long"}[metricKey];
+    const finraField={finra_balance:'balance',finra_mom:'mom_pct',finra_yoy:'yoy_pct',finra_relative:'relative_pp'}[metricKey];
+    const priceData=s[priceKey]||{};
+    const cr=margin?.cftc?.rows||[];
+    const monthly={...(margin?.margin_history||{})};
+    for(const r of margin?.rows||[])if(Number.isFinite(r.margin_million))monthly[r.month]=r.margin_million;
+    const monthShift=(m,n)=>{const d=new Date(m+'-01T12:00:00Z');d.setUTCMonth(d.getUTCMonth()+n);return d.toISOString().slice(0,7);};
+    const monthEnd=m=>{const d=new Date(monthShift(m,1)+'-01T12:00:00Z');d.setUTCDate(0);return d.toISOString().slice(0,10);};
+    const monthRows=new Map((margin?.rows||[]).map(r=>[r.month,r]));
+    const spMonth={};
+    for(const [d,v] of sortedEntries(s.sp500))spMonth[d.slice(0,7)]=v;
+    const pct=(v,b)=>Number.isFinite(v)&&Number.isFinite(b)&&b>0?(v/b-1)*100:null;
+    const finraData={};
+    if(finraField)for(const [m,v] of Object.entries(monthly)){
+      if(!/^\d{4}-\d{2}$/.test(m)||!Number.isFinite(v))continue;
+      const row=monthRows.get(m),mom=pct(v,monthly[monthShift(m,-1)]),yoy=pct(v,monthly[monthShift(m,-12)]),sp=pct(spMonth[m],spMonth[monthShift(m,-1)]);
+      const val=finraField==='balance'?v/100:finraField==='mom_pct'?(row?.mom_pct??mom):finraField==='yoy_pct'?(row?.yoy_pct??yoy):(row?.relative_pp??(Number.isFinite(mom)&&Number.isFinite(sp)?mom-sp:null));
+      if(Number.isFinite(val))finraData[monthEnd(m)]=val;
+    }
+    const metricData=cftcField?Object.fromEntries(cr.map(r=>[r.date,r[cftcField]])):finraField?finraData:s[metricKey]||{};
+    const both=metricKey==='cftc_both', extraData=both?Object.fromEntries(cr.map(r=>[r.date,r.leveraged_short])):{};
     const priceName=priceKey==='nasdaq_composite'?'Nasdaq':'S&P 500';
-    const metricName=({cnn_fear_greed:'CNN Fear & Greed',vix:'VIX',hy_oas_pct:'HY OAS',ig_oas_pct:'IG OAS',cftc_net_pct:'槓桿基金淨部位占比',cftc_net:'槓桿基金淨部位',cftc_long:'槓桿基金多單',cftc_short:'槓桿基金空單'})[metricKey];
-    const metricUnit=metricKey==='hy_oas_pct'||metricKey==='ig_oas_pct'||metricKey==='cftc_net_pct'?'%':cftcField?' 口':'';
-    const metricDigits=cftcField&&metricKey!=='cftc_net_pct'?0:metricKey==='cnn_fear_greed'?1:2;
-    const metricColor=chartColors[metricKey]||'#b77928';
+    const metricName=({cnn_fear_greed:'CNN Fear & Greed',vix:'VIX',hy_oas_pct:'HY OAS',ig_oas_pct:'IG OAS',cftc_net_pct:'槓桿基金淨部位占比',cftc_net:'槓桿基金淨部位',cftc_both:'槓桿基金多單',finra_balance:'FINRA 融資餘額',finra_mom:'FINRA 融資月增率',finra_yoy:'FINRA 融資年增率',finra_relative:'FINRA 融資相對 S&P 500'})[metricKey];
+    const metricUnit=metricKey==='finra_balance'?' 億美元':metricKey==='finra_relative'?'pp':metricKey==='hy_oas_pct'||metricKey==='ig_oas_pct'||metricKey==='cftc_net_pct'||finraField?'%':cftcField?' 口':'';
+    const metricDigits=both||metricKey==='cftc_net'||metricKey==='finra_balance'?0:metricKey==='cnn_fear_greed'?1:2;
+    const metricColor=both?'#258653':chartColors[metricKey]||'#b77928';
     const latestDates=[...Object.keys(priceData),...Object.keys(metricData)].sort();
     if(!latestDates.length){groups.append(el('p','us-empty','缺少可以疊合的歷史資料'));return;}
     const from=rangeStart(latestDates.at(-1));
@@ -899,19 +917,20 @@ function getTwBreadth() {
     const chart=el('div','us-overlay-chart');
     const legend=el('div','us-overlay-legend');
     const leftLegend=el('span');leftLegend.style.color=chartColors[priceKey];leftLegend.textContent='● '+priceName+'｜左軸（指數點）';
-    const rightLegend=el('span');rightLegend.style.color=metricColor;rightLegend.textContent='● '+metricName+'｜右軸'+(metricUnit?'（%）':'');
-    legend.append(leftLegend,rightLegend);chart.append(legend);
+    const rightLegend=el('span');rightLegend.style.color=metricColor;rightLegend.textContent='● '+metricName+'｜右軸'+(metricUnit?'（'+metricUnit.trim()+'）':'');
+    legend.append(leftLegend,rightLegend);if(both){const z=el('span','','● 槓桿基金空單｜右軸（口）');z.style.color='#c54848';legend.append(z);}chart.append(legend);
     const cursor=el('div','us-overlay-cursor');chart.append(cursor);
     const frame=el('div','us-overlay-frame');
     const W=960,H=490,L=75,R=82,T=23,B=46,plotW=W-L-R,plotH=H-T-B;
     const svg=svgEl('svg',{viewBox:`0 0 ${W} ${H}`,preserveAspectRatio:'none',role:'img','aria-label':priceName+' 與 '+metricName+' 雙 Y 軸疊合圖，拖曳可查詢日期'});
     frame.append(svg);chart.append(frame);
     const valsP=dates.map(d=>priceData[d]).filter(v=>Number.isFinite(v));
-    const valsM=dates.map(d=>metricData[d]).filter(v=>Number.isFinite(v));
+    const valsM=dates.flatMap(d=>both?[metricData[d],extraData[d]]:[metricData[d]]).filter(Number.isFinite);
     if(valsP.length<2||valsM.length<2){groups.append(el('p','us-empty','所選指標沒有足夠數據'));return;}
     const bounds=(vals,floorZero=false)=>{let mn=Math.min(...vals),mx=Math.max(...vals);if(floorZero)mn=0;else{const pad=(mx-mn||mx*.02||1)*.1;mn-=pad;mx+=pad;}mx+=(mx-mn||1)*.1;return [mn,mx];};
     const [pMin,pMax]=bounds(valsP),[mMin,mMax]=metricKey==='cnn_fear_greed'?[0,100]:bounds(valsM);
-    const xp=i=>L+i*plotW/(dates.length-1);
+    const time=d=>Date.parse(d+'T00:00:00Z'), t0=time(dates[0]),span=time(dates.at(-1))-t0||1;
+    const xp=i=>L+(time(dates[i])-t0)*plotW/span;
     const yp=v=>T+(pMax-v)*plotH/(pMax-pMin);
     const ym=v=>T+(mMax-v)*plotH/(mMax-mMin);
     const axisLabel=(v,metric)=>metric?num(v,metricDigits)+(metricUnit||''):num(v,0);
@@ -940,96 +959,41 @@ function getTwBreadth() {
       });
       svg.append(svgEl('path',{d:path,fill:'none',stroke:color,'stroke-width':2.4,'stroke-linecap':'round','stroke-linejoin':'round','vector-effect':'non-scaling-stroke'}));
     };
-    addPath(priceData,yp,chartColors[priceKey]);addPath(metricData,ym,metricColor,!!cftcField);
+    addPath(priceData,yp,chartColors[priceKey],true);addPath(metricData,ym,metricColor,!!(cftcField||finraField));if(both)addPath(extraData,ym,'#c54848',true);
     const line=svgEl('line',{y1:T,y2:H-B,class:'us-overlay-crosshair'});svg.append(line);
     const dotP=svgEl('circle',{r:5.8,fill:chartColors[priceKey],stroke:'white','stroke-width':2,'vector-effect':'non-scaling-stroke'});
     const dotM=svgEl('circle',{r:5.8,fill:metricColor,stroke:'white','stroke-width':2,'vector-effect':'non-scaling-stroke'});
-    svg.append(dotP,dotM);
+    const dotS=svgEl('circle',{r:5.8,fill:'#c54848',stroke:'white','stroke-width':2,'vector-effect':'non-scaling-stroke'});dotS.style.display='none';svg.append(dotP,dotM,dotS);
     const hit=svgEl('rect',{x:L,y:T,width:plotW,height:plotH,fill:'transparent',class:'us-overlay-hit'});svg.append(hit);
     let selected=-1;
     const setAt=i=>{
       const at=Math.max(0,Math.min(dates.length-1,i));if(at===selected)return;selected=at;
       const d=dates[at],pv=priceData[d],mv=metricData[d];
       line.setAttribute('x1',xp(at));line.setAttribute('x2',xp(at));
-      for(const [dot,v,fn] of [[dotP,pv,yp],[dotM,mv,ym]]){dot.style.display=Number.isFinite(v)?'':'none';if(Number.isFinite(v)){dot.setAttribute('cx',xp(at));dot.setAttribute('cy',fn(v));}}
-      cursor.replaceChildren(el('strong','us-overlay-date',d),el('span','',priceName+'：'+(Number.isFinite(pv)?num(pv,2):'無當日資料')),el('span','',metricName+'：'+(Number.isFinite(mv)?num(mv,metricDigits)+metricUnit:'無當日資料')));
+      for(const [dot,v,fn] of [[dotP,pv,yp],[dotM,mv,ym],[dotS,both?extraData[d]:null,ym]]){dot.style.display=Number.isFinite(v)?'':'none';if(Number.isFinite(v)){dot.setAttribute('cx',xp(at));dot.setAttribute('cy',fn(v));}}
+      cursor.replaceChildren(el('strong','us-overlay-date',d),el('span','',priceName+'：'+(Number.isFinite(pv)?num(pv,2):'無當日資料')),el('span','',metricName+'：'+(Number.isFinite(mv)?num(mv,metricDigits)+metricUnit:'無當日資料')));if(both)cursor.append(el('span','','槓桿基金空單：'+(Number.isFinite(extraData[d])?num(extraData[d],0)+' 口':'無當日資料')));
     };
-    const seek=e=>{const bounds=svg.getBoundingClientRect();if(!bounds.width)return;const sx=(e.clientX-bounds.left)/bounds.width*W;setAt(Math.round((sx-L)/plotW*(dates.length-1)));};
+    const seek=e=>{const bounds=svg.getBoundingClientRect();if(!bounds.width)return;const sx=(e.clientX-bounds.left)/bounds.width*W;const target=t0+(sx-L)/plotW*span;let lo=0,hi=dates.length-1;while(lo<hi){const mid=(lo+hi)>>1;if(time(dates[mid])<target)lo=mid+1;else hi=mid;}setAt(lo>0&&Math.abs(time(dates[lo-1])-target)<Math.abs(time(dates[lo])-target)?lo-1:lo);};
     hit.addEventListener('pointerdown',e=>{hit.setPointerCapture?.(e.pointerId);seek(e);});
     hit.addEventListener('pointermove',seek);
     hit.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();setAt(selected+(e.key==='ArrowLeft'?-1:1));}});
     hit.setAttribute('tabindex','0');hit.setAttribute('role','slider');hit.setAttribute('aria-label','日期查價線，左右方向鍵移動');
-    setAt(dates.length-1);
+    const lastMetric=dates.findLastIndex(d=>Number.isFinite(metricData[d]));setAt(lastMetric>=0?lastMetric:dates.length-1);
     groups.append(chart);
   }
 
-  function renderCftc(){
-    const c=margin?.cftc||{}, rows=c.rows||[], x=rows.at(-1), body=us.querySelector('[data-us-cftc-rows]'), chart=us.querySelector('[data-us-cftc-chart]');
-    body.replaceChildren();chart.replaceChildren();
-    const note=us.querySelector('[data-us-cftc-note]');
-    us.querySelector('[data-us-cftc-date]').textContent=x?'持倉統計日 '+x.date+'｜E-mini・口數':'尚未取得官方資料';
-    if(!x){note.textContent='等待 CFTC 官方資料更新';return;}
-    for(const [k,label] of [['leveraged','槓桿基金'],['asset','資產管理機構'],['small','非申報交易人']]){const tr=el('tr');tr.append(el('th','',label),el('td','',num(x[k+'_long'],0)),el('td','',num(x[k+'_short'],0)),el('td','',signed(x[k+'_net'],0)),el('td','',signed(x[k+'_net_change'],0)));body.append(tr);}
-    note.textContent='槓桿基金淨部位占未平倉量 '+signed(x.leveraged_net_pct,2,'%')+'｜近4次淨部位變動 '+signed(x.leveraged_net_4report_change,0,'口')+'｜近260次歷史百分位 '+num(x.leveraged_net_pct_percentile,1)+'%'+(c.status==='failed'?'｜本次來源更新失敗，保留舊資料':'')+'。期貨部位可能包含避險，不等於現貨買賣；日期為持倉統計日，不可直接用於無前視偏誤回測。';
-    chart.append(chartPanel('槓桿基金多空部位','CFTC TFF Futures Only・口數',[{key:'long',name:'多單',color:'#258653',digits:0,values:Object.fromEntries(rows.map(r=>[r.date,r.leveraged_long]))},{key:'short',name:'空單',color:'#c54848',digits:0,values:Object.fromEntries(rows.map(r=>[r.date,r.leveraged_short]))}]));
-  }
-  function renderMargin(){
-    marginSummaryBody.replaceChildren();
-    const rows=[...(margin?.rows||[])].sort((a,b)=>a.month.localeCompare(b.month));
-    if(!rows.length){
-      const tr=el('tr'); const td=el('td','us-empty','FINRA 月融資資料尚未取得'); td.colSpan=3; tr.append(td); marginSummaryBody.append(tr);
-      monthChartGroup.replaceChildren(); return;
-    }
-    const x=rows.at(-1);
-    [
-      ['最近公布', x.month, 'FINRA 月度資料'],
-      ['融資餘額', num(x.margin_million/100,0)+' 億美元', '較前月 '+signed(x.change_million/100,0,' 億')],
-      ['融資月增率', signed(x.mom_pct,2,'%'), '年增 '+signed(x.yoy_pct,2,'%')],
-      ['相對 S&P 500', signed(x.relative_pp,2,'pp'), '當月 S&P 500 '+signed(x.sp500_return_pct,2,'%')]
-    ].forEach(row=>{
-      const tr=el('tr');
-      const th=el('th','',row[0]); th.scope='row'; tr.append(th, el('td','',row[1]), el('td','',row[2]));
-      marginSummaryBody.append(tr);
-    });
-
-    const plottedMargin={};
-    const history=margin.margin_history&&typeof margin.margin_history==='object'?margin.margin_history:{};
-    Object.entries(history).filter(([d,v])=>/^\d{4}-\d{2}$/.test(d)&&Number.isFinite(v)).forEach(([d,v])=>plottedMargin[d]=v/100);
-    rows.forEach(r=>{ if(Number.isFinite(r.margin_million)) plottedMargin[r.month]=r.margin_million/100; });
-    const spMonthlyIndex={};
-    let acc=100;
-    rows.forEach((r,i)=>{ if(i===0){ spMonthlyIndex[r.month]=100; } else { acc*=1+((Number.isFinite(r.sp500_return_pct)?r.sp500_return_pct:0)/100); spMonthlyIndex[r.month]=acc; } });
-
-    const syncM=createSyncGroup();
-    monthChartGroup.replaceChildren(linkedCard('融資槓桿 × S&P 500（月）', '上圖為 S&P 500 月度累積表現，下圖為 FINRA 融資餘額，方便對照槓桿擴張或收縮與市場走勢。', [
-      chartPanel('S&P 500 月度累積表現', '區間起點 = 100', [
-        {key:'sp500_month',name:'S&P 500',values:spMonthlyIndex,color:chartColors.sp500,digits:1}
-      ], {monthly:true, compact:true, syncGroup:syncM, axisFmt:x=>num(x,0)}),
-      chartPanel('FINRA 融資餘額', '單位：億美元', [
-        {key:'margin',name:'FINRA 融資',values:plottedMargin,color:chartColors.margin,digits:0}
-      ], {monthly:true, compact:true, syncGroup:syncM, axisFmt:x=>num(x,0)})
-    ]));
-
-    const tbody=us.querySelector('[data-us-month-rows]'); tbody.replaceChildren();
-    rows.slice(-12).reverse().forEach(r=>{
-      const tr=el('tr');
-      [r.month, num(r.margin_million/100,0), signed(r.mom_pct,2,'%'), signed(r.yoy_pct,2,'%'), signed(r.sp500_return_pct,2,'%'), signed(r.relative_pp,2,'pp')].forEach(str=>tr.append(el('td','',str)));
-      tbody.append(tr);
-    });
-  }
-
   function render(){
-    renderOverviewTable(); renderGroups(); renderMargin(); renderCftc();
-    const cutoff=lastValue(sentiment?.series?.cnn_fear_greed)?.date || '尚無日資料';
-    const month=margin?.as_of_month || '尚無月資料';
-    status.textContent='每日市場資料截至 '+cutoff+'｜FINRA 融資截至 '+month+'｜圖表查價線以實際可得資料同步，不同來源可能有 1～數日公布落差。';
-    if(!sentiment||!margin) status.textContent += '｜部分資料來源未成功載入';
+    renderOverviewTable(); renderGroups();
+    const warnings=[];
+    if(!sentiment||!margin)warnings.push('部分資料來源未成功載入');
+    if(margin?.cftc?.status==='failed')warnings.push('CFTC更新失敗，顯示已保存資料');
+    status.textContent=warnings.join('｜');status.hidden=!warnings.length;
   }
 
   const loadJson = async path => { const r=await fetch('./data/'+path+'?v='+Date.now(),{cache:'no-store'}); if(!r.ok) throw Error(path+' HTTP '+r.status); return r.json(); };
   async function load(){
     if(loading) return loading;
-    status.textContent='正在讀取美股情緒、波動、信用利差與 FINRA 融資資料…';
+    status.hidden=false;status.textContent='讀取資料中…';
     loading = (async()=>{
       const res = await Promise.allSettled([loadJson('us_sentiment_history.json'), loadJson('us_market_monitor.json')]);
       sentiment = res[0].status==='fulfilled' && res[0].value?.series ? res[0].value : null;
@@ -1045,7 +1009,7 @@ function getTwBreadth() {
   us.querySelectorAll('[data-us-range]').forEach(b=>b.addEventListener('click',()=>{
     range = b.dataset.usRange;
     us.querySelectorAll('[data-us-range]').forEach(x=>x.setAttribute('aria-pressed', String(x===b)));
-    renderGroups(); renderMargin(); renderCftc();
+    renderGroups();
   }));
   tabs.querySelectorAll('button').forEach((button,index)=>button.addEventListener('click',()=>{
     taiwan.hidden = index===1; us.hidden = index===0;
