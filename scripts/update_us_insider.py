@@ -105,10 +105,55 @@ def clean(rows):
     # require document-level review, not an assumed full replacement.
     def economic(x):
         return tuple(x.get(k) for k in ("ticker","issuer_cik","owner_id","date","security","shares","price","post_shares","ownership","side"))
-    matched=set();resolved=set()
+    # Accession-specific links reviewed against the published SEC amendment audit.
+    # Do not generalize a partial amendment into a full filing replacement.
+    reviewed={
+        "0000899140-26-001046":("0000899140-26-000314","economics"),
+        "0001513845-26-000088":("0001513845-26-000074","economics"),
+        "0001513845-26-000062":("0001513845-26-000061","economics"),
+        "0001979088-25-000012":("0001979088-25-000011","shares"),
+        "0001768266-25-000010":("0001768266-25-000008","price"),
+        "0001104659-26-098473":("0001104659-26-097435","restatement"),
+        "0002003064-26-000006":("0002003064-26-000004","economics"),
+        "0002147680-26-000020":("0002147680-26-000016","economics"),
+        "0001825170-26-000004":("0001825170-26-000002","split_execution"),
+    }
+    from collections import Counter
+    consumed=set(); accepted=[]; reviewed_done=set()
+    def identity(x):
+        return tuple(x.get(k) for k in ("ticker","issuer_cik","owner_id","date","security","ownership","side"))
+    def corrected(a,o):
+        # Use amendment availability for changed data in historical research.
+        return dict(a,amendment=False,original_accession=o["accession"],
+                    original_filed=o["filed"],amendment_reconciled=True)
+    for acc,(orig,mode) in reviewed.items():
+        aa=[(i,x) for i,x in enumerate(amend) if x["accession"]==acc]
+        oo=[(j,x) for j,x in enumerate(originals) if x["accession"]==orig]
+        if not aa or not oo:continue
+        if any(a["original_date"]!=o["filed"] or a["owner_id"]!=o["owner_id"] or a["ticker"]!=o["ticker"] for _,a in aa for _,o in oo):continue
+        plan=[]; used=set(); valid=True
+        if mode in ("restatement","split_execution"):
+            if mode=="restatement" and "restating the entire initial form 4" not in aa[0][1].get("remarks","").lower():continue
+            def amounts(items):
+                result=Counter()
+                for _,x in items:result[identity(x)]+=x["shares"]
+                return result
+            if amounts(aa)!=amounts(oo):continue
+            plan=[(i,corrected(a,oo[0][1])) for i,a in aa];used={j for j,_ in oo}
+        else:
+            for i,a in aa:
+                candidates=[(j,o) for j,o in oo if j not in used and identity(a)==identity(o)
+                    and (mode=="shares" or a["shares"]==o["shares"])
+                    and (mode=="price" or a["price"]==o["price"])]
+                if len(candidates)!=1:valid=False;break
+                j,o=candidates[0];used.add(j);plan.append((i,corrected(a,o)))
+        if not valid:continue
+        consumed.update(used);accepted.extend(x for _,x in plan);reviewed_done.update(i for i,_ in plan)
+    matched=set();resolved=set(reviewed_done)
     for i,a in enumerate(amend):
+        if i in resolved:continue
         if not a.get("original_date"):continue
-        candidates=[j for j,o in enumerate(originals) if o["filed"]==a["original_date"] and economic(o)==economic(a)]
+        candidates=[j for j,o in enumerate(originals) if j not in consumed and o["filed"]==a["original_date"] and economic(o)==economic(a)]
         peers=[z for z in amend if z.get("original_date")==a["original_date"] and economic(z)==economic(a)]
         if len(candidates)==1 and len(peers)==1:
             # Retain original transaction publication date and amendment evidence.
@@ -117,9 +162,10 @@ def clean(rows):
             matched.add(j);resolved.add(i)
     pending=[dict(a,quarantine_reason="amendment_requires_source_review") for i,a in enumerate(amend) if i not in resolved]
     def affected(x):
-        return any(a["issuer_cik"]==x["issuer_cik"] and set(a["owner_ids"])&set(x["owner_ids"]) and (a["original_date"]==x["filed"] or a["date"]==x["date"]) for a in pending)
-    out=[];quarantine=list(pending)
+        return any(a["issuer_cik"]==x["issuer_cik"] and set(a["owner_ids"])&set(x["owner_ids"]) and (x["accession"]==reviewed[a["accession"]][0] if a["accession"] in reviewed else (a["original_date"]==x["filed"] or a["date"]==x["date"])) for a in pending)
+    out=list(accepted);quarantine=list(pending)
     for j,x in enumerate(originals):
+        if j in consumed:continue
         if affected(x):quarantine.append(dict(x,quarantine_reason="original_potentially_affected"));continue
         if j in matched:x=dict(x,amendment_verified_unchanged=True)
         out.append(x)
@@ -293,7 +339,7 @@ def main():
     for r in rows:
         r["quote_current"]=coverage[r["ticker"]].get("price_status")=="ok"
     price_note=("；行情未更新至 "+expected+"（"+",".join(bad)+"），報酬率僅截至行情日期" if bad else "")
-    payload=dict(updated_at=dt.datetime.now(dt.timezone.utc).isoformat(),as_of=today.isoformat(),start=start,coverage=coverage,coverage_note=f"SEC 掃描完成 {n}/{len(tickers)} 個已列代號；另有 ETF 與待確認代號。修正申報暫隔離 {len(quarantine)} 列；部分缺漏不能視為零。"+price_note,schema_version=2,expected_price_as_of=expected,price_as_of=min((p[-1]["date"] for p in prices.values() if p),default=None),stale_prices=bad,cache_stats={"hits":hits,"downloads":downloads},transactions=[r for r in rows if r.get("side")=="buy"],sales=[r for r in rows if r.get("side")=="sell"],classification_version=2,amendment_verified_unchanged=sum(bool(r.get("amendment_verified_unchanged")) for r in rows),trading_sessions=[str(x.date()) for x in sessions if str(x.date())<=expected],quarantine=quarantine,price_missing=[t for t in bad if t not in prices],prices=prices,backtest=calc(rows,prices),unresolved=config["unresolved"],excluded_etf=config["excluded_etf"])
+    payload=dict(updated_at=dt.datetime.now(dt.timezone.utc).isoformat(),as_of=today.isoformat(),start=start,coverage=coverage,coverage_note=f"SEC 掃描完成 {n}/{len(tickers)} 個已列代號；另有 ETF 與待確認代號。修正申報暫隔離 {len(quarantine)} 列；部分缺漏不能視為零。"+price_note,schema_version=2,expected_price_as_of=expected,price_as_of=min((p[-1]["date"] for p in prices.values() if p),default=None),stale_prices=bad,cache_stats={"hits":hits,"downloads":downloads},transactions=[r for r in rows if r.get("side")=="buy"],sales=[r for r in rows if r.get("side")=="sell"],classification_version=2,amendment_verified_unchanged=sum(bool(r.get("amendment_verified_unchanged")) for r in rows),amendment_reconciled_count=sum(bool(r.get("amendment_reconciled")) for r in rows),trading_sessions=[str(x.date()) for x in sessions if str(x.date())<=expected],quarantine=quarantine,price_missing=[t for t in bad if t not in prices],prices=prices,backtest=calc(rows,prices),unresolved=config["unresolved"],excluded_etf=config["excluded_etf"])
     def save_compressed(path,obj):
         tmp=path.with_suffix(".tmp")
         with gzip.GzipFile(filename=str(tmp),mode="wb",mtime=0) as f:
