@@ -108,6 +108,7 @@ def clean(rows):
     # Accession-specific links reviewed against the published SEC amendment audit.
     # Do not generalize a partial amendment into a full filing replacement.
     reviewed={
+        "0001654954-26-003553":("0001040470-26-000079","aehr_explicit"),
         "0000899140-26-001046":("0000899140-26-000314","economics"),
         "0001513845-26-000088":("0001513845-26-000074","economics"),
         "0001513845-26-000062":("0001513845-26-000061","economics"),
@@ -132,7 +133,15 @@ def clean(rows):
         if not aa or not oo:continue
         if any(a["original_date"]!=o["filed"] or a["owner_id"]!=o["owner_id"] or a["ticker"]!=o["ticker"] for _,a in aa for _,o in oo):continue
         plan=[]; used=set(); valid=True
-        if mode in ("restatement","split_execution"):
+        if mode=="aehr_explicit":
+            expected={0:(5000,68,5000,68),1:(25000,67.75,25000,68.12),2:(5000,67.9,10000,67.79)}
+            for i,a in aa:
+                if a["row"] not in expected:valid=False;break
+                sh,px,nsh,npx=expected[a["row"]]
+                candidates=[(j,o) for j,o in oo if j not in used and identity(a)==identity(o) and o["row"]==a["row"] and (o["shares"],o["price"],a["shares"],a["price"])==(sh,px,nsh,npx)]
+                if len(candidates)!=1:valid=False;break
+                j,o=candidates[0];used.add(j);plan.append((i,corrected(a,o)))
+        elif mode in ("restatement","split_execution"):
             if mode=="restatement" and "restating the entire initial form 4" not in aa[0][1].get("remarks","").lower():continue
             def amounts(items):
                 result=Counter()
@@ -228,11 +237,17 @@ def nasdaq_fill_prices(ticker,base,expected):
     q=SESSION.get(f"https://query1.finance.yahoo.com/v8/finance/chart/{quote(ticker)}",params={"period1":p1,"period2":p2,"interval":"1d","events":"splits"},headers={"User-Agent":"Mozilla/5.0"},timeout=30)
     q.raise_for_status(); chart=q.json()["chart"]["result"][0]
     if chart["meta"]["symbol"].upper()!=ticker:raise ValueError("Yahoo event symbol mismatch")
+    tail_splits={}
     for event in chart.get("events",{}).get("splits",{}).values():
         day=dt.datetime.fromtimestamp(event["date"],ZoneInfo("America/New_York")).date().isoformat()
-        if base[-1]["date"]<day<=expected:raise ValueError("Split in missing tail; cannot safely splice")
+        if base[-1]["date"]<day<=expected:
+            ratio=float(event["numerator"])/float(event["denominator"])
+            if ratio<=0 or day not in official:raise ValueError("Unverified split session")
+            # Both providers' overlapping pre-split OHLC already match on the
+            # current share basis. Explicitly record the event on the new row.
+            tail_splits[day]=ratio
     for day,r in official.items():
-        if day>base[-1]["date"]:original[day]=r
+        if day>base[-1]["date"]:original[day]=dict(r,split=tail_splits.get(day,0))
     # A completed regular session may appear in the quote endpoint before
     # its OHLC history is published. Require agreement of two providers,
     # a closed market, matching timestamp and genuine daily open.
