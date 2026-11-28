@@ -60,7 +60,7 @@ def filing_rows(blob,ticker,accession,filed,url):
         if not shares or not price or not date:continue
         # Exclude non-common instruments; retain unclassified titles for manual review.
         if re.search(r"preferred|warrant|option|unit|convertible|restricted stock",security,re.I):continue
-        rows.append(dict(ticker=ticker,issuer_cik=val(root,"issuer/issuerCik"),accession=accession,row=i,date=date,filed=filed,owner=owner,owner_id=owner_id,owner_ids=[x[0] for x in owners],role=role,shares=shares,price=price,amount=shares*price,ownership=val(t,"ownershipNature/directOrIndirectOwnership/value"),security=security,post_shares=positive(val(t,"postTransactionAmounts/sharesOwnedFollowingTransaction/value")) if val(t,"postTransactionAmounts/sharesOwnedFollowingTransaction/value") not in ("0","0.0") else 0,url=url,amendment=val(root,"documentType")=="4/A",original_date=val(root,"dateOfOriginalSubmission"),joint=len(owners)>1,plan_10b5=truth(val(root,"aff10b5One")),transaction_code=code,side="buy" if code=="P" else "sell",footnotes=[footnote_map[f.get("id")] for f in t.iter("footnoteId") if f.get("id") in footnote_map],filing_footnotes=list(footnote_map.values())))
+        rows.append(dict(ticker=ticker,issuer_cik=val(root,"issuer/issuerCik"),accession=accession,row=i,date=date,filed=filed,owner=owner,owner_id=owner_id,owner_ids=[x[0] for x in owners],role=role,shares=shares,price=price,amount=shares*price,ownership=val(t,"ownershipNature/directOrIndirectOwnership/value"),security=security,post_shares=positive(val(t,"postTransactionAmounts/sharesOwnedFollowingTransaction/value")) if val(t,"postTransactionAmounts/sharesOwnedFollowingTransaction/value") not in ("0","0.0") else 0,url=url,amendment=val(root,"documentType")=="4/A",original_date=val(root,"dateOfOriginalSubmission"),joint=len(owners)>1,plan_10b5=truth(val(root,"aff10b5One")),transaction_code=code,side="buy" if code=="P" else "sell",footnotes=[footnote_map[f.get("id")] for f in t.iter("footnoteId") if f.get("id") in footnote_map],filing_footnotes=list(footnote_map.values()),remarks=val(root,"remarks")))
     return rows
 def get_filings(cik,start):
     r=get(f"{DSEC}/submissions/CIK{int(cik):010d}.json")
@@ -115,12 +115,12 @@ def clean(rows):
             j=candidates[0];o=originals[j]
             if o.get("plan_10b5")!=a.get("plan_10b5") or o.get("footnotes")!=a.get("footnotes"):continue
             matched.add(j);resolved.add(i)
-    pending=[a for i,a in enumerate(amend) if i not in resolved]
+    pending=[dict(a,quarantine_reason="amendment_requires_source_review") for i,a in enumerate(amend) if i not in resolved]
     def affected(x):
         return any(a["issuer_cik"]==x["issuer_cik"] and set(a["owner_ids"])&set(x["owner_ids"]) and (a["original_date"]==x["filed"] or a["date"]==x["date"]) for a in pending)
     out=[];quarantine=list(pending)
     for j,x in enumerate(originals):
-        if affected(x):quarantine.append(x);continue
+        if affected(x):quarantine.append(dict(x,quarantine_reason="original_potentially_affected"));continue
         if j in matched:x=dict(x,amendment_verified_unchanged=True)
         out.append(x)
     return sorted(out,key=lambda r:(r["filed"],r["accession"],r["row"])),quarantine
@@ -240,11 +240,11 @@ def main():
                 try:
                     key=ticker+":"+str(cik)+":"+acc
                     entry=entries.get(key)
-                    if entry is not None and entry.get("filed")==filed and entry.get("doc")==doc:
+                    if entry is not None and entry.get("filed")==filed and entry.get("doc")==doc and (form!="4/A" or entry.get("amendment_evidence_version")==1):
                         hits+=1
                     else:
                         blob,url=download_xml(cik,acc,doc)
-                        entry={"filed":filed,"doc":doc,"rows":filing_rows(blob,ticker,acc,filed,url)}
+                        entry={"filed":filed,"doc":doc,"rows":filing_rows(blob,ticker,acc,filed,url),"amendment_evidence_version":1}
                         downloads+=1
                     retained[key]=entry
                     raw.extend(dict(x) for x in entry["rows"]);count+=1
@@ -303,6 +303,11 @@ def main():
         with gzip.open(tmp,"rt",encoding="utf-8") as f:
             assert json.load(f)==obj
         tmp.replace(path)
+    # Export a compact audit for document-level review, not a guessed correction.
+    audit=[]
+    for a in quarantine:
+        audit.append({k:a.get(k) for k in ("ticker","accession","row","url","owner_id","date","filed","original_date","amendment","side","shares","price","post_shares","footnotes","filing_footnotes","remarks","quarantine_reason")})
+    (ROOT/"amendment_audit.json").write_text(json.dumps(audit,ensure_ascii=False,indent=2),encoding="utf-8")
     save_compressed(cache_path,{"version":2,"entries":retained})
     save_compressed(ROOT/"latest.json.gz",payload)
 if __name__=="__main__":main()
