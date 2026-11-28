@@ -85,7 +85,8 @@ jobs:
           assert len({(r['ticker'],r['accession'],r['row'],r['owner_id']) for r in rows})==len(rows)
           cache=json.load(gzip.open('data/us_insider/filing_cache.json.gz','rt'))
           assert cache['version']==2 and len(cache['entries'])==sum(v['filings'] for v in d['coverage'].values())
-          print('Sales:',len(d['sales']),'Quarantined:',len(d['quarantine']),'Verified unchanged:',d.get('amendment_verified_unchanged'),'Cache entries:',len(cache['entries']))
+          print('Sales:',len(d['sales']),'Quarantined:',len(d['quarantine']),'Verified unchanged:',d.get('amendment_verified_unchanged'),'Reconciled:',d.get('amendment_reconciled_count'),'Cache entries:',len(cache['entries']))
+          print('Quote errors:',{t:d['coverage'][t].get('price_errors') for t in d['stale_prices']})
           for p in pathlib.Path('data/us_insider').glob('*.json.gz'):
               assert p.stat().st_size<24*1024*1024
           print('Expected market session:',d['expected_price_as_of'],'Actual:',d['price_as_of'],'Stale:',d['stale_prices'])
