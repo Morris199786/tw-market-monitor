@@ -1,5 +1,5 @@
 """Conservative reconciliation of public 13F holdings, not actual trades."""
-from collections import defaultdict
+from collections import defaultdict, Counter
 def flag(v):
  return str(v or "").strip().upper() in ("Y","YES","TRUE","1")
 def amendment(v):
@@ -39,8 +39,13 @@ def reconcile(entries):
     if lines is None or incoming is None:return None,"overlapping_supplement"
     # Full line identity includes discretion, other manager, voting, class,
     # quantity and value. Identical lines remain ambiguous, not added twice.
-    existing={tuple(x) for x in lines};added={tuple(x) for x in incoming}
-    if existing & added:return None,"overlapping_supplement"
+    existing=Counter(tuple(x) for x in lines);added=Counter(tuple(x) for x in incoming)
+    # Exact repeated lines outside the tracked ordinary-share universe do not
+    # invalidate otherwise disjoint tracked positions. Still isolate any
+    # repeated tracked line, which could represent an ambiguous duplicate.
+    duplicates=existing.keys() & added.keys()
+    if any(x[0] in overlap and len(x)>=12 and not x[3] and x[4]=="SH" for x in duplicates):return None,"overlapping_supplement"
+    if any(len(x)<12 for x in duplicates):return None,"overlapping_supplement"
     for c,v in e["positions"].items():
      if c in state:
       old=state[c];state[c]=[old[0]+v[0],old[1]+v[1] if old[1] is not None and v[1] is not None else None]
