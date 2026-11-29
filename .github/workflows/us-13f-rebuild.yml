@@ -12,7 +12,47 @@ concurrency:
   group: us-13f-rebuild
   cancel-in-progress: true
 jobs:
+  diagnose:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[13f-audit]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install requests
+      - name: Audit every unresolved group without changing holdings
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT || vars.SEC_USER_AGENT }}
+        run: |
+          python -m py_compile scripts/audit_us_13f_repair.py
+          python scripts/audit_us_13f_repair.py --self-test
+          python scripts/audit_us_13f_repair.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 13f-unresolved-diagnostic
+          path: |
+            data/us_insider/institutional_raw/repair_diagnostic.json
+            data/us_insider/institutional_raw/repair_source_evidence.json.gz
+          retention-days: 90
+      - name: Publish diagnostic evidence only
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/us_insider/institutional_raw/repair_diagnostic.json data/us_insider/institutional_raw/repair_source_evidence.json.gz
+          git diff --cached --quiet && exit 0
+          git commit -m "Publish 13F unresolved group source diagnosis"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git diff --quiet HEAD origin/main -- data/us_insider/institutional.json || exit 1
+            git rebase origin/main || { git rebase --abort; exit 1; }
+            git push origin HEAD:main && exit 0
+            sleep 3
+          done
+          exit 1
   collect:
+    if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[13f-audit]')
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
@@ -84,7 +124,11 @@ jobs:
           repair=d['targeted_repair']
           print('Targeted repair:',{k:v for k,v in repair.items() if k!='unresolved'})
           assert repair['target_groups']==repair['resolved_groups']+len(repair['unresolved'])
-          assert repair['target_groups']==0 or repair['resolved_groups']>0, 'No abnormal group repaired; preserve existing publication'
+          old_bad=sum(v for k,v in old['reconciliation_audit'].items() if k!='ok')
+          new_bad=sum(v for k,v in d['reconciliation_audit'].items() if k!='ok')
+          assert sum(d['reconciliation_audit'].values())==sum(old['reconciliation_audit'].values()), 'Snapshot group count changed'
+          print('Total unresolved before/after:',old_bad,new_bad)
+          assert old_bad==0 or new_bad<old_bad, 'No net improvement including existing-cache repairs; preserve existing publication'
           print('Transitions:',d['position_status_counts'])
           for q,rr in d['summary'].items():
            nprice=sum(x.get('estimated_change_usd') is not None for x in rr)
