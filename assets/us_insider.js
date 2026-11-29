@@ -116,15 +116,16 @@ function extraView(k){
   const stockSelect='<select data-field="extraTicker" aria-label="股票"><option value="">全部追蹤股票</option>'+tickers.map(t=>'<option '+(t===extraTicker?'selected':'')+'>'+esc(t)+'</option>').join("")+'</select>';
   const periodSelect='<select data-field="extraPeriod" aria-label="回購統計期間"><option value="latest" '+(mode==="latest"?"selected":"")+'>各公司最新一季</option><option value="history" '+(mode==="history"?"selected":"")+'>全部歷史紀錄</option></select>';
   const duration=x=>Math.round((Date.parse(x.end)-Date.parse(x.start))/86400000)+1;
-  const quarter=x=>duration(x)>=70&&duration(x)<=110;
+  const quarter=x=>x.period_scope==="quarter"||(duration(x)>=70&&duration(x)<=110);
   const grouped=new Map();
   for(const x of rows){const key=x.ticker+"|"+x.start+"|"+x.end;if(!grouped.has(key))grouped.set(key,{ticker:x.ticker,start:x.start,end:x.end,items:{}});const items=grouped.get(key).items,prev=items[x.kind];if(!prev||x.filed>prev.filed||(x.filed===prev.filed&&x.unit==="USD"))items[x.kind]=x}
+  for(const x of d.supplemental_rows||[]){if(!["payments","shares"].includes(x.kind))continue;const same=[...grouped.values()].filter(g=>g.ticker===x.ticker&&g.end===x.end&&quarter(g));if(x.period_scope==="quarter"&&same.length===1){if(!same[0].items[x.kind])same[0].items[x.kind]=x;continue;}if(x.period_scope!=="quarter"||same.length)continue;const key=x.ticker+"|explicit-quarter|"+x.end;if(!grouped.has(key))grouped.set(key,{ticker:x.ticker,start:"",end:x.end,period_scope:"quarter",items:{}});const items=grouped.get(key).items;if(!items[x.kind]||items[x.kind].filed<x.filed)items[x.kind]=x;}
   const groups=[...grouped.values()].sort((a,b)=>b.end.localeCompare(a.end)||a.start.localeCompare(b.start));
   const selected=tickers.filter(t=>!extraTicker||t===extraTicker);
   const value=(x,kind)=>!x?"未取得":kind==="shares"?num(x.value,0)+" 股":(x.unit==="USD"||x.unit==="USD/shares"?"$":esc(x.unit.split("/")[0])+" ")+(kind==="payments"?(x.value>=1e6?num(x.value/1e6)+"M":num(x.value,0)):num(x.value,2));
   const renderGroup=g=>{const a=g.items.payments,b=g.items.shares;const zero=a?.value===0||b?.value===0,positive=a?.value>0||b?.value>0;const state=zero&&positive?"揭露不一致":positive?"已回購":zero?"未回購":"未確認";
-   const links=[...new Map(Object.values(g.items).map(x=>[x.url,x])).values()].sort((a,b)=>b.filed.localeCompare(a.filed));
-   return '<tr><td><strong>'+esc(g.ticker)+'</strong><small>'+esc(g.end)+'</small><small>'+ (quarter(g)?"單季":"累計／其他")+'</small></td><td><strong>'+value(a,"payments")+'</strong><small>'+value(b,"shares")+'</small></td><td><span class="'+(positive&&!zero?"uii-inst-up":"")+'">'+state+'</span><small>'+links.map(x=>'<a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.filed)+'</a>').join(" ／ ")+'</small></td></tr>'};
+   const plan=(d.supplemental_rows||[]).filter(x=>x.ticker===g.ticker&&x.end===g.end&&["authorization","remaining"].includes(x.kind));const links=[...new Map([...Object.values(g.items),...plan].map(x=>[x.url,x])).values()].sort((a,b)=>b.filed.localeCompare(a.filed));
+   return '<tr><td><strong>'+esc(g.ticker)+'</strong><small>'+esc(g.end)+'</small><small>'+ (quarter(g)?"單季":"累計／其他")+'</small></td><td><strong>'+value(a,"payments")+'</strong><small>'+value(b,"shares")+'</small>'+plan.map(x=>'<small>'+ (x.kind==='authorization'?'授權 ':'剩餘 ')+value(x,'payments')+'</small>').join('')+'</td><td><span class="'+(positive&&!zero?"uii-inst-up":"")+'">'+state+'</span><small>'+links.map(x=>'<a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.filed)+'</a>').join(" ／ ")+'</small></td></tr>'};
   const missing=[];let shown=groups;
   if(mode==="latest"){shown=selected.flatMap(t=>{const g=groups.find(x=>x.ticker===t&&quarter(x));if(!g){missing.push(t);return []}return [g]});shown.sort((a,b)=>b.end.localeCompare(a.end)||a.ticker.localeCompare(b.ticker))}
   const body=shown.map(renderGroup).join("");
