@@ -591,7 +591,7 @@ function getTwBreadth() {
     </div>
     <section class="us-main-chart" data-us-chart-container>
       <div class="us-compare-controls">
-        <label>比較指標<select data-us-compare-metric aria-label="選擇要與股價比較的市場指標"><option value="cnn_fear_greed">CNN Fear &amp; Greed</option><option value="vix">VIX 恐慌指數</option><option value="hy_oas_pct">HY OAS 高收益債利差</option><option value="ig_oas_pct">IG OAS 投資級債利差</option><option value="cftc_net_pct">CFTC 槓桿基金淨部位占比</option><option value="cftc_net">CFTC 槓桿基金淨部位</option><option value="cftc_both">CFTC 槓桿基金多空比較</option><option value="finra_balance">FINRA 融資餘額</option><option value="finra_mom">FINRA 融資月增率</option><option value="finra_yoy">FINRA 融資年增率</option><option value="finra_relative">FINRA 融資相對 S&amp;P 500</option></select></label>
+        <label>比較指標<select data-us-compare-metric aria-label="選擇要與股價比較的市場指標"><option value="cnn_fear_greed">CNN Fear &amp; Greed</option><option value="vix">VIX 恐慌指數</option><option value="hy_oas_pct">HY OAS 高收益債利差</option><option value="ig_oas_pct">IG OAS 投資級債利差</option><option value="cftc_net_pct">CFTC 槓桿基金淨部位占比</option><option value="cftc_both">CFTC 槓桿基金多空比較</option><option value="finra_balance">FINRA 融資餘額</option><option value="finra_relative">FINRA 融資相對 S&amp;P 500</option></select></label>
         <label>股價指數<select data-us-compare-price aria-label="選擇股價指數"><option value="nasdaq_composite">Nasdaq 綜合指數</option><option value="sp500">S&amp;P 500</option></select></label>
       </div>
       <div data-us-groups></div>
