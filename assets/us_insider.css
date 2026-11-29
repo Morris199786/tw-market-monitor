@@ -130,3 +130,39 @@ html[data-theme=dark] #usInsiderRoot .uii-warning{background:#382d1e;color:#f0c7
 #usInsiderRoot .uii-rank-leg{display:block;line-height:1.6;white-space:nowrap;font-variant-numeric:tabular-nums}
 html[data-theme=dark] #usInsiderRoot .uii-rank-leg.uii-inst-up{color:#58c9a7}
 html[data-theme=dark] #usInsiderRoot .uii-rank-leg.uii-inst-down{color:#f18a93}
+
+/* Compact ownership navigation and controls; keep all targets accessible. */
+#usInsiderRoot{--uii-accent:#2771b6;--uii-selected:#20344d}
+#usInsiderRoot .uii-head{margin:2px 0 4px}
+#usInsiderRoot .uii-head h1{margin:2px 0 3px}
+#usInsiderRoot .uii-head p{font-size:.77em}
+#usInsiderRoot .uii-meta{margin:6px 0 8px;gap:4px 12px}
+#usInsiderRoot .uii-tabs{gap:0;margin:4px 0 10px;border-bottom:1px solid var(--uii-border);grid-template-columns:repeat(5,minmax(0,1fr))}
+#usInsiderRoot .uii-tabs button{background:transparent;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--uii-muted);font-size:.83em;font-weight:600;padding:6px 2px;min-height:44px;white-space:normal}
+#usInsiderRoot .uii-tabs button[aria-pressed=true]{background:transparent;color:var(--uii-accent);border-bottom-color:var(--uii-accent);font-weight:750}
+#usInsiderRoot .uii-side{gap:2px;padding:3px;margin:8px 0;background:var(--uii-soft);border-radius:9px}
+#usInsiderRoot .uii-side button{background:transparent;border:0;border-radius:7px;min-height:40px;padding:5px 4px;font-size:.85em}
+#usInsiderRoot .uii-side button[aria-pressed=true]{background:var(--uii-selected);color:#fff}
+#usInsiderRoot .uii-rank-summary{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:6px 0 4px;padding:4px 2px;font-variant-numeric:tabular-nums}
+#usInsiderRoot .uii-rank-summary span{font-size:.78em;color:var(--uii-muted)}
+#usInsiderRoot .uii-rank-summary strong{font-size:1.12em;font-weight:750;white-space:nowrap}
+#usInsiderRoot .uii-context-overview{background:transparent;border:0;border-radius:0;padding:5px 2px;margin:5px 0 10px;gap:6px}
+#usInsiderRoot .uii-context-overview>div+div{border-left:1px solid var(--uii-border);padding-left:8px}
+#usInsiderRoot .uii-tools{gap:0 10px;margin:2px 0 9px}
+#usInsiderRoot .uii-tools select,#usInsiderRoot .uii-stockfilters select,#usInsiderRoot .uii-rank-controls select{background-color:transparent;border:0;border-bottom:1px solid var(--uii-border);border-radius:0;min-height:42px;padding-top:5px;padding-bottom:5px;padding-left:2px;font-size:14px}
+#usInsiderRoot .uii-tools .uii-purchase-control select{padding-left:2px}
+#usInsiderRoot .uii-tools input{margin-top:7px;min-height:38px;padding:6px 10px;border-radius:8px;background:transparent}
+#usInsiderRoot .uii-rank-controls{gap:6px;margin:4px 0 8px;align-items:center}
+#usInsiderRoot .uii-rank-controls button{background:transparent;border:0;border-bottom:1px solid var(--uii-border);border-radius:0;min-height:42px;padding:5px 6px;font-size:.82em}
+#usInsiderRoot .uii-card{margin:8px 0 12px}
+#usInsiderRoot .uii-cardhead{margin-bottom:5px}
+#usInsiderRoot button.uii-sort{background:transparent;border:0;padding:2px 0;min-height:28px;font-size:inherit;color:inherit;border-radius:0}
+html[data-theme=dark] #usInsiderRoot{--uii-accent:#8dbcf0;--uii-selected:#34506e}
+@media(max-width:650px){
+ #usInsiderRoot .uii-tabs{grid-template-columns:repeat(6,minmax(0,1fr))}
+ #usInsiderRoot .uii-tabs button{grid-column:span 2;min-height:40px}
+ #usInsiderRoot .uii-tabs button:nth-child(n+4){grid-column:span 3}
+ #usInsiderRoot .uii-tools select,#usInsiderRoot .uii-stockfilters select,#usInsiderRoot .uii-rank-controls select{font-size:clamp(12px,3.6vw,14px)}
+ #usInsiderRoot .uii-card{padding:10px}
+ #usInsiderRoot .uii-rank table{min-width:0}
+}
