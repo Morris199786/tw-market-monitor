@@ -1,4 +1,4 @@
-name: US Insider Monitor
+name: US Ownership Monitor
 on:
   workflow_dispatch:
     inputs:
@@ -99,7 +99,7 @@ jobs:
                   print(r.status_code,url,flush=True);r.close()
               except requests.RequestException as e: print(type(e).__name__,url,flush=True)
           PY
-      - name: Fetch SEC filings and calculate returns
+      - name: Update insider transactions, US stock prices and returns
         env:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT || vars.SEC_USER_AGENT }}
           LOOKBACK: ${{ inputs.days || '400' }}
@@ -155,6 +155,74 @@ jobs:
             fi
             git rebase "origin/$branch" || { git rebase --abort; exit 1; }
             git push origin HEAD:"$branch" && exit 0
+            sleep 3
+          done
+          exit 1
+
+  institutional:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && !contains(github.event.head_commit.message, '[ownership-audit]')))
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install requests pypdf yfinance
+      - name: Validate and update 13F incremental filings
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT || vars.SEC_USER_AGENT }}
+          SEC_13F_INCREMENTAL: '1'
+        run: |
+          python -m py_compile scripts/update_us_institutional.py scripts/us_13f_reconcile.py
+          python tests/test_us_13f_reconcile.py
+          cp data/us_insider/institutional.json /tmp/13f-prior.json
+          python scripts/update_us_institutional.py
+          python - <<'PY'
+          import json,gzip,hashlib
+          from pathlib import Path
+          root=Path('data/us_insider')
+          old=json.load(open('/tmp/13f-prior.json'))
+          d=json.loads((root/'institutional.json').read_text())
+          assert set(old['coverage'])==set(d['coverage'])
+          assert d['latest_period']>=old['latest_period']
+          assert set(old['summary'])<=set(d['summary'])
+          assert d['manager_name_coverage']==d['row_count']
+          assert 'incremental_audit' in d
+          n=0
+          for ticker,m in d['shards'].items():
+              b=(root/m['file']).read_bytes()
+              assert hashlib.sha256(b).hexdigest()==m['sha256']
+              rr=json.loads(b)['rows']
+              assert len(rr)==m['count']
+              assert all(x['shares']-x['previous_shares']==x['change'] for x in rr)
+              n+=len(rr)
+          assert n==d['row_count']
+          seen=set()
+          for p in (root/'institutional_raw').glob('20*.json.gz'):
+              for x in json.load(gzip.open(p,'rt')):
+                  assert x['accession'] not in seen
+                  seen.add(x['accession'])
+          assert len(seen)>=43000
+          print('13F incremental:',d['incremental_audit'],'total accessions:',len(seen))
+          PY
+      - name: Publish verified 13F data and permanent checkpoints
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/us_insider/institutional.json data/us_insider/institutional_stocks data/us_insider/institutional_raw
+          git diff --cached --quiet && exit 0
+          git commit -m "Update incremental 13F holdings"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git diff --quiet HEAD origin/main -- scripts/update_us_institutional.py scripts/us_13f_reconcile.py data/us_insider/watchlist.json || exit 1
+            git rebase origin/main || { git rebase --abort; exit 1; }
+            git push origin HEAD:main && exit 0
             sleep 3
           done
           exit 1
