@@ -24,6 +24,7 @@ jobs:
         env:
           BUYBACK_REPAIR_CACHE: '1'
           BUYBACK_CACHE_ONLY: '1'
+          BUYBACK_TARGET_REFRESH: 'SMCI,GLW,PANW'
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT || vars.SEC_USER_AGENT }}
         run: |
           cp data/us_insider/buybacks.json /tmp/buybacks-prior.json
@@ -66,8 +67,11 @@ jobs:
           assert any(r['ticker']=='INTC' and r['kind']=='remaining' and r['value']==7200000000 and r['end']=='2026-09-26' for r in sup)
           assert set(new['quarter_gap_audit'])==set(new['coverage'])
           assert new['collection_audit']['rescanned_issuers']==0
-          assert new['collection_audit']['targeted_periodic_refresh']==0
-          assert all(any(r['ticker']==t and r['kind']=='shares' and r['value']==0 and r['end']==end for r in sup) for t,end in [('SMCI','2026-09-30'),('GLW','2026-09-30'),('PANW','2026-10-31')]), 'Explicit zero source regression'
+          assert new['collection_audit']['targeted_periodic_refresh']<=3
+          for t in ('SMCI','GLW','PANW'):
+           print('Zero source diagnostic:',t,new['quarter_gap_audit'][t],[(r['end'],r['value'],r.get('source')) for r in sup if r['ticker']==t and r['kind']=='shares'],flush=True)
+          missing_zero=[(t,end) for t,end in [('SMCI','2026-09-30'),('GLW','2026-09-30'),('PANW','2026-10-31')] if not any(r['ticker']==t and r['kind']=='shares' and r['value']==0 and r['end']==end and r.get('period_scope')=='quarter' for r in sup)]
+          assert not missing_zero, f'Explicit zero source regression: {missing_zero}'
           for t,v in new['quarter_gap_audit'].items():
            print('Issuer quarter audit:', t, v['status'], v['latest_usable_quarter'], v['missing'])
           assert any(r['ticker']=='VIAV' and r['kind']=='shares' and r['end']=='2026-10-03' and r['value']==3900000 for r in sup), 'VIAVI source regression'
