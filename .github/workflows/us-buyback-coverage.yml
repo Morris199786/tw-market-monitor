@@ -42,7 +42,14 @@ jobs:
           print('Verification:', new['verification']['summary'])
           print('Filing audit:', Counter(new['filing_audit'].values()))
           print(Counter(new['coverage'].values()))
-          print('Remaining:', [t for t,v in new['coverage'].items() if v!='tagged'])
+          print('Remaining tagged:', [t for t,v in new['coverage'].items() if v!='tagged'])
+          sup=new['supplemental_rows']
+          assert all(r['url'].startswith('https://www.sec.gov/') and r.get('evidence') and r['value']>=0 for r in sup)
+          assert new['structured_coverage']['INTC']['actual']
+          assert any(r['ticker']=='INTC' and r['kind']=='remaining' and r['value']==7200000000 and r['end']=='2026-09-26' for r in sup)
+          print('Structured actual issuers:',sum(v['actual'] for v in new['structured_coverage'].values()))
+          print('Authorization issuers:',sum(v['authorization'] for v in new['structured_coverage'].values()))
+          print('Remaining issuers:',sum(v['remaining'] for v in new['structured_coverage'].values()))
           PY
       - name: Publish
         run: |
