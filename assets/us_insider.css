@@ -250,3 +250,13 @@ html[data-theme=dark] #usInsiderRoot{--uii-accent:#8dbcf0;--uii-selected:#34506e
  #usInsiderRoot .uii-institution-table .uii-inst-filed{width:14%}
  #usInsiderRoot .uii-institution-table td:last-child{font-size:.85em}
 }
+
+/* 13F numeric cells: keep magnitude suffix attached to its number. */
+#usInsiderRoot .uii-scroll.uii-institution-table td:nth-child(2),#usInsiderRoot .uii-scroll.uii-institution-table td:nth-child(3){white-space:nowrap;overflow-wrap:normal;word-break:normal;text-align:right;min-width:0;max-width:none;font-variant-numeric:tabular-nums}
+@media(max-width:650px){
+ #usInsiderRoot .uii-institution-table .uii-inst-name{width:27%}
+ #usInsiderRoot .uii-institution-table .uii-inst-prev,#usInsiderRoot .uii-institution-table .uii-inst-current{width:18%}
+ #usInsiderRoot .uii-institution-table .uii-inst-change{width:25%}
+ #usInsiderRoot .uii-institution-table .uii-inst-filed{width:12%}
+ #usInsiderRoot .uii-scroll.uii-institution-table td:nth-child(2),#usInsiderRoot .uii-scroll.uii-institution-table td:nth-child(3){font-size:clamp(9px,2.65vw,12px);padding-left:1px;padding-right:2px}
+}
