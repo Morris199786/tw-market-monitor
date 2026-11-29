@@ -72,52 +72,67 @@ def main():
  candidates=set(cusips)
  import os
  snapshot_dir=os.environ.get("SEC_13F_SNAPSHOT_DIR")
+ incremental=os.environ.get("SEC_13F_INCREMENTAL")=="1" and not snapshot_dir
+ cached=[]; cached_ids=set(); prior={}
+ if incremental:
+  import gzip
+  prior=json.loads((ROOT/"institutional.json").read_text())
+  for path in sorted((ROOT/"institutional_raw").glob("20*.json.gz")):
+   with gzip.open(path,"rt",encoding="utf-8") as f: cached.extend(json.load(f))
+  cached_ids={e["accession"] for e in cached}
+  if len(cached_ids)!=len(cached) or len(cached_ids)<43000 or set(prior["coverage"])!=watch or any(set(e["positions"])-candidates for e in cached):raise RuntimeError("Invalid or incompatible 13F baseline; explicit rebuild required")
+  sources=list(prior.get("sources",[]))
  cutoff=(now-dt.timedelta(days=460)).isoformat()
  if not snapshot_dir:
-  page=get(SEC+"/data-research/sec-markets-data/form-13f-data-sets").text
-  links=list(dict.fromkeys(urljoin(SEC,x) for x in re.findall(r'href=["\']([^"\']+\.zip)["\']',page,re.I) if "13f" in x.lower()))
-  def archive_end(url):
-   m=re.search(r'-(\d{2}[a-z]{3}\d{4})_form13f\.zip$',url,re.I)
-   if m:
-    try:return dt.datetime.strptime(m.group(1),"%d%b%Y").date()
-    except ValueError:pass
-   m=re.search(r'(20\d{2})q([1-4])_form13f\.zip$',url,re.I)
-   if m:
-    y,q=map(int,m.groups())
-    return dt.date(y+int(q==4),q*3%12+1,1)-dt.timedelta(days=1)
-   return dt.date.min
-  links=sorted((u for u in links if archive_end(u)>dt.date.min),key=archive_end,reverse=True)
-  if len(links)<4:raise RuntimeError("Cannot identify recent SEC archives: "+str(links))
-  cutoff=(now-dt.timedelta(days=460)).isoformat()
-  for url in links[:5]:
-   r=get(url)
-   if r is None:raise RuntimeError("Missing advertised dataset "+url)
-   z=zipfile.ZipFile(io.BytesIO(r.content));sources.append(url)
-   for x in table(z,"SUBMISSION.tsv"):
-    if x.get("SUBMISSIONTYPE") not in ("13F-HR","13F-HR/A"):continue
-    acc=x.get("ACCESSION_NUMBER");filings[acc]=dict(cik=x.get("CIK"),period=x.get("PERIODOFREPORT"),filed=x.get("FILING_DATE"),form=x.get("SUBMISSIONTYPE"))
-   for x in table(z,"COVERPAGE.tsv"):
-    acc=x.get("ACCESSION_NUMBER")
-    if acc in filings:
-     f=filings[acc];f["manager_name"]=(x.get("FILINGMANAGER_NAME") or "").strip()
-     f["amendment_type"]=x.get("AMENDMENTTYPE");f["amendment_number"]=x.get("AMENDMENTNO")
-     f["report_type"]=x.get("REPORTTYPE")
-   for x in table(z,"SUMMARYPAGE.tsv"):
-    acc=x.get("ACCESSION_NUMBER")
-    if acc in filings:filings[acc]["confidential"]=x.get("ISCONFIDENTIALOMITTED")
-   for x in table(z,"INFOTABLE.tsv"):
-    acc=x.get("ACCESSION_NUMBER");cusip=x.get("CUSIP","").strip().upper()
-    if acc not in filings or (x.get("PUTCALL") or "").strip() or x.get("SSHPRNAMTTYPE")!="SH":continue
-    if cusip not in candidates:continue
-    try:
-     positions[(acc,cusip)]+=int(float(x["SSHPRNAMT"]))
-     if x.get("VALUE"):market_values[(acc,cusip)]+=int(float(x["VALUE"]))
-    except (ValueError,KeyError):continue
-  if len(sources)<2 or not positions:raise RuntimeError("No matched official holdings; preserve prior output")
+  if not incremental:
+   page=get(SEC+"/data-research/sec-markets-data/form-13f-data-sets").text
+   links=list(dict.fromkeys(urljoin(SEC,x) for x in re.findall(r'href=["\']([^"\']+\.zip)["\']',page,re.I) if "13f" in x.lower()))
+   def archive_end(url):
+    m=re.search(r'-(\d{2}[a-z]{3}\d{4})_form13f\.zip$',url,re.I)
+    if m:
+     try:return dt.datetime.strptime(m.group(1),"%d%b%Y").date()
+     except ValueError:pass
+    m=re.search(r'(20\d{2})q([1-4])_form13f\.zip$',url,re.I)
+    if m:
+     y,q=map(int,m.groups())
+     return dt.date(y+int(q==4),q*3%12+1,1)-dt.timedelta(days=1)
+    return dt.date.min
+   links=sorted((u for u in links if archive_end(u)>dt.date.min),key=archive_end,reverse=True)
+   if len(links)<4:raise RuntimeError("Cannot identify recent SEC archives: "+str(links))
+   cutoff=(now-dt.timedelta(days=460)).isoformat()
+   for url in links[:5]:
+    r=get(url)
+    if r is None:raise RuntimeError("Missing advertised dataset "+url)
+    z=zipfile.ZipFile(io.BytesIO(r.content));sources.append(url)
+    for x in table(z,"SUBMISSION.tsv"):
+     if x.get("SUBMISSIONTYPE") not in ("13F-HR","13F-HR/A"):continue
+     acc=x.get("ACCESSION_NUMBER");filings[acc]=dict(cik=x.get("CIK"),period=x.get("PERIODOFREPORT"),filed=x.get("FILING_DATE"),form=x.get("SUBMISSIONTYPE"))
+    for x in table(z,"COVERPAGE.tsv"):
+     acc=x.get("ACCESSION_NUMBER")
+     if acc in filings:
+      f=filings[acc];f["manager_name"]=(x.get("FILINGMANAGER_NAME") or "").strip()
+      f["amendment_type"]=x.get("AMENDMENTTYPE");f["amendment_number"]=x.get("AMENDMENTNO")
+      f["report_type"]=x.get("REPORTTYPE")
+    for x in table(z,"SUMMARYPAGE.tsv"):
+     acc=x.get("ACCESSION_NUMBER")
+     if acc in filings:filings[acc]["confidential"]=x.get("ISCONFIDENTIALOMITTED")
+    for x in table(z,"INFOTABLE.tsv"):
+     acc=x.get("ACCESSION_NUMBER");cusip=x.get("CUSIP","").strip().upper()
+     if acc not in filings or (x.get("PUTCALL") or "").strip() or x.get("SSHPRNAMTTYPE")!="SH":continue
+     if cusip not in candidates:continue
+     try:
+      positions[(acc,cusip)]+=int(float(x["SSHPRNAMT"]))
+      if x.get("VALUE"):market_values[(acc,cusip)]+=int(float(x["VALUE"]))
+     except (ValueError,KeyError):continue
+   if len(sources)<2 or not positions:raise RuntimeError("No matched official holdings; preserve prior output")
   # Bridge the gap between published bulk archives and the current filing index.
   # Use complete submission text (one request per accession), not guessed XML names.
   from xml.etree import ElementTree as ET
-  archive_last=archive_end(links[0])
+  if incremental:
+   last=dt.date.fromisoformat(prior.get("incremental_scan_through") or prior["updated_at"][:10])
+   scan_start=min(now-dt.timedelta(days=3),last-dt.timedelta(days=3)) if (now-last).days>3 else now-dt.timedelta(days=3)
+   archive_last=scan_start-dt.timedelta(days=1)
+  else:archive_last=archive_end(links[0])
   idx_sources=[]
   bridge_total=0; bridge_ok=0; bridge_failed=[]
   if archive_last<now:
@@ -133,7 +148,7 @@ def main():
      if len(fields)!=5 or fields[2] not in ("13F-HR","13F-HR/A") or fields[3]<start.isoformat():continue
      cik,name,form,filed,path=fields
      acc=path.rsplit("/",1)[-1].removesuffix(".txt")
-     if acc in filings:continue
+     if acc in filings or acc in cached_ids:continue
      bridge_total+=1
      try:
       try:
@@ -166,6 +181,9 @@ def main():
       period=cover.findtext(".//periodOfReport") or cover.findtext(".//reportCalendarOrQuarter")
       if not period:raise ValueError("Missing reporting period")
       if not tables and form=="13F-HR":raise ValueError("Missing holdings table")
+      if incremental:
+       total=cover.findtext(".//tableEntryTotal")
+       if total is None or int(total)!=sum(len(t.findall("infoTable")) for t in tables):raise ValueError("Incomplete holdings table")
       local=defaultdict(int); local_values=defaultdict(int)
       for root in tables:
        for x in root.findall("infoTable"):
@@ -186,7 +204,12 @@ def main():
     if q==5:year+=1;q=1
    print("EDGAR bridge:",bridge_ok,"/",bridge_total,"failed examples:",bridge_failed[:12],flush=True)
    if bridge_failed:raise RuntimeError("Incomplete latest filing bridge; preserve published data")
-   sources.extend(idx_sources)
+   sources=list(dict.fromkeys(sources+idx_sources))
+  if incremental and not filings:
+   prior["incremental_scan_through"]=now.isoformat()
+   prior["incremental_audit"]={"scan_start":scan_start.isoformat(),"downloaded":0,"cached":len(cached_ids)}
+   tmp=ROOT/"institutional.tmp";tmp.write_text(json.dumps(prior,ensure_ascii=False,allow_nan=False,separators=(",",":")));tmp.replace(ROOT/"institutional.json")
+   print("13F incremental: no new filings; skipped recomputation",flush=True);return
  else:
   bridge_ok=9804
   sources=["https://github.com/Morris199786/tw-market-monitor/actions/runs/46155113153/artifacts/15270192154"]
@@ -210,11 +233,14 @@ def main():
     grouped_raw[e["period"]].append(e);entries[(e["cik"],e["period"])].append(e)
   if len(grouped_raw)!=5 or sum(map(len,grouped_raw.values()))<43000:raise RuntimeError("Incomplete recovered snapshots")
  else:
+  if incremental:
+   for e in cached:
+    grouped_raw[e["period"]].append(e);entries[(e["cik"],e["period"])].append(e)
   raw_by_acc=defaultdict(dict)
   for (acc,c),n in positions.items():raw_by_acc[acc][c]=[n,market_values.get((acc,c))]
   for acc,f in filings.items():
    p=iso(f["period"]);d=iso(f["filed"])
-   if not p or not d or not f["cik"] or p<cutoff or p>now.isoformat():continue
+   if not p or not d or not f["cik"] or (p<cutoff and not incremental) or p>now.isoformat():continue
    cik=str(f["cik"]).zfill(10)
    safe=str(f.get("report_type") or "").strip().upper()=="13F HOLDINGS REPORT" and str(f.get("confidential") or "").strip().upper() in ("N","NO","FALSE","0")
    e=dict(f,accession=acc,cik=cik,period=p,filed=d,absence_safe=safe,positions=raw_by_acc.get(acc,{}))
@@ -231,7 +257,7 @@ def main():
  effective={};audit=defaultdict(int)
  for k,es in entries.items():
   state,status=reconcile(es)
-  if state is None and snapshot_dir:
+  if state is None and (snapshot_dir or incremental):
    repair_stats["target_groups"]+=1
    target=reviewed.get(k)
    # Only use a diagnosis if its accession set is unchanged.
@@ -297,6 +323,9 @@ def main():
  print("Verified identifiers:",len(set(cusips.values())),"actual historical holdings coverage:",len(actual_coverage),"rows:",len(rows),"latest:",max(r["period"] for r in rows),flush=True)
  payload=dict(updated_at=dt.datetime.now(dt.timezone.utc).isoformat(),sources=sources,rows=rows,coverage=actual_coverage,identifier_coverage=sorted(set(cusips.values())),uncovered_holdings=sorted(watch-set(actual_coverage)),unmapped=sorted(watch-set(cusips.values())),expected_period=latest_expected.isoformat(),latest_period=max(x["period"] for x in rows),missing_expected_period=max(x["period"] for x in rows)<latest_expected.isoformat(),note="部分異常申報僅保留可驗證的個別證券；隔離證券及不完整申報不得推定零持股。比較可核對的相鄰季度普通股公開申報；新申報與不再申報不等於實際從零買入或清倉。無法核對的修正申報、保密或不完整報告不推定零持股；拆股已調整。13F 非即時交易。")
  if payload["missing_expected_period"]:raise RuntimeError("Latest expected quarter absent; preserve published data")
+ if incremental:
+  payload["incremental_scan_through"]=now.isoformat()
+  payload["incremental_audit"]={"scan_start":scan_start.isoformat(),"downloaded":bridge_ok,"cached":len(cached_ids)}
  payload["bridge_filing_count"]=bridge_ok
  payload["reconciliation_audit"]=dict(audit)
  payload["targeted_repair"]=repair_stats
