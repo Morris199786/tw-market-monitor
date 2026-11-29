@@ -1,0 +1,544 @@
+{
+ "ticker": "AMD",
+ "filing": {
+  "accession": "0000002488-25-000166",
+  "form": "10-Q",
+  "filed": "2025-11-05",
+  "period": "2025-09-27",
+  "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248825000166/amd-20250927.htm",
+  "items": "",
+  "review_status": "pending",
+  "cik": 2488
+ },
+ "status": "extracted",
+ "rows": [
+  {
+   "ticker": "AMD",
+   "kind": "payments",
+   "value": 1316000000.0,
+   "unit": "USD",
+   "start": "2024-12-29",
+   "end": "2025-09-27",
+   "filed": "2025-11-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248825000166/amd-20250927.htm",
+   "accession": "0000002488-25-000166",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "AMD",
+    "accession": "0000002488-25-000166",
+    "filed": "2025-11-05",
+    "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248825000166/amd-20250927.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0000002488",
+     "startdate": "2024-12-29",
+     "enddate": "2025-09-27",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "1,316",
+    "scale": "6",
+    "sign": null,
+    "format": "ixt:num-dot-decimal",
+    "fact_id": "f-276"
+   }
+  },
+  {
+   "ticker": "AMD",
+   "kind": "payments",
+   "value": 606000000.0,
+   "unit": "USD",
+   "start": "2023-12-31",
+   "end": "2024-09-28",
+   "filed": "2025-11-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248825000166/amd-20250927.htm",
+   "accession": "0000002488-25-000166",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "AMD",
+    "accession": "0000002488-25-000166",
+    "filed": "2025-11-05",
+    "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248825000166/amd-20250927.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0000002488",
+     "startdate": "2023-12-31",
+     "enddate": "2024-09-28",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "606",
+    "scale": "6",
+    "sign": null,
+    "format": null,
+    "fact_id": "f-277"
+   }
+  }
+ ],
+ "supplemental": [
+  {
+   "ticker": "AMD",
+   "filed": "2025-11-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248825000166/amd-20250927.htm",
+   "source": "sec_filing_text",
+   "taxonomy": "filing",
+   "evidence": "As of September 27, 2025, $ 9.4 billion remained available for future stock repurchases under the Repurchase Program.",
+   "kind": "remaining",
+   "value": 9400000000,
+   "unit": "USD",
+   "end": "2025-09-27",
+   "tag": "explicit_remaining",
+   "period_scope": "as_of",
+   "basis": "authorization"
+  }
+ ],
+ "candidates": [
+  {
+   "ticker": "AMD",
+   "accession": "0000002488-25-000166",
+   "filed": "2025-11-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248825000166/amd-20250927.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0000002488",
+    "startdate": "2024-12-29",
+    "enddate": "2025-09-27",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "1,316",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-276"
+  },
+  {
+   "ticker": "AMD",
+   "accession": "0000002488-25-000166",
+   "filed": "2025-11-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248825000166/amd-20250927.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0000002488",
+    "startdate": "2023-12-31",
+    "enddate": "2024-09-28",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "606",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-277"
+  },
+  {
+   "ticker": "AMD",
+   "accession": "0000002488-25-000166",
+   "filed": "2025-11-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248825000166/amd-20250927.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodValue",
+   "context": {
+    "identifier": "0000002488",
+    "startdate": "2025-06-29",
+    "enddate": "2025-09-27",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:TreasuryStockCommonMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "81",
+   "scale": "6",
+   "sign": "-",
+   "format": null,
+   "fact_id": "f-336"
+  },
+  {
+   "ticker": "AMD",
+   "accession": "0000002488-25-000166",
+   "filed": "2025-11-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248825000166/amd-20250927.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodValue",
+   "context": {
+    "identifier": "0000002488",
+    "startdate": "2024-06-30",
+    "enddate": "2024-09-28",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:TreasuryStockCommonMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "250",
+   "scale": "6",
+   "sign": "-",
+   "format": null,
+   "fact_id": "f-337"
+  },
+  {
+   "ticker": "AMD",
+   "accession": "0000002488-25-000166",
+   "filed": "2025-11-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248825000166/amd-20250927.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodValue",
+   "context": {
+    "identifier": "0000002488",
+    "startdate": "2024-12-29",
+    "enddate": "2025-09-27",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:TreasuryStockCommonMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "1,317",
+   "scale": "6",
+   "sign": "-",
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-338"
+  },
+  {
+   "ticker": "AMD",
+   "accession": "0000002488-25-000166",
+   "filed": "2025-11-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248825000166/amd-20250927.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodValue",
+   "context": {
+    "identifier": "0000002488",
+    "startdate": "2023-12-31",
+    "enddate": "2024-09-28",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:TreasuryStockCommonMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "606",
+   "scale": "6",
+   "sign": "-",
+   "format": null,
+   "fact_id": "f-339"
+  },
+  {
+   "ticker": "AMD",
+   "accession": "0000002488-25-000166",
+   "filed": "2025-11-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248825000166/amd-20250927.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+   "context": {
+    "identifier": "0000002488",
+    "startdate": "2025-06-29",
+    "enddate": "2025-09-27",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementClassOfStockAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "—",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:fixed-zero",
+   "fact_id": "f-922"
+  },
+  {
+   "ticker": "AMD",
+   "accession": "0000002488-25-000166",
+   "filed": "2025-11-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248825000166/amd-20250927.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+   "context": {
+    "identifier": "0000002488",
+    "startdate": "2024-06-30",
+    "enddate": "2024-09-28",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementClassOfStockAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "2",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-923"
+  },
+  {
+   "ticker": "AMD",
+   "accession": "0000002488-25-000166",
+   "filed": "2025-11-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248825000166/amd-20250927.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+   "context": {
+    "identifier": "0000002488",
+    "startdate": "2024-12-29",
+    "enddate": "2025-09-27",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementClassOfStockAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "12",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-924"
+  },
+  {
+   "ticker": "AMD",
+   "accession": "0000002488-25-000166",
+   "filed": "2025-11-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248825000166/amd-20250927.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+   "context": {
+    "identifier": "0000002488",
+    "startdate": "2023-12-31",
+    "enddate": "2024-09-28",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementClassOfStockAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "4",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-925"
+  },
+  {
+   "ticker": "AMD",
+   "accession": "0000002488-25-000166",
+   "filed": "2025-11-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248825000166/amd-20250927.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0000002488",
+    "instant": "2025-09-27",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "14",
+   "scale": "9",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-934"
+  },
+  {
+   "ticker": "AMD",
+   "accession": "0000002488-25-000166",
+   "filed": "2025-11-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248825000166/amd-20250927.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+   "context": {
+    "identifier": "0000002488",
+    "startdate": "2024-12-29",
+    "enddate": "2025-09-27",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementClassOfStockAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "12",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-935"
+  },
+  {
+   "ticker": "AMD",
+   "accession": "0000002488-25-000166",
+   "filed": "2025-11-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248825000166/amd-20250927.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodValue",
+   "context": {
+    "identifier": "0000002488",
+    "startdate": "2025-06-29",
+    "enddate": "2025-09-27",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "89",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-936"
+  },
+  {
+   "ticker": "AMD",
+   "accession": "0000002488-25-000166",
+   "filed": "2025-11-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248825000166/amd-20250927.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodValue",
+   "context": {
+    "identifier": "0000002488",
+    "startdate": "2024-12-29",
+    "enddate": "2025-09-27",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "1.3",
+   "scale": "9",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-937"
+  },
+  {
+   "ticker": "AMD",
+   "accession": "0000002488-25-000166",
+   "filed": "2025-11-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248825000166/amd-20250927.htm",
+   "tag": "us-gaap:StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+   "context": {
+    "identifier": "0000002488",
+    "instant": "2025-09-27",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "9.4",
+   "scale": "9",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-938"
+  },
+  {
+   "ticker": "AMD",
+   "accession": "0000002488-25-000166",
+   "filed": "2025-11-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248825000166/amd-20250927.htm",
+   "tag": "us-gaap:StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+   "context": {
+    "identifier": "0000002488",
+    "instant": "2025-09-27",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "9.4",
+   "scale": "9",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-993"
+  }
+ ],
+ "evidence": {
+  "form": "10-Q",
+  "period": "2025-09-27",
+  "filed": "2025-11-05",
+  "url": "https://www.sec.gov/Archives/edgar/data/2488/000000248825000166/amd-20250927.htm",
+  "currency": "USD",
+  "tables": [
+   [
+    [
+     "",
+     "Total Number of Shares Repurchased",
+     "",
+     "Average Price Paid per Share",
+     "",
+     "Total Number of Shares Repurchased as Part of Publicly Announced Program",
+     "",
+     "Approximate Dollar Value of Shares That May Yet be Purchased Under the Program"
+    ],
+    [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "(In millions)"
+    ],
+    [
+     "Jun 29, 2025 to Jul. 26, 2025",
+     "—",
+     "",
+     "",
+     "$",
+     "—",
+     "",
+     "",
+     "—",
+     "",
+     "",
+     "$",
+     "—",
+     ""
+    ],
+    [
+     "Jul. 27, 2025 to Aug 23, 2025",
+     "—",
+     "",
+     "",
+     "$",
+     "—",
+     "",
+     "",
+     "—",
+     "",
+     "",
+     "$",
+     "—",
+     ""
+    ],
+    [
+     "Aug 24, 2025 to Sep. 27, 2025",
+     "576,189",
+     "",
+     "",
+     "$",
+     "154.34",
+     "",
+     "",
+     "576,189",
+     "",
+     "",
+     "$",
+     "9,376",
+     ""
+    ],
+    [
+     "Total",
+     "576,189",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   ]
+  ],
+  "passages": [
+   "On May 13, 2025, the Company’s board of directors approved a new $6 billion share repurchase program. The authorization is in addition to the Company’s existing share repurchase program (collectively, the Repurchase Program), increasing the total repurchase authority to $ 14 billion. During the three and nine months ended September 27, 2025, the Company repurchased 0.6 million and 12 million shares of its common stock under the Repurchase Program for $ 89 million and $ 1.3 billion, respectively. The repurchased amounts do not include the 1% excise tax on stock repurchases enacted by the Inflation Reduction Act of 2022. As of September 27, 2025, $ 9.4 billion remained available for future stock repurchases under the Repurchase Program. The Repurchase Program does not obligate the Company to acquire any common stock, has no termination date and may be suspended or discontinued at any time.",
+   "We have an approved stock repurchase program that authorizes repurchases of up to $14 billion of our common stock (Repurchase Program). As of September 27, 2025, $ 9.4 billion remained available for future stock repurchases under the Repurchase Program. The Repurchase Program does not obligate us to acquire any common stock, has no termination date and may be suspended or discontinued at any time. Our stock repurchases could affect the trading price of our stock, the volatility of our stock price, reduce our cash reserves, and may be suspended or discontinued at any time, which may result in a decrease in our stock price.",
+   "We have an approved stock repurchase program authorizing repurchases of up to $14 billion of our common stock (Repurchase Program). We expect to fund repurchases through cash generated from operations. Our Repurchase Program does not obligate us to acquire any common stock, has no termination date and may be suspended or discontinued at any time."
+  ]
+ }
+}

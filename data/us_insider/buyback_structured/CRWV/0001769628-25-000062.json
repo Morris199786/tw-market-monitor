@@ -1,0 +1,161 @@
+{
+ "ticker": "CRWV",
+ "filing": {
+  "accession": "0001769628-25-000062",
+  "form": "10-Q",
+  "filed": "2025-11-13",
+  "period": "2025-09-30",
+  "url": "https://www.sec.gov/Archives/edgar/data/1769628/000176962825000062/crwv-20250930.htm",
+  "items": "",
+  "review_status": "pending",
+  "cik": 1769628
+ },
+ "status": "extracted",
+ "rows": [
+  {
+   "ticker": "CRWV",
+   "kind": "payments",
+   "value": 1470000.0,
+   "unit": "USD",
+   "start": "2024-01-01",
+   "end": "2024-09-30",
+   "filed": "2025-11-13",
+   "url": "https://www.sec.gov/Archives/edgar/data/1769628/000176962825000062/crwv-20250930.htm",
+   "accession": "0001769628-25-000062",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "CRWV",
+    "accession": "0001769628-25-000062",
+    "filed": "2025-11-13",
+    "url": "https://www.sec.gov/Archives/edgar/data/1769628/000176962825000062/crwv-20250930.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0001769628",
+     "startdate": "2024-01-01",
+     "enddate": "2024-09-30",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "1,470",
+    "scale": "3",
+    "sign": null,
+    "format": "ixt:num-dot-decimal",
+    "fact_id": "f-541"
+   }
+  }
+ ],
+ "supplemental": [],
+ "candidates": [
+  {
+   "ticker": "CRWV",
+   "accession": "0001769628-25-000062",
+   "filed": "2025-11-13",
+   "url": "https://www.sec.gov/Archives/edgar/data/1769628/000176962825000062/crwv-20250930.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+   "context": {
+    "identifier": "0001769628",
+    "startdate": "2024-04-01",
+    "enddate": "2024-06-30",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "2,105",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-418"
+  },
+  {
+   "ticker": "CRWV",
+   "accession": "0001769628-25-000062",
+   "filed": "2025-11-13",
+   "url": "https://www.sec.gov/Archives/edgar/data/1769628/000176962825000062/crwv-20250930.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001769628",
+    "startdate": "2025-01-01",
+    "enddate": "2025-09-30",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "—",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:fixed-zero",
+   "fact_id": "f-540"
+  },
+  {
+   "ticker": "CRWV",
+   "accession": "0001769628-25-000062",
+   "filed": "2025-11-13",
+   "url": "https://www.sec.gov/Archives/edgar/data/1769628/000176962825000062/crwv-20250930.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001769628",
+    "startdate": "2024-01-01",
+    "enddate": "2024-09-30",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "1,470",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-541"
+  },
+  {
+   "ticker": "CRWV",
+   "accession": "0001769628-25-000062",
+   "filed": "2025-11-13",
+   "url": "https://www.sec.gov/Archives/edgar/data/1769628/000176962825000062/crwv-20250930.htm",
+   "tag": "us-gaap:DebtInstrumentRepurchaseAmount",
+   "context": {
+    "identifier": "0001769628",
+    "instant": "2024-07-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:RelatedPartyTransactionsByRelatedPartyAxis",
+      "member": "us-gaap:RelatedPartyMember"
+     },
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "crwv:A2022SeniorSecuredNotesMember"
+     },
+     {
+      "axis": "us-gaap:RelatedPartyTransactionAxis",
+      "member": "crwv:SeniorSecuredNotesInvolvingMagnetarMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "137",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1373"
+  }
+ ],
+ "evidence": {
+  "form": "10-Q",
+  "period": "2025-09-30",
+  "filed": "2025-11-13",
+  "url": "https://www.sec.gov/Archives/edgar/data/1769628/000176962825000062/crwv-20250930.htm",
+  "currency": "USD",
+  "tables": [],
+  "passages": [
+   "In connection with the acquisition, the Company entered into compensation arrangements for stock-based awards with a value totaling $ 123 million. Of this amount, $ 33 million was recognized in the total purchase price. $ 6 million was recognized as compensation expense on the acquisition date and $ 5 million was recorded as additional compensation expense during the three months ended June 30, 2025. The remaining compensation expense of $ 79 million will be recognized on a straight-line basis over the respective awards' remaining requisite service period. Certain stock-based awards are in the form of restricted stock awards (\"RSAs\"). The RSAs represent legally outstanding common shares that are subject to service-based vesting conditions and repurchase rights held by the Company, which lapse upon vesting.",
+   "Company by offering those eligible persons an opportunity to participate in the Company's future performance through the grant of awards of common stock. The total number of shares authorized by the Board to be issued under the 2019 Plan was 73,637,600 shares as of December 31, 2024. Prior to the Company's IPO, in the event that shares previously issued under the 2019 Plan were reacquired by the Company pursuant to a forfeiture provision, right of first refusal, or repurchase by the Company, such shares were added back to the number of shares then available for issuance under the 2019 Plan. As of December 31, 2024, 3,750,480 shares were available for issuance under the 2019 Plan. In March 2025, in connection with the IPO and the adoption of the 2025 Plan (as defined below), the Company ceased granting awards under the 2019 Plan. Following the effective date of the 2025 Plan, any outstanding awards granted under the 2019 Plan remain subject to the terms of the 2019 Plan, and any shares that are forfeited or repurchased by the Company under the 2019 Plan will be automatically transferred to be available for issuance under the 2025 Plan.",
+   "In March 2025, the Company adopted the 2025 Equity Incentive Plan (the \"2025 Plan\") as a successor to the 2019 Plan, which became effective in connection with the IPO. The 2025 Plan authorizes the award of incentive stock options (\"ISOs\"), nonqualified stock options (\"NQSOs\"), restricted stock awards (\"RSAs\"), stock appreciation rights, and RSUs, as well as performance and stock bonus awards. Pursuant to the 2025 Plan, the ISOs may be granted only to employees of the Company, while all other award types may be granted to employees, directors, and consultants. A total of 50,000,000 shares of the Company's Class A common stock were initially reserved, plus any reserved shares of Class A common stock not issued or subject to outstanding grants under the 2019 Plan on the effective date of the 2025 Plan. The number of shares reserved for issuance under the 2025 Plan will increase automatically on January 1 of each of 2026 through 2035 by the number of shares equal to the lesser of (a) five percent of the aggregate number of outstanding shares of all classes of common stock plus the total number of shares of Class A common stock issuable upon conversion of preferred stock (if any), in each case as of the immediately preceding December 31, or (b) such number of shares of Class A common stock as may be determined by the Board or the compensation committee of the Board (the \"Compensation Committee\"). In the event that shares previously issued under the 2025 Plan are reacquired by the Company pursuant to a forfeiture provision, right of first refusal, or repurchase by the Company, such shares shall be added back to the number of shares then available for issuance under the 2025 Plan. As of September 30, 2025, 46,370,204 shares were available for issuance under the 2025 Plan.",
+   "The Company may grant stock options to employees, contractors, or other entities in order to incentivize them to increase their efforts on behalf of the Company and to promote the success of the Company's business. Stock options may be treated as ISO or NQSO depending on the specific circumstances of an optionee's relationship with the Company and the number of stock options vesting or exercised in a calendar year. Stock options granted under the 2019 and 2025 Plans generally vest either over a three-year or four-year period. The Company may award stock options that are immediately exercisable, subject to a repurchase right. The Company may also grant stock options that allow for acceleration of vesting. The stock options granted under the 2019 and 2025 Plans will expire after ten years from the time of their grant. The Company issues Class A common stock upon the exercise of stock options. Pursuant to the equity exchange agreement between the Company and each of its co-founders, each co-founder has the right to exchange any shares of Class A common stock received upon the exercise of certain option awards granted prior to September 2024 and held by such co-founder into an equal number of shares of Class B common stock.",
+   "For example, the United States tax law legislation commonly referred to as the Tax Cuts and Jobs Act of 2017 significantly reformed the Internal Revenue Code of 1986, as amended (the \"Internal Revenue Code\"), reducing U.S. federal tax rates, making sweeping changes to rules governing international business operations, and imposing significant additional limitations on tax benefits, including the deductibility of interest and the use of net operating loss (\"NOL\") carryforwards. Subsequently, in August 2022, the Inflation Reduction Act of 2022 (the \"IRA\") was signed into law. The IRA contains certain tax measures, including a corporate alternative minimum tax of 15% on some large corporations and an excise tax of 1% on certain corporate stock buy-backs taking place after December 31, 2022. Recently, in July 2025 President Trump signed the OBBBA into law. It contains tax provisions, such as the permanent extension or revision of certain expiring provisions of the Tax Cuts and Jobs Act enacted in 2017, as well as modifications to the international tax framework and the restoration of favorable tax treatment for certain business provisions. Among other items, the tax law changes will impact us by changing the timing and amount of certain tax deductions, depreciation expense, U.S. domestic R&D expenditures and interest expense. The legislation has multiple effective dates, with certain provisions effective now and others to be implemented through 2027."
+  ]
+ }
+}

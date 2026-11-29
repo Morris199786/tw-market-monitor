@@ -1,0 +1,483 @@
+{
+ "ticker": "AVGO",
+ "filing": {
+  "accession": "0001730168-26-000016",
+  "form": "10-Q",
+  "filed": "2026-03-11",
+  "period": "2026-02-01",
+  "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000016/avgo-20260201.htm",
+  "items": "",
+  "review_status": "pending",
+  "cik": 1730168
+ },
+ "status": "extracted",
+ "rows": [
+  {
+   "ticker": "AVGO",
+   "kind": "payments",
+   "value": 7850000000.0,
+   "unit": "USD",
+   "start": "2025-11-03",
+   "end": "2026-02-01",
+   "filed": "2026-03-11",
+   "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000016/avgo-20260201.htm",
+   "accession": "0001730168-26-000016",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "AVGO",
+    "accession": "0001730168-26-000016",
+    "filed": "2026-03-11",
+    "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000016/avgo-20260201.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0001730168",
+     "startdate": "2025-11-03",
+     "enddate": "2026-02-01",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "7,850",
+    "scale": "6",
+    "sign": null,
+    "format": "ixt:num-dot-decimal",
+    "fact_id": "f-204"
+   }
+  }
+ ],
+ "supplemental": [],
+ "candidates": [
+  {
+   "ticker": "AVGO",
+   "accession": "0001730168-26-000016",
+   "filed": "2026-03-11",
+   "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000016/avgo-20260201.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001730168",
+    "startdate": "2025-11-03",
+    "enddate": "2026-02-01",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "7,850",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-204"
+  },
+  {
+   "ticker": "AVGO",
+   "accession": "0001730168-26-000016",
+   "filed": "2026-03-11",
+   "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000016/avgo-20260201.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001730168",
+    "startdate": "2024-11-04",
+    "enddate": "2025-02-02",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "—",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:fixed-zero",
+   "fact_id": "f-205"
+  },
+  {
+   "ticker": "AVGO",
+   "accession": "0001730168-26-000016",
+   "filed": "2026-03-11",
+   "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000016/avgo-20260201.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodShares",
+   "context": {
+    "identifier": "0001730168",
+    "startdate": "2025-11-03",
+    "enddate": "2026-02-01",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "23",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-237"
+  },
+  {
+   "ticker": "AVGO",
+   "accession": "0001730168-26-000016",
+   "filed": "2026-03-11",
+   "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000016/avgo-20260201.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001730168",
+    "startdate": "2025-11-03",
+    "enddate": "2026-02-01",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "—",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:fixed-zero",
+   "fact_id": "f-238"
+  },
+  {
+   "ticker": "AVGO",
+   "accession": "0001730168-26-000016",
+   "filed": "2026-03-11",
+   "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000016/avgo-20260201.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001730168",
+    "startdate": "2025-11-03",
+    "enddate": "2026-02-01",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:AdditionalPaidInCapitalMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "346",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-239"
+  },
+  {
+   "ticker": "AVGO",
+   "accession": "0001730168-26-000016",
+   "filed": "2026-03-11",
+   "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000016/avgo-20260201.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001730168",
+    "startdate": "2025-11-03",
+    "enddate": "2026-02-01",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:RetainedEarningsMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "7,504",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-240"
+  },
+  {
+   "ticker": "AVGO",
+   "accession": "0001730168-26-000016",
+   "filed": "2026-03-11",
+   "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000016/avgo-20260201.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001730168",
+    "startdate": "2025-11-03",
+    "enddate": "2026-02-01",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "7,850",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-241"
+  },
+  {
+   "ticker": "AVGO",
+   "accession": "0001730168-26-000016",
+   "filed": "2026-03-11",
+   "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000016/avgo-20260201.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0001730168",
+    "instant": "2025-04-07",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "10",
+   "scale": "9",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-798"
+  },
+  {
+   "ticker": "AVGO",
+   "accession": "0001730168-26-000016",
+   "filed": "2026-03-11",
+   "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000016/avgo-20260201.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0001730168",
+    "instant": "2026-01-08",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "11",
+   "scale": "9",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-799"
+  },
+  {
+   "ticker": "AVGO",
+   "accession": "0001730168-26-000016",
+   "filed": "2026-03-11",
+   "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000016/avgo-20260201.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodShares",
+   "context": {
+    "identifier": "0001730168",
+    "startdate": "2025-11-03",
+    "enddate": "2026-02-01",
+    "dimensions": []
+   },
+   "unit": "shares",
+   "raw": "23",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-800"
+  },
+  {
+   "ticker": "AVGO",
+   "accession": "0001730168-26-000016",
+   "filed": "2026-03-11",
+   "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000016/avgo-20260201.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001730168",
+    "startdate": "2025-11-03",
+    "enddate": "2026-02-01",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "7,850",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-801"
+  },
+  {
+   "ticker": "AVGO",
+   "accession": "0001730168-26-000016",
+   "filed": "2026-03-11",
+   "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000016/avgo-20260201.htm",
+   "tag": "us-gaap:StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+   "context": {
+    "identifier": "0001730168",
+    "instant": "2026-02-01",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "700",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-802"
+  },
+  {
+   "ticker": "AVGO",
+   "accession": "0001730168-26-000016",
+   "filed": "2026-03-11",
+   "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000016/avgo-20260201.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0001730168",
+    "instant": "2026-03-04",
+    "dimensions": [
+     {
+      "axis": "us-gaap:SubsequentEventTypeAxis",
+      "member": "us-gaap:SubsequentEventMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "10",
+   "scale": "9",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-803"
+  },
+  {
+   "ticker": "AVGO",
+   "accession": "0001730168-26-000016",
+   "filed": "2026-03-11",
+   "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000016/avgo-20260201.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0001730168",
+    "instant": "2025-04-07",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "10",
+   "scale": "9",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-899"
+  },
+  {
+   "ticker": "AVGO",
+   "accession": "0001730168-26-000016",
+   "filed": "2026-03-11",
+   "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000016/avgo-20260201.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0001730168",
+    "instant": "2026-01-08",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "11",
+   "scale": "9",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-900"
+  },
+  {
+   "ticker": "AVGO",
+   "accession": "0001730168-26-000016",
+   "filed": "2026-03-11",
+   "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000016/avgo-20260201.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0001730168",
+    "instant": "2026-03-04",
+    "dimensions": [
+     {
+      "axis": "us-gaap:SubsequentEventTypeAxis",
+      "member": "us-gaap:SubsequentEventMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "10",
+   "scale": "9",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-901"
+  }
+ ],
+ "evidence": {
+  "form": "10-Q",
+  "period": "2026-02-01",
+  "filed": "2026-03-11",
+  "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016826000016/avgo-20260201.htm",
+  "currency": "USD",
+  "tables": [
+   [
+    [
+     "Period",
+     "",
+     "Total Number of Shares Purchased",
+     "",
+     "Average Price per Share",
+     "",
+     "Total Number of Shares Purchased as Part of Publicly Announced Plan",
+     "",
+     "Approximate Dollar Value of Shares That May Yet Be Purchased Under the Plan"
+    ],
+    [
+     "",
+     "",
+     "(In millions, except per share data)"
+    ],
+    [
+     "November 3, 2025 - November 30, 2025",
+     "",
+     "—",
+     "",
+     "",
+     "$",
+     "—",
+     "",
+     "",
+     "—",
+     "",
+     "",
+     "$",
+     "7,550",
+     ""
+    ],
+    [
+     "December 1, 2025 - December 28, 2025",
+     "",
+     "15",
+     "",
+     "",
+     "$",
+     "337.23",
+     "",
+     "",
+     "15",
+     "",
+     "",
+     "$",
+     "2,550",
+     ""
+    ],
+    [
+     "December 29, 2025 - February 1, 2026",
+     "",
+     "8",
+     "",
+     "",
+     "$",
+     "345.40",
+     "",
+     "",
+     "8",
+     "",
+     "",
+     "$",
+     "700",
+     ""
+    ],
+    [
+     "",
+     "",
+     "23",
+     "",
+     "",
+     "$",
+     "340.15",
+     "",
+     "",
+     "23",
+     "",
+     "",
+     ""
+    ]
+   ]
+  ],
+  "passages": [
+   "In April 2025, our Board of Directors authorized a stock repurchase program to repurchase up to $ 10 billion of our common stock through December 31, 2025, which was subsequently extended through December 31, 2026 and increased to $ 11 billion. During the fiscal quarter ended February 1, 2026, we repurchased and retired 23 million shares for $ 7,850 million. As of February 1, 2026, $ 700 million of the authorized amount remained available for repurchase under this program.",
+   "Subsequent to the fiscal quarter ended February 1, 2026, our Board of Directors in March 2026 authorized a stock repurchase program to repurchase up to $ 10 billion of our common stock from time to time through December 31, 2026.",
+   "• We repurchased $7,850 million of common stock.",
+   "In April 2025, our Board of Directors authorized a stock repurchase program to repurchase up to $10 billion of our common stock through December 31, 2025, which was subsequently extended through December 31, 2026 and increased to $11 billion. During the fiscal quarter ended February 1, 2026, we repurchased and retired 23 million shares for $7,850 million. As of February 1, 2026, $700 million of the authorized amount remained available for repurchase under this program.",
+   "Subsequent to the fiscal quarter ended February 1, 2026, our Board of Directors in March 2026 authorized a stock repurchase program to repurchase up to $10 billion of our common stock from time to time through December 31, 2026.",
+   "Cash flows from financing activities primarily consist of proceeds and payments related to our borrowings, dividend payments, authorized stock repurchases, and employee withholding tax payments related to net settled equity awards. The $4,169 million increase in cash used in financing activities during the fiscal quarter ended February 1, 2026 compared to the prior year fiscal period was primarily due to stock repurchases in the current year fiscal period, offset in part by a decrease in employee withholding tax payments related to net settled equity awards and an increase in net proceeds from borrowings in the current year fiscal period compared to the prior year fiscal period.",
+   "The following table presents our repurchases during the fiscal quarter ended February 1, 2026 pursuant to a stock repurchase program to repurchase up to $ 10 billion of our common stock through December 31, 2025 authorized by our Board of Directors in the second quarter of fiscal year 2025, which was subsequently extended through December 31, 2026 and increased to $ 11 billion.",
+   "Subsequent to the fiscal quarter ended February 1, 2026, our Board of Directors authorized a stock repurchase program to repurchase up to $ 10 billion of our common stock from time to time through December 31, 2026."
+  ]
+ }
+}

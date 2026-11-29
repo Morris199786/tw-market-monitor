@@ -1,0 +1,430 @@
+{
+ "ticker": "MP",
+ "filing": {
+  "accession": "0001801368-26-000008",
+  "form": "10-K",
+  "filed": "2026-02-26",
+  "period": "2025-12-31",
+  "url": "https://www.sec.gov/Archives/edgar/data/1801368/000180136826000008/mp-20251231.htm",
+  "items": "",
+  "review_status": "pending",
+  "cik": 1801368
+ },
+ "status": "extracted",
+ "rows": [
+  {
+   "ticker": "MP",
+   "kind": "payments",
+   "value": 191600000.0,
+   "unit": "USD",
+   "start": "2024-03-07",
+   "end": "2024-03-07",
+   "filed": "2026-02-26",
+   "url": "https://www.sec.gov/Archives/edgar/data/1801368/000180136826000008/mp-20251231.htm",
+   "accession": "0001801368-26-000008",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "MP",
+    "accession": "0001801368-26-000008",
+    "filed": "2026-02-26",
+    "url": "https://www.sec.gov/Archives/edgar/data/1801368/000180136826000008/mp-20251231.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0001801368",
+     "startdate": "2024-03-07",
+     "enddate": "2024-03-07",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "191.6",
+    "scale": "6",
+    "sign": null,
+    "format": null,
+    "fact_id": "f-1410"
+   }
+  }
+ ],
+ "supplemental": [
+  {
+   "ticker": "MP",
+   "filed": "2026-02-26",
+   "url": "https://www.sec.gov/Archives/edgar/data/1801368/000180136826000008/mp-20251231.htm",
+   "source": "sec_filing_text",
+   "taxonomy": "filing",
+   "evidence": "No shares were repurchased during the year ended December 31, 2025.",
+   "kind": "shares",
+   "value": 0,
+   "unit": "shares",
+   "end": "2025-12-31",
+   "tag": "explicit_shares",
+   "period_scope": "year",
+   "basis": "reported_repurchase"
+  }
+ ],
+ "candidates": [
+  {
+   "ticker": "MP",
+   "accession": "0001801368-26-000008",
+   "filed": "2026-02-26",
+   "url": "https://www.sec.gov/Archives/edgar/data/1801368/000180136826000008/mp-20251231.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001801368",
+    "startdate": "2025-01-01",
+    "enddate": "2025-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "—",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:fixed-zero",
+   "fact_id": "f-444"
+  },
+  {
+   "ticker": "MP",
+   "accession": "0001801368-26-000008",
+   "filed": "2026-02-26",
+   "url": "https://www.sec.gov/Archives/edgar/data/1801368/000180136826000008/mp-20251231.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001801368",
+    "startdate": "2024-01-01",
+    "enddate": "2024-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "225,068",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-445"
+  },
+  {
+   "ticker": "MP",
+   "accession": "0001801368-26-000008",
+   "filed": "2026-02-26",
+   "url": "https://www.sec.gov/Archives/edgar/data/1801368/000180136826000008/mp-20251231.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001801368",
+    "startdate": "2023-01-01",
+    "enddate": "2023-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "—",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:fixed-zero",
+   "fact_id": "f-446"
+  },
+  {
+   "ticker": "MP",
+   "accession": "0001801368-26-000008",
+   "filed": "2026-02-26",
+   "url": "https://www.sec.gov/Archives/edgar/data/1801368/000180136826000008/mp-20251231.htm",
+   "tag": "us-gaap:DebtInstrumentRepurchasedFaceAmount",
+   "context": {
+    "identifier": "0001801368",
+    "instant": "2024-03-07",
+    "dimensions": [
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "mp:ConvertibleNotesDue2026Member"
+     },
+     {
+      "axis": "us-gaap:LongtermDebtTypeAxis",
+      "member": "us-gaap:ConvertibleDebtMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "400.0",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-922"
+  },
+  {
+   "ticker": "MP",
+   "accession": "0001801368-26-000008",
+   "filed": "2026-02-26",
+   "url": "https://www.sec.gov/Archives/edgar/data/1801368/000180136826000008/mp-20251231.htm",
+   "tag": "us-gaap:DebtInstrumentRepurchaseAmount",
+   "context": {
+    "identifier": "0001801368",
+    "instant": "2024-03-07",
+    "dimensions": [
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "mp:ConvertibleNotesDue2026Member"
+     },
+     {
+      "axis": "us-gaap:LongtermDebtTypeAxis",
+      "member": "us-gaap:ConvertibleDebtMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "358.0",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-923"
+  },
+  {
+   "ticker": "MP",
+   "accession": "0001801368-26-000008",
+   "filed": "2026-02-26",
+   "url": "https://www.sec.gov/Archives/edgar/data/1801368/000180136826000008/mp-20251231.htm",
+   "tag": "mp:PercentageOfParValueOfDebtRepurchased",
+   "context": {
+    "identifier": "0001801368",
+    "startdate": "2024-03-01",
+    "enddate": "2024-03-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "mp:ConvertibleNotesDue2026Member"
+     },
+     {
+      "axis": "us-gaap:LongtermDebtTypeAxis",
+      "member": "us-gaap:ConvertibleDebtMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "89.5",
+   "scale": "-2",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-924"
+  },
+  {
+   "ticker": "MP",
+   "accession": "0001801368-26-000008",
+   "filed": "2026-02-26",
+   "url": "https://www.sec.gov/Archives/edgar/data/1801368/000180136826000008/mp-20251231.htm",
+   "tag": "us-gaap:DebtInstrumentRepurchasedFaceAmount",
+   "context": {
+    "identifier": "0001801368",
+    "instant": "2024-03-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "mp:ConvertibleNotesDue2026Member"
+     },
+     {
+      "axis": "us-gaap:LongtermDebtTypeAxis",
+      "member": "us-gaap:ConvertibleDebtMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "80.0",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-925"
+  },
+  {
+   "ticker": "MP",
+   "accession": "0001801368-26-000008",
+   "filed": "2026-02-26",
+   "url": "https://www.sec.gov/Archives/edgar/data/1801368/000180136826000008/mp-20251231.htm",
+   "tag": "us-gaap:DebtInstrumentRepurchaseAmount",
+   "context": {
+    "identifier": "0001801368",
+    "instant": "2024-03-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "mp:ConvertibleNotesDue2026Member"
+     },
+     {
+      "axis": "us-gaap:LongtermDebtTypeAxis",
+      "member": "us-gaap:ConvertibleDebtMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "70.6",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-926"
+  },
+  {
+   "ticker": "MP",
+   "accession": "0001801368-26-000008",
+   "filed": "2026-02-26",
+   "url": "https://www.sec.gov/Archives/edgar/data/1801368/000180136826000008/mp-20251231.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0001801368",
+    "instant": "2024-03-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "300.0",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1404"
+  },
+  {
+   "ticker": "MP",
+   "accession": "0001801368-26-000008",
+   "filed": "2026-02-26",
+   "url": "https://www.sec.gov/Archives/edgar/data/1801368/000180136826000008/mp-20251231.htm",
+   "tag": "mp:ShareRepurchaseProgramIncreaseInAmountAuthorized",
+   "context": {
+    "identifier": "0001801368",
+    "instant": "2024-08-30",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "300.0",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1405"
+  },
+  {
+   "ticker": "MP",
+   "accession": "0001801368-26-000008",
+   "filed": "2026-02-26",
+   "url": "https://www.sec.gov/Archives/edgar/data/1801368/000180136826000008/mp-20251231.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0001801368",
+    "instant": "2024-08-30",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "600.0",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1406"
+  },
+  {
+   "ticker": "MP",
+   "accession": "0001801368-26-000008",
+   "filed": "2026-02-26",
+   "url": "https://www.sec.gov/Archives/edgar/data/1801368/000180136826000008/mp-20251231.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001801368",
+    "startdate": "2024-01-01",
+    "enddate": "2024-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "225.1",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1408"
+  },
+  {
+   "ticker": "MP",
+   "accession": "0001801368-26-000008",
+   "filed": "2026-02-26",
+   "url": "https://www.sec.gov/Archives/edgar/data/1801368/000180136826000008/mp-20251231.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001801368",
+    "startdate": "2024-03-07",
+    "enddate": "2024-03-07",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "191.6",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1410"
+  },
+  {
+   "ticker": "MP",
+   "accession": "0001801368-26-000008",
+   "filed": "2026-02-26",
+   "url": "https://www.sec.gov/Archives/edgar/data/1801368/000180136826000008/mp-20251231.htm",
+   "tag": "us-gaap:ShareRepurchaseProgramExciseTax",
+   "context": {
+    "identifier": "0001801368",
+    "startdate": "2025-01-01",
+    "enddate": "2025-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "—",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:fixed-zero",
+   "fact_id": "f-1824"
+  },
+  {
+   "ticker": "MP",
+   "accession": "0001801368-26-000008",
+   "filed": "2026-02-26",
+   "url": "https://www.sec.gov/Archives/edgar/data/1801368/000180136826000008/mp-20251231.htm",
+   "tag": "us-gaap:ShareRepurchaseProgramExciseTax",
+   "context": {
+    "identifier": "0001801368",
+    "startdate": "2024-01-01",
+    "enddate": "2024-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "1,979",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1825"
+  },
+  {
+   "ticker": "MP",
+   "accession": "0001801368-26-000008",
+   "filed": "2026-02-26",
+   "url": "https://www.sec.gov/Archives/edgar/data/1801368/000180136826000008/mp-20251231.htm",
+   "tag": "us-gaap:ShareRepurchaseProgramExciseTax",
+   "context": {
+    "identifier": "0001801368",
+    "startdate": "2023-01-01",
+    "enddate": "2023-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "—",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:fixed-zero",
+   "fact_id": "f-1826"
+  }
+ ],
+ "evidence": {
+  "form": "10-K",
+  "period": "2025-12-31",
+  "filed": "2026-02-26",
+  "url": "https://www.sec.gov/Archives/edgar/data/1801368/000180136826000008/mp-20251231.htm",
+  "currency": "USD",
+  "tables": [],
+  "passages": [
+   "During the three months ended December 31, 2025, neither the Company nor any of its affiliates repurchased shares of the Company’s common stock registered under Section 12 of the Exchange Act.",
+   "In March 2024, contemporaneous with the pricing of the 2030 Notes (as defined below), we entered into privately negotiated transactions with certain holders of the 2026 Notes to repurchase $400.0 million in aggregate principal amount of the 2026 Notes, using $358.0 million of the net proceeds from the offering of the 2030 Notes. The price we paid to repurchase the 2026 Notes, 89.5% of par value, was the same for each lender and approximated the trading price of the 2026 Notes at the time of the repurchases. Subsequent to the issuance of the 2030 Notes, we repurchased an additional $80.0 million in aggregate principal amount of the 2026 Notes in open market transactions for $70.6 million. As a result of these repurchases in the first quarter of 2024, we recorded a $46.3 million gain on early extinguishment of debt during the year ended December 31, 2024.",
+   "The remaining 2026 Notes outstanding mature, unless earlier converted, redeemed or repurchased, on April 1, 2026, and become convertible at the option of the holder beginning on January 1, 2026, through the business day immediately preceding the maturity date. The initial conversion price of the remaining 2026 Notes is approximately $44.28 per share, or 22.5861 shares per $1,000 principal amount of notes, subject to adjustment upon the occurrence of certain events.",
+   "In March 2024, our Board of Directors approved a share repurchase program (the “Program”) effective for one year under which the Company became authorized to repurchase up to an aggregate amount of $300.0 million of our outstanding common stock. In August 2024, our Board of Directors approved a $300.0 million increase to the Program, bringing the total authorized amount to $600.0 million. The authorization did not require the purchase of any minimum number of shares. On July 11, 2025, pursuant to the terms of the DoW Transaction Agreements, we terminated the Program.",
+   "Treasury Stock: Treasury stock represents shares of the Company’s common stock that have been reacquired after having been issued and is accounted for under the cost method. Treasury stock is excluded from the Company’s outstanding shares and recorded as a reduction of “Stockholders’ equity” within the Company’s Consolidated Balance Sheets, unless the repurchased shares are immediately retired. Incremental direct costs to purchase treasury stock, such as excise taxes and commission fees, are included in the cost of the shares acquired. See also Note 18 , “Stockholders’ Equity and Stock-Based Compensation.”",
+   "In March 2024, contemporaneous with the pricing of the 2030 Notes (as defined below), the Company entered into privately negotiated transactions with certain holders of the 2026 Notes to repurchase $ 400.0 million in aggregate principal amount of the 2026 Notes, using $ 358.0 million of the net proceeds from the offering of the 2030 Notes. The price the Company paid to repurchase the 2026 Notes, 89.5 % of par value, was the same for each lender and approximated the trading price of the 2026 Notes at the time of the repurchases. Subsequent to the issuance of the 2030 Notes, the Company repurchased an additional $ 80.0 million in aggregate principal amount of the 2026 Notes in open market transactions for $ 70.6 million. As a",
+   "The remaining 2026 Notes outstanding mature, unless earlier converted, redeemed or repurchased, on April 1, 2026, and become convertible at the option of the holder beginning on January 1, 2026, through the business day immediately preceding the maturity date. The initial conversion price of the remaining 2026 Notes is approximately $ 44.28 per share, or 22.5861 shares per $1,000 principal amount of notes, subject to adjustment upon the occurrence of certain events. As of December 31, 2025, the 2026 Notes are included in “Current portion of long-term debt” within the Company’s Consolidated Balance Sheets due to the 2026 Notes maturing within one year.",
+   "In March 2024, the Company’s Board of Directors approved a share repurchase program (the “Program”) effective for one year under which the Company became authorized to repurchase up to an aggregate amount of $ 300.0 million of the Company’s outstanding common stock. In August 2024, the Company’s Board of Directors approved a $ 300.0 million increase to the Program, bringing the total authorized amount to $ 600.0 million. The authorization did not require the purchase of any minimum number of shares. On July 11, 2025, pursuant to the terms of the DoW Transaction Agreements, the Company terminated the Program.",
+   "During the year ended December 31, 2024, the Company repurchased 15.2 million shares of its common stock at an aggregate cost of $ 225.1 million. Of the number of shares repurchased, 12.3 million were repurchased in March 2024 contemporaneously with the 2030 Notes offering using $ 191.6 million of the net proceeds from such offering. The shares repurchased in connection with the 2030 Notes offering were privately negotiated transactions with or through one of the initial purchasers of the 2030 Notes or its affiliate at a price of $ 15.53 per share, which was equal to the closing price per share of common stock on the date of such transactions. No shares were repurchased during the year ended December 31, 2025."
+  ]
+ }
+}

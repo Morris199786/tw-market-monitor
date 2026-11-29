@@ -1,0 +1,456 @@
+{
+ "ticker": "AMAT",
+ "filing": {
+  "accession": "0001628280-26-037227",
+  "form": "10-Q",
+  "filed": "2026-05-21",
+  "period": "2026-04-26",
+  "url": "https://www.sec.gov/Archives/edgar/data/6951/000162828026037227/amat-20260426.htm",
+  "items": "",
+  "review_status": "pending",
+  "cik": 6951
+ },
+ "status": "extracted",
+ "rows": [
+  {
+   "ticker": "AMAT",
+   "kind": "payments",
+   "value": 737000000.0,
+   "unit": "USD",
+   "start": "2025-10-27",
+   "end": "2026-04-26",
+   "filed": "2026-05-21",
+   "url": "https://www.sec.gov/Archives/edgar/data/6951/000162828026037227/amat-20260426.htm",
+   "accession": "0001628280-26-037227",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "AMAT",
+    "accession": "0001628280-26-037227",
+    "filed": "2026-05-21",
+    "url": "https://www.sec.gov/Archives/edgar/data/6951/000162828026037227/amat-20260426.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0000006951",
+     "startdate": "2025-10-27",
+     "enddate": "2026-04-26",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "737",
+    "scale": "6",
+    "sign": null,
+    "format": null,
+    "fact_id": "f-357"
+   }
+  },
+  {
+   "ticker": "AMAT",
+   "kind": "payments",
+   "value": 2988000000.0,
+   "unit": "USD",
+   "start": "2024-10-28",
+   "end": "2025-04-27",
+   "filed": "2026-05-21",
+   "url": "https://www.sec.gov/Archives/edgar/data/6951/000162828026037227/amat-20260426.htm",
+   "accession": "0001628280-26-037227",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "AMAT",
+    "accession": "0001628280-26-037227",
+    "filed": "2026-05-21",
+    "url": "https://www.sec.gov/Archives/edgar/data/6951/000162828026037227/amat-20260426.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0000006951",
+     "startdate": "2024-10-28",
+     "enddate": "2025-04-27",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "2,988",
+    "scale": "6",
+    "sign": null,
+    "format": "ixt:num-dot-decimal",
+    "fact_id": "f-358"
+   }
+  }
+ ],
+ "supplemental": [
+  {
+   "ticker": "AMAT",
+   "filed": "2026-05-21",
+   "url": "https://www.sec.gov/Archives/edgar/data/6951/000162828026037227/amat-20260426.htm",
+   "source": "sec_filing_text",
+   "taxonomy": "filing",
+   "evidence": "As of April 26, 2026, approximately $13.2 billion remained available for future stock repurchases under the repurchase program.",
+   "kind": "remaining",
+   "value": 13200000000,
+   "unit": "USD",
+   "end": "2026-04-26",
+   "tag": "explicit_remaining",
+   "period_scope": "as_of",
+   "basis": "authorization"
+  }
+ ],
+ "candidates": [
+  {
+   "ticker": "AMAT",
+   "accession": "0001628280-26-037227",
+   "filed": "2026-05-21",
+   "url": "https://www.sec.gov/Archives/edgar/data/6951/000162828026037227/amat-20260426.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0000006951",
+    "startdate": "2025-10-27",
+    "enddate": "2026-04-26",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "737",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-357"
+  },
+  {
+   "ticker": "AMAT",
+   "accession": "0001628280-26-037227",
+   "filed": "2026-05-21",
+   "url": "https://www.sec.gov/Archives/edgar/data/6951/000162828026037227/amat-20260426.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0000006951",
+    "startdate": "2024-10-28",
+    "enddate": "2025-04-27",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "2,988",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-358"
+  },
+  {
+   "ticker": "AMAT",
+   "accession": "0001628280-26-037227",
+   "filed": "2026-05-21",
+   "url": "https://www.sec.gov/Archives/edgar/data/6951/000162828026037227/amat-20260426.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0000006951",
+    "instant": "2025-03-31",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "amat:A2025StockRepurchaseProgramMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "10.0",
+   "scale": "9",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-943"
+  },
+  {
+   "ticker": "AMAT",
+   "accession": "0001628280-26-037227",
+   "filed": "2026-05-21",
+   "url": "https://www.sec.gov/Archives/edgar/data/6951/000162828026037227/amat-20260426.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0000006951",
+    "instant": "2023-03-31",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "amat:A2023StockRepurchaseProgramMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "10.0",
+   "scale": "9",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-944"
+  },
+  {
+   "ticker": "AMAT",
+   "accession": "0001628280-26-037227",
+   "filed": "2026-05-21",
+   "url": "https://www.sec.gov/Archives/edgar/data/6951/000162828026037227/amat-20260426.htm",
+   "tag": "us-gaap:StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+   "context": {
+    "identifier": "0000006951",
+    "instant": "2026-04-26",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "13.2",
+   "scale": "9",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-945"
+  }
+ ],
+ "evidence": {
+  "form": "10-Q",
+  "period": "2026-04-26",
+  "filed": "2026-05-21",
+  "url": "https://www.sec.gov/Archives/edgar/data/6951/000162828026037227/amat-20260426.htm",
+  "currency": "USD",
+  "tables": [
+   [
+    [
+     "",
+     "Three Months Ended",
+     "",
+     "Six Months Ended"
+    ],
+    [
+     "",
+     "April 26, 2026",
+     "",
+     "April 27, 2025",
+     "",
+     "April 26, 2026",
+     "",
+     "April 27, 2025"
+    ],
+    [
+     "",
+     "(in millions, except per share amount)"
+    ],
+    [
+     "Shares of common stock repurchased",
+     "1",
+     "",
+     "",
+     "11",
+     "",
+     "",
+     "2",
+     "",
+     "",
+     "19",
+     ""
+    ],
+    [
+     "Cost of stock repurchased (including excise tax) *",
+     "$",
+     "400",
+     "",
+     "",
+     "$",
+     "1,685",
+     "",
+     "",
+     "$",
+     "737",
+     "",
+     "",
+     "$",
+     "2,999",
+     ""
+    ],
+    [
+     "Average price paid per share (including excise tax) *",
+     "$",
+     "352.63",
+     "",
+     "",
+     "$",
+     "148.88",
+     "",
+     "",
+     "$",
+     "302.69",
+     "",
+     "",
+     "$",
+     "159.77",
+     ""
+    ],
+    [
+     "Cost of stock repurchased (excluding excise tax)",
+     "$",
+     "400",
+     "",
+     "",
+     "$",
+     "1,670",
+     "",
+     "",
+     "$",
+     "737",
+     "",
+     "",
+     "$",
+     "2,975",
+     ""
+    ],
+    [
+     "Average price paid per share (excluding excise tax)",
+     "$",
+     "352.63",
+     "",
+     "",
+     "$",
+     "147.59",
+     "",
+     "",
+     "$",
+     "302.69",
+     "",
+     "",
+     "$",
+     "158.47",
+     ""
+    ]
+   ],
+   [
+    [
+     "Period",
+     "Total Number of Shares Purchased",
+     "",
+     "Average Price Paid per Share *",
+     "",
+     "Aggregate Price Paid *",
+     "",
+     "Total Number of Shares Purchased as Part of Publicly Announced Program",
+     "",
+     "Maximum Dollar Value of Shares That May Yet be Purchased Under the Program *"
+    ],
+    [
+     "",
+     "(In millions, except per share amounts)"
+    ],
+    [
+     "Month #1",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "(January 26, 2026 to February 22, 2026)",
+     "0.3",
+     "",
+     "",
+     "$",
+     "334.51",
+     "",
+     "",
+     "$",
+     "95",
+     "",
+     "",
+     "0.3",
+     "",
+     "",
+     "$",
+     "13,544",
+     ""
+    ],
+    [
+     "Month #2",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "(February 23, 2026 to March 22, 2026)",
+     "0.4",
+     "",
+     "",
+     "$",
+     "352.57",
+     "",
+     "",
+     "148",
+     "",
+     "",
+     "0.4",
+     "",
+     "",
+     "$",
+     "13,396",
+     ""
+    ],
+    [
+     "Month #3",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "(March 23, 2026 to April 26, 2026)",
+     "0.4",
+     "",
+     "",
+     "$",
+     "364.64",
+     "",
+     "",
+     "157",
+     "",
+     "",
+     "0.4",
+     "",
+     "",
+     "$",
+     "13,239",
+     ""
+    ],
+    [
+     "Total",
+     "1.1",
+     "",
+     "",
+     "$",
+     "352.63",
+     "",
+     "",
+     "$",
+     "400",
+     "",
+     "",
+     "1.1",
+     "",
+     "",
+     ""
+    ]
+   ]
+  ],
+  "passages": [
+   "In March 2025, our Board of Directors approved a common stock repurchase program authorizing $ 10.0 billion in repurchases, which supplemented the previous $ 10.0 billion authorization approved in March 2023. As of April 26, 2026, approximately $ 13.2 billion remained available for future stock repurchases under the repurchase program.",
+   "In March 2025, our Board of Directors approved a common stock repurchase program authorizing $10.0 billion in repurchases, which supplemented the previous $10.0 billion authorization approved in March 2023. As of April 26, 2026, approximately $13.2 billion remained available for future stock repurchases under the repurchase program."
+  ]
+ }
+}

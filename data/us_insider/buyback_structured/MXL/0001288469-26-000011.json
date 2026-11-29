@@ -1,0 +1,378 @@
+{
+ "ticker": "MXL",
+ "filing": {
+  "accession": "0001288469-26-000011",
+  "form": "10-K",
+  "filed": "2026-01-29",
+  "period": "2025-12-31",
+  "url": "https://www.sec.gov/Archives/edgar/data/1288469/000128846926000011/mxl-20251231.htm",
+  "items": "",
+  "review_status": "pending",
+  "cik": 1288469
+ },
+ "status": "extracted",
+ "rows": [
+  {
+   "ticker": "MXL",
+   "kind": "payments",
+   "value": 20000000.0,
+   "unit": "USD",
+   "start": "2025-01-01",
+   "end": "2025-12-31",
+   "filed": "2026-01-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1288469/000128846926000011/mxl-20251231.htm",
+   "accession": "0001288469-26-000011",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "MXL",
+    "accession": "0001288469-26-000011",
+    "filed": "2026-01-29",
+    "url": "https://www.sec.gov/Archives/edgar/data/1288469/000128846926000011/mxl-20251231.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0001288469",
+     "startdate": "2025-01-01",
+     "enddate": "2025-12-31",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "20,000",
+    "scale": "3",
+    "sign": null,
+    "format": "ixt:num-dot-decimal",
+    "fact_id": "f-384"
+   }
+  }
+ ],
+ "supplemental": [
+  {
+   "ticker": "MXL",
+   "filed": "2026-01-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1288469/000128846926000011/mxl-20251231.htm",
+   "source": "sec_filing_text",
+   "taxonomy": "filing",
+   "evidence": "During the year ended December 31, 2025, the Company repurchased and retired 1,143,891 shares of its common stock at a weighted average price of $ 17.46 per share at an aggregate value of approximately $ 20.0 million under the repurchase program.",
+   "kind": "shares",
+   "value": 1143891,
+   "unit": "shares",
+   "end": "2025-12-31",
+   "tag": "explicit_shares",
+   "period_scope": "year",
+   "basis": "reported_repurchase"
+  },
+  {
+   "ticker": "MXL",
+   "filed": "2026-01-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1288469/000128846926000011/mxl-20251231.htm",
+   "source": "sec_filing_text",
+   "taxonomy": "filing",
+   "evidence": "As of December 31, 2025, approximately $ 55.0 million remained available for repurchase under the program.",
+   "kind": "remaining",
+   "value": 55000000,
+   "unit": "USD",
+   "end": "2025-12-31",
+   "tag": "explicit_remaining",
+   "period_scope": "as_of",
+   "basis": "authorization"
+  }
+ ],
+ "candidates": [
+  {
+   "ticker": "MXL",
+   "accession": "0001288469-26-000011",
+   "filed": "2026-01-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1288469/000128846926000011/mxl-20251231.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+   "context": {
+    "identifier": "0001288469",
+    "startdate": "2025-01-01",
+    "enddate": "2025-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "1,144",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-270"
+  },
+  {
+   "ticker": "MXL",
+   "accession": "0001288469-26-000011",
+   "filed": "2026-01-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1288469/000128846926000011/mxl-20251231.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodValue",
+   "context": {
+    "identifier": "0001288469",
+    "startdate": "2025-01-01",
+    "enddate": "2025-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:AdditionalPaidInCapitalMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "20,000",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-271"
+  },
+  {
+   "ticker": "MXL",
+   "accession": "0001288469-26-000011",
+   "filed": "2026-01-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1288469/000128846926000011/mxl-20251231.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodValue",
+   "context": {
+    "identifier": "0001288469",
+    "startdate": "2025-01-01",
+    "enddate": "2025-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "20,000",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-272"
+  },
+  {
+   "ticker": "MXL",
+   "accession": "0001288469-26-000011",
+   "filed": "2026-01-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1288469/000128846926000011/mxl-20251231.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001288469",
+    "startdate": "2025-01-01",
+    "enddate": "2025-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "20,000",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-384"
+  },
+  {
+   "ticker": "MXL",
+   "accession": "0001288469-26-000011",
+   "filed": "2026-01-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1288469/000128846926000011/mxl-20251231.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001288469",
+    "startdate": "2024-01-01",
+    "enddate": "2024-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "—",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:fixed-zero",
+   "fact_id": "f-385"
+  },
+  {
+   "ticker": "MXL",
+   "accession": "0001288469-26-000011",
+   "filed": "2026-01-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1288469/000128846926000011/mxl-20251231.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001288469",
+    "startdate": "2023-01-01",
+    "enddate": "2023-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "—",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:fixed-zero",
+   "fact_id": "f-386"
+  },
+  {
+   "ticker": "MXL",
+   "accession": "0001288469-26-000011",
+   "filed": "2026-01-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1288469/000128846926000011/mxl-20251231.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0001288469",
+    "instant": "2025-11-20",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "75.0",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1499"
+  },
+  {
+   "ticker": "MXL",
+   "accession": "0001288469-26-000011",
+   "filed": "2026-01-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1288469/000128846926000011/mxl-20251231.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodShares",
+   "context": {
+    "identifier": "0001288469",
+    "startdate": "2025-01-01",
+    "enddate": "2025-12-31",
+    "dimensions": []
+   },
+   "unit": "shares",
+   "raw": "1,143,891",
+   "scale": "0",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1500"
+  },
+  {
+   "ticker": "MXL",
+   "accession": "0001288469-26-000011",
+   "filed": "2026-01-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1288469/000128846926000011/mxl-20251231.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001288469",
+    "startdate": "2025-01-01",
+    "enddate": "2025-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "20.0",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1502"
+  },
+  {
+   "ticker": "MXL",
+   "accession": "0001288469-26-000011",
+   "filed": "2026-01-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1288469/000128846926000011/mxl-20251231.htm",
+   "tag": "us-gaap:StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+   "context": {
+    "identifier": "0001288469",
+    "instant": "2025-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "55.0",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1503"
+  }
+ ],
+ "evidence": {
+  "form": "10-K",
+  "period": "2025-12-31",
+  "filed": "2026-01-29",
+  "url": "https://www.sec.gov/Archives/edgar/data/1288469/000128846926000011/mxl-20251231.htm",
+  "currency": "USD",
+  "tables": [
+   [
+    [
+     "Period",
+     "",
+     "Total Number of Shares Purchased",
+     "",
+     "Average Price Paid Per Share",
+     "",
+     "Total Number of Shares Purchased as Part of Publicly Announced Program (1)",
+     "",
+     "",
+     "",
+     "Maximum Dollar Value of Shares that May Yet Be Purchased Under the Program (1)"
+    ],
+    [
+     "Fiscal 2025",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "November 24, 2025 through November 30, 2025",
+     "",
+     "154,015",
+     "",
+     "",
+     "$",
+     "15.55",
+     "",
+     "",
+     "154,015",
+     "",
+     "",
+     "",
+     "",
+     "$",
+     "72,605,814",
+     ""
+    ],
+    [
+     "December 1, 2025 through December 31, 2025",
+     "",
+     "989,876",
+     "",
+     "",
+     "$",
+     "17.76",
+     "",
+     "",
+     "989,876",
+     "",
+     "",
+     "",
+     "",
+     "$",
+     "55,025,875",
+     ""
+    ],
+    [
+     "Total",
+     "",
+     "1,143,891",
+     "",
+     "",
+     "",
+     "",
+     "1,143,891",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   ]
+  ],
+  "passages": [
+   "Although our Board of Directors has authorized a stock repurchase program, any determination to execute stock repurchases will be subject to, among other things, our financial position and results of operations, available cash and cash flow, capital requirements, market and business conditions, stock price, acquisition opportunities and other factors, as well as our Board of Director’s continuing determination that the repurchase programs are in the best interests of our shareholders and is in compliance with all laws and agreements applicable to the repurchase programs. Our stock repurchase programs do not obligate us to acquire any common stock. If we fail to meet any expectations related to stock repurchases, the market price of our common stock could decline, and could have a material adverse impact on investor confidence. Additionally, price volatility of our common stock over a given period may cause the average price at which we repurchase our common stock to exceed the stock’s market price at a given point in time.",
+   "(1) On November 24, 2025, the Company publicly announced that its Board of Directors authorized a plan to repurchase up to $75.0 million of the Company’s common stock over a period ending November 20, 2028. The amount and timing of repurchases are subject to a variety of factors including liquidity, share price, market conditions, and legal requirements. Any purchases will be funded from available working capital and may be effected through open market purchases, block transactions, and privately negotiated transactions. The stock repurchase program does not obligate the Company to make any repurchases and may be modified, suspended, or terminated by the Company at any time without prior notice.",
+   "On November 20, 2025, the Company’s board of directors authorized a plan to repurchase up to $ 75.0 million of the Company’s common stock over a period ending November 20, 2028. The amount and timing of repurchases are subject to a variety of factors including liquidity, share price, market conditions, and legal requirements. Any purchases have been and will be funded from available working capital and may be effected through open market purchases, block transactions, and privately",
+   "During the year ended December 31, 2025, the Company repurchased and retired 1,143,891 shares of its common stock at a weighted average price of $ 17.46 per share at an aggregate value of approximately $ 20.0 million under the repurchase program. As of December 31, 2025, approximately $ 55.0 million remained available for repurchase under the program."
+  ]
+ }
+}

@@ -1,0 +1,1108 @@
+{
+ "ticker": "SNOW",
+ "filing": {
+  "accession": "0001640147-25-000211",
+  "form": "10-Q",
+  "filed": "2025-12-05",
+  "period": "2025-10-31",
+  "url": "https://www.sec.gov/Archives/edgar/data/1640147/000164014725000211/snow-20251031.htm",
+  "items": "",
+  "review_status": "pending",
+  "cik": 1640147
+ },
+ "status": "extracted",
+ "rows": [
+  {
+   "ticker": "SNOW",
+   "kind": "payments",
+   "value": 723534000.0,
+   "unit": "USD",
+   "start": "2025-02-01",
+   "end": "2025-10-31",
+   "filed": "2025-12-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1640147/000164014725000211/snow-20251031.htm",
+   "accession": "0001640147-25-000211",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "SNOW",
+    "accession": "0001640147-25-000211",
+    "filed": "2025-12-05",
+    "url": "https://www.sec.gov/Archives/edgar/data/1640147/000164014725000211/snow-20251031.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0001640147",
+     "startdate": "2025-02-01",
+     "enddate": "2025-10-31",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "723,534",
+    "scale": "3",
+    "sign": null,
+    "format": "ixt:num-dot-decimal",
+    "fact_id": "f-548"
+   }
+  },
+  {
+   "ticker": "SNOW",
+   "kind": "payments",
+   "value": 1932333000.0,
+   "unit": "USD",
+   "start": "2024-02-01",
+   "end": "2024-10-31",
+   "filed": "2025-12-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1640147/000164014725000211/snow-20251031.htm",
+   "accession": "0001640147-25-000211",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "SNOW",
+    "accession": "0001640147-25-000211",
+    "filed": "2025-12-05",
+    "url": "https://www.sec.gov/Archives/edgar/data/1640147/000164014725000211/snow-20251031.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0001640147",
+     "startdate": "2024-02-01",
+     "enddate": "2024-10-31",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "1,932,333",
+    "scale": "3",
+    "sign": null,
+    "format": "ixt:num-dot-decimal",
+    "fact_id": "f-549"
+   }
+  }
+ ],
+ "supplemental": [
+  {
+   "ticker": "SNOW",
+   "filed": "2025-12-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1640147/000164014725000211/snow-20251031.htm",
+   "source": "sec_filing_text",
+   "taxonomy": "filing",
+   "evidence": "As of October 31, 2025, approximately $1.3 billion remained available for future repurchases under the stock repurchase program (exclusive of transaction costs associated with repurchases).",
+   "kind": "remaining",
+   "value": 1300000000,
+   "unit": "USD",
+   "end": "2025-10-31",
+   "tag": "explicit_remaining",
+   "period_scope": "as_of",
+   "basis": "authorization"
+  },
+  {
+   "ticker": "SNOW",
+   "filed": "2025-12-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1640147/000164014725000211/snow-20251031.htm",
+   "source": "sec_filing_text",
+   "taxonomy": "filing",
+   "evidence": "During the nine months ended October 31, 2025, we repurchased 4.3 million shares of our outstanding common stock for an aggregate purchase price of $723.5 million, excluding transaction costs associated with the repurchases, at a weighted-average price of $169.95 per share.",
+   "kind": "shares",
+   "value": 4300000,
+   "unit": "shares",
+   "end": "2025-10-31",
+   "tag": "explicit_shares",
+   "period_scope": "nine months",
+   "basis": "reported_repurchase"
+  },
+  {
+   "ticker": "SNOW",
+   "filed": "2025-12-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1640147/000164014725000211/snow-20251031.htm",
+   "source": "sec_filing_text",
+   "taxonomy": "filing",
+   "evidence": "During the nine months ended October 31, 2025, we repurchased 4.3 million shares of our outstanding common stock for an aggregate purchase price of $723.5 million, excluding transaction costs associated with the repurchases, at a weighted-average price of $169.95 per share.",
+   "kind": "payments",
+   "value": 723500000,
+   "unit": "USD",
+   "end": "2025-10-31",
+   "tag": "explicit_payments",
+   "period_scope": "nine months",
+   "basis": "reported_repurchase"
+  }
+ ],
+ "candidates": [
+  {
+   "ticker": "SNOW",
+   "accession": "0001640147-25-000211",
+   "filed": "2025-12-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1640147/000164014725000211/snow-20251031.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodShares",
+   "context": {
+    "identifier": "0001640147",
+    "startdate": "2025-08-01",
+    "enddate": "2025-10-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "1,043",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-266"
+  },
+  {
+   "ticker": "SNOW",
+   "accession": "0001640147-25-000211",
+   "filed": "2025-12-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1640147/000164014725000211/snow-20251031.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001640147",
+    "startdate": "2025-08-01",
+    "enddate": "2025-10-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:RetainedEarningsMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "232,896",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-267"
+  },
+  {
+   "ticker": "SNOW",
+   "accession": "0001640147-25-000211",
+   "filed": "2025-12-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1640147/000164014725000211/snow-20251031.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001640147",
+    "startdate": "2025-08-01",
+    "enddate": "2025-10-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:ParentMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "232,896",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-268"
+  },
+  {
+   "ticker": "SNOW",
+   "accession": "0001640147-25-000211",
+   "filed": "2025-12-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1640147/000164014725000211/snow-20251031.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001640147",
+    "startdate": "2025-08-01",
+    "enddate": "2025-10-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "232,896",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-269"
+  },
+  {
+   "ticker": "SNOW",
+   "accession": "0001640147-25-000211",
+   "filed": "2025-12-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1640147/000164014725000211/snow-20251031.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodShares",
+   "context": {
+    "identifier": "0001640147",
+    "startdate": "2024-08-01",
+    "enddate": "2024-10-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "8,826",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-327"
+  },
+  {
+   "ticker": "SNOW",
+   "accession": "0001640147-25-000211",
+   "filed": "2025-12-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1640147/000164014725000211/snow-20251031.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001640147",
+    "startdate": "2024-08-01",
+    "enddate": "2024-10-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "1",
+   "scale": "3",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-328"
+  },
+  {
+   "ticker": "SNOW",
+   "accession": "0001640147-25-000211",
+   "filed": "2025-12-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1640147/000164014725000211/snow-20251031.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001640147",
+    "startdate": "2024-08-01",
+    "enddate": "2024-10-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:RetainedEarningsMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "1,020,394",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-329"
+  },
+  {
+   "ticker": "SNOW",
+   "accession": "0001640147-25-000211",
+   "filed": "2025-12-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1640147/000164014725000211/snow-20251031.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001640147",
+    "startdate": "2024-08-01",
+    "enddate": "2024-10-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:ParentMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "1,020,395",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-330"
+  },
+  {
+   "ticker": "SNOW",
+   "accession": "0001640147-25-000211",
+   "filed": "2025-12-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1640147/000164014725000211/snow-20251031.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001640147",
+    "startdate": "2024-08-01",
+    "enddate": "2024-10-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "1,020,395",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-331"
+  },
+  {
+   "ticker": "SNOW",
+   "accession": "0001640147-25-000211",
+   "filed": "2025-12-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1640147/000164014725000211/snow-20251031.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodShares",
+   "context": {
+    "identifier": "0001640147",
+    "startdate": "2025-02-01",
+    "enddate": "2025-10-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "4,257",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-385"
+  },
+  {
+   "ticker": "SNOW",
+   "accession": "0001640147-25-000211",
+   "filed": "2025-12-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1640147/000164014725000211/snow-20251031.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001640147",
+    "startdate": "2025-02-01",
+    "enddate": "2025-10-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:RetainedEarningsMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "723,534",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-386"
+  },
+  {
+   "ticker": "SNOW",
+   "accession": "0001640147-25-000211",
+   "filed": "2025-12-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1640147/000164014725000211/snow-20251031.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001640147",
+    "startdate": "2025-02-01",
+    "enddate": "2025-10-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:ParentMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "723,534",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-387"
+  },
+  {
+   "ticker": "SNOW",
+   "accession": "0001640147-25-000211",
+   "filed": "2025-12-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1640147/000164014725000211/snow-20251031.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001640147",
+    "startdate": "2025-02-01",
+    "enddate": "2025-10-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "723,534",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-388"
+  },
+  {
+   "ticker": "SNOW",
+   "accession": "0001640147-25-000211",
+   "filed": "2025-12-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1640147/000164014725000211/snow-20251031.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodShares",
+   "context": {
+    "identifier": "0001640147",
+    "startdate": "2024-02-01",
+    "enddate": "2024-10-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "14,765",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-449"
+  },
+  {
+   "ticker": "SNOW",
+   "accession": "0001640147-25-000211",
+   "filed": "2025-12-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1640147/000164014725000211/snow-20251031.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001640147",
+    "startdate": "2024-02-01",
+    "enddate": "2024-10-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "2",
+   "scale": "3",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-450"
+  },
+  {
+   "ticker": "SNOW",
+   "accession": "0001640147-25-000211",
+   "filed": "2025-12-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1640147/000164014725000211/snow-20251031.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001640147",
+    "startdate": "2024-02-01",
+    "enddate": "2024-10-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:RetainedEarningsMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "1,936,722",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-451"
+  },
+  {
+   "ticker": "SNOW",
+   "accession": "0001640147-25-000211",
+   "filed": "2025-12-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1640147/000164014725000211/snow-20251031.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001640147",
+    "startdate": "2024-02-01",
+    "enddate": "2024-10-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:ParentMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "1,936,724",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-452"
+  },
+  {
+   "ticker": "SNOW",
+   "accession": "0001640147-25-000211",
+   "filed": "2025-12-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1640147/000164014725000211/snow-20251031.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001640147",
+    "startdate": "2024-02-01",
+    "enddate": "2024-10-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "1,936,724",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-453"
+  },
+  {
+   "ticker": "SNOW",
+   "accession": "0001640147-25-000211",
+   "filed": "2025-12-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1640147/000164014725000211/snow-20251031.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001640147",
+    "startdate": "2025-02-01",
+    "enddate": "2025-10-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "723,534",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-548"
+  },
+  {
+   "ticker": "SNOW",
+   "accession": "0001640147-25-000211",
+   "filed": "2025-12-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1640147/000164014725000211/snow-20251031.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001640147",
+    "startdate": "2024-02-01",
+    "enddate": "2024-10-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "1,932,333",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-549"
+  },
+  {
+   "ticker": "SNOW",
+   "accession": "0001640147-25-000211",
+   "filed": "2025-12-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1640147/000164014725000211/snow-20251031.htm",
+   "tag": "snow:PaymentForRepurchaseOfCommonStockExcludingTransactionCosts",
+   "context": {
+    "identifier": "0001640147",
+    "startdate": "2024-09-01",
+    "enddate": "2024-09-30",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "snow:SharesRepurchasedInPrivatelyNegotiatedTransactionsEnteredIntoInConnectionWithConvertibleSeniorNotesMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "399.6",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1195"
+  },
+  {
+   "ticker": "SNOW",
+   "accession": "0001640147-25-000211",
+   "filed": "2025-12-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1640147/000164014725000211/snow-20251031.htm",
+   "tag": "snow:StockRepurchaseProgramWeightedAveragePricePerShare",
+   "context": {
+    "identifier": "0001640147",
+    "startdate": "2024-09-01",
+    "enddate": "2024-09-30",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "snow:SharesRepurchasedInPrivatelyNegotiatedTransactionsEnteredIntoInConnectionWithConvertibleSeniorNotesMember"
+     }
+    ]
+   },
+   "unit": "USD/shares",
+   "raw": "112.50",
+   "scale": "0",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1196"
+  },
+  {
+   "ticker": "SNOW",
+   "accession": "0001640147-25-000211",
+   "filed": "2025-12-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1640147/000164014725000211/snow-20251031.htm",
+   "tag": "snow:PurchaseObligationMaximumAmountEligibleToBeCreditedTowardFuturePurchases",
+   "context": {
+    "identifier": "0001640147",
+    "instant": "2025-11-01",
+    "dimensions": [
+     {
+      "axis": "us-gaap:OtherCommitmentsAxis",
+      "member": "snow:ThirdPartyCloudInfrastructureAgreementsSpendingCommitmentsBetweenNovember2025AndOctober2030Member"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "100.0",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1222"
+  },
+  {
+   "ticker": "SNOW",
+   "accession": "0001640147-25-000211",
+   "filed": "2025-12-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1640147/000164014725000211/snow-20251031.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0001640147",
+    "instant": "2023-02-28",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "2.0",
+   "scale": "9",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1262"
+  },
+  {
+   "ticker": "SNOW",
+   "accession": "0001640147-25-000211",
+   "filed": "2025-12-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1640147/000164014725000211/snow-20251031.htm",
+   "tag": "snow:StockRepurchaseProgramAdditionalAuthorizedAmount",
+   "context": {
+    "identifier": "0001640147",
+    "startdate": "2024-08-01",
+    "enddate": "2024-08-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "2.5",
+   "scale": "9",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1263"
+  },
+  {
+   "ticker": "SNOW",
+   "accession": "0001640147-25-000211",
+   "filed": "2025-12-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1640147/000164014725000211/snow-20251031.htm",
+   "tag": "snow:StockRepurchaseProgramNumberOfSharesRepurchased",
+   "context": {
+    "identifier": "0001640147",
+    "startdate": "2025-08-01",
+    "enddate": "2025-10-31",
+    "dimensions": []
+   },
+   "unit": "shares",
+   "raw": "1,043",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1265"
+  },
+  {
+   "ticker": "SNOW",
+   "accession": "0001640147-25-000211",
+   "filed": "2025-12-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1640147/000164014725000211/snow-20251031.htm",
+   "tag": "snow:StockRepurchaseProgramNumberOfSharesRepurchased",
+   "context": {
+    "identifier": "0001640147",
+    "startdate": "2024-08-01",
+    "enddate": "2024-10-31",
+    "dimensions": []
+   },
+   "unit": "shares",
+   "raw": "8,826",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1266"
+  },
+  {
+   "ticker": "SNOW",
+   "accession": "0001640147-25-000211",
+   "filed": "2025-12-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1640147/000164014725000211/snow-20251031.htm",
+   "tag": "snow:StockRepurchaseProgramNumberOfSharesRepurchased",
+   "context": {
+    "identifier": "0001640147",
+    "startdate": "2025-02-01",
+    "enddate": "2025-10-31",
+    "dimensions": []
+   },
+   "unit": "shares",
+   "raw": "4,257",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1267"
+  },
+  {
+   "ticker": "SNOW",
+   "accession": "0001640147-25-000211",
+   "filed": "2025-12-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1640147/000164014725000211/snow-20251031.htm",
+   "tag": "snow:StockRepurchaseProgramNumberOfSharesRepurchased",
+   "context": {
+    "identifier": "0001640147",
+    "startdate": "2024-02-01",
+    "enddate": "2024-10-31",
+    "dimensions": []
+   },
+   "unit": "shares",
+   "raw": "14,765",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1268"
+  },
+  {
+   "ticker": "SNOW",
+   "accession": "0001640147-25-000211",
+   "filed": "2025-12-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1640147/000164014725000211/snow-20251031.htm",
+   "tag": "snow:StockRepurchaseProgramWeightedAveragePricePerShare",
+   "context": {
+    "identifier": "0001640147",
+    "startdate": "2025-08-01",
+    "enddate": "2025-10-31",
+    "dimensions": []
+   },
+   "unit": "USD/shares",
+   "raw": "223.35",
+   "scale": "0",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1269"
+  },
+  {
+   "ticker": "SNOW",
+   "accession": "0001640147-25-000211",
+   "filed": "2025-12-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1640147/000164014725000211/snow-20251031.htm",
+   "tag": "snow:StockRepurchaseProgramWeightedAveragePricePerShare",
+   "context": {
+    "identifier": "0001640147",
+    "startdate": "2024-08-01",
+    "enddate": "2024-10-31",
+    "dimensions": []
+   },
+   "unit": "USD/shares",
+   "raw": "115.11",
+   "scale": "0",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1270"
+  },
+  {
+   "ticker": "SNOW",
+   "accession": "0001640147-25-000211",
+   "filed": "2025-12-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1640147/000164014725000211/snow-20251031.htm",
+   "tag": "snow:StockRepurchaseProgramWeightedAveragePricePerShare",
+   "context": {
+    "identifier": "0001640147",
+    "startdate": "2025-02-01",
+    "enddate": "2025-10-31",
+    "dimensions": []
+   },
+   "unit": "USD/shares",
+   "raw": "169.95",
+   "scale": "0",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1271"
+  },
+  {
+   "ticker": "SNOW",
+   "accession": "0001640147-25-000211",
+   "filed": "2025-12-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1640147/000164014725000211/snow-20251031.htm",
+   "tag": "snow:StockRepurchaseProgramWeightedAveragePricePerShare",
+   "context": {
+    "identifier": "0001640147",
+    "startdate": "2024-02-01",
+    "enddate": "2024-10-31",
+    "dimensions": []
+   },
+   "unit": "USD/shares",
+   "raw": "130.87",
+   "scale": "0",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1272"
+  },
+  {
+   "ticker": "SNOW",
+   "accession": "0001640147-25-000211",
+   "filed": "2025-12-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1640147/000164014725000211/snow-20251031.htm",
+   "tag": "snow:PaymentForRepurchaseOfCommonStockExcludingTransactionCostsAndExciseTax",
+   "context": {
+    "identifier": "0001640147",
+    "startdate": "2025-08-01",
+    "enddate": "2025-10-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "232,881",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1273"
+  },
+  {
+   "ticker": "SNOW",
+   "accession": "0001640147-25-000211",
+   "filed": "2025-12-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1640147/000164014725000211/snow-20251031.htm",
+   "tag": "snow:PaymentForRepurchaseOfCommonStockExcludingTransactionCostsAndExciseTax",
+   "context": {
+    "identifier": "0001640147",
+    "startdate": "2024-08-01",
+    "enddate": "2024-10-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "1,015,925",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1274"
+  },
+  {
+   "ticker": "SNOW",
+   "accession": "0001640147-25-000211",
+   "filed": "2025-12-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1640147/000164014725000211/snow-20251031.htm",
+   "tag": "snow:PaymentForRepurchaseOfCommonStockExcludingTransactionCostsAndExciseTax",
+   "context": {
+    "identifier": "0001640147",
+    "startdate": "2025-02-01",
+    "enddate": "2025-10-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "723,471",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1275"
+  },
+  {
+   "ticker": "SNOW",
+   "accession": "0001640147-25-000211",
+   "filed": "2025-12-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1640147/000164014725000211/snow-20251031.htm",
+   "tag": "snow:PaymentForRepurchaseOfCommonStockExcludingTransactionCostsAndExciseTax",
+   "context": {
+    "identifier": "0001640147",
+    "startdate": "2024-02-01",
+    "enddate": "2024-10-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "1,932,164",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1276"
+  },
+  {
+   "ticker": "SNOW",
+   "accession": "0001640147-25-000211",
+   "filed": "2025-12-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1640147/000164014725000211/snow-20251031.htm",
+   "tag": "snow:StockRepurchaseProgramNumberOfSharesRepurchased",
+   "context": {
+    "identifier": "0001640147",
+    "startdate": "2024-08-01",
+    "enddate": "2024-10-31",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "snow:SharesRepurchasedInPrivatelyNegotiatedTransactionsEnteredIntoInConnectionWithConvertibleSeniorNotesMember"
+     },
+     {
+      "axis": "us-gaap:StatementClassOfStockAxis",
+      "member": "us-gaap:CommonClassAMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "3.6",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1277"
+  },
+  {
+   "ticker": "SNOW",
+   "accession": "0001640147-25-000211",
+   "filed": "2025-12-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1640147/000164014725000211/snow-20251031.htm",
+   "tag": "snow:PaymentForRepurchaseOfCommonStockExcludingTransactionCostsAndExciseTax",
+   "context": {
+    "identifier": "0001640147",
+    "startdate": "2024-08-01",
+    "enddate": "2024-10-31",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "snow:SharesRepurchasedInPrivatelyNegotiatedTransactionsEnteredIntoInConnectionWithConvertibleSeniorNotesMember"
+     },
+     {
+      "axis": "us-gaap:StatementClassOfStockAxis",
+      "member": "us-gaap:CommonClassAMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "399.6",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1278"
+  },
+  {
+   "ticker": "SNOW",
+   "accession": "0001640147-25-000211",
+   "filed": "2025-12-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1640147/000164014725000211/snow-20251031.htm",
+   "tag": "snow:StockRepurchaseProgramWeightedAveragePricePerShare",
+   "context": {
+    "identifier": "0001640147",
+    "startdate": "2024-08-01",
+    "enddate": "2024-10-31",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "snow:SharesRepurchasedInPrivatelyNegotiatedTransactionsEnteredIntoInConnectionWithConvertibleSeniorNotesMember"
+     },
+     {
+      "axis": "us-gaap:StatementClassOfStockAxis",
+      "member": "us-gaap:CommonClassAMember"
+     }
+    ]
+   },
+   "unit": "USD/shares",
+   "raw": "112.50",
+   "scale": "0",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1279"
+  },
+  {
+   "ticker": "SNOW",
+   "accession": "0001640147-25-000211",
+   "filed": "2025-12-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1640147/000164014725000211/snow-20251031.htm",
+   "tag": "us-gaap:StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+   "context": {
+    "identifier": "0001640147",
+    "instant": "2025-10-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "1.3",
+   "scale": "9",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1280"
+  }
+ ],
+ "evidence": {
+  "form": "10-Q",
+  "period": "2025-10-31",
+  "filed": "2025-12-05",
+  "url": "https://www.sec.gov/Archives/edgar/data/1640147/000164014725000211/snow-20251031.htm",
+  "currency": "USD",
+  "tables": [
+   [
+    [
+     "",
+     "Total Number of Shares Purchased",
+     "",
+     "Average Price Paid Per Share (1)",
+     "",
+     "Total Number of Shares Purchased as Part of Publicly Announced Program",
+     "",
+     "Approximate Dollar Value of Shares That May Yet Be Purchased Under the Program (2)"
+    ],
+    [
+     "August 1, 2025 to August 31, 2025",
+     "—",
+     "",
+     "$",
+     "—",
+     "",
+     "",
+     "—",
+     "",
+     "$",
+     "1,485,573",
+     ""
+    ],
+    [
+     "September 1, 2025 to September 30, 2025",
+     "1,043",
+     "",
+     "$",
+     "223.35",
+     "",
+     "",
+     "1,043",
+     "",
+     "$",
+     "1,252,692",
+     ""
+    ],
+    [
+     "October 1, 2025 to October 31, 2025",
+     "—",
+     "",
+     "$",
+     "—",
+     "",
+     "",
+     "—",
+     "",
+     "$",
+     "1,252,692",
+     ""
+    ],
+    [
+     "Total",
+     "1,043",
+     "",
+     "",
+     "",
+     "1,043",
+     "",
+     ""
+    ]
+   ]
+  ],
+  "passages": [
+   "Stock Repurchase Program and Treasury Stock —In February 2023, the Company’s board of directors authorized a stock repurchase program of up to $ 2.0 billion of the Company’s outstanding common stock. Repurchases may be effected, from time to time, either on the open market (including via pre-set trading plans), in privately negotiated transactions, or through other transactions in accordance with applicable securities laws. The timing and amount of any repurchases will be determined by management based on an evaluation of market conditions and other factors. The program does not obligate the Company to acquire any particular amount of common stock, and the repurchase program may be suspended or discontinued at any time at the Company’s discretion. In August 2024, the Company’s board of directors authorized the repurchase of an additional $ 2.5 billion of its outstanding common stock and extended the expiration date of the stock repurchase program from March 2025 to March 2027.",
+   "All repurchases presented in the table above were made in open market transactions, except for the 3.6 million shares of the Company’s outstanding common stock that were repurchased during the three months ended October 31, 2024 for $ 399.6 million from purchasers of the Notes in the offering in privately negotiated transactions entered into in connection with the Notes offering at a purchase price of $ 112.50 per share. See Note 10, “Convertible Senior Notes,” for further details.",
+   "As of October 31, 2025, approximately $ 1.3 billion remained available for future stock repurchases under the stock repurchase program (exclusive of any transaction costs associated with repurchases). The first 0.5 million shares repurchased under the Company’s authorized stock repurchased program were recorded in treasury stock as a reduction to the stockholders’ equity on the condensed consolidated balance sheets. All shares of common stock subsequently repurchased were retired. Upon retirement, the par value of the common stock repurchased was deducted from common stock and any excess of repurchase price (including associated transaction costs) over par value was recorded entirely to retained earnings (accumulated deficit) on the condensed consolidated balance sheets.",
+   "Our primary sources of cash are payments received from our customers as well as net proceeds from the issuance of our convertible senior notes. Our primary uses of cash include personnel-related expenses, third-party cloud infrastructure expenses (including those related to GPUs), sales and marketing expenses, overhead costs, acquisitions and strategic investments we may make from time to time, and repurchases of our common stock under our authorized stock repurchase program. As of October 31, 2025, our material cash requirements from known contractual obligations and commitments relate primarily to (i) third-party cloud infrastructure agreements, (ii) our convertible senior notes, (iii) operating leases for office facilities, and (iv) subscription arrangements used to facilitate our operations at the enterprise level. These agreements are enforceable and legally binding and specify all significant terms, including fixed or minimum services to be used, fixed, minimum or variable price provisions, and the approximate timing of the actions under the contracts. For the nine months ended October 31, 2025, there were no material changes outside of the ordinary course of business in our commitments and contractual obligations disclosed in our Annual Report on Form 10-K for the fiscal year ended January 31, 2025, which was filed with the SEC on March 21, 2025. See Note 11, “Commitments and Contingencies,” to our condensed consolidated financial statements included elsewhere in this Quarterly Report on Form 10-Q for additional details.",
+   "In February 2023, our board of directors authorized a stock repurchase program of up to $2.0 billion of our outstanding common stock. In August 2024, our board of directors authorized the repurchase of an additional $2.5 billion of our outstanding common stock and extended the expiration date of the stock repurchase program from March 2025 to March 2027. Repurchases may be effected, from time to time, either on the open market (including via pre-set trading plans), in privately negotiated transactions, or through other transactions in accordance with applicable securities laws. The timing and amount of any repurchases will be determined by management based on an evaluation of market conditions and other factors. The program does not obligate us to acquire any particular amount of common stock, and the repurchase program may be suspended or discontinued at any time at our discretion.",
+   "During the nine months ended October 31, 2025, we repurchased 4.3 million shares of our outstanding common stock for an aggregate purchase price of $723.5 million, excluding transaction costs associated with the repurchases, at a weighted-average price of $169.95 per share. All repurchases were made in open market transactions. As of October 31, 2025, approximately $1.3 billion remained available for future repurchases under the stock repurchase program (exclusive of transaction costs associated with repurchases). See Note 12, “Equity,” to our condensed consolidated financial statements included elsewhere in this Quarterly Report on Form 10-Q for additional details.",
+   "Net cash used in financing activities for the nine months ended October 31, 2025 was approximately $1.1 billion, primarily driven by $723.5 million in repurchases of our common stock under our authorized stock repurchase program, and $485.2 million in taxes paid related to net share settlement of equity awards, partially offset by proceeds of $151.4 million from the issuance of equity securities under our equity incentive plans.",
+   "Net cash used in financing activities for the nine months ended October 31, 2024 was $106.4 million, primarily driven by (i) $1.9 billion in repurchases of our common stock under our authorized stock repurchase program, (ii) $359.6 million in taxes paid related to net share settlement of equity awards, and (iii) $195.5 million in purchases of the Capped Calls, partially offset by (a) proceeds of approximately $2.27 billion from the issuance of the Notes, net of $31.2 million in cash paid for issuance costs, and (b) proceeds of $112.3 million from the issuance of equity securities under our equity incentive plans.",
+   "The tax regimes we are subject to or operate under, including income and non-income taxes, are unsettled and may be subject to significant change. Changes in tax laws, regulations, or rulings, or changes in interpretations of existing laws and regulations, could materially affect our financial position and results of operations. The Tax Cuts and Jobs Act and the Inflation Reduction Act (Inflation Act) made many significant changes to U.S. tax laws. For example, the Inflation Act imposes a 1% excise tax applicable to corporations traded on an established securities market (which includes the New York Stock Exchange) on the fair market value of certain stock repurchases in excess of the fair market value of stock issuances in the same taxable year. Repurchases of our common stock under current or future stock repurchase programs could result in an excise tax liability, and we are continuing to evaluate the impact that such excise tax liability, if any, may have on our aggregate tax liability. Additionally, the One Big Beautiful Bill Act (OBBBA), enacted on July 4, 2025, modifies existing U.S. tax laws. The OBBBA includes permanent extensions of certain expiring provisions of the Tax Cuts and Jobs Act, including 100% bonus depreciation for certain qualified property, and reverses the requirement under the Tax Cuts and Jobs Act to capitalize and amortize domestic research and experimentation expenses, allowing taxpayers to deduct such expenses in the year incurred for tax years beginning after December 31, 2024. The OBBBA also includes modifications to the international tax framework. Future guidance from the Internal Revenue Service and other tax authorities with respect to such legislation may affect us, and certain aspects thereof could be repealed or modified in future legislation.",
+   "In February 2023, our board of directors authorized the repurchase of up to $2.0 billion of our common stock through a stock repurchase program. In August 2024, our board of directors authorized the repurchase of an additional $2.5 billion of our outstanding common stock under the stock repurchase program and extended the expiration date of the stock repurchase program from March 2025 to March 2027. Repurchases may be effected, from time to time, either on the open market (including via pre-set trading plans), in privately negotiated transactions, or through other transactions in accordance with applicable securities laws.",
+   "The following table presents our stock repurchase activity under our authorized stock repurchase program during the three months ended October 31, 2025. (in thousands, except for per share data):",
+   "(2) In February 2023, our board of directors authorized, and on March 1, 2023, we publicly announced, a stock repurchase program of up to $2.0 billion of our outstanding common stock. In August 2024, our board of directors authorized, and on August 21, 2024, we publicly announced, the repurchase of an additional $2.5 billion of our outstanding common stock under the stock repurchase program and extended the expiration date of the stock repurchase program from March 2025 to March 2027. The amount disclosed in this column is exclusive of any transaction costs associated with the repurchases. Repurchases may be effected, from time to time, either on the open market (including via pre-set trading plans), in privately negotiated transactions, or through other transactions in accordance with applicable securities laws. The timing and amount of any repurchases will be determined by management based on an evaluation of market conditions and other factors. The program does not obligate us to acquire any particular amount of common stock, and the repurchase program may be suspended or discontinued at any time at our discretion."
+  ]
+ }
+}

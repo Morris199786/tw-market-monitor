@@ -1,0 +1,633 @@
+{
+ "ticker": "COIN",
+ "filing": {
+  "accession": "0001679788-26-000015",
+  "form": "10-K",
+  "filed": "2026-02-12",
+  "period": "2025-12-31",
+  "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000015/coin-20251231.htm",
+  "items": "",
+  "review_status": "pending",
+  "cik": 1679788
+ },
+ "status": "extracted",
+ "rows": [
+  {
+   "ticker": "COIN",
+   "kind": "payments",
+   "value": 790195000.0,
+   "unit": "USD",
+   "start": "2025-01-01",
+   "end": "2025-12-31",
+   "filed": "2026-02-12",
+   "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000015/coin-20251231.htm",
+   "accession": "0001679788-26-000015",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "COIN",
+    "accession": "0001679788-26-000015",
+    "filed": "2026-02-12",
+    "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000015/coin-20251231.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0001679788",
+     "startdate": "2025-01-01",
+     "enddate": "2025-12-31",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "790,195",
+    "scale": "3",
+    "sign": null,
+    "format": "ixt:num-dot-decimal",
+    "fact_id": "f-415"
+   }
+  },
+  {
+   "ticker": "COIN",
+   "kind": "shares",
+   "value": 3039095.0,
+   "unit": "shares",
+   "start": "2025-01-01",
+   "end": "2025-12-31",
+   "filed": "2026-02-12",
+   "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000015/coin-20251231.htm",
+   "accession": "0001679788-26-000015",
+   "tag": "StockRepurchasedDuringPeriodShares",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "reported_repurchase",
+   "evidence": {
+    "ticker": "COIN",
+    "accession": "0001679788-26-000015",
+    "filed": "2026-02-12",
+    "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000015/coin-20251231.htm",
+    "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+    "context": {
+     "identifier": "0001679788",
+     "startdate": "2025-01-01",
+     "enddate": "2025-12-31",
+     "dimensions": []
+    },
+    "unit": "shares",
+    "raw": "3,039,095",
+    "scale": "0",
+    "sign": null,
+    "format": "ixt:num-dot-decimal",
+    "fact_id": "f-1272"
+   }
+  }
+ ],
+ "supplemental": [
+  {
+   "ticker": "COIN",
+   "filed": "2026-02-12",
+   "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000015/coin-20251231.htm",
+   "source": "sec_filing_text",
+   "taxonomy": "filing",
+   "evidence": "As of December 31, 2025, $ 790.2 million had been utilized to repurchase 3,039,095 shares under the Repurchase Program, and $ 1.2 billion remained available for future repurchases, when considered on a settlement date basis.",
+   "kind": "remaining",
+   "value": 1200000000,
+   "unit": "USD",
+   "end": "2025-12-31",
+   "tag": "explicit_remaining",
+   "period_scope": "as_of",
+   "basis": "authorization"
+  }
+ ],
+ "candidates": [
+  {
+   "ticker": "COIN",
+   "accession": "0001679788-26-000015",
+   "filed": "2026-02-12",
+   "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000015/coin-20251231.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodShares",
+   "context": {
+    "identifier": "0001679788",
+    "startdate": "2025-01-01",
+    "enddate": "2025-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "3,039",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-309"
+  },
+  {
+   "ticker": "COIN",
+   "accession": "0001679788-26-000015",
+   "filed": "2026-02-12",
+   "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000015/coin-20251231.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001679788",
+    "startdate": "2025-01-01",
+    "enddate": "2025-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:AdditionalPaidInCapitalMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "850,178",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-310"
+  },
+  {
+   "ticker": "COIN",
+   "accession": "0001679788-26-000015",
+   "filed": "2026-02-12",
+   "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000015/coin-20251231.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001679788",
+    "startdate": "2025-01-01",
+    "enddate": "2025-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "850,178",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-311"
+  },
+  {
+   "ticker": "COIN",
+   "accession": "0001679788-26-000015",
+   "filed": "2026-02-12",
+   "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000015/coin-20251231.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001679788",
+    "startdate": "2025-01-01",
+    "enddate": "2025-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "790,195",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-415"
+  },
+  {
+   "ticker": "COIN",
+   "accession": "0001679788-26-000015",
+   "filed": "2026-02-12",
+   "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000015/coin-20251231.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001679788",
+    "startdate": "2024-01-01",
+    "enddate": "2024-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "—",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:fixed-zero",
+   "fact_id": "f-416"
+  },
+  {
+   "ticker": "COIN",
+   "accession": "0001679788-26-000015",
+   "filed": "2026-02-12",
+   "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000015/coin-20251231.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001679788",
+    "startdate": "2023-01-01",
+    "enddate": "2023-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "—",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:fixed-zero",
+   "fact_id": "f-417"
+  },
+  {
+   "ticker": "COIN",
+   "accession": "0001679788-26-000015",
+   "filed": "2026-02-12",
+   "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000015/coin-20251231.htm",
+   "tag": "us-gaap:DebtInstrumentRepurchasedFaceAmount",
+   "context": {
+    "identifier": "0001679788",
+    "instant": "2023-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "coin:ConvertibleSeniorNotesDue2026Member"
+     },
+     {
+      "axis": "us-gaap:LongtermDebtTypeAxis",
+      "member": "us-gaap:ConvertibleDebtMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "164.5",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1040"
+  },
+  {
+   "ticker": "COIN",
+   "accession": "0001679788-26-000015",
+   "filed": "2026-02-12",
+   "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000015/coin-20251231.htm",
+   "tag": "us-gaap:DebtInstrumentRepurchaseAmount",
+   "context": {
+    "identifier": "0001679788",
+    "instant": "2023-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "coin:ConvertibleSeniorNotesDue2026Member"
+     },
+     {
+      "axis": "us-gaap:LongtermDebtTypeAxis",
+      "member": "us-gaap:ConvertibleDebtMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "162.4",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1041"
+  },
+  {
+   "ticker": "COIN",
+   "accession": "0001679788-26-000015",
+   "filed": "2026-02-12",
+   "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000015/coin-20251231.htm",
+   "tag": "us-gaap:DebtInstrumentRepurchasedFaceAmount",
+   "context": {
+    "identifier": "0001679788",
+    "instant": "2023-09-30",
+    "dimensions": [
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "coin:SeniorNotesDue2031Member"
+     },
+     {
+      "axis": "us-gaap:LongtermDebtTypeAxis",
+      "member": "us-gaap:SeniorNotesMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "262.5",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1076"
+  },
+  {
+   "ticker": "COIN",
+   "accession": "0001679788-26-000015",
+   "filed": "2026-02-12",
+   "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000015/coin-20251231.htm",
+   "tag": "us-gaap:DebtInstrumentRepurchaseAmount",
+   "context": {
+    "identifier": "0001679788",
+    "instant": "2023-09-30",
+    "dimensions": [
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "coin:SeniorNotesDue2031Member"
+     },
+     {
+      "axis": "us-gaap:LongtermDebtTypeAxis",
+      "member": "us-gaap:SeniorNotesMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "259.9",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1077"
+  },
+  {
+   "ticker": "COIN",
+   "accession": "0001679788-26-000015",
+   "filed": "2026-02-12",
+   "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000015/coin-20251231.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0001679788",
+    "instant": "2024-10-30",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "1.0",
+   "scale": "9",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1268"
+  },
+  {
+   "ticker": "COIN",
+   "accession": "0001679788-26-000015",
+   "filed": "2026-02-12",
+   "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000015/coin-20251231.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0001679788",
+    "instant": "2024-10-30",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "1.0",
+   "scale": "9",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1269"
+  },
+  {
+   "ticker": "COIN",
+   "accession": "0001679788-26-000015",
+   "filed": "2026-02-12",
+   "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000015/coin-20251231.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0001679788",
+    "instant": "2025-10-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "2.0",
+   "scale": "9",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1270"
+  },
+  {
+   "ticker": "COIN",
+   "accession": "0001679788-26-000015",
+   "filed": "2026-02-12",
+   "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000015/coin-20251231.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodValue",
+   "context": {
+    "identifier": "0001679788",
+    "startdate": "2025-01-01",
+    "enddate": "2025-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "790.2",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1271"
+  },
+  {
+   "ticker": "COIN",
+   "accession": "0001679788-26-000015",
+   "filed": "2026-02-12",
+   "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000015/coin-20251231.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+   "context": {
+    "identifier": "0001679788",
+    "startdate": "2025-01-01",
+    "enddate": "2025-12-31",
+    "dimensions": []
+   },
+   "unit": "shares",
+   "raw": "3,039,095",
+   "scale": "0",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1272"
+  },
+  {
+   "ticker": "COIN",
+   "accession": "0001679788-26-000015",
+   "filed": "2026-02-12",
+   "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000015/coin-20251231.htm",
+   "tag": "us-gaap:StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+   "context": {
+    "identifier": "0001679788",
+    "instant": "2025-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "1.2",
+   "scale": "9",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1273"
+  },
+  {
+   "ticker": "COIN",
+   "accession": "0001679788-26-000015",
+   "filed": "2026-02-12",
+   "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000015/coin-20251231.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0001679788",
+    "instant": "2025-10-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "2.0",
+   "scale": "9",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1778"
+  },
+  {
+   "ticker": "COIN",
+   "accession": "0001679788-26-000015",
+   "filed": "2026-02-12",
+   "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000015/coin-20251231.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0001679788",
+    "instant": "2026-01-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:SubsequentEventTypeAxis",
+      "member": "us-gaap:SubsequentEventMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "4.0",
+   "scale": "9",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1779"
+  },
+  {
+   "ticker": "COIN",
+   "accession": "0001679788-26-000015",
+   "filed": "2026-02-12",
+   "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000015/coin-20251231.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+   "context": {
+    "identifier": "0001679788",
+    "startdate": "2026-01-01",
+    "enddate": "2026-02-12",
+    "dimensions": [
+     {
+      "axis": "us-gaap:SubsequentEventTypeAxis",
+      "member": "us-gaap:SubsequentEventMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "5,188,656",
+   "scale": "0",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1780"
+  },
+  {
+   "ticker": "COIN",
+   "accession": "0001679788-26-000015",
+   "filed": "2026-02-12",
+   "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000015/coin-20251231.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodValue",
+   "context": {
+    "identifier": "0001679788",
+    "startdate": "2026-01-01",
+    "enddate": "2026-02-12",
+    "dimensions": [
+     {
+      "axis": "us-gaap:SubsequentEventTypeAxis",
+      "member": "us-gaap:SubsequentEventMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "954.7",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1781"
+  },
+  {
+   "ticker": "COIN",
+   "accession": "0001679788-26-000015",
+   "filed": "2026-02-12",
+   "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000015/coin-20251231.htm",
+   "tag": "us-gaap:StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+   "context": {
+    "identifier": "0001679788",
+    "instant": "2026-02-12",
+    "dimensions": [
+     {
+      "axis": "us-gaap:SubsequentEventTypeAxis",
+      "member": "us-gaap:SubsequentEventMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "2.3",
+   "scale": "9",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1782"
+  }
+ ],
+ "evidence": {
+  "form": "10-K",
+  "period": "2025-12-31",
+  "filed": "2026-02-12",
+  "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978826000015/coin-20251231.htm",
+  "currency": "USD",
+  "tables": [
+   [
+    [
+     "Period",
+     "",
+     "Total Number of Shares Purchased",
+     "",
+     "Average Price Paid per Share (1)",
+     "",
+     "Total Number of Shares Purchased as Part of Publicly Announced Plans or Programs (2)",
+     "",
+     "Approximate Dollar Value of Shares that May Yet Be Purchased Under the Plans or Programs"
+    ],
+    [
+     "November 1 – November 30, 2025",
+     "",
+     "2,753,290",
+     "",
+     "",
+     "$",
+     "262.37",
+     "",
+     "",
+     "2,753,290",
+     "",
+     "",
+     "$",
+     "1,277,620,066",
+     ""
+    ],
+    [
+     "December 1 – December 31, 2025",
+     "",
+     "285,805",
+     "",
+     "",
+     "237.28",
+     "",
+     "",
+     "285,805",
+     "",
+     "",
+     "1,209,804,500",
+     ""
+    ],
+    [
+     "",
+     "",
+     "3,039,095",
+     "",
+     "",
+     "",
+     "",
+     "3,039,095",
+     "",
+     "",
+     ""
+    ]
+   ]
+  ],
+  "passages": [
+   "In October 2024, our board of directors authorized and approved a share repurchase program, which provided for the repurchase of up to $1.0 billion of our outstanding Class A common stock without expiration. In October 2025, our board of directors (i) increased the aggregate repurchase authorization under the program from $1.0 billion to $2.0 billion and (ii) expanded the scope of the repurchases to include a portion of the aggregate principal amount of our outstanding 2026 Convertible Notes, 2029 Convertible Notes, 2030 Convertible Notes, 2032 Convertible Notes, and both series of Senior Notes (collectively, the “Notes”). In January 2026, our board of directors approved a $2.0 billion increase in the authorization of our previously announced repurchase program from $2.0 billion to $4.0 billion (as modified, the “Repurchase Program”). Repurchases may be made from time to time in the open market (including through trading plans intended to qualify under Rule 10b5-1 under the Securities Exchange Act of 1934, as amended (the “Exchange Act”)), in privately negotiated transactions, in a tender offer, or by other methods in accordance with the applicable federal and state laws and regulations. The timing of any repurchases will depend on market conditions and other considerations, and will be made at our discretion. The Repurchase Program does not obligate us to repurchase any dollar amount or number of shares of our Class A common stock or Notes and may be modified, suspended, or discontinued at any time.",
+   "In October 2024, our board of directors authorized and approved a share repurchase program, which provided for the repurchase of up to $1.0 billion of our outstanding Class A common stock without expiration. In October 2025, our board of directors (i) increased the aggregate repurchase authorization under the program from $1.0 billion to $2.0 billion and (ii) expanded the scope of the repurchases to include a portion of the aggregate principal amount of our outstanding 2026 Convertible Notes, 2029 Convertible Notes, 2030 Convertible Notes, 2032 Convertible Notes, and both series of Senior Notes (collectively, the “Notes”). In January 2026, our board of directors approved a $2.0 billion increase in the authorization of our previously announced repurchase program from $2.0 billion to $4.0 billion (as modified, the “Repurchase Program”). Repurchases may be made from time to time in the open market (including through trading plans intended to qualify under Rule 10b5-1 under the Exchange Act), in privately negotiated transactions, in a tender offer, or by other methods in accordance with the applicable federal and state laws and regulations. The timing and amount of any repurchases will depend on market conditions and other considerations, and will be made at management’s discretion. The Repurchase Program does not obligate us to repurchase any dollar amount or number of shares of our Class A common stock or Notes and may be modified, suspended, or discontinued at any time.",
+   "In August 2025, we issued an aggregate principal amount of $1.5 billion convertible senior notes that mature on October 1, 2032, unless converted, repurchased, or redeemed on an earlier date, and an aggregate principal amount of $1.5 billion convertible senior notes that mature on October 1, 2029, unless converted or repurchased on an earlier date. As market conditions warrant, we may, from time to time, repurchase our outstanding long-term debt securities in the open market, in privately negotiated transactions, by exchange transaction, or otherwise. Such repurchases, if any, will depend on prevailing market conditions, our liquidity, and other factors, and may be commenced or suspended at any time. See Note 11. Long-Term Debt of the Notes to our Consolidated Financial Statements included in Part II, Item 8 of this Annual Report on Form 10-K for additional details.",
+   "As of December 31, 2025, our board of directors had authorized an aggregate $2.0 billion to repurchase, without expiration, our outstanding Class A common stock and long-term debt (the “Repurchase Program”). As of December 31, 2025, approximately $1.2 billion remained available, and no long-term debt has been repurchased under the Repurchase Program. See Issuer Purchases of Equity Securities included in Part II, Item 5 of this Annual Report on Form 10-K for additional details.",
+   "The 2030 Convertible Notes are senior unsecured obligations of the Company maturing on April 1, 2030, unless earlier repurchased, redeemed or converted. The proceeds received of $ 1.2 billion, were net of a 1.5 % original issue discount and immaterial debt issuance costs.",
+   "In October 2024, the Board authorized and approved a share repurchase program, which provided for the repurchase of up to $ 1.0 billion of the Company’s Class A common stock without expiration and in October 2025, the Board (i) increased the aggregate repurchase authorization under the program from $ 1.0 billion to $ 2.0 billion and (ii) expanded the scope of the repurchases to include a portion of the aggregate principal amount of the Company’s outstanding 2026 Convertible Notes, 2029 Convertible Notes, 2030 Convertible Notes, 2032 Convertible Notes, and both series of Senior Notes (collectively, the “Notes”) (as modified, the “Repurchase Program”). Repurchases may be made from time to time in the open market (including through trading plans intended to qualify under Rule 10b5-1 under the Exchange Act), in privately negotiated transactions, in a tender offer, or by other methods in accordance with the applicable federal and state laws and regulations. The timing and amount of any repurchases will depend on market conditions and other considerations, and will be made at management’s discretion. The Repurchase Program does not obligate the Company to repurchase any dollar amount or number of shares of the Company’s Class A common stock or Notes and may be modified, suspended, or discontinued at any time. As of December 31, 2025, $ 790.2 million had been utilized to repurchase 3,039,095 shares under the Repurchase Program, and $ 1.2 billion remained available for future repurchases, when considered on a settlement date basis.",
+   "In January 2026, the Board approved an increase in the aggregate repurchase authorization under the Repurchase Program from $ 2.0 billion to $ 4.0 billion. Subsequent to December 31, 2025 and through February 10, 2026, the Company repurchased 5,188,656 shares of Class A common stock for $ 954.7 million in cash under the Repurchase Program, leaving $ 2.3 billion available for future repurchases, all when considered on a settlement date basis."
+  ]
+ }
+}

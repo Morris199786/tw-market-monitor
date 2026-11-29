@@ -1,0 +1,432 @@
+{
+ "ticker": "SNDK",
+ "filing": {
+  "accession": "0001628280-26-057406",
+  "form": "10-K",
+  "filed": "2026-08-17",
+  "period": "2026-07-03",
+  "url": "https://www.sec.gov/Archives/edgar/data/2023554/000162828026057406/sndk-20260703.htm",
+  "items": "",
+  "review_status": "pending",
+  "cik": 2023554
+ },
+ "status": "extracted",
+ "rows": [
+  {
+   "ticker": "SNDK",
+   "kind": "payments",
+   "value": 4524000000.0,
+   "unit": "USD",
+   "start": "2025-06-28",
+   "end": "2026-07-03",
+   "filed": "2026-08-17",
+   "url": "https://www.sec.gov/Archives/edgar/data/2023554/000162828026057406/sndk-20260703.htm",
+   "accession": "0001628280-26-057406",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "SNDK",
+    "accession": "0001628280-26-057406",
+    "filed": "2026-08-17",
+    "url": "https://www.sec.gov/Archives/edgar/data/2023554/000162828026057406/sndk-20260703.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0002023554",
+     "startdate": "2025-06-28",
+     "enddate": "2026-07-03",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "4,524",
+    "scale": "6",
+    "sign": null,
+    "format": "ixt:num-dot-decimal",
+    "fact_id": "f-337"
+   }
+  },
+  {
+   "ticker": "SNDK",
+   "kind": "shares",
+   "value": 3000000.0,
+   "unit": "shares",
+   "start": "2025-06-28",
+   "end": "2026-07-03",
+   "filed": "2026-08-17",
+   "url": "https://www.sec.gov/Archives/edgar/data/2023554/000162828026057406/sndk-20260703.htm",
+   "accession": "0001628280-26-057406",
+   "tag": "StockRepurchasedDuringPeriodShares",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "reported_repurchase",
+   "evidence": {
+    "ticker": "SNDK",
+    "accession": "0001628280-26-057406",
+    "filed": "2026-08-17",
+    "url": "https://www.sec.gov/Archives/edgar/data/2023554/000162828026057406/sndk-20260703.htm",
+    "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+    "context": {
+     "identifier": "0002023554",
+     "startdate": "2025-06-28",
+     "enddate": "2026-07-03",
+     "dimensions": []
+    },
+    "unit": "shares",
+    "raw": "3",
+    "scale": "6",
+    "sign": null,
+    "format": null,
+    "fact_id": "f-1192"
+   }
+  }
+ ],
+ "supplemental": [
+  {
+   "ticker": "SNDK",
+   "filed": "2026-08-17",
+   "url": "https://www.sec.gov/Archives/edgar/data/2023554/000162828026057406/sndk-20260703.htm",
+   "source": "sec_filing_text",
+   "taxonomy": "filing",
+   "evidence": "During the year ended July 3, 2026, we repurchased 3 million shares of our common stock for an aggregate purchase price of $4.5 billion, and $1.5 billion remained available for future repurchases under the Repurchase Program as of July 3, 2026.",
+   "kind": "shares",
+   "value": 3000000,
+   "unit": "shares",
+   "end": "2026-07-03",
+   "tag": "explicit_shares",
+   "period_scope": "year",
+   "basis": "reported_repurchase"
+  },
+  {
+   "ticker": "SNDK",
+   "filed": "2026-08-17",
+   "url": "https://www.sec.gov/Archives/edgar/data/2023554/000162828026057406/sndk-20260703.htm",
+   "source": "sec_filing_text",
+   "taxonomy": "filing",
+   "evidence": "During the year ended July 3, 2026, we repurchased $ 3 million shares of our common stock for an aggregate purchase price of $ 4.5 billion, and $ 1.5 billion remained available for future repurchases under the Repurchase Program as July 3, 2026.",
+   "kind": "payments",
+   "value": 4500000000,
+   "unit": "USD",
+   "end": "2026-07-03",
+   "tag": "explicit_payments",
+   "period_scope": "year",
+   "basis": "reported_repurchase"
+  },
+  {
+   "ticker": "SNDK",
+   "filed": "2026-08-17",
+   "url": "https://www.sec.gov/Archives/edgar/data/2023554/000162828026057406/sndk-20260703.htm",
+   "source": "sec_filing_text",
+   "taxonomy": "filing",
+   "evidence": "During the year ended July 3, 2026, we repurchased 3 million shares of our common stock for an aggregate purchase price of $4.5 billion, and $1.5 billion remained available for future repurchases under the Repurchase Program as of July 3, 2026.",
+   "kind": "remaining",
+   "value": 1500000000,
+   "unit": "USD",
+   "end": "2026-07-03",
+   "tag": "explicit_remaining",
+   "period_scope": "as_of",
+   "basis": "authorization"
+  }
+ ],
+ "candidates": [
+  {
+   "ticker": "SNDK",
+   "accession": "0001628280-26-057406",
+   "filed": "2026-08-17",
+   "url": "https://www.sec.gov/Archives/edgar/data/2023554/000162828026057406/sndk-20260703.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0002023554",
+    "startdate": "2025-06-28",
+    "enddate": "2026-07-03",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "4,524",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-337"
+  },
+  {
+   "ticker": "SNDK",
+   "accession": "0001628280-26-057406",
+   "filed": "2026-08-17",
+   "url": "https://www.sec.gov/Archives/edgar/data/2023554/000162828026057406/sndk-20260703.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0002023554",
+    "startdate": "2024-06-29",
+    "enddate": "2025-06-27",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "—",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:fixed-zero",
+   "fact_id": "f-338"
+  },
+  {
+   "ticker": "SNDK",
+   "accession": "0001628280-26-057406",
+   "filed": "2026-08-17",
+   "url": "https://www.sec.gov/Archives/edgar/data/2023554/000162828026057406/sndk-20260703.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0002023554",
+    "startdate": "2023-07-01",
+    "enddate": "2024-06-28",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "—",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:fixed-zero",
+   "fact_id": "f-339"
+  },
+  {
+   "ticker": "SNDK",
+   "accession": "0001628280-26-057406",
+   "filed": "2026-08-17",
+   "url": "https://www.sec.gov/Archives/edgar/data/2023554/000162828026057406/sndk-20260703.htm",
+   "tag": "us-gaap:ShareRepurchaseProgramExciseTaxPayable",
+   "context": {
+    "identifier": "0002023554",
+    "instant": "2026-07-03",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "37",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-391"
+  },
+  {
+   "ticker": "SNDK",
+   "accession": "0001628280-26-057406",
+   "filed": "2026-08-17",
+   "url": "https://www.sec.gov/Archives/edgar/data/2023554/000162828026057406/sndk-20260703.htm",
+   "tag": "us-gaap:ShareRepurchaseProgramExciseTaxPayable",
+   "context": {
+    "identifier": "0002023554",
+    "instant": "2025-06-27",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "—",
+   "scale": "0",
+   "sign": null,
+   "format": "ixt:fixed-zero",
+   "fact_id": "f-392"
+  },
+  {
+   "ticker": "SNDK",
+   "accession": "0001628280-26-057406",
+   "filed": "2026-08-17",
+   "url": "https://www.sec.gov/Archives/edgar/data/2023554/000162828026057406/sndk-20260703.htm",
+   "tag": "us-gaap:ShareRepurchaseProgramExciseTaxPayable",
+   "context": {
+    "identifier": "0002023554",
+    "instant": "2024-06-28",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "—",
+   "scale": "0",
+   "sign": null,
+   "format": "ixt:fixed-zero",
+   "fact_id": "f-393"
+  },
+  {
+   "ticker": "SNDK",
+   "accession": "0001628280-26-057406",
+   "filed": "2026-08-17",
+   "url": "https://www.sec.gov/Archives/edgar/data/2023554/000162828026057406/sndk-20260703.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0002023554",
+    "instant": "2026-04-30",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "6.0",
+   "scale": "9",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1191"
+  },
+  {
+   "ticker": "SNDK",
+   "accession": "0001628280-26-057406",
+   "filed": "2026-08-17",
+   "url": "https://www.sec.gov/Archives/edgar/data/2023554/000162828026057406/sndk-20260703.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+   "context": {
+    "identifier": "0002023554",
+    "startdate": "2025-06-28",
+    "enddate": "2026-07-03",
+    "dimensions": []
+   },
+   "unit": "shares",
+   "raw": "3",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1192"
+  },
+  {
+   "ticker": "SNDK",
+   "accession": "0001628280-26-057406",
+   "filed": "2026-08-17",
+   "url": "https://www.sec.gov/Archives/edgar/data/2023554/000162828026057406/sndk-20260703.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodValue",
+   "context": {
+    "identifier": "0002023554",
+    "startdate": "2025-06-28",
+    "enddate": "2026-07-03",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "4.5",
+   "scale": "9",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1193"
+  },
+  {
+   "ticker": "SNDK",
+   "accession": "0001628280-26-057406",
+   "filed": "2026-08-17",
+   "url": "https://www.sec.gov/Archives/edgar/data/2023554/000162828026057406/sndk-20260703.htm",
+   "tag": "us-gaap:StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+   "context": {
+    "identifier": "0002023554",
+    "instant": "2026-07-03",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "1.5",
+   "scale": "9",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1194"
+  },
+  {
+   "ticker": "SNDK",
+   "accession": "0001628280-26-057406",
+   "filed": "2026-08-17",
+   "url": "https://www.sec.gov/Archives/edgar/data/2023554/000162828026057406/sndk-20260703.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0002023554",
+    "instant": "2026-08-05",
+    "dimensions": [
+     {
+      "axis": "us-gaap:SubsequentEventTypeAxis",
+      "member": "us-gaap:SubsequentEventMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "14.0",
+   "scale": "9",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1442"
+  }
+ ],
+ "evidence": {
+  "form": "10-K",
+  "period": "2026-07-03",
+  "filed": "2026-08-17",
+  "url": "https://www.sec.gov/Archives/edgar/data/2023554/000162828026057406/sndk-20260703.htm",
+  "currency": "USD",
+  "tables": [
+   [
+    [
+     "",
+     "Total Number of Shares Purchased",
+     "",
+     "Average Price Paid per Share (1)",
+     "",
+     "Total Number of Shares Purchased As Part of Publicly Announced Program (2)",
+     "",
+     "Maximum Value of Shares that May Yet be Purchased Under the Program (2) (millions)"
+    ],
+    [
+     "Apr. 4, 2026 - May 1, 2026",
+     "—",
+     "",
+     "",
+     "$",
+     "—",
+     "",
+     "",
+     "—",
+     "",
+     "",
+     "$",
+     "—",
+     ""
+    ],
+    [
+     "May 2, 2026 - May 29, 2026",
+     "1,717,407",
+     "",
+     "",
+     "1,419.00",
+     "",
+     "",
+     "1,717,407",
+     "",
+     "",
+     "$",
+     "3,569.19",
+     ""
+    ],
+    [
+     "May 30, 2026 - Jul. 3, 2026",
+     "1,118,868",
+     "",
+     "",
+     "1,877.00",
+     "",
+     "",
+     "1,118,868",
+     "",
+     "",
+     "$",
+     "1,462.78",
+     ""
+    ],
+    [
+     "Total for quarter ended Jul. 3, 2026",
+     "2,836,275",
+     "",
+     "",
+     "$",
+     "1,600.00",
+     "",
+     "",
+     "2,836,275",
+     "",
+     "",
+     ""
+    ]
+   ]
+  ],
+  "passages": [
+   "In April 2026, our Board authorized a share repurchase program of up to $6.0 billion of our common stock, and in August 2026, the Board authorized an additional share repurchase program of up to $14.0 billion of our common stock. The Board may continue to authorize further repurchase programs from time to time. The authorization does not obligate us to repurchase any particular amount of stock and may be modified, suspended, or terminated at any time. The amount and timing of repurchases will depend on a variety of factors, including general market conditions; our financial condition and operating results; tax regulations impacting share repurchases; the share price of our common stock; contractual restrictions, such as financial or operating covenants in our debt arrangements; our level of cash flow; other priorities for use of cash; and alternative investment opportunities.",
+   "(1) Includes commissions. (2) On April 30, 2026, we announced that our Board of Directors approved a share repurchase program for the repurchase of up to $6.0 billion of our common stock and on August 5, 2026, we announced that our Board of Directors approved an additional share repurchase program for the repurchase of up to $14.0 billion of our common stock (each, a “share repurchase program”). There is no expiration date for the share repurchase program. Repurchases under the share repurchase program may be made in the open market or in privately negotiated transactions and may be made under a Rule 10b5-1 plan. We expect share repurchases to be funded by operating cash flows. The amount and timing of share repurchases will depend on market conditions and other relevant factors. The Company may suspend or discontinue the share repurchase program at any time.",
+   "We believe our cash and cash equivalents will be sufficient to meet our working capital and capital expenditure needs, as well as to fund any repurchases of our shares under the Repurchase Program (as defined under Share Repurchase Authorization below). We believe we can also access the various capital markets to further supplement our liquidity position if necessary. Our ability to sustain our working capital position is subject to a number of risks that we discuss in Part I, Item 1A., Risk Factors included in this Annual Report on Form 10-K.",
+   "Net cash used in financing activities in 2026 primarily consisted of $4.5 billion in repurchases of the Company’s common stock pursuant to the Initial Repurchase Program (as defined under Share Repurchase Authorization below), $1.9 billion for repayments and eventual settlement of the Term Loan Facility, and $630 million in payments of taxes on vested stock awards. Net cash provided by financing activities in 2025 primarily consisted of $2.0 billion in proceeds from borrowings from the Term Loan Facility, $550 million in proceeds from borrowings on notes due to WDC, and $101 million in proceeds from principal repayments on notes due from WDC, partially offset by $1.9 billion transferred to WDC, $100 million in repayment on the Term Loan Facility, and $76 million in net repayments on notes due to WDC.",
+   "The following is a summary of our known material cash requirements, including those for capital expenditures, as of July 3, 2026. In addition, see the discussions further below related to unrecognized tax benefits, foreign exchange contracts, indemnifications, long term agreements and share repurchase authorization.",
+   "Share Repurchase Authorization",
+   "On April 30, 2026, we announced that our Board of Directors had approved a $6.0 billion (exclusive of fees and commissions) share repurchase program (the “Initial Repurchase Program”). On August 5, 2026, we announced that our Board of Directors had approved an additional $14.0 billion share repurchase program (exclusive of fees and commissions) (each of the share repurchase programs, collectively and separately, the “Repurchase Program”). The acquisition of shares under the Repurchase Program may be effected from time to time through open market purchases (including under a plan adopted pursuant to Rule 10b5-1 promulgated under the Securities Exchange Act of 1934) or other methods of acquiring shares, in each case on such terms and at such times as shall be permitted by applicable securities laws and determined by our management. We expect shares repurchased under the Repurchase Program to be funded by operating cash flows. The amount and timing of share repurchases will depend on market conditions and other relevant factors. We may suspend or discontinue the Repurchase Program at any time. The approval of the Repurchase Program does not obligate us to repurchase any common shares. During the year ended July 3, 2026, we repurchased 3 million shares of our common stock for an aggregate purchase price of $4.5 billion, and $1.5 billion remained available for future repurchases under the Repurchase Program as of July 3, 2026.",
+   "On April 30, 2026, the Company announced that its Board of Directors had approved a $ 6.0 billion (exclusive of fees and commissions) share repurchase program (the “Repurchase Program”). The acquisition of shares under the Repurchase Program may be effected from time to time through open market purchases (including under a plan adopted pursuant to Rule 10b5-1 promulgated under the Securities Exchange Act of 1934) or other methods of acquiring shares, in each case on such terms and at such times as shall be permitted by applicable securities laws and determined by the Company’s management. The Company expects shares repurchased under the Repurchase Program to be funded by operating cash flows. The amount and timing of share repurchases will depend on market conditions and other relevant factors. The Company may suspend or discontinue the Repurchase Program at any time. The approval of the Repurchase Program does not obligate the Company to repurchase any common shares. During the year ended July 3, 2026, we repurchased $ 3 million shares of our common stock for an aggregate purchase price of $ 4.5 billion, and $ 1.5 billion remained available for future repurchases under the Repurchase Program as July 3, 2026."
+  ]
+ }
+}

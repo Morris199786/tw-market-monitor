@@ -1,0 +1,517 @@
+{
+ "ticker": "NVDA",
+ "filing": {
+  "accession": "0001045810-26-000052",
+  "form": "10-Q",
+  "filed": "2026-05-20",
+  "period": "2026-04-26",
+  "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000052/nvda-20260426.htm",
+  "items": "",
+  "review_status": "pending",
+  "cik": 1045810
+ },
+ "status": "extracted",
+ "rows": [
+  {
+   "ticker": "NVDA",
+   "kind": "payments",
+   "value": 19312000000.0,
+   "unit": "USD",
+   "start": "2026-01-26",
+   "end": "2026-04-26",
+   "filed": "2026-05-20",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000052/nvda-20260426.htm",
+   "accession": "0001045810-26-000052",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "NVDA",
+    "accession": "0001045810-26-000052",
+    "filed": "2026-05-20",
+    "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000052/nvda-20260426.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0001045810",
+     "startdate": "2026-01-26",
+     "enddate": "2026-04-26",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "19,312",
+    "scale": "6",
+    "sign": null,
+    "format": "ixt:num-dot-decimal",
+    "fact_id": "f-246"
+   }
+  },
+  {
+   "ticker": "NVDA",
+   "kind": "payments",
+   "value": 14095000000.0,
+   "unit": "USD",
+   "start": "2025-01-27",
+   "end": "2025-04-27",
+   "filed": "2026-05-20",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000052/nvda-20260426.htm",
+   "accession": "0001045810-26-000052",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "NVDA",
+    "accession": "0001045810-26-000052",
+    "filed": "2026-05-20",
+    "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000052/nvda-20260426.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0001045810",
+     "startdate": "2025-01-27",
+     "enddate": "2025-04-27",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "14,095",
+    "scale": "6",
+    "sign": null,
+    "format": "ixt:num-dot-decimal",
+    "fact_id": "f-247"
+   }
+  }
+ ],
+ "supplemental": [],
+ "candidates": [
+  {
+   "ticker": "NVDA",
+   "accession": "0001045810-26-000052",
+   "filed": "2026-05-20",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000052/nvda-20260426.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodShares",
+   "context": {
+    "identifier": "0001045810",
+    "startdate": "2026-01-26",
+    "enddate": "2026-04-26",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "108",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-154"
+  },
+  {
+   "ticker": "NVDA",
+   "accession": "0001045810-26-000052",
+   "filed": "2026-05-20",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000052/nvda-20260426.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001045810",
+    "startdate": "2026-01-26",
+    "enddate": "2026-04-26",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:AdditionalPaidInCapitalMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "157",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-155"
+  },
+  {
+   "ticker": "NVDA",
+   "accession": "0001045810-26-000052",
+   "filed": "2026-05-20",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000052/nvda-20260426.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001045810",
+    "startdate": "2026-01-26",
+    "enddate": "2026-04-26",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:RetainedEarningsMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "20,013",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-156"
+  },
+  {
+   "ticker": "NVDA",
+   "accession": "0001045810-26-000052",
+   "filed": "2026-05-20",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000052/nvda-20260426.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001045810",
+    "startdate": "2026-01-26",
+    "enddate": "2026-04-26",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "20,170",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-157"
+  },
+  {
+   "ticker": "NVDA",
+   "accession": "0001045810-26-000052",
+   "filed": "2026-05-20",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000052/nvda-20260426.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodShares",
+   "context": {
+    "identifier": "0001045810",
+    "startdate": "2025-01-27",
+    "enddate": "2025-04-27",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "126",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-185"
+  },
+  {
+   "ticker": "NVDA",
+   "accession": "0001045810-26-000052",
+   "filed": "2026-05-20",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000052/nvda-20260426.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001045810",
+    "startdate": "2025-01-27",
+    "enddate": "2025-04-27",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:AdditionalPaidInCapitalMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "92",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-186"
+  },
+  {
+   "ticker": "NVDA",
+   "accession": "0001045810-26-000052",
+   "filed": "2026-05-20",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000052/nvda-20260426.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001045810",
+    "startdate": "2025-01-27",
+    "enddate": "2025-04-27",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:RetainedEarningsMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "14,411",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-187"
+  },
+  {
+   "ticker": "NVDA",
+   "accession": "0001045810-26-000052",
+   "filed": "2026-05-20",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000052/nvda-20260426.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001045810",
+    "startdate": "2025-01-27",
+    "enddate": "2025-04-27",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "14,503",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-188"
+  },
+  {
+   "ticker": "NVDA",
+   "accession": "0001045810-26-000052",
+   "filed": "2026-05-20",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000052/nvda-20260426.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001045810",
+    "startdate": "2026-01-26",
+    "enddate": "2026-04-26",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "19,312",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-246"
+  },
+  {
+   "ticker": "NVDA",
+   "accession": "0001045810-26-000052",
+   "filed": "2026-05-20",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000052/nvda-20260426.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001045810",
+    "startdate": "2025-01-27",
+    "enddate": "2025-04-27",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "14,095",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-247"
+  },
+  {
+   "ticker": "NVDA",
+   "accession": "0001045810-26-000052",
+   "filed": "2026-05-20",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000052/nvda-20260426.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodShares",
+   "context": {
+    "identifier": "0001045810",
+    "startdate": "2026-01-26",
+    "enddate": "2026-04-26",
+    "dimensions": []
+   },
+   "unit": "shares",
+   "raw": "108",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-680"
+  },
+  {
+   "ticker": "NVDA",
+   "accession": "0001045810-26-000052",
+   "filed": "2026-05-20",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000052/nvda-20260426.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodShares",
+   "context": {
+    "identifier": "0001045810",
+    "startdate": "2025-01-27",
+    "enddate": "2025-04-27",
+    "dimensions": []
+   },
+   "unit": "shares",
+   "raw": "126",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-681"
+  },
+  {
+   "ticker": "NVDA",
+   "accession": "0001045810-26-000052",
+   "filed": "2026-05-20",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000052/nvda-20260426.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001045810",
+    "startdate": "2026-01-26",
+    "enddate": "2026-04-26",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "20.2",
+   "scale": "9",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-682"
+  },
+  {
+   "ticker": "NVDA",
+   "accession": "0001045810-26-000052",
+   "filed": "2026-05-20",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000052/nvda-20260426.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001045810",
+    "startdate": "2025-01-27",
+    "enddate": "2025-04-27",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "14.5",
+   "scale": "9",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-683"
+  },
+  {
+   "ticker": "NVDA",
+   "accession": "0001045810-26-000052",
+   "filed": "2026-05-20",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000052/nvda-20260426.htm",
+   "tag": "us-gaap:StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+   "context": {
+    "identifier": "0001045810",
+    "instant": "2026-04-26",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "38.5",
+   "scale": "9",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-684"
+  },
+  {
+   "ticker": "NVDA",
+   "accession": "0001045810-26-000052",
+   "filed": "2026-05-20",
+   "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000052/nvda-20260426.htm",
+   "tag": "nvda:StockRepurchaseProgramAdditionalAuthorizedAmount",
+   "context": {
+    "identifier": "0001045810",
+    "instant": "2026-05-18",
+    "dimensions": [
+     {
+      "axis": "us-gaap:SubsequentEventTypeAxis",
+      "member": "us-gaap:SubsequentEventMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "80.0",
+   "scale": "9",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-685"
+  }
+ ],
+ "evidence": {
+  "form": "10-Q",
+  "period": "2026-04-26",
+  "filed": "2026-05-20",
+  "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000052/nvda-20260426.htm",
+  "currency": "USD",
+  "tables": [
+   [
+    [
+     "Period",
+     "",
+     "Total Number of Shares Purchased (In millions)",
+     "",
+     "Average Price Paid per Share (1)",
+     "",
+     "Total Number of Shares Purchased as Part of Publicly Announced Program (In millions)",
+     "",
+     "Approximate Dollar Value of Shares that May Yet Be Purchased Under the Program (In billions)"
+    ],
+    [
+     "January 26, 2026 - February 22, 2026",
+     "",
+     "8.2",
+     "",
+     "",
+     "$",
+     "186.35",
+     "",
+     "",
+     "8.2",
+     "",
+     "",
+     "$",
+     "57.0",
+     ""
+    ],
+    [
+     "February 23, 2026 - March 22, 2026",
+     "",
+     "9.0",
+     "",
+     "",
+     "$",
+     "183.38",
+     "",
+     "",
+     "9.0",
+     "",
+     "",
+     "$",
+     "55.4",
+     ""
+    ],
+    [
+     "March 23, 2026 - April 26, 2026",
+     "",
+     "91.1",
+     "",
+     "",
+     "$",
+     "184.98",
+     "",
+     "",
+     "91.1",
+     "",
+     "",
+     "$",
+     "38.5",
+     ""
+    ],
+    [
+     "Total",
+     "",
+     "108.3",
+     "",
+     "",
+     "",
+     "",
+     "108.3",
+     "",
+     "",
+     ""
+    ]
+   ]
+  ],
+  "passages": [
+   "We repurchased 108 million and 126 million shares of our common stock for $ 20.2 billion and $ 14.5 billion during the first quarter of fiscal years 2027 and 2026, respectively. As of April 26, 2026, we were authorized, subject to certain specifications, to repurchase up to $ 38.5 billion of our common stock.",
+   "On May 18, 2026, our Board of Directors approved an additional $ 80.0 billion in share repurchase authorization, without expiration.",
+   "In the first quarter of fiscal year 2027, we repurchased 108 million shares of our common stock for $20.2 billion. As of April 26, 2026, we were authorized, subject to certain specifications, to repurchase up to $38.5 billion of our common stock.",
+   "On May 18, 2026, our Board of Directors approved an additional $80.0 billion in share repurchase authorization, without expiration.",
+   "We repurchased 108 million shares of our common stock for $20.2 billion during the first quarter of fiscal year 2027. As of April 26, 2026, we were authorized, subject to certain specifications, to repurchase up to $38.5 billion of our common stock."
+  ]
+ }
+}

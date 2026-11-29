@@ -1,0 +1,286 @@
+{
+ "ticker": "MU",
+ "filing": {
+  "accession": "0000723125-26-000006",
+  "form": "10-Q",
+  "filed": "2026-03-19",
+  "period": "2026-02-26",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000006/mu-20260226.htm",
+  "items": "",
+  "review_status": "pending",
+  "cik": 723125
+ },
+ "status": "extracted",
+ "rows": [
+  {
+   "ticker": "MU",
+   "kind": "payments",
+   "value": 650000000.0,
+   "unit": "USD",
+   "start": "2025-08-29",
+   "end": "2026-02-26",
+   "filed": "2026-03-19",
+   "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000006/mu-20260226.htm",
+   "accession": "0000723125-26-000006",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "MU",
+    "accession": "0000723125-26-000006",
+    "filed": "2026-03-19",
+    "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000006/mu-20260226.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0000723125",
+     "startdate": "2025-08-29",
+     "enddate": "2026-02-26",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "650",
+    "scale": "6",
+    "sign": null,
+    "format": null,
+    "fact_id": "f-364"
+   }
+  }
+ ],
+ "supplemental": [
+  {
+   "ticker": "MU",
+   "filed": "2026-03-19",
+   "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000006/mu-20260226.htm",
+   "source": "sec_filing_text",
+   "taxonomy": "filing",
+   "evidence": "During the quarter ended February 26, 2026, we repurchased 1.2 million shares of our common stock under the authorization for $350 million, and as of February 26, 2026, $2.16 billion of the authorization remained available for the repurchase of our common stock.",
+   "kind": "shares",
+   "value": 1200000,
+   "unit": "shares",
+   "end": "2026-02-26",
+   "tag": "explicit_shares",
+   "period_scope": "quarter",
+   "basis": "reported_repurchase"
+  },
+  {
+   "ticker": "MU",
+   "filed": "2026-03-19",
+   "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000006/mu-20260226.htm",
+   "source": "sec_filing_text",
+   "taxonomy": "filing",
+   "evidence": "During the quarter ended February 26, 2026, we repurchased 1.2 million shares of our common stock under the authorization for $350 million, and as of February 26, 2026, $2.16 billion of the authorization remained available for the repurchase of our common stock.",
+   "kind": "payments",
+   "value": 350000000,
+   "unit": "USD",
+   "end": "2026-02-26",
+   "tag": "explicit_payments",
+   "period_scope": "quarter",
+   "basis": "reported_repurchase"
+  }
+ ],
+ "candidates": [
+  {
+   "ticker": "MU",
+   "accession": "0000723125-26-000006",
+   "filed": "2026-03-19",
+   "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000006/mu-20260226.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0000723125",
+    "startdate": "2025-08-29",
+    "enddate": "2026-02-26",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "650",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-364"
+  },
+  {
+   "ticker": "MU",
+   "accession": "0000723125-26-000006",
+   "filed": "2026-03-19",
+   "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000006/mu-20260226.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0000723125",
+    "startdate": "2024-08-30",
+    "enddate": "2025-02-27",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "—",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:fixed-zero",
+   "fact_id": "f-365"
+  },
+  {
+   "ticker": "MU",
+   "accession": "0000723125-26-000006",
+   "filed": "2026-03-19",
+   "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000006/mu-20260226.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0000723125",
+    "instant": "2026-02-26",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "mu:StockRepurchasesAuthorizedMay2018ByTheBoardOfDirectorsMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "10",
+   "scale": "9",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-711"
+  },
+  {
+   "ticker": "MU",
+   "accession": "0000723125-26-000006",
+   "filed": "2026-03-19",
+   "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000006/mu-20260226.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0000723125",
+    "startdate": "2025-11-28",
+    "enddate": "2026-02-26",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "mu:StockRepurchasesAuthorizedMay2018ByTheBoardOfDirectorsMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "350",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-713"
+  },
+  {
+   "ticker": "MU",
+   "accession": "0000723125-26-000006",
+   "filed": "2026-03-19",
+   "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000006/mu-20260226.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0000723125",
+    "startdate": "2025-08-29",
+    "enddate": "2026-02-26",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "mu:StockRepurchasesAuthorizedMay2018ByTheBoardOfDirectorsMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "650",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-715"
+  },
+  {
+   "ticker": "MU",
+   "accession": "0000723125-26-000006",
+   "filed": "2026-03-19",
+   "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000006/mu-20260226.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0000723125",
+    "startdate": "2018-05-01",
+    "enddate": "2026-02-26",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "mu:StockRepurchasesAuthorizedMay2018ByTheBoardOfDirectorsMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "7.84",
+   "scale": "9",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-716"
+  }
+ ],
+ "evidence": {
+  "form": "10-Q",
+  "period": "2026-02-26",
+  "filed": "2026-03-19",
+  "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000006/mu-20260226.htm",
+  "currency": "USD",
+  "tables": [
+   [
+    [
+     "Period",
+     "Total number of shares purchased (1)",
+     "Average price paid per share",
+     "Total number of shares purchased as part of publicly announced plans or programs",
+     "Approximate dollar value of shares that may yet be purchased under publicly announced plans or programs (in millions)"
+    ],
+    [
+     "November 28, 2025 – December 25, 2025",
+     "—",
+     "",
+     "$",
+     "—",
+     "",
+     "—",
+     "",
+     ""
+    ],
+    [
+     "December 26, 2025 – January 22, 2025",
+     "1,242,895",
+     "",
+     "287.98",
+     "",
+     "1,220,763",
+     "",
+     ""
+    ],
+    [
+     "January 23, 2026 – February 26, 2026",
+     "—",
+     "",
+     "—",
+     "",
+     "—",
+     "",
+     ""
+    ],
+    [
+     "",
+     "1,242,895",
+     "",
+     "$",
+     "287.98",
+     "",
+     "1,220,763",
+     "",
+     "$2,156"
+    ]
+   ]
+  ],
+  "passages": [
+   "Our Board of Directors has authorized the discretionary repurchase of up to $ 10 billion of our outstanding common stock through open-market purchases, block trades, privately-negotiated transactions, derivative transactions, and/or pursuant to Rule 10b5-1 trading plans. The repurchase authorization has no expiration date, does not obligate us to acquire any common stock, and is subject to market conditions, restrictions applicable under our CHIPS Act direct funding agreements, and our ongoing determination of the best use of available cash. In the second quarter and first six months of 2026, we repurchased 1.2 million shares of our common stock for $ 350 million, and 2.5 million shares of our common stock for $ 650 million, respectively. Through February 26, 2026, we had repurchased an aggregate of $ 7.84 billion under the authorization. Amounts repurchased are included in treasury stock.",
+   "Our Board of Directors has authorized the discretionary repurchase of up to $10 billion of our outstanding common stock through open-market purchases, block trades, privately-negotiated transactions, derivative transactions, and/or pursuant to Rule 10b5-1 trading plans. The repurchase authorization has no expiration date, does not obligate us to acquire any common stock, and is subject to market conditions, restrictions applicable under our CHIPS Act direct funding agreements, and our ongoing determination of the best use of available cash. Through February 26, 2026, we had repurchased an aggregate of $7.84 billion under the authorization. See Item 1. Financial Statements, Notes to Consolidated Financial Statements, Note 11. Equity.",
+   "Financing Activities: For the first six months of 2026, net cash used for financing activities consisted primarily of $4.63 billion of repayments of debt, which included the prepayment in full of the 2028 Notes, 2029 Term Loan A, 2029 A Notes, 2029 B Notes, and 2030 Notes; $650 million for the acquisition of 2.5 million shares of our common stock under our share repurchase authorization; $545 million for the repurchases of common stock for withholdings on employee equity awards; and $266 million for payments of dividends to shareholders. See Item 1. Financial Statements, Notes to Consolidated Financial Statements, Note 9. Debt.",
+   "The amount and frequency of our share repurchases may fluctuate, and we cannot guarantee that we will purchase all of the shares under our share repurchase authorization, or that it will enhance long-term shareholder value. Share repurchases could also increase the volatility of the trading price of our stock and would diminish our cash reserves.",
+   "Although our Board of Directors has authorized share repurchases of up to $10 billion of our outstanding common stock, the authorization does not obligate us to repurchase any common stock. The amount, frequency, and execution of our share repurchases pursuant to our share repurchase authorization may fluctuate based on our operating results, cash flows, restrictions applicable under our CHIPS Act direct funding agreements, and priorities for the use of cash for other purposes. Since repurchases under the authorization began in 2019, our expenditures for share repurchases in any one year have ranged from no repurchases to a high of $2.66 billion of repurchases. Cash uses that could impact our repurchases include, but are not limited to, operational spending, capital spending, acquisitions, and repayment of debt. Other factors, including changes in tax laws, could also impact our share repurchases.",
+   "We cannot guarantee that we will purchase all of the shares under our share repurchase authorization or that it will enhance long-term shareholder value. The repurchase authorization could affect the trading price of our stock and increase volatility, and any announcement of a pause in, or termination of, this program may result in a decrease in the trading price of our stock. In addition, this program is a use of cash, which may reduce the availability of cash for other business purposes, including investments, acquisitions, dividends, or repayment of indebtedness.",
+   "In 2018, we announced that our Board of Directors authorized the discretionary repurchase of up to $10 billion of our outstanding common stock through open-market purchases, block trades, privately-negotiated transactions, derivative transactions, and/or pursuant to Rule 10b5-1 trading plans. The repurchase authorization has no expiration date, does not obligate us to acquire any common stock, and is subject to market conditions, restrictions applicable under our CHIPS Act direct funding agreements, and our ongoing determination of the best use of available cash. During the quarter ended February 26, 2026, we repurchased 1.2 million shares of our common stock under the authorization for $350 million, and as of February 26, 2026, $2.16 billion of the authorization remained available for the repurchase of our common stock."
+  ]
+ }
+}

@@ -1,0 +1,344 @@
+{
+ "ticker": "STX",
+ "filing": {
+  "accession": "0001137789-26-000026",
+  "form": "10-Q",
+  "filed": "2026-01-30",
+  "period": "2026-01-02",
+  "url": "https://www.sec.gov/Archives/edgar/data/1137789/000113778926000026/stx-20260102.htm",
+  "items": "",
+  "review_status": "pending",
+  "cik": 1137789
+ },
+ "status": "extracted",
+ "rows": [
+  {
+   "ticker": "STX",
+   "kind": "payments",
+   "value": 29000000.0,
+   "unit": "USD",
+   "start": "2025-06-28",
+   "end": "2026-01-02",
+   "filed": "2026-01-30",
+   "url": "https://www.sec.gov/Archives/edgar/data/1137789/000113778926000026/stx-20260102.htm",
+   "accession": "0001137789-26-000026",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "STX",
+    "accession": "0001137789-26-000026",
+    "filed": "2026-01-30",
+    "url": "https://www.sec.gov/Archives/edgar/data/1137789/000113778926000026/stx-20260102.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0001137789",
+     "startdate": "2025-06-28",
+     "enddate": "2026-01-02",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "29",
+    "scale": "6",
+    "sign": null,
+    "format": null,
+    "fact_id": "f-210"
+   }
+  }
+ ],
+ "supplemental": [
+  {
+   "ticker": "STX",
+   "filed": "2026-01-30",
+   "url": "https://www.sec.gov/Archives/edgar/data/1137789/000113778926000026/stx-20260102.htm",
+   "source": "sec_filing_text",
+   "taxonomy": "filing",
+   "evidence": "As of January 2, 2026, approximately $5.0 billion remained available for repurchase under the existing repurchase authorization limit authorized by our Board of Directors.",
+   "kind": "remaining",
+   "value": 5000000000,
+   "unit": "USD",
+   "end": "2026-01-02",
+   "tag": "explicit_remaining",
+   "period_scope": "as_of",
+   "basis": "authorization"
+  }
+ ],
+ "candidates": [
+  {
+   "ticker": "STX",
+   "accession": "0001137789-26-000026",
+   "filed": "2026-01-30",
+   "url": "https://www.sec.gov/Archives/edgar/data/1137789/000113778926000026/stx-20260102.htm",
+   "tag": "us-gaap:GainLossOnRepurchaseOfDebtInstrument",
+   "context": {
+    "identifier": "0001137789",
+    "startdate": "2025-06-28",
+    "enddate": "2026-01-02",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "72",
+   "scale": "6",
+   "sign": "-",
+   "format": null,
+   "fact_id": "f-174"
+  },
+  {
+   "ticker": "STX",
+   "accession": "0001137789-26-000026",
+   "filed": "2026-01-30",
+   "url": "https://www.sec.gov/Archives/edgar/data/1137789/000113778926000026/stx-20260102.htm",
+   "tag": "us-gaap:GainLossOnRepurchaseOfDebtInstrument",
+   "context": {
+    "identifier": "0001137789",
+    "startdate": "2024-06-29",
+    "enddate": "2024-12-27",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "—",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:fixed-zero",
+   "fact_id": "f-175"
+  },
+  {
+   "ticker": "STX",
+   "accession": "0001137789-26-000026",
+   "filed": "2026-01-30",
+   "url": "https://www.sec.gov/Archives/edgar/data/1137789/000113778926000026/stx-20260102.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001137789",
+    "startdate": "2025-06-28",
+    "enddate": "2026-01-02",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "29",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-210"
+  },
+  {
+   "ticker": "STX",
+   "accession": "0001137789-26-000026",
+   "filed": "2026-01-30",
+   "url": "https://www.sec.gov/Archives/edgar/data/1137789/000113778926000026/stx-20260102.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001137789",
+    "startdate": "2024-06-29",
+    "enddate": "2024-12-27",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "—",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:fixed-zero",
+   "fact_id": "f-211"
+  },
+  {
+   "ticker": "STX",
+   "accession": "0001137789-26-000026",
+   "filed": "2026-01-30",
+   "url": "https://www.sec.gov/Archives/edgar/data/1137789/000113778926000026/stx-20260102.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001137789",
+    "startdate": "2025-06-28",
+    "enddate": "2026-01-02",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:RetainedEarningsMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "29",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-289"
+  },
+  {
+   "ticker": "STX",
+   "accession": "0001137789-26-000026",
+   "filed": "2026-01-30",
+   "url": "https://www.sec.gov/Archives/edgar/data/1137789/000113778926000026/stx-20260102.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001137789",
+    "startdate": "2025-06-28",
+    "enddate": "2026-01-02",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "29",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-290"
+  },
+  {
+   "ticker": "STX",
+   "accession": "0001137789-26-000026",
+   "filed": "2026-01-30",
+   "url": "https://www.sec.gov/Archives/edgar/data/1137789/000113778926000026/stx-20260102.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodShares",
+   "context": {
+    "identifier": "0001137789",
+    "startdate": "2025-10-04",
+    "enddate": "2026-01-02",
+    "dimensions": []
+   },
+   "unit": "shares",
+   "raw": "0.2",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-698"
+  },
+  {
+   "ticker": "STX",
+   "accession": "0001137789-26-000026",
+   "filed": "2026-01-30",
+   "url": "https://www.sec.gov/Archives/edgar/data/1137789/000113778926000026/stx-20260102.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001137789",
+    "startdate": "2025-10-04",
+    "enddate": "2026-01-02",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "29",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-699"
+  },
+  {
+   "ticker": "STX",
+   "accession": "0001137789-26-000026",
+   "filed": "2026-01-30",
+   "url": "https://www.sec.gov/Archives/edgar/data/1137789/000113778926000026/stx-20260102.htm",
+   "tag": "us-gaap:StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+   "context": {
+    "identifier": "0001137789",
+    "instant": "2026-01-02",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "5.0",
+   "scale": "9",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-700"
+  }
+ ],
+ "evidence": {
+  "form": "10-Q",
+  "period": "2026-01-02",
+  "filed": "2026-01-30",
+  "url": "https://www.sec.gov/Archives/edgar/data/1137789/000113778926000026/stx-20260102.htm",
+  "currency": "USD",
+  "tables": [
+   [
+    [
+     "Period",
+     "",
+     "Total Number of Shares Repurchased (1)",
+     "",
+     "Average Price Paid per Share (1)",
+     "",
+     "Total Number of Shares Purchased as Part of Publicly Announced Plans or Programs",
+     "",
+     "",
+     "",
+     "Approximate Dollar Value of Shares that May Yet Be Purchased Under the Plans or Programs (1) (2)"
+    ],
+    [
+     "October 4, 2025 through October 31, 2025",
+     "",
+     "—",
+     "",
+     "",
+     "$",
+     "—",
+     "",
+     "",
+     "—",
+     "",
+     "",
+     "",
+     "",
+     "$",
+     "4,971",
+     ""
+    ],
+    [
+     "November 1, 2025 through November 28, 2025",
+     "",
+     "—",
+     "",
+     "",
+     "—",
+     "",
+     "",
+     "—",
+     "",
+     "",
+     "",
+     "",
+     "4,971",
+     ""
+    ],
+    [
+     "November 29, 2025 through January 2, 2026",
+     "",
+     "0.1",
+     "",
+     "",
+     "284.65",
+     "",
+     "",
+     "—",
+     "",
+     "",
+     "",
+     "",
+     "4,971",
+     ""
+    ],
+    [
+     "Total",
+     "",
+     "0.1",
+     "",
+     "",
+     "",
+     "",
+     "—",
+     "",
+     "",
+     "",
+     "",
+     "$",
+     "4,971",
+     ""
+    ]
+   ]
+  ],
+  "passages": [
+   "For the six months ended January 2, 2026, the Company repurchased and settled 0.2 million shares for $ 29 million under its share repurchase program. As of January 2, 2026, $ 5.0 billion remained available for repurchase under the existing repurchase authorization limit approved by the Board of Directors.",
+   "From time to time, at our discretion, we may repurchase any of our outstanding ordinary shares through private, open market, or broker assisted purchases, tender offers, or other means, including through the use of derivative transactions. During the six months ended January 2, 2026, we repurchased approximately 0.6 million of our ordinary shares including approximately 0.4 million shares withheld for statutory tax withholdings related to vesting of employee equity awards. As of January 2, 2026, $5.0 billion remained available for repurchase under our existing repurchase authorization limit. We may limit or terminate the repurchase program at any time. All repurchases are effected as redemptions in accordance with our Constitution.",
+   "(1) On May 22, 2025, we announced that our Board of Directors authorized us to repurchase up to $5.0 billion of our ordinary shares, from time to time, subject to market conditions. As of January 2, 2026, approximately $5.0 billion remained available for repurchase under the existing repurchase authorization limit authorized by our Board of Directors. Repurchase of shares pursuant to the repurchase program described above, as well as tax withholdings.",
+   "(2) Our share repurchase program has no expiration date and may be suspended at any time."
+  ]
+ }
+}

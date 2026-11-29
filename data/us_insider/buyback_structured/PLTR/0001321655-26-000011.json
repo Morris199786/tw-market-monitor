@@ -1,0 +1,519 @@
+{
+ "ticker": "PLTR",
+ "filing": {
+  "accession": "0001321655-26-000011",
+  "form": "10-K",
+  "filed": "2026-02-17",
+  "period": "2025-12-31",
+  "url": "https://www.sec.gov/Archives/edgar/data/1321655/000132165526000011/pltr-20251231.htm",
+  "items": "",
+  "review_status": "pending",
+  "cik": 1321655
+ },
+ "status": "extracted",
+ "rows": [
+  {
+   "ticker": "PLTR",
+   "kind": "payments",
+   "value": 74985000.0,
+   "unit": "USD",
+   "start": "2025-01-01",
+   "end": "2025-12-31",
+   "filed": "2026-02-17",
+   "url": "https://www.sec.gov/Archives/edgar/data/1321655/000132165526000011/pltr-20251231.htm",
+   "accession": "0001321655-26-000011",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "PLTR",
+    "accession": "0001321655-26-000011",
+    "filed": "2026-02-17",
+    "url": "https://www.sec.gov/Archives/edgar/data/1321655/000132165526000011/pltr-20251231.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0001321655",
+     "startdate": "2025-01-01",
+     "enddate": "2025-12-31",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "74,985",
+    "scale": "3",
+    "sign": null,
+    "format": "ixt:num-dot-decimal",
+    "fact_id": "f-392"
+   }
+  },
+  {
+   "ticker": "PLTR",
+   "kind": "payments",
+   "value": 64196000.0,
+   "unit": "USD",
+   "start": "2024-01-01",
+   "end": "2024-12-31",
+   "filed": "2026-02-17",
+   "url": "https://www.sec.gov/Archives/edgar/data/1321655/000132165526000011/pltr-20251231.htm",
+   "accession": "0001321655-26-000011",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "PLTR",
+    "accession": "0001321655-26-000011",
+    "filed": "2026-02-17",
+    "url": "https://www.sec.gov/Archives/edgar/data/1321655/000132165526000011/pltr-20251231.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0001321655",
+     "startdate": "2024-01-01",
+     "enddate": "2024-12-31",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "64,196",
+    "scale": "3",
+    "sign": null,
+    "format": "ixt:num-dot-decimal",
+    "fact_id": "f-393"
+   }
+  }
+ ],
+ "supplemental": [
+  {
+   "ticker": "PLTR",
+   "filed": "2026-02-17",
+   "url": "https://www.sec.gov/Archives/edgar/data/1321655/000132165526000011/pltr-20251231.htm",
+   "source": "sec_filing_text",
+   "taxonomy": "filing",
+   "evidence": "During the year ended December 31, 2025, the Company repurchased and subsequently retired 0.6 million shares of its Class A common stock for an aggregate amount, including commissions, of $ 75.0 million under the Share Repurchase Program.",
+   "kind": "shares",
+   "value": 600000,
+   "unit": "shares",
+   "end": "2025-12-31",
+   "tag": "explicit_shares",
+   "period_scope": "year",
+   "basis": "reported_repurchase"
+  }
+ ],
+ "candidates": [
+  {
+   "ticker": "PLTR",
+   "accession": "0001321655-26-000011",
+   "filed": "2026-02-17",
+   "url": "https://www.sec.gov/Archives/edgar/data/1321655/000132165526000011/pltr-20251231.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodShares",
+   "context": {
+    "identifier": "0001321655",
+    "startdate": "2024-01-01",
+    "enddate": "2024-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "2,123",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-274"
+  },
+  {
+   "ticker": "PLTR",
+   "accession": "0001321655-26-000011",
+   "filed": "2026-02-17",
+   "url": "https://www.sec.gov/Archives/edgar/data/1321655/000132165526000011/pltr-20251231.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001321655",
+    "startdate": "2024-01-01",
+    "enddate": "2024-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "2",
+   "scale": "3",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-275"
+  },
+  {
+   "ticker": "PLTR",
+   "accession": "0001321655-26-000011",
+   "filed": "2026-02-17",
+   "url": "https://www.sec.gov/Archives/edgar/data/1321655/000132165526000011/pltr-20251231.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001321655",
+    "startdate": "2024-01-01",
+    "enddate": "2024-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:AdditionalPaidInCapitalMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "64,194",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-276"
+  },
+  {
+   "ticker": "PLTR",
+   "accession": "0001321655-26-000011",
+   "filed": "2026-02-17",
+   "url": "https://www.sec.gov/Archives/edgar/data/1321655/000132165526000011/pltr-20251231.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001321655",
+    "startdate": "2024-01-01",
+    "enddate": "2024-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:ParentMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "64,196",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-277"
+  },
+  {
+   "ticker": "PLTR",
+   "accession": "0001321655-26-000011",
+   "filed": "2026-02-17",
+   "url": "https://www.sec.gov/Archives/edgar/data/1321655/000132165526000011/pltr-20251231.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001321655",
+    "startdate": "2024-01-01",
+    "enddate": "2024-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "64,196",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-278"
+  },
+  {
+   "ticker": "PLTR",
+   "accession": "0001321655-26-000011",
+   "filed": "2026-02-17",
+   "url": "https://www.sec.gov/Archives/edgar/data/1321655/000132165526000011/pltr-20251231.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodShares",
+   "context": {
+    "identifier": "0001321655",
+    "startdate": "2025-01-01",
+    "enddate": "2025-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "601",
+   "scale": "3",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-313"
+  },
+  {
+   "ticker": "PLTR",
+   "accession": "0001321655-26-000011",
+   "filed": "2026-02-17",
+   "url": "https://www.sec.gov/Archives/edgar/data/1321655/000132165526000011/pltr-20251231.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001321655",
+    "startdate": "2025-01-01",
+    "enddate": "2025-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:AdditionalPaidInCapitalMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "74,985",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-314"
+  },
+  {
+   "ticker": "PLTR",
+   "accession": "0001321655-26-000011",
+   "filed": "2026-02-17",
+   "url": "https://www.sec.gov/Archives/edgar/data/1321655/000132165526000011/pltr-20251231.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001321655",
+    "startdate": "2025-01-01",
+    "enddate": "2025-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:ParentMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "74,985",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-315"
+  },
+  {
+   "ticker": "PLTR",
+   "accession": "0001321655-26-000011",
+   "filed": "2026-02-17",
+   "url": "https://www.sec.gov/Archives/edgar/data/1321655/000132165526000011/pltr-20251231.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001321655",
+    "startdate": "2025-01-01",
+    "enddate": "2025-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "74,985",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-316"
+  },
+  {
+   "ticker": "PLTR",
+   "accession": "0001321655-26-000011",
+   "filed": "2026-02-17",
+   "url": "https://www.sec.gov/Archives/edgar/data/1321655/000132165526000011/pltr-20251231.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001321655",
+    "startdate": "2025-01-01",
+    "enddate": "2025-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "74,985",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-392"
+  },
+  {
+   "ticker": "PLTR",
+   "accession": "0001321655-26-000011",
+   "filed": "2026-02-17",
+   "url": "https://www.sec.gov/Archives/edgar/data/1321655/000132165526000011/pltr-20251231.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001321655",
+    "startdate": "2024-01-01",
+    "enddate": "2024-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "64,196",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-393"
+  },
+  {
+   "ticker": "PLTR",
+   "accession": "0001321655-26-000011",
+   "filed": "2026-02-17",
+   "url": "https://www.sec.gov/Archives/edgar/data/1321655/000132165526000011/pltr-20251231.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001321655",
+    "startdate": "2023-01-01",
+    "enddate": "2023-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "—",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:fixed-zero",
+   "fact_id": "f-394"
+  },
+  {
+   "ticker": "PLTR",
+   "accession": "0001321655-26-000011",
+   "filed": "2026-02-17",
+   "url": "https://www.sec.gov/Archives/edgar/data/1321655/000132165526000011/pltr-20251231.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0001321655",
+    "instant": "2023-08-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "1.0",
+   "scale": "9",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-690"
+  },
+  {
+   "ticker": "PLTR",
+   "accession": "0001321655-26-000011",
+   "filed": "2026-02-17",
+   "url": "https://www.sec.gov/Archives/edgar/data/1321655/000132165526000011/pltr-20251231.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodShares",
+   "context": {
+    "identifier": "0001321655",
+    "startdate": "2025-01-01",
+    "enddate": "2025-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementClassOfStockAxis",
+      "member": "us-gaap:CommonClassAMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "0.6",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-691"
+  },
+  {
+   "ticker": "PLTR",
+   "accession": "0001321655-26-000011",
+   "filed": "2026-02-17",
+   "url": "https://www.sec.gov/Archives/edgar/data/1321655/000132165526000011/pltr-20251231.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001321655",
+    "startdate": "2025-01-01",
+    "enddate": "2025-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementClassOfStockAxis",
+      "member": "us-gaap:CommonClassAMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "75.0",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-692"
+  }
+ ],
+ "evidence": {
+  "form": "10-K",
+  "period": "2025-12-31",
+  "filed": "2026-02-17",
+  "url": "https://www.sec.gov/Archives/edgar/data/1321655/000132165526000011/pltr-20251231.htm",
+  "currency": "USD",
+  "tables": [
+   [
+    [
+     "Period",
+     "Total Number of Shares Purchased",
+     "",
+     "Average Price Paid per Share (1)",
+     "",
+     "Total Number of Shares Purchased as Part of Publicly Announced Plans or Programs (2)",
+     "",
+     "Approximate Dollar Value of Shares that May Yet Be Purchased Under the Plans or Programs (2)"
+    ],
+    [
+     "October 1, 2025 - October 31, 2025",
+     "37,533",
+     "",
+     "",
+     "$",
+     "183.79",
+     "",
+     "",
+     "37,533",
+     "",
+     "",
+     "$",
+     "873,117",
+     ""
+    ],
+    [
+     "November 1, 2025 - November 30, 2025",
+     "32,630",
+     "",
+     "",
+     "$",
+     "174.65",
+     "",
+     "",
+     "32,630",
+     "",
+     "",
+     "$",
+     "867,418",
+     ""
+    ],
+    [
+     "December 1, 2025 - December 31, 2025",
+     "36,008",
+     "",
+     "",
+     "$",
+     "183.26",
+     "",
+     "",
+     "36,008",
+     "",
+     "",
+     "$",
+     "860,819",
+     ""
+    ],
+    [
+     "Total",
+     "106,171",
+     "",
+     "",
+     "",
+     "",
+     "106,171",
+     "",
+     "",
+     ""
+    ]
+   ]
+  ],
+  "passages": [
+   "(2) In August 2023, our Board of Directors authorized the Share Repurchase Program which allows for the repurchase of up to $1.0 billion of our outstanding shares of Class A common stock. The Share Repurchase Program does not obligate us to repurchase any specific number of shares and may be discontinued at any time. During the year ended December 31, 2025, we repurchased 600,446 shares of our Class A common stock under the Share Repurchase Program. The Share Repurchase Program was terminated in January 2026. For additional information see Note 9. Stockholders’ Equity in our consolidated financial statements included elsewhere in this Annual Report on Form 10-K.",
+   "In August 2023, our Board of Directors authorized a stock repurchase program of up to $1.0 billion of our outstanding shares of Class A common stock (the “Share Repurchase Program”). During the year ended December 31, 2025, the Company repurchased and subsequently retired 0.6 million shares of its Class A common stock for an aggregate amount, including commissions, of $75.0 million under our Share Repurchase Program. In January 2026, the Company terminated the Share Repurchase Program. For additional information on our Share Repurchase Program, see Note 9. Stockholders’ Equity in our consolidated financial statements included elsewhere in this Annual Report on Form 10-K.",
+   "In August 2023, the Company’s Board of Directors authorized a stock repurchase program of up to $ 1.0 billion of the Company’s outstanding shares of Class A common stock (the “Share Repurchase Program”).",
+   "During the year ended December 31, 2025, the Company repurchased and subsequently retired 0.6 million shares of its Class A common stock for an aggregate amount, including commissions, of $ 75.0 million under the Share Repurchase Program. In January 2026, the Company terminated the Share Repurchase Program."
+  ]
+ }
+}

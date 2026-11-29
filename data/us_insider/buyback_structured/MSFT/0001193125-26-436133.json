@@ -1,0 +1,543 @@
+{
+ "ticker": "MSFT",
+ "filing": {
+  "accession": "0001193125-26-436133",
+  "form": "10-Q",
+  "filed": "2026-10-28",
+  "period": "2026-09-30",
+  "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/msft-20260930.htm",
+  "items": "",
+  "review_status": "pending",
+  "cik": 789019
+ },
+ "status": "extracted",
+ "rows": [
+  {
+   "ticker": "MSFT",
+   "kind": "payments",
+   "value": 4379000000.0,
+   "unit": "USD",
+   "start": "2026-07-01",
+   "end": "2026-09-30",
+   "filed": "2026-10-28",
+   "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/msft-20260930.htm",
+   "accession": "0001193125-26-436133",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "MSFT",
+    "accession": "0001193125-26-436133",
+    "filed": "2026-10-28",
+    "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/msft-20260930.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0000789019",
+     "startdate": "2026-07-01",
+     "enddate": "2026-09-30",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "4,379",
+    "scale": "6",
+    "sign": null,
+    "format": "ixt:num-dot-decimal",
+    "fact_id": "F_c50dfef4-b871-4466-8d53-e79f75df863d"
+   }
+  },
+  {
+   "ticker": "MSFT",
+   "kind": "payments",
+   "value": 5650000000.0,
+   "unit": "USD",
+   "start": "2025-07-01",
+   "end": "2025-09-30",
+   "filed": "2026-10-28",
+   "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/msft-20260930.htm",
+   "accession": "0001193125-26-436133",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "MSFT",
+    "accession": "0001193125-26-436133",
+    "filed": "2026-10-28",
+    "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/msft-20260930.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0000789019",
+     "startdate": "2025-07-01",
+     "enddate": "2025-09-30",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "5,650",
+    "scale": "6",
+    "sign": null,
+    "format": "ixt:num-dot-decimal",
+    "fact_id": "F_205c25fe-f869-4a6f-b2b5-1bfd798bfb28"
+   }
+  }
+ ],
+ "supplemental": [
+  {
+   "ticker": "MSFT",
+   "filed": "2026-10-28",
+   "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/msft-20260930.htm",
+   "source": "sec_filing_text",
+   "taxonomy": "filing",
+   "evidence": "For the three months ended September 30, 2026 and 2025, we repurchased 6 million shares and 8 million shares of our common stock for $2.9 billion and $4.0 billion, respectively, through our share repurchase program.",
+   "kind": "shares",
+   "value": 6000000,
+   "unit": "shares",
+   "end": "2026-09-30",
+   "tag": "explicit_shares",
+   "period_scope": "quarter",
+   "basis": "reported_repurchase"
+  },
+  {
+   "ticker": "MSFT",
+   "filed": "2026-10-28",
+   "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/msft-20260930.htm",
+   "source": "sec_filing_text",
+   "taxonomy": "filing",
+   "evidence": "For the three months ended September 30, 2026 and 2025, we repurchased 6 million shares and 8 million shares of our common stock for $2.9 billion and $4.0 billion, respectively, through our share repurchase program.",
+   "kind": "payments",
+   "value": 2900000000,
+   "unit": "USD",
+   "end": "2026-09-30",
+   "tag": "explicit_payments",
+   "period_scope": "quarter",
+   "basis": "reported_repurchase"
+  }
+ ],
+ "candidates": [
+  {
+   "ticker": "MSFT",
+   "accession": "0001193125-26-436133",
+   "filed": "2026-10-28",
+   "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/msft-20260930.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0000789019",
+    "startdate": "2026-07-01",
+    "enddate": "2026-09-30",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "4,379",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_c50dfef4-b871-4466-8d53-e79f75df863d"
+  },
+  {
+   "ticker": "MSFT",
+   "accession": "0001193125-26-436133",
+   "filed": "2026-10-28",
+   "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/msft-20260930.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0000789019",
+    "startdate": "2025-07-01",
+    "enddate": "2025-09-30",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "5,650",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_205c25fe-f869-4a6f-b2b5-1bfd798bfb28"
+  },
+  {
+   "ticker": "MSFT",
+   "accession": "0001193125-26-436133",
+   "filed": "2026-10-28",
+   "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/msft-20260930.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0000789019",
+    "startdate": "2026-07-01",
+    "enddate": "2026-09-30",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockIncludingAdditionalPaidInCapitalMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "1,566",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_cf3e6d57-663a-43ba-a31e-d15af0c9360b"
+  },
+  {
+   "ticker": "MSFT",
+   "accession": "0001193125-26-436133",
+   "filed": "2026-10-28",
+   "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/msft-20260930.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0000789019",
+    "startdate": "2025-07-01",
+    "enddate": "2025-09-30",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockIncludingAdditionalPaidInCapitalMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "1,801",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_49f04b85-828a-491b-9a54-cc248e6232e8"
+  },
+  {
+   "ticker": "MSFT",
+   "accession": "0001193125-26-436133",
+   "filed": "2026-10-28",
+   "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/msft-20260930.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0000789019",
+    "startdate": "2026-07-01",
+    "enddate": "2026-09-30",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:RetainedEarningsMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "2,822",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_4ecfdc67-dbce-4e01-b94c-7bc3453142f9"
+  },
+  {
+   "ticker": "MSFT",
+   "accession": "0001193125-26-436133",
+   "filed": "2026-10-28",
+   "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/msft-20260930.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0000789019",
+    "startdate": "2025-07-01",
+    "enddate": "2025-09-30",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:RetainedEarningsMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "3,841",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_7e51508c-3043-4858-bf83-ef792aaf30ee"
+  },
+  {
+   "ticker": "MSFT",
+   "accession": "0001193125-26-436133",
+   "filed": "2026-10-28",
+   "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/msft-20260930.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0000789019",
+    "instant": "2024-09-16",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "msft:ShareRepurchaseProgramTwentyTwentyFourMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "60.0",
+   "scale": "9",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_2f5fdc8f-c65a-4e24-ba42-d7364693487e"
+  },
+  {
+   "ticker": "MSFT",
+   "accession": "0001193125-26-436133",
+   "filed": "2026-10-28",
+   "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/msft-20260930.htm",
+   "tag": "us-gaap:StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+   "context": {
+    "identifier": "0000789019",
+    "instant": "2026-09-30",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "msft:ShareRepurchaseProgramTwentyTwentyFourMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "37.7",
+   "scale": "9",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_bc70b3c1-9b36-4040-9b06-79e3b81a2cda"
+  },
+  {
+   "ticker": "MSFT",
+   "accession": "0001193125-26-436133",
+   "filed": "2026-10-28",
+   "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/msft-20260930.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0000789019",
+    "instant": "2024-09-16",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "msft:ShareRepurchaseProgramTwentyTwentyFourMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "60.0",
+   "scale": "9",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_3793e35d-de98-4df1-a342-6871017c8449"
+  },
+  {
+   "ticker": "MSFT",
+   "accession": "0001193125-26-436133",
+   "filed": "2026-10-28",
+   "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/msft-20260930.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+   "context": {
+    "identifier": "0000789019",
+    "startdate": "2026-07-01",
+    "enddate": "2026-09-30",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "msft:ShareRepurchaseProgramTwentyTwentyFourMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "6",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_2610dd33-3959-45e5-bb54-3010fa397399"
+  },
+  {
+   "ticker": "MSFT",
+   "accession": "0001193125-26-436133",
+   "filed": "2026-10-28",
+   "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/msft-20260930.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodValue",
+   "context": {
+    "identifier": "0000789019",
+    "startdate": "2026-07-01",
+    "enddate": "2026-09-30",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "msft:ShareRepurchaseProgramTwentyTwentyFourMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "2,925",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_f0b94bb5-7f2e-4e91-a458-a19c9cf5dac4"
+  },
+  {
+   "ticker": "MSFT",
+   "accession": "0001193125-26-436133",
+   "filed": "2026-10-28",
+   "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/msft-20260930.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+   "context": {
+    "identifier": "0000789019",
+    "startdate": "2025-07-01",
+    "enddate": "2025-09-30",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "msft:ShareRepurchaseProgramTwentyTwentyFourMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "8",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_706ad1f6-1cc1-4eeb-be33-792da9158170"
+  },
+  {
+   "ticker": "MSFT",
+   "accession": "0001193125-26-436133",
+   "filed": "2026-10-28",
+   "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/msft-20260930.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodValue",
+   "context": {
+    "identifier": "0000789019",
+    "startdate": "2025-07-01",
+    "enddate": "2025-09-30",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "msft:ShareRepurchaseProgramTwentyTwentyFourMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "3,955",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_9c5fc7b7-a1cc-4240-be10-3572bc2c7e4a"
+  }
+ ],
+ "evidence": {
+  "form": "10-Q",
+  "period": "2026-09-30",
+  "filed": "2026-10-28",
+  "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/msft-20260930.htm",
+  "currency": "USD",
+  "tables": [
+   [
+    [
+     "Period",
+     "",
+     "Total Number of Shares Purchased",
+     "",
+     "",
+     "Average Price Paid Per Share",
+     "",
+     "",
+     "Total Number of Shares Purchased as Part of Publicly Announced Plans or Programs",
+     "",
+     "",
+     "Approximate Dollar Value of Shares That May Yet Be Purchased Under the Plans or Programs",
+     ""
+    ],
+    [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "(In millions)",
+     ""
+    ],
+    [
+     "July 1, 2026 – July 31, 2026",
+     "",
+     "",
+     "2,921,818",
+     "",
+     "",
+     "$",
+     "393.77",
+     "",
+     "",
+     "",
+     "2,921,818",
+     "",
+     "",
+     "$",
+     "39,480",
+     ""
+    ],
+    [
+     "August 1, 2026 – August 31, 2026",
+     "",
+     "",
+     "1,394,620",
+     "",
+     "",
+     "",
+     "494.12",
+     "",
+     "",
+     "",
+     "1,394,620",
+     "",
+     "",
+     "",
+     "38,790",
+     ""
+    ],
+    [
+     "September 1, 2026 – September 30, 2026",
+     "",
+     "",
+     "2,172,432",
+     "",
+     "",
+     "",
+     "499.62",
+     "",
+     "",
+     "",
+     "2,172,432",
+     "",
+     "",
+     "",
+     "37,705",
+     ""
+    ],
+    [
+     "",
+     "",
+     "",
+     "6,488,870",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "6,488,870",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ]
+   ]
+  ],
+  "passages": [
+   "On September 16, 2024, our Board of Directors approved a share repurchase program authorizing up to $ 60.0 billion in share repurchases. This share repurchase program commenced in April 2025, has no expiration date, and may be terminated at any time . As of September 30, 2026, $ 37.7 billion remained of this $ 60.0 billion share repurchase program .",
+   "We repurchased the following shares of common stock under the share repurchase program:",
+   "All share repurchases were made using cash resources. All shares repurchased were under the share repurchase program approved on September 16, 2024. The above table excludes shares repurchased to settle employee tax withholding related to the vesting of stock awards of $ 1.5 billion and $ 1.7 billion for the three months ended September 30, 2026 and 2025, respectively.",
+   "For the three months ended September 30, 2026 and 2025, we repurchased 6 million shares and 8 million shares of our common stock for $2.9 billion and $4.0 billion, respectively, through our share repurchase program. All repurchases were made using cash resources. As of September 30, 2026, $37.7 billion remained of our $60 billion share repurchase program. Refer to Note 14 – Stockholders’ Equity of the Notes to Financial Statements (Part I, Item 1 of this Form 10-Q)."
+  ]
+ }
+}

@@ -1,0 +1,359 @@
+{
+ "ticker": "SWKS",
+ "filing": {
+  "accession": "0000004127-26-000015",
+  "form": "10-Q",
+  "filed": "2026-05-05",
+  "period": "2026-04-03",
+  "url": "https://www.sec.gov/Archives/edgar/data/4127/000000412726000015/swks-20260403.htm",
+  "items": "",
+  "review_status": "pending",
+  "cik": 4127
+ },
+ "status": "extracted",
+ "rows": [
+  {
+   "ticker": "SWKS",
+   "kind": "payments",
+   "value": 7500000.0,
+   "unit": "USD",
+   "start": "2025-10-04",
+   "end": "2026-04-03",
+   "filed": "2026-05-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/4127/000000412726000015/swks-20260403.htm",
+   "accession": "0000004127-26-000015",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "SWKS",
+    "accession": "0000004127-26-000015",
+    "filed": "2026-05-05",
+    "url": "https://www.sec.gov/Archives/edgar/data/4127/000000412726000015/swks-20260403.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0000004127",
+     "startdate": "2025-10-04",
+     "enddate": "2026-04-03",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "7.5",
+    "scale": "6",
+    "sign": null,
+    "format": null,
+    "fact_id": "f-235"
+   }
+  },
+  {
+   "ticker": "SWKS",
+   "kind": "payments",
+   "value": 500000000.0,
+   "unit": "USD",
+   "start": "2024-09-28",
+   "end": "2025-03-28",
+   "filed": "2026-05-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/4127/000000412726000015/swks-20260403.htm",
+   "accession": "0000004127-26-000015",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "SWKS",
+    "accession": "0000004127-26-000015",
+    "filed": "2026-05-05",
+    "url": "https://www.sec.gov/Archives/edgar/data/4127/000000412726000015/swks-20260403.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0000004127",
+     "startdate": "2024-09-28",
+     "enddate": "2025-03-28",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "500.0",
+    "scale": "6",
+    "sign": null,
+    "format": null,
+    "fact_id": "f-236"
+   }
+  }
+ ],
+ "supplemental": [
+  {
+   "ticker": "SWKS",
+   "filed": "2026-05-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/4127/000000412726000015/swks-20260403.htm",
+   "source": "sec_filing_text",
+   "taxonomy": "filing",
+   "evidence": "As of April 3, 2026, approximately $ 1.2 billion remained available under the stock repurchase program.",
+   "kind": "remaining",
+   "value": 1200000000,
+   "unit": "USD",
+   "end": "2026-04-03",
+   "tag": "explicit_remaining",
+   "period_scope": "as_of",
+   "basis": "authorization"
+  }
+ ],
+ "candidates": [
+  {
+   "ticker": "SWKS",
+   "accession": "0000004127-26-000015",
+   "filed": "2026-05-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/4127/000000412726000015/swks-20260403.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0000004127",
+    "startdate": "2025-10-04",
+    "enddate": "2026-04-03",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "7.5",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-235"
+  },
+  {
+   "ticker": "SWKS",
+   "accession": "0000004127-26-000015",
+   "filed": "2026-05-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/4127/000000412726000015/swks-20260403.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0000004127",
+    "startdate": "2024-09-28",
+    "enddate": "2025-03-28",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "500.0",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-236"
+  },
+  {
+   "ticker": "SWKS",
+   "accession": "0000004127-26-000015",
+   "filed": "2026-05-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/4127/000000412726000015/swks-20260403.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodShares",
+   "context": {
+    "identifier": "0000004127",
+    "startdate": "2024-12-28",
+    "enddate": "2025-03-28",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "7.4",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-333"
+  },
+  {
+   "ticker": "SWKS",
+   "accession": "0000004127-26-000015",
+   "filed": "2026-05-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/4127/000000412726000015/swks-20260403.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0000004127",
+    "startdate": "2024-12-28",
+    "enddate": "2025-03-28",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "1.9",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-334"
+  },
+  {
+   "ticker": "SWKS",
+   "accession": "0000004127-26-000015",
+   "filed": "2026-05-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/4127/000000412726000015/swks-20260403.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0000004127",
+    "startdate": "2024-12-28",
+    "enddate": "2025-03-28",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:AdditionalPaidInCapitalMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "369.5",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-335"
+  },
+  {
+   "ticker": "SWKS",
+   "accession": "0000004127-26-000015",
+   "filed": "2026-05-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/4127/000000412726000015/swks-20260403.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0000004127",
+    "startdate": "2024-12-28",
+    "enddate": "2025-03-28",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:RetainedEarningsMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "132.9",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-336"
+  },
+  {
+   "ticker": "SWKS",
+   "accession": "0000004127-26-000015",
+   "filed": "2026-05-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/4127/000000412726000015/swks-20260403.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0000004127",
+    "startdate": "2024-12-28",
+    "enddate": "2025-03-28",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "504.3",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-337"
+  },
+  {
+   "ticker": "SWKS",
+   "accession": "0000004127-26-000015",
+   "filed": "2026-05-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/4127/000000412726000015/swks-20260403.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0000004127",
+    "instant": "2025-02-04",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "swks:A2025StockRepurchasePlanMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "2.0",
+   "scale": "9",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-585"
+  },
+  {
+   "ticker": "SWKS",
+   "accession": "0000004127-26-000015",
+   "filed": "2026-05-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/4127/000000412726000015/swks-20260403.htm",
+   "tag": "us-gaap:StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+   "context": {
+    "identifier": "0000004127",
+    "instant": "2026-04-03",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "swks:A2025StockRepurchasePlanMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "1.2",
+   "scale": "9",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-589"
+  }
+ ],
+ "evidence": {
+  "form": "10-Q",
+  "period": "2026-04-03",
+  "filed": "2026-05-05",
+  "url": "https://www.sec.gov/Archives/edgar/data/4127/000000412726000015/swks-20260403.htm",
+  "currency": "USD",
+  "tables": [
+   [
+    [
+     "Period",
+     "Total Number of Shares Purchased",
+     "",
+     "Average Price Paid per Share",
+     "Total Number of Shares Purchased as Part of Publicly Announced Plans or Programs (1)",
+     "Approximate Dollar Value of Shares that May Yet Be Purchased Under the Plans or Programs (1) (2)"
+    ],
+    [
+     "01/03/26 - 01/30/26",
+     "63",
+     "(3)",
+     "$59.82",
+     "—",
+     "$1.2 billion"
+    ],
+    [
+     "01/31/26 - 02/27/26",
+     "16,007",
+     "(3)",
+     "$62.28",
+     "—",
+     "$1.2 billion"
+    ],
+    [
+     "02/28/26 - 04/03/26",
+     "—",
+     "",
+     "—",
+     "—",
+     "$1.2 billion"
+    ],
+    [
+     "",
+     "16,070",
+     "",
+     "",
+     "—",
+     ""
+    ]
+   ]
+  ],
+  "passages": [
+   "On February 4, 2025, the Board of Directors approved a stock repurchase program, pursuant to which the Company is authorized to repurchase up to $ 2.0 billion of its common stock from time to time through February 3, 2027 , on the open market or in privately negotiated transactions, in compliance with applicable securities laws and other legal requirements. The timing and amount of any shares of the Company’s common stock that are repurchased under the stock repurchase program will be determined by the Company’s management based on its evaluation of market conditions and other factors. The stock repurchase program may be suspended or discontinued at any time. The Company currently expects to fund the stock repurchase program using the Company’s working capital.",
+   "During each of the three and six months ended April 3, 2026, the Company did not repurchase any shares of its common stock. As of April 3, 2026, approximately $ 1.2 billion remained available under the stock repurchase program.",
+   "During each of the three and six months ended March 28, 2025, the Company repurchased 7.4 million shares of its common stock for $ 504.3 million (including commissions and excise tax, as applicable), all of which shares were repurchased pursuant to the stock repurchase program.",
+   "(1) The stock repurchase program approved by the Board of Directors on February 4, 2025 authorized the repurchase of up to $2.0 billion of our common stock from time to time on the open market or in privately negotiated transactions, in compliance with applicable securities laws and other legal requirements, and expires on February 3, 2027."
+  ]
+ }
+}

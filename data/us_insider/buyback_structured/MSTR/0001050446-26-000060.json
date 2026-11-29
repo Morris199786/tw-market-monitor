@@ -1,0 +1,1043 @@
+{
+ "ticker": "MSTR",
+ "filing": {
+  "accession": "0001050446-26-000060",
+  "form": "10-Q",
+  "filed": "2026-11-02",
+  "period": "2026-09-30",
+  "url": "https://www.sec.gov/Archives/edgar/data/1050446/000105044626000060/mstr-20260930.htm",
+  "items": "",
+  "review_status": "pending",
+  "cik": 1050446
+ },
+ "status": "extracted",
+ "rows": [],
+ "supplemental": [
+  {
+   "ticker": "MSTR",
+   "filed": "2026-11-02",
+   "url": "https://www.sec.gov/Archives/edgar/data/1050446/000105044626000060/mstr-20260930.htm",
+   "source": "sec_filing_text",
+   "taxonomy": "filing",
+   "evidence": "We did not repurchase any shares of our class A common stock during the three months ended September 30, 2026 pursuant to such program.",
+   "kind": "shares",
+   "value": 0,
+   "unit": "shares",
+   "end": "2026-09-30",
+   "tag": "explicit_shares",
+   "period_scope": "quarter",
+   "basis": "reported_repurchase"
+  }
+ ],
+ "candidates": [
+  {
+   "ticker": "MSTR",
+   "accession": "0001050446-26-000060",
+   "filed": "2026-11-02",
+   "url": "https://www.sec.gov/Archives/edgar/data/1050446/000105044626000060/mstr-20260930.htm",
+   "tag": "mstr:TemporaryEquityRepurchasesShares",
+   "context": {
+    "identifier": "0001050446",
+    "startdate": "2026-07-01",
+    "enddate": "2026-09-30",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "mstr:PerpetualPreferredStockMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "13,930",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-328"
+  },
+  {
+   "ticker": "MSTR",
+   "accession": "0001050446-26-000060",
+   "filed": "2026-11-02",
+   "url": "https://www.sec.gov/Archives/edgar/data/1050446/000105044626000060/mstr-20260930.htm",
+   "tag": "mstr:TemporaryEquityRepurchasesValue",
+   "context": {
+    "identifier": "0001050446",
+    "startdate": "2026-07-01",
+    "enddate": "2026-09-30",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "mstr:PerpetualPreferredStockMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "1,384,645",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-329"
+  },
+  {
+   "ticker": "MSTR",
+   "accession": "0001050446-26-000060",
+   "filed": "2026-11-02",
+   "url": "https://www.sec.gov/Archives/edgar/data/1050446/000105044626000060/mstr-20260930.htm",
+   "tag": "mstr:DeemedContributionOnRepurchaseOfPreferredStock",
+   "context": {
+    "identifier": "0001050446",
+    "startdate": "2026-07-01",
+    "enddate": "2026-09-30",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "5,517",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-330"
+  },
+  {
+   "ticker": "MSTR",
+   "accession": "0001050446-26-000060",
+   "filed": "2026-11-02",
+   "url": "https://www.sec.gov/Archives/edgar/data/1050446/000105044626000060/mstr-20260930.htm",
+   "tag": "mstr:DeemedContributionOnRepurchaseOfPreferredStock",
+   "context": {
+    "identifier": "0001050446",
+    "startdate": "2026-07-01",
+    "enddate": "2026-09-30",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:RetainedEarningsMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "5,517",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-331"
+  },
+  {
+   "ticker": "MSTR",
+   "accession": "0001050446-26-000060",
+   "filed": "2026-11-02",
+   "url": "https://www.sec.gov/Archives/edgar/data/1050446/000105044626000060/mstr-20260930.htm",
+   "tag": "mstr:TemporaryEquityRepurchasesShares",
+   "context": {
+    "identifier": "0001050446",
+    "startdate": "2026-01-01",
+    "enddate": "2026-09-30",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "mstr:PerpetualPreferredStockMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "13,930",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-409"
+  },
+  {
+   "ticker": "MSTR",
+   "accession": "0001050446-26-000060",
+   "filed": "2026-11-02",
+   "url": "https://www.sec.gov/Archives/edgar/data/1050446/000105044626000060/mstr-20260930.htm",
+   "tag": "mstr:TemporaryEquityRepurchasesValue",
+   "context": {
+    "identifier": "0001050446",
+    "startdate": "2026-01-01",
+    "enddate": "2026-09-30",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "mstr:PerpetualPreferredStockMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "1,384,645",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-410"
+  },
+  {
+   "ticker": "MSTR",
+   "accession": "0001050446-26-000060",
+   "filed": "2026-11-02",
+   "url": "https://www.sec.gov/Archives/edgar/data/1050446/000105044626000060/mstr-20260930.htm",
+   "tag": "mstr:DeemedContributionOnRepurchaseOfPreferredStock",
+   "context": {
+    "identifier": "0001050446",
+    "startdate": "2026-01-01",
+    "enddate": "2026-09-30",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "5,517",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-411"
+  },
+  {
+   "ticker": "MSTR",
+   "accession": "0001050446-26-000060",
+   "filed": "2026-11-02",
+   "url": "https://www.sec.gov/Archives/edgar/data/1050446/000105044626000060/mstr-20260930.htm",
+   "tag": "mstr:DeemedContributionOnRepurchaseOfPreferredStock",
+   "context": {
+    "identifier": "0001050446",
+    "startdate": "2026-01-01",
+    "enddate": "2026-09-30",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:RetainedEarningsMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "5,517",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-412"
+  },
+  {
+   "ticker": "MSTR",
+   "accession": "0001050446-26-000060",
+   "filed": "2026-11-02",
+   "url": "https://www.sec.gov/Archives/edgar/data/1050446/000105044626000060/mstr-20260930.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfPreferredStockAndPreferenceStock",
+   "context": {
+    "identifier": "0001050446",
+    "startdate": "2026-01-01",
+    "enddate": "2026-09-30",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "1,342,367",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-525"
+  },
+  {
+   "ticker": "MSTR",
+   "accession": "0001050446-26-000060",
+   "filed": "2026-11-02",
+   "url": "https://www.sec.gov/Archives/edgar/data/1050446/000105044626000060/mstr-20260930.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfPreferredStockAndPreferenceStock",
+   "context": {
+    "identifier": "0001050446",
+    "startdate": "2025-01-01",
+    "enddate": "2025-09-30",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "—",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:fixed-zero",
+   "fact_id": "f-526"
+  },
+  {
+   "ticker": "MSTR",
+   "accession": "0001050446-26-000060",
+   "filed": "2026-11-02",
+   "url": "https://www.sec.gov/Archives/edgar/data/1050446/000105044626000060/mstr-20260930.htm",
+   "tag": "us-gaap:DebtInstrumentRepurchasedFaceAmount",
+   "context": {
+    "identifier": "0001050446",
+    "instant": "2026-05-19",
+    "dimensions": [
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "mstr:A2029ConvertibleNotesMember"
+     },
+     {
+      "axis": "us-gaap:ExtinguishmentOfDebtAxis",
+      "member": "us-gaap:ConvertibleDebtMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "1.50",
+   "scale": "9",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-718"
+  },
+  {
+   "ticker": "MSTR",
+   "accession": "0001050446-26-000060",
+   "filed": "2026-11-02",
+   "url": "https://www.sec.gov/Archives/edgar/data/1050446/000105044626000060/mstr-20260930.htm",
+   "tag": "us-gaap:DebtInstrumentRepurchasedFaceAmount",
+   "context": {
+    "identifier": "0001050446",
+    "instant": "2026-05-19",
+    "dimensions": [
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "mstr:A2029ConvertibleNotesMember"
+     },
+     {
+      "axis": "us-gaap:ExtinguishmentOfDebtAxis",
+      "member": "us-gaap:ConvertibleDebtMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "1.50",
+   "scale": "9",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-723"
+  },
+  {
+   "ticker": "MSTR",
+   "accession": "0001050446-26-000060",
+   "filed": "2026-11-02",
+   "url": "https://www.sec.gov/Archives/edgar/data/1050446/000105044626000060/mstr-20260930.htm",
+   "tag": "us-gaap:DebtInstrumentRepurchaseAmount",
+   "context": {
+    "identifier": "0001050446",
+    "instant": "2026-05-19",
+    "dimensions": [
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "mstr:A2029ConvertibleNotesMember"
+     },
+     {
+      "axis": "us-gaap:ExtinguishmentOfDebtAxis",
+      "member": "us-gaap:ConvertibleDebtMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "1.49",
+   "scale": "9",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-725"
+  },
+  {
+   "ticker": "MSTR",
+   "accession": "0001050446-26-000060",
+   "filed": "2026-11-02",
+   "url": "https://www.sec.gov/Archives/edgar/data/1050446/000105044626000060/mstr-20260930.htm",
+   "tag": "us-gaap:DebtInstrumentRepurchasedFaceAmount",
+   "context": {
+    "identifier": "0001050446",
+    "instant": "2026-05-19",
+    "dimensions": [
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "mstr:A2029ConvertibleNotesMember"
+     },
+     {
+      "axis": "us-gaap:ExtinguishmentOfDebtAxis",
+      "member": "us-gaap:ConvertibleDebtMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "1.50",
+   "scale": "9",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-726"
+  },
+  {
+   "ticker": "MSTR",
+   "accession": "0001050446-26-000060",
+   "filed": "2026-11-02",
+   "url": "https://www.sec.gov/Archives/edgar/data/1050446/000105044626000060/mstr-20260930.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0001050446",
+    "instant": "2026-06-30",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "mstr:PreferredStockRepurchaseProgramMember"
+     },
+     {
+      "axis": "us-gaap:StatementClassOfStockAxis",
+      "member": "us-gaap:PreferredStockMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "1.0",
+   "scale": "9",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1113"
+  },
+  {
+   "ticker": "MSTR",
+   "accession": "0001050446-26-000060",
+   "filed": "2026-11-02",
+   "url": "https://www.sec.gov/Archives/edgar/data/1050446/000105044626000060/mstr-20260930.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0001050446",
+    "instant": "2026-06-30",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementClassOfStockAxis",
+      "member": "us-gaap:CommonClassAMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "1.0",
+   "scale": "9",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1114"
+  },
+  {
+   "ticker": "MSTR",
+   "accession": "0001050446-26-000060",
+   "filed": "2026-11-02",
+   "url": "https://www.sec.gov/Archives/edgar/data/1050446/000105044626000060/mstr-20260930.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0001050446",
+    "instant": "2026-06-30",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "mstr:PreferredStockRepurchaseProgramMember"
+     },
+     {
+      "axis": "us-gaap:StatementClassOfStockAxis",
+      "member": "us-gaap:PreferredStockMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "1.0",
+   "scale": "9",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1115"
+  },
+  {
+   "ticker": "MSTR",
+   "accession": "0001050446-26-000060",
+   "filed": "2026-11-02",
+   "url": "https://www.sec.gov/Archives/edgar/data/1050446/000105044626000060/mstr-20260930.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0001050446",
+    "instant": "2026-09-30",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "mstr:PreferredStockRepurchaseProgramMember"
+     },
+     {
+      "axis": "us-gaap:StatementClassOfStockAxis",
+      "member": "us-gaap:PreferredStockMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "2.0",
+   "scale": "9",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1116"
+  },
+  {
+   "ticker": "MSTR",
+   "accession": "0001050446-26-000060",
+   "filed": "2026-11-02",
+   "url": "https://www.sec.gov/Archives/edgar/data/1050446/000105044626000060/mstr-20260930.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfPreferredStockAndPreferenceStock",
+   "context": {
+    "identifier": "0001050446",
+    "startdate": "2026-01-01",
+    "enddate": "2026-09-30",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "mstr:PreferredStockRepurchaseProgramMember"
+     },
+     {
+      "axis": "us-gaap:StatementClassOfStockAxis",
+      "member": "mstr:STRCStockMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "1.34",
+   "scale": "9",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1117"
+  },
+  {
+   "ticker": "MSTR",
+   "accession": "0001050446-26-000060",
+   "filed": "2026-11-02",
+   "url": "https://www.sec.gov/Archives/edgar/data/1050446/000105044626000060/mstr-20260930.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+   "context": {
+    "identifier": "0001050446",
+    "startdate": "2026-07-01",
+    "enddate": "2026-07-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementClassOfStockAxis",
+      "member": "mstr:STRCStockMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "752,993",
+   "scale": "0",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1120"
+  },
+  {
+   "ticker": "MSTR",
+   "accession": "0001050446-26-000060",
+   "filed": "2026-11-02",
+   "url": "https://www.sec.gov/Archives/edgar/data/1050446/000105044626000060/mstr-20260930.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+   "context": {
+    "identifier": "0001050446",
+    "startdate": "2026-07-01",
+    "enddate": "2026-07-31",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "mstr:PreferredStockRepurchaseProgramMember"
+     },
+     {
+      "axis": "us-gaap:StatementClassOfStockAxis",
+      "member": "mstr:STRCStockMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "752,993",
+   "scale": "0",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1122"
+  },
+  {
+   "ticker": "MSTR",
+   "accession": "0001050446-26-000060",
+   "filed": "2026-11-02",
+   "url": "https://www.sec.gov/Archives/edgar/data/1050446/000105044626000060/mstr-20260930.htm",
+   "tag": "us-gaap:StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+   "context": {
+    "identifier": "0001050446",
+    "instant": "2026-07-31",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "mstr:PreferredStockRepurchaseProgramMember"
+     },
+     {
+      "axis": "us-gaap:StatementClassOfStockAxis",
+      "member": "mstr:STRCStockMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "933.8",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1123"
+  },
+  {
+   "ticker": "MSTR",
+   "accession": "0001050446-26-000060",
+   "filed": "2026-11-02",
+   "url": "https://www.sec.gov/Archives/edgar/data/1050446/000105044626000060/mstr-20260930.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+   "context": {
+    "identifier": "0001050446",
+    "startdate": "2026-08-01",
+    "enddate": "2026-08-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementClassOfStockAxis",
+      "member": "mstr:STRCStockMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "5,977,209",
+   "scale": "0",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1124"
+  },
+  {
+   "ticker": "MSTR",
+   "accession": "0001050446-26-000060",
+   "filed": "2026-11-02",
+   "url": "https://www.sec.gov/Archives/edgar/data/1050446/000105044626000060/mstr-20260930.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+   "context": {
+    "identifier": "0001050446",
+    "startdate": "2026-08-01",
+    "enddate": "2026-08-31",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "mstr:PreferredStockRepurchaseProgramMember"
+     },
+     {
+      "axis": "us-gaap:StatementClassOfStockAxis",
+      "member": "mstr:STRCStockMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "5,977,209",
+   "scale": "0",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1126"
+  },
+  {
+   "ticker": "MSTR",
+   "accession": "0001050446-26-000060",
+   "filed": "2026-11-02",
+   "url": "https://www.sec.gov/Archives/edgar/data/1050446/000105044626000060/mstr-20260930.htm",
+   "tag": "us-gaap:StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+   "context": {
+    "identifier": "0001050446",
+    "instant": "2026-08-31",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "mstr:PreferredStockRepurchaseProgramMember"
+     },
+     {
+      "axis": "us-gaap:StatementClassOfStockAxis",
+      "member": "mstr:STRCStockMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "364.8",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1127"
+  },
+  {
+   "ticker": "MSTR",
+   "accession": "0001050446-26-000060",
+   "filed": "2026-11-02",
+   "url": "https://www.sec.gov/Archives/edgar/data/1050446/000105044626000060/mstr-20260930.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+   "context": {
+    "identifier": "0001050446",
+    "startdate": "2026-09-01",
+    "enddate": "2026-09-30",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementClassOfStockAxis",
+      "member": "mstr:STRCStockMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "7,199,971",
+   "scale": "0",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1128"
+  },
+  {
+   "ticker": "MSTR",
+   "accession": "0001050446-26-000060",
+   "filed": "2026-11-02",
+   "url": "https://www.sec.gov/Archives/edgar/data/1050446/000105044626000060/mstr-20260930.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+   "context": {
+    "identifier": "0001050446",
+    "startdate": "2026-09-01",
+    "enddate": "2026-09-30",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "mstr:PreferredStockRepurchaseProgramMember"
+     },
+     {
+      "axis": "us-gaap:StatementClassOfStockAxis",
+      "member": "mstr:STRCStockMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "7,199,971",
+   "scale": "0",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1130"
+  },
+  {
+   "ticker": "MSTR",
+   "accession": "0001050446-26-000060",
+   "filed": "2026-11-02",
+   "url": "https://www.sec.gov/Archives/edgar/data/1050446/000105044626000060/mstr-20260930.htm",
+   "tag": "us-gaap:StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+   "context": {
+    "identifier": "0001050446",
+    "instant": "2026-09-30",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "mstr:PreferredStockRepurchaseProgramMember"
+     },
+     {
+      "axis": "us-gaap:StatementClassOfStockAxis",
+      "member": "mstr:STRCStockMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "657.6",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1131"
+  },
+  {
+   "ticker": "MSTR",
+   "accession": "0001050446-26-000060",
+   "filed": "2026-11-02",
+   "url": "https://www.sec.gov/Archives/edgar/data/1050446/000105044626000060/mstr-20260930.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+   "context": {
+    "identifier": "0001050446",
+    "startdate": "2026-07-01",
+    "enddate": "2026-09-30",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementClassOfStockAxis",
+      "member": "mstr:STRCStockMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "13,930,173",
+   "scale": "0",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1132"
+  },
+  {
+   "ticker": "MSTR",
+   "accession": "0001050446-26-000060",
+   "filed": "2026-11-02",
+   "url": "https://www.sec.gov/Archives/edgar/data/1050446/000105044626000060/mstr-20260930.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+   "context": {
+    "identifier": "0001050446",
+    "startdate": "2026-07-01",
+    "enddate": "2026-09-30",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "mstr:PreferredStockRepurchaseProgramMember"
+     },
+     {
+      "axis": "us-gaap:StatementClassOfStockAxis",
+      "member": "mstr:STRCStockMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "13,930,173",
+   "scale": "0",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1133"
+  },
+  {
+   "ticker": "MSTR",
+   "accession": "0001050446-26-000060",
+   "filed": "2026-11-02",
+   "url": "https://www.sec.gov/Archives/edgar/data/1050446/000105044626000060/mstr-20260930.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0001050446",
+    "instant": "2026-06-30",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "mstr:PreferredStockRepurchaseProgramMember"
+     },
+     {
+      "axis": "us-gaap:StatementClassOfStockAxis",
+      "member": "us-gaap:PreferredStockMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "1.0",
+   "scale": "9",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1134"
+  },
+  {
+   "ticker": "MSTR",
+   "accession": "0001050446-26-000060",
+   "filed": "2026-11-02",
+   "url": "https://www.sec.gov/Archives/edgar/data/1050446/000105044626000060/mstr-20260930.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0001050446",
+    "instant": "2026-09-30",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "mstr:PreferredStockRepurchaseProgramMember"
+     },
+     {
+      "axis": "us-gaap:StatementClassOfStockAxis",
+      "member": "us-gaap:PreferredStockMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "2.0",
+   "scale": "9",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1135"
+  },
+  {
+   "ticker": "MSTR",
+   "accession": "0001050446-26-000060",
+   "filed": "2026-11-02",
+   "url": "https://www.sec.gov/Archives/edgar/data/1050446/000105044626000060/mstr-20260930.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0001050446",
+    "instant": "2026-06-30",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementClassOfStockAxis",
+      "member": "us-gaap:CommonClassAMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "1.0",
+   "scale": "9",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1136"
+  }
+ ],
+ "evidence": {
+  "form": "10-Q",
+  "period": "2026-09-30",
+  "filed": "2026-11-02",
+  "url": "https://www.sec.gov/Archives/edgar/data/1050446/000105044626000060/mstr-20260930.htm",
+  "currency": "USD",
+  "tables": [
+   [
+    [
+     "Period",
+     "",
+     "Total Number of Shares Purchased",
+     "",
+     "Average Price Paid Per Share (1)",
+     "",
+     "Total Number of Shares Purchased as Part of the Program",
+     "",
+     "Approximate Dollar Value of Shares That May Yet Be Purchased Under the Program (in millions) (2)"
+    ],
+    [
+     "July 1, 2026 through July 31, 2026",
+     "",
+     "752,993",
+     "",
+     "",
+     "$",
+     "87.88",
+     "",
+     "",
+     "752,993",
+     "",
+     "",
+     "$",
+     "933.8",
+     ""
+    ],
+    [
+     "August 1, 2026 through August 31, 2026",
+     "",
+     "5,977,209",
+     "",
+     "",
+     "$",
+     "95.21",
+     "",
+     "",
+     "5,977,209",
+     "",
+     "",
+     "$",
+     "364.8",
+     ""
+    ],
+    [
+     "September 1, 2026 through September 30, 2026",
+     "",
+     "7,199,971",
+     "",
+     "",
+     "$",
+     "98.21",
+     "",
+     "",
+     "7,199,971",
+     "",
+     "",
+     "$",
+     "657.6",
+     ""
+    ],
+    [
+     "Total",
+     "",
+     "13,930,173",
+     "",
+     "",
+     "",
+     "",
+     "13,930,173",
+     "",
+     "",
+     ""
+    ]
+   ],
+   [
+    [
+     "Period",
+     "",
+     "Total Number of Shares Purchased",
+     "",
+     "Average Price Paid Per Share (1)",
+     "",
+     "Total Number of Shares Purchased as Part of the Program",
+     "",
+     "Approximate Dollar Value of Shares That May Yet Be Purchased Under the Program (in millions) (2)"
+    ],
+    [
+     "July 1, 2026 through July 31, 2026",
+     "",
+     "752,993",
+     "",
+     "",
+     "$",
+     "87.88",
+     "",
+     "",
+     "752,993",
+     "",
+     "",
+     "$",
+     "933.8",
+     ""
+    ],
+    [
+     "August 1, 2026 through August 31, 2026",
+     "",
+     "5,977,209",
+     "",
+     "",
+     "$",
+     "95.21",
+     "",
+     "",
+     "5,977,209",
+     "",
+     "",
+     "$",
+     "364.8",
+     ""
+    ],
+    [
+     "September 1, 2026 through September 30, 2026",
+     "",
+     "7,199,971",
+     "",
+     "",
+     "$",
+     "98.21",
+     "",
+     "",
+     "7,199,971",
+     "",
+     "",
+     "$",
+     "657.6",
+     ""
+    ],
+    [
+     "Total",
+     "",
+     "13,930,173",
+     "",
+     "",
+     "",
+     "",
+     "13,930,173",
+     "",
+     "",
+     ""
+    ]
+   ]
+  ],
+  "passages": [
+   "(11) With respect to the 2029 Convertible Notes, the date reflects the \"Repurchase Date\" on which the Company repurchased from certain holders in privately negotiated transactions $ 1.50 billion aggregate principal amount of the outstanding 2029 Convertible Notes for a purchase price of $ 1.38 billion. The repurchased notes were canceled.",
+   "On May 19, 2026, the Company completed privately negotiated repurchase transactions with certain holders of its outstanding 2029 Convertible Notes, pursuant to which the Company repurchased and canceled $ 1.50 billion aggregate principal amount of the 2029 Convertible Notes. The aggregate repurchase price, including third-party transaction costs, was $ 1.38 billion. The net carrying amount of the repurchased 2029 Convertible Notes was approximately $ 1.49 billion, reflecting the $ 1.50 billion principal amount repurchased, net of the related pro rata allocation of unamortized debt issuance costs. As a result, the Company recognized a gain on debt extinguishment of approximately $ 113.9 million in the Company’s Consolidated Statements of Operations during the second quarter of 2026. Following the repurchase, $ 1.50 billion aggregate principal amount of the 2029 Convertible Notes remained outstanding as of September 30, 2026.",
+   "In June 2026, the Company's board of directors authorized (i) a repurchase program for up to $ 1.0 billion aggregate purchase price of the Company's Preferred Stock and (ii) a repurchase program for up to $ 1.0 billion aggregate purchase price of the Company's class A common stock. In September 2026, the Company's board of directors approved an increase in the aggregate purchase price of its Preferred Stock repurchase program from $ 1.0 billion to $ 2.0 billion (inclusive of any commissions, fees, and expenses and inclusive of any repurchases made under such program prior to such date). Repurchases may be made from time to time through open-market purchases, block trades, privately negotiated transactions, tender offers, exchange offers, or other legally permissible means, depending on market conditions, trading prices, liquidity, applicable legal requirements, and other factors. The repurchase authorizations do not obligate the Company to acquire any particular amount of securities, have no fixed expiration date, and may be modified, suspended, or terminated at any time.",
+   "(2) The approximate dollar values presented for July and August 2026 reflect the remaining authorization under the Company’s $ 1.0 billion preferred stock repurchase program then in effect and do not give effect to the increase in the authorization to $ 2.0 billion approved by the Company's board of directors in September 2026.",
+   "As of September 30, 2026, the Company had not repurchased any shares of class A common stock pursuant to the class A common stock repurchase program. As a result, the Company may repurchase up to $ 1.0 billion of class A common stock.",
+   "In June 2026, the Company's board of directors authorized (i) a repurchase program for up to $1.0 billion aggregate purchase price of the Company's outstanding Preferred Stock and (ii) a repurchase program for up to $1.0 billion aggregate purchase price of the Company's class A common stock. The board subsequently increased the preferred stock repurchase authorization to $2.0 billion in September 2026 and $3.0 billion in October 2026.",
+   "During the three and nine months ended September 30, 2026, the Company repurchased 13,930,173 shares of STRC Stock for total aggregate consideration of $1.34 billion under the preferred stock repurchase program, leaving $657.6 million available as of September 30, 2026. All such repurchased shares were cancelled. From October 1, 2026 to October 25, 2026, we repurchased 7,050,335 shares of STRC Stock under our share repurchase program, for an aggregate purchase price of $700.9 million. As of October 25, 2026, the $956.7 million aggregate purchase price remained under this program, after giving effect to repurchases executed but not yet settled as of such date.",
+   "As of September 30, 2026 and October 25, 2026, the Company had not repurchased any shares of class A common stock under the class A common stock repurchase program, leaving $1.0 billion in remaining authorization as of both dates.",
+   "During the nine months ended September 30, 2026, we repurchased $1.50 billion aggregate principal amount of our 0% Convertible Senior Notes due 2029 in privately negotiated transactions, for an aggregate cash repurchase price of $1.38 billion. During the nine months ended September 30, 2025, we redeemed $1.05 billion aggregate principal amount of our 0% Convertible Senior Notes due 2027, for which we issued 7,373,528 shares of class A common stock and paid a nominal amount of cash in lieu of fractional shares.",
+   "approximately $99 to $100 per share, along with USD Reserve management, sales of bitcoin, repurchases of STRC Stock and other capital allocation actions. We will not necessarily increase the STRC Stock dividend rate solely because STRC Stock trades below its $100 per share stated amount, and management does not intend to recommend to our board of directors a change from the current 12.00% per annum dividend rate until STRC Stock demonstrates sustained trading at or near its $100 stated amount. Our current policy is also not to issue STRC Stock at prices below its $100 stated amount per share. STRC Stock may trade, including significantly, outside of its targeted range, and STRC Stock dividends and any dividend rate changes remain subject to declaration by our board of directors or an authorized committee thereof and are not guaranteed.",
+   "• Preferred Stock Repurchase Program . As of the date of this Quarterly Report, our board of directors has authorized the repurchase of up to $3.0 billion aggregate purchase price of our outstanding Preferred Stock, reflecting a $2.0 billion increase to the program’s initial $1.0 billion authorization. We currently expect STRC Stock to be the priority under the program if management determines that repurchases are accretive and would strengthen our capital structure. Repurchases may be made through open-market purchases, block trades, privately negotiated transactions, tender offers, exchange offers, or other legally permissible means. We expect to fund repurchases from sources other than the USD Reserve, which may include proceeds from sales of class A common stock or Preferred Stock under our ATM, USD Cash and, depending on market conditions, sales of bitcoin.",
+   "• Class A Common Stock Repurchase Program . Our board of directors has authorized the repurchase of up to $1.0 billion aggregate purchase price of our class A common stock, which may be made through the means described above or through accelerated share repurchase transactions. Repurchases of class A common stock may be funded in the same manner, and are subject to the same limitations, as repurchases of our Preferred Stock.",
+   "• BTC Monetization Program . Our board of directors has authorized us to sell bitcoin from time to time under our BTC monetization program (the “BTC Monetization Program”) (i) to generate up to $1.25 billion of proceeds to fund the USD Reserve; (ii) to fund Preferred Stock dividends and interest expense as they become payable, or to replenish the USD Reserve after such payments, when management determines that doing so is more advantageous than issuing class A common stock or pursuing other capital markets transactions; and (iii) to fund repurchases of Preferred Stock or class A common stock, including related taxes, fees, and transaction expenses, under the repurchase programs described above. Any bitcoin monetization outside these purposes or in excess of these authorizations would require further board authorization. As of October 25, 2026, we had not sold any bitcoin under the $1.25 billion USD Reserve-building component of the BTC Monetization Program.",
+   "Neither repurchase program nor the BTC Monetization Program has a fixed expiration date, and each may be modified, suspended or terminated at any time and does not obligate us to repurchase any particular amount of securities, sell any bitcoin, or fund any dividend or interest payment through sales of bitcoin. The timing, amount and manner of any repurchases or bitcoin sales will depend on market conditions, trading prices, liquidity, tax and accounting considerations, applicable legal requirements, available capital, and management’s assessment of long-term stockholder value. Repurchases of our Preferred Stock and class A common stock may be subject to the 1% excise tax on certain net stock repurchases imposed under the IRA. The policies described above reflect our current intent only and may be changed or discontinued at any time without notice. See “—Availability of the USD Assets for Liquidity” below for information regarding our USD Reserve and USD Cash balances and “Capital Markets Activity—Equity Repurchase Programs” above for information regarding our repurchase activity.",
+   "Net cash provided by financing activities was $17.42 billion for the nine months ended September 30, 2026, compared to $19.48 billion for the same period in the prior year, a decrease of $2.06 billion. During the nine months ended September 30, 2026, we did not complete any new long‑term debt offerings and accordingly received no proceeds from convertible senior note issuances, as compared to $2.00 billion of proceeds from the issuance of our 2030B Convertible Notes during the nine months ended September 30, 2025. In addition, we repurchased $1.50 billion in aggregate principal amount of our 2029 Convertible Notes for approximately $1.38 billion in cash, and repurchased STRC Stock for $1.34 billion in cash during the nine months ended September 30, 2026, whereas there were no material repurchases of convertible notes or preferred stock in the prior-year period. Net cash provided by financing activities also reflected changes in our class A common stock issuances, Preferred Stock issuances and Preferred Stock dividend payments. Net proceeds from the sales of Preferred Stock increased by $1.74 billion as compared to the prior-year period. This increase primarily reflects the sale of STRC under the ATM during the nine months ended September 30, 2026. Such issuances of Preferred Stock in the nine months ended September 30, 2026 contributed to an increase in aggregate dividends paid on our Preferred Stock of $850.4 million compared to the prior-year period. Net proceeds from ATM sales of class A common stock increased by $1.80 billion compared to the prior-year period.",
+   "(2) On June 29, 2026, we announced that our board of directors authorized us to repurchase up to an aggregate purchase price of $1.0 billion of our outstanding preferred stock, including our STRF Stock, STRC Stock, STRK Stock and STRD Stock, under our preferred stock repurchase program. On September 8, 2026, we announced that our board of directors increased the aggregate purchase price authorized under such program to $2.0 billion, inclusive of any commissions, fees and expenses and any repurchases made under the program to date. The increased authorization is reflected only in the amount presented for September 2026 in the table above. Such program does not have an expiration date. We did not repurchase any other series of Preferred Stock in the three months ended September 30, 2026 pursuant to our preferred stock repurchase program.",
+   "On October 19, 2026, we announced that our board of directors approved an increase in the aggregate purchase price authorized under our preferred stock repurchase program from $2.0 billion to $3.0 billion (inclusive of any commissions, fees and expenses and inclusive of any repurchases made under the program to date).",
+   "Additionally, on June 29, 2026, we announced that our board of directors authorized us to repurchase up to an aggregate purchase price of $1.0 billion of our class A common stock under our common stock repurchase program. Such program does not have an expiration date. We did not repurchase any shares of our class A common stock during the three months ended September 30, 2026 pursuant to such program."
+  ]
+ }
+}

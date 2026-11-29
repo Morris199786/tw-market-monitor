@@ -1,0 +1,484 @@
+{
+ "ticker": "TTMI",
+ "filing": {
+  "accession": "0001193125-25-260708",
+  "form": "10-Q",
+  "filed": "2025-10-31",
+  "period": "2025-09-29",
+  "url": "https://www.sec.gov/Archives/edgar/data/1116942/000119312525260708/ttmi-20250929.htm",
+  "items": "",
+  "review_status": "pending",
+  "cik": 1116942
+ },
+ "status": "extracted",
+ "rows": [
+  {
+   "ticker": "TTMI",
+   "kind": "payments",
+   "value": 17875000.0,
+   "unit": "USD",
+   "start": "2024-12-31",
+   "end": "2025-09-29",
+   "filed": "2025-10-31",
+   "url": "https://www.sec.gov/Archives/edgar/data/1116942/000119312525260708/ttmi-20250929.htm",
+   "accession": "0001193125-25-260708",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "TTMI",
+    "accession": "0001193125-25-260708",
+    "filed": "2025-10-31",
+    "url": "https://www.sec.gov/Archives/edgar/data/1116942/000119312525260708/ttmi-20250929.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0001116942",
+     "startdate": "2024-12-31",
+     "enddate": "2025-09-29",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "17,875",
+    "scale": "3",
+    "sign": null,
+    "format": "ixt:num-dot-decimal",
+    "fact_id": "F_57b9de9f-40a9-4ee3-b15c-70853b9740ed"
+   }
+  },
+  {
+   "ticker": "TTMI",
+   "kind": "payments",
+   "value": 34479000.0,
+   "unit": "USD",
+   "start": "2024-01-02",
+   "end": "2024-09-30",
+   "filed": "2025-10-31",
+   "url": "https://www.sec.gov/Archives/edgar/data/1116942/000119312525260708/ttmi-20250929.htm",
+   "accession": "0001193125-25-260708",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "TTMI",
+    "accession": "0001193125-25-260708",
+    "filed": "2025-10-31",
+    "url": "https://www.sec.gov/Archives/edgar/data/1116942/000119312525260708/ttmi-20250929.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0001116942",
+     "startdate": "2024-01-02",
+     "enddate": "2024-09-30",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "34,479",
+    "scale": "3",
+    "sign": null,
+    "format": "ixt:num-dot-decimal",
+    "fact_id": "F_ef86c6e8-72db-455a-bee6-3850d83acddf"
+   }
+  },
+  {
+   "ticker": "TTMI",
+   "kind": "shares",
+   "value": 700000.0,
+   "unit": "shares",
+   "start": "2024-12-31",
+   "end": "2025-09-29",
+   "filed": "2025-10-31",
+   "url": "https://www.sec.gov/Archives/edgar/data/1116942/000119312525260708/ttmi-20250929.htm",
+   "accession": "0001193125-25-260708",
+   "tag": "StockRepurchasedDuringPeriodShares",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "reported_repurchase",
+   "evidence": {
+    "ticker": "TTMI",
+    "accession": "0001193125-25-260708",
+    "filed": "2025-10-31",
+    "url": "https://www.sec.gov/Archives/edgar/data/1116942/000119312525260708/ttmi-20250929.htm",
+    "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+    "context": {
+     "identifier": "0001116942",
+     "startdate": "2024-12-31",
+     "enddate": "2025-09-29",
+     "dimensions": []
+    },
+    "unit": "shares",
+    "raw": "700",
+    "scale": "3",
+    "sign": null,
+    "format": "ixt:num-dot-decimal",
+    "fact_id": "F_486fe339-5e28-49ee-aaeb-8e79fa56272c"
+   }
+  }
+ ],
+ "supplemental": [
+  {
+   "ticker": "TTMI",
+   "filed": "2025-10-31",
+   "url": "https://www.sec.gov/Archives/edgar/data/1116942/000119312525260708/ttmi-20250929.htm",
+   "source": "sec_filing_text",
+   "taxonomy": "filing",
+   "evidence": "We did not repurchase any shares of our common stock during the quarter ended September 29, 2025.",
+   "kind": "shares",
+   "value": 0,
+   "unit": "shares",
+   "end": "2025-09-29",
+   "tag": "explicit_shares",
+   "period_scope": "quarter",
+   "basis": "reported_repurchase"
+  }
+ ],
+ "candidates": [
+  {
+   "ticker": "TTMI",
+   "accession": "0001193125-25-260708",
+   "filed": "2025-10-31",
+   "url": "https://www.sec.gov/Archives/edgar/data/1116942/000119312525260708/ttmi-20250929.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+   "context": {
+    "identifier": "0001116942",
+    "startdate": "2024-12-31",
+    "enddate": "2025-03-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:TreasuryStockCommonMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "700",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_bb5af5a8-b6cb-465d-b93a-7733ae6b4c9a"
+  },
+  {
+   "ticker": "TTMI",
+   "accession": "0001193125-25-260708",
+   "filed": "2025-10-31",
+   "url": "https://www.sec.gov/Archives/edgar/data/1116942/000119312525260708/ttmi-20250929.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodValue",
+   "context": {
+    "identifier": "0001116942",
+    "startdate": "2024-12-31",
+    "enddate": "2025-03-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:TreasuryStockCommonMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "17,875",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_e8988605-2678-4a2f-9f51-934e46342a9b"
+  },
+  {
+   "ticker": "TTMI",
+   "accession": "0001193125-25-260708",
+   "filed": "2025-10-31",
+   "url": "https://www.sec.gov/Archives/edgar/data/1116942/000119312525260708/ttmi-20250929.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodValue",
+   "context": {
+    "identifier": "0001116942",
+    "startdate": "2024-12-31",
+    "enddate": "2025-03-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "17,875",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_64e3e153-de31-49bd-a240-58dde33f44a9"
+  },
+  {
+   "ticker": "TTMI",
+   "accession": "0001193125-25-260708",
+   "filed": "2025-10-31",
+   "url": "https://www.sec.gov/Archives/edgar/data/1116942/000119312525260708/ttmi-20250929.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+   "context": {
+    "identifier": "0001116942",
+    "startdate": "2024-01-02",
+    "enddate": "2024-04-01",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:TreasuryStockCommonMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "600",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_df9a19c1-b6e2-4748-a84d-d05a7f80c63c"
+  },
+  {
+   "ticker": "TTMI",
+   "accession": "0001193125-25-260708",
+   "filed": "2025-10-31",
+   "url": "https://www.sec.gov/Archives/edgar/data/1116942/000119312525260708/ttmi-20250929.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodValue",
+   "context": {
+    "identifier": "0001116942",
+    "startdate": "2024-01-02",
+    "enddate": "2024-04-01",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:TreasuryStockCommonMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "9,334",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_0bb1c23f-086f-4d0f-a236-0b3edf11500a"
+  },
+  {
+   "ticker": "TTMI",
+   "accession": "0001193125-25-260708",
+   "filed": "2025-10-31",
+   "url": "https://www.sec.gov/Archives/edgar/data/1116942/000119312525260708/ttmi-20250929.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodValue",
+   "context": {
+    "identifier": "0001116942",
+    "startdate": "2024-01-02",
+    "enddate": "2024-04-01",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "9,334",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_dd1def9a-8121-4c8a-b427-c668b51345bb"
+  },
+  {
+   "ticker": "TTMI",
+   "accession": "0001193125-25-260708",
+   "filed": "2025-10-31",
+   "url": "https://www.sec.gov/Archives/edgar/data/1116942/000119312525260708/ttmi-20250929.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+   "context": {
+    "identifier": "0001116942",
+    "startdate": "2024-04-02",
+    "enddate": "2024-07-01",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:TreasuryStockCommonMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "1,390",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_39711f5b-9e8d-4078-9094-f9a90b039a83"
+  },
+  {
+   "ticker": "TTMI",
+   "accession": "0001193125-25-260708",
+   "filed": "2025-10-31",
+   "url": "https://www.sec.gov/Archives/edgar/data/1116942/000119312525260708/ttmi-20250929.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodValue",
+   "context": {
+    "identifier": "0001116942",
+    "startdate": "2024-04-02",
+    "enddate": "2024-07-01",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:TreasuryStockCommonMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "25,145",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_f8b367e3-2d5b-4b83-b518-8ca5c8f1ddc3"
+  },
+  {
+   "ticker": "TTMI",
+   "accession": "0001193125-25-260708",
+   "filed": "2025-10-31",
+   "url": "https://www.sec.gov/Archives/edgar/data/1116942/000119312525260708/ttmi-20250929.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodValue",
+   "context": {
+    "identifier": "0001116942",
+    "startdate": "2024-04-02",
+    "enddate": "2024-07-01",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "25,145",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_1267706a-7374-479a-a25c-a84797f8855c"
+  },
+  {
+   "ticker": "TTMI",
+   "accession": "0001193125-25-260708",
+   "filed": "2025-10-31",
+   "url": "https://www.sec.gov/Archives/edgar/data/1116942/000119312525260708/ttmi-20250929.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001116942",
+    "startdate": "2024-12-31",
+    "enddate": "2025-09-29",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "17,875",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_57b9de9f-40a9-4ee3-b15c-70853b9740ed"
+  },
+  {
+   "ticker": "TTMI",
+   "accession": "0001193125-25-260708",
+   "filed": "2025-10-31",
+   "url": "https://www.sec.gov/Archives/edgar/data/1116942/000119312525260708/ttmi-20250929.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001116942",
+    "startdate": "2024-01-02",
+    "enddate": "2024-09-30",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "34,479",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_ef86c6e8-72db-455a-bee6-3850d83acddf"
+  },
+  {
+   "ticker": "TTMI",
+   "accession": "0001193125-25-260708",
+   "filed": "2025-10-31",
+   "url": "https://www.sec.gov/Archives/edgar/data/1116942/000119312525260708/ttmi-20250929.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0001116942",
+    "instant": "2025-05-08",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "100,000",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_0ce8dd4e-0c45-4345-a493-026bbbc50105"
+  },
+  {
+   "ticker": "TTMI",
+   "accession": "0001193125-25-260708",
+   "filed": "2025-10-31",
+   "url": "https://www.sec.gov/Archives/edgar/data/1116942/000119312525260708/ttmi-20250929.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+   "context": {
+    "identifier": "0001116942",
+    "startdate": "2025-07-01",
+    "enddate": "2025-09-29",
+    "dimensions": []
+   },
+   "unit": "shares",
+   "raw": "no",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt-sec:numwordsen",
+   "fact_id": "F_996bce24-1708-445a-b13f-26beff944ffe"
+  },
+  {
+   "ticker": "TTMI",
+   "accession": "0001193125-25-260708",
+   "filed": "2025-10-31",
+   "url": "https://www.sec.gov/Archives/edgar/data/1116942/000119312525260708/ttmi-20250929.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+   "context": {
+    "identifier": "0001116942",
+    "startdate": "2024-12-31",
+    "enddate": "2025-09-29",
+    "dimensions": []
+   },
+   "unit": "shares",
+   "raw": "700",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_486fe339-5e28-49ee-aaeb-8e79fa56272c"
+  },
+  {
+   "ticker": "TTMI",
+   "accession": "0001193125-25-260708",
+   "filed": "2025-10-31",
+   "url": "https://www.sec.gov/Archives/edgar/data/1116942/000119312525260708/ttmi-20250929.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodValue",
+   "context": {
+    "identifier": "0001116942",
+    "startdate": "2024-12-31",
+    "enddate": "2025-09-29",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "17,875",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_f6f6328f-95b6-4887-adb0-cabe2e225859"
+  },
+  {
+   "ticker": "TTMI",
+   "accession": "0001193125-25-260708",
+   "filed": "2025-10-31",
+   "url": "https://www.sec.gov/Archives/edgar/data/1116942/000119312525260708/ttmi-20250929.htm",
+   "tag": "us-gaap:StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+   "context": {
+    "identifier": "0001116942",
+    "instant": "2025-09-29",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "100,000",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_85944140-4040-43cf-89f6-94bdbc8aa921"
+  }
+ ],
+ "evidence": {
+  "form": "10-Q",
+  "period": "2025-09-29",
+  "filed": "2025-10-31",
+  "url": "https://www.sec.gov/Archives/edgar/data/1116942/000119312525260708/ttmi-20250929.htm",
+  "currency": "USD",
+  "tables": [],
+  "passages": [
+   "On May 8, 2025, the Company's Board of Directors authorized a new share repurchase program (2025 Repurchase Program) , under which the Company may repurchase up to $ 100,000 in value of the Company’s outstanding shares of common stock from time to time through May 7, 2027 . The Company’s previous two-year repurchase program expired on May 3, 2025 . The Company may repurchase shares through open market purchases, privately‑negotiated transactions, or otherwise in accordance with applicable federal securities laws, including Rule 10b-18 of the Securities Exchange Act of 1934, as amended (Exchange Act), which sets certain restrictions on the method, timing, price, and volume of open market stock repurchases. In addition, the Company adopted one trading plan in accordance with Rule 10b5-1 of the Exchange Act to facilitate certain purchases that may be effected under the share repurchase program. The timing, manner, price, and amount of any repurchases will be determined at the Company’s discretion, and the share repurchase program may be suspended, terminated, or modified at any time for any reason. The repurchase program does not obligate the Company to acquire any specific number of shares.",
+   "During the quarter ended September 29, 2025, the Comp any did no t repurchase any shares. During the three quarters ended September 29, 2025 , the Company repurchased 700 shares of common stock for a total cost of $ 17,875 (including commissions) under the Company’s previous repurchase program. As of September 29, 2025, the remaining amount in value available to be repurchased under the 2025 Repurchase Program was $ 100,000 .",
+   "On May 8, 2025, our Board of Directors authorized the 2025 Repurchase Program, under which we may repurchase up to $100.0 million in value of our common stock from time to time through May 7, 2027. We did not repurchase any shares of our common stock during the quarter ended September 29, 2025. During the three quarters ended September 29, 2025, under our previous two-year repurchase program that expired on May 3, 2025, we repurchased approximately 0.7 million shares of our common stock for a total cost of $17.9 million (including commissions). As of September 29, 2025, the remaining amount in value available to be repurchased under the 2025 Repurchase Program was $100.0 million.",
+   "On May 8, 2025, our Board of Directors authorized a new share repurchase program, under which we may repurchase up to $100.0 million in value of our outstanding shares of common stock from time to time through May 7, 2027. Our previous two-year repurchase program expired on May 3, 2025.",
+   "We did not repurchase any shares of our common stock during the quarter ended September 29, 2025."
+  ]
+ }
+}
