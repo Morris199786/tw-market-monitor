@@ -32,6 +32,8 @@ jobs:
       - run: pip install requests beautifulsoup4
       - name: Validate deterministic parsers
         run: |
+          test -s scripts/collect_buyback_structured.py
+          test -s tests/test_us_buyback_inline.py
           python -m unittest discover -s tests -p 'test_us_buyback*.py'
           python -m py_compile scripts/collect_buyback_structured.py
       - name: Collect structured SEC evidence without AI
