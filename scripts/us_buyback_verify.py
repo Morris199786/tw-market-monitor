@@ -171,3 +171,105 @@ def reviewed_quarter_rows(ticker,docs):
      for kind,value,unit in (("shares",round(shares*1e6),"shares"),("price",price,"USD/shares"),("payments",round(pay*1e6),"USD")):
       out.append(dict(ticker=ticker,kind=kind,value=value,unit=unit,end=doc["period"],period_scope="quarter",filed=doc["filed"],url=doc["url"],source="sec_trade_date_table",basis="trade_date",taxonomy="filing",tag="trade_date_"+kind,evidence={"context":ctx,"header":h,"row":row},rounded=kind!="price"))
  return out
+
+
+def explicit_no_program_rows(ticker,docs):
+ """Only explicit issuer common-share zero repurchases and explicit period."""
+ out=[]
+ for doc in docs:
+  if doc.get("form","").removesuffix("/A") not in ("10-Q","10-K","20-F","40-F"):continue
+  end=doc.get("period")
+  for passage in doc.get("passages",[]):
+   for sentence in re.split(r"(?<=[.!?])\s+(?=[A-Z])",passage):
+    sentence=re.sub(r"\s+"," ",sentence).strip()
+    if not re.search(r"\b(?:we|the company) did not repurchase (?:any )?shares of (?:our|its) common stock\b",sentence,re.I) and not re.search(r"\bno shares were repurchased\b",sentence,re.I):continue
+    if NEG.search(sentence) or not (OWN.search(sentence) or OWN.search(passage) or PROGRAM.search(passage)):continue
+    m=re.search(r"(?:during|for) (?:the )?(?:quarter|three months|three and nine months|three and six months) ended ("+DATE+r")",sentence,re.I)
+    if not m or date(m[1])!=end:continue
+    # Never infer cash-flow payments from a zero program share disclosure.
+    for kind,unit in (("shares","shares"),("payments",doc.get("currency"))):
+     if not unit:continue
+     out.append(dict(ticker=ticker,kind=kind,value=0,unit=unit,end=end,period_scope="quarter",filed=doc["filed"],url=doc["url"],source="sec_explicit_no_repurchase",taxonomy="filing",tag="explicit_program_zero_"+kind,basis="reported_repurchase",evidence=sentence))
+ return out
+
+def item703_program_rows(ticker,docs):
+ """Use program column, not total shares (may contain employee withholding).
+ Require known unit, explicit three-month span, and a verified total.
+ Generic tables with any preferred-stock or mixed security ambiguity are skipped."""
+ out=[]
+ def clean(c):return c.replace("\u200b","").strip()
+ def numeric(c):
+  c=clean(c).replace(",","")
+  if c in ("—","–","-"):return 0
+  return float(c) if re.fullmatch(r"\d+(?:\.\d+)?",c) else None
+ def cell(row,i,j):
+  # Column spans vary; use first numeric cell only if exactly one candidate.
+  vals=[numeric(c) for c in row[i:j] if numeric(c) is not None]
+  return vals[0] if len(vals)==1 else None
+ for doc in docs:
+  if doc.get("form","").removesuffix("/A") not in ("10-Q","10-K"):continue
+  if not doc.get("period"):continue
+  end=dt.date.fromisoformat(doc["period"])
+  passages=doc.get("passages",[])
+  # Do not apply generic table labels to a document with multiple security programs.
+  if any(re.search(r"(?:preferred (?:stock|shares)|subsidiary).{0,100}repurchas|repurchas.{0,100}preferred (?:stock|shares)",p,re.I) for p in passages):continue
+  for grid in doc.get("tables",[]):
+   grid=[[clean(c) for c in row] for row in grid]
+   header=None
+   for i,row in enumerate(grid):
+    cols=[j for j,c in enumerate(row) if re.search(r"(?:number of|number).*(?:shares|stock).*purchased.*(?:publicly announced|as part of (?:the|a) program)",c,re.I)]
+    if len(cols)!=1:continue
+    j=cols[0]
+    nextcols=[k for k,c in enumerate(row) if k>j and re.search(r"may yet be purchased|remaining|amount available|maximum",c,re.I)]
+    if len(nextcols)!=1:continue
+    if not any(re.search(r"average price",c,re.I) for c in row[:j]):continue
+    header=(i,j,nextcols[0]);break
+   if not header:continue
+   i,j,k=header
+   header_text=" ".join(grid[i])
+   if re.search(r"preferred|units|debt|subsidiar",header_text,re.I):continue
+   # Common-share identity must be corroborated by the same filing.
+   if not (re.search(r"common (?:stock|shares)|ordinary shares",header_text,re.I) or any(OWN.search(p) and re.search(r"repurchas",p,re.I) for p in passages)):continue
+   unit_text=grid[i][j]
+   for row in grid[i+1:i+3]:
+    if not any(re.search(r"\d",c) for c in row):unit_text+=" "+ " ".join(row)
+   # Whole-table scale is allowed only when the statement explicitly covers shares.
+   # A dollar-only scale does not change shares.
+   if re.search(r"in millions",grid[i][j],re.I):scale=1000000
+   elif re.search(r"in thousands",grid[i][j],re.I):scale=1000
+   elif re.search(r"in thousands, except per.share amounts?",unit_text,re.I):scale=1000
+   elif re.search(r"in millions, except per.share amounts?",unit_text,re.I):scale=1000000
+   else:
+    # With no share-scale disclosure, do not promote a generic table.
+    # Exact integer shares are accepted only when header explicitly says shares
+    # and the same filing does not contain an ambiguous scale nearby.
+    scale=1
+    if any(re.search(r"(?:shares|stock).{0,45}in (?:thousands|millions)|(?:in thousands|in millions).{0,45}(?:shares|stock)",p,re.I) for p in passages):continue
+   months=[];totals=[]
+   for row in grid[i+1:]:
+    if len(row)<=j:continue
+    label=" ".join(c for c in row[:1] if c)
+    v=cell(row,j,k)
+    if v is None:continue
+    if re.fullmatch(r"total(?: for (?:the )?quarter)?",label,re.I):totals.append(v);continue
+    if re.search(r"quarter ended|three months ended",label,re.I):
+     ds=re.findall(DATE,label,re.I)
+     if len(ds)==1 and date(ds[0])==doc["period"]:totals.append(v)
+     continue
+    # Require explicit month and year in each row and a 3-month reporting span.
+    ms=re.findall(r"(January|February|March|April|May|June|July|August|September|October|November|December)\s*(?:\d{1,2})?(?:,\s*|\s+)(\d{4})",label,re.I)
+    if not ms:
+     ms2=re.search(r"(January|February|March|April|May|June|July|August|September|October|November|December).{0,35}\b(\d{4})\b",label,re.I)
+     if ms2:ms=[ms2.groups()]
+    if ms:
+     m,y=ms[0];months.append((int(y)*12+dt.datetime.strptime(m,"%B").month,v))
+   if len(totals)!=1 or len(months)!=3:continue
+   ix=[m for m,v in months]
+   if ix!=list(range(ix[0],ix[0]+3)) or ix[-1]!=end.year*12+end.month:continue
+   v=totals[0]
+   if abs(sum(n for m,n in months)-v)> (0.000001 if scale==1 else 0.11):continue
+   if scale==1 and (v!=int(v) or any(n!=int(n) for m,n in months)):continue
+   # Bare dash is not inferred as zero unless all three reported program cells and
+   # the total agree. Missing/empty cells are never zero.
+   out.append(dict(ticker=ticker,kind="shares",value=round(v*scale),unit="shares",end=doc["period"],period_scope="quarter",filed=doc["filed"],url=doc["url"],source="sec_item703_program_table",taxonomy="filing",tag="public_program_shares",basis="program_shares",rounded=scale!=1,evidence={"header":grid[i],"months":months,"total":v,"scale":scale}))
+ return out
