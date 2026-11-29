@@ -1,10 +1,6 @@
-name: US Ownership Research
+name: US Buyback Legacy Repair (Manual Only)
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/us-ownership-research.yml'
 permissions:
   contents: write
 concurrency:
@@ -20,8 +16,6 @@ jobs:
         include:
           - script: update_us_buybacks
             output: buybacks
-          - script: update_us_institutional
-            output: institutional
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
