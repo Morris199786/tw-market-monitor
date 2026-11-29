@@ -47,6 +47,9 @@ jobs:
           assert all(r['url'].startswith('https://www.sec.gov/') and r.get('evidence') and r['value']>=0 for r in sup)
           assert new['structured_coverage']['INTC']['actual']
           assert any(r['ticker']=='INTC' and r['kind']=='remaining' and r['value']==7200000000 and r['end']=='2026-09-26' for r in sup)
+          assert set(new['quarter_gap_audit'])==set(new['coverage'])
+          assert any(r['ticker']=='VIAV' and r['kind']=='shares' and r['end']=='2026-10-03' and r['value']==3900000 for r in sup), 'VIAVI source regression'
+          assert any(r['ticker']=='CSCO' and r['kind']=='shares' and r['end']=='2026-10-24' and r['value']==18000000 and r.get('basis')=='trade_date' for r in sup), 'Cisco source regression'
           print('Structured actual issuers:',sum(v['actual'] for v in new['structured_coverage'].values()))
           print('Authorization issuers:',sum(v['authorization'] for v in new['structured_coverage'].values()))
           print('Remaining issuers:',sum(v['remaining'] for v in new['structured_coverage'].values()))
@@ -55,7 +58,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/us_insider/buybacks.json
+          git add data/us_insider/buybacks.json data/us_insider/buyback_gap_audit.json
           git diff --cached --quiet && exit 0
           git commit -m "Update expanded buyback coverage"
           for attempt in 1 2 3; do
