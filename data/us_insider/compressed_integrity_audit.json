@@ -1,0 +1,121 @@
+{
+ "checked_at": "2026-11-29T01:46:09.088021+00:00",
+ "files": [
+  {
+   "file": "data/us_insider/filing_cache.json.gz",
+   "sha256": "695f21d60572420b9dc5c19035bd74ccabb00863d05ad5e87b158c080a64dff9",
+   "compressed_bytes": 2411888,
+   "items": 2
+  },
+  {
+   "file": "data/us_insider/institutional_raw/2025-09-30.json.gz",
+   "sha256": "010a2ee6abfc3fa02731d99374d63205dc1edc6791d3ea8cab9e36b21493d415",
+   "compressed_bytes": 4592437,
+   "items": 8475
+  },
+  {
+   "file": "data/us_insider/institutional_raw/2025-12-31.json.gz",
+   "sha256": "b71840962a3bcd8d3d179f99283daebdec4e54efcee10719d1f6eb0e95bd7137",
+   "compressed_bytes": 3536153,
+   "items": 9229
+  },
+  {
+   "file": "data/us_insider/institutional_raw/2026-03-31.json.gz",
+   "sha256": "2825196db9e7f02e41ef1f24dbbf23cc049eeefc57599f9b39291c7f340bff49",
+   "compressed_bytes": 2604486,
+   "items": 9183
+  },
+  {
+   "file": "data/us_insider/institutional_raw/2026-06-30.json.gz",
+   "sha256": "e9d630d6bdf6f995d7710eabefada350bb9499dabf22bfabad41c77c83a43648",
+   "compressed_bytes": 4158354,
+   "items": 9192
+  },
+  {
+   "file": "data/us_insider/institutional_raw/2026-09-30.json.gz",
+   "sha256": "1070208a573f862be5c03419208175cf1896d66c30a897b5e882ee80fb6231fe",
+   "compressed_bytes": 2388771,
+   "items": 8991
+  },
+  {
+   "file": "data/us_insider/institutional_raw/effective-2025-09-30.json.gz",
+   "sha256": "df336255d99eb97f5597191fa9550a084196599146bd1e8a03628b004e260574",
+   "compressed_bytes": 3083746,
+   "items": 8219
+  },
+  {
+   "file": "data/us_insider/institutional_raw/effective-2025-12-31.json.gz",
+   "sha256": "56f1d01f91f8ffccd7f3b4a28b898b3f85385ed74e932d4ef09d9c53cb1da14c",
+   "compressed_bytes": 2542951,
+   "items": 8962
+  },
+  {
+   "file": "data/us_insider/institutional_raw/effective-2026-03-31.json.gz",
+   "sha256": "3f3bce67287be7dfa630b7d5621ddeef802595e68f675e2b85facd9db5987b8d",
+   "compressed_bytes": 2220888,
+   "items": 8934
+  },
+  {
+   "file": "data/us_insider/institutional_raw/effective-2026-06-30.json.gz",
+   "sha256": "a42e892090b6fd97a5cfc12e5381d19466f633019521b24c1f81b6cc5c3433bd",
+   "compressed_bytes": 3112596,
+   "items": 8961
+  },
+  {
+   "file": "data/us_insider/institutional_raw/effective-2026-09-30.json.gz",
+   "sha256": "ff1712375ae27b156f03d50cfd011b7f36723273842ec47ae2d7fe3935062bb2",
+   "compressed_bytes": 2481256,
+   "items": 8875
+  },
+  {
+   "file": "data/us_insider/institutional_raw/repair_source_evidence.json.gz",
+   "sha256": "f2981ec3797fc862aeb1da58f1f5683572b102c636a47c18f4427f4db4fed4c2",
+   "compressed_bytes": 113750,
+   "items": 12
+  },
+  {
+   "file": "data/us_insider/latest.json.gz",
+   "sha256": "a361edff75a9aae65215b6d65a7a1a2c4436271621ef767df7a84adeb3fe8398",
+   "compressed_bytes": 3431435,
+   "items": 22
+  }
+ ],
+ "issues": [
+  "published transaction identities differ from independent cached replay",
+  "cache replay mismatch ('AEHR', '0001654954-26-005019', 0, '0001203324')",
+  "cache replay mismatch ('AEHR', '0001654954-26-005016', 0, '0001389044')",
+  "cache replay mismatch ('AEHR', '0001654954-26-005016', 1, '0001389044')",
+  "quarantine differs from replay"
+ ],
+ "insider": {
+  "published_at": "2026-11-28T23:41:52.351497+00:00",
+  "tickers": 110,
+  "filings": 8994,
+  "raw_rows": 23301,
+  "buy_rows": 425,
+  "sell_rows": 22737,
+  "quarantined": 3,
+  "prices": 110,
+  "stale_prices": []
+ },
+ "institutional": {
+  "published_at": "2026-11-29T01:29:40.043807+00:00",
+  "raw_accessions": 45070,
+  "raw_groups": 43957,
+  "effective_groups": 43951,
+  "published_rows": 709911,
+  "audit": {
+   "ok": 43887,
+   "verified_recovery": 40,
+   "partial_security_recovery": 24,
+   "partial_original_consensus": 5,
+   "amendment_sequence": 1
+  }
+ },
+ "buyback": {
+  "published_at": "2026-11-29T00:13:08.666536+00:00",
+  "coverage": 110,
+  "tagged_rows": 575,
+  "supplemental_rows": 219
+ }
+}
