@@ -84,13 +84,17 @@ def main():
   derived=quarterly_cash_rows(rows)
   for t in coverage:
    docs=evidence.get(t,[])
-   q=[r for r in rows+derived if r["ticker"]==t and isquarter(r)]+[r for r in structured_filing_rows(t,docs)+structured_table_rows(t,docs)+reviewed_quarter_rows(t,docs)+explicit_no_program_rows(t,docs)+item703_program_rows(t,docs) if isquarter(r)]
+   q=[r for r in rows+derived if r["ticker"]==t and isquarter(r)]+[r for r in structured_filing_rows(t,docs)+structured_table_rows(t,docs)+reviewed_quarter_rows(t,docs)+explicit_no_program_rows(t,docs)+item703_program_rows(t,docs,prior_rows.get(t,[])) if isquarter(r)]
    latest=max((r["end"] for r in q if r["kind"] in ("shares","payments")),default="")
    kinds={r["kind"] for r in q if r["end"]==latest}
    has_remaining=any(r["kind"]=="remaining" and r["end"]==latest for r in structured_filing_rows(t,docs))
    reason=("no_quarter" if not latest else "missing_amount_and_shares" if not {"payments","shares"}&kinds else "missing_amount" if "payments" not in kinds else "missing_shares" if "shares" not in kinds else "missing_remaining" if not has_remaining else "complete")
    gap_audit[t]={"before":reason,"latest_quarter":latest,"refresh":"not_needed"}
-   if reason=="complete" or os.environ.get("BUYBACK_CACHE_ONLY")=="1":continue
+   # In cache-only repair, refresh only explicitly requested issuer-period failures.
+   targets=set(os.environ.get("BUYBACK_TARGET_REFRESH","").split(","))-{""}
+   if os.environ.get("BUYBACK_CACHE_ONLY")=="1":
+    if t not in targets:continue
+   elif reason=="complete":continue
    # Only periodic reports filed in the recent 160 days; older saved evidence stays intact.
    try:
     fresh=scan(get,SEC,DSEC,mapping[t],(dt.date.today()-dt.timedelta(days=160)).isoformat(),only_periodic=True)
@@ -110,7 +114,7 @@ def main():
   supplemental.extend(structured_table_rows(t,docs))
   supplemental.extend(reviewed_quarter_rows(t,docs))
   supplemental.extend(explicit_no_program_rows(t,docs))
-  supplemental.extend(item703_program_rows(t,docs))
+  supplemental.extend(item703_program_rows(t,docs,[r for r in rows if r["ticker"]==t]))
  supplemental.extend(quarterly_cash_rows(rows))
  # Separate source-specific values; do not add or overwrite standard XBRL facts.
  payload["supplemental_rows"]=supplemental
