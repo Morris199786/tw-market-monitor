@@ -14,6 +14,51 @@ def table(z,name):
  f=next((x for x in z.namelist() if x.rsplit("/",1)[-1].upper()==name.upper()),None)
  if not f:raise ValueError("Missing "+name)
  return csv.DictReader(io.TextIOWrapper(z.open(f),encoding="utf-8-sig"),delimiter="\t")
+def repair_filing_lines(entry,candidates):
+ """Read official indexed XML only for an unresolved accession."""
+ from xml.etree import ElementTree as ET
+ from urllib.parse import quote
+ base=f"{SEC}/Archives/edgar/data/{int(entry['cik'])}/{entry['accession'].replace('-','')}/"
+ idx=get(base+"index.json")
+ if idx is None:raise ValueError("Missing official index")
+ cover=None; tables=[]
+ for item in idx.json()["directory"]["item"]:
+  name=item["name"]
+  if not name.lower().endswith(".xml"):continue
+  resp=get(base+quote(name))
+  if resp is None:raise ValueError("Missing indexed XML "+name)
+  root=ET.fromstring(resp.content)
+  for node in root.iter():node.tag=node.tag.rsplit("}",1)[-1]
+  if root.tag=="edgarSubmission":cover=root
+  elif root.tag=="informationTable":tables.append(root)
+ if cover is None:raise ValueError("No official cover")
+ period=cover.findtext(".//periodOfReport") or cover.findtext(".//reportCalendarOrQuarter")
+ if not period:raise ValueError("Missing period")
+ parsed=None
+ for fmt in ("%Y-%m-%d","%m/%d/%Y","%m-%d-%Y","%d-%b-%Y"):
+  try:parsed=dt.datetime.strptime(period,fmt).date().isoformat();break
+  except ValueError:pass
+ if parsed!=entry["period"]:raise ValueError("Quarter mismatch")
+ reported_cik=cover.findtext(".//credentials/cik") or cover.findtext(".//filer/cik")
+ if not reported_cik or int(reported_cik)!=int(entry["cik"]):raise ValueError("Manager identity mismatch")
+ if not tables:raise ValueError("No official holdings table")
+ count=cover.findtext(".//tableEntryTotal")
+ actual=sum(len(t.findall("infoTable")) for t in tables)
+ if count is None or int(count)!=actual:raise ValueError("Incomplete information table")
+ lines=[]; totals=defaultdict(lambda:[0,0])
+ for root in tables:
+  for row in root.findall("infoTable"):
+   c=(row.findtext("cusip") or "").strip().upper()
+   # Retain full line identity, not merely CUSIP, for duplicate checking.
+   def field(path):return " ".join((row.findtext(path) or "").split())
+   line=[c,field("nameOfIssuer"),field("titleOfClass"),field("putCall"),field("shrsOrPrnAmt/sshPrnamtType"),field("shrsOrPrnAmt/sshPrnamt"),field("value"),field("investmentDiscretion"),field("otherManager"),field("votingAuthority/Sole"),field("votingAuthority/Shared"),field("votingAuthority/None")]
+   lines.append(line)
+   if c in candidates and not line[3] and line[4]=="SH":
+    totals[c][0]+=int(line[5]);totals[c][1]+=int(line[6])
+ if dict(totals)!=entry["positions"]:raise ValueError("Official totals differ from cached accession; review required")
+ e=dict(entry,verified_lines=lines)
+ return e
+
 def main():
  from probe_us_13f_sources import resolve_watchlist, positions as sample_positions
  watch=set(json.loads((ROOT/"watchlist.json").read_text())["tickers"])
@@ -174,6 +219,24 @@ def main():
    safe=str(f.get("report_type") or "").strip().upper()=="13F HOLDINGS REPORT" and str(f.get("confidential") or "").strip().upper() in ("N","NO","FALSE","0")
    e=dict(f,accession=acc,cik=cik,period=p,filed=d,absence_safe=safe,positions=raw_by_acc.get(acc,{}))
    grouped_raw[p].append(e);entries[(cik,p)].append(e)
+ # Repair only unresolved manager-quarter groups. Normal groups are reused.
+ repair_stats={"target_groups":0,"resolved_groups":0,"downloaded_accessions":0,"cached_accessions":0,"unresolved":[]}
+ if snapshot_dir:
+  for key,es in entries.items():
+   state,reason=reconcile(es)
+   if state is not None:continue
+   repair_stats["target_groups"]+=1
+   for i,e in enumerate(es):
+    if e.get("verified_lines") is not None:repair_stats["cached_accessions"]+=1;continue
+    try:
+     fixed=repair_filing_lines(e,candidates)
+     e.update(fixed);repair_stats["downloaded_accessions"]+=1
+    except Exception as exc:
+     print("Target accession unresolved:",e["accession"],str(exc)[:160],flush=True)
+   state,new_reason=reconcile(es)
+   if state is not None:repair_stats["resolved_groups"]+=1
+   else:repair_stats["unresolved"].append({"cik":key[0],"period":key[1],"reason":new_reason,"accessions":[e["accession"] for e in es]})
+  print("Targeted repair:",{k:v for k,v in repair_stats.items() if k!="unresolved"},flush=True)
  # Deterministic compressed snapshots; kept outside the public web data directory by workflow artifact.
  for p,es in grouped_raw.items():
   with gzip.GzipFile(filename=str(rawdir/(p+".json.gz")),mode="wb",mtime=0) as out:
@@ -220,6 +283,7 @@ def main():
  if payload["missing_expected_period"]:raise RuntimeError("Latest expected quarter absent; preserve published data")
  payload["bridge_filing_count"]=bridge_ok
  payload["reconciliation_audit"]=dict(audit)
+ payload["targeted_repair"]=repair_stats
  payload["position_status_counts"]={k:sum(r["position_status"]==k for r in rows) for k in ("paired","newly_reported","no_longer_reported")}
  payload["split_adjusted"]=True
  payload["split_events"]={t:[{"date":d,"ratio":float(f)} for d,f in v] for t,v in split_events.items() if v}
