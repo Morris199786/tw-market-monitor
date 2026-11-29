@@ -20,7 +20,23 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install requests beautifulsoup4
+      - name: Build complete SEC filing inventory
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT || vars.SEC_USER_AGENT }}
+        run: python scripts/build_buyback_history_manifest.py
+      - name: Save historical inventory
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/us_insider/buyback_history_manifest.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Record historical SEC filing inventory"
+            git fetch origin main
+            git rebase origin/main
+            git push origin HEAD:main
+          fi
       - name: Collect and verify
+        if: ${{ vars.BUYBACK_HISTORY_APPROVED == 'true' }}
         env:
           BUYBACK_REPAIR_CACHE: '1'
           BUYBACK_CACHE_ONLY: '1'
