@@ -229,3 +229,24 @@ html[data-theme=dark] #usInsiderRoot{--uii-accent:#8dbcf0;--uii-selected:#34506e
  #usInsiderRoot .uii-stock-history th{font-size:clamp(9px,2.7vw,12px)}
  #usInsiderRoot .uii-stock-history td:last-child{font-size:.88em}
 }
+
+
+/* 13F detail: shared column widths, matching header/data alignment, no clipped names. */
+#usInsiderRoot .uii-institution-table{width:100%;min-width:0;overflow-x:auto;direction:ltr}
+#usInsiderRoot .uii-institution-table table{width:100%;min-width:0;table-layout:fixed}
+#usInsiderRoot .uii-institution-table .uii-inst-name{width:34%}
+#usInsiderRoot .uii-institution-table .uii-inst-prev,#usInsiderRoot .uii-institution-table .uii-inst-current{width:15%}
+#usInsiderRoot .uii-institution-table .uii-inst-change{width:23%}
+#usInsiderRoot .uii-institution-table .uii-inst-filed{width:13%}
+#usInsiderRoot .uii-scroll.uii-institution-table th,#usInsiderRoot .uii-scroll.uii-institution-table td{box-sizing:border-box;min-width:0;max-width:none;text-align:right;white-space:normal;overflow-wrap:anywhere;padding:10px 4px;vertical-align:middle}
+#usInsiderRoot .uii-scroll.uii-institution-table th:first-child,#usInsiderRoot .uii-scroll.uii-institution-table td:first-child{text-align:left;word-break:normal}
+#usInsiderRoot .uii-institution-table td small{line-height:1.4;overflow-wrap:anywhere}
+@media(max-width:650px){
+ #usInsiderRoot .uii-institution-table table{font-size:clamp(10px,3vw,13px)}
+ #usInsiderRoot .uii-scroll.uii-institution-table th,#usInsiderRoot .uii-scroll.uii-institution-table td{padding:8px 2px}
+ #usInsiderRoot .uii-institution-table .uii-inst-name{width:30%}
+ #usInsiderRoot .uii-institution-table .uii-inst-prev,#usInsiderRoot .uii-institution-table .uii-inst-current{width:15%}
+ #usInsiderRoot .uii-institution-table .uii-inst-change{width:26%}
+ #usInsiderRoot .uii-institution-table .uii-inst-filed{width:14%}
+ #usInsiderRoot .uii-institution-table td:last-child{font-size:.85em}
+}
