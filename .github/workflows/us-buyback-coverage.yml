@@ -1,123 +1,94 @@
 name: US Buyback Coverage
-# Retry initial inventory after GitHub run 17 failed before allocating jobs.
 on:
   workflow_dispatch:
+    inputs:
+      review_limit:
+        description: Maximum successful filing reviews in this run
+        default: '10'
+        type: string
+      inventory_only:
+        description: Prepare inventory and cached evidence without calling Codex
+        default: false
+        type: boolean
   push:
     branches: [main]
     paths:
       - '.github/workflows/us-buyback-coverage.yml'
 permissions:
   contents: write
+  id-token: write
 concurrency:
-  group: us-buyback-coverage
-  cancel-in-progress: true
+  group: research-report-processing
+  cancel-in-progress: false
 jobs:
-  collect:
+  history:
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    env:
+      SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT || vars.SEC_USER_AGENT }}
+      REPORT_AI_ROUTE: plan-only
+      REPORT_PLAN_SSH_TARGET: ${{ secrets.REPORT_PLAN_SSH_TARGET }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - run: pip install requests beautifulsoup4
-      - name: Build complete SEC filing inventory
-        env:
-          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT || vars.SEC_USER_AGENT }}
-        run: python scripts/build_buyback_history_manifest.py
-      - name: Save historical inventory
+      - name: Split cached SEC evidence and build filing inventory
+        run: |
+          python -m py_compile scripts/prepare_buyback_review.py scripts/review_buyback_plan.py scripts/build_buyback_history_manifest.py
+          python scripts/prepare_buyback_review.py
+          if [ ! -s data/us_insider/buyback_history_manifest.json ]; then
+            python scripts/build_buyback_history_manifest.py
+          fi
+      - name: Save prepared history inputs
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/us_insider/buyback_history_manifest.json
+          git add data/us_insider/buyback_review_inputs data/us_insider/buyback_history_manifest.json
           if ! git diff --cached --quiet; then
-            git commit -m "Record historical SEC filing inventory"
-            git fetch origin main
-            git rebase origin/main
+            git commit -m "Prepare initial SEC buyback history review"
+            git pull --rebase origin main
             git push origin HEAD:main
           fi
-      - name: Collect and verify
-        if: ${{ vars.BUYBACK_HISTORY_APPROVED == 'true' }}
-        env:
-          BUYBACK_REPAIR_CACHE: '1'
-          BUYBACK_CACHE_ONLY: '1'
-          BUYBACK_TARGET_REFRESH: 'SMCI,GLW,PANW'
-          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT || vars.SEC_USER_AGENT }}
-        run: |
-          cp data/us_insider/buybacks.json /tmp/buybacks-prior.json
-          python -m py_compile scripts/update_us_buybacks.py scripts/us_buyback_filing.py scripts/us_buyback_verify.py
-          python tests/test_us_buyback_verify.py
-          python - <<'PY'
-          import sys
-          sys.path.insert(0,'scripts')
-          from update_us_insider import get
-          from us_buyback_filing import extract_html
-          from us_buyback_verify import reviewed_quarter_rows
-          url='https://www.sec.gov/Archives/edgar/data/858877/000085887726000185/csco-20261024.htm'
-          response=get(url)
-          assert response is not None, 'Cisco filing unavailable'
-          d=dict(extract_html(response.text),form='10-Q',period='2026-10-24',filed='2026-11-17',url=url,currency='USD')
-          rr=reviewed_quarter_rows('CSCO',[d])
-          print('Cisco live-source preflight:',[(r['kind'],r['value']) for r in rr],flush=True)
-          if not rr:
-           print('Candidate tables:',[t[:4] for t in d['tables'] if any('Quarter Ended' in c for row in t for c in row)],flush=True)
-          assert any(r['kind']=='shares' and r['value']==18000000 for r in rr), 'Cisco live HTML parser regression'
-          PY
-          python scripts/update_us_buybacks.py
-          python - <<'PY'
-          import json
-          from collections import Counter
-          old=json.load(open('/tmp/buybacks-prior.json'))
-          new=json.load(open('data/us_insider/buybacks.json'))
-          assert set(old['coverage']) <= set(new['coverage'])
-          assert {t for t,v in old['coverage'].items() if v=='tagged'} <= {t for t,v in new['coverage'].items() if v=='tagged'}
-          assert new['rows']
-          assert set(new['filing_audit']) == set(new['coverage'])
-          assert new['verification']['summary']['issuers'] == len(new['coverage'])
-          print('Verification:', new['verification']['summary'])
-          print('Filing audit:', Counter(new['filing_audit'].values()))
-          print(Counter(new['coverage'].values()))
-          print('Remaining tagged:', [t for t,v in new['coverage'].items() if v!='tagged'])
-          sup=new['supplemental_rows']
-          assert all(r['url'].startswith('https://www.sec.gov/') and r.get('evidence') and r['value']>=0 for r in sup)
-          assert new['structured_coverage']['INTC']['actual']
-          assert any(r['ticker']=='INTC' and r['kind']=='remaining' and r['value']==7200000000 and r['end']=='2026-09-26' for r in sup)
-          assert set(new['quarter_gap_audit'])==set(new['coverage'])
-          assert new['collection_audit']['rescanned_issuers']==0
-          assert new['collection_audit']['targeted_periodic_refresh']<=3
-          for t in ('SMCI','GLW','PANW'):
-           print('Zero source diagnostic:',t,new['quarter_gap_audit'][t],[(r['end'],r['value'],r.get('source')) for r in sup if r['ticker']==t and r['kind']=='shares'],flush=True)
-          missing_zero=[(t,end) for t,end in [('SMCI','2026-09-30'),('GLW','2026-09-30'),('PANW','2026-10-31')] if not any(r['ticker']==t and r['kind']=='shares' and r['value']==0 and r['end']==end and r.get('period_scope')=='quarter' for r in sup)]
-          assert not missing_zero, f'Explicit zero source regression: {missing_zero}'
-          for t,v in new['quarter_gap_audit'].items():
-           print('Issuer quarter audit:', t, v['status'], v['latest_usable_quarter'], v['missing'])
-          assert any(r['ticker']=='VIAV' and r['kind']=='shares' and r['end']=='2026-10-03' and r['value']==3900000 for r in sup), 'VIAVI source regression'
-          assert any(r['ticker']=='CSCO' and r['kind']=='shares' and r['end']=='2026-10-24' and r['value']==18000000 and r.get('basis')=='trade_date' for r in sup), 'Cisco source regression'
-          print('Structured actual issuers:',sum(v['actual'] for v in new['structured_coverage'].values()))
-          print('Authorization issuers:',sum(v['authorization'] for v in new['structured_coverage'].values()))
-          print('Remaining issuers:',sum(v['remaining'] for v in new['structured_coverage'].values()))
-          PY
-      - name: Preserve diagnostic output even on failure
-        if: always()
-        uses: actions/upload-artifact@v4
+      - name: Connect to existing subscription worker
+        if: github.event_name == 'workflow_dispatch' && !inputs.inventory_only
+        uses: tailscale/github-action@v4
         with:
-          name: buyback-repair-diagnostics
-          path: |
-            data/us_insider/buyback_gap_audit.json
-            data/us_insider/buybacks.json
-          if-no-files-found: warn
-      - name: Publish
-        if: ${{ vars.BUYBACK_HISTORY_APPROVED == 'true' }}
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          audience: ${{ secrets.TS_AUDIENCE }}
+          tags: tag:github-reports
+      - name: Check subscription worker
+        if: github.event_name == 'workflow_dispatch' && !inputs.inventory_only
+        env:
+          WORKER_KEY: ${{ secrets.REPORT_PLAN_SSH_KEY }}
+          WORKER_HOST_KEY: ${{ secrets.REPORT_PLAN_KNOWN_HOSTS }}
+        run: |
+          set -eu
+          umask 077
+          mkdir -p ~/.ssh
+          printf '%s\n' "$WORKER_KEY" > ~/.ssh/report_worker
+          printf '%s\n' "$WORKER_HOST_KEY" >> ~/.ssh/known_hosts
+          PYTHONPATH=scripts python -c 'from report_provider import plan_request; assert plan_request({"check": True}) == {"status": "ready"}'
+      - name: Review SEC filings using ChatGPT subscription only
+        if: github.event_name == 'workflow_dispatch' && !inputs.inventory_only
+        env:
+          REVIEW_LIMIT: ${{ inputs.review_limit }}
+        run: python scripts/review_buyback_plan.py --limit "$REVIEW_LIMIT"
+      - name: Save resumable review progress
+        if: always() && github.event_name == 'workflow_dispatch' && !inputs.inventory_only
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/us_insider/buybacks.json data/us_insider/buyback_gap_audit.json
-          git diff --cached --quiet && exit 0
-          git commit -m "Update expanded buyback coverage"
-          for attempt in 1 2 3; do
-            git fetch origin main
-            git rebase origin/main || { git rebase --abort; exit 1; }
-            git push origin HEAD:main && exit 0
-            sleep 3
-          done
-          exit 1
+          git add data/us_insider/buyback_reviewed.json
+          if [ -f data/us_insider/buyback_review_attempt.json ]; then git add data/us_insider/buyback_review_attempt.json; fi
+          if ! git diff --cached --quiet; then
+            git commit -m "Save subscription-only SEC buyback review checkpoint"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+      - name: Initial history publication intentionally disabled
+        run: echo "Formal buybacks.json remains unchanged until full history acceptance."
