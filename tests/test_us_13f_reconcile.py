@@ -34,4 +34,13 @@ class TestReconcile(unittest.TestCase):
   a["verified_lines"]=[["A","10"]];b["verified_lines"]=[["A","10"]]
   self.assertEqual(reconcile([a,b])[0]["positions"]["A"],[10,100])
   b["verified_lines"]=[["A","20"]];self.assertIsNone(reconcile([a,b])[0])
+ def test_duplicate_untracked_line(self):
+  a=e({"A":[10,100]});b=e({"A":[15,150]},"13F-HR/A","NEW HOLDINGS",1)
+  irrelevant=["Z","Other","COM","","SH","100","1000","SOLE","","100","0","0"]
+  x=["A","Issuer","COM","","SH","10","100","SOLE","","10","0","0"]
+  y=["A","Issuer","COM","","SH","15","150","SOLE","","15","0","0"]
+  a["verified_lines"]=[x,irrelevant];b["verified_lines"]=[y,irrelevant]
+  self.assertEqual(reconcile([a,b])[0]["positions"]["A"],[25,250])
+  b["verified_lines"]=[x,irrelevant]
+  self.assertIsNone(reconcile([a,b])[0])
 if __name__=="__main__":unittest.main()
