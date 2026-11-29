@@ -20,4 +20,18 @@ class TestReconcile(unittest.TestCase):
   self.assertEqual(compare(a,b,"A")[2],"newly_reported")
   self.assertEqual(compare(b,a,"A")[2],"no_longer_reported")
   self.assertIsNone(compare(reconcile([e({},safe=False)])[0],b,"A"))
+ def test_verified_overlap(self):
+  a=e({"A":[10,100]});b=e({"A":[15,150]},"13F-HR/A","NEW HOLDINGS",1)
+  a["verified_lines"]=[["A","manager-one","10"]];b["verified_lines"]=[["A","manager-two","15"]]
+  state,status=reconcile([a,b]);self.assertEqual(status,"ok");self.assertEqual(state["positions"]["A"],[25,250])
+  b["verified_lines"]=a["verified_lines"];self.assertIsNone(reconcile([a,b])[0])
+ def test_verified_restatement_gap(self):
+  a=e({"A":[10,100]});b=e({"A":[15,150]},"13F-HR/A","RESTATEMENT",3)
+  self.assertIsNone(reconcile([a,b])[0])
+  b["verified_lines"]=[["A","15"]];self.assertEqual(reconcile([a,b])[0]["positions"]["A"],[15,150])
+ def test_identical_originals(self):
+  a=e({"A":[10,100]});b=e({"A":[10,100]})
+  a["verified_lines"]=[["A","10"]];b["verified_lines"]=[["A","10"]]
+  self.assertEqual(reconcile([a,b])[0]["positions"]["A"],[10,100])
+  b["verified_lines"]=[["A","20"]];self.assertIsNone(reconcile([a,b])[0])
 if __name__=="__main__":unittest.main()
