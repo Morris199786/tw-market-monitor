@@ -125,3 +125,8 @@ html[data-theme=dark] #usInsiderRoot .uii-warning{background:#382d1e;color:#f0c7
 #usInsiderRoot .uii-stockfilters{margin:0 0 14px}#usInsiderRoot .uii-stockfilters>select{width:100%;margin:0}#usInsiderRoot .uii-stockgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}#usInsiderRoot .uii-stockgrid select{width:100%;min-width:0}#usInsiderRoot .uii-stockgrid select:last-child{grid-column:1/-1}#usInsiderRoot .uii-stockhelp{font-size:.78em;color:var(--uii-muted);margin:8px 0}#usInsiderRoot .uii-stocktable{width:100%;table-layout:fixed;border-collapse:collapse}#usInsiderRoot .uii-stocktable th,#usInsiderRoot .uii-stocktable td{text-align:right;padding:9px 4px;overflow-wrap:anywhere;white-space:normal}#usInsiderRoot .uii-stocktable th:first-child,#usInsiderRoot .uii-stocktable td:first-child{text-align:left}
 
 #usInsiderRoot .uii-inst-bar{display:flex;height:5px;border-radius:4px;overflow:hidden;margin-top:6px}#usInsiderRoot .uii-inst-bar i:nth-child(1){background:#269b62}#usInsiderRoot .uii-inst-bar i:nth-child(2){background:#c53b40}#usInsiderRoot .uii-inst-bar i:nth-child(3){background:#a0a5ad}
+
+/* One aligned line per executed direction; no empty opposite-side cells. */
+#usInsiderRoot .uii-rank-leg{display:block;line-height:1.6;white-space:nowrap;font-variant-numeric:tabular-nums}
+html[data-theme=dark] #usInsiderRoot .uii-rank-leg.uii-inst-up{color:#58c9a7}
+html[data-theme=dark] #usInsiderRoot .uii-rank-leg.uii-inst-down{color:#f18a93}
