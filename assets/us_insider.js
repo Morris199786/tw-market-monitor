@@ -244,14 +244,14 @@ function stockDailyTrades(rr){
 }
 
 function stockHistory(g,date=""){
- const trades=stockDailyTrades(g.rows.filter(r=>(stockSide==="all"||sideOf(r)===stockSide)&&(!date||r.date===date)));
+ const trades=stockDailyTrades(g.rows.filter(r=>(stockSide==="all"||sideOf(r)===stockSide)&&(!date||r.date<=date)));
  const rows=trades.map((r,i)=>{
   const sell=sideOf(r)==="sell",cls=sell?"uii-inst-down":"uii-inst-up",dates=[...new Set(r.parts.map(x=>x.filed).filter(Boolean))].sort(),links=[...new Map(r.parts.map(x=>[x.url,x])).values()];
   const filedLabel=dates.length>1?dates[0]+" ～ "+dates.at(-1):dates[0]||"—";
   const detail='<details class="uii-stock-trade-detail"><summary>'+r.parts.length+'筆成交明細</summary>'+r.parts.map(x=>'<div class="uii-stock-trade-part"><span>'+num(x.raw_shares,0)+'股 × '+num(x.raw_price)+'</span><strong>'+money(x.amount)+'</strong><small>'+esc(classNames[x.purchase_class]||"未分類")+' · '+esc(x.ownership||"")+' · <a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.filed)+' SEC</a></small></div>').join("")+'</details>';
   return '<tr><td><strong>'+esc(r.owner)+'</strong><small>'+esc(r.roles)+'</small><small>'+num(r.raw_shares,0)+'股</small>'+detail+'</td><td class="'+cls+'">'+(sell?"−":"+")+money(r.amount)+'</td><td>'+num(r.raw_price)+'</td><td><span>'+esc(r.date)+'</span><small>'+(links.length===1?'<a href="'+esc(links[0].url)+'" target="_blank" rel="noopener">'+esc(filedLabel)+'</a>':esc(filedLabel))+'</small></td></tr>';
  }).join("");
- return '<div class="uii-cardhead"><h2>內部人交易明細</h2><span>'+trades.length+'組</span></div><div class="uii-history-filter" '+(date?"":"hidden")+'><span>'+esc(date)+'</span><button type="button" data-history-clear>顯示全部紀錄</button></div><div class="uii-scroll uii-stock-history"><table><thead><tr><th>內部人／股數</th><th>交易金額</th><th>成交均價</th><th>交易／申報</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+(!rows?'<p>'+(date?"當日沒有符合條件的交易。":"此期間沒有符合條件的已取得交易。")+'</p>':"");
+ return '<div class="uii-cardhead"><h2>內部人交易明細</h2><span>'+trades.length+'組</span></div><div class="uii-history-filter" '+(date?"":"hidden")+'><span>截至 '+esc(date)+'</span><button type="button" data-history-clear>顯示全部紀錄</button></div><div class="uii-scroll uii-stock-history"><table><thead><tr><th>內部人／股數</th><th>交易金額</th><th>成交均價</th><th>交易／申報</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+(!rows?'<p>'+(date?"截至此日沒有符合條件的交易。":"此期間沒有符合條件的已取得交易。")+'</p>':"");
 }
 
 function stock(){
@@ -286,7 +286,7 @@ function chart(p,g){
  [["buy",g.cost],["sell",g.sellCost]].filter(x=>Number.isFinite(x[1])&&x[1]>0).map(([k,v])=>'<line x1="44" x2="588" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="'+color(k)+'" stroke-width="1.5" stroke-dasharray="5 4"/>').join("")+
  p.map((v,i)=>filing.has(v.date)?'<line x1="'+X(i)+'" x2="'+X(i)+'" y1="26" y2="264" stroke="currentColor" opacity=".25" stroke-dasharray="2 5"/>':"").join("")+
  marks.map(v=>'<circle data-trade-index="'+v.i+'" cx="'+X(v.i)+'" cy="'+Y(v.price)+'" r="'+(3+6*Math.sqrt(v.amount/max))+'" fill="'+color(v.side)+'" stroke="white" stroke-width="1"><title>'+esc(v.date+" "+(v.side==="buy"?"買進":"賣出")+" "+money(v.amount)+" · 均價 "+money(v.price))+'</title></circle>').join("")+
- '<line data-crosshair x1="'+X(idx)+'" x2="'+X(idx)+'" y1="26" y2="264" stroke="currentColor" stroke-dasharray="3 3"/>'+
+ '<line pointer-events="none" data-crosshair x1="'+X(idx)+'" x2="'+X(idx)+'" y1="26" y2="264" stroke="currentColor" stroke-dasharray="3 3"/>'+
  ticks.map(i=>'<text x="'+X(i)+'" y="291" text-anchor="'+(i===0?'start':i===p.length-1?'end':'middle')+'" fill="currentColor" font-size="14">'+esc(p[i].date.slice(5).replace("-","/"))+'</text>').join("")+
  '</svg><input type="range" data-chart min="0" max="'+(p.length-1)+'" value="'+idx+'" aria-label="查價線"><div class="uii-chart-readout" data-chart-readout>'+esc(chartReadout(p,g,idx))+'</div></div>'
 }
