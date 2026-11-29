@@ -44,6 +44,52 @@ def inline(html,t,f):
     by=defaultdict(list)
     for row in rows:by[(row["kind"],row["unit"],row["start"],row["end"])].append(row)
     return [v[0] for v in by.values() if len({x["value"] for x in v})==1],candidates
+# Re-evaluate saved evidence without downloading the filing again.
+def recover_saved(t,f,doc,candidates):
+    out=[]
+    for c in candidates:
+        tag=c["tag"];ctx=c.get("context",{});unit=c.get("unit")
+        if str(ctx.get("identifier","")).lstrip("0")!=str(f["cik"]).lstrip("0"):continue
+        kind=None;basis=None;end=ctx.get("enddate");start=ctx.get("startdate")
+        if tag=="us-gaap:StockRepurchasedDuringPeriodShares" and unit=="shares" and not ctx.get("dimensions") and start and end and (c.get("format") or "").split(":")[-1]=="fixed-zero":
+            kind="shares";basis="reported_repurchase";value=0
+        elif tag=="us-gaap:StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1" and not ctx.get("dimensions") and ctx.get("instant") and re.fullmatch("[A-Z]{3}",unit or ""):
+            kind="remaining";basis="authorization";end=ctx["instant"]
+            raw=c["raw"].replace(",","").strip()
+            if not re.fullmatch(r"\d+(?:\.\d+)?",raw) or c.get("sign")=="-":continue
+            if (c.get("format") or "").split(":")[-1] not in ("","num-dot-decimal","numdotdecimal"):continue
+            value=float(raw)*10**int(c.get("scale") or 0)
+        if kind:
+            row=dict(ticker=t,kind=kind,value=value,unit=unit,end=end,filed=f["filed"],url=f["url"],accession=f["accession"],tag=tag.split(":")[-1],taxonomy="us-gaap",source="sec_inline_xbrl_recovery",basis=basis,evidence=c)
+            if start:row["start"]=start
+            else:row["period_scope"]="as_of"
+            out.append(row)
+    # Explicit current-quarter zero, not inferred from missing disclosures.
+    period=f.get("period")
+    for passage in doc.get("passages",[]):
+        m=re.search(r"During the three months ended ([A-Za-z]+\s+\d{1,2},\s*\d{4})\s*,\s*(?:we|the company) did not repurchase (?:any )?shares of (?:our|its) common stock\b",passage,re.I)
+        if not m:continue
+        try:d=dt.datetime.strptime(m[1],"%B %d, %Y").date().isoformat()
+        except ValueError:continue
+        if d!=period:continue
+        out.append(dict(ticker=t,kind="shares",value=0,unit="shares",end=d,period_scope="quarter",filed=f["filed"],url=f["url"],accession=f["accession"],source="sec_explicit_program_zero",basis="reported_repurchase",taxonomy="filing",tag="explicit_zero",evidence=passage))
+    # Keep candidate groups with conflicting values unresolved.
+    by=defaultdict(list)
+    for row in out:by[(row["kind"],row["unit"],row.get("start"),row["end"],row.get("period_scope"))].append(row)
+    return [v[0] for v in by.values() if len({x["value"] for x in v})==1]
+def diagnose(d):
+    recovered=recover_saved(d["ticker"],d["filing"],d["evidence"],d["candidates"])
+    d["recovered_rows"]=recovered
+    doc=d["evidence"]
+    if d["rows"] or d["supplemental"] or recovered:
+        status="extracted"
+    elif not d["candidates"] and not doc.get("passages") and not doc.get("tables"):
+        status="no_matching_evidence"
+    else:
+        status="needs_review"
+    d["status"]=status
+    d["diagnostic_version"]=2
+    return d
 def main():
     ap=argparse.ArgumentParser();ap.add_argument("--limit",type=int,default=500);args=ap.parse_args()
     if not 0<=args.limit<=5000:raise ValueError("limit out of range")
@@ -59,8 +105,11 @@ def main():
     attempted=0;errors=[]
     for t,f in jobs:
         p=OUT/t/(f["accession"]+".json")
-        if p.exists():continue
-        if attempted>=args.limit:break
+        if p.exists():
+            saved=json.loads(p.read_text())
+            if saved.get('diagnostic_version')!=2:write(p,diagnose(saved))
+            continue
+        if attempted>=args.limit:continue
         attempted+=1
         try:
             r=get(f["url"])
@@ -71,7 +120,7 @@ def main():
             tagged=[x for x in prior.get("rows",[]) if x["ticker"]==t]+rows
             supplemental=structured_filing_rows(t,[doc])+structured_table_rows(t,[doc])+reviewed_quarter_rows(t,[doc])+item703_program_rows(t,[doc],tagged)
             p.parent.mkdir(exist_ok=True)
-            write(p,dict(ticker=t,filing=f,status="extracted" if rows or supplemental else "needs_review",rows=rows,supplemental=supplemental,candidates=candidates,evidence=doc))
+            write(p,diagnose(dict(ticker=t,filing=f,status="extracted" if rows or supplemental else "needs_review",rows=rows,supplemental=supplemental,candidates=candidates,evidence=doc)))
             print(t,f["accession"],len(rows),len(supplemental),len(candidates),flush=True)
         except Exception as e:
             errors.append(dict(ticker=t,accession=f["accession"],error=str(e)[:300]));print(t,"pending",str(e)[:200],flush=True)
