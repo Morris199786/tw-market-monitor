@@ -61,7 +61,7 @@ html[data-theme=dark] #usInsiderRoot .uii-warning{background:#382d1e;color:#f0c7
 #usInsiderRoot .uii-tools select{padding-left:12px}
 #usInsiderRoot .uii-chart-readout{min-height:45px;padding:9px 10px;background:var(--uii-soft);border-radius:9px;font-size:.8em;line-height:1.65;font-variant-numeric:tabular-nums}
 #usInsiderRoot .uii-chart svg{touch-action:pan-y;min-height:0;margin:10px 0}
-#usInsiderRoot .uii-scroll:not(.uii-rank) td:nth-child(2){text-align:left;white-space:normal;min-width:110px;max-width:180px;overflow-wrap:anywhere}
+#usInsiderRoot .uii-scroll:not(.uii-rank):not(.uii-stock-history) td:nth-child(2){text-align:left;white-space:normal;min-width:110px;max-width:180px;overflow-wrap:anywhere}
 
 /* Compact backtest matrix: sample size always visible, no duplicated threshold rows. */
 #usInsiderRoot .uii-metric-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:12px 0 16px}
@@ -215,3 +215,17 @@ html[data-theme=dark] #usInsiderRoot{--uii-accent:#8dbcf0;--uii-selected:#34506e
 #usInsiderRoot .uii-history-filter{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:6px 0;color:var(--uii-muted)}
 #usInsiderRoot .uii-history-filter[hidden]{display:none!important}
 #usInsiderRoot .uii-history-filter button{border:0;background:transparent;color:var(--uii-accent);padding:6px;min-height:32px}
+
+/* Stock history: the same column geometry and alignment for header and data. */
+#usInsiderRoot .uii-stock-history table{width:100%;table-layout:fixed;border-collapse:collapse}
+#usInsiderRoot .uii-stock-history th,#usInsiderRoot .uii-stock-history td{box-sizing:border-box;text-align:right;padding-left:4px;padding-right:4px;min-width:0;max-width:none;white-space:nowrap;vertical-align:middle}
+#usInsiderRoot .uii-stock-history th:first-child,#usInsiderRoot .uii-stock-history td:first-child{width:34%;text-align:left;white-space:normal;overflow-wrap:anywhere}
+#usInsiderRoot .uii-stock-history th:nth-child(2),#usInsiderRoot .uii-stock-history td:nth-child(2){width:23%;text-align:right;white-space:nowrap;min-width:0;max-width:none}
+#usInsiderRoot .uii-stock-history th:nth-child(3),#usInsiderRoot .uii-stock-history td:nth-child(3){width:18%;text-align:right}
+#usInsiderRoot .uii-stock-history th:nth-child(4),#usInsiderRoot .uii-stock-history td:nth-child(4){width:25%;text-align:right}
+#usInsiderRoot .uii-stock-history td:last-child small{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:650px){
+ #usInsiderRoot .uii-stock-history th,#usInsiderRoot .uii-stock-history td{padding-left:2px;padding-right:2px}
+ #usInsiderRoot .uii-stock-history th{font-size:clamp(9px,2.7vw,12px)}
+ #usInsiderRoot .uii-stock-history td:last-child{font-size:.88em}
+}
