@@ -68,7 +68,7 @@ def structured_filing_rows(ticker, docs):
     if NEG.search(sentence):continue
     base=dict(ticker=ticker,filed=doc["filed"],url=doc["url"],source="sec_filing_text",taxonomy="filing",evidence=sentence)
     def put(kind,value,unit,start=None,scope=None,asof=end):
-     row=dict(base,kind=kind,value=value,unit=unit,end=asof,tag="explicit_"+kind,period_scope=scope)
+     row=dict(base,kind=kind,value=value,unit=unit,end=asof,tag="explicit_"+kind,period_scope=scope,basis="reported_repurchase" if kind in ("shares","payments") else "authorization")
      if start:row["start"]=start
      key=(kind,start,asof,unit,scope)
      prior=out.get(key)
@@ -146,4 +146,28 @@ def quarterly_cash_rows(rows):
    start=(dt.date.fromisoformat(prev["end"])+dt.timedelta(days=1)).isoformat()
    if any(x["ticker"]==cur["ticker"] and x["kind"]=="payments" and x["unit"]==cur["unit"] and x["end"]==cur["end"] and 70<=days(x["start"],x["end"])<=110 for x in rows):continue
    out.append(dict(cur,start=start,period_scope="quarter",value=cur["value"]-prev["value"],source="sec_xbrl_cumulative_difference",evidence={"current":cur,"previous":prev},basis="cash_flow"))
+ return out
+
+def reviewed_quarter_rows(ticker,docs):
+ """Extract explicit issuer quarter tables with stated scale and trade-date basis.
+ The heading is retained by the HTML collector, never inferred from numeric magnitude."""
+ out=[]
+ for doc in docs:
+  if doc.get("form","").removesuffix("/A") not in ("10-Q","10-K"):continue
+  for grid in doc.get("tables",[]):
+   clean=[[c.strip() for c in row if c.strip() and c.strip() not in ("$","(",")")] for row in grid]
+   for i,h in enumerate(clean):
+    if len(h)!=4 or not re.fullmatch(r"Quarter Ended",h[0],re.I) or h[1].lower()!="shares" or not re.search(r"average price per share",h[2],re.I) or h[3].lower()!="amount":continue
+    ctx=" ".join(" ".join(row) for row in clean[:i])
+    if not re.search(r"stock repurchase (?:activity|program)",ctx,re.I) or not re.search(r"trade date",ctx,re.I) or not re.search(r"in millions, except per.share amounts",ctx,re.I) or NEG.search(ctx):continue
+    if doc.get("currency")!="USD":continue
+    for row in clean[i+1:]:
+     if len(row)!=4 or date(row[0])!=doc.get("period"):continue
+     vals=[v.replace(",","") for v in row[1:]]
+     if not all(re.fullmatch(r"\d+(?:\.\d+)?",v) for v in vals):continue
+     shares,price,pay=map(float,vals)
+     # Rounded millions need not multiply exactly. Reject gross mismatch.
+     if shares<=0 or price<=0 or pay<=0 or abs(shares*price-pay)>max(price,pay*.03):continue
+     for kind,value,unit in (("shares",round(shares*1e6),"shares"),("price",price,"USD/shares"),("payments",round(pay*1e6),"USD")):
+      out.append(dict(ticker=ticker,kind=kind,value=value,unit=unit,end=doc["period"],period_scope="quarter",filed=doc["filed"],url=doc["url"],source="sec_trade_date_table",basis="trade_date",taxonomy="filing",tag="trade_date_"+kind,evidence={"context":ctx,"header":h,"row":row},rounded=kind!="price"))
  return out
