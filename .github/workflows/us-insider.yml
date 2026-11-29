@@ -112,6 +112,9 @@ jobs:
           print(d['coverage_note'])
           print('Purchase rows:',len(d['transactions']))
           print('Price histories:',len(d['prices']))
+          print('Price update modes:',d['price_update_stats'])
+          assert sum(d['price_update_stats'].values())==len(d['coverage'])
+          assert all(v==sorted(v,key=lambda x:x['date']) and len({x['date'] for x in v})==len(v) for v in d['prices'].values())
           assert d['transactions'], 'No purchase rows: cannot validate'
           assert d['prices'], 'No price histories: cannot validate'
           assert d['schema_version']==2 and all(v['status']=='scanned' for v in d['coverage'].values())
