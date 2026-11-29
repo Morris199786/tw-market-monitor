@@ -2,23 +2,18 @@ name: US Buyback Coverage
 on:
   workflow_dispatch:
     inputs:
-      review_limit:
-        description: Maximum successful filing reviews in this run
-        default: '10'
+      filing_limit:
+        description: Maximum uncached SEC periodic filings per run
+        default: '500'
         type: string
-      inventory_only:
-        description: Prepare inventory and cached evidence without calling Codex
-        default: false
-        type: boolean
   push:
     branches: [main]
     paths:
       - '.github/workflows/us-buyback-coverage.yml'
 permissions:
   contents: write
-  id-token: write
 concurrency:
-  group: research-report-processing
+  group: us-buyback-history-no-ai
   cancel-in-progress: false
 jobs:
   history:
@@ -26,8 +21,6 @@ jobs:
     timeout-minutes: 120
     env:
       SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT || vars.SEC_USER_AGENT }}
-      REPORT_AI_ROUTE: plan-only
-      REPORT_PLAN_SSH_TARGET: ${{ secrets.REPORT_PLAN_SSH_TARGET }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -37,73 +30,26 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install requests beautifulsoup4
-      - name: Split cached SEC evidence and build filing inventory
+      - name: Validate deterministic parsers
         run: |
-          python -m py_compile scripts/prepare_buyback_review.py scripts/review_buyback_plan.py scripts/build_buyback_history_manifest.py
-          python scripts/prepare_buyback_review.py
-          if [ ! -s data/us_insider/buyback_history_manifest.json ]; then
-            python scripts/build_buyback_history_manifest.py
-          fi
-      - name: Save prepared history inputs
+          python -m unittest discover -s tests -p 'test_us_buyback*.py'
+          python -m py_compile scripts/collect_buyback_structured.py
+      - name: Collect structured SEC evidence without AI
+        env:
+          FILING_LIMIT: ${{ inputs.filing_limit || '500' }}
+        run: python scripts/collect_buyback_structured.py --limit "$FILING_LIMIT"
+      - name: Save staging evidence and audit
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/us_insider/buyback_review_inputs data/us_insider/buyback_history_manifest.json
-          if ! git diff --cached --quiet; then
-            git commit -m "Prepare initial SEC buyback history review"
-            git pull --rebase origin main
-            git push origin HEAD:main
+          if [ -d data/us_insider/buyback_structured ]; then
+            git add data/us_insider/buyback_structured
+            if ! git diff --cached --quiet; then
+              git commit -m "Save deterministic SEC buyback staging checkpoint"
+              git pull --rebase origin main
+              git push origin HEAD:main
+            fi
           fi
-      - name: Diagnose OIDC identity claims
-        if: github.event_name == 'workflow_dispatch' && !inputs.inventory_only
-        env:
-          OIDC_AUDIENCE: ${{ secrets.TS_BUYBACK_AUDIENCE }}
-        run: |
-          python - <<'PY'
-          import os, requests, json, base64
-          response = requests.get(os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"], params={"audience": os.environ["OIDC_AUDIENCE"]}, headers={"Authorization": "Bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]}, timeout=20)
-          response.raise_for_status()
-          part = response.json()["value"].split(".")[1]
-          claims = json.loads(base64.urlsafe_b64decode(part + "=" * (-len(part) % 4)))
-          for key in ("sub", "workflow_ref", "repository", "ref", "event_name", "iss"):
-              print(f"{key}: {claims.get(key)}")
-          print("Audience matches configured value:", claims.get("aud") == os.environ["OIDC_AUDIENCE"])
-          PY
-      - name: Connect to existing subscription worker
-        if: github.event_name == 'workflow_dispatch' && !inputs.inventory_only
-        uses: tailscale/github-action@v4
-        with:
-          oauth-client-id: ${{ secrets.TS_BUYBACK_CLIENT_ID }}
-          audience: ${{ secrets.TS_BUYBACK_AUDIENCE }}
-          tags: tag:github-reports
-      - name: Check subscription worker
-        if: github.event_name == 'workflow_dispatch' && !inputs.inventory_only
-        env:
-          WORKER_KEY: ${{ secrets.REPORT_PLAN_SSH_KEY }}
-          WORKER_HOST_KEY: ${{ secrets.REPORT_PLAN_KNOWN_HOSTS }}
-        run: |
-          set -eu
-          umask 077
-          mkdir -p ~/.ssh
-          printf '%s\n' "$WORKER_KEY" > ~/.ssh/report_worker
-          printf '%s\n' "$WORKER_HOST_KEY" >> ~/.ssh/known_hosts
-          PYTHONPATH=scripts python -c 'from report_provider import plan_request; assert plan_request({"check": True}) == {"status": "ready"}'
-      - name: Review SEC filings using ChatGPT subscription only
-        if: github.event_name == 'workflow_dispatch' && !inputs.inventory_only
-        env:
-          REVIEW_LIMIT: ${{ inputs.review_limit }}
-        run: python scripts/review_buyback_plan.py --limit "$REVIEW_LIMIT"
-      - name: Save resumable review progress
-        if: always() && github.event_name == 'workflow_dispatch' && !inputs.inventory_only
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/us_insider/buyback_reviewed.json
-          if [ -f data/us_insider/buyback_review_attempt.json ]; then git add data/us_insider/buyback_review_attempt.json; fi
-          if ! git diff --cached --quiet; then
-            git commit -m "Save subscription-only SEC buyback review checkpoint"
-            git pull --rebase origin main
-            git push origin HEAD:main
-          fi
-      - name: Initial history publication intentionally disabled
-        run: echo "Formal buybacks.json remains unchanged until full history acceptance."
+      - name: Hold formal publication pending validation
+        run: echo "No Codex, no API, no SSH; formal buybacks.json unchanged."
