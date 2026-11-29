@@ -69,11 +69,11 @@ function stockLabel(x,gs){
 }
 function stockPicker(gs,current){
  const chosen=gs.find(x=>x.key===current);
- return '<div class="uii-stock-picker"><input type="search" data-stock-search enterkeyhint="search" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="搜尋股票代號" aria-controls="uiiStockResults" aria-expanded="false" placeholder="輸入股票代號" value="'+esc(chosen?stockLabel(chosen,gs):"")+'"><div id="uiiStockResults" class="uii-stock-results" hidden></div></div>';
+ return '<div class="uii-stock-picker"><input type="search" data-stock-search enterkeyhint="search" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="搜尋股票代號" aria-controls="uiiStockResults" aria-expanded="false" placeholder="輸入股票代號" value="'+esc(chosen?stockLabel(chosen,gs):"")+'"><button type="button" data-stock-clear aria-label="清除股票代號" style="position:absolute;right:4px;top:0;width:40px;min-height:40px;padding:0;border:0;background:transparent;font-size:22px;line-height:1;color:var(--uii-muted)">×</button><div id="uiiStockResults" class="uii-stock-results" hidden></div></div>';
 }
 function bindStockPicker(){
  const input=root.querySelector("[data-stock-search]"),panel=root.querySelector("#uiiStockResults");if(!input||!panel)return;
- const gs=stockCatalog();let matches=[];
+ const gs=stockCatalog();let matches=[];const clear=root.querySelector("[data-stock-clear]");input.style.setProperty("padding-right","44px","important");if(clear){clear.onpointerdown=e=>e.preventDefault();clear.onclick=()=>{input.focus();input.value="";update();};}
  const close=()=>{panel.hidden=true;input.setAttribute("aria-expanded","false")};
  const choose=x=>{if(!x)return;if(ticker!==x.key)window.StockCrossNav?.recordView();ticker=x.key;chartIndex=-1;input.blur();render()};
  const update=()=>{const q=input.value.trim().toUpperCase();if(!q){matches=[];panel.innerHTML="";close();return}matches=gs.filter(x=>x.ticker.startsWith(q)||stockLabel(x,gs).toUpperCase().includes(q)).sort((a,b)=>(b.ticker===q)-(a.ticker===q)||(b.ticker.startsWith(q))-(a.ticker.startsWith(q))||a.ticker.localeCompare(b.ticker));panel.innerHTML=matches.slice(0,8).map((x,i)=>'<button type="button" data-pick-index="'+i+'">'+esc(stockLabel(x,gs))+'</button>').join("")||'<span>找不到符合的股票</span>';panel.hidden=false;input.setAttribute("aria-expanded","true");panel.querySelectorAll("[data-pick-index]").forEach(b=>{b.onpointerdown=e=>e.preventDefault();b.onclick=()=>choose(matches[+b.dataset.pickIndex])})};
