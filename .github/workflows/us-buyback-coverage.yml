@@ -1,4 +1,5 @@
 name: US Buyback Coverage
+# Retry initial inventory after GitHub run 17 failed before allocating jobs.
 on:
   workflow_dispatch:
   push:
