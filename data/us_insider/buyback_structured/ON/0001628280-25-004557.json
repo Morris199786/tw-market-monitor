@@ -1,0 +1,1208 @@
+{
+ "ticker": "ON",
+ "filing": {
+  "accession": "0001628280-25-004557",
+  "form": "10-K",
+  "filed": "2025-02-10",
+  "period": "2024-12-31",
+  "url": "https://www.sec.gov/Archives/edgar/data/1097864/000162828025004557/on-20241231.htm",
+  "items": "",
+  "review_status": "pending",
+  "cik": 1097864
+ },
+ "status": "extracted",
+ "rows": [
+  {
+   "ticker": "ON",
+   "kind": "payments",
+   "value": 654100000.0,
+   "unit": "USD",
+   "start": "2024-01-01",
+   "end": "2024-12-31",
+   "filed": "2025-02-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/1097864/000162828025004557/on-20241231.htm",
+   "accession": "0001628280-25-004557",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "ON",
+    "accession": "0001628280-25-004557",
+    "filed": "2025-02-10",
+    "url": "https://www.sec.gov/Archives/edgar/data/1097864/000162828025004557/on-20241231.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0001097864",
+     "startdate": "2024-01-01",
+     "enddate": "2024-12-31",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "654.1",
+    "scale": "6",
+    "sign": null,
+    "format": null,
+    "fact_id": "f-499"
+   }
+  },
+  {
+   "ticker": "ON",
+   "kind": "payments",
+   "value": 564200000.0,
+   "unit": "USD",
+   "start": "2023-01-01",
+   "end": "2023-12-31",
+   "filed": "2025-02-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/1097864/000162828025004557/on-20241231.htm",
+   "accession": "0001628280-25-004557",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "ON",
+    "accession": "0001628280-25-004557",
+    "filed": "2025-02-10",
+    "url": "https://www.sec.gov/Archives/edgar/data/1097864/000162828025004557/on-20241231.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0001097864",
+     "startdate": "2023-01-01",
+     "enddate": "2023-12-31",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "564.2",
+    "scale": "6",
+    "sign": null,
+    "format": null,
+    "fact_id": "f-500"
+   }
+  },
+  {
+   "ticker": "ON",
+   "kind": "payments",
+   "value": 259800000.0,
+   "unit": "USD",
+   "start": "2022-01-01",
+   "end": "2022-12-31",
+   "filed": "2025-02-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/1097864/000162828025004557/on-20241231.htm",
+   "accession": "0001628280-25-004557",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "ON",
+    "accession": "0001628280-25-004557",
+    "filed": "2025-02-10",
+    "url": "https://www.sec.gov/Archives/edgar/data/1097864/000162828025004557/on-20241231.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0001097864",
+     "startdate": "2022-01-01",
+     "enddate": "2022-12-31",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "259.8",
+    "scale": "6",
+    "sign": null,
+    "format": null,
+    "fact_id": "f-501"
+   }
+  }
+ ],
+ "supplemental": [
+  {
+   "ticker": "ON",
+   "filed": "2025-02-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/1097864/000162828025004557/on-20241231.htm",
+   "source": "sec_filing_text",
+   "taxonomy": "filing",
+   "evidence": "During the year ended December 31, 2024, we repurchased approximately 9.1 million shares of our common stock for an aggregate purchase price of approximately $650 million, which excludes fees, commissions and excise taxes.",
+   "kind": "shares",
+   "value": 9100000,
+   "unit": "shares",
+   "end": "2024-12-31",
+   "tag": "explicit_shares",
+   "period_scope": "year",
+   "basis": "reported_repurchase"
+  }
+ ],
+ "candidates": [
+  {
+   "ticker": "ON",
+   "accession": "0001628280-25-004557",
+   "filed": "2025-02-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/1097864/000162828025004557/on-20241231.htm",
+   "tag": "on:StockIssuedDuringPeriodSharesRepurchaseOfConvertibleDebt",
+   "context": {
+    "identifier": "0001097864",
+    "startdate": "2022-01-01",
+    "enddate": "2022-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockMember"
+     },
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "on:A1.625NotesMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "611,431",
+   "scale": "0",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-283"
+  },
+  {
+   "ticker": "ON",
+   "accession": "0001628280-25-004557",
+   "filed": "2025-02-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/1097864/000162828025004557/on-20241231.htm",
+   "tag": "on:StockIssuedDuringPeriodValueRepurchaseOfConvertibleDebt",
+   "context": {
+    "identifier": "0001097864",
+    "startdate": "2022-01-01",
+    "enddate": "2022-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockMember"
+     },
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "on:A1.625NotesMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "—",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:fixed-zero",
+   "fact_id": "f-284"
+  },
+  {
+   "ticker": "ON",
+   "accession": "0001628280-25-004557",
+   "filed": "2025-02-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/1097864/000162828025004557/on-20241231.htm",
+   "tag": "on:StockIssuedDuringPeriodValueRepurchaseOfConvertibleDebt",
+   "context": {
+    "identifier": "0001097864",
+    "startdate": "2022-01-01",
+    "enddate": "2022-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:AdditionalPaidInCapitalMember"
+     },
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "on:A1.625NotesMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "0.3",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-285"
+  },
+  {
+   "ticker": "ON",
+   "accession": "0001628280-25-004557",
+   "filed": "2025-02-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/1097864/000162828025004557/on-20241231.htm",
+   "tag": "on:StockIssuedDuringPeriodValueRepurchaseOfConvertibleDebt",
+   "context": {
+    "identifier": "0001097864",
+    "startdate": "2022-01-01",
+    "enddate": "2022-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "on:A1.625NotesMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "0.3",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-286"
+  },
+  {
+   "ticker": "ON",
+   "accession": "0001628280-25-004557",
+   "filed": "2025-02-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/1097864/000162828025004557/on-20241231.htm",
+   "tag": "on:StockRepurchasedDuringPeriodValueSettlementOfBondHedges",
+   "context": {
+    "identifier": "0001097864",
+    "startdate": "2022-01-01",
+    "enddate": "2022-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:AdditionalPaidInCapitalMember"
+     },
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "on:A1.625NotesMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "43.4",
+   "scale": "6",
+   "sign": "-",
+   "format": null,
+   "fact_id": "f-293"
+  },
+  {
+   "ticker": "ON",
+   "accession": "0001628280-25-004557",
+   "filed": "2025-02-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/1097864/000162828025004557/on-20241231.htm",
+   "tag": "on:StockRepurchasedDuringPeriodSharesSettlementOfBondHedges",
+   "context": {
+    "identifier": "0001097864",
+    "startdate": "2022-01-01",
+    "enddate": "2022-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:TreasuryStockCommonMember"
+     },
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "on:A1.625NotesMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "617,554",
+   "scale": "0",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-294"
+  },
+  {
+   "ticker": "ON",
+   "accession": "0001628280-25-004557",
+   "filed": "2025-02-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/1097864/000162828025004557/on-20241231.htm",
+   "tag": "on:StockRepurchasedDuringPeriodValueSettlementOfBondHedges",
+   "context": {
+    "identifier": "0001097864",
+    "startdate": "2022-01-01",
+    "enddate": "2022-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:TreasuryStockCommonMember"
+     },
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "on:A1.625NotesMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "43.4",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-295"
+  },
+  {
+   "ticker": "ON",
+   "accession": "0001628280-25-004557",
+   "filed": "2025-02-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/1097864/000162828025004557/on-20241231.htm",
+   "tag": "on:StockRepurchasedDuringPeriodValueSettlementOfBondHedges",
+   "context": {
+    "identifier": "0001097864",
+    "startdate": "2022-01-01",
+    "enddate": "2022-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "on:A1.625NotesMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "—",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:fixed-zero",
+   "fact_id": "f-296"
+  },
+  {
+   "ticker": "ON",
+   "accession": "0001628280-25-004557",
+   "filed": "2025-02-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/1097864/000162828025004557/on-20241231.htm",
+   "tag": "on:StockRepurchasedDuringPeriodValueSettlementOfBondHedges",
+   "context": {
+    "identifier": "0001097864",
+    "startdate": "2023-01-01",
+    "enddate": "2023-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:AdditionalPaidInCapitalMember"
+     },
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "on:A0NotesMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "0.1",
+   "scale": "6",
+   "sign": "-",
+   "format": null,
+   "fact_id": "f-338"
+  },
+  {
+   "ticker": "ON",
+   "accession": "0001628280-25-004557",
+   "filed": "2025-02-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/1097864/000162828025004557/on-20241231.htm",
+   "tag": "on:StockRepurchasedDuringPeriodSharesSettlementOfBondHedges",
+   "context": {
+    "identifier": "0001097864",
+    "startdate": "2023-01-01",
+    "enddate": "2023-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:TreasuryStockCommonMember"
+     },
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "on:A0NotesMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "785",
+   "scale": "0",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-339"
+  },
+  {
+   "ticker": "ON",
+   "accession": "0001628280-25-004557",
+   "filed": "2025-02-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/1097864/000162828025004557/on-20241231.htm",
+   "tag": "on:StockRepurchasedDuringPeriodValueSettlementOfBondHedges",
+   "context": {
+    "identifier": "0001097864",
+    "startdate": "2023-01-01",
+    "enddate": "2023-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:TreasuryStockCommonMember"
+     },
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "on:A0NotesMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "0.1",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-340"
+  },
+  {
+   "ticker": "ON",
+   "accession": "0001628280-25-004557",
+   "filed": "2025-02-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/1097864/000162828025004557/on-20241231.htm",
+   "tag": "on:StockRepurchasedDuringPeriodValueSettlementOfBondHedges",
+   "context": {
+    "identifier": "0001097864",
+    "startdate": "2023-01-01",
+    "enddate": "2023-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "on:A0NotesMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "—",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:fixed-zero",
+   "fact_id": "f-341"
+  },
+  {
+   "ticker": "ON",
+   "accession": "0001628280-25-004557",
+   "filed": "2025-02-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/1097864/000162828025004557/on-20241231.htm",
+   "tag": "on:StockIssuedDuringPeriodSharesRepurchaseOfConvertibleDebt",
+   "context": {
+    "identifier": "0001097864",
+    "startdate": "2023-01-01",
+    "enddate": "2023-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockMember"
+     },
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "on:A1.625NotesMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "5,091,710",
+   "scale": "0",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-345"
+  },
+  {
+   "ticker": "ON",
+   "accession": "0001628280-25-004557",
+   "filed": "2025-02-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/1097864/000162828025004557/on-20241231.htm",
+   "tag": "on:StockIssuedDuringPeriodValueRepurchaseOfConvertibleDebt",
+   "context": {
+    "identifier": "0001097864",
+    "startdate": "2023-01-01",
+    "enddate": "2023-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockMember"
+     },
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "on:A1.625NotesMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "0.1",
+   "scale": "6",
+   "sign": "-",
+   "format": null,
+   "fact_id": "f-346"
+  },
+  {
+   "ticker": "ON",
+   "accession": "0001628280-25-004557",
+   "filed": "2025-02-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/1097864/000162828025004557/on-20241231.htm",
+   "tag": "on:StockIssuedDuringPeriodValueRepurchaseOfConvertibleDebt",
+   "context": {
+    "identifier": "0001097864",
+    "startdate": "2023-01-01",
+    "enddate": "2023-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:AdditionalPaidInCapitalMember"
+     },
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "on:A1.625NotesMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "0.1",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-347"
+  },
+  {
+   "ticker": "ON",
+   "accession": "0001628280-25-004557",
+   "filed": "2025-02-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/1097864/000162828025004557/on-20241231.htm",
+   "tag": "on:StockIssuedDuringPeriodValueRepurchaseOfConvertibleDebt",
+   "context": {
+    "identifier": "0001097864",
+    "startdate": "2023-01-01",
+    "enddate": "2023-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "on:A1.625NotesMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "—",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:fixed-zero",
+   "fact_id": "f-348"
+  },
+  {
+   "ticker": "ON",
+   "accession": "0001628280-25-004557",
+   "filed": "2025-02-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/1097864/000162828025004557/on-20241231.htm",
+   "tag": "on:StockRepurchasedDuringPeriodValueSettlementOfBondHedges",
+   "context": {
+    "identifier": "0001097864",
+    "startdate": "2023-01-01",
+    "enddate": "2023-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:AdditionalPaidInCapitalMember"
+     },
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "on:A1.625NotesMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "472.4",
+   "scale": "6",
+   "sign": "-",
+   "format": null,
+   "fact_id": "f-350"
+  },
+  {
+   "ticker": "ON",
+   "accession": "0001628280-25-004557",
+   "filed": "2025-02-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/1097864/000162828025004557/on-20241231.htm",
+   "tag": "on:StockRepurchasedDuringPeriodSharesSettlementOfBondHedges",
+   "context": {
+    "identifier": "0001097864",
+    "startdate": "2023-01-01",
+    "enddate": "2023-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:TreasuryStockCommonMember"
+     },
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "on:A1.625NotesMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "5,091,752",
+   "scale": "0",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-351"
+  },
+  {
+   "ticker": "ON",
+   "accession": "0001628280-25-004557",
+   "filed": "2025-02-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/1097864/000162828025004557/on-20241231.htm",
+   "tag": "on:StockRepurchasedDuringPeriodValueSettlementOfBondHedges",
+   "context": {
+    "identifier": "0001097864",
+    "startdate": "2023-01-01",
+    "enddate": "2023-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:TreasuryStockCommonMember"
+     },
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "on:A1.625NotesMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "472.4",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-352"
+  },
+  {
+   "ticker": "ON",
+   "accession": "0001628280-25-004557",
+   "filed": "2025-02-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/1097864/000162828025004557/on-20241231.htm",
+   "tag": "on:StockRepurchasedDuringPeriodValueSettlementOfBondHedges",
+   "context": {
+    "identifier": "0001097864",
+    "startdate": "2023-01-01",
+    "enddate": "2023-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "on:A1.625NotesMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "—",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:fixed-zero",
+   "fact_id": "f-353"
+  },
+  {
+   "ticker": "ON",
+   "accession": "0001628280-25-004557",
+   "filed": "2025-02-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/1097864/000162828025004557/on-20241231.htm",
+   "tag": "on:StockIssuedDuringPeriodSharesRepurchaseOfConvertibleDebt",
+   "context": {
+    "identifier": "0001097864",
+    "startdate": "2024-01-01",
+    "enddate": "2024-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockMember"
+     },
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "on:A0NotesMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "53",
+   "scale": "0",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-387"
+  },
+  {
+   "ticker": "ON",
+   "accession": "0001628280-25-004557",
+   "filed": "2025-02-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/1097864/000162828025004557/on-20241231.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001097864",
+    "startdate": "2024-01-01",
+    "enddate": "2024-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "654.1",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-499"
+  },
+  {
+   "ticker": "ON",
+   "accession": "0001628280-25-004557",
+   "filed": "2025-02-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/1097864/000162828025004557/on-20241231.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001097864",
+    "startdate": "2023-01-01",
+    "enddate": "2023-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "564.2",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-500"
+  },
+  {
+   "ticker": "ON",
+   "accession": "0001628280-25-004557",
+   "filed": "2025-02-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/1097864/000162828025004557/on-20241231.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001097864",
+    "startdate": "2022-01-01",
+    "enddate": "2022-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "259.8",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-501"
+  },
+  {
+   "ticker": "ON",
+   "accession": "0001628280-25-004557",
+   "filed": "2025-02-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/1097864/000162828025004557/on-20241231.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0001097864",
+    "instant": "2023-02-08",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "on:A2023ProgramMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "3.0",
+   "scale": "9",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1231"
+  },
+  {
+   "ticker": "ON",
+   "accession": "0001628280-25-004557",
+   "filed": "2025-02-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/1097864/000162828025004557/on-20241231.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodValue",
+   "context": {
+    "identifier": "0001097864",
+    "startdate": "2024-01-01",
+    "enddate": "2024-12-31",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "on:A2023ProgramMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "650",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1232"
+  },
+  {
+   "ticker": "ON",
+   "accession": "0001628280-25-004557",
+   "filed": "2025-02-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/1097864/000162828025004557/on-20241231.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodValue",
+   "context": {
+    "identifier": "0001097864",
+    "startdate": "2023-01-01",
+    "enddate": "2023-12-31",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "on:A2023ProgramMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "564",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1233"
+  },
+  {
+   "ticker": "ON",
+   "accession": "0001628280-25-004557",
+   "filed": "2025-02-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/1097864/000162828025004557/on-20241231.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0001097864",
+    "instant": "2018-11-15",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "on:A2018ProgramMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "1.5",
+   "scale": "9",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1234"
+  },
+  {
+   "ticker": "ON",
+   "accession": "0001628280-25-004557",
+   "filed": "2025-02-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/1097864/000162828025004557/on-20241231.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodValue",
+   "context": {
+    "identifier": "0001097864",
+    "startdate": "2022-01-01",
+    "enddate": "2022-12-31",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "on:A2018ProgramMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "260.0",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1235"
+  },
+  {
+   "ticker": "ON",
+   "accession": "0001628280-25-004557",
+   "filed": "2025-02-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/1097864/000162828025004557/on-20241231.htm",
+   "tag": "on:StockRepurchaseProgramAmountUnutilized",
+   "context": {
+    "identifier": "0001097864",
+    "instant": "2022-12-31",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "on:A2018ProgramMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "1,036",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1236"
+  },
+  {
+   "ticker": "ON",
+   "accession": "0001628280-25-004557",
+   "filed": "2025-02-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/1097864/000162828025004557/on-20241231.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodValue",
+   "context": {
+    "identifier": "0001097864",
+    "startdate": "2024-01-01",
+    "enddate": "2024-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "650.0",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1241"
+  },
+  {
+   "ticker": "ON",
+   "accession": "0001628280-25-004557",
+   "filed": "2025-02-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/1097864/000162828025004557/on-20241231.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodValue",
+   "context": {
+    "identifier": "0001097864",
+    "startdate": "2023-01-01",
+    "enddate": "2023-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "564.0",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1242"
+  },
+  {
+   "ticker": "ON",
+   "accession": "0001628280-25-004557",
+   "filed": "2025-02-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/1097864/000162828025004557/on-20241231.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodValue",
+   "context": {
+    "identifier": "0001097864",
+    "startdate": "2022-01-01",
+    "enddate": "2022-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "259.8",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1243"
+  },
+  {
+   "ticker": "ON",
+   "accession": "0001628280-25-004557",
+   "filed": "2025-02-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/1097864/000162828025004557/on-20241231.htm",
+   "tag": "us-gaap:StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+   "context": {
+    "identifier": "0001097864",
+    "instant": "2024-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "1,786.0",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1253"
+  },
+  {
+   "ticker": "ON",
+   "accession": "0001628280-25-004557",
+   "filed": "2025-02-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/1097864/000162828025004557/on-20241231.htm",
+   "tag": "us-gaap:StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+   "context": {
+    "identifier": "0001097864",
+    "instant": "2023-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "2,436.0",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1254"
+  },
+  {
+   "ticker": "ON",
+   "accession": "0001628280-25-004557",
+   "filed": "2025-02-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/1097864/000162828025004557/on-20241231.htm",
+   "tag": "us-gaap:StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+   "context": {
+    "identifier": "0001097864",
+    "instant": "2022-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "1,036.0",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1255"
+  }
+ ],
+ "evidence": {
+  "form": "10-K",
+  "period": "2024-12-31",
+  "filed": "2025-02-10",
+  "url": "https://www.sec.gov/Archives/edgar/data/1097864/000162828025004557/on-20241231.htm",
+  "currency": "USD",
+  "tables": [
+   [
+    [
+     "Period (1)",
+     "",
+     "Total Number of Shares Purchased",
+     "",
+     "Average Price Paid per Share ($) (2)",
+     "",
+     "Total Number of Shares Purchased as Part of Publicly Announced Plans or Programs",
+     "",
+     "Approximate Dollar Value of Shares that May Yet be Purchased Under the Plans or Programs ($ in millions) ($) (3)"
+    ],
+    [
+     "September 28, 2024 - October 25, 2024",
+     "",
+     "—",
+     "",
+     "",
+     "$",
+     "—",
+     "",
+     "",
+     "—",
+     "",
+     "",
+     "$",
+     "1,986.0",
+     ""
+    ],
+    [
+     "October 26, 2024 - November 22, 2024",
+     "",
+     "—",
+     "",
+     "",
+     "—",
+     "",
+     "",
+     "—",
+     "",
+     "",
+     "1,986.0",
+     ""
+    ],
+    [
+     "November 23, 2024 - December 31, 2024",
+     "",
+     "3,000,140",
+     "",
+     "",
+     "66.68",
+     "",
+     "",
+     "3,000,140",
+     "",
+     "",
+     "1,786.0",
+     ""
+    ],
+    [
+     "Total",
+     "",
+     "3,000,140",
+     "",
+     "",
+     "66.68",
+     "",
+     "",
+     "3,000,140",
+     "",
+     "",
+     ""
+    ]
+   ]
+  ],
+  "passages": [
+   "During the year ended December 31, 2024, we repurchased approximately 9.1 million shares of our common stock for an aggregate purchase price of approximately $650 million, which excludes fees, commissions and excise taxes. See Note 10: ''Earnings Per Share and Equity'' in the notes to our audited consolidated financial statements included elsewhere in this Form 10-K for additional information.",
+   "On October 16, 2023, we repaid $119.6 million of the remaining outstanding principal amount of the 1.625% Notes in cash and settled the excess over the principal amount by issuing 4.5 million shares of our common stock. Under the previously executed bond hedge agreements, we also repurchased an equivalent number of shares of our common stock, for no additional consideration, to effectively offset the issuance of shares.",
+   "(3) Represents the authorized amount remaining under the Share Repurchase Program (as defined below) announced on February 6, 2023 to repurchase up to $3.0 billion of shares of our common stock through December 31, 2025 (exclusive of fees, commissions and other expenses).",
+   "Treasury stock is recorded at cost, inclusive of fees, commissions and other expenses, when outstanding common shares are repurchased, bond hedges issued in connection with the convertible notes are settled and when outstanding shares are withheld to satisfy tax withholding obligations in connection with certain shares pursuant to RSUs under the Company's share-based compensation plans. Re-issuance of shares held in treasury stock is accounted for on a first-in, first-out basis.",
+   "The 0.50 % Notes and 0 % Notes are convertible and will mature on March 1, 2029 and May 1, 2027, respectively, unless earlier repurchased or redeemed by the Company or converted pursuant to their terms. The maximum number of shares of common stock issuable in connection with the conversion of the 0.50 % Notes and 0 % Notes is approximately 19.1 million and 21.7 million, respectively. As of December 31, 2024, neither the 0.50 % Notes nor the 0 % Notes were eligible for conversion by noteholders and as such, the 0 % Notes were reclassified from current to long-term as of December 31, 2024. On or after the first business day of the month immediately prior to each note’s respective maturity date, until the close of business on the second scheduled trading day immediately preceding the maturity date, holders of the notes may convert all or a portion of their respective notes at any time.",
+   "Under the Company's previous share repurchase program announced on November 15, 2018, the Company could repurchase up to $ 1.5 billion (exclusive of fees, commissions and other expenses) of the Company's common stock from December 1, 2018 through December 31, 2022. The repurchases under the previous share repurchase program amounted to approximately $ 260.0 million during the year ended December 31, 2022. The previous share repurchase program, which did not require the Company to purchase any particular amount of common stock and was subject to the discretion of the Board of Directors, expired on December 31, 2022, with approximately $ 1,036 million remaining unutilized.",
+   "Number of repurchased shares (1)"
+  ]
+ },
+ "recovered_rows": [
+  {
+   "ticker": "ON",
+   "kind": "remaining",
+   "value": 1786000000.0,
+   "unit": "USD",
+   "end": "2024-12-31",
+   "filed": "2025-02-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/1097864/000162828025004557/on-20241231.htm",
+   "accession": "0001628280-25-004557",
+   "tag": "StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl_recovery",
+   "basis": "authorization",
+   "evidence": {
+    "ticker": "ON",
+    "accession": "0001628280-25-004557",
+    "filed": "2025-02-10",
+    "url": "https://www.sec.gov/Archives/edgar/data/1097864/000162828025004557/on-20241231.htm",
+    "tag": "us-gaap:StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+    "context": {
+     "identifier": "0001097864",
+     "instant": "2024-12-31",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "1,786.0",
+    "scale": "6",
+    "sign": null,
+    "format": "ixt:num-dot-decimal",
+    "fact_id": "f-1253"
+   },
+   "period_scope": "as_of"
+  },
+  {
+   "ticker": "ON",
+   "kind": "remaining",
+   "value": 2436000000.0,
+   "unit": "USD",
+   "end": "2023-12-31",
+   "filed": "2025-02-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/1097864/000162828025004557/on-20241231.htm",
+   "accession": "0001628280-25-004557",
+   "tag": "StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl_recovery",
+   "basis": "authorization",
+   "evidence": {
+    "ticker": "ON",
+    "accession": "0001628280-25-004557",
+    "filed": "2025-02-10",
+    "url": "https://www.sec.gov/Archives/edgar/data/1097864/000162828025004557/on-20241231.htm",
+    "tag": "us-gaap:StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+    "context": {
+     "identifier": "0001097864",
+     "instant": "2023-12-31",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "2,436.0",
+    "scale": "6",
+    "sign": null,
+    "format": "ixt:num-dot-decimal",
+    "fact_id": "f-1254"
+   },
+   "period_scope": "as_of"
+  },
+  {
+   "ticker": "ON",
+   "kind": "remaining",
+   "value": 1036000000.0,
+   "unit": "USD",
+   "end": "2022-12-31",
+   "filed": "2025-02-10",
+   "url": "https://www.sec.gov/Archives/edgar/data/1097864/000162828025004557/on-20241231.htm",
+   "accession": "0001628280-25-004557",
+   "tag": "StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl_recovery",
+   "basis": "authorization",
+   "evidence": {
+    "ticker": "ON",
+    "accession": "0001628280-25-004557",
+    "filed": "2025-02-10",
+    "url": "https://www.sec.gov/Archives/edgar/data/1097864/000162828025004557/on-20241231.htm",
+    "tag": "us-gaap:StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+    "context": {
+     "identifier": "0001097864",
+     "instant": "2022-12-31",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "1,036.0",
+    "scale": "6",
+    "sign": null,
+    "format": "ixt:num-dot-decimal",
+    "fact_id": "f-1255"
+   },
+   "period_scope": "as_of"
+  }
+ ],
+ "diagnostic_version": 2
+}

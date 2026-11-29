@@ -1,0 +1,379 @@
+{
+ "ticker": "KLAC",
+ "filing": {
+  "accession": "0000319201-25-000006",
+  "form": "10-Q",
+  "filed": "2025-01-31",
+  "period": "2024-12-31",
+  "url": "https://www.sec.gov/Archives/edgar/data/319201/000031920125000006/klac-20241231.htm",
+  "items": "",
+  "review_status": "pending",
+  "cik": 319201
+ },
+ "status": "extracted",
+ "rows": [
+  {
+   "ticker": "KLAC",
+   "kind": "payments",
+   "value": 1217504000.0,
+   "unit": "USD",
+   "start": "2024-07-01",
+   "end": "2024-12-31",
+   "filed": "2025-01-31",
+   "url": "https://www.sec.gov/Archives/edgar/data/319201/000031920125000006/klac-20241231.htm",
+   "accession": "0000319201-25-000006",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "KLAC",
+    "accession": "0000319201-25-000006",
+    "filed": "2025-01-31",
+    "url": "https://www.sec.gov/Archives/edgar/data/319201/000031920125000006/klac-20241231.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0000319201",
+     "startdate": "2024-07-01",
+     "enddate": "2024-12-31",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "1,217,504",
+    "scale": "3",
+    "sign": null,
+    "format": "ixt:num-dot-decimal",
+    "fact_id": "f-354"
+   }
+  },
+  {
+   "ticker": "KLAC",
+   "kind": "payments",
+   "value": 893229000.0,
+   "unit": "USD",
+   "start": "2023-07-01",
+   "end": "2023-12-31",
+   "filed": "2025-01-31",
+   "url": "https://www.sec.gov/Archives/edgar/data/319201/000031920125000006/klac-20241231.htm",
+   "accession": "0000319201-25-000006",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "KLAC",
+    "accession": "0000319201-25-000006",
+    "filed": "2025-01-31",
+    "url": "https://www.sec.gov/Archives/edgar/data/319201/000031920125000006/klac-20241231.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0000319201",
+     "startdate": "2023-07-01",
+     "enddate": "2023-12-31",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "893,229",
+    "scale": "3",
+    "sign": null,
+    "format": "ixt:num-dot-decimal",
+    "fact_id": "f-355"
+   }
+  }
+ ],
+ "supplemental": [
+  {
+   "ticker": "KLAC",
+   "filed": "2025-01-31",
+   "url": "https://www.sec.gov/Archives/edgar/data/319201/000031920125000006/klac-20241231.htm",
+   "source": "sec_filing_text",
+   "taxonomy": "filing",
+   "evidence": "As of December 31, 2024, approximately $963.2 million remained available for repurchases under our repurchase program.",
+   "kind": "remaining",
+   "value": 963200000,
+   "unit": "USD",
+   "end": "2024-12-31",
+   "tag": "explicit_remaining",
+   "period_scope": "as_of",
+   "basis": "authorization"
+  }
+ ],
+ "candidates": [
+  {
+   "ticker": "KLAC",
+   "accession": "0000319201-25-000006",
+   "filed": "2025-01-31",
+   "url": "https://www.sec.gov/Archives/edgar/data/319201/000031920125000006/klac-20241231.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0000319201",
+    "startdate": "2024-07-01",
+    "enddate": "2024-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "1,217,504",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-354"
+  },
+  {
+   "ticker": "KLAC",
+   "accession": "0000319201-25-000006",
+   "filed": "2025-01-31",
+   "url": "https://www.sec.gov/Archives/edgar/data/319201/000031920125000006/klac-20241231.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0000319201",
+    "startdate": "2023-07-01",
+    "enddate": "2023-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "893,229",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-355"
+  },
+  {
+   "ticker": "KLAC",
+   "accession": "0000319201-25-000006",
+   "filed": "2025-01-31",
+   "url": "https://www.sec.gov/Archives/edgar/data/319201/000031920125000006/klac-20241231.htm",
+   "tag": "klac:StockRepurchaseProgramUnsettledCommonStockRepurchase",
+   "context": {
+    "identifier": "0000319201",
+    "startdate": "2024-07-01",
+    "enddate": "2024-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "5,500",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-382"
+  },
+  {
+   "ticker": "KLAC",
+   "accession": "0000319201-25-000006",
+   "filed": "2025-01-31",
+   "url": "https://www.sec.gov/Archives/edgar/data/319201/000031920125000006/klac-20241231.htm",
+   "tag": "klac:StockRepurchaseProgramUnsettledCommonStockRepurchase",
+   "context": {
+    "identifier": "0000319201",
+    "startdate": "2023-07-01",
+    "enddate": "2023-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "10,999",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-383"
+  },
+  {
+   "ticker": "KLAC",
+   "accession": "0000319201-25-000006",
+   "filed": "2025-01-31",
+   "url": "https://www.sec.gov/Archives/edgar/data/319201/000031920125000006/klac-20241231.htm",
+   "tag": "klac:StockRepurchaseProgramAuthorizedRepurchaseAmountIncreaseDuringPeriod",
+   "context": {
+    "identifier": "0000319201",
+    "startdate": "2023-07-01",
+    "enddate": "2023-09-30",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "2.00",
+   "scale": "9",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1052"
+  },
+  {
+   "ticker": "KLAC",
+   "accession": "0000319201-25-000006",
+   "filed": "2025-01-31",
+   "url": "https://www.sec.gov/Archives/edgar/data/319201/000031920125000006/klac-20241231.htm",
+   "tag": "us-gaap:StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+   "context": {
+    "identifier": "0000319201",
+    "instant": "2024-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "963.2",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1053"
+  },
+  {
+   "ticker": "KLAC",
+   "accession": "0000319201-25-000006",
+   "filed": "2025-01-31",
+   "url": "https://www.sec.gov/Archives/edgar/data/319201/000031920125000006/klac-20241231.htm",
+   "tag": "klac:TreasuryStockValueAcquiredExcludingAcceleratedShareRepurchaseProgramForwardContracts",
+   "context": {
+    "identifier": "0000319201",
+    "startdate": "2023-10-01",
+    "enddate": "2023-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "441,563",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1060"
+  },
+  {
+   "ticker": "KLAC",
+   "accession": "0000319201-25-000006",
+   "filed": "2025-01-31",
+   "url": "https://www.sec.gov/Archives/edgar/data/319201/000031920125000006/klac-20241231.htm",
+   "tag": "klac:TreasuryStockValueAcquiredExcludingAcceleratedShareRepurchaseProgramForwardContracts",
+   "context": {
+    "identifier": "0000319201",
+    "startdate": "2023-07-01",
+    "enddate": "2023-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "900,656",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1062"
+  }
+ ],
+ "evidence": {
+  "form": "10-Q",
+  "period": "2024-12-31",
+  "filed": "2025-01-31",
+  "url": "https://www.sec.gov/Archives/edgar/data/319201/000031920125000006/klac-20241231.htm",
+  "currency": "USD",
+  "tables": [
+   [
+    [
+     "Period",
+     "Total Number of Shares Purchased",
+     "",
+     "Average Price Paid per Share (3)",
+     "",
+     "Total Number of Shares Purchased As Part of Publicly Announced Plans or Programs (1)",
+     "",
+     "Approximate Dollar Value of Shares that May Yet Be Purchased Under the Plans or Programs (1)(2)(3)"
+    ],
+    [
+     "October 1, 2024 to October 31, 2024",
+     "262,819",
+     "",
+     "",
+     "$",
+     "713.70",
+     "",
+     "",
+     "262,819",
+     "",
+     "",
+     "$",
+     "1,425,512,763",
+     ""
+    ],
+    [
+     "November 1, 2024 to November 30, 2024",
+     "433,571",
+     "",
+     "",
+     "$",
+     "644.35",
+     "",
+     "",
+     "433,571",
+     "",
+     "",
+     "$",
+     "1,146,142,364",
+     ""
+    ],
+    [
+     "December 1, 2024 to December 31, 2024",
+     "282,198",
+     "",
+     "",
+     "$",
+     "648.31",
+     "",
+     "",
+     "282,198",
+     "",
+     "",
+     "$",
+     "963,190,992",
+     ""
+    ],
+    [
+     "Total",
+     "978,588",
+     "",
+     "",
+     "",
+     "",
+     "978,588",
+     "",
+     "",
+     ""
+    ]
+   ]
+  ],
+  "passages": [
+   "Our Board of Directors has authorized a program that permits us to repurchase our common stock, including an increase in the authorized repurchase amount of $ 2.00 billion in the first quarter of fiscal 2024. The stock repurchase program has no expiration date and may be suspended at any time. The intent of the program is, in part, to mitigate the potential dilutive impact related to our equity incentive plans and shares issued in connection with our ESPP as well as to return excess cash to our stockholders. Any and all share repurchase transactions are subject to market conditions and applicable legal requirements.",
+   "As of December 31, 2024, an aggregate of $ 963.2 million of authorization was available for repurchase under the stock repurchase program.",
+   "The shares of common stock repurchased under our stock repurchase program have reduced our basic and diluted weighted-average shares outstanding for the six months ended December 31, 2024 and 2023. The stock repurchase program is intended, in part, to mitigate the potential dilutive impact related to our equity incentive plans and shares issued in connection with our Employee Stock Purchase Program as well as to return excess cash to our stockholders.",
+   "As of December 31, 2024, we had $5.95 billion aggregate principal amount of outstanding indebtedness, consisting of $5.95 billion aggregate principal amount of senior, unsecured long-term notes (the “Senior Notes”). The $5.95 billion aggregate principal amount of senior, unsecured notes includes an issuance in February 2024 of $750.0 million aggregate principal amount of senior, unsecured notes, consisting of $500.0 million of 4.700% senior, unsecured notes due February 1, 2034 and an additional $250.0 million of 4.950% senior, unsecured notes due July 15, 2052 which was originally issued in June 2022. We have a Credit Agreement and a Revolving Credit Facility with a maturity date of June 8, 2027 with two one-year extension options that allow us to borrow up to $1.50 billion. Subject to the terms of the Credit Agreement, the Revolving Credit Facility may be increased by an amount up to $250.0 million in the aggregate. As of December 31, 2024, we had no outstanding borrowings under our Revolving Credit Facility. We may incur additional indebtedness in the future by accessing the unfunded portion of our Revolving Credit Facility and/or entering into new financing arrangements. We also announced a stock repurchase program, under which the remaining available for repurchases was $963.2 million as of December 31, 2024. A portion of the remaining repurchases may be financed with new indebtedness. Our ability to pay interest and repay the principal amount of our current indebtedness is dependent upon our ability to manage our business operations, our credit rating, the ongoing interest rate environment and the other risk factors discussed in this Item 1A. There can be no assurance that we will be able to manage any of these risks successfully.",
+   "(1) Our Board of Directors has authorized a program that permits us to repurchase our common stock, including a $2.00 billion increase approved by the Board in the first quarter of fiscal 2024. As of December 31, 2024, approximately $963.2 million remained available for repurchases under our repurchase program. All shares in the table were purchased pursuant to our publicly announced repurchase program.",
+   "(2) Our stock repurchase program has no expiration date and may be suspended at any time. Future repurchases of shares of our common stock under our repurchase program may be effected through various different repurchase transaction structures including isolated open market transactions, accelerated share repurchase agreements or systematic repurchase plans, subject to market conditions, applicable legal requirements and other factors."
+  ]
+ },
+ "recovered_rows": [
+  {
+   "ticker": "KLAC",
+   "kind": "remaining",
+   "value": 963200000.0,
+   "unit": "USD",
+   "end": "2024-12-31",
+   "filed": "2025-01-31",
+   "url": "https://www.sec.gov/Archives/edgar/data/319201/000031920125000006/klac-20241231.htm",
+   "accession": "0000319201-25-000006",
+   "tag": "StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl_recovery",
+   "basis": "authorization",
+   "evidence": {
+    "ticker": "KLAC",
+    "accession": "0000319201-25-000006",
+    "filed": "2025-01-31",
+    "url": "https://www.sec.gov/Archives/edgar/data/319201/000031920125000006/klac-20241231.htm",
+    "tag": "us-gaap:StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+    "context": {
+     "identifier": "0000319201",
+     "instant": "2024-12-31",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "963.2",
+    "scale": "6",
+    "sign": null,
+    "format": null,
+    "fact_id": "f-1053"
+   },
+   "period_scope": "as_of"
+  }
+ ],
+ "diagnostic_version": 2
+}

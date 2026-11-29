@@ -1,0 +1,409 @@
+{
+ "ticker": "MXL",
+ "filing": {
+  "accession": "0001288469-25-000008",
+  "form": "10-K",
+  "filed": "2025-01-29",
+  "period": "2024-12-31",
+  "url": "https://www.sec.gov/Archives/edgar/data/1288469/000128846925000008/mxl-20241231.htm",
+  "items": "",
+  "review_status": "pending",
+  "cik": 1288469
+ },
+ "status": "extracted",
+ "rows": [
+  {
+   "ticker": "MXL",
+   "kind": "shares",
+   "value": 564449.0,
+   "unit": "shares",
+   "start": "2022-01-01",
+   "end": "2022-12-31",
+   "filed": "2025-01-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1288469/000128846925000008/mxl-20241231.htm",
+   "accession": "0001288469-25-000008",
+   "tag": "StockRepurchasedDuringPeriodShares",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "reported_repurchase",
+   "evidence": {
+    "ticker": "MXL",
+    "accession": "0001288469-25-000008",
+    "filed": "2025-01-29",
+    "url": "https://www.sec.gov/Archives/edgar/data/1288469/000128846925000008/mxl-20241231.htm",
+    "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+    "context": {
+     "identifier": "0001288469",
+     "startdate": "2022-01-01",
+     "enddate": "2022-12-31",
+     "dimensions": []
+    },
+    "unit": "shares",
+    "raw": "564,449",
+    "scale": "0",
+    "sign": null,
+    "format": "ixt:num-dot-decimal",
+    "fact_id": "f-1475"
+   }
+  }
+ ],
+ "supplemental": [
+  {
+   "ticker": "MXL",
+   "filed": "2025-01-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1288469/000128846925000008/mxl-20241231.htm",
+   "source": "sec_filing_text",
+   "taxonomy": "filing",
+   "evidence": "As a result, during the year ended December 31, 2024 and 2023, the Company did not repurchase any shares of its common stock under the repurchase program.",
+   "kind": "shares",
+   "value": 0,
+   "unit": "shares",
+   "end": "2024-12-31",
+   "tag": "explicit_shares",
+   "period_scope": "year",
+   "basis": "reported_repurchase"
+  }
+ ],
+ "candidates": [
+  {
+   "ticker": "MXL",
+   "accession": "0001288469-25-000008",
+   "filed": "2025-01-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1288469/000128846925000008/mxl-20241231.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+   "context": {
+    "identifier": "0001288469",
+    "startdate": "2022-01-01",
+    "enddate": "2022-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "564",
+   "scale": "3",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-240"
+  },
+  {
+   "ticker": "MXL",
+   "accession": "0001288469-25-000008",
+   "filed": "2025-01-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1288469/000128846925000008/mxl-20241231.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodValue",
+   "context": {
+    "identifier": "0001288469",
+    "startdate": "2022-01-01",
+    "enddate": "2022-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:AdditionalPaidInCapitalMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "31,511",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-241"
+  },
+  {
+   "ticker": "MXL",
+   "accession": "0001288469-25-000008",
+   "filed": "2025-01-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1288469/000128846925000008/mxl-20241231.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodValue",
+   "context": {
+    "identifier": "0001288469",
+    "startdate": "2022-01-01",
+    "enddate": "2022-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "31,511",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-242"
+  },
+  {
+   "ticker": "MXL",
+   "accession": "0001288469-25-000008",
+   "filed": "2025-01-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1288469/000128846925000008/mxl-20241231.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001288469",
+    "startdate": "2024-01-01",
+    "enddate": "2024-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "—",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:fixed-zero",
+   "fact_id": "f-399"
+  },
+  {
+   "ticker": "MXL",
+   "accession": "0001288469-25-000008",
+   "filed": "2025-01-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1288469/000128846925000008/mxl-20241231.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001288469",
+    "startdate": "2023-01-01",
+    "enddate": "2023-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "—",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:fixed-zero",
+   "fact_id": "f-400"
+  },
+  {
+   "ticker": "MXL",
+   "accession": "0001288469-25-000008",
+   "filed": "2025-01-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1288469/000128846925000008/mxl-20241231.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001288469",
+    "startdate": "2022-01-01",
+    "enddate": "2022-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "31,511",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-401"
+  },
+  {
+   "ticker": "MXL",
+   "accession": "0001288469-25-000008",
+   "filed": "2025-01-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1288469/000128846925000008/mxl-20241231.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0001288469",
+    "instant": "2021-02-23",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "100.0",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1472"
+  },
+  {
+   "ticker": "MXL",
+   "accession": "0001288469-25-000008",
+   "filed": "2025-01-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1288469/000128846925000008/mxl-20241231.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+   "context": {
+    "identifier": "0001288469",
+    "startdate": "2024-01-01",
+    "enddate": "2024-12-31",
+    "dimensions": []
+   },
+   "unit": "shares",
+   "raw": "not",
+   "scale": "0",
+   "sign": null,
+   "format": "ixt:fixed-zero",
+   "fact_id": "f-1473"
+  },
+  {
+   "ticker": "MXL",
+   "accession": "0001288469-25-000008",
+   "filed": "2025-01-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1288469/000128846925000008/mxl-20241231.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+   "context": {
+    "identifier": "0001288469",
+    "startdate": "2023-01-01",
+    "enddate": "2023-12-31",
+    "dimensions": []
+   },
+   "unit": "shares",
+   "raw": "not",
+   "scale": "0",
+   "sign": null,
+   "format": "ixt:fixed-zero",
+   "fact_id": "f-1474"
+  },
+  {
+   "ticker": "MXL",
+   "accession": "0001288469-25-000008",
+   "filed": "2025-01-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1288469/000128846925000008/mxl-20241231.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+   "context": {
+    "identifier": "0001288469",
+    "startdate": "2022-01-01",
+    "enddate": "2022-12-31",
+    "dimensions": []
+   },
+   "unit": "shares",
+   "raw": "564,449",
+   "scale": "0",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1475"
+  },
+  {
+   "ticker": "MXL",
+   "accession": "0001288469-25-000008",
+   "filed": "2025-01-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1288469/000128846925000008/mxl-20241231.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001288469",
+    "startdate": "2022-01-01",
+    "enddate": "2022-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "31.5",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1477"
+  },
+  {
+   "ticker": "MXL",
+   "accession": "0001288469-25-000008",
+   "filed": "2025-01-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1288469/000128846925000008/mxl-20241231.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodValue",
+   "context": {
+    "identifier": "0001288469",
+    "startdate": "2021-02-23",
+    "enddate": "2024-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "55.0",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1478"
+  },
+  {
+   "ticker": "MXL",
+   "accession": "0001288469-25-000008",
+   "filed": "2025-01-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1288469/000128846925000008/mxl-20241231.htm",
+   "tag": "us-gaap:StockRepurchaseProgramRemainingNumberOfSharesAuthorizedToBeRepurchased",
+   "context": {
+    "identifier": "0001288469",
+    "instant": "2024-02-16",
+    "dimensions": []
+   },
+   "unit": "shares",
+   "raw": "no",
+   "scale": "0",
+   "sign": null,
+   "format": "ixt:fixed-zero",
+   "fact_id": "f-1479"
+  }
+ ],
+ "evidence": {
+  "form": "10-K",
+  "period": "2024-12-31",
+  "filed": "2025-01-29",
+  "url": "https://www.sec.gov/Archives/edgar/data/1288469/000128846925000008/mxl-20241231.htm",
+  "currency": "USD",
+  "tables": [],
+  "passages": [
+   "On February 23, 2021, the Company’s board of directors authorized a plan to repurchase up to $ 100.0 million of the Company’s common stock over a period which ended February 16, 2024. The amount and timing of repurchases were subject to a variety of factors including liquidity, share price, market conditions, and legal requirements. Any purchases were funded from available working capital and were effected through open market purchases, block transactions, and privately negotiated transactions. The share repurchase program did not obligate the Company to make any repurchases and was able to be modified, suspended, or terminated by the Company at any time without prior notice.",
+   "The share repurchase program was suspended from July 2022 until its expiration due to the Company’s previously pending (now terminated) merger with Silicon Motion (Note 3). As a result, during the year ended December 31, 2024 and 2023, the Company did not repurchase any shares of its common stock under the repurchase program.",
+   "During the year ended December 31, 2022, the Company repurchased 564,449 shares of its common stock at a weighted average price of $ 55.7972 per share at an aggregate value of approximately $ 31.5 million under the repurchase program.",
+   "As of December 31, 2024, the aggregate value of common stock repurchased under the program was approximately $ 55.0 million and no shares remained available for repurchase under the program, as the plan expired on February 16, 2024."
+  ]
+ },
+ "recovered_rows": [
+  {
+   "ticker": "MXL",
+   "kind": "shares",
+   "value": 0,
+   "unit": "shares",
+   "end": "2024-12-31",
+   "filed": "2025-01-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1288469/000128846925000008/mxl-20241231.htm",
+   "accession": "0001288469-25-000008",
+   "tag": "StockRepurchasedDuringPeriodShares",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl_recovery",
+   "basis": "reported_repurchase",
+   "evidence": {
+    "ticker": "MXL",
+    "accession": "0001288469-25-000008",
+    "filed": "2025-01-29",
+    "url": "https://www.sec.gov/Archives/edgar/data/1288469/000128846925000008/mxl-20241231.htm",
+    "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+    "context": {
+     "identifier": "0001288469",
+     "startdate": "2024-01-01",
+     "enddate": "2024-12-31",
+     "dimensions": []
+    },
+    "unit": "shares",
+    "raw": "not",
+    "scale": "0",
+    "sign": null,
+    "format": "ixt:fixed-zero",
+    "fact_id": "f-1473"
+   },
+   "start": "2024-01-01"
+  },
+  {
+   "ticker": "MXL",
+   "kind": "shares",
+   "value": 0,
+   "unit": "shares",
+   "end": "2023-12-31",
+   "filed": "2025-01-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1288469/000128846925000008/mxl-20241231.htm",
+   "accession": "0001288469-25-000008",
+   "tag": "StockRepurchasedDuringPeriodShares",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl_recovery",
+   "basis": "reported_repurchase",
+   "evidence": {
+    "ticker": "MXL",
+    "accession": "0001288469-25-000008",
+    "filed": "2025-01-29",
+    "url": "https://www.sec.gov/Archives/edgar/data/1288469/000128846925000008/mxl-20241231.htm",
+    "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+    "context": {
+     "identifier": "0001288469",
+     "startdate": "2023-01-01",
+     "enddate": "2023-12-31",
+     "dimensions": []
+    },
+    "unit": "shares",
+    "raw": "not",
+    "scale": "0",
+    "sign": null,
+    "format": "ixt:fixed-zero",
+    "fact_id": "f-1474"
+   },
+   "start": "2023-01-01"
+  }
+ ],
+ "diagnostic_version": 2
+}

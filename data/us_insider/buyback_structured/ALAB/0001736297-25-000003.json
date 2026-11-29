@@ -1,0 +1,390 @@
+{
+ "ticker": "ALAB",
+ "filing": {
+  "accession": "0001736297-25-000003",
+  "form": "10-K",
+  "filed": "2025-02-14",
+  "period": "2024-12-31",
+  "url": "https://www.sec.gov/Archives/edgar/data/1736297/000173629725000003/alab-20241231.htm",
+  "items": "",
+  "review_status": "pending",
+  "cik": 1736297
+ },
+ "status": "extracted",
+ "rows": [
+  {
+   "ticker": "ALAB",
+   "kind": "payments",
+   "value": 1066000.0,
+   "unit": "USD",
+   "start": "2024-01-01",
+   "end": "2024-12-31",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/1736297/000173629725000003/alab-20241231.htm",
+   "accession": "0001736297-25-000003",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "ALAB",
+    "accession": "0001736297-25-000003",
+    "filed": "2025-02-14",
+    "url": "https://www.sec.gov/Archives/edgar/data/1736297/000173629725000003/alab-20241231.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0001736297",
+     "startdate": "2024-01-01",
+     "enddate": "2024-12-31",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "1,066",
+    "scale": "3",
+    "sign": null,
+    "format": "ixt:num-dot-decimal",
+    "fact_id": "f-350"
+   }
+  },
+  {
+   "ticker": "ALAB",
+   "kind": "payments",
+   "value": 210000.0,
+   "unit": "USD",
+   "start": "2023-01-01",
+   "end": "2023-12-31",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/1736297/000173629725000003/alab-20241231.htm",
+   "accession": "0001736297-25-000003",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "ALAB",
+    "accession": "0001736297-25-000003",
+    "filed": "2025-02-14",
+    "url": "https://www.sec.gov/Archives/edgar/data/1736297/000173629725000003/alab-20241231.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0001736297",
+     "startdate": "2023-01-01",
+     "enddate": "2023-12-31",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "210",
+    "scale": "3",
+    "sign": null,
+    "format": null,
+    "fact_id": "f-351"
+   }
+  },
+  {
+   "ticker": "ALAB",
+   "kind": "payments",
+   "value": 313000.0,
+   "unit": "USD",
+   "start": "2022-01-01",
+   "end": "2022-12-31",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/1736297/000173629725000003/alab-20241231.htm",
+   "accession": "0001736297-25-000003",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "ALAB",
+    "accession": "0001736297-25-000003",
+    "filed": "2025-02-14",
+    "url": "https://www.sec.gov/Archives/edgar/data/1736297/000173629725000003/alab-20241231.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0001736297",
+     "startdate": "2022-01-01",
+     "enddate": "2022-12-31",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "313",
+    "scale": "3",
+    "sign": null,
+    "format": null,
+    "fact_id": "f-352"
+   }
+  }
+ ],
+ "supplemental": [],
+ "candidates": [
+  {
+   "ticker": "ALAB",
+   "accession": "0001736297-25-000003",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/1736297/000173629725000003/alab-20241231.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodShares",
+   "context": {
+    "identifier": "0001736297",
+    "startdate": "2022-01-01",
+    "enddate": "2022-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "71",
+   "scale": "3",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-186"
+  },
+  {
+   "ticker": "ALAB",
+   "accession": "0001736297-25-000003",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/1736297/000173629725000003/alab-20241231.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001736297",
+    "startdate": "2022-01-01",
+    "enddate": "2022-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:AdditionalPaidInCapitalMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "303",
+   "scale": "3",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-187"
+  },
+  {
+   "ticker": "ALAB",
+   "accession": "0001736297-25-000003",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/1736297/000173629725000003/alab-20241231.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001736297",
+    "startdate": "2022-01-01",
+    "enddate": "2022-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "303",
+   "scale": "3",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-188"
+  },
+  {
+   "ticker": "ALAB",
+   "accession": "0001736297-25-000003",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/1736297/000173629725000003/alab-20241231.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodShares",
+   "context": {
+    "identifier": "0001736297",
+    "startdate": "2023-01-01",
+    "enddate": "2023-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "207",
+   "scale": "3",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-215"
+  },
+  {
+   "ticker": "ALAB",
+   "accession": "0001736297-25-000003",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/1736297/000173629725000003/alab-20241231.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001736297",
+    "startdate": "2023-01-01",
+    "enddate": "2023-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:AdditionalPaidInCapitalMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "174",
+   "scale": "3",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-216"
+  },
+  {
+   "ticker": "ALAB",
+   "accession": "0001736297-25-000003",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/1736297/000173629725000003/alab-20241231.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001736297",
+    "startdate": "2023-01-01",
+    "enddate": "2023-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "174",
+   "scale": "3",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-217"
+  },
+  {
+   "ticker": "ALAB",
+   "accession": "0001736297-25-000003",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/1736297/000173629725000003/alab-20241231.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodShares",
+   "context": {
+    "identifier": "0001736297",
+    "startdate": "2024-01-01",
+    "enddate": "2024-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "40",
+   "scale": "3",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-256"
+  },
+  {
+   "ticker": "ALAB",
+   "accession": "0001736297-25-000003",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/1736297/000173629725000003/alab-20241231.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001736297",
+    "startdate": "2024-01-01",
+    "enddate": "2024-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:AdditionalPaidInCapitalMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "1,066",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-257"
+  },
+  {
+   "ticker": "ALAB",
+   "accession": "0001736297-25-000003",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/1736297/000173629725000003/alab-20241231.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001736297",
+    "startdate": "2024-01-01",
+    "enddate": "2024-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "1,066",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-258"
+  },
+  {
+   "ticker": "ALAB",
+   "accession": "0001736297-25-000003",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/1736297/000173629725000003/alab-20241231.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001736297",
+    "startdate": "2024-01-01",
+    "enddate": "2024-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "1,066",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-350"
+  },
+  {
+   "ticker": "ALAB",
+   "accession": "0001736297-25-000003",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/1736297/000173629725000003/alab-20241231.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001736297",
+    "startdate": "2023-01-01",
+    "enddate": "2023-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "210",
+   "scale": "3",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-351"
+  },
+  {
+   "ticker": "ALAB",
+   "accession": "0001736297-25-000003",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/1736297/000173629725000003/alab-20241231.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001736297",
+    "startdate": "2022-01-01",
+    "enddate": "2022-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "313",
+   "scale": "3",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-352"
+  }
+ ],
+ "evidence": {
+  "form": "10-K",
+  "period": "2024-12-31",
+  "filed": "2025-02-14",
+  "url": "https://www.sec.gov/Archives/edgar/data/1736297/000173629725000003/alab-20241231.htm",
+  "currency": "USD",
+  "tables": [],
+  "passages": []
+ },
+ "recovered_rows": [],
+ "diagnostic_version": 2
+}

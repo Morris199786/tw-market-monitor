@@ -1,0 +1,701 @@
+{
+ "ticker": "TER",
+ "filing": {
+  "accession": "0000950170-25-101248",
+  "form": "10-Q",
+  "filed": "2025-08-01",
+  "period": "2025-06-29",
+  "url": "https://www.sec.gov/Archives/edgar/data/97210/000095017025101248/ter-20250629.htm",
+  "items": "",
+  "review_status": "pending",
+  "cik": 97210
+ },
+ "status": "extracted",
+ "rows": [
+  {
+   "ticker": "TER",
+   "kind": "payments",
+   "value": 274873000.0,
+   "unit": "USD",
+   "start": "2025-01-01",
+   "end": "2025-06-29",
+   "filed": "2025-08-01",
+   "url": "https://www.sec.gov/Archives/edgar/data/97210/000095017025101248/ter-20250629.htm",
+   "accession": "0000950170-25-101248",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "TER",
+    "accession": "0000950170-25-101248",
+    "filed": "2025-08-01",
+    "url": "https://www.sec.gov/Archives/edgar/data/97210/000095017025101248/ter-20250629.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0000097210",
+     "startdate": "2025-01-01",
+     "enddate": "2025-06-29",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "274,873",
+    "scale": "3",
+    "sign": null,
+    "format": "ixt:num-dot-decimal",
+    "fact_id": "F_fa12bce7-e099-420c-b678-8e1e7ac0dc3f"
+   }
+  },
+  {
+   "ticker": "TER",
+   "kind": "payments",
+   "value": 30306000.0,
+   "unit": "USD",
+   "start": "2024-01-01",
+   "end": "2024-06-30",
+   "filed": "2025-08-01",
+   "url": "https://www.sec.gov/Archives/edgar/data/97210/000095017025101248/ter-20250629.htm",
+   "accession": "0000950170-25-101248",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "TER",
+    "accession": "0000950170-25-101248",
+    "filed": "2025-08-01",
+    "url": "https://www.sec.gov/Archives/edgar/data/97210/000095017025101248/ter-20250629.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0000097210",
+     "startdate": "2024-01-01",
+     "enddate": "2024-06-30",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "30,306",
+    "scale": "3",
+    "sign": null,
+    "format": "ixt:num-dot-decimal",
+    "fact_id": "F_1b39174b-c107-4a37-86b8-0b4ab2a0d0ea"
+   }
+  }
+ ],
+ "supplemental": [],
+ "candidates": [
+  {
+   "ticker": "TER",
+   "accession": "0000950170-25-101248",
+   "filed": "2025-08-01",
+   "url": "https://www.sec.gov/Archives/edgar/data/97210/000095017025101248/ter-20250629.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+   "context": {
+    "identifier": "0000097210",
+    "startdate": "2025-03-31",
+    "enddate": "2025-06-29",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "1,480",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_6a7aab85-6723-4441-b6d8-409f67133e36"
+  },
+  {
+   "ticker": "TER",
+   "accession": "0000950170-25-101248",
+   "filed": "2025-08-01",
+   "url": "https://www.sec.gov/Archives/edgar/data/97210/000095017025101248/ter-20250629.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0000097210",
+    "startdate": "2025-03-31",
+    "enddate": "2025-06-29",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "185",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_bc785b58-76ed-4bba-a88e-8a75eefce657"
+  },
+  {
+   "ticker": "TER",
+   "accession": "0000950170-25-101248",
+   "filed": "2025-08-01",
+   "url": "https://www.sec.gov/Archives/edgar/data/97210/000095017025101248/ter-20250629.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0000097210",
+    "startdate": "2025-03-31",
+    "enddate": "2025-06-29",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:RetainedEarningsMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "117,550",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_cd3f33ad-bee6-44c0-bde7-0adc9a0da73a"
+  },
+  {
+   "ticker": "TER",
+   "accession": "0000950170-25-101248",
+   "filed": "2025-08-01",
+   "url": "https://www.sec.gov/Archives/edgar/data/97210/000095017025101248/ter-20250629.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0000097210",
+    "startdate": "2025-03-31",
+    "enddate": "2025-06-29",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "117,735",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_6dd84578-e06b-44c6-a9be-7a5502ec668f"
+  },
+  {
+   "ticker": "TER",
+   "accession": "0000950170-25-101248",
+   "filed": "2025-08-01",
+   "url": "https://www.sec.gov/Archives/edgar/data/97210/000095017025101248/ter-20250629.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+   "context": {
+    "identifier": "0000097210",
+    "startdate": "2024-04-01",
+    "enddate": "2024-06-30",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "78",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_d3c25ff8-c034-4f71-8f10-8138bde6d4fc"
+  },
+  {
+   "ticker": "TER",
+   "accession": "0000950170-25-101248",
+   "filed": "2025-08-01",
+   "url": "https://www.sec.gov/Archives/edgar/data/97210/000095017025101248/ter-20250629.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0000097210",
+    "startdate": "2024-04-01",
+    "enddate": "2024-06-30",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "10",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_d72b637f-b9eb-4d99-9c6d-5e1c7edc0241"
+  },
+  {
+   "ticker": "TER",
+   "accession": "0000950170-25-101248",
+   "filed": "2025-08-01",
+   "url": "https://www.sec.gov/Archives/edgar/data/97210/000095017025101248/ter-20250629.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0000097210",
+    "startdate": "2024-04-01",
+    "enddate": "2024-06-30",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:RetainedEarningsMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "8,185",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_877e67ce-8d7e-44e5-a939-09db9c782f0a"
+  },
+  {
+   "ticker": "TER",
+   "accession": "0000950170-25-101248",
+   "filed": "2025-08-01",
+   "url": "https://www.sec.gov/Archives/edgar/data/97210/000095017025101248/ter-20250629.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0000097210",
+    "startdate": "2024-04-01",
+    "enddate": "2024-06-30",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "8,195",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_221c9c61-e700-4a75-906c-a87defd4691e"
+  },
+  {
+   "ticker": "TER",
+   "accession": "0000950170-25-101248",
+   "filed": "2025-08-01",
+   "url": "https://www.sec.gov/Archives/edgar/data/97210/000095017025101248/ter-20250629.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+   "context": {
+    "identifier": "0000097210",
+    "startdate": "2025-01-01",
+    "enddate": "2025-06-29",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "2,960",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_82f17249-002f-47a1-b84f-3735ba8e5ed8"
+  },
+  {
+   "ticker": "TER",
+   "accession": "0000950170-25-101248",
+   "filed": "2025-08-01",
+   "url": "https://www.sec.gov/Archives/edgar/data/97210/000095017025101248/ter-20250629.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0000097210",
+    "startdate": "2025-01-01",
+    "enddate": "2025-06-29",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "370",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_a0148c17-e987-4021-9d5b-58ec0675606c"
+  },
+  {
+   "ticker": "TER",
+   "accession": "0000950170-25-101248",
+   "filed": "2025-08-01",
+   "url": "https://www.sec.gov/Archives/edgar/data/97210/000095017025101248/ter-20250629.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0000097210",
+    "startdate": "2025-01-01",
+    "enddate": "2025-06-29",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:RetainedEarningsMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "274,567",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_4b806db0-32b4-41d6-8c63-4f93c5bad2d1"
+  },
+  {
+   "ticker": "TER",
+   "accession": "0000950170-25-101248",
+   "filed": "2025-08-01",
+   "url": "https://www.sec.gov/Archives/edgar/data/97210/000095017025101248/ter-20250629.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0000097210",
+    "startdate": "2025-01-01",
+    "enddate": "2025-06-29",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "274,937",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_d4602314-0649-43d8-b11f-a7fecfd16d93"
+  },
+  {
+   "ticker": "TER",
+   "accession": "0000950170-25-101248",
+   "filed": "2025-08-01",
+   "url": "https://www.sec.gov/Archives/edgar/data/97210/000095017025101248/ter-20250629.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+   "context": {
+    "identifier": "0000097210",
+    "startdate": "2024-01-01",
+    "enddate": "2024-06-30",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "299",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_31b07d24-efeb-41cd-93ec-59562660a071"
+  },
+  {
+   "ticker": "TER",
+   "accession": "0000950170-25-101248",
+   "filed": "2025-08-01",
+   "url": "https://www.sec.gov/Archives/edgar/data/97210/000095017025101248/ter-20250629.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0000097210",
+    "startdate": "2024-01-01",
+    "enddate": "2024-06-30",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "37",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_5e17a16b-74a8-40b9-a396-752d7a2810ac"
+  },
+  {
+   "ticker": "TER",
+   "accession": "0000950170-25-101248",
+   "filed": "2025-08-01",
+   "url": "https://www.sec.gov/Archives/edgar/data/97210/000095017025101248/ter-20250629.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0000097210",
+    "startdate": "2024-01-01",
+    "enddate": "2024-06-30",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:RetainedEarningsMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "30,253",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_0d8fc5d6-0b86-4d03-bf65-346657f3309c"
+  },
+  {
+   "ticker": "TER",
+   "accession": "0000950170-25-101248",
+   "filed": "2025-08-01",
+   "url": "https://www.sec.gov/Archives/edgar/data/97210/000095017025101248/ter-20250629.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0000097210",
+    "startdate": "2024-01-01",
+    "enddate": "2024-06-30",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "30,290",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_ed9ce4f5-8028-430e-8f77-acab3884bf4e"
+  },
+  {
+   "ticker": "TER",
+   "accession": "0000950170-25-101248",
+   "filed": "2025-08-01",
+   "url": "https://www.sec.gov/Archives/edgar/data/97210/000095017025101248/ter-20250629.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0000097210",
+    "startdate": "2025-01-01",
+    "enddate": "2025-06-29",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "274,873",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_fa12bce7-e099-420c-b678-8e1e7ac0dc3f"
+  },
+  {
+   "ticker": "TER",
+   "accession": "0000950170-25-101248",
+   "filed": "2025-08-01",
+   "url": "https://www.sec.gov/Archives/edgar/data/97210/000095017025101248/ter-20250629.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0000097210",
+    "startdate": "2024-01-01",
+    "enddate": "2024-06-30",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "30,306",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_1b39174b-c107-4a37-86b8-0b4ab2a0d0ea"
+  },
+  {
+   "ticker": "TER",
+   "accession": "0000950170-25-101248",
+   "filed": "2025-08-01",
+   "url": "https://www.sec.gov/Archives/edgar/data/97210/000095017025101248/ter-20250629.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodShares",
+   "context": {
+    "identifier": "0000097210",
+    "startdate": "2024-04-01",
+    "enddate": "2024-06-30",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:WarrantMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "11.7",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_04a75bc6-4b36-4493-9489-980e26096a32"
+  },
+  {
+   "ticker": "TER",
+   "accession": "0000950170-25-101248",
+   "filed": "2025-08-01",
+   "url": "https://www.sec.gov/Archives/edgar/data/97210/000095017025101248/ter-20250629.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodShares",
+   "context": {
+    "identifier": "0000097210",
+    "startdate": "2024-01-01",
+    "enddate": "2024-06-30",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:WarrantMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "13.4",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_15b442ce-49bc-4bc8-a8d5-6ec0cc869529"
+  },
+  {
+   "ticker": "TER",
+   "accession": "0000950170-25-101248",
+   "filed": "2025-08-01",
+   "url": "https://www.sec.gov/Archives/edgar/data/97210/000095017025101248/ter-20250629.htm",
+   "tag": "ter:PercentageOfExciseTaxOnShareRepurchasesInExcessOfIssuances",
+   "context": {
+    "identifier": "0000097210",
+    "startdate": "2023-01-01",
+    "enddate": "2023-01-01",
+    "dimensions": []
+   },
+   "unit": "pure",
+   "raw": "1",
+   "scale": "-2",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_0f97b604-6f57-41ef-b9f6-8258d6dbaaec"
+  },
+  {
+   "ticker": "TER",
+   "accession": "0000950170-25-101248",
+   "filed": "2025-08-01",
+   "url": "https://www.sec.gov/Archives/edgar/data/97210/000095017025101248/ter-20250629.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0000097210",
+    "startdate": "2025-01-01",
+    "enddate": "2025-06-29",
+    "dimensions": [
+     {
+      "axis": "srt:RangeAxis",
+      "member": "srt:MaximumMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "1.0",
+   "scale": "9",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_7634ba40-6ce2-4150-b571-0c8ca958a6b7"
+  }
+ ],
+ "evidence": {
+  "form": "10-Q",
+  "period": "2025-06-29",
+  "filed": "2025-08-01",
+  "url": "https://www.sec.gov/Archives/edgar/data/97210/000095017025101248/ter-20250629.htm",
+  "currency": "USD",
+  "tables": [
+   [
+    [
+     "Period",
+     "",
+     "Total Number of Shares (or Units) Purchased",
+     "",
+     "",
+     "",
+     "Average Price Paid per Share (or Unit)",
+     "",
+     "",
+     "",
+     "Total Number of Shares (or Units) Purchased as Part of Publicly Announced Plans or Programs",
+     "",
+     "",
+     "Maximum Number (or Approximate Dollar Value) of Shares (or Units) that may Yet Be Purchased Under the Plans or Programs (2)",
+     ""
+    ],
+    [
+     "March 31, 2025 - April 27, 2025",
+     "",
+     "",
+     "256",
+     "",
+     "",
+     "",
+     "$",
+     "75.22",
+     "",
+     "",
+     "",
+     "",
+     "255",
+     "",
+     "",
+     "$",
+     "1,222,173",
+     ""
+    ],
+    [
+     "April 28, 2025 - May 25, 2025",
+     "",
+     "",
+     "666",
+     "",
+     "",
+     "",
+     "$",
+     "78.37",
+     "",
+     "",
+     "",
+     "",
+     "665",
+     "",
+     "",
+     "$",
+     "1,170,251",
+     ""
+    ],
+    [
+     "May 26, 2025 - June 29, 2025",
+     "",
+     "",
+     "561",
+     "",
+     "",
+     "",
+     "$",
+     "84.43",
+     "",
+     "",
+     "",
+     "",
+     "560",
+     "",
+     "",
+     "$",
+     "1,122,801",
+     ""
+    ],
+    [
+     "",
+     "",
+     "",
+     "1,483",
+     "",
+     "(1)",
+     "",
+     "",
+     "80.12",
+     "",
+     "(1)",
+     "",
+     "",
+     "1,480",
+     "",
+     "",
+     "",
+     ""
+    ]
+   ]
+  ],
+  "passages": [
+   "During the six months ended June 29, 2025, Teradyne repurchased 3.0 million shares of common stock for a total cost of $ 277.3 million at an average price of $ 93.67 per share. The cumulative repurchases under the January 2023 repurchase program as of June 29, 2025, were 8.6 million shares of common stock for $ 877.2 million at an average price per share of $ 101.90 .",
+   "During the six months ended June 30, 2024, Teradyne repurchased 0.3 million shares of common stock for a total cost of $ 30.3 million at an average price of $ 101.40 per share.",
+   "During the six months ended June 29, 2025, we repurchased 3.0 million shares of common stock for $274.9 million, which excludes related excise tax, at an average price of $93.67 per share. We intend to repurchase up to $1.0 billion of common stock in 2025 and 2026, subject to market conditions. The cumulative repurchases under the 2023 repurchase program as of June 29, 2025, were 8.6 million shares of common stock for $870.1 million, which excludes related excise tax, at an average price per share of $101.90. During the six months ended June 30, 2024, we repurchased 0.3 million shares of common stock for $30.3 million, which excludes related excise tax, at an average price of $101.40 per share.",
+   "While we have previously declared a quarterly cash dividend and authorized a share repurchase program, we may reduce or eliminate the cash dividend or share repurchase program in the future. Cash dividends and stock repurchases are subject to the discretion of our Board of Directors, which will consider, among other things, our earnings, capital requirements and financial condition.",
+   "In January 2023, Teradyne’s Board of Directors cancelled our 2021 repurchase program and approved a new repurchase program for up to $2.0 billion of common stock. During the six months ended June 29, 2025, we repurchased 3.0 million shares of common stock for a total cost of $277.3 million at an average price of $93.67 per share. We record share repurchases at cost, which includes broker commissions and related excise taxes. During the six months ended June 30, 2024, we repurchased 0.3 million shares of common stock for $30.3 million at an average price of $101.40 per share.",
+   "As of January 1, 2023, share repurchases net of share issuances are subject to a 1% excise tax under the Inflation Reduction Act. Excise tax incurred is included as part of the cost basis of shares repurchased in the Condensed Consolidated Statements of Convertible Common Shares and Stockholders’ Equity."
+  ]
+ },
+ "recovered_rows": [],
+ "diagnostic_version": 2
+}

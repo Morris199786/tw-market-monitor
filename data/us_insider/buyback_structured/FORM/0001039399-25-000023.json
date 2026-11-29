@@ -1,0 +1,927 @@
+{
+ "ticker": "FORM",
+ "filing": {
+  "accession": "0001039399-25-000023",
+  "form": "10-K",
+  "filed": "2025-02-21",
+  "period": "2024-12-28",
+  "url": "https://www.sec.gov/Archives/edgar/data/1039399/000103939925000023/form-20241228.htm",
+  "items": "",
+  "review_status": "pending",
+  "cik": 1039399
+ },
+ "status": "extracted",
+ "rows": [
+  {
+   "ticker": "FORM",
+   "kind": "payments",
+   "value": 53302000.0,
+   "unit": "USD",
+   "start": "2023-12-31",
+   "end": "2024-12-28",
+   "filed": "2025-02-21",
+   "url": "https://www.sec.gov/Archives/edgar/data/1039399/000103939925000023/form-20241228.htm",
+   "accession": "0001039399-25-000023",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "FORM",
+    "accession": "0001039399-25-000023",
+    "filed": "2025-02-21",
+    "url": "https://www.sec.gov/Archives/edgar/data/1039399/000103939925000023/form-20241228.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0001039399",
+     "startdate": "2023-12-31",
+     "enddate": "2024-12-28",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "53,302",
+    "scale": "3",
+    "sign": null,
+    "format": "ixt:num-dot-decimal",
+    "fact_id": "f-392"
+   }
+  },
+  {
+   "ticker": "FORM",
+   "kind": "payments",
+   "value": 19801000.0,
+   "unit": "USD",
+   "start": "2023-01-01",
+   "end": "2023-12-30",
+   "filed": "2025-02-21",
+   "url": "https://www.sec.gov/Archives/edgar/data/1039399/000103939925000023/form-20241228.htm",
+   "accession": "0001039399-25-000023",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "FORM",
+    "accession": "0001039399-25-000023",
+    "filed": "2025-02-21",
+    "url": "https://www.sec.gov/Archives/edgar/data/1039399/000103939925000023/form-20241228.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0001039399",
+     "startdate": "2023-01-01",
+     "enddate": "2023-12-30",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "19,801",
+    "scale": "3",
+    "sign": null,
+    "format": "ixt:num-dot-decimal",
+    "fact_id": "f-393"
+   }
+  },
+  {
+   "ticker": "FORM",
+   "kind": "payments",
+   "value": 82328000.0,
+   "unit": "USD",
+   "start": "2021-12-26",
+   "end": "2022-12-31",
+   "filed": "2025-02-21",
+   "url": "https://www.sec.gov/Archives/edgar/data/1039399/000103939925000023/form-20241228.htm",
+   "accession": "0001039399-25-000023",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "FORM",
+    "accession": "0001039399-25-000023",
+    "filed": "2025-02-21",
+    "url": "https://www.sec.gov/Archives/edgar/data/1039399/000103939925000023/form-20241228.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0001039399",
+     "startdate": "2021-12-26",
+     "enddate": "2022-12-31",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "82,328",
+    "scale": "3",
+    "sign": null,
+    "format": "ixt:num-dot-decimal",
+    "fact_id": "f-394"
+   }
+  }
+ ],
+ "supplemental": [
+  {
+   "ticker": "FORM",
+   "filed": "2025-02-21",
+   "url": "https://www.sec.gov/Archives/edgar/data/1039399/000103939925000023/form-20241228.htm",
+   "source": "sec_filing_text",
+   "taxonomy": "filing",
+   "evidence": "During fiscal 2023 and 2024, we repurchased and retired 32,020 shares of common stock for $ 1.2 million and 1,309,635 shares of common stock for $ 53.3 million, respectively, and as of December 28, 2024 $ 20.5 million remained available for future repurchases.",
+   "kind": "remaining",
+   "value": 20500000,
+   "unit": "USD",
+   "end": "2024-12-28",
+   "tag": "explicit_remaining",
+   "period_scope": "as_of",
+   "basis": "authorization"
+  }
+ ],
+ "candidates": [
+  {
+   "ticker": "FORM",
+   "accession": "0001039399-25-000023",
+   "filed": "2025-02-21",
+   "url": "https://www.sec.gov/Archives/edgar/data/1039399/000103939925000023/form-20241228.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodShares",
+   "context": {
+    "identifier": "0001039399",
+    "startdate": "2021-12-26",
+    "enddate": "2022-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "2,377,301",
+   "scale": "0",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-233"
+  },
+  {
+   "ticker": "FORM",
+   "accession": "0001039399-25-000023",
+   "filed": "2025-02-21",
+   "url": "https://www.sec.gov/Archives/edgar/data/1039399/000103939925000023/form-20241228.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001039399",
+    "startdate": "2021-12-26",
+    "enddate": "2022-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "2",
+   "scale": "3",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-234"
+  },
+  {
+   "ticker": "FORM",
+   "accession": "0001039399-25-000023",
+   "filed": "2025-02-21",
+   "url": "https://www.sec.gov/Archives/edgar/data/1039399/000103939925000023/form-20241228.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001039399",
+    "startdate": "2021-12-26",
+    "enddate": "2022-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:AdditionalPaidInCapitalMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "82,326",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-235"
+  },
+  {
+   "ticker": "FORM",
+   "accession": "0001039399-25-000023",
+   "filed": "2025-02-21",
+   "url": "https://www.sec.gov/Archives/edgar/data/1039399/000103939925000023/form-20241228.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001039399",
+    "startdate": "2021-12-26",
+    "enddate": "2022-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "82,328",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-236"
+  },
+  {
+   "ticker": "FORM",
+   "accession": "0001039399-25-000023",
+   "filed": "2025-02-21",
+   "url": "https://www.sec.gov/Archives/edgar/data/1039399/000103939925000023/form-20241228.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodShares",
+   "context": {
+    "identifier": "0001039399",
+    "startdate": "2023-01-01",
+    "enddate": "2023-12-30",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "536,372",
+   "scale": "0",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-256"
+  },
+  {
+   "ticker": "FORM",
+   "accession": "0001039399-25-000023",
+   "filed": "2025-02-21",
+   "url": "https://www.sec.gov/Archives/edgar/data/1039399/000103939925000023/form-20241228.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001039399",
+    "startdate": "2023-01-01",
+    "enddate": "2023-12-30",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "1",
+   "scale": "3",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-257"
+  },
+  {
+   "ticker": "FORM",
+   "accession": "0001039399-25-000023",
+   "filed": "2025-02-21",
+   "url": "https://www.sec.gov/Archives/edgar/data/1039399/000103939925000023/form-20241228.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001039399",
+    "startdate": "2023-01-01",
+    "enddate": "2023-12-30",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:AdditionalPaidInCapitalMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "19,800",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-258"
+  },
+  {
+   "ticker": "FORM",
+   "accession": "0001039399-25-000023",
+   "filed": "2025-02-21",
+   "url": "https://www.sec.gov/Archives/edgar/data/1039399/000103939925000023/form-20241228.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001039399",
+    "startdate": "2023-01-01",
+    "enddate": "2023-12-30",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "19,801",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-259"
+  },
+  {
+   "ticker": "FORM",
+   "accession": "0001039399-25-000023",
+   "filed": "2025-02-21",
+   "url": "https://www.sec.gov/Archives/edgar/data/1039399/000103939925000023/form-20241228.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodShares",
+   "context": {
+    "identifier": "0001039399",
+    "startdate": "2023-12-31",
+    "enddate": "2024-12-28",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "1,309,635",
+   "scale": "0",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-278"
+  },
+  {
+   "ticker": "FORM",
+   "accession": "0001039399-25-000023",
+   "filed": "2025-02-21",
+   "url": "https://www.sec.gov/Archives/edgar/data/1039399/000103939925000023/form-20241228.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001039399",
+    "startdate": "2023-12-31",
+    "enddate": "2024-12-28",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:AdditionalPaidInCapitalMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "53,379",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-279"
+  },
+  {
+   "ticker": "FORM",
+   "accession": "0001039399-25-000023",
+   "filed": "2025-02-21",
+   "url": "https://www.sec.gov/Archives/edgar/data/1039399/000103939925000023/form-20241228.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001039399",
+    "startdate": "2023-12-31",
+    "enddate": "2024-12-28",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "53,379",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-280"
+  },
+  {
+   "ticker": "FORM",
+   "accession": "0001039399-25-000023",
+   "filed": "2025-02-21",
+   "url": "https://www.sec.gov/Archives/edgar/data/1039399/000103939925000023/form-20241228.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001039399",
+    "startdate": "2023-12-31",
+    "enddate": "2024-12-28",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "53,302",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-392"
+  },
+  {
+   "ticker": "FORM",
+   "accession": "0001039399-25-000023",
+   "filed": "2025-02-21",
+   "url": "https://www.sec.gov/Archives/edgar/data/1039399/000103939925000023/form-20241228.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001039399",
+    "startdate": "2023-01-01",
+    "enddate": "2023-12-30",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "19,801",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-393"
+  },
+  {
+   "ticker": "FORM",
+   "accession": "0001039399-25-000023",
+   "filed": "2025-02-21",
+   "url": "https://www.sec.gov/Archives/edgar/data/1039399/000103939925000023/form-20241228.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001039399",
+    "startdate": "2021-12-26",
+    "enddate": "2022-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "82,328",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-394"
+  },
+  {
+   "ticker": "FORM",
+   "accession": "0001039399-25-000023",
+   "filed": "2025-02-21",
+   "url": "https://www.sec.gov/Archives/edgar/data/1039399/000103939925000023/form-20241228.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0001039399",
+    "instant": "2020-10-26",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "form:A2020ShareRepurchaseProgramMember"
+     },
+     {
+      "axis": "us-gaap:StatementClassOfStockAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "50",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1023"
+  },
+  {
+   "ticker": "FORM",
+   "accession": "0001039399-25-000023",
+   "filed": "2025-02-21",
+   "url": "https://www.sec.gov/Archives/edgar/data/1039399/000103939925000023/form-20241228.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodShares",
+   "context": {
+    "identifier": "0001039399",
+    "startdate": "2021-12-26",
+    "enddate": "2022-12-31",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "form:A2020ShareRepurchaseProgramMember"
+     },
+     {
+      "axis": "us-gaap:StatementClassOfStockAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "676,408",
+   "scale": "0",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1024"
+  },
+  {
+   "ticker": "FORM",
+   "accession": "0001039399-25-000023",
+   "filed": "2025-02-21",
+   "url": "https://www.sec.gov/Archives/edgar/data/1039399/000103939925000023/form-20241228.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001039399",
+    "startdate": "2021-12-26",
+    "enddate": "2022-12-31",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "form:A2020ShareRepurchaseProgramMember"
+     },
+     {
+      "axis": "us-gaap:StatementClassOfStockAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "26.0",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1025"
+  },
+  {
+   "ticker": "FORM",
+   "accession": "0001039399-25-000023",
+   "filed": "2025-02-21",
+   "url": "https://www.sec.gov/Archives/edgar/data/1039399/000103939925000023/form-20241228.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0001039399",
+    "instant": "2022-05-20",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "form:A2022ShareRepurchaseProgramMember"
+     },
+     {
+      "axis": "us-gaap:StatementClassOfStockAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "75",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1026"
+  },
+  {
+   "ticker": "FORM",
+   "accession": "0001039399-25-000023",
+   "filed": "2025-02-21",
+   "url": "https://www.sec.gov/Archives/edgar/data/1039399/000103939925000023/form-20241228.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodShares",
+   "context": {
+    "identifier": "0001039399",
+    "startdate": "2021-12-26",
+    "enddate": "2022-12-31",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "form:A2022ShareRepurchaseProgramMember"
+     },
+     {
+      "axis": "us-gaap:StatementClassOfStockAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "1,700,893",
+   "scale": "0",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1027"
+  },
+  {
+   "ticker": "FORM",
+   "accession": "0001039399-25-000023",
+   "filed": "2025-02-21",
+   "url": "https://www.sec.gov/Archives/edgar/data/1039399/000103939925000023/form-20241228.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001039399",
+    "startdate": "2021-12-26",
+    "enddate": "2022-12-31",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "form:A2022ShareRepurchaseProgramMember"
+     },
+     {
+      "axis": "us-gaap:StatementClassOfStockAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "56.4",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1028"
+  },
+  {
+   "ticker": "FORM",
+   "accession": "0001039399-25-000023",
+   "filed": "2025-02-21",
+   "url": "https://www.sec.gov/Archives/edgar/data/1039399/000103939925000023/form-20241228.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodShares",
+   "context": {
+    "identifier": "0001039399",
+    "startdate": "2023-01-01",
+    "enddate": "2023-12-30",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "form:A2022ShareRepurchaseProgramMember"
+     },
+     {
+      "axis": "us-gaap:StatementClassOfStockAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "504,352",
+   "scale": "0",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1029"
+  },
+  {
+   "ticker": "FORM",
+   "accession": "0001039399-25-000023",
+   "filed": "2025-02-21",
+   "url": "https://www.sec.gov/Archives/edgar/data/1039399/000103939925000023/form-20241228.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001039399",
+    "startdate": "2023-01-01",
+    "enddate": "2023-12-30",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "form:A2022ShareRepurchaseProgramMember"
+     },
+     {
+      "axis": "us-gaap:StatementClassOfStockAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "18.6",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1030"
+  },
+  {
+   "ticker": "FORM",
+   "accession": "0001039399-25-000023",
+   "filed": "2025-02-21",
+   "url": "https://www.sec.gov/Archives/edgar/data/1039399/000103939925000023/form-20241228.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0001039399",
+    "instant": "2023-10-30",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "form:A2023ShareRepurchaseProgramMember"
+     },
+     {
+      "axis": "us-gaap:StatementClassOfStockAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "75",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1031"
+  },
+  {
+   "ticker": "FORM",
+   "accession": "0001039399-25-000023",
+   "filed": "2025-02-21",
+   "url": "https://www.sec.gov/Archives/edgar/data/1039399/000103939925000023/form-20241228.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodShares",
+   "context": {
+    "identifier": "0001039399",
+    "startdate": "2023-01-01",
+    "enddate": "2023-12-30",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "form:A2023ShareRepurchaseProgramMember"
+     },
+     {
+      "axis": "us-gaap:StatementClassOfStockAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "32,020",
+   "scale": "0",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1032"
+  },
+  {
+   "ticker": "FORM",
+   "accession": "0001039399-25-000023",
+   "filed": "2025-02-21",
+   "url": "https://www.sec.gov/Archives/edgar/data/1039399/000103939925000023/form-20241228.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001039399",
+    "startdate": "2023-01-01",
+    "enddate": "2023-12-30",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "form:A2023ShareRepurchaseProgramMember"
+     },
+     {
+      "axis": "us-gaap:StatementClassOfStockAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "1.2",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1033"
+  },
+  {
+   "ticker": "FORM",
+   "accession": "0001039399-25-000023",
+   "filed": "2025-02-21",
+   "url": "https://www.sec.gov/Archives/edgar/data/1039399/000103939925000023/form-20241228.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodShares",
+   "context": {
+    "identifier": "0001039399",
+    "startdate": "2023-12-31",
+    "enddate": "2024-12-28",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "form:A2023ShareRepurchaseProgramMember"
+     },
+     {
+      "axis": "us-gaap:StatementClassOfStockAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "1,309,635",
+   "scale": "0",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1034"
+  },
+  {
+   "ticker": "FORM",
+   "accession": "0001039399-25-000023",
+   "filed": "2025-02-21",
+   "url": "https://www.sec.gov/Archives/edgar/data/1039399/000103939925000023/form-20241228.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001039399",
+    "startdate": "2023-12-31",
+    "enddate": "2024-12-28",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "form:A2023ShareRepurchaseProgramMember"
+     },
+     {
+      "axis": "us-gaap:StatementClassOfStockAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "53.3",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1035"
+  },
+  {
+   "ticker": "FORM",
+   "accession": "0001039399-25-000023",
+   "filed": "2025-02-21",
+   "url": "https://www.sec.gov/Archives/edgar/data/1039399/000103939925000023/form-20241228.htm",
+   "tag": "us-gaap:StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+   "context": {
+    "identifier": "0001039399",
+    "instant": "2024-12-28",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "form:A2023ShareRepurchaseProgramMember"
+     },
+     {
+      "axis": "us-gaap:StatementClassOfStockAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "20.5",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1036"
+  }
+ ],
+ "evidence": {
+  "form": "10-K",
+  "period": "2024-12-28",
+  "filed": "2025-02-21",
+  "url": "https://www.sec.gov/Archives/edgar/data/1039399/000103939925000023/form-20241228.htm",
+  "currency": "USD",
+  "tables": [
+   [
+    [
+     "Period (fiscal months)",
+     "",
+     "Total Number of Shares Purchased",
+     "",
+     "Average Price Paid per Share",
+     "",
+     "Total Number of Shares Purchased as Part of Publicly Announced Plans or Programs",
+     "",
+     "Maximum Amount that May Yet Be Purchased Under the Plans or Programs"
+    ],
+    [
+     "September 29, 2024 - October 26, 2024",
+     "",
+     "—",
+     "",
+     "",
+     "$",
+     "—",
+     "",
+     "",
+     "—",
+     "",
+     "",
+     "$",
+     "36,623,543",
+     ""
+    ],
+    [
+     "October 27, 2024 - November 23, 2024",
+     "",
+     "419,952",
+     "",
+     "",
+     "38.50",
+     "",
+     "",
+     "419,952",
+     "",
+     "",
+     "20,455,378",
+     ""
+    ],
+    [
+     "November 24, 2024 - December 28, 2024",
+     "",
+     "—",
+     "",
+     "",
+     "—",
+     "",
+     "",
+     "—",
+     "",
+     "",
+     "20,455,378",
+     ""
+    ],
+    [
+     "",
+     "",
+     "419,952",
+     "",
+     "",
+     "$",
+     "38.50",
+     "",
+     "",
+     "419,952",
+     "",
+     "",
+     ""
+    ]
+   ]
+  ],
+  "passages": [
+   "In October 2023, our Board of Directors authorized a program to repurchase up to $75.0 million of outstanding common stock to offset potential dilution from issuances of our common stock under our employee stock purchase plan and equity incentive plan. Under the stock repurchase program, we may repurchase shares from time to time on the open market. The pace of repurchase activity will depend on levels of cash generation, the Company's current stock price, and other factors. The program may be modified or discontinued at any time. The current share repurchase program will expire October 2025.",
+   "The following table provides information as of December 28, 2024 with respect to the shares of common stock repurchased during the fourth quarter of fiscal 2024 pursuant to the foregoing Board authorization.",
+   "On October 26, 2020, our Board of Directors authorized a two-year program to repurchase up to $50 million of outstanding common stock to offset potential dilution from issuances of common stock under our stock-based compensation programs. During fiscal 2022, we repurchased and retired 676,408 shares of common stock for $26.0 million, utilizing the remaining shares available for repurchase under the program.",
+   "On May 20, 2022, our Board of Directors authorized a two-year program to repurchase up to $75 million of outstanding common stock to offset potential dilution from issuance of common stock under our stock-based compensation programs. During fiscal 2022 and 2023, we repurchased and retired 1,700,893 shares of common stock for $56.4 million and 504,352 shares of common stock for $18.6 million, respectively, utilizing the remaining shares available for repurchase under the program.",
+   "On October 30, 2023, our Board of Directors authorized an additional program to repurchase up to $75 million of outstanding common stock, also with the primary purpose of offsetting potential dilution from issuance of common stock under our stock-based compensation programs. This share repurchase program will expire on October 30, 2025. During fiscal 2023 and 2024, we repurchased and retired 32,020 shares of common stock for $1.2 million and 1,309,635 shares of common stock for $53.3 million, respectively, and as of December 28, 2024, $20.5 million remained available for future repurchases.",
+   "On October 26, 2020, our Board of Directors authorized a two-year program to repurchase up to $ 50 million of outstanding common stock to offset potential dilution from issuances of common stock under our stock-based compensation programs. During fiscal 2022, we repurchased and retired 676,408 shares of common stock for $ 26.0 million, utilizing the remaining shares available for repurchase under the program.",
+   "On May 20, 2022, our Board of Directors authorized a two-year program to repurchase up to $ 75 million of outstanding common stock to offset potential dilution from issuance of common stock under our stock-based compensation programs. During fiscal 2022 and 2023, we repurchased and retired 1,700,893 shares of common stock for $ 56.4 million and 504,352 shares of common stock for $ 18.6 million, respectively, utilizing the remaining shares available for repurchase under the program.",
+   "On October 30, 2023, our Board of Directors authorized an additional program to repurchase up to $ 75 million of outstanding common stock, also with the primary purpose of offsetting potential dilution from issuance of common stock under our stock-based compensation programs. This share repurchase program will expire on October 30, 2025. During fiscal 2023 and 2024, we repurchased and retired 32,020 shares of common stock for $ 1.2 million and 1,309,635 shares of common stock for $ 53.3 million, respectively, and as of December 28, 2024 $ 20.5 million remained available for future repurchases."
+  ]
+ },
+ "recovered_rows": [],
+ "diagnostic_version": 2
+}

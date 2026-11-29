@@ -1,0 +1,181 @@
+{
+ "ticker": "SWKS",
+ "filing": {
+  "accession": "0000004127-25-000010",
+  "form": "10-Q",
+  "filed": "2025-02-05",
+  "period": "2024-12-27",
+  "url": "https://www.sec.gov/Archives/edgar/data/4127/000000412725000010/swks-20241227.htm",
+  "items": "",
+  "review_status": "pending",
+  "cik": 4127
+ },
+ "status": "extracted",
+ "rows": [],
+ "supplemental": [
+  {
+   "ticker": "SWKS",
+   "filed": "2025-02-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/4127/000000412725000010/swks-20241227.htm",
+   "source": "sec_filing_text",
+   "taxonomy": "filing",
+   "evidence": "During the three months ended December 27, 2024 and December 29, 2023, the Company did not repurchase any shares of its common stock.",
+   "kind": "shares",
+   "value": 0,
+   "unit": "shares",
+   "end": "2024-12-27",
+   "tag": "explicit_shares",
+   "period_scope": "quarter",
+   "basis": "reported_repurchase"
+  },
+  {
+   "ticker": "SWKS",
+   "filed": "2025-02-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/4127/000000412725000010/swks-20241227.htm",
+   "source": "sec_filing_text",
+   "taxonomy": "filing",
+   "evidence": "As of December 27, 2024, $ 1.9 billion remained available under the January 31, 2023 stock repurchase program.",
+   "kind": "remaining",
+   "value": 1900000000,
+   "unit": "USD",
+   "end": "2024-12-27",
+   "tag": "explicit_remaining",
+   "period_scope": "as_of",
+   "basis": "authorization"
+  }
+ ],
+ "candidates": [
+  {
+   "ticker": "SWKS",
+   "accession": "0000004127-25-000010",
+   "filed": "2025-02-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/4127/000000412725000010/swks-20241227.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0000004127",
+    "instant": "2023-01-31",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "swks:A2023StockRepurchasePlanMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "2.0",
+   "scale": "9",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-462"
+  },
+  {
+   "ticker": "SWKS",
+   "accession": "0000004127-25-000010",
+   "filed": "2025-02-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/4127/000000412725000010/swks-20241227.htm",
+   "tag": "us-gaap:StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+   "context": {
+    "identifier": "0000004127",
+    "instant": "2024-12-27",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "swks:A2023StockRepurchasePlanMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "1.9",
+   "scale": "9",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-464"
+  },
+  {
+   "ticker": "SWKS",
+   "accession": "0000004127-25-000010",
+   "filed": "2025-02-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/4127/000000412725000010/swks-20241227.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0000004127",
+    "instant": "2025-02-04",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "swks:A2025StockRepurchasePlanMember"
+     },
+     {
+      "axis": "us-gaap:SubsequentEventTypeAxis",
+      "member": "us-gaap:SubsequentEventMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "2.0",
+   "scale": "9",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-465"
+  }
+ ],
+ "evidence": {
+  "form": "10-Q",
+  "period": "2024-12-27",
+  "filed": "2025-02-05",
+  "url": "https://www.sec.gov/Archives/edgar/data/4127/000000412725000010/swks-20241227.htm",
+  "currency": "USD",
+  "tables": [
+   [
+    [
+     "Period",
+     "Total Number of Shares Purchased",
+     "",
+     "Average Price Paid per Share",
+     "Total Number of Shares Purchased as Part of Publicly Announced Plans or Programs (1)",
+     "Approximate Dollar Value of Shares that May Yet Be Purchased Under the Plans or Programs (1) (2)"
+    ],
+    [
+     "09/28/24 - 10/25/24",
+     "—",
+     "",
+     "—",
+     "—",
+     "$1.9 billion"
+    ],
+    [
+     "10/26/24 - 11/22/24",
+     "428,369",
+     "(3)",
+     "$89.42",
+     "—",
+     "$1.9 billion"
+    ],
+    [
+     "11/23/24 - 12/27/24",
+     "—",
+     "",
+     "—",
+     "—",
+     "$1.9 billion"
+    ],
+    [
+     "",
+     "428,369",
+     "",
+     "",
+     "—",
+     ""
+    ]
+   ]
+  ],
+  "passages": [
+   "On January 31, 2023, the Board of Directors approved a stock repurchase program (“January 31, 2023 stock repurchase program”), pursuant to which the Company was authorized to repurchase up to $ 2.0 billion of its common stock from time to time through February 1, 2025 , on the open market or in privately negotiated transactions, in compliance with applicable securities laws and other legal requirements.",
+   "During the three months ended December 27, 2024 and December 29, 2023, the Company did not repurchase any shares of its common stock. As of December 27, 2024, $ 1.9 billion remained available under the January 31, 2023 stock repurchase program.",
+   "On February 4, 2025, the Board of Directors approved a new stock repurchase program (“February 4, 2025 stock repurchase program”), pursuant to which the Company is authorized to repurchase up to $ 2.0 billion of its common stock from time to time through February 3, 2027 , on the open market or in privately negotiated transactions, in compliance with applicable securities laws and other legal requirements. The February 4, 2025 stock repurchase program succeeds in its entirety the aforementioned January 31, 2023 stock repurchase program. The timing and amount of any shares of the Company’s common stock that are repurchased under the February 4, 2025 stock repurchase program will be determined by the Company’s management based on its evaluation of market conditions and other factors. The February 4, 2025 stock repurchase program may be suspended or discontinued at any time. The Company currently expects to fund the February 4, 2025 stock repurchase program using the Company’s working capital.",
+   "(1) The stock repurchase program approved by the Board of Directors on January 31, 2023 authorized the repurchase of up to $2.0 billion of our common stock from time to time on the open market or in privately negotiated transactions, in compliance with applicable securities laws and other legal requirements, and expired on February 1, 2025. On February 4, 2025, the Board of Directors approved a new $2.0 billion stock repurchase program that expires on February 3, 2027, and succeeds in its entirety the January 31, 2023 stock repurchase program."
+  ]
+ },
+ "recovered_rows": [],
+ "diagnostic_version": 2
+}

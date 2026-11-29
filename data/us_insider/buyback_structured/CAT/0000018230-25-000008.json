@@ -1,0 +1,593 @@
+{
+ "ticker": "CAT",
+ "filing": {
+  "accession": "0000018230-25-000008",
+  "form": "10-K",
+  "filed": "2025-02-14",
+  "period": "2024-12-31",
+  "url": "https://www.sec.gov/Archives/edgar/data/18230/000001823025000008/cat-20241231.htm",
+  "items": "",
+  "review_status": "pending",
+  "cik": 18230
+ },
+ "status": "extracted",
+ "rows": [
+  {
+   "ticker": "CAT",
+   "kind": "payments",
+   "value": 7697000000.0,
+   "unit": "USD",
+   "start": "2024-01-01",
+   "end": "2024-12-31",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/18230/000001823025000008/cat-20241231.htm",
+   "accession": "0000018230-25-000008",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "CAT",
+    "accession": "0000018230-25-000008",
+    "filed": "2025-02-14",
+    "url": "https://www.sec.gov/Archives/edgar/data/18230/000001823025000008/cat-20241231.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0000018230",
+     "startdate": "2024-01-01",
+     "enddate": "2024-12-31",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "7,697",
+    "scale": "6",
+    "sign": null,
+    "format": "ixt:num-dot-decimal",
+    "fact_id": "f-445"
+   }
+  },
+  {
+   "ticker": "CAT",
+   "kind": "payments",
+   "value": 4975000000.0,
+   "unit": "USD",
+   "start": "2023-01-01",
+   "end": "2023-12-31",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/18230/000001823025000008/cat-20241231.htm",
+   "accession": "0000018230-25-000008",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "CAT",
+    "accession": "0000018230-25-000008",
+    "filed": "2025-02-14",
+    "url": "https://www.sec.gov/Archives/edgar/data/18230/000001823025000008/cat-20241231.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0000018230",
+     "startdate": "2023-01-01",
+     "enddate": "2023-12-31",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "4,975",
+    "scale": "6",
+    "sign": null,
+    "format": "ixt:num-dot-decimal",
+    "fact_id": "f-446"
+   }
+  },
+  {
+   "ticker": "CAT",
+   "kind": "payments",
+   "value": 4230000000.0,
+   "unit": "USD",
+   "start": "2022-01-01",
+   "end": "2022-12-31",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/18230/000001823025000008/cat-20241231.htm",
+   "accession": "0000018230-25-000008",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "CAT",
+    "accession": "0000018230-25-000008",
+    "filed": "2025-02-14",
+    "url": "https://www.sec.gov/Archives/edgar/data/18230/000001823025000008/cat-20241231.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0000018230",
+     "startdate": "2022-01-01",
+     "enddate": "2022-12-31",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "4,230",
+    "scale": "6",
+    "sign": null,
+    "format": "ixt:num-dot-decimal",
+    "fact_id": "f-447"
+   }
+  }
+ ],
+ "supplemental": [
+  {
+   "ticker": "CAT",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/18230/000001823025000008/cat-20241231.htm",
+   "source": "sec_filing_text",
+   "taxonomy": "filing",
+   "evidence": "As of December 31, 2024, approximately $ 20.1 billion remained available under the 2024 and 2022 Authorizations.",
+   "kind": "remaining",
+   "value": 20100000000,
+   "unit": "USD",
+   "end": "2024-12-31",
+   "tag": "explicit_remaining",
+   "period_scope": "as_of",
+   "basis": "authorization"
+  }
+ ],
+ "candidates": [
+  {
+   "ticker": "CAT",
+   "accession": "0000018230-25-000008",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/18230/000001823025000008/cat-20241231.htm",
+   "tag": "us-gaap:AcceleratedShareRepurchaseProgramAdjustment",
+   "context": {
+    "identifier": "0000018230",
+    "startdate": "2023-01-01",
+    "enddate": "2023-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockIncludingAdditionalPaidInCapitalMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "300",
+   "scale": "6",
+   "sign": "-",
+   "format": null,
+   "fact_id": "f-300"
+  },
+  {
+   "ticker": "CAT",
+   "accession": "0000018230-25-000008",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/18230/000001823025000008/cat-20241231.htm",
+   "tag": "us-gaap:AcceleratedShareRepurchaseProgramAdjustment",
+   "context": {
+    "identifier": "0000018230",
+    "startdate": "2023-01-01",
+    "enddate": "2023-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "300",
+   "scale": "6",
+   "sign": "-",
+   "format": null,
+   "fact_id": "f-301"
+  },
+  {
+   "ticker": "CAT",
+   "accession": "0000018230-25-000008",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/18230/000001823025000008/cat-20241231.htm",
+   "tag": "us-gaap:AcceleratedShareRepurchaseProgramAdjustment",
+   "context": {
+    "identifier": "0000018230",
+    "startdate": "2024-01-01",
+    "enddate": "2024-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockIncludingAdditionalPaidInCapitalMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "300",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-340"
+  },
+  {
+   "ticker": "CAT",
+   "accession": "0000018230-25-000008",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/18230/000001823025000008/cat-20241231.htm",
+   "tag": "us-gaap:AcceleratedShareRepurchaseProgramAdjustment",
+   "context": {
+    "identifier": "0000018230",
+    "startdate": "2024-01-01",
+    "enddate": "2024-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "300",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-341"
+  },
+  {
+   "ticker": "CAT",
+   "accession": "0000018230-25-000008",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/18230/000001823025000008/cat-20241231.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0000018230",
+    "startdate": "2024-01-01",
+    "enddate": "2024-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "7,697",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-445"
+  },
+  {
+   "ticker": "CAT",
+   "accession": "0000018230-25-000008",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/18230/000001823025000008/cat-20241231.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0000018230",
+    "startdate": "2023-01-01",
+    "enddate": "2023-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "4,975",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-446"
+  },
+  {
+   "ticker": "CAT",
+   "accession": "0000018230-25-000008",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/18230/000001823025000008/cat-20241231.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0000018230",
+    "startdate": "2022-01-01",
+    "enddate": "2022-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "4,230",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-447"
+  },
+  {
+   "ticker": "CAT",
+   "accession": "0000018230-25-000008",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/18230/000001823025000008/cat-20241231.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0000018230",
+    "instant": "2018-07-01",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "cat:A2018AuthorizationProgramMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "10.0",
+   "scale": "9",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-2882"
+  },
+  {
+   "ticker": "CAT",
+   "accession": "0000018230-25-000008",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/18230/000001823025000008/cat-20241231.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0000018230",
+    "instant": "2022-05-31",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "cat:A2022AuthorizationProgramMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "15.0",
+   "scale": "9",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-2883"
+  },
+  {
+   "ticker": "CAT",
+   "accession": "0000018230-25-000008",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/18230/000001823025000008/cat-20241231.htm",
+   "tag": "us-gaap:StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+   "context": {
+    "identifier": "0000018230",
+    "instant": "2022-08-01",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "cat:A2018AuthorizationProgramMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "70",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-2884"
+  },
+  {
+   "ticker": "CAT",
+   "accession": "0000018230-25-000008",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/18230/000001823025000008/cat-20241231.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0000018230",
+    "instant": "2024-06-30",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "cat:A2024AuthorizationProgramMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "20.0",
+   "scale": "9",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-2885"
+  },
+  {
+   "ticker": "CAT",
+   "accession": "0000018230-25-000008",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/18230/000001823025000008/cat-20241231.htm",
+   "tag": "us-gaap:StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+   "context": {
+    "identifier": "0000018230",
+    "instant": "2024-12-31",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "cat:A2022AuthorizationProgramMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "20.1",
+   "scale": "9",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-2886"
+  },
+  {
+   "ticker": "CAT",
+   "accession": "0000018230-25-000008",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/18230/000001823025000008/cat-20241231.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0000018230",
+    "startdate": "2024-01-01",
+    "enddate": "2024-03-31",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "cat:ASRAgreementsMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "3.50",
+   "scale": "9",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-2893"
+  },
+  {
+   "ticker": "CAT",
+   "accession": "0000018230-25-000008",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/18230/000001823025000008/cat-20241231.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0000018230",
+    "startdate": "2024-01-01",
+    "enddate": "2024-03-31",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "cat:ASRAgreementsMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "3.50",
+   "scale": "9",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-2894"
+  },
+  {
+   "ticker": "CAT",
+   "accession": "0000018230-25-000008",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/18230/000001823025000008/cat-20241231.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0000018230",
+    "startdate": "2024-04-01",
+    "enddate": "2024-06-30",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "cat:ASRAgreementsMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "1.00",
+   "scale": "9",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-2897"
+  },
+  {
+   "ticker": "CAT",
+   "accession": "0000018230-25-000008",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/18230/000001823025000008/cat-20241231.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0000018230",
+    "startdate": "2024-04-01",
+    "enddate": "2024-06-30",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "cat:ASRAgreementsMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "1.00",
+   "scale": "9",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-2898"
+  }
+ ],
+ "evidence": {
+  "form": "10-K",
+  "period": "2024-12-31",
+  "filed": "2025-02-14",
+  "url": "https://www.sec.gov/Archives/edgar/data/18230/000001823025000008/cat-20241231.htm",
+  "currency": "USD",
+  "tables": [
+   [
+    [
+     "Period",
+     "",
+     "Total Number of Shares Purchased",
+     "",
+     "Average Price Paid per Share",
+     "",
+     "Total Number of Shares Purchased as Part of Publicly Announced Program",
+     "",
+     "Approximate Dollar Value of Shares that May Yet be Purchased under the Program (in billions) 1"
+    ],
+    [
+     "October 1-31, 2024",
+     "",
+     "4,152,554",
+     "",
+     "",
+     "$",
+     "344.55",
+     "",
+     "",
+     "4,152,554",
+     "",
+     "2",
+     "$",
+     "20.538",
+     ""
+    ],
+    [
+     "November 1-30, 2024",
+     "",
+     "510,721",
+     "",
+     "",
+     "$",
+     "391.52",
+     "",
+     "",
+     "510,721",
+     "",
+     "",
+     "$",
+     "20.338",
+     ""
+    ],
+    [
+     "December 1-31, 2024",
+     "",
+     "549,782",
+     "",
+     "",
+     "$",
+     "381.95",
+     "",
+     "",
+     "549,782",
+     "",
+     "",
+     "$",
+     "20.128",
+     ""
+    ],
+    [
+     "Total",
+     "",
+     "5,213,057",
+     "",
+     "",
+     "$",
+     "353.10",
+     "",
+     "",
+     "5,213,057",
+     "",
+     "",
+     ""
+    ],
+    [
+     "1 In May 2022, the Board approved a share repurchase authorization (the 2022 Authorization) of up to $15.0 billion of Caterpillar common stock effective August 1, 2022, with no expiration. In June 2024, the Board approved an additional share repurchase authorization (the 2024 Authorization) of up to $20.0 billion of Caterpillar common stock, effective June 12, 2024, with no expiration. As of December 31, 2024, approximately $20.1 billion remained available under the 2024 and 2022 Authorizations."
+    ],
+    [
+     "2 Includes shares acquired pursuant to the accelerated share repurchase agreements entered into during the first and second quarters of 2024, each of which settled in October 2024."
+    ]
+   ]
+  ],
+  "passages": [
+   "1 In May 2022, the Board approved a share repurchase authorization (the 2022 Authorization) of up to $15.0 billion of Caterpillar common stock effective August 1, 2022, with no expiration. In June 2024, the Board approved an additional share repurchase authorization (the 2024 Authorization) of up to $20.0 billion of Caterpillar common stock, effective June 12, 2024, with no expiration. As of December 31, 2024, approximately $20.1 billion remained available under the 2024 and 2022 Authorizations.",
+   "Our share repurchase plans are subject to the company’s cash deployment priorities and are evaluated on an ongoing basis considering the financial condition of the company, corporate cash flow, the company's liquidity needs, the economic outlook, and the health and stability of global credit markets. The timing and amount of future repurchases may vary depending on market conditions and investing priorities. In May 2022, the Board approved a share repurchase authorization (the 2022 Authorization) of up to $15.0 billion of Caterpillar common stock effective August 1, 2022 with no expiration. In June 2024, the Board approved an additional share repurchase authorization (the 2024 Authorization) of up to $20.0 billion of Caterpillar common stock, effective June 12, 2024, with no expiration. In 2024, we repurchased $7.7 billion of Caterpillar common stock, with $20.1 billion remaining under the 2022 and 2024 Authorizations as of December 31, 2024. Caterpillar's basic shares outstanding as of December 31, 2024 were approximately 478 million.",
+   "In July 2018, the Board approved a share repurchase authorization (the 2018 Authorization) of up to $ 10.0 billion of Caterpillar common stock effective January 1, 2019, with no expiration. In May 2022, the Board approved a new share repurchase authorization (the 2022 Authorization) of up to $ 15.0 billion of Caterpillar common stock effective August 1, 2022, with no expiration. Utilization of the 2022 Authorization for all share repurchases commenced on August 1, 2022, leaving $ 70 million unutilized under the 2018 Authorization. In June 2024, the Board approved an additional share repurchase authorization (the 2024 Authorization) of up to $ 20.0 billion of Caterpillar common stock, effective June 12, 2024, with no expiration. As of December 31, 2024, approximately $ 20.1 billion remained available under the 2024 and 2022 Authorizations.",
+   "During 2024, 2023 and 2022, we repurchased 23.4 million, 19.5 million and 21.9 million shares of Caterpillar common stock, respectively, at an aggregate cost of $ 8.0 billion, $ 4.7 billion and $ 4.2 billion, respectively. We made these purchases through a combination of accelerated share repurchase (ASR) agreements with third-party financial institutions and open market transactions."
+  ]
+ },
+ "recovered_rows": [],
+ "diagnostic_version": 2
+}

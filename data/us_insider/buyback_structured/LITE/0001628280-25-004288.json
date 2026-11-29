@@ -1,0 +1,744 @@
+{
+ "ticker": "LITE",
+ "filing": {
+  "accession": "0001628280-25-004288",
+  "form": "10-Q",
+  "filed": "2025-02-06",
+  "period": "2024-12-28",
+  "url": "https://www.sec.gov/Archives/edgar/data/1633978/000162828025004288/lite-20241228.htm",
+  "items": "",
+  "review_status": "pending",
+  "cik": 1633978
+ },
+ "status": "extracted",
+ "rows": [
+  {
+   "ticker": "LITE",
+   "kind": "payments",
+   "value": 125000000.0,
+   "unit": "USD",
+   "start": "2023-06-16",
+   "end": "2023-06-16",
+   "filed": "2025-02-06",
+   "url": "https://www.sec.gov/Archives/edgar/data/1633978/000162828025004288/lite-20241228.htm",
+   "accession": "0001628280-25-004288",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "LITE",
+    "accession": "0001628280-25-004288",
+    "filed": "2025-02-06",
+    "url": "https://www.sec.gov/Archives/edgar/data/1633978/000162828025004288/lite-20241228.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0001633978",
+     "startdate": "2023-06-16",
+     "enddate": "2023-06-16",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "125.0",
+    "scale": "6",
+    "sign": null,
+    "format": "ixt:num-dot-decimal",
+    "fact_id": "f-906"
+   }
+  }
+ ],
+ "supplemental": [
+  {
+   "ticker": "LITE",
+   "filed": "2025-02-06",
+   "url": "https://www.sec.gov/Archives/edgar/data/1633978/000162828025004288/lite-20241228.htm",
+   "source": "sec_filing_text",
+   "taxonomy": "filing",
+   "evidence": "During the six months ended December 28, 2024 and December 30, 2023, we did not repurchase any shares of our common stock.",
+   "kind": "shares",
+   "value": 0,
+   "unit": "shares",
+   "end": "2024-12-28",
+   "tag": "explicit_shares",
+   "period_scope": "six months",
+   "basis": "reported_repurchase"
+  }
+ ],
+ "candidates": [
+  {
+   "ticker": "LITE",
+   "accession": "0001628280-25-004288",
+   "filed": "2025-02-06",
+   "url": "https://www.sec.gov/Archives/edgar/data/1633978/000162828025004288/lite-20241228.htm",
+   "tag": "lite:PaymentForRepurchaseOfConvertibleNotes",
+   "context": {
+    "identifier": "0001633978",
+    "startdate": "2023-06-16",
+    "enddate": "2023-06-16",
+    "dimensions": [
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "lite:ConvertibleSeniorNotesDue2029Member"
+     },
+     {
+      "axis": "us-gaap:LongtermDebtTypeAxis",
+      "member": "us-gaap:ConvertibleDebtMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "132.8",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-903"
+  },
+  {
+   "ticker": "LITE",
+   "accession": "0001628280-25-004288",
+   "filed": "2025-02-06",
+   "url": "https://www.sec.gov/Archives/edgar/data/1633978/000162828025004288/lite-20241228.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001633978",
+    "startdate": "2023-06-16",
+    "enddate": "2023-06-16",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "125.0",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-906"
+  },
+  {
+   "ticker": "LITE",
+   "accession": "0001628280-25-004288",
+   "filed": "2025-02-06",
+   "url": "https://www.sec.gov/Archives/edgar/data/1633978/000162828025004288/lite-20241228.htm",
+   "tag": "lite:DebtInstrumentPercentageOfPrincipalAmountRequiredToBePaidUponContingentNoteRepurchase",
+   "context": {
+    "identifier": "0001633978",
+    "startdate": "2023-06-16",
+    "enddate": "2023-06-16",
+    "dimensions": [
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "lite:ConvertibleSeniorNotesDue2029Member"
+     },
+     {
+      "axis": "us-gaap:LongtermDebtTypeAxis",
+      "member": "us-gaap:ConvertibleDebtMember"
+     }
+    ]
+   },
+   "unit": "pure",
+   "raw": "100",
+   "scale": "-2",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-919"
+  },
+  {
+   "ticker": "LITE",
+   "accession": "0001628280-25-004288",
+   "filed": "2025-02-06",
+   "url": "https://www.sec.gov/Archives/edgar/data/1633978/000162828025004288/lite-20241228.htm",
+   "tag": "lite:DebtInstrumentPercentageOfPrincipalAmountRequiredToBePaidUponContingentNoteRepurchase",
+   "context": {
+    "identifier": "0001633978",
+    "startdate": "2023-06-16",
+    "enddate": "2023-06-16",
+    "dimensions": [
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "lite:ConvertibleSeniorNotesDue2029Member"
+     },
+     {
+      "axis": "us-gaap:LongtermDebtTypeAxis",
+      "member": "us-gaap:ConvertibleDebtMember"
+     }
+    ]
+   },
+   "unit": "pure",
+   "raw": "100",
+   "scale": "-2",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-921"
+  },
+  {
+   "ticker": "LITE",
+   "accession": "0001628280-25-004288",
+   "filed": "2025-02-06",
+   "url": "https://www.sec.gov/Archives/edgar/data/1633978/000162828025004288/lite-20241228.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001633978",
+    "startdate": "2022-03-01",
+    "enddate": "2022-03-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "lite:ConvertibleSeniorNotesDue2028Member"
+     },
+     {
+      "axis": "us-gaap:LongtermDebtTypeAxis",
+      "member": "us-gaap:ConvertibleDebtMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "200.0",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-927"
+  },
+  {
+   "ticker": "LITE",
+   "accession": "0001628280-25-004288",
+   "filed": "2025-02-06",
+   "url": "https://www.sec.gov/Archives/edgar/data/1633978/000162828025004288/lite-20241228.htm",
+   "tag": "lite:DebtInstrumentPercentageOfPrincipalAmountRequiredToBePaidUponContingentNoteRepurchase",
+   "context": {
+    "identifier": "0001633978",
+    "startdate": "2022-03-01",
+    "enddate": "2022-03-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "lite:ConvertibleSeniorNotesDue2028Member"
+     },
+     {
+      "axis": "us-gaap:LongtermDebtTypeAxis",
+      "member": "us-gaap:ConvertibleDebtMember"
+     }
+    ]
+   },
+   "unit": "pure",
+   "raw": "100",
+   "scale": "-2",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-940"
+  },
+  {
+   "ticker": "LITE",
+   "accession": "0001628280-25-004288",
+   "filed": "2025-02-06",
+   "url": "https://www.sec.gov/Archives/edgar/data/1633978/000162828025004288/lite-20241228.htm",
+   "tag": "lite:DebtInstrumentPercentageOfPrincipalAmountRequiredToBePaidUponContingentNoteRepurchase",
+   "context": {
+    "identifier": "0001633978",
+    "startdate": "2022-03-01",
+    "enddate": "2022-03-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "lite:ConvertibleSeniorNotesDue2028Member"
+     },
+     {
+      "axis": "us-gaap:LongtermDebtTypeAxis",
+      "member": "us-gaap:ConvertibleDebtMember"
+     }
+    ]
+   },
+   "unit": "pure",
+   "raw": "100",
+   "scale": "-2",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-942"
+  },
+  {
+   "ticker": "LITE",
+   "accession": "0001628280-25-004288",
+   "filed": "2025-02-06",
+   "url": "https://www.sec.gov/Archives/edgar/data/1633978/000162828025004288/lite-20241228.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001633978",
+    "startdate": "2019-12-01",
+    "enddate": "2019-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "lite:ConvertibleSeniorNotesDue2026Member"
+     },
+     {
+      "axis": "us-gaap:LongtermDebtTypeAxis",
+      "member": "us-gaap:ConvertibleDebtMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "200.0",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-949"
+  },
+  {
+   "ticker": "LITE",
+   "accession": "0001628280-25-004288",
+   "filed": "2025-02-06",
+   "url": "https://www.sec.gov/Archives/edgar/data/1633978/000162828025004288/lite-20241228.htm",
+   "tag": "lite:DebtInstrumentPercentageOfPrincipalAmountRequiredToBePaidUponContingentNoteRepurchase",
+   "context": {
+    "identifier": "0001633978",
+    "startdate": "2019-12-01",
+    "enddate": "2019-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "lite:ConvertibleSeniorNotesDue2026Member"
+     },
+     {
+      "axis": "us-gaap:LongtermDebtTypeAxis",
+      "member": "us-gaap:ConvertibleDebtMember"
+     }
+    ]
+   },
+   "unit": "pure",
+   "raw": "100",
+   "scale": "-2",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-962"
+  },
+  {
+   "ticker": "LITE",
+   "accession": "0001628280-25-004288",
+   "filed": "2025-02-06",
+   "url": "https://www.sec.gov/Archives/edgar/data/1633978/000162828025004288/lite-20241228.htm",
+   "tag": "lite:DebtInstrumentPercentageOfPrincipalAmountRequiredToBePaidUponContingentNoteRepurchase",
+   "context": {
+    "identifier": "0001633978",
+    "startdate": "2019-12-01",
+    "enddate": "2019-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "lite:ConvertibleSeniorNotesDue2026Member"
+     },
+     {
+      "axis": "us-gaap:LongtermDebtTypeAxis",
+      "member": "us-gaap:ConvertibleDebtMember"
+     }
+    ]
+   },
+   "unit": "pure",
+   "raw": "100",
+   "scale": "-2",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-963"
+  },
+  {
+   "ticker": "LITE",
+   "accession": "0001628280-25-004288",
+   "filed": "2025-02-06",
+   "url": "https://www.sec.gov/Archives/edgar/data/1633978/000162828025004288/lite-20241228.htm",
+   "tag": "lite:DebtInstrumentPercentageOfPrincipalAmountRequiredToBePaidUponContingentNoteRepurchase",
+   "context": {
+    "identifier": "0001633978",
+    "startdate": "2019-12-01",
+    "enddate": "2019-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "lite:ConvertibleSeniorNotesDue2026Member"
+     },
+     {
+      "axis": "us-gaap:LongtermDebtTypeAxis",
+      "member": "us-gaap:ConvertibleDebtMember"
+     }
+    ]
+   },
+   "unit": "pure",
+   "raw": "100",
+   "scale": "-2",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-964"
+  },
+  {
+   "ticker": "LITE",
+   "accession": "0001628280-25-004288",
+   "filed": "2025-02-06",
+   "url": "https://www.sec.gov/Archives/edgar/data/1633978/000162828025004288/lite-20241228.htm",
+   "tag": "lite:DebtInstrumentPercentageOfPrincipalAmountRequiredToBePaidUponContingentNoteRepurchase",
+   "context": {
+    "identifier": "0001633978",
+    "startdate": "2019-12-01",
+    "enddate": "2019-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "lite:ConvertibleSeniorNotesDue2026Member"
+     },
+     {
+      "axis": "us-gaap:LongtermDebtTypeAxis",
+      "member": "us-gaap:ConvertibleDebtMember"
+     }
+    ]
+   },
+   "unit": "pure",
+   "raw": "100",
+   "scale": "-2",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-965"
+  },
+  {
+   "ticker": "LITE",
+   "accession": "0001628280-25-004288",
+   "filed": "2025-02-06",
+   "url": "https://www.sec.gov/Archives/edgar/data/1633978/000162828025004288/lite-20241228.htm",
+   "tag": "lite:DebtInstrumentPercentageOfPrincipalAmountRequiredToBePaidUponContingentNoteRepurchase",
+   "context": {
+    "identifier": "0001633978",
+    "startdate": "2017-03-01",
+    "enddate": "2017-03-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "lite:ConvertibleSeniorNotesDue2024Member"
+     },
+     {
+      "axis": "us-gaap:LongtermDebtTypeAxis",
+      "member": "us-gaap:ConvertibleDebtMember"
+     }
+    ]
+   },
+   "unit": "pure",
+   "raw": "100",
+   "scale": "-2",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-980"
+  },
+  {
+   "ticker": "LITE",
+   "accession": "0001628280-25-004288",
+   "filed": "2025-02-06",
+   "url": "https://www.sec.gov/Archives/edgar/data/1633978/000162828025004288/lite-20241228.htm",
+   "tag": "lite:PaymentForRepurchaseOfConvertibleNotes",
+   "context": {
+    "identifier": "0001633978",
+    "startdate": "2023-06-16",
+    "enddate": "2023-06-16",
+    "dimensions": [
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "lite:ConvertibleSeniorNotesDue2029Member"
+     },
+     {
+      "axis": "us-gaap:LongtermDebtTypeAxis",
+      "member": "us-gaap:ConvertibleDebtMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "132.8",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-985"
+  },
+  {
+   "ticker": "LITE",
+   "accession": "0001628280-25-004288",
+   "filed": "2025-02-06",
+   "url": "https://www.sec.gov/Archives/edgar/data/1633978/000162828025004288/lite-20241228.htm",
+   "tag": "lite:PaymentForRepurchaseOfConvertibleNotes",
+   "context": {
+    "identifier": "0001633978",
+    "startdate": "2023-06-16",
+    "enddate": "2023-06-16",
+    "dimensions": [
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "lite:ConvertibleSeniorNotesDue2029Member"
+     },
+     {
+      "axis": "us-gaap:LongtermDebtTypeAxis",
+      "member": "us-gaap:ConvertibleDebtMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "132.8",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-988"
+  },
+  {
+   "ticker": "LITE",
+   "accession": "0001628280-25-004288",
+   "filed": "2025-02-06",
+   "url": "https://www.sec.gov/Archives/edgar/data/1633978/000162828025004288/lite-20241228.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0001633978",
+    "instant": "2024-12-28",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "lite:ShareBuybackProgramMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "1.2",
+   "scale": "9",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1279"
+  },
+  {
+   "ticker": "LITE",
+   "accession": "0001628280-25-004288",
+   "filed": "2025-02-06",
+   "url": "https://www.sec.gov/Archives/edgar/data/1633978/000162828025004288/lite-20241228.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+   "context": {
+    "identifier": "0001633978",
+    "startdate": "2023-07-02",
+    "enddate": "2023-12-30",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "lite:ShareBuybackProgramMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "not",
+   "scale": "0",
+   "sign": null,
+   "format": "ixt:fixed-zero",
+   "fact_id": "f-1280"
+  },
+  {
+   "ticker": "LITE",
+   "accession": "0001628280-25-004288",
+   "filed": "2025-02-06",
+   "url": "https://www.sec.gov/Archives/edgar/data/1633978/000162828025004288/lite-20241228.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+   "context": {
+    "identifier": "0001633978",
+    "startdate": "2024-06-30",
+    "enddate": "2024-12-28",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "lite:ShareBuybackProgramMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "not",
+   "scale": "0",
+   "sign": null,
+   "format": "ixt:fixed-zero",
+   "fact_id": "f-1281"
+  },
+  {
+   "ticker": "LITE",
+   "accession": "0001628280-25-004288",
+   "filed": "2025-02-06",
+   "url": "https://www.sec.gov/Archives/edgar/data/1633978/000162828025004288/lite-20241228.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+   "context": {
+    "identifier": "0001633978",
+    "startdate": "2021-05-08",
+    "enddate": "2024-09-28",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "lite:ShareBuybackProgramMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "7.7",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1282"
+  },
+  {
+   "ticker": "LITE",
+   "accession": "0001628280-25-004288",
+   "filed": "2025-02-06",
+   "url": "https://www.sec.gov/Archives/edgar/data/1633978/000162828025004288/lite-20241228.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001633978",
+    "startdate": "2021-05-08",
+    "enddate": "2024-09-28",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "lite:ShareBuybackProgramMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "630.4",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1284"
+  },
+  {
+   "ticker": "LITE",
+   "accession": "0001628280-25-004288",
+   "filed": "2025-02-06",
+   "url": "https://www.sec.gov/Archives/edgar/data/1633978/000162828025004288/lite-20241228.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001633978",
+    "startdate": "2021-05-08",
+    "enddate": "2024-09-28",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "lite:ShareBuybackProgramMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "630.4",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1285"
+  },
+  {
+   "ticker": "LITE",
+   "accession": "0001628280-25-004288",
+   "filed": "2025-02-06",
+   "url": "https://www.sec.gov/Archives/edgar/data/1633978/000162828025004288/lite-20241228.htm",
+   "tag": "us-gaap:StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+   "context": {
+    "identifier": "0001633978",
+    "instant": "2024-12-28",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "lite:ShareBuybackProgramMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "569.6",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1286"
+  }
+ ],
+ "evidence": {
+  "form": "10-Q",
+  "period": "2024-12-28",
+  "filed": "2025-02-06",
+  "url": "https://www.sec.gov/Archives/edgar/data/1633978/000162828025004288/lite-20241228.htm",
+  "currency": "USD",
+  "tables": [
+   [
+    [
+     "Period",
+     "",
+     "Total Number of Shares Purchased (1)",
+     "",
+     "Average Price Paid per Share (2)",
+     "",
+     "Total Number of Shares Purchased as Part of Publicly Announced Plans or Programs",
+     "",
+     "Maximum Number (or Approximation Dollar Value) of Shares That May Yet Be Purchased under the Plans or Programs"
+    ],
+    [
+     "September 29, 2024 to October 26, 2024",
+     "",
+     "—",
+     "",
+     "",
+     "$",
+     "—",
+     "",
+     "",
+     "—",
+     "",
+     "",
+     "$",
+     "569.6",
+     ""
+    ],
+    [
+     "October 27, 2024 to November 23, 2024",
+     "",
+     "—",
+     "",
+     "",
+     "$",
+     "—",
+     "",
+     "",
+     "—",
+     "",
+     "",
+     "$",
+     "569.6",
+     ""
+    ],
+    [
+     "November 24, 2024 to December 28, 2024",
+     "",
+     "—",
+     "",
+     "",
+     "$",
+     "—",
+     "",
+     "",
+     "—",
+     "",
+     "",
+     "$",
+     "569.6",
+     ""
+    ],
+    [
+     "Total",
+     "",
+     "—",
+     "",
+     "",
+     "$",
+     "—",
+     "",
+     "",
+     "—",
+     "",
+     "",
+     "$",
+     "569.6",
+     ""
+    ]
+   ]
+  ],
+  "passages": [
+   "The net proceeds from the sale of the 2029 Notes was $ 599.4 million, after deducting $ 4.3 million of net issuance costs. In addition, we incurred $ 0.8 million of professional fees directly related to this transaction. Concurrent with the issuance of the 2029 Notes, we used $ 132.8 million of the net proceeds to repurchase $ 125.0 million aggregate principal amount of the 0.25 % convertible senior notes due in 2024 and $ 125.0 million of the net proceeds to repurchase our common stock in privately negotiated transactions. We intend to use the remaining net proceeds for general corporate purposes, which may include the repayment of our indebtedness, including any of our existing convertible notes, capital expenditures, working capital and potential acquisitions.",
+   "We have a share buyback program that authorizes us to utilize up to an aggregate amount of $ 1.2 billion to purchase our own shares of common stock through May 2025. During the six months ended December 28, 2024 and December 30, 2023, we did not repurchase any shares of our common stock. Since the board of directors initi ally approved the share buyback program, we have repurchased 7.7 million shares in aggregate at an average price of $ 81.66 per share for a total purchase price of $ 630.4 million. We recorded the $ 630.4 million aggregate purchase price as a reduction of retained earnings within our condensed consolidated balance sheet and immediately retired all repurchased shares. As of December 28, 2024, we h ave $ 569.6 million r emaining under the share buyback program.",
+   "We have a share buyback program that authorizes us to utilize up to an aggregate amount of $1.2 billion to purchase our own shares of common stock through May 2025. Duri ng the six months ended December 28, 2024, we did not repurchase any shares of our common stock. Since the board of directors initially approved the share buyback program, we have repurchased 7.7 million shares in aggregate at an average price of $81.66 per share for a total purchase price of $630.4 million. We recorded the $630.4 million aggregate purchase price as a reduction of retained earnings within our condensed consolidated balance sheet. All repurchased shares were retired immediately. As of December 28, 2024, we have $569.6 million remaining under the share buyback program.",
+   "(1) On May 7, 2021, we announced that our board of directors approved the 2021 share buyback program, which authorizes us to use up to $700.0 million to purchase our own shares of common stock. On March 3, 2022, our board of directors approved an increase in our share buyback program, which authorizes us to use up to an aggregate amount of $1.0 billion (an increase from $700.0 million) to purchase our own shares of common stock through May 2024. On April 5, 2023, our board of directors approved a further increase in our share buyback program, which authorizes us to utilize up to an aggregate amount of $1.2 billion (an increase from $1.0 billion) to purchase our own shares of common stock through May 2025, but may be suspended or terminated at any time."
+  ]
+ },
+ "recovered_rows": [],
+ "diagnostic_version": 2
+}

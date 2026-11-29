@@ -1,0 +1,181 @@
+{
+ "ticker": "COIN",
+ "filing": {
+  "accession": "0001679788-25-000022",
+  "form": "10-K",
+  "filed": "2025-02-13",
+  "period": "2024-12-31",
+  "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978825000022/coin-20241231.htm",
+  "items": "",
+  "review_status": "pending",
+  "cik": 1679788
+ },
+ "status": "extracted",
+ "rows": [],
+ "supplemental": [
+  {
+   "ticker": "COIN",
+   "filed": "2025-02-13",
+   "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978825000022/coin-20241231.htm",
+   "source": "sec_filing_text",
+   "taxonomy": "filing",
+   "evidence": "We did not repurchase any shares of our Class A common stock during the three months ended December 31, 2024.",
+   "kind": "shares",
+   "value": 0,
+   "unit": "shares",
+   "end": "2024-12-31",
+   "tag": "explicit_shares",
+   "period_scope": "quarter",
+   "basis": "reported_repurchase"
+  }
+ ],
+ "candidates": [
+  {
+   "ticker": "COIN",
+   "accession": "0001679788-25-000022",
+   "filed": "2025-02-13",
+   "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978825000022/coin-20241231.htm",
+   "tag": "us-gaap:DebtInstrumentRepurchasedFaceAmount",
+   "context": {
+    "identifier": "0001679788",
+    "instant": "2023-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "coin:ConvertibleSeniorNotesDue2026Member"
+     },
+     {
+      "axis": "us-gaap:LongtermDebtTypeAxis",
+      "member": "us-gaap:ConvertibleDebtMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "164.5",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-867"
+  },
+  {
+   "ticker": "COIN",
+   "accession": "0001679788-25-000022",
+   "filed": "2025-02-13",
+   "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978825000022/coin-20241231.htm",
+   "tag": "us-gaap:DebtInstrumentRepurchaseAmount",
+   "context": {
+    "identifier": "0001679788",
+    "instant": "2023-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "coin:ConvertibleSeniorNotesDue2026Member"
+     },
+     {
+      "axis": "us-gaap:LongtermDebtTypeAxis",
+      "member": "us-gaap:ConvertibleDebtMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "162.4",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-868"
+  },
+  {
+   "ticker": "COIN",
+   "accession": "0001679788-25-000022",
+   "filed": "2025-02-13",
+   "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978825000022/coin-20241231.htm",
+   "tag": "us-gaap:DebtInstrumentRepurchasedFaceAmount",
+   "context": {
+    "identifier": "0001679788",
+    "instant": "2023-09-30",
+    "dimensions": [
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "coin:SeniorNotesDue2031Member"
+     },
+     {
+      "axis": "us-gaap:LongtermDebtTypeAxis",
+      "member": "us-gaap:SeniorNotesMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "262.5",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-893"
+  },
+  {
+   "ticker": "COIN",
+   "accession": "0001679788-25-000022",
+   "filed": "2025-02-13",
+   "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978825000022/coin-20241231.htm",
+   "tag": "us-gaap:DebtInstrumentRepurchaseAmount",
+   "context": {
+    "identifier": "0001679788",
+    "instant": "2023-09-30",
+    "dimensions": [
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "coin:SeniorNotesDue2031Member"
+     },
+     {
+      "axis": "us-gaap:LongtermDebtTypeAxis",
+      "member": "us-gaap:SeniorNotesMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "259.9",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-894"
+  },
+  {
+   "ticker": "COIN",
+   "accession": "0001679788-25-000022",
+   "filed": "2025-02-13",
+   "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978825000022/coin-20241231.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0001679788",
+    "instant": "2024-10-30",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "1.0",
+   "scale": "9",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1192"
+  }
+ ],
+ "evidence": {
+  "form": "10-K",
+  "period": "2024-12-31",
+  "filed": "2025-02-13",
+  "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978825000022/coin-20241231.htm",
+  "currency": "USD",
+  "tables": [],
+  "passages": [
+   "In October 2024, our board of directors authorized and approved the Share Repurchase Program, which provides for the repurchase of up to $1.0 billion of our outstanding Class A common stock without expiration. Repurchases may be made from time to time in the open market (including through trading plans intended to qualify under Rule 10b5-1 under the Exchange Act), in privately negotiated transactions, or by other methods in accordance with the applicable federal and state laws and regulations. The timing of any repurchases will depend on market conditions and will be made at our discretion. The Share Repurchase Program does not obligate us to repurchase any dollar amount or number of shares of our Class A common stock, and the program may be modified, suspended, or discontinued at any time.",
+   "We did not repurchase any shares of our Class A common stock during the three months ended December 31, 2024.",
+   "On March 18, 2024, we issued $1.3 billion in aggregate principal amount of convertible senior notes that mature on April 1, 2030, unless converted, redeemed or repurchased on an earlier date. As of December 31, 2024, we held $4.3 billion in aggregate principal amount of long-term debt.",
+   "As market conditions warrant, we may, from time to time, repurchase our outstanding long-term debt securities in the open market, in privately negotiated transactions, by exchange transaction, or otherwise. Such repurchases, if any, will depend on prevailing market conditions, our liquidity, and other factors, and may be commenced or suspended at any time. The amounts involved and total consideration paid may be material. In 2023, we repurchased $427.0 million in aggregate principal amount of our outstanding long-term debt securities for cash payments aggregating $303.5 million .",
+   "In October 2024, our board of directors authorized a share repurchase program of up to $1.0 billion of our Class A common stock without expiration (the “Share Repurchase Program”). Repurchases may be made at management’s discretion from time to time on the open market (including through trading plans intended to qualify under Rule 10b5-1 under the Exchange Act), through privately negotiated transactions, or by other methods in accordance with applicable securities laws and other restrictions. The timing and amount of any repurchases will depend on market conditions and other considerations. The Share Repurchase Program does not obligate us to repurchase any dollar amount or number of shares of our Class A common stock, and the program may be modified, suspended, or discontinued at any time. We anticipate that repurchases under the Share Repurchase Program will be funded using our existing cash",
+   "and cash equivalents and USDC and with future cash flows from operations. As of December 31, 2024, no shares have been repurchased under the Share Repurchase Program.",
+   "The 2026 Convertible Notes are senior unsecured obligations of the Company and bear interest at a rate of 0.5 % per year payable semi-annually in arrears on June 1 and December 1 of each year, beginning on December 1, 2021. The 2026 Convertible Notes mature on June 1, 2026, unless earlier converted, redeemed or repurchased. The proceeds received of $ 1.4 billion were net of a 1 % original issue discount and immaterial debt issuance costs. In 2023, the Company paid $ 126.4 million to repurchase $ 164.5 million of aggregate principal amount of the 2026 Convertible Notes with a carrying value of $ 162.4 million, net of immaterial unamortized issuance costs, original issue discount, and legal fees. The Company recorded a corresponding net gain on extinguishment of long-term debt during the year ended December 31, 2023 of $ 35.8 million in Other (income) expense, net within the Consolidated Statements of Operations.",
+   "The 2030 Convertible Notes are senior unsecured obligations of the Company and accrue interest of 0.25 % per year payable semi-annually in arrears on April 1 and October 1 of each year, beginning on October 1, 2024. The 2030 Convertible Notes mature on April 1, 2030, unless earlier repurchased, redeemed or converted. The proceeds received of $ 1.2 billion , were net of a 1.5 % original issue discount and immaterial debt issuance costs.",
+   "In October 2024, the Board authorized the repurchase of up to an aggregate of $ 1.0 billion of the Company’s Class A common stock without expiration. Repurchases may be made at management’s discretion from time to time on the open market (including through trading plans intended to qualify under Rule 10b5-1 under the Exchange Act), through privately negotiated transactions, or by other methods in accordance with applicable securities laws and other restrictions. The timing and amount of any repurchases will depend on market conditions and other considerations. The Share Repurchase Program does not obligate the Company to repurchase any dollar amount or number of shares of the Company’s Class A common stock, and the program may be modified, suspended, or discontinued at any time. As of December 31, 2024, no shares have been repurchased under the Share Repurchase Program."
+  ]
+ },
+ "recovered_rows": [],
+ "diagnostic_version": 2
+}

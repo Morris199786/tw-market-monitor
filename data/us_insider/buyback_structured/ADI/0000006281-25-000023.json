@@ -1,0 +1,512 @@
+{
+ "ticker": "ADI",
+ "filing": {
+  "accession": "0000006281-25-000023",
+  "form": "10-Q",
+  "filed": "2025-02-19",
+  "period": "2025-02-01",
+  "url": "https://www.sec.gov/Archives/edgar/data/6281/000000628125000023/adi-20250201.htm",
+  "items": "",
+  "review_status": "pending",
+  "cik": 6281
+ },
+ "status": "extracted",
+ "rows": [
+  {
+   "ticker": "ADI",
+   "kind": "payments",
+   "value": 160368000.0,
+   "unit": "USD",
+   "start": "2024-11-03",
+   "end": "2025-02-01",
+   "filed": "2025-02-19",
+   "url": "https://www.sec.gov/Archives/edgar/data/6281/000000628125000023/adi-20250201.htm",
+   "accession": "0000006281-25-000023",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "ADI",
+    "accession": "0000006281-25-000023",
+    "filed": "2025-02-19",
+    "url": "https://www.sec.gov/Archives/edgar/data/6281/000000628125000023/adi-20250201.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0000006281",
+     "startdate": "2024-11-03",
+     "enddate": "2025-02-01",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "160,368",
+    "scale": "3",
+    "sign": null,
+    "format": "ixt:num-dot-decimal",
+    "fact_id": "f-230"
+   }
+  },
+  {
+   "ticker": "ADI",
+   "kind": "payments",
+   "value": 180351000.0,
+   "unit": "USD",
+   "start": "2023-10-29",
+   "end": "2024-02-03",
+   "filed": "2025-02-19",
+   "url": "https://www.sec.gov/Archives/edgar/data/6281/000000628125000023/adi-20250201.htm",
+   "accession": "0000006281-25-000023",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "ADI",
+    "accession": "0000006281-25-000023",
+    "filed": "2025-02-19",
+    "url": "https://www.sec.gov/Archives/edgar/data/6281/000000628125000023/adi-20250201.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0000006281",
+     "startdate": "2023-10-29",
+     "enddate": "2024-02-03",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "180,351",
+    "scale": "3",
+    "sign": null,
+    "format": "ixt:num-dot-decimal",
+    "fact_id": "f-231"
+   }
+  }
+ ],
+ "supplemental": [
+  {
+   "ticker": "ADI",
+   "filed": "2025-02-19",
+   "url": "https://www.sec.gov/Archives/edgar/data/6281/000000628125000023/adi-20250201.htm",
+   "source": "sec_filing_text",
+   "taxonomy": "filing",
+   "evidence": "As of February 1, 2025, our Board of Directors authorized us to repurchase $16.7 billion of our common stock under our common stock repurchase program and $1.5 billion remained available for repurchases under the program.",
+   "kind": "remaining",
+   "value": 1500000000,
+   "unit": "USD",
+   "end": "2025-02-01",
+   "tag": "explicit_remaining",
+   "period_scope": "as_of",
+   "basis": "authorization"
+  }
+ ],
+ "candidates": [
+  {
+   "ticker": "ADI",
+   "accession": "0000006281-25-000023",
+   "filed": "2025-02-19",
+   "url": "https://www.sec.gov/Archives/edgar/data/6281/000000628125000023/adi-20250201.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+   "context": {
+    "identifier": "0000006281",
+    "startdate": "2024-11-03",
+    "enddate": "2025-02-01",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "732",
+   "scale": "3",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-170"
+  },
+  {
+   "ticker": "ADI",
+   "accession": "0000006281-25-000023",
+   "filed": "2025-02-19",
+   "url": "https://www.sec.gov/Archives/edgar/data/6281/000000628125000023/adi-20250201.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodValue",
+   "context": {
+    "identifier": "0000006281",
+    "startdate": "2024-11-03",
+    "enddate": "2025-02-01",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "122",
+   "scale": "3",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-171"
+  },
+  {
+   "ticker": "ADI",
+   "accession": "0000006281-25-000023",
+   "filed": "2025-02-19",
+   "url": "https://www.sec.gov/Archives/edgar/data/6281/000000628125000023/adi-20250201.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodValue",
+   "context": {
+    "identifier": "0000006281",
+    "startdate": "2024-11-03",
+    "enddate": "2025-02-01",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:AdditionalPaidInCapitalMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "160,246",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-172"
+  },
+  {
+   "ticker": "ADI",
+   "accession": "0000006281-25-000023",
+   "filed": "2025-02-19",
+   "url": "https://www.sec.gov/Archives/edgar/data/6281/000000628125000023/adi-20250201.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+   "context": {
+    "identifier": "0000006281",
+    "startdate": "2023-10-29",
+    "enddate": "2024-02-03",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "1,030",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-192"
+  },
+  {
+   "ticker": "ADI",
+   "accession": "0000006281-25-000023",
+   "filed": "2025-02-19",
+   "url": "https://www.sec.gov/Archives/edgar/data/6281/000000628125000023/adi-20250201.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodValue",
+   "context": {
+    "identifier": "0000006281",
+    "startdate": "2023-10-29",
+    "enddate": "2024-02-03",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "172",
+   "scale": "3",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-193"
+  },
+  {
+   "ticker": "ADI",
+   "accession": "0000006281-25-000023",
+   "filed": "2025-02-19",
+   "url": "https://www.sec.gov/Archives/edgar/data/6281/000000628125000023/adi-20250201.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodValue",
+   "context": {
+    "identifier": "0000006281",
+    "startdate": "2023-10-29",
+    "enddate": "2024-02-03",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:AdditionalPaidInCapitalMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "180,179",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-194"
+  },
+  {
+   "ticker": "ADI",
+   "accession": "0000006281-25-000023",
+   "filed": "2025-02-19",
+   "url": "https://www.sec.gov/Archives/edgar/data/6281/000000628125000023/adi-20250201.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0000006281",
+    "startdate": "2024-11-03",
+    "enddate": "2025-02-01",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "160,368",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-230"
+  },
+  {
+   "ticker": "ADI",
+   "accession": "0000006281-25-000023",
+   "filed": "2025-02-19",
+   "url": "https://www.sec.gov/Archives/edgar/data/6281/000000628125000023/adi-20250201.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0000006281",
+    "startdate": "2023-10-29",
+    "enddate": "2024-02-03",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "180,351",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-231"
+  },
+  {
+   "ticker": "ADI",
+   "accession": "0000006281-25-000023",
+   "filed": "2025-02-19",
+   "url": "https://www.sec.gov/Archives/edgar/data/6281/000000628125000023/adi-20250201.htm",
+   "tag": "srt:StockRepurchaseProgramNumberOfSharesAuthorizedToBeRepurchased",
+   "context": {
+    "identifier": "0000006281",
+    "instant": "2025-02-01",
+    "dimensions": []
+   },
+   "unit": "shares",
+   "raw": "208.4",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-253"
+  },
+  {
+   "ticker": "ADI",
+   "accession": "0000006281-25-000023",
+   "filed": "2025-02-19",
+   "url": "https://www.sec.gov/Archives/edgar/data/6281/000000628125000023/adi-20250201.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0000006281",
+    "instant": "2025-02-01",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "15.2",
+   "scale": "9",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-254"
+  },
+  {
+   "ticker": "ADI",
+   "accession": "0000006281-25-000023",
+   "filed": "2025-02-19",
+   "url": "https://www.sec.gov/Archives/edgar/data/6281/000000628125000023/adi-20250201.htm",
+   "tag": "us-gaap:StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+   "context": {
+    "identifier": "0000006281",
+    "instant": "2025-02-01",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "1.5",
+   "scale": "9",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-255"
+  },
+  {
+   "ticker": "ADI",
+   "accession": "0000006281-25-000023",
+   "filed": "2025-02-19",
+   "url": "https://www.sec.gov/Archives/edgar/data/6281/000000628125000023/adi-20250201.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0000006281",
+    "instant": "2025-02-18",
+    "dimensions": [
+     {
+      "axis": "us-gaap:SubsequentEventTypeAxis",
+      "member": "us-gaap:SubsequentEventMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "10.0",
+   "scale": "9",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-526"
+  },
+  {
+   "ticker": "ADI",
+   "accession": "0000006281-25-000023",
+   "filed": "2025-02-19",
+   "url": "https://www.sec.gov/Archives/edgar/data/6281/000000628125000023/adi-20250201.htm",
+   "tag": "us-gaap:StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+   "context": {
+    "identifier": "0000006281",
+    "instant": "2025-02-18",
+    "dimensions": [
+     {
+      "axis": "us-gaap:SubsequentEventTypeAxis",
+      "member": "us-gaap:SubsequentEventMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "11.5",
+   "scale": "9",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-527"
+  }
+ ],
+ "evidence": {
+  "form": "10-Q",
+  "period": "2025-02-01",
+  "filed": "2025-02-19",
+  "url": "https://www.sec.gov/Archives/edgar/data/6281/000000628125000023/adi-20250201.htm",
+  "currency": "USD",
+  "tables": [
+   [
+    [
+     "Period",
+     "Total Number of Shares Purchased (a)",
+     "",
+     "Average Price Paid Per Share (b)",
+     "",
+     "Total Number of Shares Purchased as Part of Publicly Announced Plans or Programs (c)",
+     "",
+     "Approximate Dollar Value of Shares that May Yet Be Purchased Under the Plans or Programs"
+    ],
+    [
+     "November 3, 2024 through November 30, 2024",
+     "352,051",
+     "",
+     "",
+     "$",
+     "215.95",
+     "",
+     "",
+     "326,537",
+     "",
+     "",
+     "$",
+     "1,581,626,882",
+     ""
+    ],
+    [
+     "December 1, 2024 through December 28, 2024",
+     "162,518",
+     "",
+     "",
+     "$",
+     "216.10",
+     "",
+     "",
+     "157,847",
+     "",
+     "",
+     "$",
+     "1,547,517,684",
+     ""
+    ],
+    [
+     "December 29, 2024 through February 1, 2025",
+     "217,386",
+     "",
+     "",
+     "$",
+     "215.30",
+     "",
+     "",
+     "213,340",
+     "",
+     "",
+     "$",
+     "1,501,577,470",
+     ""
+    ],
+    [
+     "Total",
+     "731,955",
+     "",
+     "",
+     "$",
+     "215.79",
+     "",
+     "",
+     "697,724",
+     "",
+     "",
+     "$",
+     "1,501,577,470",
+     ""
+    ]
+   ]
+  ],
+  "passages": [
+   "As of February 1, 2025, the Company had repurchased a total of approximately 208.4 million shares of its common stock for approximately $ 15.2 billion under the Company’s share repurchase program. As of February 1, 2025, an additional $ 1.5 billion remains available for repurchase of shares under the current authorized program.",
+   "Also on February 18, 2025, the Company’s Board of Directors authorized the Company to repurchase an additional $ 10.0 billion of its common stock, bringing the total remaining share repurchase authorization to approximately $ 11.5 billion. Under the share repurchase program, the Company may repurchase outstanding shares of its common stock from time to time on the open market or through privately negotiated transactions.",
+   "As of February 1, 2025, our Board of Directors authorized us to repurchase $16.7 billion of our common stock under our common stock repurchase program and $1.5 billion remained available for repurchases under the program. The repurchased shares are held as authorized but unissued shares of common stock.",
+   "On February 18, 2025, our Board of Directors authorized us to repurchase an additional $10.0 billion of our common stock, bringing the total remaining share repurchase authorization to approximately $11.5 billion. Under the share repurchase program, we may repurchase outstanding shares of our common stock from time to time on the open market or through privately negotiated transactions. Unless terminated earlier by resolution of our Board of Directors, the repurchase program will terminate when we have utilized the entire amount under the program."
+  ]
+ },
+ "recovered_rows": [
+  {
+   "ticker": "ADI",
+   "kind": "remaining",
+   "value": 1500000000.0,
+   "unit": "USD",
+   "end": "2025-02-01",
+   "filed": "2025-02-19",
+   "url": "https://www.sec.gov/Archives/edgar/data/6281/000000628125000023/adi-20250201.htm",
+   "accession": "0000006281-25-000023",
+   "tag": "StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl_recovery",
+   "basis": "authorization",
+   "evidence": {
+    "ticker": "ADI",
+    "accession": "0000006281-25-000023",
+    "filed": "2025-02-19",
+    "url": "https://www.sec.gov/Archives/edgar/data/6281/000000628125000023/adi-20250201.htm",
+    "tag": "us-gaap:StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+    "context": {
+     "identifier": "0000006281",
+     "instant": "2025-02-01",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "1.5",
+    "scale": "9",
+    "sign": null,
+    "format": null,
+    "fact_id": "f-255"
+   },
+   "period_scope": "as_of"
+  }
+ ],
+ "diagnostic_version": 2
+}

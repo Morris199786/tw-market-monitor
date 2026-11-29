@@ -1,0 +1,406 @@
+{
+ "ticker": "ONTO",
+ "filing": {
+  "accession": "0000950170-25-105161",
+  "form": "10-Q",
+  "filed": "2025-08-07",
+  "period": "2025-06-28",
+  "url": "https://www.sec.gov/Archives/edgar/data/704532/000095017025105161/onto-20250628.htm",
+  "items": "",
+  "review_status": "pending",
+  "cik": 704532
+ },
+ "status": "extracted",
+ "rows": [
+  {
+   "ticker": "ONTO",
+   "kind": "payments",
+   "value": 75015000.0,
+   "unit": "USD",
+   "start": "2024-12-29",
+   "end": "2025-06-28",
+   "filed": "2025-08-07",
+   "url": "https://www.sec.gov/Archives/edgar/data/704532/000095017025105161/onto-20250628.htm",
+   "accession": "0000950170-25-105161",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "ONTO",
+    "accession": "0000950170-25-105161",
+    "filed": "2025-08-07",
+    "url": "https://www.sec.gov/Archives/edgar/data/704532/000095017025105161/onto-20250628.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0000704532",
+     "startdate": "2024-12-29",
+     "enddate": "2025-06-28",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "75,015",
+    "scale": "3",
+    "sign": null,
+    "format": "ixt:num-dot-decimal",
+    "fact_id": "F_71f347e1-00b8-4273-beab-8045d0fcfa41"
+   }
+  }
+ ],
+ "supplemental": [],
+ "candidates": [
+  {
+   "ticker": "ONTO",
+   "accession": "0000950170-25-105161",
+   "filed": "2025-08-07",
+   "url": "https://www.sec.gov/Archives/edgar/data/704532/000095017025105161/onto-20250628.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0000704532",
+    "startdate": "2024-12-29",
+    "enddate": "2025-06-28",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "75,015",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_71f347e1-00b8-4273-beab-8045d0fcfa41"
+  },
+  {
+   "ticker": "ONTO",
+   "accession": "0000950170-25-105161",
+   "filed": "2025-08-07",
+   "url": "https://www.sec.gov/Archives/edgar/data/704532/000095017025105161/onto-20250628.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0000704532",
+    "startdate": "2023-12-31",
+    "enddate": "2024-06-29",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "—",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:fixed-zero",
+   "fact_id": "F_882df2ec-6378-445d-a6b8-a41cafc1ded0"
+  },
+  {
+   "ticker": "ONTO",
+   "accession": "0000950170-25-105161",
+   "filed": "2025-08-07",
+   "url": "https://www.sec.gov/Archives/edgar/data/704532/000095017025105161/onto-20250628.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodShares",
+   "context": {
+    "identifier": "0000704532",
+    "startdate": "2024-12-29",
+    "enddate": "2025-03-29",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "492",
+   "scale": null,
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_75770220-4508-4600-8eab-d5a004d0129e"
+  },
+  {
+   "ticker": "ONTO",
+   "accession": "0000950170-25-105161",
+   "filed": "2025-08-07",
+   "url": "https://www.sec.gov/Archives/edgar/data/704532/000095017025105161/onto-20250628.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0000704532",
+    "startdate": "2024-12-29",
+    "enddate": "2025-03-29",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:AdditionalPaidInCapitalMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "17,491",
+   "scale": "3",
+   "sign": "-",
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_68f7fdcd-d1e7-4e0d-9e18-d743edf1ccf2"
+  },
+  {
+   "ticker": "ONTO",
+   "accession": "0000950170-25-105161",
+   "filed": "2025-08-07",
+   "url": "https://www.sec.gov/Archives/edgar/data/704532/000095017025105161/onto-20250628.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0000704532",
+    "startdate": "2024-12-29",
+    "enddate": "2025-03-29",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:RetainedEarningsMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "57,524",
+   "scale": "3",
+   "sign": "-",
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_b7f74794-250f-4afb-987a-1b3e2ef6c7d2"
+  },
+  {
+   "ticker": "ONTO",
+   "accession": "0000950170-25-105161",
+   "filed": "2025-08-07",
+   "url": "https://www.sec.gov/Archives/edgar/data/704532/000095017025105161/onto-20250628.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0000704532",
+    "startdate": "2024-12-29",
+    "enddate": "2025-03-29",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "75,015",
+   "scale": "3",
+   "sign": "-",
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_7458a1af-4c10-4cd8-a64a-45e39ac1f44b"
+  },
+  {
+   "ticker": "ONTO",
+   "accession": "0000950170-25-105161",
+   "filed": "2025-08-07",
+   "url": "https://www.sec.gov/Archives/edgar/data/704532/000095017025105161/onto-20250628.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0000704532",
+    "instant": "2024-02-27",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "200",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_e87730c8-1669-44a0-a678-417550db2744"
+  },
+  {
+   "ticker": "ONTO",
+   "accession": "0000950170-25-105161",
+   "filed": "2025-08-07",
+   "url": "https://www.sec.gov/Archives/edgar/data/704532/000095017025105161/onto-20250628.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodShares",
+   "context": {
+    "identifier": "0000704532",
+    "startdate": "2025-03-30",
+    "enddate": "2025-06-28",
+    "dimensions": []
+   },
+   "unit": "shares",
+   "raw": "0",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_7c83ab55-a046-405f-a35f-88dbe40f210f"
+  },
+  {
+   "ticker": "ONTO",
+   "accession": "0000950170-25-105161",
+   "filed": "2025-08-07",
+   "url": "https://www.sec.gov/Archives/edgar/data/704532/000095017025105161/onto-20250628.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodShares",
+   "context": {
+    "identifier": "0000704532",
+    "startdate": "2024-12-29",
+    "enddate": "2025-06-28",
+    "dimensions": []
+   },
+   "unit": "shares",
+   "raw": "492",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_d8d224cf-edd3-4528-8421-b12331130825"
+  },
+  {
+   "ticker": "ONTO",
+   "accession": "0000950170-25-105161",
+   "filed": "2025-08-07",
+   "url": "https://www.sec.gov/Archives/edgar/data/704532/000095017025105161/onto-20250628.htm",
+   "tag": "us-gaap:StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+   "context": {
+    "identifier": "0000704532",
+    "instant": "2025-06-28",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "99.9",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_716b22dc-b361-4264-a3ea-20d436944284"
+  }
+ ],
+ "evidence": {
+  "form": "10-Q",
+  "period": "2025-06-28",
+  "filed": "2025-08-07",
+  "url": "https://www.sec.gov/Archives/edgar/data/704532/000095017025105161/onto-20250628.htm",
+  "currency": "USD",
+  "tables": [
+   [
+    [
+     "Period",
+     "",
+     "Total Number of Shares Purchased",
+     "",
+     "",
+     "Average Price Paid per Share",
+     "",
+     "",
+     "Total Number of Shares Purchased as Part of Publicly Announced Program",
+     "",
+     "",
+     "Maximum Approximate Dollar Value of Shares that May Yet be Purchased Under the Program",
+     ""
+    ],
+    [
+     "",
+     "",
+     "(in thousands, except for per share data)",
+     ""
+    ],
+    [
+     "Mar 30, 2025 to April 29, 2025",
+     "",
+     "",
+     "14",
+     "",
+     "",
+     "$",
+     "104.96",
+     "",
+     "",
+     "",
+     "—",
+     "",
+     "",
+     "$",
+     "99,935",
+     ""
+    ],
+    [
+     "Apr 30, 2025 to May 29, 2025",
+     "",
+     "",
+     "15",
+     "",
+     "",
+     "$",
+     "98.73",
+     "",
+     "",
+     "",
+     "—",
+     "",
+     "",
+     "$",
+     "99,935",
+     ""
+    ],
+    [
+     "May 30, 2025 to Jun 28, 2025",
+     "",
+     "",
+     "8",
+     "",
+     "",
+     "$",
+     "95.34",
+     "",
+     "",
+     "",
+     "—",
+     "",
+     "",
+     "$",
+     "99,935",
+     ""
+    ],
+    [
+     "Three months ended June 28, 2025",
+     "",
+     "",
+     "37",
+     "",
+     "",
+     "$",
+     "100.35",
+     "",
+     "",
+     "",
+     "—",
+     "",
+     "",
+     "",
+     ""
+    ]
+   ]
+  ],
+  "passages": [
+   "NOTE 16. Share Repurchase Authorization",
+   "In February 2024, the Onto Innovation Board of Directors approved a new share repurchase authorization, which allows the Company to repurchase up to $ 200 million worth of shares of its common stock. Repurchases may be made through both public market and private transactions from time to time. Any amount paid to repurchase the shares in excess of par value, including transaction costs, would be recorded directly as a decrease to additional paid-in capital and accumulated earnings.",
+   "During the three and six months ended June 28, 2025, 0 and 492 thousand shares of the Company’s common stock were repurchased under the share repurchase authorization, respectively. At June 28, 2025 , there was $ 99.9 million available for future share repurchases under this share repurchase authorization.",
+   "In February 2024, the our Board of Directors approved a share repurchase authorization, which allows the Company to repurchase up to $200 million worth of shares of its common stock. Repurchases may be made through both public market and private transactions from time to time. During the three and six months ended June 28, 2025, we repurchased 0 and 492 thousand shares of common stock under this repurchase authorization, respectively. As of June 28, 2025, there was $99.9 million available for future share repurchases under this share repurchase authorization.",
+   "In February 2024, the Onto Innovation Board of Directors approved a new share repurchase authorization, which allows the Company to repurchase up to $200 million worth of shares of its common stock. There were 0 and 492 thousand shares of common stock repurchased under this authorization during the three and six months ended June 28, 2025, respectively. There was $99.9 million available for future share repurchases under this share repurchase authorization at June 28, 2025. For further information, see Note 16, “Share Repurchase Authorization,” of the Notes to the Condensed Consolidated Financial Statements."
+  ]
+ },
+ "recovered_rows": [
+  {
+   "ticker": "ONTO",
+   "kind": "remaining",
+   "value": 99900000.0,
+   "unit": "USD",
+   "end": "2025-06-28",
+   "filed": "2025-08-07",
+   "url": "https://www.sec.gov/Archives/edgar/data/704532/000095017025105161/onto-20250628.htm",
+   "accession": "0000950170-25-105161",
+   "tag": "StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl_recovery",
+   "basis": "authorization",
+   "evidence": {
+    "ticker": "ONTO",
+    "accession": "0000950170-25-105161",
+    "filed": "2025-08-07",
+    "url": "https://www.sec.gov/Archives/edgar/data/704532/000095017025105161/onto-20250628.htm",
+    "tag": "us-gaap:StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+    "context": {
+     "identifier": "0000704532",
+     "instant": "2025-06-28",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "99.9",
+    "scale": "6",
+    "sign": null,
+    "format": "ixt:num-dot-decimal",
+    "fact_id": "F_716b22dc-b361-4264-a3ea-20d436944284"
+   },
+   "period_scope": "as_of"
+  }
+ ],
+ "diagnostic_version": 2
+}

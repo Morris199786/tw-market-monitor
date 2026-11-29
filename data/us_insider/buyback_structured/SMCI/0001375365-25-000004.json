@@ -1,0 +1,268 @@
+{
+ "ticker": "SMCI",
+ "filing": {
+  "accession": "0001375365-25-000004",
+  "form": "10-K",
+  "filed": "2025-02-25",
+  "period": "2024-06-30",
+  "url": "https://www.sec.gov/Archives/edgar/data/1375365/000137536525000004/smci-20240630.htm",
+  "items": "",
+  "review_status": "pending",
+  "cik": 1375365
+ },
+ "status": "extracted",
+ "rows": [],
+ "supplemental": [
+  {
+   "ticker": "SMCI",
+   "filed": "2025-02-25",
+   "url": "https://www.sec.gov/Archives/edgar/data/1375365/000137536525000004/smci-20240630.htm",
+   "source": "sec_filing_text",
+   "taxonomy": "filing",
+   "evidence": "During the three months ended June 30, 2024, we did not repurchase any shares of our common stock.",
+   "kind": "shares",
+   "value": 0,
+   "unit": "shares",
+   "end": "2024-06-30",
+   "tag": "explicit_shares",
+   "period_scope": "quarter",
+   "basis": "reported_repurchase"
+  },
+  {
+   "ticker": "SMCI",
+   "filed": "2025-02-25",
+   "url": "https://www.sec.gov/Archives/edgar/data/1375365/000137536525000004/smci-20240630.htm",
+   "source": "sec_filing_text",
+   "taxonomy": "filing",
+   "evidence": "No shares were repurchased under the share repurchase program during the fiscal year ended June 30, 2024.",
+   "kind": "shares",
+   "value": 0,
+   "unit": "shares",
+   "end": "2024-06-30",
+   "tag": "explicit_shares",
+   "period_scope": "fiscal year",
+   "basis": "reported_repurchase"
+  }
+ ],
+ "candidates": [
+  {
+   "ticker": "SMCI",
+   "accession": "0001375365-25-000004",
+   "filed": "2025-02-25",
+   "url": "https://www.sec.gov/Archives/edgar/data/1375365/000137536525000004/smci-20240630.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodShares",
+   "context": {
+    "identifier": "0001375365",
+    "startdate": "2022-07-01",
+    "enddate": "2023-06-30",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockIncludingAdditionalPaidInCapitalMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "15,533,500",
+   "scale": "0",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-226"
+  },
+  {
+   "ticker": "SMCI",
+   "accession": "0001375365-25-000004",
+   "filed": "2025-02-25",
+   "url": "https://www.sec.gov/Archives/edgar/data/1375365/000137536525000004/smci-20240630.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001375365",
+    "startdate": "2022-07-01",
+    "enddate": "2023-06-30",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockIncludingAdditionalPaidInCapitalMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "91",
+   "scale": "3",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-227"
+  },
+  {
+   "ticker": "SMCI",
+   "accession": "0001375365-25-000004",
+   "filed": "2025-02-25",
+   "url": "https://www.sec.gov/Archives/edgar/data/1375365/000137536525000004/smci-20240630.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001375365",
+    "startdate": "2022-07-01",
+    "enddate": "2023-06-30",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:RetainedEarningsMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "149,907",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-228"
+  },
+  {
+   "ticker": "SMCI",
+   "accession": "0001375365-25-000004",
+   "filed": "2025-02-25",
+   "url": "https://www.sec.gov/Archives/edgar/data/1375365/000137536525000004/smci-20240630.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001375365",
+    "startdate": "2022-07-01",
+    "enddate": "2023-06-30",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "149,998",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-229"
+  },
+  {
+   "ticker": "SMCI",
+   "accession": "0001375365-25-000004",
+   "filed": "2025-02-25",
+   "url": "https://www.sec.gov/Archives/edgar/data/1375365/000137536525000004/smci-20240630.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfEquity",
+   "context": {
+    "identifier": "0001375365",
+    "startdate": "2023-07-01",
+    "enddate": "2024-06-30",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "—",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:fixed-zero",
+   "fact_id": "f-362"
+  },
+  {
+   "ticker": "SMCI",
+   "accession": "0001375365-25-000004",
+   "filed": "2025-02-25",
+   "url": "https://www.sec.gov/Archives/edgar/data/1375365/000137536525000004/smci-20240630.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfEquity",
+   "context": {
+    "identifier": "0001375365",
+    "startdate": "2022-07-01",
+    "enddate": "2023-06-30",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "149,998",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-363"
+  },
+  {
+   "ticker": "SMCI",
+   "accession": "0001375365-25-000004",
+   "filed": "2025-02-25",
+   "url": "https://www.sec.gov/Archives/edgar/data/1375365/000137536525000004/smci-20240630.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfEquity",
+   "context": {
+    "identifier": "0001375365",
+    "startdate": "2021-07-01",
+    "enddate": "2022-06-30",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "—",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:fixed-zero",
+   "fact_id": "f-364"
+  },
+  {
+   "ticker": "SMCI",
+   "accession": "0001375365-25-000004",
+   "filed": "2025-02-25",
+   "url": "https://www.sec.gov/Archives/edgar/data/1375365/000137536525000004/smci-20240630.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0001375365",
+    "instant": "2022-08-03",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "200",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1361"
+  },
+  {
+   "ticker": "SMCI",
+   "accession": "0001375365-25-000004",
+   "filed": "2025-02-25",
+   "url": "https://www.sec.gov/Archives/edgar/data/1375365/000137536525000004/smci-20240630.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodShares",
+   "context": {
+    "identifier": "0001375365",
+    "startdate": "2023-07-01",
+    "enddate": "2024-06-30",
+    "dimensions": []
+   },
+   "unit": "shares",
+   "raw": "No",
+   "scale": "0",
+   "sign": null,
+   "format": "ixt:fixed-zero",
+   "fact_id": "f-1362"
+  }
+ ],
+ "evidence": {
+  "form": "10-K",
+  "period": "2024-06-30",
+  "filed": "2025-02-25",
+  "url": "https://www.sec.gov/Archives/edgar/data/1375365/000137536525000004/smci-20240630.htm",
+  "currency": "USD",
+  "tables": [],
+  "passages": [
+   "During the three months ended June 30, 2024, we did not repurchase any shares of our common stock.",
+   "The Company accounts for treasury stock under the cost method. Upon the retirement of treasury shares, the Company deducts the par value of the retired treasury shares from common stock and allocates the excess of cost over par as a deduction to additional paid-in capital based on the pro-rata portion of additional paid-in-capital, and the remaining excess as a deduction to retained earnings. Retired treasury shares revert to the status of authorized but unissued shares.",
+   "On August 3, 2022, after the expiration of a prior share repurchase program on July 31, 2022, a duly authorized subcommittee of the Company's Board approved a new share repurchase program to repurchase shares of the Company’s common stock for up to $ 200 million at prevailing prices in the open market. The share repurchase program was effective until January 31, 2024 or until the maximum amount of common stock is repurchased, whichever occurred first. Under the common stock repurchase program, shares may be purchased from time to time in open market transactions, block trades, through plans established under the Securities Exchange Act Rule 10b5-1, or otherwise. The number of shares purchased and the timing of such purchases are based on working capital requirements, market and general business conditions, and other factors, including alternative investment opportunities.",
+   "No shares were repurchased under the share repurchase program during the fiscal year ended June 30, 2024. The share repurchase program was effective until January 31, 2024, at which time the remaining unutilized portion of such program expired.",
+   "On February 20, 2025, the Company issued $ 700.0 million aggregate principal amount of 2.25 % Convertible Senior Notes due 2028 (the “2028 Convertible Notes”) pursuant to an indenture, dated as of February 20, 2025 by and between the Company and U.S. Bank Trust Company, National Association, as trustee for gross proceeds of $ 700 million and approximately $ 50 million of issuance cost. The 2028 Convertible Notes were sold to investors pursuant to privately negotiated agreements. The 2028 Convertible Notes will mature on July 15, 2028, unless earlier redeemed, repurchased or converted. The 2028 Convertible Notes have an initial conversion rate of 16.3784 shares of the Company’s common stock per $1,000 principal amount of the 2028 Convertible Notes, which is equivalent to an initial conversion price of approximately $ 61.06 per share of the Company’s common stock, in each case subject to adjustment upon the occurrence of certain events. Prior to January 15, 2028, the 2028 Convertible Notes will be convertible only upon the satisfaction of certain conditions and during certain periods, and on and after January 15, 2028, at any time prior to the close of business on the second scheduled trading day immediately preceding the maturity date, the 2028 Convertible Notes will be convertible regardless of these conditions. The Company will settle conversions of the 2028 Convertible Notes by paying or delivering cash, shares of the Company’s common stock or a combination of cash and shares of the Company’s common stock at the Company’s election."
+  ]
+ },
+ "recovered_rows": [
+  {
+   "ticker": "SMCI",
+   "kind": "shares",
+   "value": 0,
+   "unit": "shares",
+   "end": "2024-06-30",
+   "period_scope": "quarter",
+   "filed": "2025-02-25",
+   "url": "https://www.sec.gov/Archives/edgar/data/1375365/000137536525000004/smci-20240630.htm",
+   "accession": "0001375365-25-000004",
+   "source": "sec_explicit_program_zero",
+   "basis": "reported_repurchase",
+   "taxonomy": "filing",
+   "tag": "explicit_zero",
+   "evidence": "During the three months ended June 30, 2024, we did not repurchase any shares of our common stock."
+  }
+ ],
+ "diagnostic_version": 2
+}

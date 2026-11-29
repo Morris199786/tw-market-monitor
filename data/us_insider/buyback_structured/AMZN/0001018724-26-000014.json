@@ -10,7 +10,7 @@
   "review_status": "pending",
   "cik": 1018724
  },
- "status": "needs_review",
+ "status": "extracted",
  "rows": [],
  "supplemental": [],
  "candidates": [
@@ -104,5 +104,109 @@
   "passages": [
    "In March 2022, the Board of Directors authorized a program to repurchase up to $ 10.0 billion of our common stock, with no fixed expiration. There were no repurchases of our common stock during the three months ended March 31, 2025 or 2026. As of March 31, 2026, we have $ 6.1 billion remaining under the repurchase program."
   ]
- }
+ },
+ "recovered_rows": [
+  {
+   "ticker": "AMZN",
+   "kind": "shares",
+   "value": 0,
+   "unit": "shares",
+   "end": "2026-03-31",
+   "filed": "2026-04-30",
+   "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000014/amzn-20260331.htm",
+   "accession": "0001018724-26-000014",
+   "tag": "StockRepurchasedDuringPeriodShares",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl_recovery",
+   "basis": "reported_repurchase",
+   "evidence": {
+    "ticker": "AMZN",
+    "accession": "0001018724-26-000014",
+    "filed": "2026-04-30",
+    "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000014/amzn-20260331.htm",
+    "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+    "context": {
+     "identifier": "0001018724",
+     "startdate": "2026-01-01",
+     "enddate": "2026-03-31",
+     "dimensions": []
+    },
+    "unit": "shares",
+    "raw": "no",
+    "scale": "6",
+    "sign": null,
+    "format": "ixt:fixed-zero",
+    "fact_id": "f-772"
+   },
+   "start": "2026-01-01"
+  },
+  {
+   "ticker": "AMZN",
+   "kind": "shares",
+   "value": 0,
+   "unit": "shares",
+   "end": "2025-03-31",
+   "filed": "2026-04-30",
+   "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000014/amzn-20260331.htm",
+   "accession": "0001018724-26-000014",
+   "tag": "StockRepurchasedDuringPeriodShares",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl_recovery",
+   "basis": "reported_repurchase",
+   "evidence": {
+    "ticker": "AMZN",
+    "accession": "0001018724-26-000014",
+    "filed": "2026-04-30",
+    "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000014/amzn-20260331.htm",
+    "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+    "context": {
+     "identifier": "0001018724",
+     "startdate": "2025-01-01",
+     "enddate": "2025-03-31",
+     "dimensions": []
+    },
+    "unit": "shares",
+    "raw": "no",
+    "scale": "6",
+    "sign": null,
+    "format": "ixt:fixed-zero",
+    "fact_id": "f-773"
+   },
+   "start": "2025-01-01"
+  },
+  {
+   "ticker": "AMZN",
+   "kind": "remaining",
+   "value": 6100000000.0,
+   "unit": "USD",
+   "end": "2026-03-31",
+   "filed": "2026-04-30",
+   "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000014/amzn-20260331.htm",
+   "accession": "0001018724-26-000014",
+   "tag": "StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl_recovery",
+   "basis": "authorization",
+   "evidence": {
+    "ticker": "AMZN",
+    "accession": "0001018724-26-000014",
+    "filed": "2026-04-30",
+    "url": "https://www.sec.gov/Archives/edgar/data/1018724/000101872426000014/amzn-20260331.htm",
+    "tag": "us-gaap:StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+    "context": {
+     "identifier": "0001018724",
+     "instant": "2026-03-31",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "6.1",
+    "scale": "9",
+    "sign": null,
+    "format": null,
+    "fact_id": "f-774"
+   },
+   "period_scope": "as_of"
+  }
+ ],
+ "diagnostic_version": 2
 }

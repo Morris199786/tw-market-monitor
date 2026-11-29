@@ -1,0 +1,359 @@
+{
+ "ticker": "CRM",
+ "filing": {
+  "accession": "0001108524-25-000030",
+  "form": "10-Q",
+  "filed": "2025-05-29",
+  "period": "2025-04-30",
+  "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852425000030/crm-20250430.htm",
+  "items": "",
+  "review_status": "pending",
+  "cik": 1108524
+ },
+ "status": "extracted",
+ "rows": [
+  {
+   "ticker": "CRM",
+   "kind": "payments",
+   "value": 2633000000.0,
+   "unit": "USD",
+   "start": "2025-02-01",
+   "end": "2025-04-30",
+   "filed": "2025-05-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852425000030/crm-20250430.htm",
+   "accession": "0001108524-25-000030",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "CRM",
+    "accession": "0001108524-25-000030",
+    "filed": "2025-05-29",
+    "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852425000030/crm-20250430.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0001108524",
+     "startdate": "2025-02-01",
+     "enddate": "2025-04-30",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "2,633",
+    "scale": "6",
+    "sign": null,
+    "format": "ixt:num-dot-decimal",
+    "fact_id": "f-261"
+   }
+  },
+  {
+   "ticker": "CRM",
+   "kind": "payments",
+   "value": 2133000000.0,
+   "unit": "USD",
+   "start": "2024-02-01",
+   "end": "2024-04-30",
+   "filed": "2025-05-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852425000030/crm-20250430.htm",
+   "accession": "0001108524-25-000030",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "CRM",
+    "accession": "0001108524-25-000030",
+    "filed": "2025-05-29",
+    "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852425000030/crm-20250430.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0001108524",
+     "startdate": "2024-02-01",
+     "enddate": "2024-04-30",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "2,133",
+    "scale": "6",
+    "sign": null,
+    "format": "ixt:num-dot-decimal",
+    "fact_id": "f-262"
+   }
+  }
+ ],
+ "supplemental": [
+  {
+   "ticker": "CRM",
+   "filed": "2025-05-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852425000030/crm-20250430.htm",
+   "source": "sec_filing_text",
+   "taxonomy": "filing",
+   "evidence": "• Share Repurchase Program: During the three months ended April 30, 2025, we repurchased approximately 10 million shares of our common stock for approximately $2.7 billion.",
+   "kind": "shares",
+   "value": 10000000,
+   "unit": "shares",
+   "end": "2025-04-30",
+   "tag": "explicit_shares",
+   "period_scope": "quarter",
+   "basis": "reported_repurchase"
+  }
+ ],
+ "candidates": [
+  {
+   "ticker": "CRM",
+   "accession": "0001108524-25-000030",
+   "filed": "2025-05-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852425000030/crm-20250430.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+   "context": {
+    "identifier": "0001108524",
+    "startdate": "2025-02-01",
+    "enddate": "2025-04-30",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:TreasuryStockCommonMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "10",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-172"
+  },
+  {
+   "ticker": "CRM",
+   "accession": "0001108524-25-000030",
+   "filed": "2025-05-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852425000030/crm-20250430.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodValue",
+   "context": {
+    "identifier": "0001108524",
+    "startdate": "2025-02-01",
+    "enddate": "2025-04-30",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:TreasuryStockCommonMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "2,692",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-173"
+  },
+  {
+   "ticker": "CRM",
+   "accession": "0001108524-25-000030",
+   "filed": "2025-05-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852425000030/crm-20250430.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodValue",
+   "context": {
+    "identifier": "0001108524",
+    "startdate": "2025-02-01",
+    "enddate": "2025-04-30",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "2,692",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-174"
+  },
+  {
+   "ticker": "CRM",
+   "accession": "0001108524-25-000030",
+   "filed": "2025-05-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852425000030/crm-20250430.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+   "context": {
+    "identifier": "0001108524",
+    "startdate": "2024-02-01",
+    "enddate": "2024-04-30",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:TreasuryStockCommonMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "7",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-202"
+  },
+  {
+   "ticker": "CRM",
+   "accession": "0001108524-25-000030",
+   "filed": "2025-05-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852425000030/crm-20250430.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodValue",
+   "context": {
+    "identifier": "0001108524",
+    "startdate": "2024-02-01",
+    "enddate": "2024-04-30",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:TreasuryStockCommonMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "2,168",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-203"
+  },
+  {
+   "ticker": "CRM",
+   "accession": "0001108524-25-000030",
+   "filed": "2025-05-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852425000030/crm-20250430.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodValue",
+   "context": {
+    "identifier": "0001108524",
+    "startdate": "2024-02-01",
+    "enddate": "2024-04-30",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "2,168",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-204"
+  },
+  {
+   "ticker": "CRM",
+   "accession": "0001108524-25-000030",
+   "filed": "2025-05-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852425000030/crm-20250430.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001108524",
+    "startdate": "2025-02-01",
+    "enddate": "2025-04-30",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "2,633",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-261"
+  },
+  {
+   "ticker": "CRM",
+   "accession": "0001108524-25-000030",
+   "filed": "2025-05-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852425000030/crm-20250430.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001108524",
+    "startdate": "2024-02-01",
+    "enddate": "2024-04-30",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "2,133",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-262"
+  },
+  {
+   "ticker": "CRM",
+   "accession": "0001108524-25-000030",
+   "filed": "2025-05-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852425000030/crm-20250430.htm",
+   "tag": "us-gaap:StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+   "context": {
+    "identifier": "0001108524",
+    "instant": "2025-04-30",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "crm:ShareRepurchaseProgramMember"
+     },
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "7.9",
+   "scale": "9",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-790"
+  }
+ ],
+ "evidence": {
+  "form": "10-Q",
+  "period": "2025-04-30",
+  "filed": "2025-05-29",
+  "url": "https://www.sec.gov/Archives/edgar/data/1108524/000110852425000030/crm-20250430.htm",
+  "currency": "USD",
+  "tables": [
+   [
+    [
+     "Period",
+     "Total Number of Shares Purchased (1)",
+     "Average Price Paid Per Share",
+     "Total Number of Shares Purchased as Part of Publicly Announced Program (1)",
+     "Approximate Dollar Value of Shares that May Yet Be Purchased Under the Program"
+    ],
+    [
+     "February 2025",
+     "2",
+     "$319.41",
+     "2",
+     "$10,034"
+    ],
+    [
+     "March 2025",
+     "3",
+     "279.46",
+     "3",
+     "9,121"
+    ],
+    [
+     "April 2025",
+     "5",
+     "253.51",
+     "5",
+     "7,888"
+    ],
+    [
+     "Total",
+     "10",
+     "",
+     "10",
+     ""
+    ]
+   ]
+  ],
+  "passages": [
+   "The Company’s Board of Directors (the “Board”) authorized a program to repurchase shares of the Company's common stock (the \"Share Repurchase Program\"), which commenced in August 2022 and had additional authorizations approved by the Board in February 2023 and February 2024, for an aggregate total authorization of $ 30.0 billion. The Share Repurchase Program does not have a fixed expiration date and does not obligate the Company to acquire any specific number of shares. Under the Share Repurchase Program, shares of common stock may be repurchased using a variety of methods, including privately negotiated and or open market transactions, including under plans complying with Rule 10b5-1 under the Securities Exchange Act of 1934, as amended (the “Exchange Act”), as part of accelerated share repurchases and other methods. The timing, manner, price and amount of any repurchases are determined by the Company in its discretion and depend on a variety of factors, including legal requirements, price and economic and market conditions. The Company accounts for treasury stock under the cost method.",
+   "The Company repurchased the following under its Share Repurchase Program (in millions, except average price per share):",
+   "All repurchases were made in open market transactions. As of April 30, 2025, the Company was authorized to purchase a remaining $ 7.9 billion of its common stock under the Share Repurchase Program.",
+   "• Share Repurchase Program: During the three months ended April 30, 2025, we repurchased approximately 10 million shares of our common stock for approximately $2.7 billion.",
+   "Our Board of Directors (the “Board”) authorized a program to repurchase shares of the Company's common stock (the \"Share Repurchase Program\"), which commenced in August 2022 and had additional authorizations approved by the Board in February 2023 and February 2024, for an aggregate total authorization of $30.0 billion. The Share Repurchase Program does not have a fixed expiration date and does not obligate us to acquire any specific number of shares.",
+   "All repurchases were made in open market transactions. As of April 30, 2025, we were authorized to purchase a remaining $7.9 billion of the Company’s common stock under the Share Repurchase Program. Subsequent to April 30, 2025, we have incurred approximately $0.5 billion through May 22, 2025 for additional shares under the Share Repurchase Program.",
+   "(1) The Board authorized the Share Repurchase Program, which commenced in August 2022 and had additional authorizations approved by the Board in February 2023 and February 2024, for an aggregate total authorization of $30.0 billion. The Share Repurchase Program does not have a fixed expiration date and does not obligate the Company to acquire any specific number of shares. Under the Share Repurchase Program, shares of common stock may be repurchased using a variety of methods, including privately negotiated and/or open market transactions, including under plans complying with Rule 10b5-1 under the Exchange Act, as part of accelerated share repurchases and other methods. The timing, manner, price and amount of any repurchases are determined by the Company in its discretion and depend on a variety of factors, including legal requirements, price and economic and market conditions. All repurchases disclosed in the table were made pursuant to the publicly announced Share Repurchase Program."
+  ]
+ },
+ "recovered_rows": [],
+ "diagnostic_version": 2
+}

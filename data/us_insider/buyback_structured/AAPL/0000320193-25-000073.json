@@ -1,0 +1,412 @@
+{
+ "ticker": "AAPL",
+ "filing": {
+  "accession": "0000320193-25-000073",
+  "form": "10-Q",
+  "filed": "2025-08-01",
+  "period": "2025-06-28",
+  "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000073/aapl-20250628.htm",
+  "items": "",
+  "review_status": "pending",
+  "cik": 320193
+ },
+ "status": "extracted",
+ "rows": [
+  {
+   "ticker": "AAPL",
+   "kind": "payments",
+   "value": 70579000000.0,
+   "unit": "USD",
+   "start": "2024-09-29",
+   "end": "2025-06-28",
+   "filed": "2025-08-01",
+   "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000073/aapl-20250628.htm",
+   "accession": "0000320193-25-000073",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "AAPL",
+    "accession": "0000320193-25-000073",
+    "filed": "2025-08-01",
+    "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000073/aapl-20250628.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0000320193",
+     "startdate": "2024-09-29",
+     "enddate": "2025-06-28",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "70,579",
+    "scale": "6",
+    "sign": null,
+    "format": "ixt:num-dot-decimal",
+    "fact_id": "f-339"
+   }
+  },
+  {
+   "ticker": "AAPL",
+   "kind": "payments",
+   "value": 69866000000.0,
+   "unit": "USD",
+   "start": "2023-10-01",
+   "end": "2024-06-29",
+   "filed": "2025-08-01",
+   "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000073/aapl-20250628.htm",
+   "accession": "0000320193-25-000073",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "AAPL",
+    "accession": "0000320193-25-000073",
+    "filed": "2025-08-01",
+    "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000073/aapl-20250628.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0000320193",
+     "startdate": "2023-10-01",
+     "enddate": "2024-06-29",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "69,866",
+    "scale": "6",
+    "sign": null,
+    "format": "ixt:num-dot-decimal",
+    "fact_id": "f-340"
+   }
+  }
+ ],
+ "supplemental": [
+  {
+   "ticker": "AAPL",
+   "filed": "2025-08-01",
+   "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000073/aapl-20250628.htm",
+   "source": "sec_filing_text",
+   "taxonomy": "filing",
+   "evidence": "During the nine months ended June 28, 2025, the Company repurchased 312 million shares of its common stock for $ 69.3 billion.",
+   "kind": "shares",
+   "value": 312000000,
+   "unit": "shares",
+   "end": "2025-06-28",
+   "tag": "explicit_shares",
+   "period_scope": "nine months",
+   "basis": "reported_repurchase"
+  },
+  {
+   "ticker": "AAPL",
+   "filed": "2025-08-01",
+   "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000073/aapl-20250628.htm",
+   "source": "sec_filing_text",
+   "taxonomy": "filing",
+   "evidence": "During the nine months ended June 28, 2025, the Company repurchased 312 million shares of its common stock for $ 69.3 billion.",
+   "kind": "payments",
+   "value": 69300000000,
+   "unit": "USD",
+   "end": "2025-06-28",
+   "tag": "explicit_payments",
+   "period_scope": "nine months",
+   "basis": "reported_repurchase"
+  }
+ ],
+ "candidates": [
+  {
+   "ticker": "AAPL",
+   "accession": "0000320193-25-000073",
+   "filed": "2025-08-01",
+   "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000073/aapl-20250628.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0000320193",
+    "startdate": "2025-03-30",
+    "enddate": "2025-06-28",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:RetainedEarningsMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "21,166",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-271"
+  },
+  {
+   "ticker": "AAPL",
+   "accession": "0000320193-25-000073",
+   "filed": "2025-08-01",
+   "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000073/aapl-20250628.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0000320193",
+    "startdate": "2024-03-31",
+    "enddate": "2024-06-29",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:RetainedEarningsMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "26,221",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-272"
+  },
+  {
+   "ticker": "AAPL",
+   "accession": "0000320193-25-000073",
+   "filed": "2025-08-01",
+   "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000073/aapl-20250628.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0000320193",
+    "startdate": "2024-09-29",
+    "enddate": "2025-06-28",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:RetainedEarningsMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "69,874",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-273"
+  },
+  {
+   "ticker": "AAPL",
+   "accession": "0000320193-25-000073",
+   "filed": "2025-08-01",
+   "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000073/aapl-20250628.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0000320193",
+    "startdate": "2023-10-01",
+    "enddate": "2024-06-29",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:RetainedEarningsMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "70,611",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-274"
+  },
+  {
+   "ticker": "AAPL",
+   "accession": "0000320193-25-000073",
+   "filed": "2025-08-01",
+   "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000073/aapl-20250628.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0000320193",
+    "startdate": "2024-09-29",
+    "enddate": "2025-06-28",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "70,579",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-339"
+  },
+  {
+   "ticker": "AAPL",
+   "accession": "0000320193-25-000073",
+   "filed": "2025-08-01",
+   "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000073/aapl-20250628.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0000320193",
+    "startdate": "2023-10-01",
+    "enddate": "2024-06-29",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "69,866",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-340"
+  },
+  {
+   "ticker": "AAPL",
+   "accession": "0000320193-25-000073",
+   "filed": "2025-08-01",
+   "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000073/aapl-20250628.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodShares",
+   "context": {
+    "identifier": "0000320193",
+    "startdate": "2024-09-29",
+    "enddate": "2025-06-28",
+    "dimensions": []
+   },
+   "unit": "shares",
+   "raw": "312",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-677"
+  },
+  {
+   "ticker": "AAPL",
+   "accession": "0000320193-25-000073",
+   "filed": "2025-08-01",
+   "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000073/aapl-20250628.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0000320193",
+    "startdate": "2024-09-29",
+    "enddate": "2025-06-28",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "69.3",
+   "scale": "9",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-678"
+  }
+ ],
+ "evidence": {
+  "form": "10-Q",
+  "period": "2025-06-28",
+  "filed": "2025-08-01",
+  "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000073/aapl-20250628.htm",
+  "currency": "USD",
+  "tables": [
+   [
+    [
+     "Periods",
+     "",
+     "Total Number of Shares Purchased",
+     "",
+     "Average Price Paid Per Share",
+     "",
+     "Total Number of Shares Purchased as Part of Publicly Announced Plans or Programs",
+     "",
+     "Approximate Dollar Value of Shares That May Yet Be Purchased Under the Plans or Programs (1)"
+    ],
+    [
+     "March 30, 2025 to May 3, 2025:",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "Open market and privately negotiated purchases",
+     "",
+     "43,161",
+     "",
+     "",
+     "$",
+     "200.79",
+     "",
+     "",
+     "43,161",
+     "",
+     "",
+     ""
+    ],
+    [
+     "May 4, 2025 to May 31, 2025:",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "Open market and privately negotiated purchases",
+     "",
+     "28,223",
+     "",
+     "",
+     "$",
+     "203.17",
+     "",
+     "",
+     "28,223",
+     "",
+     "",
+     ""
+    ],
+    [
+     "June 1, 2025 to June 28, 2025:",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "Open market and privately negotiated purchases",
+     "",
+     "32,880",
+     "",
+     "",
+     "$",
+     "200.73",
+     "",
+     "",
+     "32,880",
+     "",
+     "",
+     ""
+    ],
+    [
+     "Total",
+     "",
+     "104,264",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "$",
+     "119,779",
+     ""
+    ]
+   ]
+  ],
+  "passages": [
+   "During the nine months ended June 28, 2025, the Company repurchased 312 million shares of its common stock for $ 69.3 billion. The Company’s share repurchase programs do not obligate the Company to acquire a minimum amount of shares. Under the programs, shares may be repurchased in privately negotiated or open market transactions, including under plans complying with Rule 10b5-1 under the Securities Exchange Act of 1934, as amended (the “Exchange Act”).",
+   "In addition to its contractual cash requirements, the Company has authorized share repurchase programs. The programs do not obligate the Company to acquire a minimum amount of shares. As of June 28, 2025, the Company’s quarterly cash dividend was $0.26 per share. The Company intends to increase its dividend on an annual basis, subject to declaration by the Board of Directors.",
+   "During the third quarter of 2025, the Company repurchased $21.0 billion of its common stock and paid dividends and dividend equivalents of $3.9 billion.",
+   "(1) On May 2, 2024, the Company announced a program to repurchase up to $110 billion of the Company’s common stock. As of June 28, 2025, remaining availability under the May 2024 program was $19.8 billion. On May 1, 2025, the Company announced an additional program to repurchase up to $100 billion of the Company’s common stock. The programs do not obligate the Company to acquire a minimum amount of shares. Under the programs, shares may be repurchased in privately negotiated or open market transactions, including under plans complying with Rule 10b5-1 under the Exchange Act."
+  ]
+ },
+ "recovered_rows": [],
+ "diagnostic_version": 2
+}

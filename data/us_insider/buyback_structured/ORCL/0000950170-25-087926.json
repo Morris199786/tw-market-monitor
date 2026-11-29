@@ -1,0 +1,960 @@
+{
+ "ticker": "ORCL",
+ "filing": {
+  "accession": "0000950170-25-087926",
+  "form": "10-K",
+  "filed": "2025-06-18",
+  "period": "2025-05-31",
+  "url": "https://www.sec.gov/Archives/edgar/data/1341439/000095017025087926/orcl-20250531.htm",
+  "items": "",
+  "review_status": "pending",
+  "cik": 1341439
+ },
+ "status": "extracted",
+ "rows": [
+  {
+   "ticker": "ORCL",
+   "kind": "payments",
+   "value": 600000000.0,
+   "unit": "USD",
+   "start": "2024-06-01",
+   "end": "2025-05-31",
+   "filed": "2025-06-18",
+   "url": "https://www.sec.gov/Archives/edgar/data/1341439/000095017025087926/orcl-20250531.htm",
+   "accession": "0000950170-25-087926",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "ORCL",
+    "accession": "0000950170-25-087926",
+    "filed": "2025-06-18",
+    "url": "https://www.sec.gov/Archives/edgar/data/1341439/000095017025087926/orcl-20250531.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0001341439",
+     "startdate": "2024-06-01",
+     "enddate": "2025-05-31",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "600",
+    "scale": "6",
+    "sign": null,
+    "format": "ixt:num-dot-decimal",
+    "fact_id": "F_ee657a55-ef31-4e89-9111-91fd5925360c"
+   }
+  },
+  {
+   "ticker": "ORCL",
+   "kind": "payments",
+   "value": 1202000000.0,
+   "unit": "USD",
+   "start": "2023-06-01",
+   "end": "2024-05-31",
+   "filed": "2025-06-18",
+   "url": "https://www.sec.gov/Archives/edgar/data/1341439/000095017025087926/orcl-20250531.htm",
+   "accession": "0000950170-25-087926",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "ORCL",
+    "accession": "0000950170-25-087926",
+    "filed": "2025-06-18",
+    "url": "https://www.sec.gov/Archives/edgar/data/1341439/000095017025087926/orcl-20250531.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0001341439",
+     "startdate": "2023-06-01",
+     "enddate": "2024-05-31",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "1,202",
+    "scale": "6",
+    "sign": null,
+    "format": "ixt:num-dot-decimal",
+    "fact_id": "F_4fc7f5ac-ea9e-4d87-8da2-7ddbf6e9ca2e"
+   }
+  },
+  {
+   "ticker": "ORCL",
+   "kind": "payments",
+   "value": 1300000000.0,
+   "unit": "USD",
+   "start": "2022-06-01",
+   "end": "2023-05-31",
+   "filed": "2025-06-18",
+   "url": "https://www.sec.gov/Archives/edgar/data/1341439/000095017025087926/orcl-20250531.htm",
+   "accession": "0000950170-25-087926",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "ORCL",
+    "accession": "0000950170-25-087926",
+    "filed": "2025-06-18",
+    "url": "https://www.sec.gov/Archives/edgar/data/1341439/000095017025087926/orcl-20250531.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0001341439",
+     "startdate": "2022-06-01",
+     "enddate": "2023-05-31",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "1,300",
+    "scale": "6",
+    "sign": null,
+    "format": "ixt:num-dot-decimal",
+    "fact_id": "F_54b6b4b0-dba0-4175-8acf-6babd44a5182"
+   }
+  }
+ ],
+ "supplemental": [
+  {
+   "ticker": "ORCL",
+   "filed": "2025-06-18",
+   "url": "https://www.sec.gov/Archives/edgar/data/1341439/000095017025087926/orcl-20250531.htm",
+   "source": "sec_filing_text",
+   "taxonomy": "filing",
+   "evidence": "As of May 31, 2025, approximately $ 6.4 billion remained available for stock repurchases pursuant to our stock repurchase program.",
+   "kind": "remaining",
+   "value": 6400000000,
+   "unit": "USD",
+   "end": "2025-05-31",
+   "tag": "explicit_remaining",
+   "period_scope": "as_of",
+   "basis": "authorization"
+  }
+ ],
+ "candidates": [
+  {
+   "ticker": "ORCL",
+   "accession": "0000950170-25-087926",
+   "filed": "2025-06-18",
+   "url": "https://www.sec.gov/Archives/edgar/data/1341439/000095017025087926/orcl-20250531.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodShares",
+   "context": {
+    "identifier": "0001341439",
+    "startdate": "2022-06-01",
+    "enddate": "2023-05-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockIncludingAdditionalPaidInCapitalMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "17",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_eec69827-e2e8-47f1-86c5-49718f994533"
+  },
+  {
+   "ticker": "ORCL",
+   "accession": "0000950170-25-087926",
+   "filed": "2025-06-18",
+   "url": "https://www.sec.gov/Archives/edgar/data/1341439/000095017025087926/orcl-20250531.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001341439",
+    "startdate": "2022-06-01",
+    "enddate": "2023-05-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockIncludingAdditionalPaidInCapitalMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "166",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_9fbe3b9f-91b3-43e0-822d-4e0f91e1ddcd"
+  },
+  {
+   "ticker": "ORCL",
+   "accession": "0000950170-25-087926",
+   "filed": "2025-06-18",
+   "url": "https://www.sec.gov/Archives/edgar/data/1341439/000095017025087926/orcl-20250531.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001341439",
+    "startdate": "2022-06-01",
+    "enddate": "2023-05-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:RetainedEarningsMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "1,120",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_3b43ec91-727f-4a00-941f-15bb60c8b23a"
+  },
+  {
+   "ticker": "ORCL",
+   "accession": "0000950170-25-087926",
+   "filed": "2025-06-18",
+   "url": "https://www.sec.gov/Archives/edgar/data/1341439/000095017025087926/orcl-20250531.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001341439",
+    "startdate": "2022-06-01",
+    "enddate": "2023-05-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:AccumulatedOtherComprehensiveIncomeMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "—",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:fixed-zero",
+   "fact_id": "F_41984a74-e851-4a52-8bec-fb3de6dbf824"
+  },
+  {
+   "ticker": "ORCL",
+   "accession": "0000950170-25-087926",
+   "filed": "2025-06-18",
+   "url": "https://www.sec.gov/Archives/edgar/data/1341439/000095017025087926/orcl-20250531.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001341439",
+    "startdate": "2022-06-01",
+    "enddate": "2023-05-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:ParentMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "1,286",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_296f2966-4c8c-4382-8eb8-0868c1acfb7b"
+  },
+  {
+   "ticker": "ORCL",
+   "accession": "0000950170-25-087926",
+   "filed": "2025-06-18",
+   "url": "https://www.sec.gov/Archives/edgar/data/1341439/000095017025087926/orcl-20250531.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001341439",
+    "startdate": "2022-06-01",
+    "enddate": "2023-05-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:NoncontrollingInterestMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "—",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:fixed-zero",
+   "fact_id": "F_111380b4-244a-41a9-9eae-31d371c59139"
+  },
+  {
+   "ticker": "ORCL",
+   "accession": "0000950170-25-087926",
+   "filed": "2025-06-18",
+   "url": "https://www.sec.gov/Archives/edgar/data/1341439/000095017025087926/orcl-20250531.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001341439",
+    "startdate": "2022-06-01",
+    "enddate": "2023-05-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "1,286",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_c3c55b66-3891-439a-94c2-1a3030303828"
+  },
+  {
+   "ticker": "ORCL",
+   "accession": "0000950170-25-087926",
+   "filed": "2025-06-18",
+   "url": "https://www.sec.gov/Archives/edgar/data/1341439/000095017025087926/orcl-20250531.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodShares",
+   "context": {
+    "identifier": "0001341439",
+    "startdate": "2023-06-01",
+    "enddate": "2024-05-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockIncludingAdditionalPaidInCapitalMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "11",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_d5d138f5-80d7-490b-b3a3-ed52049d8bcb"
+  },
+  {
+   "ticker": "ORCL",
+   "accession": "0000950170-25-087926",
+   "filed": "2025-06-18",
+   "url": "https://www.sec.gov/Archives/edgar/data/1341439/000095017025087926/orcl-20250531.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001341439",
+    "startdate": "2023-06-01",
+    "enddate": "2024-05-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockIncludingAdditionalPaidInCapitalMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "117",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_f91d7b3d-2d69-4a0b-90db-ce436d651678"
+  },
+  {
+   "ticker": "ORCL",
+   "accession": "0000950170-25-087926",
+   "filed": "2025-06-18",
+   "url": "https://www.sec.gov/Archives/edgar/data/1341439/000095017025087926/orcl-20250531.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001341439",
+    "startdate": "2023-06-01",
+    "enddate": "2024-05-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:RetainedEarningsMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "1,083",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_930b6a60-ae6e-459e-9280-18b93be35dd3"
+  },
+  {
+   "ticker": "ORCL",
+   "accession": "0000950170-25-087926",
+   "filed": "2025-06-18",
+   "url": "https://www.sec.gov/Archives/edgar/data/1341439/000095017025087926/orcl-20250531.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001341439",
+    "startdate": "2023-06-01",
+    "enddate": "2024-05-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:AccumulatedOtherComprehensiveIncomeMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "—",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:fixed-zero",
+   "fact_id": "F_cef4549c-1210-4a80-b0cb-beb5bad66757"
+  },
+  {
+   "ticker": "ORCL",
+   "accession": "0000950170-25-087926",
+   "filed": "2025-06-18",
+   "url": "https://www.sec.gov/Archives/edgar/data/1341439/000095017025087926/orcl-20250531.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001341439",
+    "startdate": "2023-06-01",
+    "enddate": "2024-05-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:ParentMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "1,200",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_54603568-c5ef-438e-81e2-f44f80fa23b8"
+  },
+  {
+   "ticker": "ORCL",
+   "accession": "0000950170-25-087926",
+   "filed": "2025-06-18",
+   "url": "https://www.sec.gov/Archives/edgar/data/1341439/000095017025087926/orcl-20250531.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001341439",
+    "startdate": "2023-06-01",
+    "enddate": "2024-05-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:NoncontrollingInterestMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "—",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:fixed-zero",
+   "fact_id": "F_c31c183a-f39f-49af-bfda-a7e5bc40a4d6"
+  },
+  {
+   "ticker": "ORCL",
+   "accession": "0000950170-25-087926",
+   "filed": "2025-06-18",
+   "url": "https://www.sec.gov/Archives/edgar/data/1341439/000095017025087926/orcl-20250531.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001341439",
+    "startdate": "2023-06-01",
+    "enddate": "2024-05-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "1,200",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_72eea44d-6c64-4641-ba90-8ed2e745bd7b"
+  },
+  {
+   "ticker": "ORCL",
+   "accession": "0000950170-25-087926",
+   "filed": "2025-06-18",
+   "url": "https://www.sec.gov/Archives/edgar/data/1341439/000095017025087926/orcl-20250531.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodShares",
+   "context": {
+    "identifier": "0001341439",
+    "startdate": "2024-06-01",
+    "enddate": "2025-05-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockIncludingAdditionalPaidInCapitalMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "4",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_533cfa7b-4016-428a-9192-015c34c6a95e"
+  },
+  {
+   "ticker": "ORCL",
+   "accession": "0000950170-25-087926",
+   "filed": "2025-06-18",
+   "url": "https://www.sec.gov/Archives/edgar/data/1341439/000095017025087926/orcl-20250531.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001341439",
+    "startdate": "2024-06-01",
+    "enddate": "2025-05-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockIncludingAdditionalPaidInCapitalMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "47",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_232db012-33a6-42ad-a6c2-b98a2864c53a"
+  },
+  {
+   "ticker": "ORCL",
+   "accession": "0000950170-25-087926",
+   "filed": "2025-06-18",
+   "url": "https://www.sec.gov/Archives/edgar/data/1341439/000095017025087926/orcl-20250531.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001341439",
+    "startdate": "2024-06-01",
+    "enddate": "2025-05-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:RetainedEarningsMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "553",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_0649771b-3219-4ddd-8b86-0a1b08b7053e"
+  },
+  {
+   "ticker": "ORCL",
+   "accession": "0000950170-25-087926",
+   "filed": "2025-06-18",
+   "url": "https://www.sec.gov/Archives/edgar/data/1341439/000095017025087926/orcl-20250531.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001341439",
+    "startdate": "2024-06-01",
+    "enddate": "2025-05-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:AccumulatedOtherComprehensiveIncomeMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "—",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:fixed-zero",
+   "fact_id": "F_a0939437-2887-425d-b09a-fddbb70532b0"
+  },
+  {
+   "ticker": "ORCL",
+   "accession": "0000950170-25-087926",
+   "filed": "2025-06-18",
+   "url": "https://www.sec.gov/Archives/edgar/data/1341439/000095017025087926/orcl-20250531.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001341439",
+    "startdate": "2024-06-01",
+    "enddate": "2025-05-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:ParentMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "600",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_ef9f1bad-7e9e-44a9-9a7b-46219dc56b09"
+  },
+  {
+   "ticker": "ORCL",
+   "accession": "0000950170-25-087926",
+   "filed": "2025-06-18",
+   "url": "https://www.sec.gov/Archives/edgar/data/1341439/000095017025087926/orcl-20250531.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001341439",
+    "startdate": "2024-06-01",
+    "enddate": "2025-05-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:NoncontrollingInterestMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "—",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:fixed-zero",
+   "fact_id": "F_83aef7f4-ba39-4b9f-8984-237290c4070c"
+  },
+  {
+   "ticker": "ORCL",
+   "accession": "0000950170-25-087926",
+   "filed": "2025-06-18",
+   "url": "https://www.sec.gov/Archives/edgar/data/1341439/000095017025087926/orcl-20250531.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001341439",
+    "startdate": "2024-06-01",
+    "enddate": "2025-05-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "600",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_7609dc1e-9279-4ed3-82c1-8d6587da0e0a"
+  },
+  {
+   "ticker": "ORCL",
+   "accession": "0000950170-25-087926",
+   "filed": "2025-06-18",
+   "url": "https://www.sec.gov/Archives/edgar/data/1341439/000095017025087926/orcl-20250531.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001341439",
+    "startdate": "2024-06-01",
+    "enddate": "2025-05-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "600",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_ee657a55-ef31-4e89-9111-91fd5925360c"
+  },
+  {
+   "ticker": "ORCL",
+   "accession": "0000950170-25-087926",
+   "filed": "2025-06-18",
+   "url": "https://www.sec.gov/Archives/edgar/data/1341439/000095017025087926/orcl-20250531.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001341439",
+    "startdate": "2023-06-01",
+    "enddate": "2024-05-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "1,202",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_4fc7f5ac-ea9e-4d87-8da2-7ddbf6e9ca2e"
+  },
+  {
+   "ticker": "ORCL",
+   "accession": "0000950170-25-087926",
+   "filed": "2025-06-18",
+   "url": "https://www.sec.gov/Archives/edgar/data/1341439/000095017025087926/orcl-20250531.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001341439",
+    "startdate": "2022-06-01",
+    "enddate": "2023-05-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "1,300",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_54b6b4b0-dba0-4175-8acf-6babd44a5182"
+  },
+  {
+   "ticker": "ORCL",
+   "accession": "0000950170-25-087926",
+   "filed": "2025-06-18",
+   "url": "https://www.sec.gov/Archives/edgar/data/1341439/000095017025087926/orcl-20250531.htm",
+   "tag": "us-gaap:StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+   "context": {
+    "identifier": "0001341439",
+    "instant": "2025-05-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "6.4",
+   "scale": "9",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_16e50d00-9e44-4002-afc1-9f1e642ef2a9"
+  },
+  {
+   "ticker": "ORCL",
+   "accession": "0000950170-25-087926",
+   "filed": "2025-06-18",
+   "url": "https://www.sec.gov/Archives/edgar/data/1341439/000095017025087926/orcl-20250531.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodShares",
+   "context": {
+    "identifier": "0001341439",
+    "startdate": "2024-06-01",
+    "enddate": "2025-05-31",
+    "dimensions": []
+   },
+   "unit": "shares",
+   "raw": "3.9",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_09b5992a-4b9a-4b5b-8cc8-c194bdd73a2e"
+  },
+  {
+   "ticker": "ORCL",
+   "accession": "0000950170-25-087926",
+   "filed": "2025-06-18",
+   "url": "https://www.sec.gov/Archives/edgar/data/1341439/000095017025087926/orcl-20250531.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001341439",
+    "startdate": "2024-06-01",
+    "enddate": "2025-05-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "600",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_4495b207-ce7a-4b86-95ae-2a322d2c9871"
+  },
+  {
+   "ticker": "ORCL",
+   "accession": "0000950170-25-087926",
+   "filed": "2025-06-18",
+   "url": "https://www.sec.gov/Archives/edgar/data/1341439/000095017025087926/orcl-20250531.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodShares",
+   "context": {
+    "identifier": "0001341439",
+    "startdate": "2023-06-01",
+    "enddate": "2024-05-31",
+    "dimensions": []
+   },
+   "unit": "shares",
+   "raw": "10.6",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_5d180b7f-311e-438a-8733-898272305f53"
+  },
+  {
+   "ticker": "ORCL",
+   "accession": "0000950170-25-087926",
+   "filed": "2025-06-18",
+   "url": "https://www.sec.gov/Archives/edgar/data/1341439/000095017025087926/orcl-20250531.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001341439",
+    "startdate": "2023-06-01",
+    "enddate": "2024-05-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "1.2",
+   "scale": "9",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_008870c2-f6a4-42c8-ab7b-903e2cc889d9"
+  },
+  {
+   "ticker": "ORCL",
+   "accession": "0000950170-25-087926",
+   "filed": "2025-06-18",
+   "url": "https://www.sec.gov/Archives/edgar/data/1341439/000095017025087926/orcl-20250531.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodShares",
+   "context": {
+    "identifier": "0001341439",
+    "startdate": "2022-06-01",
+    "enddate": "2023-05-31",
+    "dimensions": []
+   },
+   "unit": "shares",
+   "raw": "17.0",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_ea4d6143-0868-4777-b3f8-14d52e2c64be"
+  },
+  {
+   "ticker": "ORCL",
+   "accession": "0000950170-25-087926",
+   "filed": "2025-06-18",
+   "url": "https://www.sec.gov/Archives/edgar/data/1341439/000095017025087926/orcl-20250531.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001341439",
+    "startdate": "2022-06-01",
+    "enddate": "2023-05-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "1.3",
+   "scale": "9",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "F_3c2130be-e982-4170-97eb-45288e04d249"
+  }
+ ],
+ "evidence": {
+  "form": "10-K",
+  "period": "2025-05-31",
+  "filed": "2025-06-18",
+  "url": "https://www.sec.gov/Archives/edgar/data/1341439/000095017025087926/orcl-20250531.htm",
+  "currency": "USD",
+  "tables": [
+   [
+    [
+     "(in millions, except per share amounts)",
+     "",
+     "Total Number of Shares Purchased",
+     "",
+     "",
+     "Average Price Paid per Share",
+     "",
+     "",
+     "Total Number of Shares Purchased as Part of Publicly Announced Program",
+     "",
+     "",
+     "Approximate Dollar Value of Shares that May Yet Be Purchased Under the Program",
+     ""
+    ],
+    [
+     "March 1, 2025—March 31, 2025",
+     "",
+     "",
+     "0.3",
+     "",
+     "",
+     "$",
+     "150.68",
+     "",
+     "",
+     "",
+     "0.3",
+     "",
+     "",
+     "$",
+     "6,462.3",
+     ""
+    ],
+    [
+     "April 1, 2025—April 30, 2025",
+     "",
+     "",
+     "0.4",
+     "",
+     "",
+     "$",
+     "133.53",
+     "",
+     "",
+     "",
+     "0.4",
+     "",
+     "",
+     "$",
+     "6,412.3",
+     ""
+    ],
+    [
+     "May 1, 2025—May 31, 2025",
+     "",
+     "",
+     "0.3",
+     "",
+     "",
+     "$",
+     "156.46",
+     "",
+     "",
+     "",
+     "0.3",
+     "",
+     "",
+     "$",
+     "6,362.3",
+     ""
+    ],
+    [
+     "Total",
+     "",
+     "",
+     "1.0",
+     "",
+     "",
+     "$",
+     "146.22",
+     "",
+     "",
+     "",
+     "1.0",
+     "",
+     "",
+     "",
+     ""
+    ]
+   ]
+  ],
+  "passages": [
+   "We cannot guarantee that our stock repurchase program will be fully implemented or that it will enhance long-term stockholder value. Our repurchase program does not have an expiration date and we are not obligated to repurchase a specified number or dollar value of shares. Further, our stock repurchase program may be accelerated, suspended, delayed or discontinued at any time. Our stock repurchase program may not enhance long-term stockholder value.",
+   "Our stock repurchase authorization does not have an expiration date and the pace of our repurchase activity will depend on factors such as our working capital needs, our cash requirements for acquisitions and dividend payments, our debt repayment obligations or repurchases of our debt, our stock price and economic and market conditions. Our stock repurchases may be effected from time to time through open market purchases or pursuant to a Rule 10b5-1 trading plan. Our stock repurchase program may be accelerated, suspended, delayed or discontinued at any time.",
+   "We issued the senior notes to repay all or a portion of senior notes due between November 2024 and July 2026, and to pay accrued interest and any related premiums, fees and expenses in connection therewith; to make scheduled payments of principal and interest on borrowings under our Term Loan Credit Agreement 2; to repay all or a portion of commercial paper notes outstanding; and to use any remaining net proceeds from the borrowing for general corporate purposes, which may include stock repurchases, payment of cash dividends on our common stock, repayment of other indebtedness and future acquisitions. Refer to Note 6 of Notes to Consolidated Financial Statements included elsewhere in this Annual Report for additional information.",
+   "Common Stock Repurchase Program : Our Board has approved a program for us to repurchase shares of our common stock. As of May 31, 2025, approximately $6.4 billion remained available for stock repurchases pursuant to our stock repurchase program. We repurchased 3.9 million shares for $600 million, 10.6 million shares for $1.2 billion and 17.0 million shares for $1.3 billion in fiscal 2025, 2024 and 2023, respectively. Our stock repurchase authorization does not have an expiration date and the pace of our repurchase activity will depend on factors such as our working capital needs, our cash requirements for acquisitions and dividend payments, our debt repayment obligations or repurchases of our debt, our stock price and economic and market conditions. Our stock repurchases may be effected from time to time through open market purchases or pursuant to a Rule 10b5-1 trading plan. Our stock repurchase program may be accelerated, suspended, delayed or discontinued at any time.",
+   "In fiscal 2025, we issued $ 14.0 billion of senior notes and intend to use the net proceeds from the issuance of the senior notes to repay all or a portion of senior notes due between November 2024 and July 2026, and to pay accrued interest and any related premiums, fees and expenses in connection therewith; to make scheduled payments of principal and interest on borrowings under the Term Loan Credit Agreement 2 (defined below); to repay all or a portion of commercial paper notes outstanding; and to use any remaining net proceeds from the borrowing for general corporate purposes, which may include stock repurchases, payment of cash dividends on our common stock, repayment of other indebtedness and future acquisitions. The interest is payable semi-annually for the fixed-rate senior notes and quarterly for the floating-rate senior notes. We may redeem some or all of the fixed-rate senior notes of each series prior to their maturity, subject to certain restrictions, and the payment of an applicable make-whole premium in certain instances.",
+   "Our Board of Directors (the Board) has approved a program for us to repurchase shares of our common stock. As of May 31, 2025, approximately $ 6.4 billion remained available for stock repurchases pursuant to our stock repurchase program. We repurchased 3.9 million shares for $ 600 million, 10.6 million shares for $ 1.2 billion and 17.0 million shares for $ 1.3 billion in fiscal 2025, 2024 and 2023, respectively, under the stock repurchase program."
+  ]
+ },
+ "recovered_rows": [
+  {
+   "ticker": "ORCL",
+   "kind": "remaining",
+   "value": 6400000000.0,
+   "unit": "USD",
+   "end": "2025-05-31",
+   "filed": "2025-06-18",
+   "url": "https://www.sec.gov/Archives/edgar/data/1341439/000095017025087926/orcl-20250531.htm",
+   "accession": "0000950170-25-087926",
+   "tag": "StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl_recovery",
+   "basis": "authorization",
+   "evidence": {
+    "ticker": "ORCL",
+    "accession": "0000950170-25-087926",
+    "filed": "2025-06-18",
+    "url": "https://www.sec.gov/Archives/edgar/data/1341439/000095017025087926/orcl-20250531.htm",
+    "tag": "us-gaap:StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+    "context": {
+     "identifier": "0001341439",
+     "instant": "2025-05-31",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "6.4",
+    "scale": "9",
+    "sign": null,
+    "format": "ixt:num-dot-decimal",
+    "fact_id": "F_16e50d00-9e44-4002-afc1-9f1e642ef2a9"
+   },
+   "period_scope": "as_of"
+  }
+ ],
+ "diagnostic_version": 2
+}

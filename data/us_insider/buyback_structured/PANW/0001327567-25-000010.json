@@ -1,0 +1,682 @@
+{
+ "ticker": "PANW",
+ "filing": {
+  "accession": "0001327567-25-000010",
+  "form": "10-Q",
+  "filed": "2025-02-14",
+  "period": "2025-01-31",
+  "url": "https://www.sec.gov/Archives/edgar/data/1327567/000132756725000010/panw-20250131.htm",
+  "items": "",
+  "review_status": "pending",
+  "cik": 1327567
+ },
+ "status": "extracted",
+ "rows": [
+  {
+   "ticker": "PANW",
+   "kind": "payments",
+   "value": 66700000.0,
+   "unit": "USD",
+   "start": "2023-08-01",
+   "end": "2024-01-31",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/1327567/000132756725000010/panw-20250131.htm",
+   "accession": "0001327567-25-000010",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "PANW",
+    "accession": "0001327567-25-000010",
+    "filed": "2025-02-14",
+    "url": "https://www.sec.gov/Archives/edgar/data/1327567/000132756725000010/panw-20250131.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0001327567",
+     "startdate": "2023-08-01",
+     "enddate": "2024-01-31",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "66.7",
+    "scale": "6",
+    "sign": null,
+    "format": null,
+    "fact_id": "f-391"
+   }
+  },
+  {
+   "ticker": "PANW",
+   "kind": "shares",
+   "value": 600000.0,
+   "unit": "shares",
+   "start": "2023-11-01",
+   "end": "2024-01-31",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/1327567/000132756725000010/panw-20250131.htm",
+   "accession": "0001327567-25-000010",
+   "tag": "StockRepurchasedDuringPeriodShares",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "reported_repurchase",
+   "evidence": {
+    "ticker": "PANW",
+    "accession": "0001327567-25-000010",
+    "filed": "2025-02-14",
+    "url": "https://www.sec.gov/Archives/edgar/data/1327567/000132756725000010/panw-20250131.htm",
+    "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+    "context": {
+     "identifier": "0001327567",
+     "startdate": "2023-11-01",
+     "enddate": "2024-01-31",
+     "dimensions": []
+    },
+    "unit": "shares",
+    "raw": "0.6",
+    "scale": "6",
+    "sign": null,
+    "format": null,
+    "fact_id": "f-1122"
+   }
+  },
+  {
+   "ticker": "PANW",
+   "kind": "shares",
+   "value": 600000.0,
+   "unit": "shares",
+   "start": "2023-08-01",
+   "end": "2024-01-31",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/1327567/000132756725000010/panw-20250131.htm",
+   "accession": "0001327567-25-000010",
+   "tag": "StockRepurchasedDuringPeriodShares",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "reported_repurchase",
+   "evidence": {
+    "ticker": "PANW",
+    "accession": "0001327567-25-000010",
+    "filed": "2025-02-14",
+    "url": "https://www.sec.gov/Archives/edgar/data/1327567/000132756725000010/panw-20250131.htm",
+    "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+    "context": {
+     "identifier": "0001327567",
+     "startdate": "2023-08-01",
+     "enddate": "2024-01-31",
+     "dimensions": []
+    },
+    "unit": "shares",
+    "raw": "0.6",
+    "scale": "6",
+    "sign": null,
+    "format": null,
+    "fact_id": "f-1123"
+   }
+  }
+ ],
+ "supplemental": [
+  {
+   "ticker": "PANW",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/1327567/000132756725000010/panw-20250131.htm",
+   "source": "sec_filing_text",
+   "taxonomy": "filing",
+   "evidence": "As of January 31, 2025, $1.0 billion remained available for future share repurchases under this repurchase program.",
+   "kind": "remaining",
+   "value": 1000000000,
+   "unit": "USD",
+   "end": "2025-01-31",
+   "tag": "explicit_remaining",
+   "period_scope": "as_of",
+   "basis": "authorization"
+  }
+ ],
+ "candidates": [
+  {
+   "ticker": "PANW",
+   "accession": "0001327567-25-000010",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/1327567/000132756725000010/panw-20250131.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodShares",
+   "context": {
+    "identifier": "0001327567",
+    "startdate": "2023-08-01",
+    "enddate": "2024-01-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "0.6",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-325"
+  },
+  {
+   "ticker": "PANW",
+   "accession": "0001327567-25-000010",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/1327567/000132756725000010/panw-20250131.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001327567",
+    "startdate": "2023-08-01",
+    "enddate": "2024-01-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockIncludingAdditionalPaidInCapitalMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "66.7",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-326"
+  },
+  {
+   "ticker": "PANW",
+   "accession": "0001327567-25-000010",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/1327567/000132756725000010/panw-20250131.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001327567",
+    "startdate": "2023-08-01",
+    "enddate": "2024-01-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "66.7",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-327"
+  },
+  {
+   "ticker": "PANW",
+   "accession": "0001327567-25-000010",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/1327567/000132756725000010/panw-20250131.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001327567",
+    "startdate": "2024-08-01",
+    "enddate": "2025-01-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "—",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:fixed-zero",
+   "fact_id": "f-390"
+  },
+  {
+   "ticker": "PANW",
+   "accession": "0001327567-25-000010",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/1327567/000132756725000010/panw-20250131.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001327567",
+    "startdate": "2023-08-01",
+    "enddate": "2024-01-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "66.7",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-391"
+  },
+  {
+   "ticker": "PANW",
+   "accession": "0001327567-25-000010",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/1327567/000132756725000010/panw-20250131.htm",
+   "tag": "panw:DebtInstrumentRepurchasePriceAsPercentageOfPrincipalAmountPlusAccruedAndUnpaidInterestInEventOfChange",
+   "context": {
+    "identifier": "0001327567",
+    "startdate": "2020-06-01",
+    "enddate": "2020-06-30",
+    "dimensions": [
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "panw:A2025NotesMember"
+     }
+    ]
+   },
+   "unit": "pure",
+   "raw": "100",
+   "scale": "-2",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1008"
+  },
+  {
+   "ticker": "PANW",
+   "accession": "0001327567-25-000010",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/1327567/000132756725000010/panw-20250131.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0001327567",
+    "instant": "2019-02-28",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "1.0",
+   "scale": "9",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1113"
+  },
+  {
+   "ticker": "PANW",
+   "accession": "0001327567-25-000010",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/1327567/000132756725000010/panw-20250131.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0001327567",
+    "instant": "2020-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "700.0",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1114"
+  },
+  {
+   "ticker": "PANW",
+   "accession": "0001327567-25-000010",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/1327567/000132756725000010/panw-20250131.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0001327567",
+    "instant": "2021-08-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "676.1",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1115"
+  },
+  {
+   "ticker": "PANW",
+   "accession": "0001327567-25-000010",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/1327567/000132756725000010/panw-20250131.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0001327567",
+    "instant": "2022-08-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "915.0",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1116"
+  },
+  {
+   "ticker": "PANW",
+   "accession": "0001327567-25-000010",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/1327567/000132756725000010/panw-20250131.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0001327567",
+    "instant": "2023-11-30",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "316.7",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1117"
+  },
+  {
+   "ticker": "PANW",
+   "accession": "0001327567-25-000010",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/1327567/000132756725000010/panw-20250131.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0001327567",
+    "instant": "2024-08-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "500.0",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1118"
+  },
+  {
+   "ticker": "PANW",
+   "accession": "0001327567-25-000010",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/1327567/000132756725000010/panw-20250131.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0001327567",
+    "instant": "2025-01-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "4.1",
+   "scale": "9",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1119"
+  },
+  {
+   "ticker": "PANW",
+   "accession": "0001327567-25-000010",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/1327567/000132756725000010/panw-20250131.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+   "context": {
+    "identifier": "0001327567",
+    "startdate": "2024-08-01",
+    "enddate": "2025-01-31",
+    "dimensions": []
+   },
+   "unit": "shares",
+   "raw": "no",
+   "scale": "0",
+   "sign": null,
+   "format": "ixt:fixed-zero",
+   "fact_id": "f-1120"
+  },
+  {
+   "ticker": "PANW",
+   "accession": "0001327567-25-000010",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/1327567/000132756725000010/panw-20250131.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+   "context": {
+    "identifier": "0001327567",
+    "startdate": "2024-11-01",
+    "enddate": "2025-01-31",
+    "dimensions": []
+   },
+   "unit": "shares",
+   "raw": "no",
+   "scale": "0",
+   "sign": null,
+   "format": "ixt:fixed-zero",
+   "fact_id": "f-1121"
+  },
+  {
+   "ticker": "PANW",
+   "accession": "0001327567-25-000010",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/1327567/000132756725000010/panw-20250131.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+   "context": {
+    "identifier": "0001327567",
+    "startdate": "2023-11-01",
+    "enddate": "2024-01-31",
+    "dimensions": []
+   },
+   "unit": "shares",
+   "raw": "0.6",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1122"
+  },
+  {
+   "ticker": "PANW",
+   "accession": "0001327567-25-000010",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/1327567/000132756725000010/panw-20250131.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+   "context": {
+    "identifier": "0001327567",
+    "startdate": "2023-08-01",
+    "enddate": "2024-01-31",
+    "dimensions": []
+   },
+   "unit": "shares",
+   "raw": "0.6",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1123"
+  },
+  {
+   "ticker": "PANW",
+   "accession": "0001327567-25-000010",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/1327567/000132756725000010/panw-20250131.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodValue",
+   "context": {
+    "identifier": "0001327567",
+    "startdate": "2023-08-01",
+    "enddate": "2024-01-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "66.7",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1124"
+  },
+  {
+   "ticker": "PANW",
+   "accession": "0001327567-25-000010",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/1327567/000132756725000010/panw-20250131.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodValue",
+   "context": {
+    "identifier": "0001327567",
+    "startdate": "2023-11-01",
+    "enddate": "2024-01-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "66.7",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1125"
+  },
+  {
+   "ticker": "PANW",
+   "accession": "0001327567-25-000010",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/1327567/000132756725000010/panw-20250131.htm",
+   "tag": "panw:StockRepurchasedDuringPeriodWeightedAveragePricePerShare",
+   "context": {
+    "identifier": "0001327567",
+    "startdate": "2023-11-01",
+    "enddate": "2024-01-31",
+    "dimensions": []
+   },
+   "unit": "USD/shares",
+   "raw": "113.34",
+   "scale": "0",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1126"
+  },
+  {
+   "ticker": "PANW",
+   "accession": "0001327567-25-000010",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/1327567/000132756725000010/panw-20250131.htm",
+   "tag": "panw:StockRepurchasedDuringPeriodWeightedAveragePricePerShare",
+   "context": {
+    "identifier": "0001327567",
+    "startdate": "2023-08-01",
+    "enddate": "2024-01-31",
+    "dimensions": []
+   },
+   "unit": "USD/shares",
+   "raw": "113.34",
+   "scale": "0",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1127"
+  },
+  {
+   "ticker": "PANW",
+   "accession": "0001327567-25-000010",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/1327567/000132756725000010/panw-20250131.htm",
+   "tag": "us-gaap:StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+   "context": {
+    "identifier": "0001327567",
+    "instant": "2025-01-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "1.0",
+   "scale": "9",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1128"
+  }
+ ],
+ "evidence": {
+  "form": "10-Q",
+  "period": "2025-01-31",
+  "filed": "2025-02-14",
+  "url": "https://www.sec.gov/Archives/edgar/data/1327567/000132756725000010/panw-20250131.htm",
+  "currency": "USD",
+  "tables": [],
+  "passages": [
+   "In February 2019, our board of directors authorized a $ 1.0 billion share repurchase program, which is funded from available working capital. In December 2020, August 2021, August 2022, November 2023, and August 2024, our board of directors authorized additional $ 700.0 million, $ 676.1 million, $ 915.0 million, $ 316.7 million and $ 500.0 million increases to this share repurchase program, respectively, bringing the total authorization under this share repurchase program to $ 4.1 billion (our “current authorization”). The expiration date of our current authorization was extended to December 31, 2025, and our repurchase program may be suspended or discontinued at any time. Repurchases may be made at management’s discretion from time to time on the open market, through privately negotiated transactions, transactions structured through investment banking institutions, block purchase techniques, 10b5-1 trading plans, or a combination of the foregoing.",
+   "We did no t repurchase shares of our common stock during the three and six months ended January 31, 2025. During the six months ended January 31, 2024, we repurchased and retired 0.6 million shares of our common stock under our current repurchase authorization for an aggregate purchase price of $ 66.7 million, including transaction costs, at an average price of $ 113.34 per share.",
+   "As of January 31, 2025, $ 1.0 billion remained available for future share repurchases under our current repurchase authorization. The total price of the shares repurchased and related transaction costs are reflected as a reduction to common stock and additional paid-in capital on our condensed consolidated balance sheets.",
+   "In February 2019, our board of directors authorized a $1.0 billion share repurchase program. In December 2020, August 2021, August 2022, November 2023, and August 2024, our board of directors authorized additional $700.0 million, $676.1 million, $915.0 million, $316.7 million and $500.0 million increases to this share repurchase program, respectively, bringing the total authorization under this share repurchase program to $4.1 billion. Repurchases will be funded from available working capital and may be made at management’s discretion from time to time. As of January 31, 2025, $1.0 billion remained available for future share repurchases under this repurchase program. The repurchase authorization will expire on December 31, 2025, and may be suspended or discontinued at any time without prior notice. Refer to Note 11. Stockholders’ Equity in Part I, Item 1 of this Quarterly Report on Form 10-Q for more information on this repurchase program.",
+   "As of January 31, 2025, we had $1.0 billion available under our share repurchase program which will expire on December 31, 2025 and may be suspended or discontinued at any time without prior notice. Although our board of directors has authorized a share repurchase program, we are not obligated to repurchase any specific dollar amount or to acquire any specific number of shares under the program. The share repurchase program could affect the price of our common stock, increase volatility, and diminish our cash reserves. In addition, the program may be suspended or terminated at any time, which may result in a decrease in the price of our common stock.",
+   "In February 2019, we announced that our board of directors authorized a $1.0 billion share repurchase program, which is funded from available working capital. In December 2020, August 2021, August 2022, November 2023, and August 2024, we announced additional $700.0 million, $676.1 million, $915.0 million, $316.7 million, and $500.0 million increases to this share repurchase program, respectively, bringing the total authorization to $4.1 billion, with $1.0 billion remaining as of January 31, 2025. The expiration date of this repurchase authorization was extended to December 31, 2025, and our repurchase program may be suspended or discontinued at any time. Repurchases under our program are to be made at management’s discretion on the open market, through privately negotiated transactions, transactions structured through investment banking institutions, block purchase techniques, 10b5-1 trading plans, or a combination of the foregoing. We did not repurchase shares of our common stock under our share repurchase program during the three months ended January 31, 2025."
+  ]
+ },
+ "recovered_rows": [
+  {
+   "ticker": "PANW",
+   "kind": "shares",
+   "value": 0,
+   "unit": "shares",
+   "end": "2025-01-31",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/1327567/000132756725000010/panw-20250131.htm",
+   "accession": "0001327567-25-000010",
+   "tag": "StockRepurchasedDuringPeriodShares",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl_recovery",
+   "basis": "reported_repurchase",
+   "evidence": {
+    "ticker": "PANW",
+    "accession": "0001327567-25-000010",
+    "filed": "2025-02-14",
+    "url": "https://www.sec.gov/Archives/edgar/data/1327567/000132756725000010/panw-20250131.htm",
+    "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+    "context": {
+     "identifier": "0001327567",
+     "startdate": "2024-08-01",
+     "enddate": "2025-01-31",
+     "dimensions": []
+    },
+    "unit": "shares",
+    "raw": "no",
+    "scale": "0",
+    "sign": null,
+    "format": "ixt:fixed-zero",
+    "fact_id": "f-1120"
+   },
+   "start": "2024-08-01"
+  },
+  {
+   "ticker": "PANW",
+   "kind": "shares",
+   "value": 0,
+   "unit": "shares",
+   "end": "2025-01-31",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/1327567/000132756725000010/panw-20250131.htm",
+   "accession": "0001327567-25-000010",
+   "tag": "StockRepurchasedDuringPeriodShares",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl_recovery",
+   "basis": "reported_repurchase",
+   "evidence": {
+    "ticker": "PANW",
+    "accession": "0001327567-25-000010",
+    "filed": "2025-02-14",
+    "url": "https://www.sec.gov/Archives/edgar/data/1327567/000132756725000010/panw-20250131.htm",
+    "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+    "context": {
+     "identifier": "0001327567",
+     "startdate": "2024-11-01",
+     "enddate": "2025-01-31",
+     "dimensions": []
+    },
+    "unit": "shares",
+    "raw": "no",
+    "scale": "0",
+    "sign": null,
+    "format": "ixt:fixed-zero",
+    "fact_id": "f-1121"
+   },
+   "start": "2024-11-01"
+  },
+  {
+   "ticker": "PANW",
+   "kind": "remaining",
+   "value": 1000000000.0,
+   "unit": "USD",
+   "end": "2025-01-31",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/1327567/000132756725000010/panw-20250131.htm",
+   "accession": "0001327567-25-000010",
+   "tag": "StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl_recovery",
+   "basis": "authorization",
+   "evidence": {
+    "ticker": "PANW",
+    "accession": "0001327567-25-000010",
+    "filed": "2025-02-14",
+    "url": "https://www.sec.gov/Archives/edgar/data/1327567/000132756725000010/panw-20250131.htm",
+    "tag": "us-gaap:StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+    "context": {
+     "identifier": "0001327567",
+     "instant": "2025-01-31",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "1.0",
+    "scale": "9",
+    "sign": null,
+    "format": "ixt:num-dot-decimal",
+    "fact_id": "f-1128"
+   },
+   "period_scope": "as_of"
+  }
+ ],
+ "diagnostic_version": 2
+}

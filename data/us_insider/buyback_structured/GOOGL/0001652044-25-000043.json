@@ -1,0 +1,703 @@
+{
+ "ticker": "GOOGL",
+ "filing": {
+  "accession": "0001652044-25-000043",
+  "form": "10-Q",
+  "filed": "2025-04-25",
+  "period": "2025-03-31",
+  "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000043/goog-20250331.htm",
+  "items": "",
+  "review_status": "pending",
+  "cik": 1652044
+ },
+ "status": "extracted",
+ "rows": [
+  {
+   "ticker": "GOOGL",
+   "kind": "payments",
+   "value": 15696000000.0,
+   "unit": "USD",
+   "start": "2024-01-01",
+   "end": "2024-03-31",
+   "filed": "2025-04-25",
+   "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000043/goog-20250331.htm",
+   "accession": "0001652044-25-000043",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "GOOGL",
+    "accession": "0001652044-25-000043",
+    "filed": "2025-04-25",
+    "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000043/goog-20250331.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0001652044",
+     "startdate": "2024-01-01",
+     "enddate": "2024-03-31",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "15,696",
+    "scale": "6",
+    "sign": null,
+    "format": "ixt:num-dot-decimal",
+    "fact_id": "f-282"
+   }
+  },
+  {
+   "ticker": "GOOGL",
+   "kind": "payments",
+   "value": 15068000000.0,
+   "unit": "USD",
+   "start": "2025-01-01",
+   "end": "2025-03-31",
+   "filed": "2025-04-25",
+   "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000043/goog-20250331.htm",
+   "accession": "0001652044-25-000043",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "GOOGL",
+    "accession": "0001652044-25-000043",
+    "filed": "2025-04-25",
+    "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000043/goog-20250331.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0001652044",
+     "startdate": "2025-01-01",
+     "enddate": "2025-03-31",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "15,068",
+    "scale": "6",
+    "sign": null,
+    "format": "ixt:num-dot-decimal",
+    "fact_id": "f-283"
+   }
+  }
+ ],
+ "supplemental": [],
+ "candidates": [
+  {
+   "ticker": "GOOGL",
+   "accession": "0001652044-25-000043",
+   "filed": "2025-04-25",
+   "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000043/goog-20250331.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodShares",
+   "context": {
+    "identifier": "0001652044",
+    "startdate": "2024-01-01",
+    "enddate": "2024-03-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockIncludingAdditionalPaidInCapitalMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "111",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-193"
+  },
+  {
+   "ticker": "GOOGL",
+   "accession": "0001652044-25-000043",
+   "filed": "2025-04-25",
+   "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000043/goog-20250331.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001652044",
+    "startdate": "2024-01-01",
+    "enddate": "2024-03-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockIncludingAdditionalPaidInCapitalMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "918",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-194"
+  },
+  {
+   "ticker": "GOOGL",
+   "accession": "0001652044-25-000043",
+   "filed": "2025-04-25",
+   "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000043/goog-20250331.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001652044",
+    "startdate": "2024-01-01",
+    "enddate": "2024-03-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:RetainedEarningsMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "15,139",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-195"
+  },
+  {
+   "ticker": "GOOGL",
+   "accession": "0001652044-25-000043",
+   "filed": "2025-04-25",
+   "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000043/goog-20250331.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001652044",
+    "startdate": "2024-01-01",
+    "enddate": "2024-03-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "16,057",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-196"
+  },
+  {
+   "ticker": "GOOGL",
+   "accession": "0001652044-25-000043",
+   "filed": "2025-04-25",
+   "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000043/goog-20250331.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodShares",
+   "context": {
+    "identifier": "0001652044",
+    "startdate": "2025-01-01",
+    "enddate": "2025-03-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockIncludingAdditionalPaidInCapitalMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "83",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-217"
+  },
+  {
+   "ticker": "GOOGL",
+   "accession": "0001652044-25-000043",
+   "filed": "2025-04-25",
+   "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000043/goog-20250331.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001652044",
+    "startdate": "2025-01-01",
+    "enddate": "2025-03-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockIncludingAdditionalPaidInCapitalMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "815",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-218"
+  },
+  {
+   "ticker": "GOOGL",
+   "accession": "0001652044-25-000043",
+   "filed": "2025-04-25",
+   "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000043/goog-20250331.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001652044",
+    "startdate": "2025-01-01",
+    "enddate": "2025-03-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:RetainedEarningsMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "14,486",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-219"
+  },
+  {
+   "ticker": "GOOGL",
+   "accession": "0001652044-25-000043",
+   "filed": "2025-04-25",
+   "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000043/goog-20250331.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001652044",
+    "startdate": "2025-01-01",
+    "enddate": "2025-03-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "15,301",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-220"
+  },
+  {
+   "ticker": "GOOGL",
+   "accession": "0001652044-25-000043",
+   "filed": "2025-04-25",
+   "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000043/goog-20250331.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001652044",
+    "startdate": "2024-01-01",
+    "enddate": "2024-03-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "15,696",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-282"
+  },
+  {
+   "ticker": "GOOGL",
+   "accession": "0001652044-25-000043",
+   "filed": "2025-04-25",
+   "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000043/goog-20250331.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001652044",
+    "startdate": "2025-01-01",
+    "enddate": "2025-03-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "15,068",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-283"
+  },
+  {
+   "ticker": "GOOGL",
+   "accession": "0001652044-25-000043",
+   "filed": "2025-04-25",
+   "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000043/goog-20250331.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001652044",
+    "startdate": "2025-01-01",
+    "enddate": "2025-03-31",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "goog:ShareRepurchaseProgramMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "15.3",
+   "scale": "9",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1014"
+  },
+  {
+   "ticker": "GOOGL",
+   "accession": "0001652044-25-000043",
+   "filed": "2025-04-25",
+   "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000043/goog-20250331.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0001652044",
+    "instant": "2024-04-30",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "goog:ShareRepurchaseProgramMember"
+     },
+     {
+      "axis": "us-gaap:StatementClassOfStockAxis",
+      "member": "goog:CapitalClassAAndCMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "70.0",
+   "scale": "9",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1015"
+  },
+  {
+   "ticker": "GOOGL",
+   "accession": "0001652044-25-000043",
+   "filed": "2025-04-25",
+   "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000043/goog-20250331.htm",
+   "tag": "us-gaap:StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+   "context": {
+    "identifier": "0001652044",
+    "instant": "2025-03-31",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "goog:ShareRepurchaseProgramMember"
+     },
+     {
+      "axis": "us-gaap:StatementClassOfStockAxis",
+      "member": "goog:CapitalClassAAndCMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "29.5",
+   "scale": "9",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1016"
+  },
+  {
+   "ticker": "GOOGL",
+   "accession": "0001652044-25-000043",
+   "filed": "2025-04-25",
+   "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000043/goog-20250331.htm",
+   "tag": "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "context": {
+    "identifier": "0001652044",
+    "instant": "2025-04-24",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "goog:ShareRepurchaseProgramMember"
+     },
+     {
+      "axis": "us-gaap:StatementClassOfStockAxis",
+      "member": "goog:CapitalClassAAndCMember"
+     },
+     {
+      "axis": "us-gaap:SubsequentEventTypeAxis",
+      "member": "us-gaap:SubsequentEventMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "70.0",
+   "scale": "9",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1017"
+  },
+  {
+   "ticker": "GOOGL",
+   "accession": "0001652044-25-000043",
+   "filed": "2025-04-25",
+   "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000043/goog-20250331.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodShares",
+   "context": {
+    "identifier": "0001652044",
+    "startdate": "2025-01-01",
+    "enddate": "2025-03-31",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "goog:ShareRepurchaseProgramMember"
+     },
+     {
+      "axis": "us-gaap:StatementClassOfStockAxis",
+      "member": "goog:CapitalClassAMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "15",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1019"
+  },
+  {
+   "ticker": "GOOGL",
+   "accession": "0001652044-25-000043",
+   "filed": "2025-04-25",
+   "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000043/goog-20250331.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001652044",
+    "startdate": "2025-01-01",
+    "enddate": "2025-03-31",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "goog:ShareRepurchaseProgramMember"
+     },
+     {
+      "axis": "us-gaap:StatementClassOfStockAxis",
+      "member": "goog:CapitalClassAMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "2,766",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1020"
+  },
+  {
+   "ticker": "GOOGL",
+   "accession": "0001652044-25-000043",
+   "filed": "2025-04-25",
+   "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000043/goog-20250331.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodShares",
+   "context": {
+    "identifier": "0001652044",
+    "startdate": "2025-01-01",
+    "enddate": "2025-03-31",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "goog:ShareRepurchaseProgramMember"
+     },
+     {
+      "axis": "us-gaap:StatementClassOfStockAxis",
+      "member": "goog:CapitalClassCMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "68",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1021"
+  },
+  {
+   "ticker": "GOOGL",
+   "accession": "0001652044-25-000043",
+   "filed": "2025-04-25",
+   "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000043/goog-20250331.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001652044",
+    "startdate": "2025-01-01",
+    "enddate": "2025-03-31",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "goog:ShareRepurchaseProgramMember"
+     },
+     {
+      "axis": "us-gaap:StatementClassOfStockAxis",
+      "member": "goog:CapitalClassCMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "12,535",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1022"
+  },
+  {
+   "ticker": "GOOGL",
+   "accession": "0001652044-25-000043",
+   "filed": "2025-04-25",
+   "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000043/goog-20250331.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodShares",
+   "context": {
+    "identifier": "0001652044",
+    "startdate": "2025-01-01",
+    "enddate": "2025-03-31",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "goog:ShareRepurchaseProgramMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "83",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1023"
+  },
+  {
+   "ticker": "GOOGL",
+   "accession": "0001652044-25-000043",
+   "filed": "2025-04-25",
+   "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000043/goog-20250331.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001652044",
+    "startdate": "2025-01-01",
+    "enddate": "2025-03-31",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "goog:ShareRepurchaseProgramMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "15,301",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1024"
+  }
+ ],
+ "evidence": {
+  "form": "10-Q",
+  "period": "2025-03-31",
+  "filed": "2025-04-25",
+  "url": "https://www.sec.gov/Archives/edgar/data/1652044/000165204425000043/goog-20250331.htm",
+  "currency": "USD",
+  "tables": [
+   [
+    [
+     "Period",
+     "",
+     "Total Number of Class A Shares Purchased (in thousands) (1)",
+     "",
+     "Total Number of Class C Shares Purchased (in thousands) (1)",
+     "",
+     "Average Price Paid per Class A Share (2)",
+     "",
+     "Average Price Paid per Class C Share (2)",
+     "",
+     "Total Number of Shares Purchased as Part of Publicly Announced Programs (in thousands) (1)",
+     "",
+     "Approximate Dollar Value of Shares that May Yet Be Purchased Under the Program (in millions)"
+    ],
+    [
+     "January 1 - 31",
+     "",
+     "3,884",
+     "",
+     "",
+     "21,503",
+     "",
+     "",
+     "$",
+     "197.44",
+     "",
+     "",
+     "$",
+     "198.13",
+     "",
+     "",
+     "25,387",
+     "",
+     "",
+     "$",
+     "39,708",
+     ""
+    ],
+    [
+     "February 1 - 28",
+     "",
+     "4,749",
+     "",
+     "",
+     "22,382",
+     "",
+     "",
+     "$",
+     "185.61",
+     "",
+     "",
+     "$",
+     "187.68",
+     "",
+     "",
+     "27,131",
+     "",
+     "",
+     "$",
+     "34,662",
+     ""
+    ],
+    [
+     "March 1 - 31",
+     "",
+     "6,707",
+     "",
+     "",
+     "24,239",
+     "",
+     "",
+     "$",
+     "166.64",
+     "",
+     "",
+     "$",
+     "168.09",
+     "",
+     "",
+     "30,946",
+     "",
+     "",
+     "$",
+     "29,504",
+     ""
+    ],
+    [
+     "Total",
+     "",
+     "15,340",
+     "",
+     "",
+     "68,124",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "83,464",
+     "",
+     "",
+     ""
+    ]
+   ]
+  ],
+  "passages": [
+   "In the three months ended March 31, 2025, we continued to repurchase both Class A and Class C shares in a manner deemed in the best interest of the company and its stockholders, taking into account the economic cost and prevailing market conditions, including the relative trading prices and volu mes of the Class A and Class C shares. During the three months ended March 31, 2025, we repurchased $ 15.3 billion of Alphabet's Class A and Class C shares.",
+   "In April 2024, the Board of Directors of Alphabet authorized the company to repurchase up to $ 70.0 billion of its Class A and Class C shares. As of March 31, 2025, $ 29.5 billion remained available for Class A and Class C share repurchases. In April 2025, the Board of Directors of Alphabet authorized the company to repurchase up to an additional $ 70.0 billion of Class A and Class C shares.",
+   "The following table presents Class A and Class C shares repurchased and subsequently retired (in millions):",
+   "Repurchases are executed from time to time, subject to general business and market conditions and other investment opportunities, through open market purchases or privately negotiated transactions, including through Rule 10b5-1 plans. The repurchase program does not have an expiration date.",
+   "During the three months ended March 31, 2025, we repurchased and subsequently retired 83 million shares for $15.3 billion.",
+   "In April 2024, the Board of Directors of Alphabet authorized the company to repurchase up to $70.0 billion of its Class A and Class C shares. As of March 31, 2025 , $29.5 billion remained available for Class A and Class C share repurchases. In April 2025, the Board of Directors of Alphabet authorized the company to repurchase up to an additional $70.0 billion of Class A and Class C shares.",
+   "(1) Repurchases are being executed from time to time, subject to general business and market conditions and other investment opportunities, through open market purchases or privately negotiated transactions, including through Rule 10b5-1 plans. The repurchase program does not have an expiration date. For additional information related to share repurchases, see Note 11 of the Notes to Consolidated Financial Statements included in Part I, Item 1 of this Quarterly Report on Form 10-Q."
+  ]
+ },
+ "recovered_rows": [],
+ "diagnostic_version": 2
+}

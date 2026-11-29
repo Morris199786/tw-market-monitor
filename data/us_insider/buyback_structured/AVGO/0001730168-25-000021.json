@@ -1,0 +1,219 @@
+{
+ "ticker": "AVGO",
+ "filing": {
+  "accession": "0001730168-25-000021",
+  "form": "10-Q",
+  "filed": "2025-03-12",
+  "period": "2025-02-02",
+  "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016825000021/avgo-20250202.htm",
+  "items": "",
+  "review_status": "pending",
+  "cik": 1730168
+ },
+ "status": "extracted",
+ "rows": [
+  {
+   "ticker": "AVGO",
+   "kind": "payments",
+   "value": 7176000000.0,
+   "unit": "USD",
+   "start": "2023-10-30",
+   "end": "2024-02-04",
+   "filed": "2025-03-12",
+   "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016825000021/avgo-20250202.htm",
+   "accession": "0001730168-25-000021",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "AVGO",
+    "accession": "0001730168-25-000021",
+    "filed": "2025-03-12",
+    "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016825000021/avgo-20250202.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0001730168",
+     "startdate": "2023-10-30",
+     "enddate": "2024-02-04",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "7,176",
+    "scale": "6",
+    "sign": null,
+    "format": "ixt:num-dot-decimal",
+    "fact_id": "f-221"
+   }
+  }
+ ],
+ "supplemental": [],
+ "candidates": [
+  {
+   "ticker": "AVGO",
+   "accession": "0001730168-25-000021",
+   "filed": "2025-03-12",
+   "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016825000021/avgo-20250202.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001730168",
+    "startdate": "2024-11-04",
+    "enddate": "2025-02-02",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "—",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:fixed-zero",
+   "fact_id": "f-220"
+  },
+  {
+   "ticker": "AVGO",
+   "accession": "0001730168-25-000021",
+   "filed": "2025-03-12",
+   "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016825000021/avgo-20250202.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001730168",
+    "startdate": "2023-10-30",
+    "enddate": "2024-02-04",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "7,176",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-221"
+  },
+  {
+   "ticker": "AVGO",
+   "accession": "0001730168-25-000021",
+   "filed": "2025-03-12",
+   "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016825000021/avgo-20250202.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodShares",
+   "context": {
+    "identifier": "0001730168",
+    "startdate": "2023-10-30",
+    "enddate": "2024-02-04",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "67",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-284"
+  },
+  {
+   "ticker": "AVGO",
+   "accession": "0001730168-25-000021",
+   "filed": "2025-03-12",
+   "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016825000021/avgo-20250202.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001730168",
+    "startdate": "2023-10-30",
+    "enddate": "2024-02-04",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "—",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:fixed-zero",
+   "fact_id": "f-285"
+  },
+  {
+   "ticker": "AVGO",
+   "accession": "0001730168-25-000021",
+   "filed": "2025-03-12",
+   "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016825000021/avgo-20250202.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001730168",
+    "startdate": "2023-10-30",
+    "enddate": "2024-02-04",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:AdditionalPaidInCapitalMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "5,655",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-286"
+  },
+  {
+   "ticker": "AVGO",
+   "accession": "0001730168-25-000021",
+   "filed": "2025-03-12",
+   "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016825000021/avgo-20250202.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001730168",
+    "startdate": "2023-10-30",
+    "enddate": "2024-02-04",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:RetainedEarningsMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "1,572",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-287"
+  },
+  {
+   "ticker": "AVGO",
+   "accession": "0001730168-25-000021",
+   "filed": "2025-03-12",
+   "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016825000021/avgo-20250202.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001730168",
+    "startdate": "2023-10-30",
+    "enddate": "2024-02-04",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "7,227",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-288"
+  }
+ ],
+ "evidence": {
+  "form": "10-Q",
+  "period": "2025-02-02",
+  "filed": "2025-03-12",
+  "url": "https://www.sec.gov/Archives/edgar/data/1730168/000173016825000021/avgo-20250202.htm",
+  "currency": "USD",
+  "tables": [],
+  "passages": [
+   "Cash flows from financing activities primarily consist of proceeds and payments related to our borrowings, dividend payments, employee withholding tax payments related to net settled equity awards and authorized stock repurchases. The $24,317 million decrease in cash flows from financing activities during the fiscal quarter ended February 2, 2025 compared to the prior year fiscal period was primarily due to a $23,044 million decrease in net proceeds from borrowings, a $7,156 million increase in payments on debt obligations, a $922 million increase in employee withholding tax payments related to net settled equity awards, and a $339 million increase in dividend payments, offset in part by $7,176 million in stock repurchases in the prior year fiscal period."
+  ]
+ },
+ "recovered_rows": [],
+ "diagnostic_version": 2
+}

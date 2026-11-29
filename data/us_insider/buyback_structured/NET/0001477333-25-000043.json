@@ -1,0 +1,327 @@
+{
+ "ticker": "NET",
+ "filing": {
+  "accession": "0001477333-25-000043",
+  "form": "10-K",
+  "filed": "2025-02-20",
+  "period": "2024-12-31",
+  "url": "https://www.sec.gov/Archives/edgar/data/1477333/000147733325000043/cloud-20241231.htm",
+  "items": "",
+  "review_status": "pending",
+  "cik": 1477333
+ },
+ "status": "extracted",
+ "rows": [
+  {
+   "ticker": "NET",
+   "kind": "payments",
+   "value": 34000.0,
+   "unit": "USD",
+   "start": "2023-01-01",
+   "end": "2023-12-31",
+   "filed": "2025-02-20",
+   "url": "https://www.sec.gov/Archives/edgar/data/1477333/000147733325000043/cloud-20241231.htm",
+   "accession": "0001477333-25-000043",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "NET",
+    "accession": "0001477333-25-000043",
+    "filed": "2025-02-20",
+    "url": "https://www.sec.gov/Archives/edgar/data/1477333/000147733325000043/cloud-20241231.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0001477333",
+     "startdate": "2023-01-01",
+     "enddate": "2023-12-31",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "34",
+    "scale": "3",
+    "sign": null,
+    "format": null,
+    "fact_id": "f-465"
+   }
+  },
+  {
+   "ticker": "NET",
+   "kind": "payments",
+   "value": 3000.0,
+   "unit": "USD",
+   "start": "2022-01-01",
+   "end": "2022-12-31",
+   "filed": "2025-02-20",
+   "url": "https://www.sec.gov/Archives/edgar/data/1477333/000147733325000043/cloud-20241231.htm",
+   "accession": "0001477333-25-000043",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "NET",
+    "accession": "0001477333-25-000043",
+    "filed": "2025-02-20",
+    "url": "https://www.sec.gov/Archives/edgar/data/1477333/000147733325000043/cloud-20241231.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0001477333",
+     "startdate": "2022-01-01",
+     "enddate": "2022-12-31",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "3",
+    "scale": "3",
+    "sign": null,
+    "format": null,
+    "fact_id": "f-466"
+   }
+  }
+ ],
+ "supplemental": [],
+ "candidates": [
+  {
+   "ticker": "NET",
+   "accession": "0001477333-25-000043",
+   "filed": "2025-02-20",
+   "url": "https://www.sec.gov/Archives/edgar/data/1477333/000147733325000043/cloud-20241231.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+   "context": {
+    "identifier": "0001477333",
+    "startdate": "2022-01-01",
+    "enddate": "2022-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockMember"
+     },
+     {
+      "axis": "us-gaap:StatementClassOfStockAxis",
+      "member": "us-gaap:CommonClassAMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "1",
+   "scale": "3",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-242"
+  },
+  {
+   "ticker": "NET",
+   "accession": "0001477333-25-000043",
+   "filed": "2025-02-20",
+   "url": "https://www.sec.gov/Archives/edgar/data/1477333/000147733325000043/cloud-20241231.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+   "context": {
+    "identifier": "0001477333",
+    "startdate": "2023-01-01",
+    "enddate": "2023-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockMember"
+     },
+     {
+      "axis": "us-gaap:StatementClassOfStockAxis",
+      "member": "us-gaap:CommonClassAMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "17",
+   "scale": "3",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-284"
+  },
+  {
+   "ticker": "NET",
+   "accession": "0001477333-25-000043",
+   "filed": "2025-02-20",
+   "url": "https://www.sec.gov/Archives/edgar/data/1477333/000147733325000043/cloud-20241231.htm",
+   "tag": "cloud:PaymentsForRepurchasesAndConversionsOfConvertibleNotes",
+   "context": {
+    "identifier": "0001477333",
+    "startdate": "2024-01-01",
+    "enddate": "2024-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "—",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:fixed-zero",
+   "fact_id": "f-452"
+  },
+  {
+   "ticker": "NET",
+   "accession": "0001477333-25-000043",
+   "filed": "2025-02-20",
+   "url": "https://www.sec.gov/Archives/edgar/data/1477333/000147733325000043/cloud-20241231.htm",
+   "tag": "cloud:PaymentsForRepurchasesAndConversionsOfConvertibleNotes",
+   "context": {
+    "identifier": "0001477333",
+    "startdate": "2023-01-01",
+    "enddate": "2023-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "207,649",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-453"
+  },
+  {
+   "ticker": "NET",
+   "accession": "0001477333-25-000043",
+   "filed": "2025-02-20",
+   "url": "https://www.sec.gov/Archives/edgar/data/1477333/000147733325000043/cloud-20241231.htm",
+   "tag": "cloud:PaymentsForRepurchasesAndConversionsOfConvertibleNotes",
+   "context": {
+    "identifier": "0001477333",
+    "startdate": "2022-01-01",
+    "enddate": "2022-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "16,571",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-454"
+  },
+  {
+   "ticker": "NET",
+   "accession": "0001477333-25-000043",
+   "filed": "2025-02-20",
+   "url": "https://www.sec.gov/Archives/edgar/data/1477333/000147733325000043/cloud-20241231.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001477333",
+    "startdate": "2024-01-01",
+    "enddate": "2024-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "—",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:fixed-zero",
+   "fact_id": "f-464"
+  },
+  {
+   "ticker": "NET",
+   "accession": "0001477333-25-000043",
+   "filed": "2025-02-20",
+   "url": "https://www.sec.gov/Archives/edgar/data/1477333/000147733325000043/cloud-20241231.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001477333",
+    "startdate": "2023-01-01",
+    "enddate": "2023-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "34",
+   "scale": "3",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-465"
+  },
+  {
+   "ticker": "NET",
+   "accession": "0001477333-25-000043",
+   "filed": "2025-02-20",
+   "url": "https://www.sec.gov/Archives/edgar/data/1477333/000147733325000043/cloud-20241231.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001477333",
+    "startdate": "2022-01-01",
+    "enddate": "2022-12-31",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "3",
+   "scale": "3",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-466"
+  },
+  {
+   "ticker": "NET",
+   "accession": "0001477333-25-000043",
+   "filed": "2025-02-20",
+   "url": "https://www.sec.gov/Archives/edgar/data/1477333/000147733325000043/cloud-20241231.htm",
+   "tag": "us-gaap:DebtInstrumentRepurchasedFaceAmount",
+   "context": {
+    "identifier": "0001477333",
+    "instant": "2021-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "cloud:SeniorConvertibleNotesDue2025Member"
+     },
+     {
+      "axis": "us-gaap:LongtermDebtTypeAxis",
+      "member": "us-gaap:ConvertibleDebtMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "400.0",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-908"
+  },
+  {
+   "ticker": "NET",
+   "accession": "0001477333-25-000043",
+   "filed": "2025-02-20",
+   "url": "https://www.sec.gov/Archives/edgar/data/1477333/000147733325000043/cloud-20241231.htm",
+   "tag": "us-gaap:DebtInstrumentRepurchasedFaceAmount",
+   "context": {
+    "identifier": "0001477333",
+    "instant": "2023-12-31",
+    "dimensions": [
+     {
+      "axis": "us-gaap:DebtInstrumentAxis",
+      "member": "cloud:SeniorConvertibleNotesDue2025Member"
+     },
+     {
+      "axis": "us-gaap:LongtermDebtTypeAxis",
+      "member": "us-gaap:ConvertibleDebtMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "123.0",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-921"
+  }
+ ],
+ "evidence": {
+  "form": "10-K",
+  "period": "2024-12-31",
+  "filed": "2025-02-20",
+  "url": "https://www.sec.gov/Archives/edgar/data/1477333/000147733325000043/cloud-20241231.htm",
+  "currency": "USD",
+  "tables": [],
+  "passages": [
+   "Transactions involving contemporaneous exchanges of cash between the same debtor and creditor in connection with the issuance of a new debt obligation and satisfaction of an existing debt obligation by the debtor are evaluated as a modification or an exchange transaction depending on whether the exchange is determined to have substantially different terms. For exchange transactions that are considered an extinguishment of debt, the total consideration for such an exchange is separated into liability and equity components by estimating the fair value of a similar liability without a conversion option and assigning the residual value to the equity component. The gain or loss on extinguishment of the debt is subsequently determined by comparing repurchase consideration allocated to the liability component to the sum of the carrying value of the liability component, net of the proportionate amounts of unamortized debt discount and remaining unamortized debt issuance costs.",
+   "During the fiscal year ended December 31, 2023, the Company repurchased $ 123.0 million principal amount of the 2025 Notes (the 2025 Notes Repurchases) for approximately $ 172.7 million in cash, including approximately $ 0.5",
+   "The Company's 2019 Equity Incentive Plan (2019 Plan) provides for the granting of stock options, restricted stock, RSUs, stock appreciation rights, performance shares, PSUs, and performance awards for the Company's Class A common stock to the Company's employees, directors, and consultants. The maximum number of shares of Class A common stock that may be issued under the 2019 Plan will not exceed 66,661,953 shares of the Company's Class A common stock. Stock-based awards under the 2019 Plan that expire or are forfeited, canceled, or repurchased generally are returned to the pool of shares of Class A common stock available for issuance under the 2019 Plan. In addition, the number of shares of the Company's Class A common stock reserved for issuance under the 2019 Plan will automatically increase on January 1 of each calendar year through January 1, 2029, in an amount equal to the least of (i) 29,335,000 shares, (ii) 5 % of the total number of shares of Class A and Class B common stock outstanding on December 31 of the fiscal year before the date of each automatic increase, or (iii) a lesser number of",
+   "The 2010 Plan was terminated prior to the effectiveness of the 2019 Plan and the Company ceased granting any additional awards under the 2010 Plan. All outstanding awards under the 2010 Plan at the time of the termination of the 2010 Plan remain subject to the terms of the 2010 Plan, and any shares underlying stock options that expire or terminate or are forfeited or repurchased by the Company under the 2010 Plan will be automatically transferred to the 2019 Plan."
+  ]
+ },
+ "recovered_rows": [],
+ "diagnostic_version": 2
+}

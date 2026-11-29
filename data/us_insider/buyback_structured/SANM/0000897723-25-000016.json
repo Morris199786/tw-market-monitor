@@ -1,0 +1,370 @@
+{
+ "ticker": "SANM",
+ "filing": {
+  "accession": "0000897723-25-000016",
+  "form": "10-Q",
+  "filed": "2025-04-28",
+  "period": "2025-03-29",
+  "url": "https://www.sec.gov/Archives/edgar/data/897723/000089772325000016/sanm-20250329.htm",
+  "items": "",
+  "review_status": "pending",
+  "cik": 897723
+ },
+ "status": "extracted",
+ "rows": [],
+ "supplemental": [
+  {
+   "ticker": "SANM",
+   "filed": "2025-04-28",
+   "url": "https://www.sec.gov/Archives/edgar/data/897723/000089772325000016/sanm-20250329.htm",
+   "source": "sec_filing_text",
+   "taxonomy": "filing",
+   "evidence": "During the six months ended March 29, 2025 and March 30, 2024, we repurchased 1 million and 2 million shares of our common stock for $100 million and $107 million, respectively, under stock repurchase programs authorized by our Board of Directors.",
+   "kind": "payments",
+   "value": 100000000,
+   "unit": "USD",
+   "end": "2025-03-29",
+   "tag": "explicit_payments",
+   "period_scope": "six months",
+   "basis": "reported_repurchase"
+  },
+  {
+   "ticker": "SANM",
+   "filed": "2025-04-28",
+   "url": "https://www.sec.gov/Archives/edgar/data/897723/000089772325000016/sanm-20250329.htm",
+   "source": "sec_filing_text",
+   "taxonomy": "filing",
+   "evidence": "As of March 29, 2025, an aggregate of $253 million remained available under these programs.",
+   "kind": "remaining",
+   "value": 253000000,
+   "unit": "USD",
+   "end": "2025-03-29",
+   "tag": "explicit_remaining",
+   "period_scope": "as_of",
+   "basis": "authorization"
+  }
+ ],
+ "candidates": [
+  {
+   "ticker": "SANM",
+   "accession": "0000897723-25-000016",
+   "filed": "2025-04-28",
+   "url": "https://www.sec.gov/Archives/edgar/data/897723/000089772325000016/sanm-20250329.htm",
+   "tag": "sanm:RepurchasesOfCommonStockIncludingExciseTax",
+   "context": {
+    "identifier": "0000897723",
+    "startdate": "2024-09-29",
+    "enddate": "2025-03-29",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "100,453",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-337"
+  },
+  {
+   "ticker": "SANM",
+   "accession": "0000897723-25-000016",
+   "filed": "2025-04-28",
+   "url": "https://www.sec.gov/Archives/edgar/data/897723/000089772325000016/sanm-20250329.htm",
+   "tag": "sanm:RepurchasesOfCommonStockIncludingExciseTax",
+   "context": {
+    "identifier": "0000897723",
+    "startdate": "2023-10-01",
+    "enddate": "2024-03-30",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "107,898",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-338"
+  },
+  {
+   "ticker": "SANM",
+   "accession": "0000897723-25-000016",
+   "filed": "2025-04-28",
+   "url": "https://www.sec.gov/Archives/edgar/data/897723/000089772325000016/sanm-20250329.htm",
+   "tag": "sanm:SharesRepurchased",
+   "context": {
+    "identifier": "0000897723",
+    "startdate": "2024-09-29",
+    "enddate": "2025-03-29",
+    "dimensions": []
+   },
+   "unit": "shares",
+   "raw": "1.2",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-631"
+  },
+  {
+   "ticker": "SANM",
+   "accession": "0000897723-25-000016",
+   "filed": "2025-04-28",
+   "url": "https://www.sec.gov/Archives/edgar/data/897723/000089772325000016/sanm-20250329.htm",
+   "tag": "sanm:SharesRepurchased",
+   "context": {
+    "identifier": "0000897723",
+    "startdate": "2023-10-01",
+    "enddate": "2024-03-30",
+    "dimensions": []
+   },
+   "unit": "shares",
+   "raw": "2.2",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-632"
+  },
+  {
+   "ticker": "SANM",
+   "accession": "0000897723-25-000016",
+   "filed": "2025-04-28",
+   "url": "https://www.sec.gov/Archives/edgar/data/897723/000089772325000016/sanm-20250329.htm",
+   "tag": "sanm:ShareRepurchases",
+   "context": {
+    "identifier": "0000897723",
+    "startdate": "2024-09-29",
+    "enddate": "2025-03-29",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "100",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-633"
+  },
+  {
+   "ticker": "SANM",
+   "accession": "0000897723-25-000016",
+   "filed": "2025-04-28",
+   "url": "https://www.sec.gov/Archives/edgar/data/897723/000089772325000016/sanm-20250329.htm",
+   "tag": "sanm:ShareRepurchases",
+   "context": {
+    "identifier": "0000897723",
+    "startdate": "2023-10-01",
+    "enddate": "2024-03-30",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "107",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-634"
+  },
+  {
+   "ticker": "SANM",
+   "accession": "0000897723-25-000016",
+   "filed": "2025-04-28",
+   "url": "https://www.sec.gov/Archives/edgar/data/897723/000089772325000016/sanm-20250329.htm",
+   "tag": "sanm:StockRepurchaseProgramAdditionalAuthorizedAmount",
+   "context": {
+    "identifier": "0000897723",
+    "startdate": "2024-12-29",
+    "enddate": "2025-03-29",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "300",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-635"
+  },
+  {
+   "ticker": "SANM",
+   "accession": "0000897723-25-000016",
+   "filed": "2025-04-28",
+   "url": "https://www.sec.gov/Archives/edgar/data/897723/000089772325000016/sanm-20250329.htm",
+   "tag": "us-gaap:StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+   "context": {
+    "identifier": "0000897723",
+    "instant": "2025-03-29",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "253",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-636"
+  }
+ ],
+ "evidence": {
+  "form": "10-Q",
+  "period": "2025-03-29",
+  "filed": "2025-04-28",
+  "url": "https://www.sec.gov/Archives/edgar/data/897723/000089772325000016/sanm-20250329.htm",
+  "currency": "USD",
+  "tables": [
+   [
+    [
+     "Period (1)",
+     "",
+     "TOTAL NUMBER OF SHARES PURCHASED",
+     "",
+     "AVERAGE PRICE PAID PER SHARE (2)",
+     "",
+     "TOTAL NUMBER OF SHARES PURCHASED AS PART OF PUBLICLY ANNOUNCED PROGRAMS (3)",
+     "",
+     "MAXIMUM DOLLAR VALUE OF SHARES THAT MAY YET BE PURCHASED UNDER THE PROGRAMS (2)",
+     ""
+    ],
+    [
+     "Month #1",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "December 29, 2024 through January 25, 2025",
+     "",
+     "1,300",
+     "",
+     "",
+     "$",
+     "74.91",
+     "",
+     "",
+     "1,300",
+     "",
+     "",
+     "$",
+     "336,472,205",
+     "",
+     ""
+    ],
+    [
+     "Month #2",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "January 26, 2025 through February 22, 2025",
+     "",
+     "352,477",
+     "",
+     "",
+     "$",
+     "86.93",
+     "",
+     "",
+     "352,477",
+     "",
+     "",
+     "$",
+     "305,830,470",
+     "",
+     ""
+    ],
+    [
+     "Month #3",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    [
+     "February 23, 2025 through March 29, 2025",
+     "",
+     "678,174",
+     "",
+     "",
+     "$",
+     "78.50",
+     "",
+     "",
+     "678,174",
+     "",
+     "",
+     "$",
+     "252,596,507",
+     "",
+     ""
+    ],
+    [
+     "Total",
+     "",
+     "1,031,951",
+     "",
+     "",
+     "$",
+     "81.37",
+     "",
+     "",
+     "1,031,951",
+     "",
+     "",
+     "",
+     ""
+    ]
+   ]
+  ],
+  "passages": [
+   "During the six months ended March 29, 2025 and March 30, 2024, the Company repurchased 1.2 million and 2.2 million shares of its common stock for $ 100 million and $ 107 million, respectively, under stock repurchase programs authorized by the Company’s Board of Directors. During the second quarter of 2025, the Company’s Board of Directors authorized the repurchase of up to $ 300 million of the Company’s common stock in the open market or in negotiated private transactions. These programs have no expiration dates and the timing of repurchases will depend upon capital needs to support the growth of the Company’s business, market conditions and other factors. Although stock repurchases are intended to increase stockholder value, they also reduce the Company’s liquidity. As of March 29, 2025, an aggregate of $ 253 million remained available under these programs.",
+   "During the six months ended March 29, 2025 and March 30, 2024, we repurchased 1 million and 2 million shares of our common stock for $100 million and $107 million, respectively, under stock repurchase programs authorized by our Board of Directors. During the second quarter of 2025, our Board of Directors authorized the repurchase of up to $300 million of our common stock in the open market or in negotiated private transactions. These programs have no expiration dates and the timing of repurchases will depend upon capital needs to support the growth of our business, market conditions and other factors. Although stock repurchases are intended to increase stockholder value, they also reduce our liquidity. As of March 29, 2025, an aggregate of $253 million remained available under these programs.",
+   "(2) Amounts do not include commission or excise tax payable on shares repurchased. The total average price paid per share is a weighted average based on the total number of shares repurchased during the period."
+  ]
+ },
+ "recovered_rows": [
+  {
+   "ticker": "SANM",
+   "kind": "remaining",
+   "value": 253000000.0,
+   "unit": "USD",
+   "end": "2025-03-29",
+   "filed": "2025-04-28",
+   "url": "https://www.sec.gov/Archives/edgar/data/897723/000089772325000016/sanm-20250329.htm",
+   "accession": "0000897723-25-000016",
+   "tag": "StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl_recovery",
+   "basis": "authorization",
+   "evidence": {
+    "ticker": "SANM",
+    "accession": "0000897723-25-000016",
+    "filed": "2025-04-28",
+    "url": "https://www.sec.gov/Archives/edgar/data/897723/000089772325000016/sanm-20250329.htm",
+    "tag": "us-gaap:StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+    "context": {
+     "identifier": "0000897723",
+     "instant": "2025-03-29",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "253",
+    "scale": "6",
+    "sign": null,
+    "format": null,
+    "fact_id": "f-636"
+   },
+   "period_scope": "as_of"
+  }
+ ],
+ "diagnostic_version": 2
+}

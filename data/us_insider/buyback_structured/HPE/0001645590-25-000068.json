@@ -1,0 +1,771 @@
+{
+ "ticker": "HPE",
+ "filing": {
+  "accession": "0001645590-25-000068",
+  "form": "10-Q",
+  "filed": "2025-06-04",
+  "period": "2025-04-30",
+  "url": "https://www.sec.gov/Archives/edgar/data/1645590/000164559025000068/hpe-20250430.htm",
+  "items": "",
+  "review_status": "pending",
+  "cik": 1645590
+ },
+ "status": "extracted",
+ "rows": [
+  {
+   "ticker": "HPE",
+   "kind": "payments",
+   "value": 102000000.0,
+   "unit": "USD",
+   "start": "2024-11-01",
+   "end": "2025-04-30",
+   "filed": "2025-06-04",
+   "url": "https://www.sec.gov/Archives/edgar/data/1645590/000164559025000068/hpe-20250430.htm",
+   "accession": "0001645590-25-000068",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "HPE",
+    "accession": "0001645590-25-000068",
+    "filed": "2025-06-04",
+    "url": "https://www.sec.gov/Archives/edgar/data/1645590/000164559025000068/hpe-20250430.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0001645590",
+     "startdate": "2024-11-01",
+     "enddate": "2025-04-30",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "102",
+    "scale": "6",
+    "sign": null,
+    "format": null,
+    "fact_id": "f-349"
+   }
+  },
+  {
+   "ticker": "HPE",
+   "kind": "payments",
+   "value": 48000000.0,
+   "unit": "USD",
+   "start": "2023-11-01",
+   "end": "2024-04-30",
+   "filed": "2025-06-04",
+   "url": "https://www.sec.gov/Archives/edgar/data/1645590/000164559025000068/hpe-20250430.htm",
+   "accession": "0001645590-25-000068",
+   "tag": "PaymentsForRepurchaseOfCommonStock",
+   "taxonomy": "us-gaap",
+   "source": "sec_inline_xbrl",
+   "basis": "cash_flow",
+   "evidence": {
+    "ticker": "HPE",
+    "accession": "0001645590-25-000068",
+    "filed": "2025-06-04",
+    "url": "https://www.sec.gov/Archives/edgar/data/1645590/000164559025000068/hpe-20250430.htm",
+    "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+    "context": {
+     "identifier": "0001645590",
+     "startdate": "2023-11-01",
+     "enddate": "2024-04-30",
+     "dimensions": []
+    },
+    "unit": "USD",
+    "raw": "48",
+    "scale": "6",
+    "sign": null,
+    "format": null,
+    "fact_id": "f-350"
+   }
+  }
+ ],
+ "supplemental": [],
+ "candidates": [
+  {
+   "ticker": "HPE",
+   "accession": "0001645590-25-000068",
+   "filed": "2025-06-04",
+   "url": "https://www.sec.gov/Archives/edgar/data/1645590/000164559025000068/hpe-20250430.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001645590",
+    "startdate": "2024-11-01",
+    "enddate": "2025-04-30",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "102",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-349"
+  },
+  {
+   "ticker": "HPE",
+   "accession": "0001645590-25-000068",
+   "filed": "2025-06-04",
+   "url": "https://www.sec.gov/Archives/edgar/data/1645590/000164559025000068/hpe-20250430.htm",
+   "tag": "us-gaap:PaymentsForRepurchaseOfCommonStock",
+   "context": {
+    "identifier": "0001645590",
+    "startdate": "2023-11-01",
+    "enddate": "2024-04-30",
+    "dimensions": []
+   },
+   "unit": "USD",
+   "raw": "48",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-350"
+  },
+  {
+   "ticker": "HPE",
+   "accession": "0001645590-25-000068",
+   "filed": "2025-06-04",
+   "url": "https://www.sec.gov/Archives/edgar/data/1645590/000164559025000068/hpe-20250430.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+   "context": {
+    "identifier": "0001645590",
+    "startdate": "2025-02-01",
+    "enddate": "2025-04-30",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "3,332",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-397"
+  },
+  {
+   "ticker": "HPE",
+   "accession": "0001645590-25-000068",
+   "filed": "2025-06-04",
+   "url": "https://www.sec.gov/Archives/edgar/data/1645590/000164559025000068/hpe-20250430.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodValue",
+   "context": {
+    "identifier": "0001645590",
+    "startdate": "2025-02-01",
+    "enddate": "2025-04-30",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:AdditionalPaidInCapitalMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "50",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-398"
+  },
+  {
+   "ticker": "HPE",
+   "accession": "0001645590-25-000068",
+   "filed": "2025-06-04",
+   "url": "https://www.sec.gov/Archives/edgar/data/1645590/000164559025000068/hpe-20250430.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodValue",
+   "context": {
+    "identifier": "0001645590",
+    "startdate": "2025-02-01",
+    "enddate": "2025-04-30",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:ParentMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "50",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-399"
+  },
+  {
+   "ticker": "HPE",
+   "accession": "0001645590-25-000068",
+   "filed": "2025-06-04",
+   "url": "https://www.sec.gov/Archives/edgar/data/1645590/000164559025000068/hpe-20250430.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodValue",
+   "context": {
+    "identifier": "0001645590",
+    "startdate": "2025-02-01",
+    "enddate": "2025-04-30",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "hpe:TotalEquityMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "50",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-400"
+  },
+  {
+   "ticker": "HPE",
+   "accession": "0001645590-25-000068",
+   "filed": "2025-06-04",
+   "url": "https://www.sec.gov/Archives/edgar/data/1645590/000164559025000068/hpe-20250430.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+   "context": {
+    "identifier": "0001645590",
+    "startdate": "2024-11-01",
+    "enddate": "2025-04-30",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "5,627",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-450"
+  },
+  {
+   "ticker": "HPE",
+   "accession": "0001645590-25-000068",
+   "filed": "2025-06-04",
+   "url": "https://www.sec.gov/Archives/edgar/data/1645590/000164559025000068/hpe-20250430.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodValue",
+   "context": {
+    "identifier": "0001645590",
+    "startdate": "2024-11-01",
+    "enddate": "2025-04-30",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:AdditionalPaidInCapitalMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "98",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-451"
+  },
+  {
+   "ticker": "HPE",
+   "accession": "0001645590-25-000068",
+   "filed": "2025-06-04",
+   "url": "https://www.sec.gov/Archives/edgar/data/1645590/000164559025000068/hpe-20250430.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001645590",
+    "startdate": "2024-11-01",
+    "enddate": "2025-04-30",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:RetainedEarningsMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "2",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-452"
+  },
+  {
+   "ticker": "HPE",
+   "accession": "0001645590-25-000068",
+   "filed": "2025-06-04",
+   "url": "https://www.sec.gov/Archives/edgar/data/1645590/000164559025000068/hpe-20250430.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodValue",
+   "context": {
+    "identifier": "0001645590",
+    "startdate": "2024-11-01",
+    "enddate": "2025-04-30",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:ParentMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "100",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-453"
+  },
+  {
+   "ticker": "HPE",
+   "accession": "0001645590-25-000068",
+   "filed": "2025-06-04",
+   "url": "https://www.sec.gov/Archives/edgar/data/1645590/000164559025000068/hpe-20250430.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodValue",
+   "context": {
+    "identifier": "0001645590",
+    "startdate": "2024-11-01",
+    "enddate": "2025-04-30",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "hpe:TotalEquityMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "100",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-454"
+  },
+  {
+   "ticker": "HPE",
+   "accession": "0001645590-25-000068",
+   "filed": "2025-06-04",
+   "url": "https://www.sec.gov/Archives/edgar/data/1645590/000164559025000068/hpe-20250430.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+   "context": {
+    "identifier": "0001645590",
+    "startdate": "2024-02-01",
+    "enddate": "2024-04-30",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "2,861",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-501"
+  },
+  {
+   "ticker": "HPE",
+   "accession": "0001645590-25-000068",
+   "filed": "2025-06-04",
+   "url": "https://www.sec.gov/Archives/edgar/data/1645590/000164559025000068/hpe-20250430.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodValue",
+   "context": {
+    "identifier": "0001645590",
+    "startdate": "2024-02-01",
+    "enddate": "2024-04-30",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:AdditionalPaidInCapitalMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "50",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-502"
+  },
+  {
+   "ticker": "HPE",
+   "accession": "0001645590-25-000068",
+   "filed": "2025-06-04",
+   "url": "https://www.sec.gov/Archives/edgar/data/1645590/000164559025000068/hpe-20250430.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodValue",
+   "context": {
+    "identifier": "0001645590",
+    "startdate": "2024-02-01",
+    "enddate": "2024-04-30",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:ParentMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "50",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-503"
+  },
+  {
+   "ticker": "HPE",
+   "accession": "0001645590-25-000068",
+   "filed": "2025-06-04",
+   "url": "https://www.sec.gov/Archives/edgar/data/1645590/000164559025000068/hpe-20250430.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodValue",
+   "context": {
+    "identifier": "0001645590",
+    "startdate": "2024-02-01",
+    "enddate": "2024-04-30",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "hpe:TotalEquityMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "50",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-504"
+  },
+  {
+   "ticker": "HPE",
+   "accession": "0001645590-25-000068",
+   "filed": "2025-06-04",
+   "url": "https://www.sec.gov/Archives/edgar/data/1645590/000164559025000068/hpe-20250430.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodShares",
+   "context": {
+    "identifier": "0001645590",
+    "startdate": "2023-11-01",
+    "enddate": "2024-04-30",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:CommonStockMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "2,861",
+   "scale": "3",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-547"
+  },
+  {
+   "ticker": "HPE",
+   "accession": "0001645590-25-000068",
+   "filed": "2025-06-04",
+   "url": "https://www.sec.gov/Archives/edgar/data/1645590/000164559025000068/hpe-20250430.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodValue",
+   "context": {
+    "identifier": "0001645590",
+    "startdate": "2023-11-01",
+    "enddate": "2024-04-30",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:AdditionalPaidInCapitalMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "50",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-548"
+  },
+  {
+   "ticker": "HPE",
+   "accession": "0001645590-25-000068",
+   "filed": "2025-06-04",
+   "url": "https://www.sec.gov/Archives/edgar/data/1645590/000164559025000068/hpe-20250430.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodValue",
+   "context": {
+    "identifier": "0001645590",
+    "startdate": "2023-11-01",
+    "enddate": "2024-04-30",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "us-gaap:ParentMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "50",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-549"
+  },
+  {
+   "ticker": "HPE",
+   "accession": "0001645590-25-000068",
+   "filed": "2025-06-04",
+   "url": "https://www.sec.gov/Archives/edgar/data/1645590/000164559025000068/hpe-20250430.htm",
+   "tag": "us-gaap:StockRepurchasedDuringPeriodValue",
+   "context": {
+    "identifier": "0001645590",
+    "startdate": "2023-11-01",
+    "enddate": "2024-04-30",
+    "dimensions": [
+     {
+      "axis": "us-gaap:StatementEquityComponentsAxis",
+      "member": "hpe:TotalEquityMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "50",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-550"
+  },
+  {
+   "ticker": "HPE",
+   "accession": "0001645590-25-000068",
+   "filed": "2025-06-04",
+   "url": "https://www.sec.gov/Archives/edgar/data/1645590/000164559025000068/hpe-20250430.htm",
+   "tag": "hpe:EquityMethodInvestmentPutSharePurchaseAgreementIssuedCapitalPercentage",
+   "context": {
+    "identifier": "0001645590",
+    "instant": "2024-04-02",
+    "dimensions": [
+     {
+      "axis": "srt:ScheduleOfEquityMethodInvestmentEquityMethodInvesteeNameAxis",
+      "member": "hpe:H3CMember"
+     },
+     {
+      "axis": "us-gaap:TransactionTypeAxis",
+      "member": "hpe:AmendedAndRestatedPutSharePurchaseAgreementMember"
+     }
+    ]
+   },
+   "unit": "pure",
+   "raw": "30",
+   "scale": "-2",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1101"
+  },
+  {
+   "ticker": "HPE",
+   "accession": "0001645590-25-000068",
+   "filed": "2025-06-04",
+   "url": "https://www.sec.gov/Archives/edgar/data/1645590/000164559025000068/hpe-20250430.htm",
+   "tag": "hpe:StockRepurchasedAndSettledDuringPeriodShares",
+   "context": {
+    "identifier": "0001645590",
+    "startdate": "2024-11-01",
+    "enddate": "2025-04-30",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "hpe:ShareRepurchaseProgramMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "5.7",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1602"
+  },
+  {
+   "ticker": "HPE",
+   "accession": "0001645590-25-000068",
+   "filed": "2025-06-04",
+   "url": "https://www.sec.gov/Archives/edgar/data/1645590/000164559025000068/hpe-20250430.htm",
+   "tag": "hpe:StockRepurchasedDuringPeriodUnsettledShares",
+   "context": {
+    "identifier": "0001645590",
+    "startdate": "2024-11-01",
+    "enddate": "2025-01-31",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "hpe:ShareRepurchaseProgramMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "0.1",
+   "scale": "6",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1603"
+  },
+  {
+   "ticker": "HPE",
+   "accession": "0001645590-25-000068",
+   "filed": "2025-06-04",
+   "url": "https://www.sec.gov/Archives/edgar/data/1645590/000164559025000068/hpe-20250430.htm",
+   "tag": "hpe:StockRepurchasedDuringPeriodUnsettledShares",
+   "context": {
+    "identifier": "0001645590",
+    "startdate": "2024-11-01",
+    "enddate": "2025-04-30",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "hpe:ShareRepurchaseProgramMember"
+     }
+    ]
+   },
+   "unit": "shares",
+   "raw": "not",
+   "scale": "0",
+   "sign": null,
+   "format": "ixt:fixed-zero",
+   "fact_id": "f-1604"
+  },
+  {
+   "ticker": "HPE",
+   "accession": "0001645590-25-000068",
+   "filed": "2025-06-04",
+   "url": "https://www.sec.gov/Archives/edgar/data/1645590/000164559025000068/hpe-20250430.htm",
+   "tag": "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue",
+   "context": {
+    "identifier": "0001645590",
+    "startdate": "2024-11-01",
+    "enddate": "2025-04-30",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "hpe:ShareRepurchaseProgramMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "100",
+   "scale": "6",
+   "sign": null,
+   "format": null,
+   "fact_id": "f-1605"
+  },
+  {
+   "ticker": "HPE",
+   "accession": "0001645590-25-000068",
+   "filed": "2025-06-04",
+   "url": "https://www.sec.gov/Archives/edgar/data/1645590/000164559025000068/hpe-20250430.htm",
+   "tag": "us-gaap:StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+   "context": {
+    "identifier": "0001645590",
+    "instant": "2025-04-30",
+    "dimensions": [
+     {
+      "axis": "srt:ShareRepurchaseProgramAxis",
+      "member": "hpe:ShareRepurchaseProgramMember"
+     }
+    ]
+   },
+   "unit": "USD",
+   "raw": "0.7",
+   "scale": "9",
+   "sign": null,
+   "format": "ixt:num-dot-decimal",
+   "fact_id": "f-1606"
+  }
+ ],
+ "evidence": {
+  "form": "10-Q",
+  "period": "2025-04-30",
+  "filed": "2025-06-04",
+  "url": "https://www.sec.gov/Archives/edgar/data/1645590/000164559025000068/hpe-20250430.htm",
+  "currency": "USD",
+  "tables": [
+   [
+    [
+     "Period",
+     "Total Number of Shares Purchased and Settled",
+     "",
+     "Average Price Paid per Share",
+     "",
+     "Total Number of Shares Purchased and Settled as Part of Publicly Announced Plans or Programs",
+     "",
+     "Approximate Dollar Value of Shares that May Yet Be Purchased under the Plans or Programs"
+    ],
+    [
+     "",
+     "In thousands, except per share amounts"
+    ],
+    [
+     "Month 1 (February 2025)",
+     "—",
+     "",
+     "",
+     "$",
+     "—",
+     "",
+     "",
+     "—",
+     "",
+     "",
+     "$",
+     "761,642",
+     ""
+    ],
+    [
+     "Month 2 (March 2025)",
+     "1,231",
+     "",
+     "",
+     "16.09",
+     "",
+     "",
+     "1,231",
+     "",
+     "",
+     "741,834",
+     ""
+    ],
+    [
+     "Month 3 (April 2025)",
+     "2,101",
+     "",
+     "",
+     "14.37",
+     "",
+     "",
+     "2,101",
+     "",
+     "",
+     "$",
+     "711,642",
+     ""
+    ],
+    [
+     "Total",
+     "3,332",
+     "",
+     "",
+     "$",
+     "15.01",
+     "",
+     "",
+     "3,332",
+     "",
+     "",
+     ""
+    ]
+   ]
+  ],
+  "passages": [
+   "For the six months ended April 30, 2025, the Company repurchased and settled 5.7 million shares under its share repurchase program through open market repurchases, which included 0.1 million shares that were unsettled open market repurchases as of October 31, 2024. As of April 30, 2025, the Company did not have any unsettled open market repurchases. Shares repurchased for the six months ended April 30, 2025 were recorded as a $ 100 million reduction to stockholders' equity. As of April 30, 2025, the Company had a remaining authorization of approximately $ 0.7 billion for future share repurchases.",
+   "As of April 30, 2025, we had a remaining authorization of approximately $0.7 billion for future share repurchases.",
+   "In connection with the share repurchase program previously authorized by our Board of Directors, we repurchased and settled an aggregate amount of $102 million, during the first six months of fiscal 2025. As of April 30, 2025, we had a remaining authorization of approximately $0.7 billion for future share repurchases. For more information on our share repurchase program, refer to the section entitled “Unregistered Sales of Equity Securities and Use of Proceeds” in Item 2 of Part II.",
+   "As of April 30, 2025, the Company had a remaining authorization of approximately $0.7 billion for future share repurchases."
+  ]
+ },
+ "recovered_rows": [],
+ "diagnostic_version": 2
+}
