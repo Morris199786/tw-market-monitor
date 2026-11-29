@@ -62,6 +62,8 @@ def structured_filing_rows(ticker, docs):
    sentences=re.split(r"(?<=[.!?])\s+(?=[A-Z])",p)
    own_context=bool(OWN.search(p) or PROGRAM.search(p))
    if not own_context:continue
+   # Do not inherit issuer identity from a mixed-security paragraph.
+   if re.search(r"\b(?:subsidiar(?:y|ies)|preferred (?:stock|shares)|noncontrolling)\b",p,re.I):continue
    for sentence in sentences:
     if NEG.search(sentence):continue
     base=dict(ticker=ticker,filed=doc["filed"],url=doc["url"],source="sec_filing_text",taxonomy="filing",evidence=sentence)
@@ -76,19 +78,51 @@ def structured_filing_rows(ticker, docs):
     m=re.search(r"\b(?:during|for) (?:the )?(quarter|three months|six months|nine months|year|fiscal year) ended ("+DATE+r")",sentence,re.I)
     if m and date(m[2])==end:
      scope=m[1].lower()
+     if scope=="three months":scope="quarter"
      # No inferred fiscal quarter start; retain explicit duration instead.
-     if ZERO.search(sentence):put("shares",0,"shares",scope=scope)
+     if ZERO.search(sentence):put("shares",0,"shares",scope="quarter" if scope in ("quarter","three months") else scope)
      if OWN.search(sentence) and re.search(r"\brepurchased\b",sentence,re.I):
       z=re.search(r"\brepurchased\s+([\d,.]+)\s*(million|billion|thousand)?\s+shares\b",sentence,re.I)
       if z:
        v=amount(z[1],z[2]) if z[2] else num(z[1])
        if v is not None:put("shares",v,"shares",scope=scope)
       z=re.search(r"\brepurchased\b.{0,180}?\b(?:for (?:an aggregate (?:amount|cost|purchase price) of )?|at an aggregate cost of )\$\s*([\d,.]+)\s*(million|billion|thousand)\b",sentence,re.I)
-      if z:put("payments",amount(z[1],z[2]),"USD",scope=scope)
+      if z and doc.get("currency")=="USD":put("payments",amount(z[1],z[2]),"USD",scope=scope)
     m=re.search(r"\bAs of ("+DATE+r")\b",sentence,re.I)
     if m and date(m[1])==end and re.search(r"authoriz|repurchas|remained available",sentence,re.I):
      z=re.search(r"authorized to repurchase up to\s+\$\s*([\d,.]+)\s*(million|billion|thousand)",sentence,re.I)
-     if z:put("authorization",amount(z[1],z[2]),"USD",scope="as_of")
+     if z and doc.get("currency")=="USD":put("authorization",amount(z[1],z[2]),"USD",scope="as_of")
      z=re.search(r"\$\s*([\d,.]+)\s*(million|billion|thousand)\s+(?:remained|remains|was|is) available",sentence,re.I)
-     if z:put("remaining",amount(z[1],z[2]),"USD",scope="as_of")
+     if z and doc.get("currency")=="USD":put("remaining",amount(z[1],z[2]),"USD",scope="as_of")
  return [r for r in out.values() if not r.get("conflict")]
+
+def structured_table_rows(ticker, docs):
+ """Only explicit quarter total and public-program columns; no inferred units."""
+ out=[]
+ for doc in docs:
+  if doc.get("form","").removesuffix("/A") not in ("10-Q","10-K"):continue
+  for grid in doc.get("tables",[]):
+   # HTML presentation often splits currency signs and empty cells.
+   clean=[[c.strip() for c in row if c.strip() and c.strip() not in ("$","(",")")] for row in grid]
+   header=None
+   for i,row in enumerate(clean):
+    if len(row)!=5:continue
+    if re.search(r"total number.*(?:shares|stock).*purchased",row[1],re.I) and re.search(r"average price",row[2],re.I) and re.search(r"publicly announced",row[3],re.I) and re.search(r"maximum|remaining",row[4],re.I):
+     header=i;break
+   if header is None:continue
+   h=" ".join(clean[header]); context=" ".join(" ".join(r) for r in clean[:header+1])
+   if not re.search(r"common (?:stock|shares)|ordinary shares",context,re.I) or NEG.search(context):continue
+   if re.search(r"in (?:thousands|millions)|\(000s\)|shares in",context,re.I):continue
+   if not re.search(r"shares",clean[header][3],re.I):continue
+   totals=[r for r in clean[header+1:] if len(r)==5 and re.fullmatch(r"total(?: for (?:the )?quarter)?",r[0],re.I)]
+   if len(totals)!=1:continue
+   # Require the table itself to explicitly specify the quarter end, not
+   # a year-to-date total or a standalone monthly table.
+   period=doc.get("period")
+   if not period:continue
+   stated=[date(v) for v in re.findall(DATE,context,re.I)]
+   if period not in stated or not re.search(r"quarter|three months",context,re.I):continue
+   v=num(totals[0][3])
+   if v is None:continue
+   out.append(dict(ticker=ticker,kind="shares",value=v,unit="shares",end=period,period_scope="quarter",filed=doc["filed"],url=doc["url"],source="sec_filing_table",taxonomy="filing",tag="public_program_shares",evidence={"header":clean[header],"total":totals[0]}))
+ return out
