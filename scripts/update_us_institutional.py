@@ -196,7 +196,7 @@ def main():
    try:return dt.datetime.strptime(s or "",fmt).date().isoformat()
    except ValueError:pass
   return None
- from us_13f_reconcile import reconcile,compare
+ from us_13f_reconcile import reconcile,compare,reviewed_partial
  from pathlib import Path
  import gzip
  # Retain accession-level source records, including those without watchlist holdings.
@@ -219,32 +219,48 @@ def main():
    safe=str(f.get("report_type") or "").strip().upper()=="13F HOLDINGS REPORT" and str(f.get("confidential") or "").strip().upper() in ("N","NO","FALSE","0")
    e=dict(f,accession=acc,cik=cik,period=p,filed=d,absence_safe=safe,positions=raw_by_acc.get(acc,{}))
    grouped_raw[p].append(e);entries[(cik,p)].append(e)
- # Repair only unresolved manager-quarter groups. Normal groups are reused.
- repair_stats={"target_groups":0,"resolved_groups":0,"downloaded_accessions":0,"cached_accessions":0,"unresolved":[]}
- if snapshot_dir:
-  for key,es in entries.items():
-   state,reason=reconcile(es)
-   if state is not None:continue
+ # Apply the audited source evidence only to previously unresolved groups.
+ evidence_path=rawdir/"repair_source_evidence.json.gz"
+ diagnosis_path=rawdir/"repair_diagnostic.json"
+ evidence={}
+ if evidence_path.exists():
+  with gzip.open(evidence_path,"rt",encoding="utf-8") as f:evidence=json.load(f)
+ diagnosis=json.loads(diagnosis_path.read_text()) if diagnosis_path.exists() else {}
+ reviewed={(x["cik"],x["period"]):x for x in diagnosis.get("groups",[])}
+ repair_stats={"target_groups":0,"resolved_groups":0,"downloaded_accessions":0,"cached_accessions":0,"unresolved":[],"partial_groups":[],"excluded_security_count":0}
+ effective={};audit=defaultdict(int)
+ for k,es in entries.items():
+  state,status=reconcile(es)
+  if state is None and snapshot_dir:
    repair_stats["target_groups"]+=1
-   for i,e in enumerate(es):
-    if e.get("verified_lines") is not None:repair_stats["cached_accessions"]+=1;continue
-    try:
-     fixed=repair_filing_lines(e,candidates)
-     e.update(fixed);repair_stats["downloaded_accessions"]+=1
-    except Exception as exc:
-     print("Target accession unresolved:",e["accession"],str(exc)[:160],flush=True)
-   state,new_reason=reconcile(es)
-   if state is not None:repair_stats["resolved_groups"]+=1
-   else:repair_stats["unresolved"].append({"cik":key[0],"period":key[1],"reason":new_reason,"accessions":[e["accession"] for e in es]})
-  print("Targeted repair:",{k:v for k,v in repair_stats.items() if k!="unresolved"},flush=True)
- # Deterministic compressed snapshots; kept outside the public web data directory by workflow artifact.
+   target=reviewed.get(k)
+   # Only use a diagnosis if its accession set is unchanged.
+   if target and {x["accession"] for x in target["accessions"]}=={e["accession"] for e in es}:
+    repair_stats["cached_accessions"]+=sum(e.get("verified_lines") is not None or e["accession"] in evidence for e in es)
+    state,status=reviewed_partial(es,candidates,evidence)
+   else:
+    for e in es:
+     if e.get("verified_lines") is not None:repair_stats["cached_accessions"]+=1;continue
+     try:
+      e.update(repair_filing_lines(e,candidates));repair_stats["downloaded_accessions"]+=1
+     except Exception as exc:print("Target accession unresolved:",e["accession"],str(exc)[:160],flush=True)
+    state,status=reconcile(es)
+   if state is not None and state["positions"]:
+    repair_stats["resolved_groups"]+=1
+    if status!="ok":
+     excluded=state.get("excluded_cusips",[])
+     repair_stats["excluded_security_count"]+=len(excluded)
+     repair_stats["partial_groups"].append(dict(cik=k[0],period=k[1],status=status,retained=len(state["positions"]),excluded_cusips=excluded,accessions=[e["accession"] for e in es],absence_safe=False))
+   else:
+    state=None
+    repair_stats["unresolved"].append(dict(cik=k[0],period=k[1],reason=status,accessions=[e["accession"] for e in es]))
+  audit[status]+=1
+  if state is not None:effective[k]=state
+ print("Targeted repair:",{k:v for k,v in repair_stats.items() if k not in ("unresolved","partial_groups")},flush=True)
+ # Persist the original accession records, never the synthetic repaired values.
  for p,es in grouped_raw.items():
   with gzip.GzipFile(filename=str(rawdir/(p+".json.gz")),mode="wb",mtime=0) as out:
    out.write(json.dumps(es,ensure_ascii=False,separators=(",",":")).encode())
- effective={};audit=defaultdict(int)
- for k,es in entries.items():
-  state,status=reconcile(es);audit[status]+=1
-  if state is not None:effective[k]=state
  effective_by_period=defaultdict(list)
  for (cik,p),state in effective.items():
   effective_by_period[p].append(dict(cik=cik,period=p,**state))
@@ -279,7 +295,7 @@ def main():
  if not rows:raise RuntimeError('No comparable consecutive-quarter positions')
  actual_coverage=sorted({r["ticker"] for r in rows})
  print("Verified identifiers:",len(set(cusips.values())),"actual historical holdings coverage:",len(actual_coverage),"rows:",len(rows),"latest:",max(r["period"] for r in rows),flush=True)
- payload=dict(updated_at=dt.datetime.now(dt.timezone.utc).isoformat(),sources=sources,rows=rows,coverage=actual_coverage,identifier_coverage=sorted(set(cusips.values())),uncovered_holdings=sorted(watch-set(actual_coverage)),unmapped=sorted(watch-set(cusips.values())),expected_period=latest_expected.isoformat(),latest_period=max(x["period"] for x in rows),missing_expected_period=max(x["period"] for x in rows)<latest_expected.isoformat(),note="比較可核對的相鄰季度普通股公開申報；新申報與不再申報不等於實際從零買入或清倉。無法核對的修正申報、保密或不完整報告不推定零持股；拆股已調整。13F 非即時交易。")
+ payload=dict(updated_at=dt.datetime.now(dt.timezone.utc).isoformat(),sources=sources,rows=rows,coverage=actual_coverage,identifier_coverage=sorted(set(cusips.values())),uncovered_holdings=sorted(watch-set(actual_coverage)),unmapped=sorted(watch-set(cusips.values())),expected_period=latest_expected.isoformat(),latest_period=max(x["period"] for x in rows),missing_expected_period=max(x["period"] for x in rows)<latest_expected.isoformat(),note="部分異常申報僅保留可驗證的個別證券；隔離證券及不完整申報不得推定零持股。比較可核對的相鄰季度普通股公開申報；新申報與不再申報不等於實際從零買入或清倉。無法核對的修正申報、保密或不完整報告不推定零持股；拆股已調整。13F 非即時交易。")
  if payload["missing_expected_period"]:raise RuntimeError("Latest expected quarter absent; preserve published data")
  payload["bridge_filing_count"]=bridge_ok
  payload["reconciliation_audit"]=dict(audit)
