@@ -22,7 +22,46 @@ concurrency:
   group: us-insider-${{ github.ref }}
   cancel-in-progress: false
 jobs:
+  integrity:
+    if: github.event_name == 'push' && contains(github.event.head_commit.message, '[ownership-audit]')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install requests
+      - name: Read all compressed files and audit actual data
+        run: |
+          set +e
+          python scripts/audit_us_compressed_integrity.py
+          p=$?
+          node scripts/audit_us_security_identity.cjs
+          j=$?
+          echo "AUDIT_EXIT=$((p || j))" >> "$GITHUB_ENV"
+          exit 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ownership-integrity-audit
+          path: |
+            data/us_insider/compressed_integrity_audit.json
+            data/us_insider/security_identity_audit.json
+      - name: Publish audit evidence without changing financial data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/us_insider/compressed_integrity_audit.json data/us_insider/security_identity_audit.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Publish compressed ownership integrity audit"
+          git fetch origin main
+          git rebase origin/main
+          git push origin HEAD:main
+      - name: Require all integrity checks
+        run: test "$AUDIT_EXIT" = 0
   validate:
+    if: github.event_name != 'push' || !contains(github.event.head_commit.message, '[ownership-audit]')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
