@@ -54,6 +54,21 @@ jobs:
             git pull --rebase origin main
             git push origin HEAD:main
           fi
+      - name: Diagnose OIDC identity claims
+        if: github.event_name == 'workflow_dispatch' && !inputs.inventory_only
+        env:
+          OIDC_AUDIENCE: ${{ secrets.TS_BUYBACK_AUDIENCE }}
+        run: |
+          python - <<'PY'
+          import os, requests, json, base64
+          response = requests.get(os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"], params={"audience": os.environ["OIDC_AUDIENCE"]}, headers={"Authorization": "Bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]}, timeout=20)
+          response.raise_for_status()
+          part = response.json()["value"].split(".")[1]
+          claims = json.loads(base64.urlsafe_b64decode(part + "=" * (-len(part) % 4)))
+          for key in ("sub", "workflow_ref", "repository", "ref", "event_name", "iss"):
+              print(f"{key}: {claims.get(key)}")
+          print("Audience matches configured value:", claims.get("aud") == os.environ["OIDC_AUDIENCE"])
+          PY
       - name: Connect to existing subscription worker
         if: github.event_name == 'workflow_dispatch' && !inputs.inventory_only
         uses: tailscale/github-action@v4
