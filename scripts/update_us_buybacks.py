@@ -116,6 +116,21 @@ def main():
   supplemental.extend(explicit_no_program_rows(t,docs))
   supplemental.extend(item703_program_rows(t,docs,[r for r in rows if r["ticker"]==t]))
  supplemental.extend(quarterly_cash_rows(rows))
+ # Source-reviewed ledger is separate from automated estimates; retain distinct bases.
+ reviewed_path=ROOT/"buyback_reviewed.json"
+ if reviewed_path.exists():
+  reviewed=json.loads(reviewed_path.read_text())
+  from urllib.parse import urlparse
+  for row in reviewed["rows"]:
+   assert row["ticker"] in coverage and urlparse(row["url"]).hostname=="www.sec.gov"
+   assert row["kind"] in ("shares","payments","price","authorization","remaining")
+   assert isinstance(row["value"],(int,float)) and row["value"]>=0 and row.get("evidence")
+   assert any(f["ticker"]==row["ticker"] and f["url"]==row["url"] and f["status"]=="reviewed" for f in reviewed["reviewed_filings"])
+   # Drop only identical same-basis values from the same document, never other periods.
+   supplemental=[x for x in supplemental if not all(x.get(k)==row.get(k) for k in ("ticker","end","kind","unit","basis","period_scope","value","url"))]
+   supplemental.append(row)
+  payload["reviewed_filings"]=reviewed["reviewed_filings"]
+
  # Separate source-specific values; do not add or overwrite standard XBRL facts.
  payload["supplemental_rows"]=supplemental
  payload["issuer_currency"]=currencies
