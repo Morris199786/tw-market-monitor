@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
-  "checked_at": "2026-11-30T00:34:19+08:00",
+  "checked_at": "2026-11-30T07:33:24+08:00",
   "source_updated_at": {
-    "FINRA": "2026-11-30T00:34:19+08:00",
+    "FINRA": "2026-11-30T07:33:24+08:00",
     "FRED": "2026-11-30T00:34:19+08:00",
-    "CFTC": "2026-11-30T00:34:19+08:00"
+    "CFTC": "2026-11-30T07:33:24+08:00"
   },
   "as_of_month": "2026-10",
   "sources": {
@@ -12,7 +12,9 @@
     "FRED": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=SP500&cosd=2023-01-01",
     "CFTC": "https://publicreporting.cftc.gov/resource/gpe5-46if.json"
   },
-  "errors": [],
+  "errors": [
+    "FRED: TimeoutError: The read operation timed out"
+  ],
   "cftc": {
     "source": "https://publicreporting.cftc.gov/resource/gpe5-46if.json",
     "contract_code": "209742",
