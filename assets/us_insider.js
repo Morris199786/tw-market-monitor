@@ -210,6 +210,7 @@ function overviewStatus(g,items){
   if(!data)return "";
   if(tab==="stock")return "";
   if(tab==="rank"){
+   if(tradeSide!=="all")return "";
    const buy=items.reduce((a,x)=>a+x.buy,0),sell=items.reduce((a,x)=>a+x.sell,0),total=buy+sell,ready=!!windowStart(),saleReady=!!data?.classification_version;
    const count=side=>{const rr=items.flatMap(x=>x.rows).filter(r=>sideOf(r)===side);return ownerSet(rr).size+'人 · '+new Set(rr.map(r=>r.date)).size+'日'};
    return '<div class="uii-overview uii-context-overview"><div><small>累計買進</small><strong class="uii-inst-up">'+(tradeSide==="sell"?"—":ready?money(buy):"未取得")+'</strong><small>'+(tradeSide==="sell"?"":count("buy"))+'</small></div><div><small>累計賣出</small><strong class="uii-inst-down">'+(tradeSide==="buy"?"—":ready&&saleReady?money(sell):"未取得")+'</strong><small>'+(tradeSide==="buy"||!saleReady?"":count("sell"))+'</small></div><div><small>淨買賣額</small><strong class="'+(buy-sell<0?"uii-inst-down":"uii-inst-up")+'">'+(tradeSide==="all"&&ready&&saleReady?signedMoney(buy-sell):"—")+'</strong></div></div>'+(ready&&total>0?'<div class="uii-flow"><i style="width:'+100*buy/total+'%"></i><i style="width:'+100*sell/total+'%"></i></div>':"");
