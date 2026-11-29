@@ -122,12 +122,16 @@ jobs:
           print('Permanent accession snapshots:',len(accessions))
           print('Reconciliation:',d['reconciliation_audit'])
           repair=d['targeted_repair']
-          print('Targeted repair:',{k:v for k,v in repair.items() if k!='unresolved'})
+          print('Targeted repair:',{k:v for k,v in repair.items() if k not in ('unresolved','partial_groups')})
           assert repair['target_groups']==repair['resolved_groups']+len(repair['unresolved'])
           old_bad=sum(v for k,v in old['reconciliation_audit'].items() if k!='ok')
-          new_bad=sum(v for k,v in d['reconciliation_audit'].items() if k!='ok')
+          new_bad=len(repair['unresolved'])
+          assert sum(v for k,v in d['reconciliation_audit'].items() if k!='ok')==new_bad+len(repair['partial_groups'])
+          assert repair['excluded_security_count']==sum(len(x['excluded_cusips']) for x in repair['partial_groups'])
+          assert all(not x['absence_safe'] for x in repair['partial_groups'])
+          print('Partially recovered groups:',len(repair['partial_groups']),'excluded securities:',repair['excluded_security_count'])
           assert sum(d['reconciliation_audit'].values())==sum(old['reconciliation_audit'].values()), 'Snapshot group count changed'
-          print('Total unresolved before/after:',old_bad,new_bad)
+          print('Fully unresolved before/after:',old_bad,new_bad)
           assert old_bad==0 or new_bad<old_bad, 'No net improvement including existing-cache repairs; preserve existing publication'
           print('Transitions:',d['position_status_counts'])
           for q,rr in d['summary'].items():
@@ -151,7 +155,7 @@ jobs:
           cp -a data/us_insider/institutional.json data/us_insider/institutional_stocks data/us_insider/institutional_raw /tmp/13f-publish/
           for attempt in 1 2 3; do
             git fetch origin main
-            git diff --quiet HEAD origin/main -- scripts/update_us_institutional.py scripts/us_13f_reconcile.py data/us_insider/watchlist.json || exit 1
+            git diff --quiet HEAD origin/main -- scripts/update_us_institutional.py scripts/us_13f_reconcile.py data/us_insider/watchlist.json data/us_insider/institutional_raw/repair_diagnostic.json data/us_insider/institutional_raw/repair_source_evidence.json.gz || exit 1
             git reset --hard origin/main
             python - <<'PY'
           import json
