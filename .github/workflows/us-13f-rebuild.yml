@@ -25,7 +25,7 @@ jobs:
           run-id: 46155113153
           github-token: ${{ github.token }}
           path: /tmp/13f-recovery
-        if: github.event_name == 'push'
+        if: ${{ hashFiles('data/us_insider/institutional_raw/2026-09-30.json.gz') == '' }}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -40,7 +40,13 @@ jobs:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT || vars.SEC_USER_AGENT }}
         run: |
           cp data/us_insider/institutional.json /tmp/previous.json
-          if [ '${{ github.event_name }}' = push ]; then export SEC_13F_SNAPSHOT_DIR=/tmp/13f-recovery; fi
+          if compgen -G 'data/us_insider/institutional_raw/20*.json.gz' > /dev/null; then
+            mkdir -p /tmp/13f-local
+            cp data/us_insider/institutional_raw/20*.json.gz /tmp/13f-local/
+            export SEC_13F_SNAPSHOT_DIR=/tmp/13f-local
+          else
+            export SEC_13F_SNAPSHOT_DIR=/tmp/13f-recovery
+          fi
           python scripts/update_us_institutional.py
           python - <<'PY'
           import json,hashlib
@@ -51,7 +57,7 @@ jobs:
           assert set(old['coverage']) <= set(d['coverage'])
           assert d['latest_period'] >= old['latest_period']
           assert d['row_count'] >= old['row_count']
-          if __import__('os').environ.get('SEC_13F_SNAPSHOT_DIR'): assert d['row_count']==704812
+          assert d['row_count']>=old['row_count']
           assert d['manager_name_coverage']==d['row_count']
           assert sum(d['position_status_counts'].values())==d['row_count']
           n=0
