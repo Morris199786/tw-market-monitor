@@ -17,18 +17,25 @@ def extract_html(html):
  for t in soup.find_all("table"):
   if t.find("table"):continue
   txt=norm(t.get_text(" ",strip=True))
-  if not re.search(r"(?:shares|stock|securities).{0,65}(?:purchased|repurchased)|(?:purchased|repurchased).{0,65}(?:shares|stock|securities)|quarter ended.*shares.*weighted.average price per share",txt,re.I):continue
-  if not re.search(r"average price paid|publicly announced|maximum (?:number|dollar)|remaining.*(?:authorization|repurchase)|weighted.average price per share",txt,re.I):continue
+  trade_table=bool(re.search(r"quarter ended.*shares.*weighted[- ]average price per share.*amount",txt,re.I))
+  if not trade_table:
+   if not re.search(r"(?:shares|stock|securities).{0,65}(?:purchased|repurchased)|(?:purchased|repurchased).{0,65}(?:shares|stock|securities)",txt,re.I):continue
+   if not re.search(r"average price paid|publicly announced|maximum (?:number|dollar)|remaining.*(?:authorization|repurchase)",txt,re.I):continue
   grid=[]
   for tr in t.find_all("tr"):
    cells=[norm(x.get_text(" ",strip=True)) for x in tr.find_all(["th","td"],recursive=False)]
    if any(cells):grid.append(cells)
   if grid:
    # Retain only nearby explicit trade-date table headings; no invented scale.
-   prev=t.find_previous(["p","div"])
-   if prev:
-    ctx=norm(prev.get_text(" ",strip=True))
-    if len(ctx)<1500 and re.search(r"stock repurchase activity.*trade date.*in millions",ctx,re.I):grid.insert(0,[ctx])
+   if trade_table:
+    # SEC inline XBRL often places captions in spans nested inside divs.
+    # Search preceding text nodes, stopping at the nearest prior table.
+    for prev in t.find_all_previous(["p","div","span","table"],limit=160):
+     if prev.name=="table":break
+     if prev.find("table"):continue
+     ctx=norm(prev.get_text(" ",strip=True))
+     if len(ctx)<1500 and re.search(r"stock repurchase activity.*trade date.*in millions",ctx,re.I):
+      grid.insert(0,[ctx]);break
    tables.append(grid)
  for el in soup.find_all(["p","div"]):
   if el.find(["p","div","table"]):continue
