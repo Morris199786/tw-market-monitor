@@ -28,7 +28,7 @@ def main():
  cfg=json.loads((ROOT/"watchlist.json").read_text())
  mapping={x["ticker"]:x["cik_str"] for x in get(SEC+"/files/company_tickers.json").json().values()}
  start=(dt.date.today()-dt.timedelta(days=730)).isoformat()
- coverage={}; rows=[]; evidence={}; audit={}
+ coverage={}; rows=[]; evidence={}; audit={}; currencies={}
  from us_buyback_filing import scan
  prior_path=ROOT/"buybacks.json"
  prior=json.loads(prior_path.read_text()) if prior_path.exists() else {}
@@ -36,8 +36,11 @@ def main():
  for ticker in cfg["tickers"]:
   try:
    cik=mapping[ticker]; resp=get(f"{DSEC}/api/xbrl/companyfacts/CIK{cik:010d}.json")
-   if resp is None:coverage[ticker]="no_companyfacts";continue
-   found=extract(resp.json()["facts"],ticker,cik,start)
+   if resp is None:raise RuntimeError("Missing companyfacts")
+   facts=resp.json()["facts"]
+   units=facts.get("us-gaap",{}).get("Assets",{}).get("units",{})
+   currencies[ticker]="USD" if set(units)=={"USD"} else None
+   found=extract(facts,ticker,cik,start)
    rows.extend(found);coverage[ticker]="tagged" if found else "no_supported_tags"
   except Exception as e:coverage[ticker]="failed";print(ticker,str(e),flush=True)
   try:
@@ -45,10 +48,20 @@ def main():
    audit[ticker]="evidence_found" if evidence[ticker] else "no_matching_passage"
   except Exception as e:
    audit[ticker]="scan_failed";evidence[ticker]=prior.get("filing_evidence",{}).get(ticker,[]);print(ticker,"filing scan:",str(e),flush=True)
+  for doc in evidence.get(ticker,[]):doc["currency"]=currencies.get(ticker)
   print(ticker,coverage[ticker],audit[ticker],flush=True)
  if not rows or "failed" in coverage.values():raise RuntimeError("Incomplete issuer facts; preserve prior data")
  payload=dict(updated_at=dt.datetime.now(dt.timezone.utc).isoformat(),coverage=coverage,rows=rows,filing_evidence=evidence,filing_audit=audit,note="SEC US GAAP / IFRS 原始期間資料，保留原始幣別；未找到標籤不代表沒有回購。未包含回購授權及剩餘額度。")
- from us_buyback_verify import audit_payload
+ from us_buyback_verify import audit_payload,structured_filing_rows,structured_table_rows
+ supplemental=[]
+ for t,docs in evidence.items():
+  supplemental.extend(structured_filing_rows(t,docs))
+  supplemental.extend(structured_table_rows(t,docs))
+ # Separate source-specific values; do not add or overwrite standard XBRL facts.
+ payload["supplemental_rows"]=supplemental
+ payload["structured_coverage"]={t:dict(tagged=coverage[t]=="tagged",actual=any(r["ticker"]==t and r["kind"] in ("payments","shares") for r in rows+supplemental),authorization=any(r["ticker"]==t and r["kind"]=="authorization" for r in supplemental),remaining=any(r["ticker"]==t and r["kind"]=="remaining" for r in supplemental)) for t in coverage}
+ payload["note"]="SEC原始期間、幣別及來源；實際回購與授權分開，未揭露不等於零。文字與表格補充資料保留獨立口徑。"
+ print("Supplemental rows:",len(supplemental),"actual issuer coverage:",sum(v["actual"] for v in payload["structured_coverage"].values()),flush=True)
  payload["verification"]=audit_payload(payload)
  print("Common-share evidence audit:",payload["verification"]["summary"],flush=True)
  p=ROOT/"buybacks.tmp";p.write_text(json.dumps(payload,ensure_ascii=False,allow_nan=False));p.replace(ROOT/"buybacks.json")
