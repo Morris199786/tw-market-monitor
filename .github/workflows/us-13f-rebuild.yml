@@ -63,6 +63,17 @@ jobs:
            assert all(r['shares']-r['previous_shares']==r['change'] for r in rows)
            n+=len(rows)
           assert n==d['row_count']
+          import gzip
+          raw=list((root/'institutional_raw').glob('20*.json.gz'))
+          assert len(raw)>=5
+          accessions=set()
+          for file in raw:
+           with gzip.open(file,'rt') as f: records=json.load(f)
+           for record in records:
+            assert record['accession'] not in accessions
+            accessions.add(record['accession'])
+          assert len(accessions)>=43000
+          print('Permanent accession snapshots:',len(accessions))
           print('Reconciliation:',d['reconciliation_audit'])
           print('Transitions:',d['position_status_counts'])
           for q,rr in d['summary'].items():
@@ -83,7 +94,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           mkdir -p /tmp/13f-publish
-          cp -a data/us_insider/institutional.json data/us_insider/institutional_stocks /tmp/13f-publish/
+          cp -a data/us_insider/institutional.json data/us_insider/institutional_stocks data/us_insider/institutional_raw /tmp/13f-publish/
           for attempt in 1 2 3; do
             git fetch origin main
             git diff --quiet HEAD origin/main -- scripts/update_us_institutional.py scripts/us_13f_reconcile.py data/us_insider/watchlist.json || exit 1
@@ -96,8 +107,9 @@ jobs:
           assert set(old['coverage'])<=set(new['coverage'])
           assert new['row_count']>=old['row_count']
           PY
-            cp -a /tmp/13f-publish/institutional.json /tmp/13f-publish/institutional_stocks data/us_insider/
-            git add data/us_insider/institutional.json data/us_insider/institutional_stocks
+            cp -a /tmp/13f-publish/institutional.json /tmp/13f-publish/institutional_stocks /tmp/13f-publish/institutional_raw data/us_insider/
+            find data/us_insider/institutional_raw -name '*.json.gz' -size +20M -print -quit | grep -q . && exit 1 || true
+            git add data/us_insider/institutional.json data/us_insider/institutional_stocks data/us_insider/institutional_raw
             git diff --cached --quiet && exit 0
             git commit -m "Publish validated reconciled 13F holdings"
             git push origin HEAD:main && exit 0
