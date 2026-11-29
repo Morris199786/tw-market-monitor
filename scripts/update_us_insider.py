@@ -268,6 +268,73 @@ def nasdaq_fill_prices(ticker,base,expected):
 
     return [original[d] for d in sorted(original)]
 
+def merge_price_tail(old,new,expected):
+    """Merge only when overlapping OHLC and split history agree; otherwise rebuild."""
+    import math
+    prior={r["date"]:r for r in old}
+    tail={r["date"]:r for r in new if r["date"]<=expected}
+    if not prior or not tail or len(tail)!=len(new) or len(prior)!=len(old):return None
+    overlap=prior.keys()&tail.keys()
+    if len(overlap)<1:return None
+    last=max(prior)
+    for day,r in tail.items():
+        split=r.get("split",0)
+        if not math.isfinite(split) or split<0:return None
+        if day>last and split not in (0,1):return None
+    for day in overlap:
+        a,b=prior[day],tail[day]
+        if a.get("split",0)!=b.get("split",0):return None
+        if any(not math.isclose(a[k],b[k],rel_tol=0.00005,abs_tol=0.005) for k in ("open","close")):return None
+    merged=dict(prior);merged.update(tail)
+    return [merged[d] for d in sorted(merged)]
+
+def refresh_prices(ticker,old,expected,today,full_start,end,sessions,allow_skip=True):
+    """Daily incremental prices; rebuild on basis changes or insufficient overlap."""
+    old=sorted((r for r in old if r["date"]<=expected),key=lambda r:r["date"])
+    errors=[]
+    def complete(rows,anchor=None):
+        if not rows or rows[-1]["date"]!=expected:return False
+        dates={r["date"] for r in rows}
+        if len(dates)!=len(rows):return False
+        # Do not require sessions before first available trading date (new IPO).
+        first=anchor or rows[0]["date"]
+        return all(d in dates for d in sessions if first<=d<=expected)
+    if old and allow_skip and complete(old) and old[0]["date"]<=max(full_start,min(sessions,default=full_start)):
+        return old, "cache_current", errors
+    # For IPOs the saved series can begin after the requested window; an unchanged
+    # retention window plus complete sessions is sufficient for skipping.
+    if old and allow_skip and complete(old):return old,"cache_current",errors
+    if old and allow_skip:
+        last=dt.date.fromisoformat(old[-1]["date"])
+        start=min(today-dt.timedelta(days=3),last-dt.timedelta(days=3)).isoformat()
+        start=max(full_start,start)
+        for attempt in range(2):
+            try:
+                tail=[r for r in price_history(ticker,start,end) if r["date"]<=expected]
+                merged=merge_price_tail(old,tail,expected)
+                if merged is not None and complete(merged,old[0]["date"]):
+                    return merged,"incremental",errors
+                errors.append("Incremental overlap, corporate action or session check requires full refresh")
+                break
+            except Exception as e:errors.append(str(e))
+    # Rebuild on new ticker, changed retention, split, conflicting OHLC or gaps.
+    for attempt in range(3):
+        try:
+            candidate=[r for r in price_history(ticker,full_start,end) if r["date"]<=expected]
+            anchor=max(full_start,old[0]["date"]) if old and allow_skip else None
+            if complete(candidate,anchor):return candidate,"full_refresh",errors
+            errors.append("Full price history missing completed sessions")
+        except Exception as e:errors.append(str(e))
+        if attempt<2:time.sleep(2**attempt)
+    # Never splice a fallback across an unresolved split or basis mismatch.
+    if old and not any("requires full refresh" in e for e in errors):
+        try:
+            fallback=nasdaq_fill_prices(ticker,old,expected)
+            if complete(fallback,old[0]["date"]) and not any(r.get("split",0) not in (0,1) for r in fallback if r["date"]>old[-1]["date"]):
+                return fallback,"nasdaq_fallback",errors
+        except Exception as e:errors.append("Nasdaq fallback: "+str(e))
+    return old,"stale" if old else "missing",errors
+
 def calc(rows,prices):
     # Aggregate disclosed events by ticker, owner, filing day; avoid using transaction-date entry.
     grouped=defaultdict(float)
@@ -349,28 +416,21 @@ def main():
         print(ticker,coverage[ticker]["status"],count,flush=True)
     rows,quarantine=clean(raw)
     rows=[classify(x) for x in rows if start<=x["date"]<=today.isoformat()]
+    session_dates=[str(x.date()) for x in sessions if str(x.date())<=expected]
+    full_start=(today-dt.timedelta(days=max(args.days+15,415))).isoformat()
+    price_modes=defaultdict(int)
     for ticker in sorted(tickers):
         old=prior_prices.get(ticker,[])
-        old=[x for x in old if x["date"]<=expected]
-        best=old
-        errors=[]
-        for attempt in range(3):
-            try:
-                candidate=price_history(ticker,(today-dt.timedelta(days=max(args.days+15,415))).isoformat(),end)
-                candidate=[x for x in candidate if x["date"]<=expected]
-                if candidate and (not best or candidate[-1]["date"]>=best[-1]["date"]):
-                    # Preserve one coherent price series rather than splice incompatible split bases.
-                    best=candidate
-                if best and best[-1]["date"]==expected:break
-            except Exception as e:errors.append(str(e))
-            if attempt<2:time.sleep(2**attempt)
-        if best and best[-1]["date"]<expected:
-            try:best=nasdaq_fill_prices(ticker,best,expected)
-            except Exception as e:errors.append("Nasdaq fallback: "+str(e))
+        best,mode,errors=refresh_prices(ticker,old,expected,today,full_start,end,session_dates,allow_skip=bool(previous.get("start") and previous["start"]<=start))
+        # Keep the existing history plus a 15-day buffer, not an ever-growing asset.
+        best=[x for x in best if x["date"]>=full_start]
         if best:prices[ticker]=best
+        price_modes[mode]+=1
+        coverage[ticker]["price_mode"]=mode
         coverage[ticker]["price_as_of"]=best[-1]["date"] if best else None
         coverage[ticker]["price_status"]="ok" if best and best[-1]["date"]==expected else "stale" if best else "missing"
         if errors:coverage[ticker]["price_errors"]=errors
+    print("Price update modes:",dict(price_modes),flush=True)
     # SEC prices are as-traded; normalize to the latest share basis for chart comparison.
     for r in rows:
         p=prices.get(r["ticker"],[])
@@ -388,7 +448,7 @@ def main():
     for r in rows:
         r["quote_current"]=coverage[r["ticker"]].get("price_status")=="ok"
     price_note=("；行情未更新至 "+expected+"（"+",".join(bad)+"），報酬率僅截至行情日期" if bad else "")
-    payload=dict(updated_at=dt.datetime.now(dt.timezone.utc).isoformat(),as_of=today.isoformat(),start=start,coverage=coverage,coverage_note=f"SEC 掃描完成 {n}/{len(tickers)} 個已列代號；另有 ETF 與待確認代號。修正申報暫隔離 {len(quarantine)} 列；部分缺漏不能視為零。"+price_note,schema_version=2,expected_price_as_of=expected,price_as_of=min((p[-1]["date"] for p in prices.values() if p),default=None),stale_prices=bad,cache_stats={"hits":hits,"downloads":downloads,"scan_days":args.scan_days,"scan_start_min":min(scan_windows.values(),default=start)},transactions=[r for r in rows if r.get("side")=="buy"],sales=[r for r in rows if r.get("side")=="sell"],classification_version=2,amendment_verified_unchanged=sum(bool(r.get("amendment_verified_unchanged")) for r in rows),amendment_reconciled_count=sum(bool(r.get("amendment_reconciled")) for r in rows),trading_sessions=[str(x.date()) for x in sessions if str(x.date())<=expected],quarantine=quarantine,price_missing=[t for t in bad if t not in prices],prices=prices,backtest=calc(rows,prices),unresolved=config["unresolved"],excluded_etf=config["excluded_etf"])
+    payload=dict(updated_at=dt.datetime.now(dt.timezone.utc).isoformat(),as_of=today.isoformat(),start=start,coverage=coverage,coverage_note=f"SEC 掃描完成 {n}/{len(tickers)} 個已列代號；另有 ETF 與待確認代號。修正申報暫隔離 {len(quarantine)} 列；部分缺漏不能視為零。"+price_note,schema_version=2,expected_price_as_of=expected,price_as_of=min((p[-1]["date"] for p in prices.values() if p),default=None),stale_prices=bad,price_update_stats=dict(price_modes),cache_stats={"hits":hits,"downloads":downloads,"scan_days":args.scan_days,"scan_start_min":min(scan_windows.values(),default=start)},transactions=[r for r in rows if r.get("side")=="buy"],sales=[r for r in rows if r.get("side")=="sell"],classification_version=2,amendment_verified_unchanged=sum(bool(r.get("amendment_verified_unchanged")) for r in rows),amendment_reconciled_count=sum(bool(r.get("amendment_reconciled")) for r in rows),trading_sessions=[str(x.date()) for x in sessions if str(x.date())<=expected],quarantine=quarantine,price_missing=[t for t in bad if t not in prices],prices=prices,backtest=calc(rows,prices),unresolved=config["unresolved"],excluded_etf=config["excluded_etf"])
     def save_compressed(path,obj):
         tmp=path.with_suffix(".tmp")
         with gzip.GzipFile(filename=str(tmp),mode="wb",mtime=0) as f:
