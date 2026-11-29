@@ -30,7 +30,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install requests pypdf yfinance
-      - name: Test reconciliation
+      - name: Test targeted reconciliation
         run: |
           python -m py_compile scripts/update_us_institutional.py scripts/us_13f_reconcile.py
           python tests/test_us_13f_reconcile.py
