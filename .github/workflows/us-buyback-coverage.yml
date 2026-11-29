@@ -5,12 +5,11 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/us-buyback-coverage.yml'
-      - 'scripts/update_us_buybacks.py'
 permissions:
   contents: write
 concurrency:
-  group: us-ownership-research
-  cancel-in-progress: false
+  group: us-buyback-coverage
+  cancel-in-progress: true
 jobs:
   collect:
     runs-on: ubuntu-latest
@@ -23,6 +22,7 @@ jobs:
       - run: pip install requests beautifulsoup4
       - name: Collect and verify
         env:
+          BUYBACK_REPAIR_CACHE: '1'
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT || vars.SEC_USER_AGENT }}
         run: |
           cp data/us_insider/buybacks.json /tmp/buybacks-prior.json
