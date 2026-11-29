@@ -73,18 +73,58 @@ def main():
   for doc in evidence.get(ticker,[]):doc["currency"]=currencies.get(ticker)
   print(ticker,coverage[ticker],audit[ticker],flush=True)
  if not rows or "failed" in coverage.values():raise RuntimeError("Incomplete issuer facts; preserve prior data")
+ # Refresh only recent periodic reports when the cached latest quarter lacks a field.
+ from us_buyback_verify import structured_filing_rows,structured_table_rows,reviewed_quarter_rows,quarterly_cash_rows
+ def isquarter(r):
+  return r.get("period_scope")=="quarter" or bool(r.get("start") and 70<=(dt.date.fromisoformat(r["end"])-dt.date.fromisoformat(r["start"])).days+1<=110)
+ gap_audit={};targeted=0
+ if repair:
+  derived=quarterly_cash_rows(rows)
+  for t in coverage:
+   docs=evidence.get(t,[])
+   q=[r for r in rows+derived if r["ticker"]==t and isquarter(r)]+[r for r in structured_filing_rows(t,docs)+structured_table_rows(t,docs)+reviewed_quarter_rows(t,docs) if isquarter(r)]
+   latest=max((r["end"] for r in q if r["kind"] in ("shares","payments")),default="")
+   kinds={r["kind"] for r in q if r["end"]==latest}
+   has_remaining=any(r["kind"]=="remaining" and r["end"]==latest for r in structured_filing_rows(t,docs))
+   reason=("no_quarter" if not latest else "missing_amount_and_shares" if not {"payments","shares"}&kinds else "missing_amount" if "payments" not in kinds else "missing_shares" if "shares" not in kinds else "missing_remaining" if not has_remaining else "complete")
+   gap_audit[t]={"before":reason,"latest_quarter":latest,"refresh":"not_needed"}
+   if reason=="complete":continue
+   # Only periodic reports filed in the recent 160 days; older saved evidence stays intact.
+   try:
+    fresh=scan(get,SEC,DSEC,mapping[t],(dt.date.today()-dt.timedelta(days=160)).isoformat(),only_periodic=True)
+    for doc in fresh:doc["currency"]=currencies.get(t)
+    merged={x["url"]:x for x in docs}
+    for doc in fresh:merged[doc["url"]]=doc
+    evidence[t]=list(merged.values())
+    if evidence[t]:audit[t]="evidence_found"
+    gap_audit[t]["refresh"]="success";gap_audit[t]["documents"]=len(fresh);targeted+=1
+   except Exception as e:
+    gap_audit[t]["refresh"]="failed";gap_audit[t]["error"]=str(e)[:200]
  payload=dict(updated_at=dt.datetime.now(dt.timezone.utc).isoformat(),coverage=coverage,rows=rows,filing_evidence=evidence,filing_audit=audit,note="SEC US GAAP / IFRS 原始期間資料，保留原始幣別；未找到標籤不代表沒有回購。未包含回購授權及剩餘額度。")
- from us_buyback_verify import audit_payload,structured_filing_rows,structured_table_rows
+ from us_buyback_verify import audit_payload,structured_filing_rows,structured_table_rows,quarterly_cash_rows,reviewed_quarter_rows
  supplemental=[]
  for t,docs in evidence.items():
   supplemental.extend(structured_filing_rows(t,docs))
   supplemental.extend(structured_table_rows(t,docs))
+  supplemental.extend(reviewed_quarter_rows(t,docs))
+ supplemental.extend(quarterly_cash_rows(rows))
  # Separate source-specific values; do not add or overwrite standard XBRL facts.
  payload["supplemental_rows"]=supplemental
  payload["issuer_currency"]=currencies
- payload["collection_audit"]={"cache_reused_issuers":cache_hits,"rescanned_issuers":fetched,"mode":"repair" if repair else "full"}
+ payload["collection_audit"]={"cache_reused_issuers":cache_hits,"rescanned_issuers":fetched,"targeted_periodic_refresh":targeted,"mode":"repair" if repair else "full"}
  print("Collection audit:",payload["collection_audit"],flush=True)
  payload["structured_coverage"]={t:dict(tagged=coverage[t]=="tagged",actual=any(r["ticker"]==t and r["kind"] in ("payments","shares") for r in rows+supplemental),authorization=any(r["ticker"]==t and r["kind"]=="authorization" for r in supplemental),remaining=any(r["ticker"]==t and r["kind"]=="remaining" for r in supplemental)) for t in coverage}
+ # Report exactly what remains missing in the newest usable quarter.
+ for t in coverage:
+  q=[r for r in rows+supplemental if r["ticker"]==t and isquarter(r) and r["kind"] in ("shares","payments","price")]
+  end=max((r["end"] for r in q if r["kind"] in ("shares","payments")),default="")
+  kinds={r["kind"] for r in q if r["end"]==end}
+  missing=[k for k in ("payments","shares") if k not in kinds]
+  gap_audit.setdefault(t,{})
+  gap_audit[t].update(latest_usable_quarter=end or None,missing=missing,remaining_disclosed=any(r["ticker"]==t and r["kind"]=="remaining" and r["end"]==end for r in supplemental),status="no_quarter" if not end else "partial" if missing else "both_fields")
+ payload["quarter_gap_audit"]=gap_audit
+ (ROOT/"buyback_gap_audit.json").write_text(json.dumps({"updated_at":payload["updated_at"],"issuers":gap_audit},ensure_ascii=False,indent=1))
+ print("Quarter gap audit:",{k:sum(x["status"]==k for x in gap_audit.values()) for k in ("no_quarter","partial","both_fields")},flush=True)
  payload["note"]="SEC原始期間、幣別及來源；實際回購與授權分開，未揭露不等於零。文字與表格補充資料保留獨立口徑。"
  print("Supplemental rows:",len(supplemental),"actual issuer coverage:",sum(v["actual"] for v in payload["structured_coverage"].values()),flush=True)
  payload["verification"]=audit_payload(payload)
