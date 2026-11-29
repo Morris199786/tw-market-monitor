@@ -9,8 +9,8 @@ permissions:
   contents: write
   actions: read
 concurrency:
-  group: us-ownership-research
-  cancel-in-progress: false
+  group: us-13f-rebuild
+  cancel-in-progress: true
 jobs:
   collect:
     runs-on: ubuntu-latest
@@ -81,6 +81,10 @@ jobs:
           assert len(accessions)>=43000
           print('Permanent accession snapshots:',len(accessions))
           print('Reconciliation:',d['reconciliation_audit'])
+          repair=d['targeted_repair']
+          print('Targeted repair:',{k:v for k,v in repair.items() if k!='unresolved'})
+          assert repair['target_groups']==repair['resolved_groups']+len(repair['unresolved'])
+          assert repair['target_groups']==0 or repair['resolved_groups']>0, 'No abnormal group repaired; preserve existing publication'
           print('Transitions:',d['position_status_counts'])
           for q,rr in d['summary'].items():
            nprice=sum(x.get('estimated_change_usd') is not None for x in rr)
