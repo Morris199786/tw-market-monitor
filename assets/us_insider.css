@@ -186,3 +186,13 @@ html[data-theme=dark] #usInsiderRoot{--uii-accent:#8dbcf0;--uii-selected:#34506e
 #usInsiderRoot .uii-period-table th:first-child{width:22%}
 #usInsiderRoot .uii-period-table th:nth-child(2){width:43%}
 #usInsiderRoot .uii-research{margin:12px 0;padding-top:10px}
+
+/* Compact search suggestions: no empty-query chips, no wrapping buttons. */
+#usInsiderRoot .uii-stockfilters .uii-stock-results{display:flex;flex-direction:column;gap:0;width:100%;max-height:176px;overflow-y:auto}
+#usInsiderRoot .uii-stockfilters .uii-stock-results[hidden]{display:none!important}
+#usInsiderRoot .uii-stockfilters .uii-stock-results button{display:block!important;flex:none;width:100%!important;max-width:none;min-height:36px;border:0!important;border-bottom:1px solid var(--uii-border)!important;border-radius:0!important;background:transparent!important;text-align:left;padding:6px 10px}
+#usInsiderRoot .uii-stock-history table{width:100%;table-layout:auto}
+#usInsiderRoot .uii-stock-history td:first-child{white-space:normal;overflow-wrap:anywhere;min-width:78px;max-width:180px}
+#usInsiderRoot .uii-stock-history td:nth-child(2){text-align:right;white-space:nowrap;min-width:0}
+#usInsiderRoot .uii-stock-history td:last-child{white-space:nowrap}
+@media(max-width:650px){#usInsiderRoot .uii-stock-history table{font-size:clamp(10px,3.1vw,13px)}#usInsiderRoot .uii-stock-history th,#usInsiderRoot .uii-stock-history td{padding:8px 3px}}
