@@ -11,19 +11,43 @@ def reconcile(entries):
  """Entries sorted by amendment number; never infer missing amendment types."""
  base=[e for e in entries if not e["form"].endswith("/A")]
  mods=[e for e in entries if e["form"].endswith("/A")]
- if len(base)!=1:return None,"ambiguous_original"
  if any(amendment(e.get("amendment_type")) is None or not str(e.get("amendment_number") or "").isdigit() for e in mods):return None,"unknown_amendment"
  mods.sort(key=lambda e:int(e["amendment_number"]))
- if [int(e["amendment_number"]) for e in mods]!=list(range(1,len(mods)+1)):return None,"amendment_sequence"
- state=dict(base[0]["positions"]); complete=base[0].get("absence_safe",False); last=base[0]
+ # A complete, explicitly designated restatement supersedes earlier reports.
+ # Do not require an earlier filing that the restatement replaces.
+ restart=[i for i,e in enumerate(mods) if amendment(e["amendment_type"])=="replace" and e.get("absence_safe") and e.get("verified_lines") is not None]
+ if restart:
+  i=restart[-1];anchor=mods[i];mods=mods[i+1:];first=int(anchor["amendment_number"])+1
+ else:
+  if len(base)!=1:
+   # Identical, independently retrieved full tables are duplicates only when
+   # cover scope and complete line content also agree.
+   if not base or any(e.get("verified_lines") is None for e in base):return None,"ambiguous_original"
+   signature=lambda e:(e.get("report_type"),e.get("confidential"),e.get("absence_safe"),sorted(tuple(x) for x in e["verified_lines"]))
+   if any(signature(e)!=signature(base[0]) for e in base[1:]):return None,"ambiguous_original"
+  anchor=max(base,key=lambda e:(e.get("filed",""),e.get("accession","")));first=1
+ if [int(e["amendment_number"]) for e in mods]!=list(range(first,first+len(mods))):return None,"amendment_sequence"
+ state=dict(anchor["positions"]);complete=anchor.get("absence_safe",False);last=anchor
+ lines=anchor.get("verified_lines")
  for e in mods:
   typ=amendment(e["amendment_type"])
-  if typ=="replace":state=dict(e["positions"]);complete=e.get("absence_safe",False)
+  if typ=="replace":state=dict(e["positions"]);complete=e.get("absence_safe",False);lines=e.get("verified_lines")
   else:
-   # A supplemental report can add entries for the same security.
-   # Do not combine overlapping CUSIPs without line-level reconciliation.
-   if state.keys() & e["positions"].keys():return None,"overlapping_supplement"
-   state.update(e["positions"]);complete=complete and e.get("absence_safe",False)
+   overlap=state.keys() & e["positions"].keys()
+   incoming=e.get("verified_lines")
+   if overlap:
+    if lines is None or incoming is None:return None,"overlapping_supplement"
+    # Full line identity includes discretion, other manager, voting, class,
+    # quantity and value. Identical lines remain ambiguous, not added twice.
+    existing={tuple(x) for x in lines};added={tuple(x) for x in incoming}
+    if existing & added:return None,"overlapping_supplement"
+    for c,v in e["positions"].items():
+     if c in state:
+      old=state[c];state[c]=[old[0]+v[0],old[1]+v[1] if old[1] is not None and v[1] is not None else None]
+     else:state[c]=v
+   else:state.update(e["positions"])
+   lines=lines+incoming if lines is not None and incoming is not None else None
+   complete=complete and e.get("absence_safe",False)
   last=e
  return dict(positions=state,absence_safe=complete,last=last),"ok"
 
