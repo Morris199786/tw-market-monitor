@@ -177,3 +177,12 @@ html[data-theme=dark] #usInsiderRoot{--uii-accent:#8dbcf0;--uii-selected:#34506e
 #usInsiderRoot .uii-stockgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:4px 0}
 #usInsiderRoot .uii-stockgrid select:last-child{grid-column:auto}
 @media(max-width:360px){#usInsiderRoot .uii-stockgrid{grid-template-columns:repeat(2,minmax(0,1fr))}#usInsiderRoot .uii-stockgrid select:last-child{grid-column:1/-1}}
+
+/* Keep individual stock controls aligned even under shared mobile input rules. */
+#usInsiderRoot .uii-stockfilters .uii-stock-picker{width:100%;max-width:none}
+#usInsiderRoot .uii-stockfilters .uii-stock-picker input[type=search]{display:block;width:100%!important;max-width:none!important;box-sizing:border-box}
+#usInsiderRoot .uii-stockfilters .uii-stockgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#usInsiderRoot .uii-stockfilters .uii-stockgrid select{width:100%;min-width:0;grid-column:auto!important;font-size:clamp(11px,3.2vw,14px);padding-right:20px!important;background-position:right 3px center;background-size:12px}
+#usInsiderRoot .uii-period-table th:first-child{width:22%}
+#usInsiderRoot .uii-period-table th:nth-child(2){width:43%}
+#usInsiderRoot .uii-research{margin:12px 0;padding-top:10px}
