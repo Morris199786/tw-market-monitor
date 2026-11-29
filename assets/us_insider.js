@@ -228,6 +228,18 @@ function stockGroup(n=stockDays){
  return {...c,rows:rr,buy,sell,amount:buy+sell,cost:bs?buy/bs:null,sellCost:ss?sell/ss:null,price:c.comparable?data.prices?.[c.ticker]?.at(-1)?.close:null,ready:!!start}
 }
 const signedMoney=v=>(v<0?"-":v>0?"+":"")+money(Math.abs(v));
+function stockDailyTrades(rr){
+ const m=new Map();
+ for(const r of rr){
+  // Joint filings retain the entire reporting-owner set; never attribute to one person.
+  const owners=Array.isArray(r.owner_ids)&&r.owner_ids.length?[...new Set(r.owner_ids.map(String))].sort():[String(r.owner_id||r.owner)];
+  const k=JSON.stringify([securityIdentity(r),owners,r.date,sideOf(r)]);
+  if(!m.has(k))m.set(k,{...r,parts:[],amount:0,raw_shares:0});
+  const g=m.get(k);g.parts.push(r);g.amount+=r.amount;g.raw_shares+=r.raw_shares;
+ }
+ return [...m.values()].map(g=>({...g,raw_price:g.raw_shares>0?g.amount/g.raw_shares:null,filed:latest(g.parts,"filed"),roles:[...new Set(g.parts.map(r=>r.role).filter(Boolean))].join("／")})).sort((a,b)=>b.date.localeCompare(a.date)||b.amount-a.amount||String(a.owner).localeCompare(String(b.owner)));
+}
+
 function stock(){
  const gs=stockCatalog();if(!gs.length)return '<p>尚無可選個股資料。</p>';if(!gs.some(x=>x.key===ticker)){const old=String(ticker||"").split("|");const key=securityIdentity({ticker:old[0],security_class:old[1],security:old.slice(2).join("|")});ticker=gs.find(x=>x.key===key)?.key||gs.find(x=>x.ticker===old[0])?.key||gs[0].key;}
  const g=stockGroup(),start=windowStart(stockDays),prices=g.comparable&&start?(data.prices?.[g.ticker]||[]).filter(x=>x.date>=start&&x.date<=data.as_of):[];
@@ -237,11 +249,16 @@ function stock(){
  if(!g.ready)return '<section class="uii-card"><h2>個股追蹤</h2>'+controls+'<p class="uii-warning">尚未取得足夠交易日曆，不能判定此期間交易金額。</p></section>';
  const count=side=>{const rr=g.rows.filter(r=>sideOf(r)===side);return ownerSet(rr).size+'人 · '+new Set(rr.map(r=>r.date)).size+'日'};
  const totals='<div class="uii-overview uii-context-overview"><div><small>累計買進</small><strong class="uii-inst-up">'+money(g.buy)+'</strong><small>'+count("buy")+'</small></div><div><small>累計賣出</small><strong class="uii-inst-down">'+(saleReady?money(g.sell):"未取得")+'</strong><small>'+(saleReady?count("sell"):"")+'</small></div><div><small>淨買賣額</small><strong class="'+(net<0?"uii-inst-down":"uii-inst-up")+'">'+(saleReady?fmtNet:"—")+'</strong></div></div>';
- const trades=g.rows.filter(r=>stockSide==="all"||sideOf(r)===stockSide).slice().sort((a,b)=>b.date.localeCompare(a.date)||b.filed.localeCompare(a.filed)||String(a.accession).localeCompare(String(b.accession))||a.row-b.row);
- const rows=trades.map(r=>{const sell=sideOf(r)==="sell",cls=sell?"uii-inst-down":"uii-inst-up";return '<tr><td><strong>'+esc(r.owner)+'</strong><small>'+esc(r.role)+'</small><small>'+num(r.raw_shares,0)+'股</small></td><td class="'+cls+'">'+(sell?"−":"+")+money(r.amount)+'</td><td>'+num(r.raw_price)+'</td><td><span>'+esc(r.date)+'</span><small><a href="'+esc(r.url)+'" target="_blank" rel="noopener">'+esc(r.filed)+'</a></small></td></tr>'}).join("");
+ const trades=stockDailyTrades(g.rows.filter(r=>stockSide==="all"||sideOf(r)===stockSide));
+ const rows=trades.map((r,i)=>{
+  const sell=sideOf(r)==="sell",cls=sell?"uii-inst-down":"uii-inst-up",dates=[...new Set(r.parts.map(x=>x.filed).filter(Boolean))].sort(),links=[...new Map(r.parts.map(x=>[x.url,x])).values()];
+  const filedLabel=dates.length>1?dates[0]+" ～ "+dates.at(-1):dates[0]||"—";
+  const detail='<details class="uii-stock-trade-detail"><summary>'+r.parts.length+'筆成交明細</summary>'+r.parts.map(x=>'<div class="uii-stock-trade-part"><span>'+num(x.raw_shares,0)+'股 × '+num(x.raw_price)+'</span><strong>'+money(x.amount)+'</strong><small>'+esc(classNames[x.purchase_class]||"未分類")+' · '+esc(x.ownership||"")+' · <a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.filed)+' SEC</a></small></div>').join("")+'</details>';
+  return '<tr><td><strong>'+esc(r.owner)+'</strong><small>'+esc(r.roles)+'</small><small>'+num(r.raw_shares,0)+'股</small>'+detail+'</td><td class="'+cls+'">'+(sell?"−":"+")+money(r.amount)+'</td><td>'+num(r.raw_price)+'</td><td><span>'+esc(r.date)+'</span><small>'+(links.length===1?'<a href="'+esc(links[0].url)+'" target="_blank" rel="noopener">'+esc(filedLabel)+'</a>':esc(filedLabel))+'</small></td></tr>';
+ }).join("");
  const flow=g.amount>0&&saleReady?'<div class="uii-flow"><i style="width:'+100*g.buy/g.amount+'%"></i><i style="width:'+100*g.sell/g.amount+'%"></i></div>':"";
  const rel=c=>gain(g.price!=null&&c?(g.price/c-1)*100:null);
- return '<section class="uii-card"><div class="uii-cardhead"><h2>個股追蹤</h2></div>'+controls+totals+flow+'<div class="uii-summary"><span>收盤價 '+money(g.price)+'</span><span>買進均價 '+money(g.cost)+'</span><span>賣出均價 '+money(g.sellCost)+'</span><span>相對買進均價 '+rel(g.cost)+'</span><span>相對賣出均價 '+rel(g.sellCost)+'</span></div>'+(g.comparable?chart(prices,g):'<p>尚無可比較的股價資料。</p>')+'<div class="uii-research"><div class="uii-cardhead"><h2>內部人交易明細</h2><span>'+trades.length+'筆</span></div><div class="uii-scroll uii-stock-history"><table><thead><tr><th>內部人／股數</th><th>交易金額</th><th>成交價</th><th>交易／申報</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+(!rows?'<p>此期間沒有符合條件的已取得交易。</p>':"")+'</div></section>'
+ return '<section class="uii-card"><div class="uii-cardhead"><h2>個股追蹤</h2></div>'+controls+totals+flow+'<div class="uii-summary"><span>收盤價 '+money(g.price)+'</span><span>買進均價 '+money(g.cost)+'</span><span>賣出均價 '+money(g.sellCost)+'</span><span>相對買進均價 '+rel(g.cost)+'</span><span>相對賣出均價 '+rel(g.sellCost)+'</span></div>'+(g.comparable?chart(prices,g):'<p>尚無可比較的股價資料。</p>')+'<div class="uii-research"><div class="uii-cardhead"><h2>內部人交易明細</h2><span>'+trades.length+'組</span></div><div class="uii-scroll uii-stock-history"><table><thead><tr><th>內部人／股數</th><th>交易金額</th><th>成交均價</th><th>交易／申報</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+(!rows?'<p>此期間沒有符合條件的已取得交易。</p>':"")+'</div></section>'
 }
 function chartReadout(p,g,i){
  const v=p[i];if(!v)return "";const rr=g.rows.filter(r=>r.date===v.date);
