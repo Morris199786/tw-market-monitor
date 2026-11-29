@@ -28,6 +28,22 @@ jobs:
           cp data/us_insider/buybacks.json /tmp/buybacks-prior.json
           python -m py_compile scripts/update_us_buybacks.py scripts/us_buyback_filing.py scripts/us_buyback_verify.py
           python tests/test_us_buyback_verify.py
+          python - <<'PY'
+          import sys
+          sys.path.insert(0,'scripts')
+          from update_us_insider import get
+          from us_buyback_filing import extract_html
+          from us_buyback_verify import reviewed_quarter_rows
+          url='https://www.sec.gov/Archives/edgar/data/858877/000085887726000185/csco-20261024.htm'
+          response=get(url)
+          assert response is not None, 'Cisco filing unavailable'
+          d=dict(extract_html(response.text),form='10-Q',period='2026-10-24',filed='2026-11-17',url=url,currency='USD')
+          rr=reviewed_quarter_rows('CSCO',[d])
+          print('Cisco live-source preflight:',[(r['kind'],r['value']) for r in rr],flush=True)
+          if not rr:
+           print('Candidate tables:',[t[:4] for t in d['tables'] if any('Quarter Ended' in c for row in t for c in row)],flush=True)
+          assert any(r['kind']=='shares' and r['value']==18000000 for r in rr), 'Cisco live HTML parser regression'
+          PY
           python scripts/update_us_buybacks.py
           python - <<'PY'
           import json
@@ -54,6 +70,15 @@ jobs:
           print('Authorization issuers:',sum(v['authorization'] for v in new['structured_coverage'].values()))
           print('Remaining issuers:',sum(v['remaining'] for v in new['structured_coverage'].values()))
           PY
+      - name: Preserve diagnostic output even on failure
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: buyback-repair-diagnostics
+          path: |
+            data/us_insider/buyback_gap_audit.json
+            data/us_insider/buybacks.json
+          if-no-files-found: warn
       - name: Publish
         run: |
           git config user.name "github-actions[bot]"
