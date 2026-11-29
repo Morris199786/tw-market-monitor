@@ -82,7 +82,7 @@ def structured_filing_rows(ticker, docs):
      # No inferred fiscal quarter start; retain explicit duration instead.
      if ZERO.search(sentence):put("shares",0,"shares",scope="quarter" if scope in ("quarter","three months") else scope)
      if OWN.search(sentence) and re.search(r"\brepurchased\b",sentence,re.I):
-      z=re.search(r"\brepurchased\s+([\d,.]+)\s*(million|billion|thousand)?\s+shares\b",sentence,re.I)
+      z=re.search(r"\brepurchased(?:\s+and\s+(?:subsequently\s+)?retired)?\s+(?:an aggregate of\s+|approximately\s+)?([\d,.]+)\s*(million|billion|thousand)?\s+shares\b",sentence,re.I)
       if z:
        v=amount(z[1],z[2]) if z[2] else num(z[1])
        if v is not None:put("shares",v,"shares",scope=scope)
@@ -93,6 +93,7 @@ def structured_filing_rows(ticker, docs):
      z=re.search(r"authorized to repurchase up to\s+\$\s*([\d,.]+)\s*(million|billion|thousand)",sentence,re.I)
      if z and doc.get("currency")=="USD":put("authorization",amount(z[1],z[2]),"USD",scope="as_of")
      z=re.search(r"\$\s*([\d,.]+)\s*(million|billion|thousand)\s+(?:remained|remains|was|is) available",sentence,re.I)
+     if not z:z=re.search(r"remaining authorization of\s+\$\s*([\d,.]+)\s*(million|billion|thousand)\s+for future share repurchases",sentence,re.I)
      if z and doc.get("currency")=="USD":put("remaining",amount(z[1],z[2]),"USD",scope="as_of")
  return [r for r in out.values() if not r.get("conflict")]
 
@@ -125,4 +126,24 @@ def structured_table_rows(ticker, docs):
    v=num(totals[0][3])
    if v is None:continue
    out.append(dict(ticker=ticker,kind="shares",value=v,unit="shares",end=period,period_scope="quarter",filed=doc["filed"],url=doc["url"],source="sec_filing_table",taxonomy="filing",tag="public_program_shares",evidence={"header":clean[header],"total":totals[0]}))
+ return out
+
+def quarterly_cash_rows(rows):
+ """Derive quarter cash flows only from matching cumulative common-stock tags.
+ No subtraction of share counts (split basis can differ), no mixing currencies/tags."""
+ out=[]
+ by=defaultdict(list)
+ for r in rows:
+  if r["kind"]=="payments" and r["tag"]=="PaymentsForRepurchaseOfCommonStock":
+   by[(r["ticker"],r["taxonomy"],r["tag"],r["unit"],r["start"])].append(r)
+ def days(a,b):return (dt.date.fromisoformat(b)-dt.date.fromisoformat(a)).days+1
+ for key,rr in by.items():
+  rr=sorted(rr,key=lambda x:x["end"])
+  for prev,cur in zip(rr,rr[1:]):
+   n=days(prev["end"],cur["end"])-1
+   if not 70<=n<=110 or not 70<=days(prev["start"],prev["end"])<=300 or not 150<=days(cur["start"],cur["end"])<=380:continue
+   if cur["value"]<prev["value"] or cur["filed"]<prev["filed"]:continue
+   start=(dt.date.fromisoformat(prev["end"])+dt.timedelta(days=1)).isoformat()
+   if any(x["ticker"]==cur["ticker"] and x["kind"]=="payments" and x["unit"]==cur["unit"] and x["end"]==cur["end"] and 70<=days(x["start"],x["end"])<=110 for x in rows):continue
+   out.append(dict(cur,start=start,period_scope="quarter",value=cur["value"]-prev["value"],source="sec_xbrl_cumulative_difference",evidence={"current":cur,"previous":prev},basis="cash_flow"))
  return out
