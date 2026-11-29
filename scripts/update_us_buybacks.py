@@ -38,6 +38,8 @@ def main():
  prior_rows={t:[r for r in prior.get("rows",[]) if r["ticker"]==t] for t in cfg["tickers"]}
  cache_hits=0; fetched=0
  for ticker in cfg["tickers"]:
+  if repair and os.environ.get("BUYBACK_CACHE_ONLY")=="1" and ticker in prior.get("coverage",{}):
+   rows.extend(prior_rows[ticker]);coverage[ticker]=prior["coverage"][ticker];evidence[ticker]=prior.get("filing_evidence",{}).get(ticker,[]);audit[ticker]=prior.get("filing_audit",{}).get(ticker,"unknown");currencies[ticker]=prior.get("issuer_currency",{}).get(ticker);cache_hits+=1;continue
   if repair and ticker in prior.get("coverage",{}) and prior["coverage"][ticker] in ("tagged","no_supported_tags") and prior.get("filing_audit",{}).get(ticker)=="evidence_found" and prior.get("filing_evidence",{}).get(ticker):
    rows.extend(prior_rows[ticker]);coverage[ticker]=prior["coverage"][ticker]
    evidence[ticker]=prior["filing_evidence"][ticker];audit[ticker]="evidence_found"
@@ -74,7 +76,7 @@ def main():
   print(ticker,coverage[ticker],audit[ticker],flush=True)
  if not rows or "failed" in coverage.values():raise RuntimeError("Incomplete issuer facts; preserve prior data")
  # Refresh only recent periodic reports when the cached latest quarter lacks a field.
- from us_buyback_verify import structured_filing_rows,structured_table_rows,reviewed_quarter_rows,quarterly_cash_rows
+ from us_buyback_verify import structured_filing_rows,structured_table_rows,reviewed_quarter_rows,quarterly_cash_rows,explicit_no_program_rows,item703_program_rows
  def isquarter(r):
   return r.get("period_scope")=="quarter" or bool(r.get("start") and 70<=(dt.date.fromisoformat(r["end"])-dt.date.fromisoformat(r["start"])).days+1<=110)
  gap_audit={};targeted=0
@@ -82,13 +84,13 @@ def main():
   derived=quarterly_cash_rows(rows)
   for t in coverage:
    docs=evidence.get(t,[])
-   q=[r for r in rows+derived if r["ticker"]==t and isquarter(r)]+[r for r in structured_filing_rows(t,docs)+structured_table_rows(t,docs)+reviewed_quarter_rows(t,docs) if isquarter(r)]
+   q=[r for r in rows+derived if r["ticker"]==t and isquarter(r)]+[r for r in structured_filing_rows(t,docs)+structured_table_rows(t,docs)+reviewed_quarter_rows(t,docs)+explicit_no_program_rows(t,docs)+item703_program_rows(t,docs) if isquarter(r)]
    latest=max((r["end"] for r in q if r["kind"] in ("shares","payments")),default="")
    kinds={r["kind"] for r in q if r["end"]==latest}
    has_remaining=any(r["kind"]=="remaining" and r["end"]==latest for r in structured_filing_rows(t,docs))
    reason=("no_quarter" if not latest else "missing_amount_and_shares" if not {"payments","shares"}&kinds else "missing_amount" if "payments" not in kinds else "missing_shares" if "shares" not in kinds else "missing_remaining" if not has_remaining else "complete")
    gap_audit[t]={"before":reason,"latest_quarter":latest,"refresh":"not_needed"}
-   if reason=="complete":continue
+   if reason=="complete" or os.environ.get("BUYBACK_CACHE_ONLY")=="1":continue
    # Only periodic reports filed in the recent 160 days; older saved evidence stays intact.
    try:
     fresh=scan(get,SEC,DSEC,mapping[t],(dt.date.today()-dt.timedelta(days=160)).isoformat(),only_periodic=True)
@@ -101,12 +103,14 @@ def main():
    except Exception as e:
     gap_audit[t]["refresh"]="failed";gap_audit[t]["error"]=str(e)[:200]
  payload=dict(updated_at=dt.datetime.now(dt.timezone.utc).isoformat(),coverage=coverage,rows=rows,filing_evidence=evidence,filing_audit=audit,note="SEC US GAAP / IFRS 原始期間資料，保留原始幣別；未找到標籤不代表沒有回購。未包含回購授權及剩餘額度。")
- from us_buyback_verify import audit_payload,structured_filing_rows,structured_table_rows,quarterly_cash_rows,reviewed_quarter_rows
+ from us_buyback_verify import audit_payload,structured_filing_rows,structured_table_rows,quarterly_cash_rows,reviewed_quarter_rows,explicit_no_program_rows,item703_program_rows
  supplemental=[]
  for t,docs in evidence.items():
   supplemental.extend(structured_filing_rows(t,docs))
   supplemental.extend(structured_table_rows(t,docs))
   supplemental.extend(reviewed_quarter_rows(t,docs))
+  supplemental.extend(explicit_no_program_rows(t,docs))
+  supplemental.extend(item703_program_rows(t,docs))
  supplemental.extend(quarterly_cash_rows(rows))
  # Separate source-specific values; do not add or overwrite standard XBRL facts.
  payload["supplemental_rows"]=supplemental
