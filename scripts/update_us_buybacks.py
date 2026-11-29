@@ -33,7 +33,29 @@ def main():
  prior_path=ROOT/"buybacks.json"
  prior=json.loads(prior_path.read_text()) if prior_path.exists() else {}
  scan_start=(dt.date.today()-dt.timedelta(days=460)).isoformat()
+ import os
+ repair=os.environ.get("BUYBACK_REPAIR_CACHE")=="1"
+ prior_rows={t:[r for r in prior.get("rows",[]) if r["ticker"]==t] for t in cfg["tickers"]}
+ cache_hits=0; fetched=0
  for ticker in cfg["tickers"]:
+  if repair and ticker in prior.get("coverage",{}) and prior["coverage"][ticker] in ("tagged","no_supported_tags") and prior.get("filing_audit",{}).get(ticker)=="evidence_found" and prior.get("filing_evidence",{}).get(ticker):
+   rows.extend(prior_rows[ticker]);coverage[ticker]=prior["coverage"][ticker]
+   evidence[ticker]=prior["filing_evidence"][ticker];audit[ticker]="evidence_found"
+   # Existing tagged USD facts or an SEC US-GAAP Assets currency check.
+   units={x["unit"] for x in prior_rows[ticker] if x["kind"]=="payments"}
+   currency=prior.get("issuer_currency",{}).get(ticker)
+   if not currency and units=={"USD"}:currency="USD"
+   if not currency:
+    resp=get(f"{DSEC}/api/xbrl/companyfacts/CIK{mapping[ticker]:010d}.json")
+    if resp is not None:
+     units=resp.json()["facts"].get("us-gaap",{}).get("Assets",{}).get("units",{})
+     currency="USD" if set(units)=={"USD"} else None
+   currencies[ticker]=currency
+   for doc in evidence[ticker]:doc["currency"]=currency
+   cache_hits+=1
+   print(ticker,"reused filing evidence",flush=True)
+   continue
+  fetched+=1
   try:
    cik=mapping[ticker]; resp=get(f"{DSEC}/api/xbrl/companyfacts/CIK{cik:010d}.json")
    if resp is None:raise RuntimeError("Missing companyfacts")
@@ -59,6 +81,9 @@ def main():
   supplemental.extend(structured_table_rows(t,docs))
  # Separate source-specific values; do not add or overwrite standard XBRL facts.
  payload["supplemental_rows"]=supplemental
+ payload["issuer_currency"]=currencies
+ payload["collection_audit"]={"cache_reused_issuers":cache_hits,"rescanned_issuers":fetched,"mode":"repair" if repair else "full"}
+ print("Collection audit:",payload["collection_audit"],flush=True)
  payload["structured_coverage"]={t:dict(tagged=coverage[t]=="tagged",actual=any(r["ticker"]==t and r["kind"] in ("payments","shares") for r in rows+supplemental),authorization=any(r["ticker"]==t and r["kind"]=="authorization" for r in supplemental),remaining=any(r["ticker"]==t and r["kind"]=="remaining" for r in supplemental)) for t in coverage}
  payload["note"]="SEC原始期間、幣別及來源；實際回購與授權分開，未揭露不等於零。文字與表格補充資料保留獨立口徑。"
  print("Supplemental rows:",len(supplemental),"actual issuer coverage:",sum(v["actual"] for v in payload["structured_coverage"].values()),flush=True)
