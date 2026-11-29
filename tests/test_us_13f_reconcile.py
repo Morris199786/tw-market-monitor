@@ -1,7 +1,7 @@
 import unittest,sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
-from us_13f_reconcile import reconcile,compare
+from us_13f_reconcile import reconcile,compare,reviewed_partial
 def e(pos,form="13F-HR",typ=None,n=None,safe=True):
  return dict(positions=pos,form=form,amendment_type=typ,amendment_number=n,absence_safe=safe)
 class TestReconcile(unittest.TestCase):
@@ -43,4 +43,26 @@ class TestReconcile(unittest.TestCase):
   self.assertEqual(reconcile([a,b])[0]["positions"]["A"],[25,250])
   b["verified_lines"]=[x,irrelevant]
   self.assertIsNone(reconcile([a,b])[0])
+ def test_reviewed_security_recovery(self):
+  def line(c,n):return [c,"Issuer","COM","","SH",str(n),str(n*10),"SOLE","",str(n),"0","0"]
+  a=e({"A":[10,100],"B":[20,200]});a.update(accession="original",filed="2025-11-01",verified_lines=[line("A",10),line("B",20)])
+  b=e({"A":[10,100],"B":[25,250],"C":[5,50]},"13F-HR/A","NEW HOLDINGS",1);b.update(accession="amend",filed="2025-11-02",verified_lines=[line("A",10),line("B",25),line("C",5)])
+  state,status=reviewed_partial([a,b],{"A","B","C"},{})
+  self.assertEqual(state["positions"],{"A":[10,100],"C":[5,50]})
+  self.assertEqual(state["excluded_cusips"],["B"])
+  self.assertFalse(state["absence_safe"])
+  self.assertIsNone(compare(a,state,"B"))
+  b["verified_lines"]=[line("A",10),line("B",20),line("C",5)]
+  b["positions"]["B"]=[20,200]
+  state,status=reviewed_partial([a,b],{"A","B","C"},{})
+  self.assertEqual(state["positions"],{"A":[10,100],"B":[20,200],"C":[5,50]})
+  self.assertFalse(state["absence_safe"])
+ def test_recovered_original_consensus(self):
+  def line(c,n):return [c,"Issuer","COM","","SH",str(n),str(n*10),"SOLE","",str(n),"0","0"]
+  a=e({"A":[10,100],"B":[20,200]});a.update(accession="o1",filed="2025-11-01",verified_lines=[line("A",10),line("B",20)])
+  b=e({"A":[10,100],"B":[25,250]});b.update(accession="o2",filed="2025-11-02",verified_lines=[line("A",10),line("B",25)])
+  state,status=reviewed_partial([a,b],{"A","B"},{})
+  self.assertEqual(state["positions"],{"A":[10,100]})
+  self.assertEqual(state["excluded_cusips"],["B"])
+  self.assertFalse(state["absence_safe"])
 if __name__=="__main__":unittest.main()
