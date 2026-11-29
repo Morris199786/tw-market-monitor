@@ -58,8 +58,8 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && !inputs.inventory_only
         uses: tailscale/github-action@v4
         with:
-          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
-          audience: ${{ secrets.TS_AUDIENCE }}
+          oauth-client-id: ${{ secrets.TS_BUYBACK_CLIENT_ID }}
+          audience: ${{ secrets.TS_BUYBACK_AUDIENCE }}
           tags: tag:github-reports
       - name: Check subscription worker
         if: github.event_name == 'workflow_dispatch' && !inputs.inventory_only
