@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       days:
-        description: SEC filing lookback (days)
+        description: Historical retention and backtest window (days)
         default: '400'
         required: true
   push:
@@ -103,7 +103,7 @@ jobs:
         env:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT || vars.SEC_USER_AGENT }}
           LOOKBACK: ${{ inputs.days || '400' }}
-        run: python scripts/update_us_insider.py --days "$LOOKBACK"
+        run: python scripts/update_us_insider.py --days "$LOOKBACK" --scan-days 3
       - name: Check actual coverage
         run: |
           python - <<'PY'
