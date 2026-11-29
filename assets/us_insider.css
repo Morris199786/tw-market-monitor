@@ -166,3 +166,14 @@ html[data-theme=dark] #usInsiderRoot{--uii-accent:#8dbcf0;--uii-selected:#34506e
  #usInsiderRoot .uii-card{padding:10px}
  #usInsiderRoot .uii-rank table{min-width:0}
 }
+
+/* Searchable ticker picker; compact, in-flow results avoid iOS native select overlay. */
+#usInsiderRoot .uii-stock-picker{position:relative;margin:3px 0 6px}
+#usInsiderRoot .uii-stock-picker input{width:100%;min-height:40px;padding:7px 10px;background:transparent;border:1px solid var(--uii-border);border-radius:8px}
+#usInsiderRoot .uii-stock-results{max-height:220px;overflow:auto;overscroll-behavior:contain;border-bottom:1px solid var(--uii-border);background:var(--uii-card)}
+#usInsiderRoot .uii-stock-results[hidden]{display:none}
+#usInsiderRoot .uii-stock-results button{display:block;width:100%;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--uii-border);border-radius:0;min-height:38px;padding:7px 10px}
+#usInsiderRoot .uii-stock-results>span{display:block;color:var(--uii-muted);padding:8px;font-size:.85em}
+#usInsiderRoot .uii-stockgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:4px 0}
+#usInsiderRoot .uii-stockgrid select:last-child{grid-column:auto}
+@media(max-width:360px){#usInsiderRoot .uii-stockgrid{grid-template-columns:repeat(2,minmax(0,1fr))}#usInsiderRoot .uii-stockgrid select:last-child{grid-column:1/-1}}
