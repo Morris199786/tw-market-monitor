@@ -44,7 +44,7 @@ def repair_filing_lines(entry,candidates):
  if not tables:raise ValueError("No official holdings table")
  count=cover.findtext(".//tableEntryTotal")
  actual=sum(len(t.findall("infoTable")) for t in tables)
- if count is None or int(count)!=actual:raise ValueError("Incomplete information table")
+ if count is None or int(count)!=actual:raise ValueError(f"Incomplete information table: cover={count}, XML={actual}")
  lines=[]; totals=defaultdict(lambda:[0,0])
  for root in tables:
   for row in root.findall("infoTable"):
