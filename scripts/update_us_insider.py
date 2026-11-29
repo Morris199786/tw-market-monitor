@@ -287,7 +287,7 @@ def calc(rows,prices):
             result.append(dict(threshold=threshold,events=len(events),horizon=h,n=len(returns),mean=mean(returns) if returns else None,median=median(returns) if returns else None,win=100*sum(v>0 for v in returns)/len(returns) if returns else None))
     return result
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument("--days",type=int,default=400);args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument("--days",type=int,default=400);parser.add_argument("--scan-days",type=int,default=3);args=parser.parse_args()
     today=dt.datetime.now(dt.timezone.utc).date();start=(today-dt.timedelta(days=max(args.days,400))).isoformat();end=(today+dt.timedelta(days=1)).isoformat()
     config=json.loads((ROOT/"watchlist.json").read_text());tickers=config["tickers"]
     mapping={x["ticker"].upper():x["cik_str"] for x in get(SEC+"/files/company_tickers.json").json().values()}
@@ -303,6 +303,9 @@ def main():
     cache=read_saved("filing_cache.json")
     if cache.get("version")!=2:cache={"version":2,"entries":{}}
     entries=cache["entries"]; retained={}; hits=0; downloads=0
+    if args.scan_days<1:raise ValueError("scan-days must be positive")
+    scan_windows={}
+    last_success=previous.get("as_of","")
     import exchange_calendars as xcals
     import pandas as pd
     cal=xcals.get_calendar("XNYS")
@@ -314,8 +317,19 @@ def main():
         cik=mapping.get(ticker)
         if not cik:coverage[ticker]={"status":"unmapped"};continue
         errors=[];count=0;before=len(raw)
+        prefix=ticker+":"+str(cik)+":"
+        saved={k:v for k,v in entries.items() if k.startswith(prefix) and v.get("filed","")>=start}
+        prev_cov=previous.get("coverage",{}).get(ticker,{})
+        # Three-day overlap in routine operation; extend only to cover downtime or rebuild missing cache.
+        scan_start=start
+        if last_success and prev_cov.get("status")=="scanned" and cache.get("version")==2 and (saved or prev_cov.get("filings")==0) and (previous.get("start","")<=start):
+            previous_count=sum(k.startswith(prefix) for k in entries)
+            if previous_count==prev_cov.get("filings"):
+                scan_start=max(start,min((today-dt.timedelta(days=args.scan_days)).isoformat(),(dt.date.fromisoformat(last_success)-dt.timedelta(days=args.scan_days)).isoformat() if (today-dt.date.fromisoformat(last_success)).days>args.scan_days else (today-dt.timedelta(days=args.scan_days)).isoformat()))
+        scan_windows[ticker]=scan_start
+        merged={k:v for k,v in saved.items() if v["filed"]<scan_start}
         try:
-            for form,filed,acc,doc in get_filings(cik,start):
+            for form,filed,acc,doc in get_filings(cik,scan_start):
                 try:
                     key=ticker+":"+str(cik)+":"+acc
                     entry=entries.get(key)
@@ -325,11 +339,13 @@ def main():
                         blob,url=download_xml(cik,acc,doc)
                         entry={"filed":filed,"doc":doc,"rows":filing_rows(blob,ticker,acc,filed,url),"amendment_evidence_version":1}
                         downloads+=1
-                    retained[key]=entry
-                    raw.extend(dict(x,date=x["date"][:10],original_date=x.get("original_date","")[:10]) for x in entry["rows"]);count+=1
+                    merged[key]=entry
                 except Exception as e:errors.append(acc+": "+str(e))
         except Exception as e:errors.append(str(e))
-        coverage[ticker]={"status":"partial" if errors else "scanned","filings":count,"errors":errors,"raw_purchase_rows":len(raw)-before}
+        for key,entry in merged.items():
+            retained[key]=entry
+            raw.extend(dict(x,date=x["date"][:10],original_date=x.get("original_date","")[:10]) for x in entry["rows"]);count+=1
+        coverage[ticker]={"status":"partial" if errors else "scanned","filings":count,"errors":errors,"raw_purchase_rows":len(raw)-before,"scan_start":scan_start}
         print(ticker,coverage[ticker]["status"],count,flush=True)
     rows,quarantine=clean(raw)
     rows=[classify(x) for x in rows if start<=x["date"]<=today.isoformat()]
@@ -372,7 +388,7 @@ def main():
     for r in rows:
         r["quote_current"]=coverage[r["ticker"]].get("price_status")=="ok"
     price_note=("；行情未更新至 "+expected+"（"+",".join(bad)+"），報酬率僅截至行情日期" if bad else "")
-    payload=dict(updated_at=dt.datetime.now(dt.timezone.utc).isoformat(),as_of=today.isoformat(),start=start,coverage=coverage,coverage_note=f"SEC 掃描完成 {n}/{len(tickers)} 個已列代號；另有 ETF 與待確認代號。修正申報暫隔離 {len(quarantine)} 列；部分缺漏不能視為零。"+price_note,schema_version=2,expected_price_as_of=expected,price_as_of=min((p[-1]["date"] for p in prices.values() if p),default=None),stale_prices=bad,cache_stats={"hits":hits,"downloads":downloads},transactions=[r for r in rows if r.get("side")=="buy"],sales=[r for r in rows if r.get("side")=="sell"],classification_version=2,amendment_verified_unchanged=sum(bool(r.get("amendment_verified_unchanged")) for r in rows),amendment_reconciled_count=sum(bool(r.get("amendment_reconciled")) for r in rows),trading_sessions=[str(x.date()) for x in sessions if str(x.date())<=expected],quarantine=quarantine,price_missing=[t for t in bad if t not in prices],prices=prices,backtest=calc(rows,prices),unresolved=config["unresolved"],excluded_etf=config["excluded_etf"])
+    payload=dict(updated_at=dt.datetime.now(dt.timezone.utc).isoformat(),as_of=today.isoformat(),start=start,coverage=coverage,coverage_note=f"SEC 掃描完成 {n}/{len(tickers)} 個已列代號；另有 ETF 與待確認代號。修正申報暫隔離 {len(quarantine)} 列；部分缺漏不能視為零。"+price_note,schema_version=2,expected_price_as_of=expected,price_as_of=min((p[-1]["date"] for p in prices.values() if p),default=None),stale_prices=bad,cache_stats={"hits":hits,"downloads":downloads,"scan_days":args.scan_days,"scan_start_min":min(scan_windows.values(),default=start)},transactions=[r for r in rows if r.get("side")=="buy"],sales=[r for r in rows if r.get("side")=="sell"],classification_version=2,amendment_verified_unchanged=sum(bool(r.get("amendment_verified_unchanged")) for r in rows),amendment_reconciled_count=sum(bool(r.get("amendment_reconciled")) for r in rows),trading_sessions=[str(x.date()) for x in sessions if str(x.date())<=expected],quarantine=quarantine,price_missing=[t for t in bad if t not in prices],prices=prices,backtest=calc(rows,prices),unresolved=config["unresolved"],excluded_etf=config["excluded_etf"])
     def save_compressed(path,obj):
         tmp=path.with_suffix(".tmp")
         with gzip.GzipFile(filename=str(tmp),mode="wb",mtime=0) as f:
