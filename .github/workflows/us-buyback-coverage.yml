@@ -5,7 +5,6 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/us-buyback-coverage.yml'
-      - 'data/us_insider/buyback_reviewed.json'
 permissions:
   contents: write
 concurrency:
@@ -91,6 +90,7 @@ jobs:
             data/us_insider/buybacks.json
           if-no-files-found: warn
       - name: Publish
+        if: ${{ vars.BUYBACK_HISTORY_APPROVED == 'true' }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
