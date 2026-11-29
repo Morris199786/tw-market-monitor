@@ -192,7 +192,7 @@ def explicit_no_program_rows(ticker,docs):
      out.append(dict(ticker=ticker,kind=kind,value=0,unit=unit,end=end,period_scope="quarter",filed=doc["filed"],url=doc["url"],source="sec_explicit_no_repurchase",taxonomy="filing",tag="explicit_program_zero_"+kind,basis="reported_repurchase",evidence=sentence))
  return out
 
-def item703_program_rows(ticker,docs):
+def item703_program_rows(ticker,docs,tagged=()):
  """Use program column, not total shares (may contain employee withholding).
  Require known unit, explicit three-month span, and a verified total.
  Generic tables with any preferred-stock or mixed security ambiguity are skipped."""
@@ -235,6 +235,7 @@ def item703_program_rows(ticker,docs):
     if not any(re.search(r"\d",c) for c in row):unit_text+=" "+ " ".join(row)
    # Whole-table scale is allowed only when the statement explicitly covers shares.
    # A dollar-only scale does not change shares.
+   explicit_scale=True
    if re.search(r"in millions",grid[i][j],re.I):scale=1000000
    elif re.search(r"in thousands",grid[i][j],re.I):scale=1000
    elif re.search(r"in thousands, except per.share amounts?",unit_text,re.I):scale=1000
@@ -243,6 +244,7 @@ def item703_program_rows(ticker,docs):
     # With no share-scale disclosure, do not promote a generic table.
     # Exact integer shares are accepted only when header explicitly says shares
     # and the same filing does not contain an ambiguous scale nearby.
+    explicit_scale=False
     scale=1
     if any(re.search(r"(?:shares|stock).{0,45}in (?:thousands|millions)|(?:in thousands|in millions).{0,45}(?:shares|stock)",p,re.I) for p in passages):continue
    months=[];totals=[]
@@ -269,6 +271,7 @@ def item703_program_rows(ticker,docs):
    v=totals[0]
    if abs(sum(n for m,n in months)-v)> (0.000001 if scale==1 else 0.11):continue
    if scale==1 and (v!=int(v) or any(n!=int(n) for m,n in months)):continue
+   if not explicit_scale and not any(x["kind"]=="shares" and x["end"]==doc["period"] and x.get("start") and 70<=(end-dt.date.fromisoformat(x["start"])).days+1<=110 and x["value"]==v for x in tagged):continue
    # Bare dash is not inferred as zero unless all three reported program cells and
    # the total agree. Missing/empty cells are never zero.
    out.append(dict(ticker=ticker,kind="shares",value=round(v*scale),unit="shares",end=doc["period"],period_scope="quarter",filed=doc["filed"],url=doc["url"],source="sec_item703_program_table",taxonomy="filing",tag="public_program_shares",basis="program_shares",rounded=scale!=1,evidence={"header":grid[i],"months":months,"total":v,"scale":scale}))
