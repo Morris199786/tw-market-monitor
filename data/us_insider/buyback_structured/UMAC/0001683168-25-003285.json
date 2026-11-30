@@ -10,7 +10,7 @@
   "review_status": "pending",
   "cik": 1956955
  },
- "status": "needs_review",
+ "status": "extracted",
  "rows": [],
  "supplemental": [],
  "candidates": [],
@@ -24,9 +24,55 @@
   "passages": [
    "Issuer Purchases of Equity Securities",
    "We did not repurchase any of our equity securities during the three months ended March 31, 2025."
+  ],
+  "section_evidence": [
+   "Issuer Purchases of Equity Securities",
+   "We did not repurchase any of our equity securities during the three months ended March 31, 2025.",
+   "Item 3.",
+   "Defaults Upon Senior Securities"
   ]
  },
- "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "unclassified_candidate_requires_review"
+ "recovered_rows": [
+  {
+   "ticker": "UMAC",
+   "kind": "shares",
+   "value": 0,
+   "unit": "shares",
+   "end": "2025-03-31",
+   "period_scope": "quarter",
+   "filed": "2025-05-08",
+   "url": "https://www.sec.gov/Archives/edgar/data/1956955/000168316825003285/umac_i10q-33125.htm",
+   "accession": "0001683168-25-003285",
+   "source": "sec_explicit_equity_zero",
+   "basis": "reported_repurchase",
+   "taxonomy": "filing",
+   "tag": "explicit_zero",
+   "evidence": "We did not repurchase any of our equity securities during the three months ended March 31, 2025."
+  },
+  {
+   "ticker": "UMAC",
+   "kind": "shares",
+   "value": 0,
+   "unit": "shares",
+   "end": "2025-03-31",
+   "period_scope": "quarter",
+   "filed": "2025-05-08",
+   "url": "https://www.sec.gov/Archives/edgar/data/1956955/000168316825003285/umac_i10q-33125.htm",
+   "accession": "0001683168-25-003285",
+   "source": "sec_explicit_equity_zero",
+   "basis": "reported_repurchase",
+   "taxonomy": "filing",
+   "tag": "explicit_zero",
+   "evidence": "We did not repurchase any of our equity securities during the three months ended March 31, 2025."
+  }
+ ],
+ "diagnostic_version": 4,
+ "root_cause": "verified_evidence_present",
+ "diagnosis": {
+  "category": "parser_gap_recovered",
+  "reasons": [
+   "sec_explicit_equity_zero"
+  ],
+  "positive_execution_verified": false
+ }
 }

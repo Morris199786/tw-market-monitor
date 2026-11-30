@@ -96,9 +96,49 @@
    "Stock options are generally granted with an exercise price equal to the market price of the stock at the date of grant. Substantially all of the options granted are exercisable pursuant to a one to four year vesting schedule, and the term of the options granted is no longer than ten years . Upon option exercise, we may issue new shares of common or treasury stock.",
    "Basic earnings per share (“EPS”) is computed by dividing net income attributable to Amkor common stockholders by the weighted-average number of common shares outstanding during the period. The weighted-average number of common shares outstanding is reduced for treasury stock.",
    "The debt of Amkor Technology, Inc. is structurally subordinated in right of payment to all existing and future debt and other liabilities of our subsidiaries. From time to time, Amkor Technology, Inc., ATT, AATT and ATSH guarantee certain debt of our subsidiaries. The agreements governing our indebtedness contain affirmative and negative covenants which restrict our ability to pay dividends and could restrict our operations. These restrictions are determined in part by calculations based upon cumulative net income and do not currently have a material impact on our ability to make dividend payments or stock repurchases."
+  ],
+  "section_evidence": [
+   "Market for Registrant’s Common Equity, Related Stockholder Matters and Issuer Purchases of Equity Securities",
+   "35",
+   "Item 6.",
+   "<Reserved>",
+   "Item 5. Market for Registrant’s Common Equity, Related Stockholder Matters and Issuer Purchases of Equity Securities",
+   "LISTING ON THE NASDAQ GLOBAL SELECT MARKET",
+   "Our common stock is traded on the Nasdaq Global Select Market under the symbol “AMKR.” There were approximately 73 holders of record of our common stock as of February 14, 2025.",
+   "DIVIDEND POLICY",
+   "PURCHASES OF EQUITY SECURITIES BY THE ISSUER AND AFFILIATED PURCHASERS",
+   "The following table provides information regarding repurchases of our common stock during the three months ended December 31, 2024:",
+   "Period",
+   "Total Number of Shares Purchased (a)"
   ]
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "table_requires_security_period_or_unit_verification"
+ "diagnostic_version": 4,
+ "root_cause": "table_requires_security_period_or_unit_verification",
+ "diagnosis": {
+  "category": "possible_parser_gap_or_mixed_scope",
+  "reasons": [
+   "debt_or_convertible",
+   "balance_only",
+   "employee_tax_or_equity",
+   "eps_accounting"
+  ],
+  "examples": {
+   "debt_or_convertible": "In order to reduce our debt and future cash interest payments, we may from time to time repurchase or redeem our outstanding senior notes for cash or exchange shares of our common stock for our outstanding senior notes. Any such transaction may be made in the open market, through privately negotiated transactions or otherwise, and would be subject to the terms of our indentures and other debt agreements, market conditions and other factors.",
+   "balance_only": "Treasury stock, at cost, 46,368 and 46,279 shares, respectively",
+   "employee_tax_or_equity": "Treasury stock acquired through surrender of shares for tax withholding",
+   "eps_accounting": "Basic earnings per share (“EPS”) is computed by dividing net income attributable to Amkor common stockholders by the weighted-average number of common shares outstanding during the period. The weighted-average number of common shares outstanding is reduced for treasury stock."
+  },
+  "possible_target": [
+   "We assess our liquidity based on our current expectations regarding sales and operating expenses, capital spending, dividend payments, stock repurchases, debt service requirements and other funding needs. We fund our operations, including capital expenditures and other investments and servicing principal and interest obligations with respect to our debt, from cash flows from our operations, existing cash and cash equivalents, borrowings under available debt facilities, or proceeds from any additional debt or equity financing. Our liquidity is affected by, among other factors, volatility in the global economy and credit markets, the performance of our business, our capital expenditures and ot",
+   "The following table provides information regarding repurchases of our common stock during the three months ended December 31, 2024:"
+  ],
+  "unclassified": [
+   "Market for Registrant’s Common Equity, Related Stockholder Matters and Issuer Purchases of Equity Securities",
+   "The indentures and agreements governing our existing debt contain, and debt we incur in the future may contain, affirmative and negative covenants that materially limit our ability to take certain actions, including our ability to incur debt, pay dividends and repurchase stock, make certain investments and other payments, enter into certain mergers and consolidations, engage in sale leaseback transactions and encumber and dispose of assets. In addition, certain of our debt agreements contain, and our future debt agreements may contain, financial covenants and ratios.",
+   "PURCHASES OF EQUITY SECURITIES BY THE ISSUER AND AFFILIATED PURCHASERS"
+  ],
+  "candidate_tags": [],
+  "positive_execution_verified": false
+ }
 }

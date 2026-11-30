@@ -514,8 +514,50 @@
     "fact_id": "F_85944140-4040-43cf-89f6-94bdbc8aa921"
    },
    "period_scope": "as_of"
+  },
+  {
+   "ticker": "TTMI",
+   "kind": "shares",
+   "value": 0,
+   "unit": "shares",
+   "end": "2025-09-29",
+   "period_scope": "quarter",
+   "filed": "2025-10-31",
+   "url": "https://www.sec.gov/Archives/edgar/data/1116942/000119312525260708/ttmi-20250929.htm",
+   "accession": "0001193125-25-260708",
+   "source": "sec_explicit_equity_zero",
+   "basis": "reported_repurchase",
+   "taxonomy": "filing",
+   "tag": "explicit_zero",
+   "evidence": "We did not repurchase any shares of our common stock during the quarter ended September 29, 2025."
+  },
+  {
+   "ticker": "TTMI",
+   "kind": "shares",
+   "value": 0,
+   "unit": "shares",
+   "end": "2025-09-29",
+   "period_scope": "quarter",
+   "filed": "2025-10-31",
+   "url": "https://www.sec.gov/Archives/edgar/data/1116942/000119312525260708/ttmi-20250929.htm",
+   "accession": "0001193125-25-260708",
+   "source": "sec_explicit_equity_zero",
+   "basis": "reported_repurchase",
+   "taxonomy": "filing",
+   "tag": "explicit_zero",
+   "evidence": "We did not repurchase any shares of our common stock during the quarter ended September 29, 2025."
   }
  ],
- "diagnostic_version": 3,
- "root_cause": "verified_evidence_present"
+ "diagnostic_version": 4,
+ "root_cause": "verified_evidence_present",
+ "diagnosis": {
+  "category": "evidence_extracted",
+  "reasons": [
+   "sec_explicit_equity_zero",
+   "sec_filing_text",
+   "sec_inline_xbrl",
+   "sec_inline_xbrl_recovery"
+  ],
+  "positive_execution_verified": false
+ }
 }

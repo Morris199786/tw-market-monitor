@@ -39,9 +39,43 @@
    "Beginning on November 8, 2027, the Company may redeem for cash all or any portion of the notes, at a repurchase price equal to 100% of the principal amount, plus accrued and unpaid interest, if the last reported sale price per share of the Company’s Class A Common Stock has been at least 130% of the conversion price then in effect for at least 20 trading days (whether or not consecutive) during any 30 consecutive trading day period (including the last trading day of such period) ending on, and including, the trading day immediately preceding the date on which the Company provides a redemption notice.",
    "If certain corporate events that constitute a “fundamental change” (as described below) occur at any time, holders may, subject to certain exceptions, require the Company to purchase their notes in whole or in part for cash at a price equal to 100% of the principal amount of the 2.25% Convertible Notes to be repurchased, plus accrued and unpaid interest, to, but excluding, the fundamental change repurchase date. A fundamental change relates to events such as business combination transactions involving the Company, shareholder approval of liquidation or dissolution of the Company, and certain de-listing events with respect to the Company’s Class A Common Stock.",
    "On November 7, 2024, Centrus issued $402.5 million aggregate principal amount 2.25% Convertible Notes due 2030. The 2.25% Convertible Notes will bear interest at a rate of 2.25% per year, payable semiannually in arrears on May 1 and November 1 of each year, beginning on May 1, 2025. The 2.25% Convertible Notes will mature on November 1, 2030, unless repurchased, redeemed or converted in accordance with their terms prior to such date. The dilutive impact of the 2.25% Convertible Notes on the calculation of diluted income per share is considered using the if-converted method. However, because the principal amount of the 2.25% Convertible Notes must be settled in cash, the dilutive impact of applying the if-converted method is limited to the in-the-money portion, if any, of the 2.25% Convertible Notes."
+  ],
+  "section_evidence": [
+   "Market for Registrant’s Common Equity, Related Stockholder Matters and Issuer Purchases of Equity Securities",
+   "53",
+   "Item 6.",
+   "[Reserved]",
+   "Item 5. Market for Registrant’s Common Equity, Related Stockholder Matters and Issuer Purchases of Equity Securities",
+   "The Company’s certificate of incorporation authorizes 100,000,000 shares of common stock, consisting of 70,000,000 shares of Class A Common Stock and 30,000,000 shares of Class B Common Stock. As of January 31, 2025, the Company has issued 16,765,116 shares of Common Stock, consisting of 16,045,916 shares of Class A Common Stock and 719,200 shares of Class B Common Stock. The Class B Common Stock was issued to Toshiba America Nuclear Energy Corporation and Babcock & Wilcox Investment Company and has the same rights, powers, preferences and restrictions and ranks equally in all matters with the Class A Common Stock, except voting. Holders of Class B Common Stock are currently entitled to elect, in the aggregate, one member of the Board of Directors of the Company, subject to certain holding requirements. Additionally, the Company has reserved 1,900,000 shares of Class A Common Stock under its management incentive plan, of which 540,158 shares were available for future awards as of December 31, 2024, including 120,000 shares associated with awards which terminated or were cancelled without being exercised.",
+   "The Class A Common Stock trades on the NYSE American LLC under the symbol “LEU”.",
+   "As of January 31, 2025, there were approximately 687 holders of record and approximately 49,166 beneficial owners of the Company’s Class A Common Stock. As of January 31, 2025, there were two holders of record of the Company’s Class B Common Stock.",
+   "There were no repurchases of shares of our Common Stock pursuant to a share repurchase program in 2024."
   ]
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "common_share_text_requires_period_or_amount_verification"
+ "diagnostic_version": 4,
+ "root_cause": "common_share_text_requires_period_or_amount_verification",
+ "diagnosis": {
+  "category": "possible_parser_gap_or_mixed_scope",
+  "reasons": [
+   "debt_or_convertible",
+   "eps_accounting",
+   "share_exchange_or_issuance"
+  ],
+  "examples": {
+   "debt_or_convertible": "2.25% Convertible Senior Notes maturing November 2030 unless repurchased, redeemed or converted.",
+   "eps_accounting": "Our ability to make scheduled payments of the principal of, to pay interest on, or to refinance our indebtedness, including our 2.25% Convertible Notes, depends on our future performance, which is subject to economic, financial, competitive and other factors beyond our control. In addition, holders of the 2.25% Convertible Notes will have the right to require us to repurchase their notes for cash upon the occurrence of certain fundamental changes. Upon conversion of the 2.25% Convertible Notes, we will be required to make cash payments in respect of the notes being converted. Our business may not continue to generate cash flow from operations in the future sufficient to service our debt. If ",
+   "share_exchange_or_issuance": "On November 7, 2024, the Company issued, in a Rule 144A offering, 2.25% Convertible Notes with an aggregate principal amount of $402.5 million, due November 1, 2030, unless earlier repurchased, redeemed or converted. The proceeds from the 2.25% Convertible Notes will be used for general working capital and corporate purposes, which may include investment in technology development or deployment, repayment or repurchase of outstanding debt, capital expenditures, potential acquisitions and other business opportunities and purposes. There are no required principal payments prior to the maturity of the 2.25% Convertible Notes. The 2.25% Convertible Notes bear interest at an annual rate of 2.25%, "
+  },
+  "possible_target": [
+   "There were no repurchases of shares of our Common Stock pursuant to a share repurchase program in 2024."
+  ],
+  "unclassified": [
+   "Market for Registrant’s Common Equity, Related Stockholder Matters and Issuer Purchases of Equity Securities",
+   "• restricting our ability to engage in certain mergers or acquisitions pursuant to the indenture governing our 8.25% Notes which also require us to offer to repurchase all such outstanding notes at 101% of their outstanding principal amount in the event of certain change of control events.",
+   "The indenture governing the 8.25% Notes includes restrictions on the ability of Enrichment Corp. to transfer cash and other assets to the Company, which could constrain the Company’s ability to pay dividends on its Common Stock or to fund its commitments or the commitments of its other subsidiaries, subject to certain exceptions, such as the transfer of inventory and other assets in the ordinary course of business of Enrichment Corp. The indenture also restricts the Company’s ability to engage in certain mergers or acquisitions and requires the Company to offer to repurchase all such outstanding notes at 101% of their outstanding principal amount in the event of certain change of control eve"
+  ],
+  "candidate_tags": [],
+  "positive_execution_verified": false
+ }
 }

@@ -31,6 +31,7 @@
    "scale": null,
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "F_51e1a82b-7ced-401d-8798-6acc0fa67e35"
   }
  ],
@@ -48,9 +49,33 @@
    "The Legacy Incentive Plan provided for the early exercise of stock options for certain individuals as determined by the Company’s board of directors. Shares of common stock issued upon early exercises of unvested options are not deemed, for accounting purposes, to be issued until those shares vest according to their respective vesting schedules and accordingly, the consideration received for early exercises is initially recorded as a liability and reclassified to common stock and additional paid-in capital as the underlying awards vest. As of October 31, 2025 , the Company had a $ 2.7 million liability recorded for the early exercise of unvested stock options, and the related number of unvested shares subject to repurchase was 275,730 .",
    "In September 2025, we issued $460.0 million in aggregate principal amount of 0.50% Convertible Senior Notes due 2030 (the \"2030 Notes\"), pursuant to an indenture (the \"Indenture\"), dated September 12, 2025, between the Company and U.S. Bank Trust Company, National Association, as trustee. The total net proceeds from the offering, after deducting initial purchase discount and issuance costs, was $445.8 million. The 2030 Notes will mature on October 15, 2030, unless earlier repurchased, redeemed, or converted pursuant to their terms. In connection with the 2023 Notes, we entered into privately negotiated capped call transactions (the “Capped Calls Transactions”), which are expected generally to reduce the potential dilution to the Class A Common Stock upon any conversion of the",
    "Additionally, holders of the 2030 Notes have the right to require us to repurchase the 2030 Notes upon the occurrence of a fundamental change (as defined in the Indenture) prior to the maturity date at a repurchase price equal to 100% of the principal amount of such 2030 Notes to be repurchased, plus any accrued and unpaid interest to, but excluding, the fundamental change repurchase date for such 2030 Notes. If the 2030 Notes have not previously been converted or repurchased, we will be required to repay the 2030 Notes in cash at maturity."
-  ]
+  ],
+  "section_evidence": []
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "common_share_text_requires_period_or_amount_verification"
+ "diagnostic_version": 4,
+ "root_cause": "common_share_text_requires_period_or_amount_verification",
+ "diagnosis": {
+  "category": "possible_parser_gap_or_mixed_scope",
+  "reasons": [
+   "debt_or_convertible",
+   "employee_tax_or_equity",
+   "share_exchange_or_issuance"
+  ],
+  "examples": {
+   "debt_or_convertible": "On September 12, 2025, the Company issued $ 460.0 million in aggregate principal amount of 0.50 % Convertible Senior Notes due 2030 (the “2030 Notes”), pursuant to an indenture (the \"Indenture\"), dated September 12, 2025, between the Company and U.S. Bank Trust Company, National Association, as trustee. The 2030 Notes are senior, unsecured obligations of the Company and bear interest at a fixed rate of 0.50 % per year, payable semiannually in arrears on April 15 and October 15 of each year, beginning on April 15, 2026. The 2030 Notes will mature on October 15, 2030 , unless earlier repurchased, redeemed, or converted pursuant to their terms.",
+   "employee_tax_or_equity": "The Legacy Incentive Plan provided for the early exercise of stock options for certain individuals as determined by the Company’s board of directors. Shares of common stock issued upon early exercises of unvested options are not deemed, for accounting purposes, to be issued until those shares vest according to their respective vesting schedules and accordingly, the consideration received for early exercises is initially recorded as a liability and reclassified to common stock and additional paid-in capital as the underlying awards vest. As of October 31, 2025 , the Company had a $ 2.7 million liability recorded for the early exercise of unvested stock options, and the related number of unves",
+   "share_exchange_or_issuance": "In September 2025, we issued $460.0 million in aggregate principal amount of 0.50% Convertible Senior Notes due 2030 (the \"2030 Notes\"), pursuant to an indenture (the \"Indenture\"), dated September 12, 2025, between the Company and U.S. Bank Trust Company, National Association, as trustee. The total net proceeds from the offering, after deducting initial purchase discount and issuance costs, was $445.8 million. The 2030 Notes will mature on October 15, 2030, unless earlier repurchased, redeemed, or converted pursuant to their terms. In connection with the 2023 Notes, we entered into privately negotiated capped call transactions (the “Capped Calls Transactions”), which are expected generally t"
+  },
+  "possible_target": [],
+  "unclassified": [
+   "Upon the occurrence of a fundamental change (as defined in the Indenture) prior to October 15, 2030, holders may require the Company to repurchase all or a portion of the 2030 Notes for cash at a price equal to 100 % of the principal amount of the 2030 Notes to be repurchased, plus any accrued and unpaid interest to, but excluding, the fundamental change repurchase date.",
+   "As of October 31, 2025, the conditions permitting the holders of the 2030 Notes to convert their 2030 Notes, or to require the Company to repurchase the 2030 Notes for cash, had not been met. Therefore, the 2030 Notes are classified as long-term.",
+   "Additionally, holders of the 2030 Notes have the right to require us to repurchase the 2030 Notes upon the occurrence of a fundamental change (as defined in the Indenture) prior to the maturity date at a repurchase price equal to 100% of the principal amount of such 2030 Notes to be repurchased, plus any accrued and unpaid interest to, but excluding, the fundamental change repurchase date for such 2030 Notes. If the 2030 Notes have not previously been converted or repurchased, we will be required to repay the 2030 Notes in cash at maturity."
+  ],
+  "candidate_tags": [
+   "pl:SharesSubjectToRepurchaseUponEarlyExerciseOfUnvestedStockOptions"
+  ],
+  "positive_execution_verified": false
+ }
 }

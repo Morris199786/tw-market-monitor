@@ -27,9 +27,39 @@
    "Item 5. Market for Registrant’s Common Equity, Related Stockholder Matters and Issuer Purchases of Equity Securities",
    "Basic net income (loss) per common share is computed using the weighted average number of shares of common stock outstanding during the period. Diluted net income (loss) per common share is computed using the weighted average shares of common stock outstanding during the period and potentially dilutive common shares, including the effect of RSUs, PSUs, and right to purchase shares of common stock under the Company’s Employee Stock Purchase Program (“ESPP”) using the treasury stock method.",
    "Basic net income (loss) per share is computed using (i) net income (loss) divided by (ii) weighted average basic shares outstanding. Diluted net income (loss) per share is computed as (i) net income divided by (ii) weighted average diluted shares outstanding. The treasury stock method is used to determine the dilutive impact of unvested equity awards."
+  ],
+  "section_evidence": [
+   "Market for Registrant’s Common Equity, Related Stockholder Matters and Issuer Purchases of Equity Securities",
+   "42",
+   "Item 6.",
+   "[Reserved]",
+   "Item 5. Market for Registrant’s Common Equity, Related Stockholder Matters and Issuer Purchases of Equity Securities",
+   "Market Information for Common Stock",
+   "Our common stock is listed on the Nasdaq Global Select Market (“Nasdaq”) under the symbol “SDNK”. The approximate number of holders of record of our common stock as of August 13, 2025 was 685.",
+   "Dividends"
   ]
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "common_share_text_requires_period_or_amount_verification"
+ "diagnostic_version": 4,
+ "root_cause": "common_share_text_requires_period_or_amount_verification",
+ "diagnosis": {
+  "category": "possible_parser_gap_or_mixed_scope",
+  "reasons": [
+   "employee_tax_or_equity",
+   "eps_accounting"
+  ],
+  "examples": {
+   "employee_tax_or_equity": "Basic net income (loss) per common share is computed using the weighted average number of shares of common stock outstanding during the period. Diluted net income (loss) per common share is computed using the weighted average shares of common stock outstanding during the period and potentially dilutive common shares, including the effect of RSUs, PSUs, and right to purchase shares of common stock under the Company’s Employee Stock Purchase Program (“ESPP”) using the treasury stock method.",
+   "eps_accounting": "Basic net income (loss) per common share is computed using the weighted average number of shares of common stock outstanding during the period. Diluted net income (loss) per common share is computed using the weighted average shares of common stock outstanding during the period and potentially dilutive common shares, including the effect of RSUs, PSUs, and right to purchase shares of common stock under the Company’s Employee Stock Purchase Program (“ESPP”) using the treasury stock method."
+  },
+  "possible_target": [
+   "• imposing financial and other restrictive covenants on our operations, including minimum liquidity and free cash flow requirements and limitations on our ability to (i) declare or pay dividends or repurchase shares of our common stock; (ii) purchase assets, make investments, complete acquisitions, consolidate or merge with or into, or sell all or substantially all of our assets to, another person; (iii) enter into sale/leaseback transactions or certain transactions with affiliates; (iv) incur additional indebtedness; and (v) incur liens; and",
+   "Basic net income (loss) per common share is computed using the weighted average number of shares of common stock outstanding during the period. Diluted net income (loss) per common share is computed using the weighted average shares of common stock outstanding during the period and potentially dilutive common shares, including the effect of RSUs, PSUs, and right to purchase shares of common stock under the Company’s Employee Stock Purchase Program (“ESPP”) using the treasury stock method."
+  ],
+  "unclassified": [
+   "Market for Registrant’s Common Equity, Related Stockholder Matters and Issuer Purchases of Equity Securities"
+  ],
+  "candidate_tags": [],
+  "positive_execution_verified": false
+ }
 }

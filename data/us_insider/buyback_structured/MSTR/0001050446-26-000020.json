@@ -49,9 +49,49 @@
    "Repurchase Rights (4)",
    "(4) If a “Fundamental Change” (as defined in the applicable certificate of designations) occurs, then (subject to a limited exception in the case of STRK Stock), holders of each series of Preferred Stock will have the right to require the Company to repurchase some or all of their shares of the applicable series of Preferred Stock for cash at a repurchase price calculated in accordance with the applicable certificate of designations.",
    "The impact from potential shares of common stock on the diluted earnings per common share calculation are included when dilutive. Potential shares of class A common stock issuable upon the exercise of outstanding stock options, the vesting of restricted stock units and performance stock units considered probable of achievement, and in connection with the 2021 ESPP are computed using the treasury stock method. Potential shares of class A common stock issuable upon conversion of the Convertible Notes and upon conversion of the STRK Stock are computed using the if-converted method. In computing diluted earnings per common share, the Company first calculates the earnings per incremental share (“EPIS”) for each class of potential shares of common stock and ranks the classes from the most dilutive (i.e., lowest EPIS) to the least dilutive (i.e., highest EPIS). Basic earnings per common share is then adjusted for the effect of each class of shares, in sequence and cumulatively, until a particular class no longer produces further dilution."
+  ],
+  "section_evidence": [
+   "Market for Registrant’s Common Equity, Related Stockholder Matters and Issuer Purchases of Equity Securities",
+   "58",
+   "Item 6.",
+   "[Reserved]",
+   "Item 5. Market for Registrant’s Common Equity, Related Stockholder Matters and Issuer Purchases of Equity Securities",
+   "Our class A common stock is traded on the Nasdaq Global Select Market under the symbol “MSTR.” There is no established public trading market for our class B common stock. As of February 13, 2026, there were approximately 762 stockholders of record of our class A common stock and two stockholders of record of our class B common stock.",
+   "Holders of our class A common stock generally have the same rights as holders of our class B common stock, except that holders of class A common stock have one vote per share while holders of class B common stock have ten votes per share.",
+   "We have never declared or paid any cash dividends on either our class A or class B common stock and have no current plans to declare or pay any such dividends on our class A or class B common stock."
   ]
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "common_share_text_requires_period_or_amount_verification"
+ "diagnostic_version": 4,
+ "root_cause": "common_share_text_requires_period_or_amount_verification",
+ "diagnosis": {
+  "category": "possible_parser_gap_or_mixed_scope",
+  "reasons": [
+   "debt_or_convertible",
+   "share_exchange_or_issuance",
+   "balance_only",
+   "treasury_retirement",
+   "employee_tax_or_equity",
+   "eps_accounting"
+  ],
+  "examples": {
+   "debt_or_convertible": "• We may be unable to fund cash settlements or repurchases of our outstanding convertible notes, and any future debt may limit our ability to engage in cash settled conversions or repurchases of convertible notes;",
+   "share_exchange_or_issuance": "If any of our convertible notes mature or are redeemed without being converted into common stock, or if we elect to redeem or repurchase our non-convertible instruments, we may be required to sell shares of our class A common stock or bitcoin to generate sufficient cash proceeds to satisfy those obligations, either of which would have the effect of decreasing BPS, BTC Yield, BTC Gain and BTC $ Gain, and adjustments for such decreases are not contemplated by the assumptions made in calculating these metrics. Accordingly, these metrics might overstate or understate the accretive nature of our use of capital to buy bitcoin because not all bitcoin is purchased using proceeds of issuances of clas",
+   "balance_only": "Treasury Stock",
+   "treasury_retirement": "Retirement of treasury stock",
+   "employee_tax_or_equity": "Basic earnings (loss) per share is determined by dividing the net income (loss) attributable to common stockholders by the weighted average number of shares of common stock, including shares of class A common stock and class B common stock, outstanding during the period. Diluted earnings (loss) per share is determined by dividing the net income (loss) attributable to common stockholders by the weighted average number of shares of common stock and potential shares of common stock outstanding during the period. The impact from potential shares of common stock on the diluted earnings per share calculation are included when dilutive. Potential shares of common stock consisting of class A common ",
+   "eps_accounting": "Basic earnings (loss) per share is determined by dividing the net income (loss) attributable to common stockholders by the weighted average number of shares of common stock, including shares of class A common stock and class B common stock, outstanding during the period. Diluted earnings (loss) per share is determined by dividing the net income (loss) attributable to common stockholders by the weighted average number of shares of common stock and potential shares of common stock outstanding during the period. The impact from potential shares of common stock on the diluted earnings per share calculation are included when dilutive. Potential shares of common stock consisting of class A common "
+  },
+  "possible_target": [
+   "If any of our convertible notes mature or are redeemed without being converted into common stock, or if we elect to redeem or repurchase our non-convertible instruments, we may be required to sell shares of our class A common stock or bitcoin to generate sufficient cash proceeds to satisfy those obligations, either of which would have the effect of decreasing BPS, BTC Yield, BTC Gain and BTC $ Gain, and adjustments for such decreases are not contemplated by the assumptions made in calculating these metrics. Accordingly, these metrics might overstate or understate the accretive nature of our use of capital to buy bitcoin because not all bitcoin is purchased using proceeds of issuances of clas",
+   "On May 24, 2023, the Company’s stockholders approved the Company’s 2023 Equity Plan, which became effective as of such date. No awards may be granted under the 2023 Equity Plan more than 10 years after the 2023 Equity Plan’s effective date. No new awards will be granted under the Company’s 2013 Equity Plan, though awards previously granted under the 2013 Equity Plan remain outstanding in accordance with their terms. Under the Stock Incentive Plans, the Company’s employees, officers, directors, and other eligible participants may be (with respect to the 2023 Equity Plan) and have been (with respect to both the 2023 Equity Plan and the 2013 Equity Plan) awarded various types of share-based com"
+  ],
+  "unclassified": [
+   "Market for Registrant’s Common Equity, Related Stockholder Matters and Issuer Purchases of Equity Securities",
+   "The U.S. also enacted the Inflation Reduction Act of 2022 (“IRA”) in August 2022. The IRA imposes (i) a 1% excise tax on certain stock repurchases made by publicly traded U.S. corporations, and (ii) a 15% corporate alternative minimum tax (“CAMT”) on a corporation with respect to an initial tax year and subsequent tax years, if the average annual adjusted financial statement income (“AFSI”) for any consecutive three-tax-year period preceding the initial tax year exceeds $1 billion. On September 30, 2025, the Department of the Treasury (“Treasury”) and IRS issued interim guidance (“Interim Guidance”) which, in relevant part, clarifies that a corporation may disregard unrealized gains and loss",
+   "Certain provisions in our Preferred Stock could make a third-party attempt to acquire us more difficult or expensive. For example, if a takeover constitutes a fundamental change, then, subject to certain exceptions, holders of our Preferred Stock will have the right to require us to repurchase their Preferred Stock for cash. These fundamental change provisions could increase the cost of acquiring us or otherwise discourage a third party from acquiring us or removing incumbent management, including in a transaction that holders of our Preferred Stock or holders of our class A common stock may view as favorable."
+  ],
+  "candidate_tags": [],
+  "positive_execution_verified": false
+ }
 }

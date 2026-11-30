@@ -43,6 +43,7 @@
    "scale": "-2",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-339"
   },
   {
@@ -82,6 +83,7 @@
    "scale": "0",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "f-342"
   },
   {
@@ -117,6 +119,7 @@
    "scale": "0",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "f-344"
   },
   {
@@ -152,6 +155,7 @@
    "scale": "0",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "f-346"
   },
   {
@@ -183,6 +187,7 @@
    "scale": "-2",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-347"
   }
  ],
@@ -203,9 +208,35 @@
    "Further, we are required to repurchase the New Senior Secured Notes with 100% of the net cash proceeds of certain non-ordinary course asset sales and casualty events, subject to the ability to (so long as no default or event of default exists under the Indenture), reinvest the proceeds of casualty events involving certain core assets, at a price equal to the lesser of (a) 111.875% of the principal amount of the New Senior Secured Notes being repurchased and (b) if such disposition or casualty event occurred (i) on or after June 23, 2026 and prior to the later of June 23, 2027 and the Extraordinary Receipts Trigger Date, 109.875% of the principal amount of such New Senior Secured Notes, plus accrued and unpaid interest to, but excluding, the applicable redemption (or repurchase) date, (ii) on or after the later of June 23, 2027 and the Extraordinary Receipts Trigger Date and prior to June 23, 2028, 105.000% of the principal amount of such New Senior Secured Notes, plus accrued and unpaid interest to, but excluding, the applicable redemption (or repurchase) date, (iii) on or after June 23, 2028 and prior to June 23, 2029, 103.000% of the principal amount of such New Senior Secured Notes, plus accrued and unpaid interest to, but excluding, the applicable redemption (or repurchase) date, and (iv) on or after June 23, 2029, 100% of the principal amount of such New Senior Secured Notes plus accrued and unpaid interest to, but excluding, the applicable redemption (or repurchase) date (this clause (b), the “Applicable Redemption Price”). We are also required to offer to repurchase the New Senior Secured Notes upon a change in control, at a price equal to, (a) if such change of control occurs prior to June 23, 2026, the greater of (i) a customary make-whole redemption price minus 1.00% of the principal amount of such New Senior Secured Notes and (ii) the Applicable Redemption Price as of June 23, 2026 and (b) if such change of control occurs on or after June",
    "We are required to offer to repurchase the 2L Notes upon a change of control and, in the case of (i) the 2L Convertible Notes, at a cash repurchase price equal to 100% of the principal amount of such note repurchased, plus accrued and unpaid interest and (ii) the 2L Non-Convertible Notes, at a cash repurchase price equal to 101% of the principal amount of such note repurchased, plus accrued and unpaid interest. Following the Conversion Expiration Date and upon the occurrence of a change of control, the New 2L Renesas Convertible Notes will be entitled to a cash repurchase price consistent with that of the New 2L Non-Convertible Notes. Holders of the 2L Convertible Notes will be entitled to adjustments to the respective conversion rates with table make-whole in the event of a change of control or an Optional Redemption. Notwithstanding the foregoing (but subject to certain limitations described in the indentures governing the 2L Convertible Notes), holders of the 2L Convertible Notes are permitted to convert their notes (i) in lieu of redemption in the event of an Optional Redemption by us or (ii) upon the occurrence of a change of control. We are also required, subject to the terms of the New Senior Secured Notes and pursuant to the terms and conditions set forth in the indentures governing the 2L Notes, to make an offer to purchase the 2L Notes, on a pro rata basis, upon the occurrence of certain non-ordinary course asset sales and casualty events (subject to certain reinvestment rights described in the 2L Indentures).",
    "The New Senior Secured Notes Indenture includes a liquidity maintenance financial covenant requiring us to have an aggregate amount of unrestricted cash and cash equivalents maintained in accounts over which the collateral agent for the New Senior Secured Notes has been granted a perfected first lien security interest of at least $350 million as of the last day of any calendar month. In addition, the New Senior Secured Notes Indenture, the New 2L Non-Convertible Notes Indenture, the New 2L Renesas Convertible Notes Indenture and the New 2L Non-Renesas Convertible Notes Indenture, in each case, contain certain restrictions that limit our ability to, among other things: incur additional indebtedness, dispose of assets, pay dividends on or redeem or repurchase shares of our New Common Stock or other securities, create liens on assets, make investments and acquisitions or engage in mergers or consolidations, and engage in certain transactions with non-subsidiary guarantors and affiliates. The New Senior Secured Notes Indenture, the New 2L Non-Convertible Notes Indenture, the New 2L Renesas Convertible Notes Indenture and the New 2L Non-Renesas Convertible Notes Indenture also require us to make an offer to repurchase (i) the New Senior Secured Notes, or if the New Senior Secured Notes are redeemed in full, the New 2L Non-Convertible Notes or the New 2L Convertible Notes, with 100% of the net cash proceeds of certain non-ordinary course asset sales and casualty events, subject to the ability to reinvest the proceeds of"
-  ]
+  ],
+  "section_evidence": []
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "common_share_text_requires_period_or_amount_verification"
+ "diagnostic_version": 4,
+ "root_cause": "common_share_text_requires_period_or_amount_verification",
+ "diagnosis": {
+  "category": "possible_parser_gap_or_mixed_scope",
+  "reasons": [
+   "share_exchange_or_issuance",
+   "debt_or_convertible"
+  ],
+  "examples": {
+   "share_exchange_or_issuance": "Further, the Company is required to repurchase the New Senior Secured Notes with 100 % of the net cash proceeds of certain non-ordinary course asset sales and casualty events, subject to the ability to (so long as no default or event of default exists under the Indenture), reinvest the proceeds of casualty events involving certain core assets, at a price equal to the lesser of (a) 111.875 % of the principal amount of the New Senior Secured Notes being repurchased and (b) if such disposition or casualty event occurred (i) on or after June 23, 2026 and prior to the later of June 23, 2027 and the Extraordinary Receipts Trigger Date, 109.875 % of the principal amount of such New Senior Secured N",
+   "debt_or_convertible": "The Company is required to offer to repurchase the 2L Notes upon a change of control and, in the case of (i) the 2L Convertible Notes, at a cash repurchase price equal to 100 % of the principal amount of such note repurchased, plus accrued and unpaid interest and (ii) the 2L Non-Convertible Notes, at a cash repurchase price equal to 101 % of the principal amount of such note repurchased, plus accrued and unpaid interest. Following the Conversion Expiration Date and upon the occurrence of a change of control, the New 2L Renesas Convertible Notes will be entitled to a cash repurchase price consistent with that of the New 2L Non-Convertible Notes. Holders of the 2L Convertible Notes will be ent"
+  },
+  "possible_target": [
+   "The New Senior Secured Notes Indenture includes a liquidity maintenance financial covenant requiring us to have an aggregate amount of unrestricted cash and cash equivalents maintained in accounts over which the collateral agent for the New Senior Secured Notes has been granted a perfected first lien security interest of at least $350 million as of the last day of any calendar month. In addition, the New Senior Secured Notes Indenture, the New 2L Non-Convertible Notes Indenture, the New 2L Renesas Convertible Notes Indenture and the New 2L Non-Renesas Convertible Notes Indenture, in each case, contain certain restrictions that limit our ability to, among other things: incur additional indebt"
+  ],
+  "unclassified": [
+   "The New Senior Secured Notes bear interest, payable quarterly in arrears on March 23, June 23, September 23, and December 23 of each year, (a) for the period from the Effective Date through and including June 22, 2026, at a rate of 9.875 % per annum (payable in cash), plus 4.00 % per annum (payable in-kind); and (b) for the period commencing on June 23, 2026 and at all times thereafter, (i) if the Interest Rate Step-Down Condition is satisfied as of June 23 of the most recent year, at a rate of 13.875 % per annum (payable in cash) and (ii) if the Interest Rate Step-Down Condition is not satisfied as of June 23 of the most recent year, at a rate of 15.875 % per annum (payable in cash). The In",
+   "The New Senior Secured Notes Indenture requires the Company to make an offer to repurchase the New Senior Secured Notes with 100 % of the net cash proceeds of certain extraordinary receipts, at a price of 109.875 % plus accrued and unpaid interest upon the first to occur of the following : (i) in the event the Company and/or its subsidiaries receive in excess of $ 200,000,000 of such extraordinary receipts from the Effective Date through June 22, 2026, such offer to repurchase will be required to be in an aggregate principal amount of $ 175,000,000 of the New Senior Secured Notes, (ii) in the event the Company and/or its subsidiaries receive in excess of $ 200,000,000 of such extraordinary r",
+   "The New Senior Secured Notes bear interest, payable quarterly in arrears on March 23, June 23, September 23, and December 23 of each year, (a) for the period from the Effective Date through and including June 22, 2026, at a rate of 9.875% per annum (payable in cash), plus 4.00% per annum (payable in-kind); and (b) for the period commencing on June 23, 2026 and at all times thereafter, (i) if the Interest Rate Step-Down Condition is satisfied as of June 23 of the most recent year, at a rate of 13.875% per annum (payable in cash) and (ii) if the Interest Rate Step-Down Condition is not satisfied as of June 23 of the most recent year, at a rate of 15.875% per annum (payable in cash). The Intere"
+  ],
+  "candidate_tags": [
+   "us-gaap:DebtInstrumentRepurchaseAmount",
+   "wolf:DebtInstrumentPercentageOfNetProceedsFromExtraordinaryReceiptsOfferToRepurchaseDebt",
+   "wolf:DebtInstrumentPercentageOfNetProceedsFromNonOrdinaryAssetSalesAndCasualtyEventsOfferToRepurchaseDebt"
+  ],
+  "positive_execution_verified": false
+ }
 }

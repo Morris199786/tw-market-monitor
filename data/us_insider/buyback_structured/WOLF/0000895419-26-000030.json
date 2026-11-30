@@ -39,6 +39,7 @@
    "scale": "-2",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-832"
   },
   {
@@ -70,6 +71,7 @@
    "scale": "0",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "f-835"
   },
   {
@@ -101,6 +103,7 @@
    "scale": "0",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "f-837"
   },
   {
@@ -132,6 +135,7 @@
    "scale": "0",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "f-839"
   },
   {
@@ -159,6 +163,7 @@
    "scale": "-2",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-840"
   },
   {
@@ -186,6 +191,7 @@
    "scale": "6",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-1734"
   },
   {
@@ -213,6 +219,7 @@
    "scale": "6",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-1738"
   }
  ],
@@ -233,9 +240,37 @@
    "Upon the occurrence of a “Fundamental Change” (as defined below), subject to certain exceptions, holders may require the Company to repurchase all or a portion of their 1.5L Convertible Notes for cash at a price equal to 100 % of the principal amount of the 1.5L Convertible Notes to be repurchased, plus accrued and unpaid interest to, but excluding, the applicable repurchase date. A “Fundamental Change” includes certain business combination transactions involving the Company, acquisitions of more than 50 % of the Company's outstanding New Common Stock by specified persons or groups, and certain delisting events with respect to the New Common Stock.",
    "On March 19, 2026, the Company entered into a Securities Purchase Agreement (the “Securities Purchase Agreement”) with certain investors in connection with a private placement offering of shares of common stock and pre‑funded warrants to purchase shares of common stock, resulting in aggregate gross proceeds of approximately $96.9 million. On March 19, 2026, the Company also entered into a separate, privately negotiated issuance of 3.5% Convertible 1.5 Lien Senior Secured Notes due 2031 (the “1.5L Convertible Notes”) in an aggregate principal amount of $379.0 million. The aggregate gross proceeds from these transactions were used to repurchase $475.9 million aggregate principal amount of the New Senior Secured Notes, which the total payment of $524.3 million included a make‑whole premium funded by the Company and accrued and unpaid interest.",
    "The indenture governing the New Senior Secured Notes (the \"New Senior Secured Notes Indenture\") includes a liquidity maintenance financial covenant requiring us to have an aggregate amount of unrestricted cash and cash equivalents maintained in accounts over which the collateral agent for the New Senior Secured Notes has been granted a perfected first lien security interest of at least $350 million as of the last day of any calendar month. In addition, the New Senior Secured Notes Indenture, the indenture governing the New 2L Non-Convertible Notes (the \"New 2L Non-Convertible Notes Indenture\"), the indenture governing the New 2L Renesas Convertible Notes (the \"New 2L Renesas Convertible Notes Indenture\"), the indenture governing the New 2L Non-Renesas Convertible Notes (the \"New 2L Non-Renesas Convertible Notes Indenture\") and the indenture governing the 1.5L Convertible Notes (the \"1.5L Convertible Notes Indenture\"), in each case, contain certain restrictions that limit our ability to, among other things: incur additional indebtedness, dispose of assets, pay dividends on or redeem or repurchase shares of our New Common Stock or other securities, create liens on assets, make investments and acquisitions or engage in mergers or consolidations, and engage in certain transactions with non-subsidiary guarantors and affiliates. The New Senior Secured Notes Indenture, the New 2L Non-Convertible Notes Indenture, the New 2L Renesas Convertible Notes Indenture. the New 2L Non-Renesas Convertible Notes Indenture and the 1.5L Convertible Notes Indenture (collectively, the \"Indentures\") also require us to make an offer to repurchase (i) the New Senior Secured Notes, or if the New Senior Secured Notes are redeemed in full, the New 2L Non-Convertible Notes or the 2L Convertible Notes, with 100% of the net cash proceeds of certain non-ordinary course asset sales and casualty events, subject to the ability to reinvest the proceeds of certain casualty events (subject to certain limitations), (ii) in the case of the New Senior Secured Notes, with"
-  ]
+  ],
+  "section_evidence": []
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "common_share_text_requires_period_or_amount_verification"
+ "diagnostic_version": 4,
+ "root_cause": "common_share_text_requires_period_or_amount_verification",
+ "diagnosis": {
+  "category": "possible_parser_gap_or_mixed_scope",
+  "reasons": [
+   "share_exchange_or_issuance",
+   "debt_or_convertible"
+  ],
+  "examples": {
+   "share_exchange_or_issuance": "Further, the Company is required to repurchase the New Senior Secured Notes with 100 % of the net cash proceeds of certain non-ordinary course asset sales and casualty events, subject to the ability to (so long as no default or event of default exists under the New Senior Secured Notes Indenture), reinvest the proceeds of casualty events involving certain core assets, at a price equal to the lesser of (a) 111.875 % of the principal amount of the New Senior Secured Notes being repurchased and (b) if such disposition or casualty event occurred (i) on or after June 23, 2026 and prior to the later of June 23, 2027 and the Extraordinary Receipts Trigger Date, 109.875 % of the principal amount of ",
+   "debt_or_convertible": "The Company is required to offer to repurchase the 2L Notes upon a change of control and, in the case of (i) the 2L Convertible Notes, at a cash repurchase price equal to 100 % of the principal amount of such note repurchased, plus accrued and unpaid interest and (ii) the New 2L Non-Convertible Notes, at a cash repurchase price equal to 101 % of the principal amount of such note repurchased, plus accrued and unpaid interest. Following the Conversion Expiration Date and upon the occurrence of a change of control, the New 2L Renesas Convertible Notes will be entitled to a cash repurchase price consistent with that of the New 2L Non-Convertible Notes. Holders of the 2L Convertible Notes will be"
+  },
+  "possible_target": [
+   "On March 19, 2026, the Company entered into a Securities Purchase Agreement (the “Securities Purchase Agreement”) with certain investors in connection with a private placement offering of shares of common stock and pre‑funded warrants to purchase shares of common stock, resulting in aggregate gross proceeds of approximately $96.9 million. On March 19, 2026, the Company also entered into a separate, privately negotiated issuance of 3.5% Convertible 1.5 Lien Senior Secured Notes due 2031 (the “1.5L Convertible Notes”) in an aggregate principal amount of $379.0 million. The aggregate gross proceeds from these transactions were used to repurchase $475.9 million aggregate principal amount of the ",
+   "The indenture governing the New Senior Secured Notes (the \"New Senior Secured Notes Indenture\") includes a liquidity maintenance financial covenant requiring us to have an aggregate amount of unrestricted cash and cash equivalents maintained in accounts over which the collateral agent for the New Senior Secured Notes has been granted a perfected first lien security interest of at least $350 million as of the last day of any calendar month. In addition, the New Senior Secured Notes Indenture, the indenture governing the New 2L Non-Convertible Notes (the \"New 2L Non-Convertible Notes Indenture\"), the indenture governing the New 2L Renesas Convertible Notes (the \"New 2L Renesas Convertible Note"
+  ],
+  "unclassified": [
+   "cash), plus 4.00 % per annum (payable in-kind); and (b) for the period commencing on June 23, 2026 and at all times thereafter, (i) if the Interest Rate Step-Down Condition (as described below) is satisfied as of June 23 of the most recent year, at a rate of 13.875 % per annum (payable in cash) and (ii) if the Interest Rate Step-Down Condition is not satisfied as of June 23 of the most recent year, at a rate of 15.875 % per annum (payable in cash). The Interest Rate Step-Down Condition is met if (a)(i) the Company redeems or repurchases (other than redemptions or repurchases with the proceeds of dispositions) the New Senior Secured Notes, resulting in the aggregate principal amount of New Se",
+   "The New Senior Secured Notes Indenture requires the Company to make an offer to repurchase the New Senior Secured Notes with 100 % of the net cash proceeds of certain extraordinary receipts, at a price of 109.875 % of the principal amount plus accrued and unpaid interest upon the first to occur of the following : (i) in the event the Company and/or its subsidiaries receive in excess of $ 200,000,000 of such extraordinary receipts from the Effective Date through June 22, 2026, such offer to repurchase will be required to be in an aggregate principal amount of $ 175,000,000 of the New Senior Secured Notes, (ii) in the event the Company and/or its subsidiaries receive in excess of $ 200,000,000",
+   "(2) On December 22, 2025, the Company repurchased $ 175.0 million of aggregate principal of the New Senior Secured Notes, plus accrued and unpaid interest at a purchase price of $ 197.9 million. On December 23, 2025, $ 10.2 million of Paid-in-Kind (\"PIK\") Interest was incurred and recorded to the outstanding"
+  ],
+  "candidate_tags": [
+   "us-gaap:DebtInstrumentRepurchaseAmount",
+   "us-gaap:DebtInstrumentRepurchasedFaceAmount",
+   "wolf:DebtInstrumentPercentageOfNetProceedsFromExtraordinaryReceiptsOfferToRepurchaseDebt",
+   "wolf:DebtInstrumentPercentageOfNetProceedsFromNonOrdinaryAssetSalesAndCasualtyEventsOfferToRepurchaseDebt"
+  ],
+  "positive_execution_verified": false
+ }
 }

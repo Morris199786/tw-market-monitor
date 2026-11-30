@@ -30,6 +30,7 @@
    "scale": "9",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-1834"
   }
  ],
@@ -79,9 +80,45 @@
    "Repurchase of common stock",
    "that the Board of Directors had authorized up to $ 6 billion of common stock repurchases.",
    "EPS using the treasury stock method."
+  ],
+  "section_evidence": [
+   "Item 5. Market for Registrant’s Common Equity, Related Stockholder Matters, and Issuer Purchases of Equity Securities",
+   "34",
+   "Item 6. [Reserved]",
+   "PURCHASES OF EQUITY SECURITIES.",
+   "GE Vernova common stock is listed on the New York Stock Exchange under the ticker symbol \"GEV.\" As of January 15, 2025, there were",
+   "approximately 175,000 stockholders of record.",
+   "FOUR-QUARTER PERFORMANCE GRAPH",
+   "PURCHASES OF EQUITY SECURITIES BY THE ISSUER AND AFFILIATED PURCHASERS. On December 10, 2024 , we",
+   "announced that the Board of Directors had authorized up to $6 billion of common stock repurchases. We repurchased 8 thousand shares",
+   "for $3 million during the three months ended December 31, 2024 under this authorization .",
+   "Period (Dollars in millions, except per share amounts)"
   ]
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "table_requires_security_period_or_unit_verification"
+ "diagnostic_version": 4,
+ "root_cause": "table_requires_security_period_or_unit_verification",
+ "diagnosis": {
+  "category": "possible_parser_gap_or_mixed_scope",
+  "reasons": [
+   "eps_accounting"
+  ],
+  "examples": {
+   "eps_accounting": "EPS using the treasury stock method."
+  },
+  "possible_target": [
+   "announced that the Board of Directors had authorized up to $6 billion of common stock repurchases. We repurchased 8 thousand shares",
+   "Board of Directors had authorized up to $6 billion of common stock repurchases.",
+   "Repurchase of common stock"
+  ],
+  "unclassified": [
+   "framework, including share repurchases and dividends; our restructuring programs and strategies to reduce operational costs; our ability to",
+   "• Our capital allocation plans, including the timing and amount of any dividends, share repurchases, acquisitions, organic",
+   "2025, and a share repurchase authorization of up to $6 billion. Our ability to return cash to our stockholders will depend on our earnings,"
+  ],
+  "candidate_tags": [
+   "srt:StockRepurchaseProgramAuthorizedAmount1"
+  ],
+  "positive_execution_verified": false
+ }
 }

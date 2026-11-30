@@ -43,6 +43,7 @@
    "scale": "6",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-955"
   }
  ],
@@ -64,9 +65,37 @@
    "For example, the United States tax law legislation commonly referred to as the Tax Cuts and Jobs Act of 2017 significantly reformed the Internal Revenue Code of 1986, as amended (the “Internal Revenue Code”), reducing U.S. federal tax rates, making sweeping changes to rules governing international business operations, and imposing significant additional limitations on tax benefits, including the deductibility of interest and the use of net operating loss (“NOL”) carryforwards. Effective for taxable years beginning on or after January 1, 2022, the Tax Cuts and Jobs Act also required capitalization of research and certain software development expenses and amortization of such expenses over a period of five years if incurred in the United States and fifteen years if incurred outside the United States. On August 16, 2022, President Biden signed the Inflation Reduction Act of 2022 (the “IRA”) into law. The IRA contains certain tax measures, including a corporate alternative minimum tax of 15% on some large corporations and an excise tax of 1% on certain corporate stock buy-backs taking place after December 31, 2022. In addition, the Organization for Economic Cooperation and Development (“OECD”) Inclusive Framework of 137 jurisdictions have joined a two-pillar plan to reform international taxation rules. The first pillar is focused on the allocation of taxing rights between countries for in-scope multinational enterprises that sell goods and services into countries with little or no local physical presence and is intended to apply to multinational enterprises with global turnover above €20 billion. The second pillar is focused on developing a global minimum tax rate of at least 15% applicable to in-scope multinational enterprises and is intended to apply to multinational enterprises with annual consolidated group revenue in excess of €750 million. We are still evaluating the impact of the OECD pillar one and pillar two rules as they continue to be refined by the OECD and implemented by various national governments. However, it is possible that the OECD pillar one and pillar two rules, as implemented by various national governments, could adversely affect our effective tax rate or result in higher cash tax liabilities.",
    "• pay dividends and make other distributions on, or redeem or repurchase, capital stock;",
    "• prepay, redeem or repurchase any subordinated indebtedness or enter into amendments to certain subordinated indebtedness in a manner materially adverse to the lenders;"
-  ]
+  ],
+  "section_evidence": []
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "common_share_text_requires_period_or_amount_verification"
+ "diagnostic_version": 4,
+ "root_cause": "common_share_text_requires_period_or_amount_verification",
+ "diagnosis": {
+  "category": "possible_parser_gap_or_mixed_scope",
+  "reasons": [
+   "balance_only",
+   "share_exchange_or_issuance",
+   "employee_tax_or_equity",
+   "eps_accounting"
+  ],
+  "examples": {
+   "balance_only": "Treasury stock, at cost, 6,588 shares as of March 31, 2025 and December 31, 2024",
+   "share_exchange_or_issuance": "In July 2019, the Company adopted a stock option plan (the “2019 Stock Option Plan” or the “2019 Plan”). The purpose of the 2019 Plan is to provide incentives to attract, retain, and motivate eligible persons whose potential contributions are important to the success of the Company by offering those eligible persons an opportunity to participate in the Company’s future performance through the grant of awards of common stock. The total number of shares authorized by the Board to be issued under the 2019 Plan was 73,637,600 shares as of December 31, 2024. Prior to the Company’s IPO, in the event that shares previously issued under the 2019 Plan are reacquired by the Company pursuant to a forfe",
+   "employee_tax_or_equity": "In March 2025, the Company adopted the 2025 Equity Incentive Plan (the “2025 Plan”) as a successor to the 2019 Plan, which became effective in connection with the IPO. The 2025 Plan authorizes the award of incentive stock options (“ ISOs”), nonqualified stock options (“NQSOs”), restricted stock awards, stock appreciation rights, and RSUs, as well as performance and stock bonus awards. Pursuant to the 2025 Plan, the ISOs may be granted only to employees of the Company, while all other award types may be granted to employees, directors, and consultants. A total of 50,000,000 shares of the Company’s Class A common stock were initially reserved, plus any reserved shares of Class A common stock n",
+   "eps_accounting": "We may not have enough available cash at the time we are required to repurchase the Put Shares, and we may be required to adopt one or more alternatives, such as selling assets, restructuring debt or obtaining additional equity or debt capital on terms that may be onerous or highly dilutive in order to make these repurchases. Further, any payments of cash used to repurchase the Put Shares will divert our cash flow from our business operations and could impact our business initiatives. Any significant repurchase of the Put Shares would adversely affect our business, operating results, financial condition, and prospects."
+  },
+  "possible_target": [
+   "We may be required to repurchase a significant number of our outstanding shares of Class A common stock for cash upon the exercise of certain holders’ “put” rights, which would affect our financial condition and our ability to operate our business, as well as divert our cash flow from operations for such repurchases."
+  ],
+  "unclassified": [
+   "For example, the United States tax law legislation commonly referred to as the Tax Cuts and Jobs Act of 2017 significantly reformed the Internal Revenue Code of 1986, as amended (the “Internal Revenue Code”), reducing U.S. federal tax rates, making sweeping changes to rules governing international business operations, and imposing significant additional limitations on tax benefits, including the deductibility of interest and the use of net operating loss (“NOL”) carryforwards. Effective for taxable years beginning on or after January 1, 2022, the Tax Cuts and Jobs Act also required capitalization of research and certain software development expenses and amortization of such expenses over a p",
+   "• pay dividends and make other distributions on, or redeem or repurchase, capital stock;",
+   "• prepay, redeem or repurchase any subordinated indebtedness or enter into amendments to certain subordinated indebtedness in a manner materially adverse to the lenders;"
+  ],
+  "candidate_tags": [
+   "us-gaap:DebtInstrumentRepurchaseAmount"
+  ],
+  "positive_execution_verified": false
+ }
 }

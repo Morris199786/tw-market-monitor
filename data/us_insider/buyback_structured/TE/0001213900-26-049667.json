@@ -23,9 +23,25 @@
   "tables": [],
   "passages": [
    "The Company maintains insider trading policies and procedures governing the purchase, sale and other dispositions of our securities by our directors, officers, employees and certain other individuals associated with us that we believe are reasonably designed to promote compliance with insider trading laws, rules and regulations and listing standards applicable to us. The policy also applies to material public information of the Company, which includes major events involving the Company’s securities, such as the adoption of share repurchase programs, option repricing, share splits, changes in dividend policies, public or private securities offerings, modification to the rights of security holders or notice of delisting. A copy of our Insider Trading Policy is incorporated by reference as Exhibit 19.1 to the Original Filing."
-  ]
+  ],
+  "section_evidence": []
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "common_share_text_requires_period_or_amount_verification"
+ "diagnostic_version": 4,
+ "root_cause": "common_share_text_requires_period_or_amount_verification",
+ "diagnosis": {
+  "category": "possible_parser_gap_or_mixed_scope",
+  "reasons": [
+   "employee_tax_or_equity"
+  ],
+  "examples": {
+   "employee_tax_or_equity": "The Company maintains insider trading policies and procedures governing the purchase, sale and other dispositions of our securities by our directors, officers, employees and certain other individuals associated with us that we believe are reasonably designed to promote compliance with insider trading laws, rules and regulations and listing standards applicable to us. The policy also applies to material public information of the Company, which includes major events involving the Company’s securities, such as the adoption of share repurchase programs, option repricing, share splits, changes in dividend policies, public or private securities offerings, modification to the rights of security hol"
+  },
+  "possible_target": [
+   "The Company maintains insider trading policies and procedures governing the purchase, sale and other dispositions of our securities by our directors, officers, employees and certain other individuals associated with us that we believe are reasonably designed to promote compliance with insider trading laws, rules and regulations and listing standards applicable to us. The policy also applies to material public information of the Company, which includes major events involving the Company’s securities, such as the adoption of share repurchase programs, option repricing, share splits, changes in dividend policies, public or private securities offerings, modification to the rights of security hol"
+  ],
+  "unclassified": [],
+  "candidate_tags": [],
+  "positive_execution_verified": false
+ }
 }

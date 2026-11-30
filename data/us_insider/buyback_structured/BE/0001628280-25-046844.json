@@ -24,9 +24,27 @@
   "passages": [
    "The increase in interest expense related to our debt was primarily attributable to (a) the issuance of the 3.0% Green Notes due June 2029 on May 29, 2024, and (b) the subsequent issuance of an additional $115.7 million in aggregate principal amount of these notes as part of the Debt Exchange (see Part I, Item 1, Note 8 — Outstanding Loans and Security Agreements, section Convertible Senior Notes Debt Exchange in this Quarterly Report on Form 10-Q), together contributing an increase in interest expense of $1.0 million and $7.6 million for the three and nine months ended September 30, 2025, respectively. The increase was partially offset by (i) the partial repurchase of the 2.5% Green Notes on May 29, 2024, (ii) the derecognition of $112.8 million in aggregate principal amount of the 2.5% Green Notes as part of the Debt Exchange in May 2025, and (iii) the subsequent conversion in July-August 2025 of $2.2 million aggregate principal amount outstanding to 137,606 shares of Class A common stock (see Part I, Item 1, Note 8 — Outstanding Loans and Security Agreements, section 2.5% Green Notes Settlement in this Quarterly Report on Form 10-Q), which together resulted in a reduction in interest expense of $1.0 million and $3.1 million, respectively.",
    "Loss on extinguishment of debt for the nine months ended September 30, 2024, was $27.2 million, which was recognized as a result of partial repurchase on May 29, 2024, of the 2.5% Green Notes, and consisted of repayment of the 22.6% premium of $26.0 million and the write-off of $1.2 million in debt issuance costs. There was no loss on extinguishment of debt for the three months ended September 30, 2024."
-  ]
+  ],
+  "section_evidence": []
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "common_share_text_requires_period_or_amount_verification"
+ "diagnostic_version": 4,
+ "root_cause": "common_share_text_requires_period_or_amount_verification",
+ "diagnosis": {
+  "category": "non_target_evidence_only",
+  "reasons": [
+   "debt_or_convertible",
+   "loan_or_financial_asset",
+   "share_exchange_or_issuance"
+  ],
+  "examples": {
+   "debt_or_convertible": "The increase in interest expense related to our debt was primarily attributable to (a) the issuance of the 3.0% Green Notes due June 2029 on May 29, 2024, and (b) the subsequent issuance of an additional $115.7 million in aggregate principal amount of these notes as part of the Debt Exchange (see Part I, Item 1, Note 8 — Outstanding Loans and Security Agreements, section Convertible Senior Notes Debt Exchange in this Quarterly Report on Form 10-Q), together contributing an increase in interest expense of $1.0 million and $7.6 million for the three and nine months ended September 30, 2025, respectively. The increase was partially offset by (i) the partial repurchase of the 2.5% Green Notes on",
+   "loan_or_financial_asset": "The increase in interest expense related to our debt was primarily attributable to (a) the issuance of the 3.0% Green Notes due June 2029 on May 29, 2024, and (b) the subsequent issuance of an additional $115.7 million in aggregate principal amount of these notes as part of the Debt Exchange (see Part I, Item 1, Note 8 — Outstanding Loans and Security Agreements, section Convertible Senior Notes Debt Exchange in this Quarterly Report on Form 10-Q), together contributing an increase in interest expense of $1.0 million and $7.6 million for the three and nine months ended September 30, 2025, respectively. The increase was partially offset by (i) the partial repurchase of the 2.5% Green Notes on",
+   "share_exchange_or_issuance": "The increase in interest expense related to our debt was primarily attributable to (a) the issuance of the 3.0% Green Notes due June 2029 on May 29, 2024, and (b) the subsequent issuance of an additional $115.7 million in aggregate principal amount of these notes as part of the Debt Exchange (see Part I, Item 1, Note 8 — Outstanding Loans and Security Agreements, section Convertible Senior Notes Debt Exchange in this Quarterly Report on Form 10-Q), together contributing an increase in interest expense of $1.0 million and $7.6 million for the three and nine months ended September 30, 2025, respectively. The increase was partially offset by (i) the partial repurchase of the 2.5% Green Notes on"
+  },
+  "possible_target": [],
+  "unclassified": [],
+  "candidate_tags": [],
+  "positive_execution_verified": false
+ }
 }

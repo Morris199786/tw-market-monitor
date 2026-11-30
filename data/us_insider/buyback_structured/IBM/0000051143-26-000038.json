@@ -10,7 +10,7 @@
   "review_status": "pending",
   "cik": 51143
  },
- "status": "needs_review",
+ "status": "extracted",
  "rows": [],
  "supplemental": [],
  "candidates": [],
@@ -101,9 +101,201 @@
    "Purchases and sales of treasury stock under employee plans — net",
    "The following table provides information relating to the company’s repurchase of common stock for the first quarter of 2026.",
    "(1) On October 30, 2018, the Board of Directors authorized $4.0 billion in funds for use in the company’s common stock repurchase program. The company stated that it would repurchase shares on the open market or in private transactions depending on market conditions. The common stock repurchase program does not have an expiration date. This table does not include shares tendered to satisfy the exercise price in connection with cashless exercises of employee stock options or shares tendered to satisfy tax withholding obligations in connection with employee equity awards. The company suspended its share repurchase program at the time of the Red Hat closing in 2019."
+  ],
+  "section_evidence": [
+   "Item 2. Unregistered Sales of Equity Securities and Use of Proceeds and Issuer Repurchases of Equity Securities",
+   "59",
+   "Item 5. Other Information",
+   "The following table provides information relating to the company’s repurchase of common stock for the first quarter of 2026.",
+   "Period",
+   "Total Number of Shares Purchased"
   ]
  },
- "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "table_requires_security_period_or_unit_verification"
+ "recovered_rows": [
+  {
+   "ticker": "IBM",
+   "end": "2026-03-31",
+   "filed": "2026-04-23",
+   "url": "https://www.sec.gov/Archives/edgar/data/51143/000005114326000038/ibm-20260331.htm",
+   "accession": "0000051143-26-000038",
+   "source": "sec_item703_aligned_zero",
+   "taxonomy": "filing",
+   "evidence": {
+    "header": [
+     "Period",
+     "",
+     "Total Number of Shares Purchased",
+     "",
+     "Average Price Paid per Share",
+     "",
+     "Total Number of Shares Purchased as Part of Publicly Announced Program",
+     "",
+     "Approximate Dollar Value of Shares that May Yet Be Purchased Under The Program (1)"
+    ],
+    "months": [
+     [
+      "January 1, 2026 - January 31, 2026",
+      "",
+      "—",
+      "",
+      "$",
+      "—",
+      "",
+      "",
+      "—",
+      "",
+      "$",
+      "2,007,611,768",
+      ""
+     ],
+     [
+      "February 1, 2026 - February 28, 2026",
+      "",
+      "—",
+      "",
+      "$",
+      "—",
+      "",
+      "",
+      "—",
+      "",
+      "$",
+      "2,007,611,768",
+      ""
+     ],
+     [
+      "March 1, 2026 - March 31, 2026",
+      "",
+      "—",
+      "",
+      "$",
+      "—",
+      "",
+      "",
+      "—",
+      "",
+      "$",
+      "2,007,611,768",
+      ""
+     ]
+    ],
+    "total": [
+     "Total",
+     "",
+     "—",
+     "",
+     "$",
+     "—",
+     "",
+     "",
+     "—",
+     "",
+     ""
+    ]
+   },
+   "kind": "shares",
+   "value": 0,
+   "unit": "shares",
+   "period_scope": "quarter",
+   "basis": "program_shares",
+   "tag": "public_program_shares"
+  },
+  {
+   "ticker": "IBM",
+   "end": "2026-03-31",
+   "filed": "2026-04-23",
+   "url": "https://www.sec.gov/Archives/edgar/data/51143/000005114326000038/ibm-20260331.htm",
+   "accession": "0000051143-26-000038",
+   "source": "sec_item703_aligned_zero",
+   "taxonomy": "filing",
+   "evidence": {
+    "header": [
+     "Period",
+     "",
+     "Total Number of Shares Purchased",
+     "",
+     "Average Price Paid per Share",
+     "",
+     "Total Number of Shares Purchased as Part of Publicly Announced Program",
+     "",
+     "Approximate Dollar Value of Shares that May Yet Be Purchased Under The Program (1)"
+    ],
+    "months": [
+     [
+      "January 1, 2026 - January 31, 2026",
+      "",
+      "—",
+      "",
+      "$",
+      "—",
+      "",
+      "",
+      "—",
+      "",
+      "$",
+      "2,007,611,768",
+      ""
+     ],
+     [
+      "February 1, 2026 - February 28, 2026",
+      "",
+      "—",
+      "",
+      "$",
+      "—",
+      "",
+      "",
+      "—",
+      "",
+      "$",
+      "2,007,611,768",
+      ""
+     ],
+     [
+      "March 1, 2026 - March 31, 2026",
+      "",
+      "—",
+      "",
+      "$",
+      "—",
+      "",
+      "",
+      "—",
+      "",
+      "$",
+      "2,007,611,768",
+      ""
+     ]
+    ],
+    "total": [
+     "Total",
+     "",
+     "—",
+     "",
+     "$",
+     "—",
+     "",
+     "",
+     "—",
+     "",
+     ""
+    ]
+   },
+   "kind": "remaining",
+   "value": 2007611768,
+   "unit": "USD",
+   "period_scope": "as_of",
+   "basis": "authorization",
+   "tag": "remaining_authorization"
+  }
+ ],
+ "diagnostic_version": 4,
+ "root_cause": "verified_evidence_present",
+ "diagnosis": {
+  "category": "parser_gap_recovered",
+  "reasons": [
+   "sec_item703_aligned_zero"
+  ],
+  "positive_execution_verified": false
+ }
 }

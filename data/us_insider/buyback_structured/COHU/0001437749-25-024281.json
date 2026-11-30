@@ -959,8 +959,34 @@
     "fact_id": "c1546"
    },
    "period_scope": "as_of"
+  },
+  {
+   "ticker": "COHU",
+   "kind": "shares",
+   "value": 0,
+   "unit": "shares",
+   "end": "2025-06-28",
+   "period_scope": "quarter",
+   "filed": "2025-08-01",
+   "url": "https://www.sec.gov/Archives/edgar/data/21535/000143774925024281/cohu20250628_10q.htm",
+   "accession": "0001437749-25-024281",
+   "source": "sec_explicit_equity_zero",
+   "basis": "reported_repurchase",
+   "taxonomy": "filing",
+   "tag": "explicit_zero",
+   "evidence": "We did not repurchase any common shares of our stock during the three months ended June 28, 2025."
   }
  ],
- "diagnostic_version": 3,
- "root_cause": "verified_evidence_present"
+ "diagnostic_version": 4,
+ "root_cause": "verified_evidence_present",
+ "diagnosis": {
+  "category": "evidence_extracted",
+  "reasons": [
+   "sec_explicit_equity_zero",
+   "sec_filing_text",
+   "sec_inline_xbrl",
+   "sec_inline_xbrl_recovery"
+  ],
+  "positive_execution_verified": false
+ }
 }

@@ -36,6 +36,7 @@
    "scale": "3",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-177"
   },
   {
@@ -60,6 +61,7 @@
    "scale": "3",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "f-178"
   },
   {
@@ -84,6 +86,7 @@
    "scale": "3",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "f-179"
   },
   {
@@ -103,6 +106,7 @@
    "scale": "3",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "f-180"
   },
   {
@@ -127,6 +131,7 @@
    "scale": "3",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-215"
   },
   {
@@ -151,6 +156,7 @@
    "scale": "3",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "f-216"
   },
   {
@@ -175,6 +181,7 @@
    "scale": "3",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "f-217"
   },
   {
@@ -194,6 +201,7 @@
    "scale": "3",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "f-218"
   }
  ],
@@ -279,9 +287,34 @@
    "Total Number of Shares Purchased under Share Repurchase Program",
    "Approximate Dollar Amount Available for Future Purchases under Share Repurchase Program (2)",
    "(2) In August 2023, our Board of Directors authorized the Share Repurchase Program which allows for the repurchase of up to $1.0 billion of our outstanding shares of Class A common stock. The Share Repurchase Program does not have an expiration date and does not obligate us to repurchase any specific number of shares and may be discontinued at any time. The Share Repurchase Program was terminated in January 2026."
-  ]
+  ],
+  "section_evidence": []
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "table_requires_security_period_or_unit_verification"
+ "diagnostic_version": 4,
+ "root_cause": "table_requires_security_period_or_unit_verification",
+ "diagnosis": {
+  "category": "possible_parser_gap_or_mixed_scope",
+  "reasons": [
+   "eps_accounting",
+   "employee_tax_or_equity"
+  ],
+  "examples": {
+   "eps_accounting": "Diluted earnings per share is calculated using our weighted-average shares of outstanding common stock including the dilutive effect of stock awards as determined under the treasury stock method. There were outstanding potentially dilutive common stock equivalents for stock-based compensation awards of 2 million for the three months ended March 31, 2026 and an immaterial amount for the three months ended March 31, 2025. These were excluded from the computation of diluted earnings per share attributable to common stockholders due to their antidilutive effect.",
+   "employee_tax_or_equity": "Net cash provided by financing activities was $3 million for the three months ended March 31, 2026 and net cash used in financing activities was $29 million for the three months ended March 31, 2025. Financing cash inflows consisted primarily of proceeds from the exercise of common stock options. For the three months ended March 31, 2025, financing cash outflows were driven by taxes paid related to the net share settlement of SARs and repurchases of our Class A common stock."
+  },
+  "possible_target": [
+   "Repurchases of common stock",
+   "Net cash provided by financing activities was $3 million for the three months ended March 31, 2026 and net cash used in financing activities was $29 million for the three months ended March 31, 2025. Financing cash inflows consisted primarily of proceeds from the exercise of common stock options. For the three months ended March 31, 2025, financing cash outflows were driven by taxes paid related to the net share settlement of SARs and repurchases of our Class A common stock.",
+   "Total Number of Shares Purchased under Share Repurchase Program"
+  ],
+  "unclassified": [
+   "The following table summarizes stock repurchases during the three months ended March 31, 2026 (in thousands, except share and per share amounts):"
+  ],
+  "candidate_tags": [
+   "us-gaap:StockRepurchasedDuringPeriodShares",
+   "us-gaap:StockRepurchasedDuringPeriodValue"
+  ],
+  "positive_execution_verified": false
+ }
 }

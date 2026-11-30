@@ -31,6 +31,7 @@
    "scale": "6",
    "sign": "-",
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "Tc_2KD9ZQxyeUyFYHh_B7lg8w_49_7"
   },
   {
@@ -50,6 +51,7 @@
    "scale": "6",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "Tc_JGcRddg1LES9_IorqhLuzg_49_9"
   },
   {
@@ -74,6 +76,7 @@
    "scale": "6",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "Tc_uPCffrfBNE2YysqsDRzAzA_21_11"
   },
   {
@@ -98,6 +101,7 @@
    "scale": "6",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "Tc_dn8rAcIGR0uwXo8fyVsmQA_21_17"
   },
   {
@@ -122,6 +126,7 @@
    "scale": "6",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "Tc_tQil_LmSBE-NwT7Dx_WF9w_21_19"
   },
   {
@@ -141,6 +146,7 @@
    "scale": "6",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "Tc_CmC9maReRUmoArXM6JnoTQ_21_21"
   },
   {
@@ -165,6 +171,7 @@
    "scale": "6",
    "sign": "-",
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "Tc_RVeIajJUU02fQJS3qBe25Q_31_7"
   },
   {
@@ -189,6 +196,7 @@
    "scale": "6",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "Tc_TxTDUNR7LEKPSp7PUSebUQ_31_9"
   },
   {
@@ -213,6 +221,7 @@
    "scale": "6",
    "sign": "-",
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "Tc_LP3cliaVTU234ty-LeACkA_31_11"
   },
   {
@@ -237,6 +246,7 @@
    "scale": "6",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "Tc_VlLgxJW5mk2_JOFTM62SLQ_31_17"
   },
   {
@@ -256,6 +266,7 @@
    "scale": "6",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "Tc_nXC784tnK028EqSdmv2_8g_31_21"
   },
   {
@@ -280,6 +291,7 @@
    "scale": "-2",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "Narr_OXNa_sSklUaSXFS2OS5_zQ"
   },
   {
@@ -304,6 +316,7 @@
    "scale": "-2",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "Narr_bL1ETHSB0kejPdVkLbvpIQ"
   }
  ],
@@ -435,9 +448,49 @@
    "The Class A shares were delivered out of treasury shares of the Company. The aggregate net proceeds of $ 1,126.2 after underwriting discounts, commissions, and other offering expenses were accounted against treasury shares at cost and the difference between the selling price and the weighted-average price per Class A shares held in treasury was accounted in additional paid-in capital.",
    "The aggregate intrinsic value of stock options exercised during the year was $ 14.1 . Upon exercise of options, the shares issued were treasury shares.",
    "On March 11, 2026, the Group entered into a securities purchase agreement with NVIDIA Corporation (“NVIDIA”), pursuant to which the Group agreed to sell, in a private placement, a pre-funded warrant (the “Warrant”) to purchase an aggregate of 21,065,396 Class A shares, par value € 0.01 per share (the “Warrant Shares”), for aggregate gross proceeds of approximately $ 2.0 billion. The Warrant has an exercise price of $ 0.0001 per Class A share and was issued to NVIDIA on March 11, 2026. The Warrant may be exercised by NVIDIA at any time on or after March 11, 2026. Upon exercise, the Warrant Shares will be delivered from the Group’s treasury shares or issued from its authorized share capital. The Group intends to use the net proceeds from the private placement to support investments in the development of its full-stack AI cloud platform and the development and construction of greenfield data centers. The transaction is part of a broader strategic collaboration between the Group and NVIDIA to support the expansion of the Group’s AI cloud infrastructure."
+  ],
+  "section_evidence": [
+   "Purchases of Equity Securities by the Issuer and Affiliated Purchasers",
+   "88",
+   "Item 16F.",
+   "Changes in Registrant’s Certifying Accountant",
+   "Item 16E. Purchases of Equity Securities by the Issuer and Affiliated Purchasers .",
+   "There have been no purchases of equity securities for the year ended December 31, 2025.",
+   "​",
+   "The consideration received by Nebius Group for the divestment that we completed in 2024 consisted of a combination of cash and Class A shares. The divestment was implemented in two closings, on May 17, and July 12, 2024. At the first closing, we received 67,632,122 Class A shares; at the second closing, we received 94,853,603 Class A shares. The weighted-average cost per Class A share received was $14.1 (based on the deemed repurchase price of RUB 1,251.8 per Class A share and applicable exchange rates as of the dates of each transfer)."
   ]
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "table_requires_security_period_or_unit_verification"
+ "diagnostic_version": 4,
+ "root_cause": "table_requires_security_period_or_unit_verification",
+ "diagnosis": {
+  "category": "possible_parser_gap_or_mixed_scope",
+  "reasons": [
+   "debt_or_convertible",
+   "share_exchange_or_issuance",
+   "employee_tax_or_equity",
+   "eps_accounting"
+  ],
+  "examples": {
+   "debt_or_convertible": "For the year ended December 31, 2024, net cash provided by financing activities was $656.8 million. The amount primarily consisted of the sale of approximately 33.3 million Class A shares from treasury in a private placement completed in December 2024, which generated gross proceeds of $700.0 million. Those proceeds were partially offset by $32.5 million of issuance costs related to the private placement, $10.0 million paid to repurchase equity-classified awards associated with one of our business units, and $0.7 million of cash payments related to the repurchase of convertible notes restructured in 2022.",
+   "share_exchange_or_issuance": "For the year ended December 31, 2024, net cash provided by financing activities was $656.8 million. The amount primarily consisted of the sale of approximately 33.3 million Class A shares from treasury in a private placement completed in December 2024, which generated gross proceeds of $700.0 million. Those proceeds were partially offset by $32.5 million of issuance costs related to the private placement, $10.0 million paid to repurchase equity-classified awards associated with one of our business units, and $0.7 million of cash payments related to the repurchase of convertible notes restructured in 2022.",
+   "employee_tax_or_equity": "A significant portion of the consideration for the businesses we divested in 2024 was received in the form of our Class A shares. The acquisition of such shares by our company is treated as a repurchase of its own shares for Dutch tax purposes, which would be subject to withholding tax at a rate of 15%, unless the shares so acquired qualify as \"temporary investments\". Based on our use of a portion of these shares in 2024 for financing purposes and our equity incentive program, in the fourth quarter of 2024, we accrued a contingent tax liability in respect of approximately 117 million repurchased Class A shares in the amount of $180.9 million, which was subsequently settled in February 2025. ",
+   "eps_accounting": "Basic net income/(loss) per Class A and Class B ordinary share from continuing and discontinued operations for the years ended December 31, 2023, 2024 and 2025 is computed on the basis of the weighted average number of ordinary shares outstanding using the two-class method. Basic net income/(loss) from continuing and discontinued operations and per share is computed using the weighted average number of ordinary shares outstanding during the period and including vested restricted share units and shares to be delivered as part of the restructuring of the Company’s convertible notes in June 2022. Diluted net income/(loss) per ordinary share from continuing and discontinued operations is compute"
+  },
+  "possible_target": [
+   "A significant portion of the consideration for the businesses we divested in 2024 was received in the form of our Class A shares. The acquisition of such shares by our company is treated as a repurchase of its own shares for Dutch tax purposes, which would be subject to withholding tax at a rate of 15%, unless the shares so acquired qualify as \"temporary investments\". Based on our use of a portion of these shares in 2024 for financing purposes and our equity incentive program, in the fourth quarter of 2024, we accrued a contingent tax liability in respect of approximately 117 million repurchased Class A shares in the amount of $180.9 million, which was subsequently settled in February 2025. "
+  ],
+  "unclassified": [
+   "Purchases of Equity Securities by the Issuer and Affiliated Purchasers",
+   "Although we have grown and continue to grow rapidly, our businesses are relatively immature, not currently profitable and extremely capital intensive. We have made, and intend to continue to make, significant financial investments into our business, including expenditures related to the enhancement and expansion of our data centers and the procurement of key components (including GPUs), and other future growth opportunities including potential acquisitions. Accordingly, we expect to raise additional equity or debt financing, either through the public or private markets or other third-party sources, potentially including local or state incentives, to support our growth. We will likely also pu",
+   "Repurchase of shares"
+  ],
+  "candidate_tags": [
+   "nbis:AdjustmentsToAdditionalPaidInCapitalCancellationOfTreasuryShares",
+   "nbis:DebtInstrumentRepurchasePricePercentage",
+   "nbis:ProceedsFromPaymentsToExerciseOfStockOptionsRepurchaseOfEquity",
+   "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue"
+  ],
+  "positive_execution_verified": false
+ }
 }

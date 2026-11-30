@@ -36,6 +36,7 @@
    "scale": "6",
    "sign": "-",
    "format": null,
+   "nil": null,
    "fact_id": "f-256"
   },
   {
@@ -55,6 +56,7 @@
    "scale": "6",
    "sign": "-",
    "format": null,
+   "nil": null,
    "fact_id": "f-257"
   },
   {
@@ -83,6 +85,7 @@
    "scale": "6",
    "sign": "-",
    "format": null,
+   "nil": null,
    "fact_id": "f-726"
   },
   {
@@ -115,6 +118,7 @@
    "scale": "-2",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-742"
   },
   {
@@ -147,6 +151,7 @@
    "scale": "-2",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-744"
   },
   {
@@ -175,6 +180,7 @@
    "scale": "-2",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-765"
   },
   {
@@ -203,6 +209,7 @@
    "scale": "-2",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-767"
   },
   {
@@ -231,6 +238,7 @@
    "scale": "-2",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-787"
   },
   {
@@ -259,6 +267,7 @@
    "scale": "-2",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-789"
   },
   {
@@ -287,6 +296,7 @@
    "scale": "-2",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-807"
   },
   {
@@ -315,6 +325,7 @@
    "scale": "-2",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-808"
   },
   {
@@ -343,6 +354,7 @@
    "scale": "-2",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-809"
   },
   {
@@ -371,6 +383,7 @@
    "scale": "-2",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-810"
   }
  ],
@@ -406,9 +419,39 @@
    "We issued the 2032 Notes in September 2025, 2029 Notes in June 2023, the 2028 Notes in March 2022 and the 2026 Notes in December 2019. As of September 27, 2025, the aggregate principal amount of the 2032 Notes, 2029 Notes, 2028 Notes and 2026 Notes is $1,265.0 million, $603.7 million, $861.0 million, $468.9 million, respectively, and bear interest at a rate of 0.375%, 1.50%, 0.50% and 0.50% per year, respectively. Since the convertible notes bear interest at fixed rates, we have no financial statement risk associated with changes in market interest rates. However, the potential value of the shares to be distributed to the holders of our convertible notes changes when the market price of our stock fluctuates. The 2032 Notes, 2029 Notes, 2028 Notes and 2026 Notes will mature on March 15, 2032, December 15, 2029, June 15, 2028 and December 15, 2026, respectively, unless earlier repurchased by us or converted pursuant to their terms, at a conversion price of approximately $187.77 per share for the 2032 Notes, $69.54 per share for the 2029 Notes, $131.03 per share for the 2028 Notes and $99.29 per share for the 2026 Notes.",
    "Our ability to make scheduled payments of the principal of, to pay interest on or to refinance our indebtedness under the convertible notes , or to make cash payments in connection with any conversion of the convertible notes or upon any fundamental change if holders of the applicable series of the convertible notes require us to repurchase their convertible notes for cash, depends on our future performance, which is subject to economic, financial, competitive and other factors beyond our control. Our business may not generate cash flow from operations in the future sufficient to service our indebtedness and make necessary capital expenditures. If we are unable to generate such cash flow, we may be required to adopt one or more alternatives, such as selling assets, restructuring indebtedness or obtaining additional equity capital on terms that may be onerous or highly dilutive. Our ability to refinance our indebtedness will depend on the capital markets and our financial condition at such time. We may not be able to engage in any of these activities or engage in these activities on desirable terms, which could result in a default on our debt obligations. In addition, our existing and future indebtedness could have important consequences to our stockholders and significant effects on our business. For example, it could:",
    "In connection with the issuance of the 2032 Notes, we entered into the 2032 Capped Call Options with the 2032 Capped Call Counterparties. We have been advised that the 2032 Capped Call Counterparties may modify the hedge positions they established when they entered into the 2032 Capped Call Options by entering into or unwinding various derivatives with respect to our common stock and/or purchasing or selling our common stock or other securities of ours in secondary market transactions prior to the maturity of the 2032 Notes (and are likely to do so in connection with any conversion, repurchase or redemption of the 2032 Notes or if we unwind all or a portion of the 2032 Capped Call Options). This activity could cause or prevent an increase or a decrease in the market price of our common stock."
-  ]
+  ],
+  "section_evidence": []
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "common_share_text_requires_period_or_amount_verification"
+ "diagnostic_version": 4,
+ "root_cause": "common_share_text_requires_period_or_amount_verification",
+ "diagnosis": {
+  "category": "other_requires_review",
+  "reasons": [
+   "debt_or_convertible",
+   "employee_tax_or_equity",
+   "eps_accounting",
+   "share_exchange_or_issuance",
+   "loan_or_financial_asset"
+  ],
+  "examples": {
+   "debt_or_convertible": "In November 2024, the Financial Accounting Standards Board (“FASB”) issued Accounting Standards Update (“ASU”) No. 2024-04, Debt with Conversion and Other Options (Subtopic 470-20): Induced Conversions of Convertible Debt Instruments, which clarifies the requirements related to accounting for the settlement of a debt as an induced conversion. ASU No. 2024-04 is intended to improve the relevance and consistency in application of the induced conversion guidance in Subtopic 470-20 for convertible debt instruments with cash conversion features and debt instruments that are not currently convertible, when the the face value of the debt is settled in cash. We have early adopted ASU No. 2024-04 in ",
+   "employee_tax_or_equity": "Potentially dilutive common shares result from the assumed exercise of outstanding stock options, assumed vesting of equity awards, and assumed issuance of stock under the ESPP, all using the treasury stock method.",
+   "eps_accounting": "Potentially dilutive common shares result from the assumed exercise of outstanding stock options, assumed vesting of equity awards, and assumed issuance of stock under the ESPP, all using the treasury stock method.",
+   "share_exchange_or_issuance": "Potentially dilutive common shares result from the assumed exercise of outstanding stock options, assumed vesting of equity awards, and assumed issuance of stock under the ESPP, all using the treasury stock method.",
+   "loan_or_financial_asset": "Other income, net for the three months ended September 27, 2025 decreased by $4.5 million compared to the three months ended September 28, 2024 primarily due to a $5.9 million inducement expense related to the partial repurchase of 2026 Notes offset by an increase in net foreign exchange gains of $2.2 million as the U.S. dollar strengthened against the Japanese Yen, which is the underlying currency for our term loans. Interest and investment income, net slightly decreased by $0.8 million compared to the three months ended September 28, 2024 due to slightly lower short term investment balances."
+  },
+  "possible_target": [],
+  "unclassified": [
+   "Inducement expense on partial repurchase of 2026 Notes",
+   "Payment for partial repurchase of 2026 Notes",
+   "Fair value of incremental consideration on partial repurchase of 2026 Notes"
+  ],
+  "candidate_tags": [
+   "lite:AdjustmentsToAdditionalPaidInCapitalFairValueAdjustmentRelatedToPartialRepurchaseOfDebtInstrument",
+   "lite:DebtInstrumentPercentageOfPrincipalAmountRequiredToBePaidUponContingentNoteRepurchase",
+   "lite:PaymentForRepurchaseOfConvertibleNotes"
+  ],
+  "positive_execution_verified": false
+ }
 }

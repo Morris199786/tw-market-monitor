@@ -30,9 +30,42 @@
    "Treasury Stock",
    "Cancellation of treasury shares",
    "Diluted net loss per share adjusts basic net loss per share to give effect to all potential common shares that were dilutive and outstanding during the period. The treasury stock method was used to assess our warrants and share-based payment awards, while the if-converted method was used to assess our shares of redeemable preferred stock."
+  ],
+  "section_evidence": [
+   "MARKET FOR REGISTRANT’S COMMON EQUITY, RELATED STOCKHOLDER MATTERS AND ISSUER PURCHASES OF EQUITY SECURITIES",
+   "25",
+   "ITEM 6.",
+   "RESERVED",
+   "ITEM 5. MARKET FOR REGISTRANT’S COMMON EQUITY, RELATED STOCKHOLDER MATTERS AND ISSUER PURCHASES OF EQUITY SECURITIES",
+   "Market Information",
+   "Our common stock and Warrants trade on the NYSE using the ticker symbols “TE” and “TE WS”, respectively. As of March 27, 2025, there were 282 holders of record of our common stock and 11 holders of record of our Warrants.",
+   "Dividends",
+   "Issuer Purchases of Equity Securities",
+   "None.",
+   "ITEM 6. [RESERVED]"
   ]
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "common_share_text_requires_period_or_amount_verification"
+ "diagnostic_version": 4,
+ "root_cause": "common_share_text_requires_period_or_amount_verification",
+ "diagnosis": {
+  "category": "other_requires_review",
+  "reasons": [
+   "debt_or_convertible",
+   "balance_only",
+   "eps_accounting"
+  ],
+  "examples": {
+   "debt_or_convertible": "We currently have, and we will continue to have, a significant amount of indebtedness, including the Credit Agreement, Notes and Convertible Notes. This significant amount of indebtedness could limit our ability to obtain additional financing for working capital, capital expenditures, acquisitions, debt service requirements, stock repurchases or other purposes. It may also increase our vulnerability to adverse economic, market and industry conditions, limit our flexibility in planning for, or reacting to, changes in our business operations or to our industry overall, and place us at a disadvantage in relation to our competitors that have lower debt levels. Any or all of the above events and/",
+   "balance_only": "Treasury Stock",
+   "eps_accounting": "Diluted net loss per share adjusts basic net loss per share to give effect to all potential common shares that were dilutive and outstanding during the period. The treasury stock method was used to assess our warrants and share-based payment awards, while the if-converted method was used to assess our shares of redeemable preferred stock."
+  },
+  "possible_target": [],
+  "unclassified": [
+   "MARKET FOR REGISTRANT’S COMMON EQUITY, RELATED STOCKHOLDER MATTERS AND ISSUER PURCHASES OF EQUITY SECURITIES",
+   "Cancellation of treasury shares"
+  ],
+  "candidate_tags": [],
+  "positive_execution_verified": false
+ }
 }

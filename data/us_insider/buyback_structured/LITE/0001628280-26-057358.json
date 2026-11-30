@@ -31,6 +31,7 @@
    "scale": "6",
    "sign": null,
    "format": "ixt:fixed-zero",
+   "nil": null,
    "fact_id": "f-333"
   },
   {
@@ -50,6 +51,7 @@
    "scale": "6",
    "sign": null,
    "format": "ixt:fixed-zero",
+   "nil": null,
    "fact_id": "f-334"
   },
   {
@@ -69,6 +71,7 @@
    "scale": "6",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-335"
   },
   {
@@ -93,6 +96,7 @@
    "scale": "6",
    "sign": "-",
    "format": null,
+   "nil": null,
    "fact_id": "f-468"
   },
   {
@@ -112,6 +116,7 @@
    "scale": "6",
    "sign": "-",
    "format": null,
+   "nil": null,
    "fact_id": "f-469"
   },
   {
@@ -140,6 +145,7 @@
    "scale": "-2",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-1139"
   },
   {
@@ -168,6 +174,7 @@
    "scale": "-2",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-1141"
   },
   {
@@ -196,6 +203,7 @@
    "scale": "-2",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-1159"
   },
   {
@@ -224,6 +232,7 @@
    "scale": "-2",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-1161"
   },
   {
@@ -252,6 +261,7 @@
    "scale": "-2",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-1175"
   },
   {
@@ -280,6 +290,7 @@
    "scale": "-2",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-1177"
   },
   {
@@ -308,6 +319,7 @@
    "scale": "6",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-1183"
   },
   {
@@ -336,6 +348,7 @@
    "scale": "-2",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-1196"
   },
   {
@@ -364,6 +377,7 @@
    "scale": "-2",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-1197"
   }
  ],
@@ -406,9 +420,56 @@
    "The 2026 Notes bear interest at a rate of 0.50 % per year, payable semi-annually in arrears on June 15 and December 15 of each year, beginning on June 15, 2020. The 2026 Notes will mature on December 15, 2026, unless earlier redeemed, repurchased by us, or converted pursuant to their terms.",
    "We may redeem for cash, for all or any portion of the 2026 Notes, at our option, on or after December 20, 2023, if the last reported sale price of our common stock has been at least 130 % of the conversion price then in effect for at least 20 trading days (whether or not consecutive) during any 30 consecutive trading-day period (including the last trading day of such period) ending on, and including, the trading day immediately preceding the date on which we provide a notice of redemption at a redemption price equal to 100 % of the principal amount of the 2026 Notes to be redeemed, plus accrued and unpaid interest to, but excluding, the redemption date. No sinking fund is provided for the 2026 Notes. Upon the occurrence of a fundamental change (as defined in the 2026 Indenture), holders may require us to repurchase all or a portion of the 2026 Notes for cash at a price equal to 100 % of the principal amount of the 2026 Notes to be repurchased, plus any accrued and unpaid interest to, but excluding, the fundamental change repurchase date.",
    "In November 2025, our stockholders approved the 2025 Equity Incentive Plan (the “2025 Plan”), under which the number of shares of common stock reserved for issuance was 3.2 million shares plus up to 3.9 million shares subject to awards granted under Prior Plans that, after the effective date of the 2025 Plan: (x) are forfeited, canceled or expire (whether voluntarily or involuntarily) or settled in cash, or (y) issued under the Prior Plans pursuant to an award that is forfeited, or repurchased by us as unvested, for an amount not greater than the original purchase price. The 2025 Plan became effective upon receiving stockholder approval. Upon the effective date of the 2025 Plan, the 2015 Plan and the Cloud Light Scheme terminated and no further grants will be made thereunder, but such plans continue to govern the terms of outstanding awards previously granted under such plans. The 2025 Plan has substantially the same terms and conditions as the 2015 Plan. The 2015 Plan, the Inducement Plan, the Cloud Light Scheme and the 2025 Plan are collectively referred to as the “Equity Incentive Plans.”"
+  ],
+  "section_evidence": [
+   "MARKET FOR REGISTRANT’S COMMON EQUITY, RELATED STOCKHOLDER MATTERS AND ISSUER PURCHASES OF EQUITY SECURITIES",
+   "40",
+   "ITEM 6.",
+   "RESERVED",
+   "ITEM 5. MARKET FOR REGISTRANT’S COMMON EQUITY, RELATED STOCKHOLDER MATTERS AND ISSUER PURCHASES OF EQUITY SECURITIES",
+   "Our common stock trades on the Nasdaq Global Select Market under the symbol “LITE”. According to records of our transfer agent, we had 1,657 stockholders of record as of August 14, 2026, and we believe there is a substantially greater number of beneficial holders.",
+   "We do not expect to pay cash dividends on our common stock in the foreseeable future.",
+   "Stock Performance Graph",
+   "Issuer Purchases of Equity Securities",
+   "None.",
+   "ITEM 6. [RESERVED]",
+   "41"
   ]
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "common_share_text_requires_period_or_amount_verification"
+ "diagnostic_version": 4,
+ "root_cause": "common_share_text_requires_period_or_amount_verification",
+ "diagnosis": {
+  "category": "possible_parser_gap_or_mixed_scope",
+  "reasons": [
+   "debt_or_convertible",
+   "share_exchange_or_issuance",
+   "loan_or_financial_asset",
+   "employee_tax_or_equity",
+   "eps_accounting"
+  ],
+  "examples": {
+   "debt_or_convertible": "Our ability to make scheduled payments of the principal of, to pay interest on or to refinance our indebtedness under the convertible notes, or to make cash payments in connection with any conversion of the convertible notes or upon any fundamental change if holders of the applicable series of the convertible notes require us to repurchase their convertible notes for cash, depends on our future performance, which is subject to economic, financial, competitive and other factors beyond our control. During fiscal year 2026 , the last reported sale price of our common stock was at least 130% of the applicable conversion price of each of the respective convertible notes in effect for at least 20 ",
+   "share_exchange_or_issuance": "In connection with the issuance of the 2032 Notes, we entered into the 2032 Capped Call Options with the 2032 Capped Call Counterparties. We have been advised that the 2032 Capped Call Counterparties may modify the hedge positions they established when they entered into the 2032 Capped Call Options by entering into or unwinding various derivatives with respect to our common stock and/or purchasing or selling our common stock or other securities of ours in secondary market transactions prior to the maturity of the 2032 Notes (and are likely to do so in connection with any conversion, repurchase or redemption of the 2032 Notes or if we unwind all or a portion of the 2032 Capped Call Options). ",
+   "loan_or_financial_asset": "Cash from financing activities of $1,556.9 million during the year ended June 27, 2026, was attributable to $1,999.7 million of net proceeds from the issuance of Series A Convertible Preferred Stock, $1,254.7 million of net proceeds from the issuance of our 2032 Notes, $47.9 million of proceeds from SMBC term loans and $17.1 million of proceeds from employee stock plans, offset by $843.1 million of payments for the partial repurchase of the 2026 Notes, $520.0 million of payments for Notes conversions, $281.0 million of tax payments related to net share settlement of restricted stock, $102.0 million of payments for the 2032 Capped Call Options, $14.0 million of principal payments on term loan",
+   "employee_tax_or_equity": "Cash from financing activities of $1,556.9 million during the year ended June 27, 2026, was attributable to $1,999.7 million of net proceeds from the issuance of Series A Convertible Preferred Stock, $1,254.7 million of net proceeds from the issuance of our 2032 Notes, $47.9 million of proceeds from SMBC term loans and $17.1 million of proceeds from employee stock plans, offset by $843.1 million of payments for the partial repurchase of the 2026 Notes, $520.0 million of payments for Notes conversions, $281.0 million of tax payments related to net share settlement of restricted stock, $102.0 million of payments for the 2032 Capped Call Options, $14.0 million of principal payments on term loan",
+   "eps_accounting": "The dilutive effect of securities from the Equity Incentive Plans are reflected in diluted earnings per share by application of the treasury stock method, which includes consideration of unamortized share-based compensation expense and the dilutive effect of in-the-money options and non-vested restricted stock units. Under the treasury stock method, the amount the employee must pay for exercising stock options and the amount of unamortized share-based compensation expense are collectively assumed to be used to repurchase hypothetical shares. An increase in the fair value of our common stock can result in a greater dilutive effect from potentially dilutive awards."
+  },
+  "possible_target": [
+   "The dilutive effect of securities from the Equity Incentive Plans are reflected in diluted earnings per share by application of the treasury stock method, which includes consideration of unamortized share-based compensation expense and the dilutive effect of in-the-money options and non-vested restricted stock units. Under the treasury stock method, the amount the employee must pay for exercising stock options and the amount of unamortized share-based compensation expense are collectively assumed to be used to repurchase hypothetical shares. An increase in the fair value of our common stock can result in a greater dilutive effect from potentially dilutive awards.",
+   "In December 2019, we issued $ 1,050.0 million in aggregate principal amount of the 2026 Notes in a private placement to qualified institutional buyers pursuant to Rule 144A under the Securities Act. The 2026 Notes are governed by an indenture between us and U.S. Bank Trust Company National Association (as successor in interest to U.S. Bank National Association), as trustee (the “2026 Indenture”). We used approximately $ 196.0 million of the net proceeds of the offering to repay in full all amounts outstanding under our term loan facility, and a portion of the net proceeds of the offering to purchase approximately $ 200.0 million of our common stock concurrently with the pricing of the offeri"
+  ],
+  "unclassified": [
+   "MARKET FOR REGISTRANT’S COMMON EQUITY, RELATED STOCKHOLDER MATTERS AND ISSUER PURCHASES OF EQUITY SECURITIES",
+   "Inducement expense on partial repurchase of 2026 Notes",
+   "Payment for partial repurchase of 2026 Notes"
+  ],
+  "candidate_tags": [
+   "lite:AdjustmentsToAdditionalPaidInCapitalFairValueAdjustmentRelatedToPartialRepurchaseOfDebtInstrument",
+   "lite:DebtInstrumentPercentageOfPrincipalAmountRequiredToBePaidUponContingentNoteRepurchase",
+   "lite:PaymentForRepurchaseAndConversionOfNotes",
+   "us-gaap:PaymentsForRepurchaseOfCommonStock"
+  ],
+  "positive_execution_verified": false
+ }
 }

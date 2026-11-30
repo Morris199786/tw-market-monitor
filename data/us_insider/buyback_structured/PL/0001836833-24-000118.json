@@ -31,6 +31,7 @@
    "scale": "0",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "f-1170"
   }
  ],
@@ -44,9 +45,25 @@
   "passages": [
    "The Planet Labs Inc. Amended and Restated 2011 Stock Incentive Plan provided for the early exercise of stock options for certain individuals as determined by the Company’s board of directors. Shares of common stock issued upon early exercises of unvested options are not deemed, for accounting purposes, to be issued until those shares vest according to their respective vesting schedules and accordingly, the consideration received for early exercises is initially recorded as a liability and reclassified to common stock and additional paid-in capital as the underlying awards vest. As of October 31, 2024, the Company had a $ 6.3 million liability recorded for the early exercise of unvested stock options, and the related number of unvested shares subject to repurchase was 643,370 .",
    "None, other than the shares repurchased pursuant to net settlement by employees in satisfaction of income tax withholding obligations incurred through the vesting of restricted stock units."
-  ]
+  ],
+  "section_evidence": []
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "common_share_text_requires_period_or_amount_verification"
+ "diagnostic_version": 4,
+ "root_cause": "common_share_text_requires_period_or_amount_verification",
+ "diagnosis": {
+  "category": "possible_parser_gap_or_mixed_scope",
+  "reasons": [
+   "employee_tax_or_equity"
+  ],
+  "examples": {
+   "employee_tax_or_equity": "The Planet Labs Inc. Amended and Restated 2011 Stock Incentive Plan provided for the early exercise of stock options for certain individuals as determined by the Company’s board of directors. Shares of common stock issued upon early exercises of unvested options are not deemed, for accounting purposes, to be issued until those shares vest according to their respective vesting schedules and accordingly, the consideration received for early exercises is initially recorded as a liability and reclassified to common stock and additional paid-in capital as the underlying awards vest. As of October 31, 2024, the Company had a $ 6.3 million liability recorded for the early exercise of unvested stock"
+  },
+  "possible_target": [],
+  "unclassified": [],
+  "candidate_tags": [
+   "pl:SharesSubjectToRepurchaseUponEarlyExerciseOfUnvestedStockOptions"
+  ],
+  "positive_execution_verified": false
+ }
 }

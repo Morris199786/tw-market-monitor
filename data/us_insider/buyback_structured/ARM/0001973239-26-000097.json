@@ -27,9 +27,37 @@
    "English law also generally prohibits a public company from repurchasing its own shares without the prior approval of shareholders by ordinary resolution, being a resolution passed by a simple majority of votes cast, and other formalities. Such approval may be for a maximum period of up to five years.",
    "Awards may be settled in ordinary shares or ADSs. References in this summary to ordinary shares include references to our ADSs. Ordinary shares issued under the Omnibus Incentive Plan may be new shares, shares purchased on the open market or treasury shares.",
    "Item 16E. Purchases of Equity Securities by the Issuer and Aﬃliated Purchasers"
+  ],
+  "section_evidence": [
+   "Purchases of Equity Securities by the Issuer and Aﬃliated Purchasers",
+   "197",
+   "Item 16F.",
+   "Change in Registrant’s Certifying Accountant",
+   "Item 16E. Purchases of Equity Securities by the Issuer and Aﬃliated Purchasers",
+   "None.",
+   "Item 16F. Change in Registrant’s Certifying Accountant",
+   "Not applicable."
   ]
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "common_share_text_requires_period_or_amount_verification"
+ "diagnostic_version": 4,
+ "root_cause": "common_share_text_requires_period_or_amount_verification",
+ "diagnosis": {
+  "category": "possible_parser_gap_or_mixed_scope",
+  "reasons": [
+   "share_exchange_or_issuance"
+  ],
+  "examples": {
+   "share_exchange_or_issuance": "In addition, so long as SoftBank Group and its controlled affiliates hold ordinary shares representing at least a majority of the votes entitled to be cast by the holders of our ordinary shares at a shareholder meeting, SoftBank Group will have the ability to control the election of all of the members of our Board of Directors. The directors elected by SoftBank Group will have the authority to make important decisions regarding our business, including decisions affecting our capital structure, such as the issuance of equity, the incurrence of indebtedness, the implementation of stock repurchase programs and the declaration of dividends."
+  },
+  "possible_target": [
+   "In addition, so long as SoftBank Group and its controlled affiliates hold ordinary shares representing at least a majority of the votes entitled to be cast by the holders of our ordinary shares at a shareholder meeting, SoftBank Group will have the ability to control the election of all of the members of our Board of Directors. The directors elected by SoftBank Group will have the authority to make important decisions regarding our business, including decisions affecting our capital structure, such as the issuance of equity, the incurrence of indebtedness, the implementation of stock repurchase programs and the declaration of dividends."
+  ],
+  "unclassified": [
+   "Purchases of Equity Securities by the Issuer and Aﬃliated Purchasers",
+   "English law also generally prohibits a public company from repurchasing its own shares without the prior approval of shareholders by ordinary resolution, being a resolution passed by a simple majority of votes cast, and other formalities. Such approval may be for a maximum period of up to five years."
+  ],
+  "candidate_tags": [],
+  "positive_execution_verified": false
+ }
 }

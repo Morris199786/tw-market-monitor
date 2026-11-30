@@ -227,7 +227,32 @@
    "In 2018, we announced that our Board of Directors authorized the discretionary repurchase of up to $10 billion of our outstanding common stock through open-market purchases, block trades, privately-negotiated transactions, derivative transactions, and/or pursuant to Rule 10b5-1 trading plans. The repurchase authorization has no expiration date, does not obligate us to acquire any common stock, and is subject to market conditions, restrictions applicable under our CHIPS Act direct funding agreements, and our ongoing determination of the best use of available cash. During the quarter ended May 28, 2026, we did not repurchase any common stock under the authorization and as of May 28, 2026, $2.16 billion of the authorization remained available for the repurchase of our common stock."
   ]
  },
- "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "verified_evidence_present"
+ "recovered_rows": [
+  {
+   "ticker": "MU",
+   "kind": "shares",
+   "value": 0,
+   "unit": "shares",
+   "end": "2026-05-28",
+   "period_scope": "quarter",
+   "filed": "2026-06-25",
+   "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000015/mu-20260528.htm",
+   "accession": "0000723125-26-000015",
+   "source": "sec_explicit_equity_zero",
+   "basis": "reported_repurchase",
+   "taxonomy": "filing",
+   "tag": "explicit_zero",
+   "evidence": "During the quarter ended May 28, 2026, we did not repurchase any common stock under the authorization and as of May 28, 2026, $2.16 billion of the authorization remained available for the repurchase of our common stock."
+  }
+ ],
+ "diagnostic_version": 4,
+ "root_cause": "verified_evidence_present",
+ "diagnosis": {
+  "category": "evidence_extracted",
+  "reasons": [
+   "sec_explicit_equity_zero",
+   "sec_inline_xbrl"
+  ],
+  "positive_execution_verified": false
+ }
 }

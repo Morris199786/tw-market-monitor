@@ -27,9 +27,27 @@
    "In March 2024, the Company issued $ 747.5 million in aggregate principal amount of 3.00 % unsecured convertible senior notes that mature, unless earlier converted, redeemed or repurchased, on March 1, 2030 (the “2030 Notes” and, together with the 2026 Notes, the “Convertible Notes”), at a price of par. Interest on the 2030 Notes is payable on March 1 st and September 1 st of each year, beginning on September 1, 2024.",
    "Diluted earnings or loss per common share is computed by dividing net income or loss attributable to common stock (the numerator) by the weighted-average number of common shares outstanding during the period (the denominator) using the treasury stock method, the if-converted method, or the two-class method, as applicable. The numerator is adjusted for the effects of changes in income available to common stock that arise from the assumed conversion of dilutive convertible securities. The denominator is adjusted for the effects of dilutive potential common shares outstanding.",
    "2030 Notes: In March 2024, we issued $747.5 million in aggregate principal amount of 3.00% unsecured convertible senior notes that mature, unless earlier converted, redeemed or repurchased, on March 1, 2030 (the “2030 Notes” and, together with the 2026 Notes, the “Convertible Notes”), at a price of par. Interest on the 2030 Notes is payable on March 1 st and September 1 st of each year, beginning on September 1, 2024."
-  ]
+  ],
+  "section_evidence": []
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "common_share_text_requires_period_or_amount_verification"
+ "diagnostic_version": 4,
+ "root_cause": "common_share_text_requires_period_or_amount_verification",
+ "diagnosis": {
+  "category": "non_target_evidence_only",
+  "reasons": [
+   "balance_only",
+   "debt_or_convertible",
+   "eps_accounting"
+  ],
+  "examples": {
+   "balance_only": "Treasury stock, at cost, 15,249,782 shares for both periods",
+   "debt_or_convertible": "In March 2024, the Company issued $ 747.5 million in aggregate principal amount of 3.00 % unsecured convertible senior notes that mature, unless earlier converted, redeemed or repurchased, on March 1, 2030 (the “2030 Notes” and, together with the 2026 Notes, the “Convertible Notes”), at a price of par. Interest on the 2030 Notes is payable on March 1 st and September 1 st of each year, beginning on September 1, 2024.",
+   "eps_accounting": "Diluted earnings or loss per common share is computed by dividing net income or loss attributable to common stock (the numerator) by the weighted-average number of common shares outstanding during the period (the denominator) using the treasury stock method, the if-converted method, or the two-class method, as applicable. The numerator is adjusted for the effects of changes in income available to common stock that arise from the assumed conversion of dilutive convertible securities. The denominator is adjusted for the effects of dilutive potential common shares outstanding."
+  },
+  "possible_target": [],
+  "unclassified": [],
+  "candidate_tags": [],
+  "positive_execution_verified": false
+ }
 }

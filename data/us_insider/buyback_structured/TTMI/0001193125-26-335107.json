@@ -294,8 +294,50 @@
     "fact_id": "F_b3345605-6471-43a9-be8e-220bd84d7bc7"
    },
    "period_scope": "as_of"
+  },
+  {
+   "ticker": "TTMI",
+   "kind": "shares",
+   "value": 0,
+   "unit": "shares",
+   "end": "2026-06-29",
+   "period_scope": "quarter",
+   "filed": "2026-08-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1116942/000119312526335107/ttmi-20260629.htm",
+   "accession": "0001193125-26-335107",
+   "source": "sec_explicit_equity_zero",
+   "basis": "reported_repurchase",
+   "taxonomy": "filing",
+   "tag": "explicit_zero",
+   "evidence": "We did not repurchase any shares of our common stock during the quarter ended June 29, 2026."
+  },
+  {
+   "ticker": "TTMI",
+   "kind": "shares",
+   "value": 0,
+   "unit": "shares",
+   "end": "2026-06-29",
+   "period_scope": "quarter",
+   "filed": "2026-08-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1116942/000119312526335107/ttmi-20260629.htm",
+   "accession": "0001193125-26-335107",
+   "source": "sec_explicit_equity_zero",
+   "basis": "reported_repurchase",
+   "taxonomy": "filing",
+   "tag": "explicit_zero",
+   "evidence": "We did not repurchase any shares of our common stock during the quarter ended June 29, 2026."
   }
  ],
- "diagnostic_version": 3,
- "root_cause": "verified_evidence_present"
+ "diagnostic_version": 4,
+ "root_cause": "verified_evidence_present",
+ "diagnosis": {
+  "category": "evidence_extracted",
+  "reasons": [
+   "sec_explicit_equity_zero",
+   "sec_filing_text",
+   "sec_inline_xbrl",
+   "sec_inline_xbrl_recovery"
+  ],
+  "positive_execution_verified": false
+ }
 }

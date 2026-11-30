@@ -350,8 +350,32 @@
    "taxonomy": "filing",
    "tag": "explicit_zero",
    "evidence": "During the three months ended June 30, 2026 , we did not repurchase shares of our common stock."
+  },
+  {
+   "ticker": "SMCI",
+   "kind": "shares",
+   "value": 0,
+   "unit": "shares",
+   "end": "2026-06-30",
+   "period_scope": "quarter",
+   "filed": "2026-08-31",
+   "url": "https://www.sec.gov/Archives/edgar/data/1375365/000137536526000022/smci-20260630.htm",
+   "accession": "0001375365-26-000022",
+   "source": "sec_explicit_equity_zero",
+   "basis": "reported_repurchase",
+   "taxonomy": "filing",
+   "tag": "explicit_zero",
+   "evidence": "During the three months ended June 30, 2026 , we did not repurchase shares of our common stock."
   }
  ],
- "diagnostic_version": 3,
- "root_cause": "verified_evidence_present"
+ "diagnostic_version": 4,
+ "root_cause": "verified_evidence_present",
+ "diagnosis": {
+  "category": "parser_gap_recovered",
+  "reasons": [
+   "sec_explicit_equity_zero",
+   "sec_explicit_program_zero"
+  ],
+  "positive_execution_verified": false
+ }
 }

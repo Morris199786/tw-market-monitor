@@ -40,6 +40,7 @@
    "scale": null,
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "F_f8874464-3481-42e5-bc7e-45d1fdb7ab2b"
   },
   {
@@ -68,6 +69,7 @@
    "scale": "3",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "F_22acf8db-b37c-4d2e-b86b-4e0cbd7562d6"
   },
   {
@@ -92,6 +94,7 @@
    "scale": "3",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "F_181d7563-76cc-49c6-a804-7489beaa3c06"
   },
   {
@@ -111,6 +114,7 @@
    "scale": "3",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "F_324e6b01-1374-48bb-916a-71cde3d01b5e"
   },
   {
@@ -139,6 +143,7 @@
    "scale": null,
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "F_ece303c6-c8bf-41ff-9d4b-7268c117e382"
   },
   {
@@ -167,6 +172,7 @@
    "scale": "3",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "F_776478dd-5f3c-49e8-9b2e-28019a9de07a"
   },
   {
@@ -191,6 +197,7 @@
    "scale": "3",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "F_f1b39c56-151f-433e-b45c-fa25a8a9c5da"
   },
   {
@@ -210,6 +217,7 @@
    "scale": "3",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "F_9bded109-0488-40cb-a777-eb8ec2a2ea9c"
   },
   {
@@ -229,6 +237,7 @@
    "scale": "3",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "F_9dec29c4-ec6b-44eb-9057-51b05d3bdb19"
   },
   {
@@ -248,6 +257,7 @@
    "scale": "3",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "F_4f8f02e3-37bf-48fc-84fe-5ac2cd3aa777"
   },
   {
@@ -271,6 +281,7 @@
    "scale": "3",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "F_41022f96-e734-4bb6-8881-2cddd05bc4b1"
   },
   {
@@ -299,6 +310,7 @@
    "scale": null,
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "F_de380de7-c8f2-478d-9b48-0afe5d890143"
   },
   {
@@ -318,6 +330,7 @@
    "scale": "3",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "F_5928e761-2c52-43b9-8c99-5e9da79e2b2e"
   },
   {
@@ -341,6 +354,7 @@
    "scale": "3",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "F_242a0793-1f24-4833-ad24-6a3f18ba5fa2"
   }
  ],
@@ -442,9 +456,36 @@
    "Stock Repurchase and Withholding Program",
    "Common stock repurchases during the quarter ended March 31, 2026 were as follows:",
    "(1) On July 23, 2025, the Company’s Board of Directors authorized the 2025 SRP, which authorized up to $200.0 million in the aggregate for (i) repurchases of the Company’s outstanding Class A Common Stock through December 31, 2027 and (ii) the RSA Withholding Program."
-  ]
+  ],
+  "section_evidence": []
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "table_requires_security_period_or_unit_verification"
+ "diagnostic_version": 4,
+ "root_cause": "table_requires_security_period_or_unit_verification",
+ "diagnosis": {
+  "category": "possible_parser_gap_or_mixed_scope",
+  "reasons": [
+   "employee_tax_or_equity"
+  ],
+  "examples": {
+   "employee_tax_or_equity": "On July 23, 2025, the Company’ s Board of Directors authorized a new stock repurchase and withholding program (the “2025 SRP”) of up to $ 200,000 in the aggregate for repurchase of the Company’s outstanding Class A Common Stock through December 31, 2027. The 2025 SRP supplements the Company’s prior stock repurchase program authorized in 2024. In addition to repurchases, the 2025 SRP also allow for the withholding of shares as an alternative to market sales by certain executives and other employees to satisfy tax withholding requirements upon vesting of restricted stock awards (the “RSA Withholding Program”)."
+  },
+  "possible_target": [
+   "Share repurchase plan",
+   "On July 23, 2025, the Company’ s Board of Directors authorized a new stock repurchase and withholding program (the “2025 SRP”) of up to $ 200,000 in the aggregate for repurchase of the Company’s outstanding Class A Common Stock through December 31, 2027. The 2025 SRP supplements the Company’s prior stock repurchase program authorized in 2024. In addition to repurchases, the 2025 SRP also allow for the withholding of shares as an alternative to market sales by certain executives and other employees to satisfy tax withholding requirements upon vesting of restricted stock awards (the “RSA Withholding Program”).",
+   "During the three months ended March 31, 2026, the Company repurchased 1,549,368 shares of Class A Common Stock for a value of $ 25,727 . As of March 31, 2026, $ 138,284 remained available for purchases under this discretionary plan."
+  ],
+  "unclassified": [
+   "Shares repurchased",
+   "Repurchase of shares"
+  ],
+  "candidate_tags": [
+   "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "us-gaap:StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+   "us-gaap:StockRepurchasedDuringPeriodShares",
+   "us-gaap:StockRepurchasedDuringPeriodValue",
+   "zeta:PaymentsForRepurchaseOfShares"
+  ],
+  "positive_execution_verified": false
+ }
 }

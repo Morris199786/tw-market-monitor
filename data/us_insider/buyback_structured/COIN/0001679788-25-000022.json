@@ -176,7 +176,32 @@
    "In October 2024, the Board authorized the repurchase of up to an aggregate of $ 1.0 billion of the Company’s Class A common stock without expiration. Repurchases may be made at management’s discretion from time to time on the open market (including through trading plans intended to qualify under Rule 10b5-1 under the Exchange Act), through privately negotiated transactions, or by other methods in accordance with applicable securities laws and other restrictions. The timing and amount of any repurchases will depend on market conditions and other considerations. The Share Repurchase Program does not obligate the Company to repurchase any dollar amount or number of shares of the Company’s Class A common stock, and the program may be modified, suspended, or discontinued at any time. As of December 31, 2024, no shares have been repurchased under the Share Repurchase Program."
   ]
  },
- "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "verified_evidence_present"
+ "recovered_rows": [
+  {
+   "ticker": "COIN",
+   "kind": "shares",
+   "value": 0,
+   "unit": "shares",
+   "end": "2024-12-31",
+   "period_scope": "quarter",
+   "filed": "2025-02-13",
+   "url": "https://www.sec.gov/Archives/edgar/data/1679788/000167978825000022/coin-20241231.htm",
+   "accession": "0001679788-25-000022",
+   "source": "sec_explicit_equity_zero",
+   "basis": "reported_repurchase",
+   "taxonomy": "filing",
+   "tag": "explicit_zero",
+   "evidence": "We did not repurchase any shares of our Class A common stock during the three months ended December 31, 2024."
+  }
+ ],
+ "diagnostic_version": 4,
+ "root_cause": "verified_evidence_present",
+ "diagnosis": {
+  "category": "evidence_extracted",
+  "reasons": [
+   "sec_explicit_equity_zero",
+   "sec_filing_text"
+  ],
+  "positive_execution_verified": false
+ }
 }

@@ -928,7 +928,33 @@
    "On April 24, 2025, our Board of Directors authorized a new two-year program to repurchase up to $ 75.0 million of outstanding common stock to offset potential dilution from issuance of common stock under our stock-based compensation programs. This share repurchase program will expire on April 24, 2027. During fiscal 2025, we repurchased and retired 135,000 shares of common stock for $ 4.1 million, and as of December 27, 2025, $ 70.9 million remained available for future repurchases."
   ]
  },
- "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "verified_evidence_present"
+ "recovered_rows": [
+  {
+   "ticker": "FORM",
+   "kind": "shares",
+   "value": 0,
+   "unit": "shares",
+   "end": "2025-12-27",
+   "period_scope": "quarter",
+   "filed": "2026-02-20",
+   "url": "https://www.sec.gov/Archives/edgar/data/1039399/000103939926000009/form-20251227.htm",
+   "accession": "0001039399-26-000009",
+   "source": "sec_explicit_equity_zero",
+   "basis": "reported_repurchase",
+   "taxonomy": "filing",
+   "tag": "explicit_zero",
+   "evidence": "We did not repurchase any shares of our common stock during the fourth quarter of fiscal 2025."
+  }
+ ],
+ "diagnostic_version": 4,
+ "root_cause": "verified_evidence_present",
+ "diagnosis": {
+  "category": "evidence_extracted",
+  "reasons": [
+   "sec_explicit_equity_zero",
+   "sec_filing_text",
+   "sec_inline_xbrl"
+  ],
+  "positive_execution_verified": false
+ }
 }

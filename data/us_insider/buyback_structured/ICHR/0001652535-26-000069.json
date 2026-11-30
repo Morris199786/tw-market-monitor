@@ -27,9 +27,29 @@
    "Treasury shares retirement",
    "Treasury Share Cancellation - In May 2026, the Board of Directors approved the retirement of 4,437,439 treasury shares. The treasury share retirement resulted in a decrease of $ 91.6 million in treasury shares and additional paid in capital.",
    "(1) Represents potentially dilutive options and RSUs excluded from the calculation of diluted weighted average ordinary shares outstanding, because including them would have been antidilutive under the treasury stock method."
-  ]
+  ],
+  "section_evidence": []
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "common_share_text_requires_period_or_amount_verification"
+ "diagnostic_version": 4,
+ "root_cause": "common_share_text_requires_period_or_amount_verification",
+ "diagnosis": {
+  "category": "other_requires_review",
+  "reasons": [
+   "balance_only",
+   "treasury_retirement",
+   "eps_accounting"
+  ],
+  "examples": {
+   "balance_only": "Treasury Shares",
+   "treasury_retirement": "Treasury shares retirement",
+   "eps_accounting": "(1) Represents potentially dilutive options and RSUs excluded from the calculation of diluted weighted average ordinary shares outstanding, because including them would have been antidilutive under the treasury stock method."
+  },
+  "possible_target": [],
+  "unclassified": [
+   "Treasury shares at cost ( 0 and 4,437,439 shares, respectively)"
+  ],
+  "candidate_tags": [],
+  "positive_execution_verified": false
+ }
 }

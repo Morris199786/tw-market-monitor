@@ -35,6 +35,7 @@
    "scale": "6",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "F_f9975e84-e103-4933-8f02-07654559e9b1"
   },
   {
@@ -58,6 +59,7 @@
    "scale": "6",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "F_abdbe5b0-7879-49d6-aec0-0c2c0e90671a"
   },
   {
@@ -81,6 +83,7 @@
    "scale": "6",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "F_f778da5a-4809-469d-af4d-d76e00aa5e33"
   },
   {
@@ -104,6 +107,7 @@
    "scale": "6",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "F_6e9552b6-6fea-4b00-ae16-670c8a34e058"
   },
   {
@@ -127,6 +131,7 @@
    "scale": "6",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "F_904170c7-d219-457d-bccd-fdc4d77077ba"
   },
   {
@@ -150,6 +155,7 @@
    "scale": "6",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "F_3daadfd4-4927-46fd-ac3f-9c27ef5a7056"
   },
   {
@@ -173,6 +179,7 @@
    "scale": "6",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "F_cb53100b-8480-4108-9415-fdf4f72902e7"
   },
   {
@@ -196,6 +203,7 @@
    "scale": "6",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "F_659dd668-dfc6-4428-a49d-df8b405313f4"
   },
   {
@@ -220,6 +228,7 @@
    "scale": "6",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "F_8d55b2c2-5509-4557-9b33-20aeaeb1e309"
   },
   {
@@ -243,6 +252,7 @@
    "scale": "6",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "F_22f6ba70-68db-4d90-bd56-0a074045c25b"
   },
   {
@@ -266,6 +276,7 @@
    "scale": "6",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "F_f1307349-4021-45da-88a9-bf0af9222366"
   },
   {
@@ -290,6 +301,7 @@
    "scale": "6",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "F_d2f86fe8-19eb-4f3c-8772-5eed1dd01419"
   }
  ],
@@ -324,9 +336,36 @@
    "The 2032 2.375% Convertible Notes are our senior, unsecured obligations and bear interest at a fixed rate of 2.375% per year, payable semiannually in arrears on April 15 and October 15 of each year, beginning on April 15, 2026. The 2032 2.375% Convertible Notes will mature on October 15, 2032, unless earlier repurchased, redeemed, or converted. The 2032 2.375% Convertible Notes are convertible at the option of the holders under certain circumstances. Upon conversion, we will pay or deliver, as the case may be, cash, shares of our Class A Common Stock or a combination of cash and shares of our Class A Common Stock, at our election.",
    "The 2036 2.00% Convertible Notes are our senior, unsecured obligations and bear interest at a fixed rate of 2.00% per year, payable semiannually in arrears on January 15 and July 15 of each year, beginning on July 15, 2026. The 2036 2.00% Convertible Notes will mature on January 15, 2036, unless earlier repurchased, redeemed, or converted. The 2036 2.00% Convertible Notes are convertible at the option of the holders under certain circumstances. Upon conversion, we will pay or deliver, as the case may be, cash, shares of our Class A Common Stock or a combination of cash and shares of our Class A Common Stock, at our election.",
    "The 2036 2.25% Convertible Notes are our senior, unsecured obligations and bear interest at a fixed rate of 2.25% per year, payable semiannually in arrears on April 15 and October 15 of each year, beginning on October 15, 2026. The 2036 2.25% Convertible Notes will mature on April 15, 2036, unless earlier repurchased or converted. The 2036 2.25% Convertible Notes are convertible at the option of the holders under certain circumstances. Upon conversion, we will pay or deliver, as the case may be, cash, shares of our Class A Common Stock or a combination of cash and shares of our Class A Common Stock, at our election."
-  ]
+  ],
+  "section_evidence": []
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "common_share_text_requires_period_or_amount_verification"
+ "diagnostic_version": 4,
+ "root_cause": "common_share_text_requires_period_or_amount_verification",
+ "diagnosis": {
+  "category": "possible_parser_gap_or_mixed_scope",
+  "reasons": [
+   "debt_or_convertible",
+   "share_exchange_or_issuance",
+   "employee_tax_or_equity",
+   "loan_or_financial_asset"
+  ],
+  "examples": {
+   "debt_or_convertible": "Proceeds from share issuances to repurchase 2032 4.25 % Convertible Notes",
+   "share_exchange_or_issuance": "Proceeds from share issuances to repurchase 2032 4.25 % Convertible Notes",
+   "employee_tax_or_equity": "As of March 31, 2026 and December 31, 2025 , the noncontrolling interest in AST LLC was approximately 23.1 % and 23.9 % , respectively. The decrease in noncontrolling interest percentage during the three months ended March 31, 2026 was a result of the issuance of Class A Common Stock in connection with the repurchase of a portion of the 2032 4.25 % Convertible Notes and the 2032 2.375 % Convertible Notes, payment for a portion of the L-band Annual Payment and the Crown Castle Annual Payment (as defined below in Note 13 Spectrum Usage Rights and Related Financing) in shares, issuance of Class A Common Stock under the October 2025 Sales Agreement, exercises of the Private Placement Warrants an",
+   "loan_or_financial_asset": "During the three months ended March 31, 2026, there were no material changes in the contractual minimum principal and interest payments required on all of our outstanding debt and operating leases described in our Annual Report on Form 10-K for the fiscal year ended December 31, 2025, other than issuance of the 2036 2.25% Convertible Notes, repurchase of a portion of the 2032 4.25% Convertible Notes and the 2032 2.375% Convertible Notes, and repayment of the two Prosperity loans and as described below."
+  },
+  "possible_target": [
+   "As of March 31, 2026 and December 31, 2025 , the noncontrolling interest in AST LLC was approximately 23.1 % and 23.9 % , respectively. The decrease in noncontrolling interest percentage during the three months ended March 31, 2026 was a result of the issuance of Class A Common Stock in connection with the repurchase of a portion of the 2032 4.25 % Convertible Notes and the 2032 2.375 % Convertible Notes, payment for a portion of the L-band Annual Payment and the Crown Castle Annual Payment (as defined below in Note 13 Spectrum Usage Rights and Related Financing) in shares, issuance of Class A Common Stock under the October 2025 Sales Agreement, exercises of the Private Placement Warrants an",
+   "Noncontrolling interest primarily represents the equity interest in AST LLC held by members other than us. We attribute a portion of net income or loss generated at AST LLC to the noncontrolling interest based on their ownership interests. As of March 31, 2026 and December 31, 2025, the noncontrolling interest in AST LLC was approximately 23.1% and 23.9%, respectively. The decrease in noncontrolling interest percentage during the three months ended March 31, 2026 was a result of the issuance of Class A Common Stock in connection with the repurchase of a portion of the 2032 4.25% Convertible Notes and 2032 2.375% Convertible Notes, payment for a portion of the L-band Annual Payment and the Cr"
+  ],
+  "unclassified": [],
+  "candidate_tags": [
+   "asts:ConvertibleNotesRepurchasePrice",
+   "us-gaap:DebtInstrumentRepurchaseAmount",
+   "us-gaap:StockRepurchasedDuringPeriodValue"
+  ],
+  "positive_execution_verified": false
+ }
 }

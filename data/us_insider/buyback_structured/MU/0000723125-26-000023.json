@@ -326,7 +326,32 @@
    "In 2018, our Board of Directors authorized a stock repurchase program for the discretionary repurchase of up to $ 10 billion (the “2018 authorization”) of our outstanding common stock through open-market purchases, block trades, privately-negotiated transactions, derivative transactions, and/or pursuant to Rule 10b5-1 trading plans and on October 8, 2026 our Board of Directors authorized an increase in the maximum amount of discretionary repurchases of our outstanding common stock to be made from December 9, 2026 to $ 35.16 billion. Any repurchases made will be in accordance with our CHIPS Act direct funding agreements. Our stock repurchase program and the new authorization have no expiration date, do not obligate us to acquire any common stock, and are subject to market conditions, restrictions applicable under our CHIPS Act direct funding agreements, and our ongoing determination of the best use of available cash. See Note 15. Government Incentives. We repurchased 2.5 million shares of our common stock for $ 650 million in 2026. No shares were repurchased in 2025. Through September 3, 2026, we had repurchased an aggregate of $ 7.84 billion under the 2018 authorization. Amounts repurchased are included in treasury stock."
   ]
  },
- "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "verified_evidence_present"
+ "recovered_rows": [
+  {
+   "ticker": "MU",
+   "kind": "shares",
+   "value": 0,
+   "unit": "shares",
+   "end": "2026-09-03",
+   "period_scope": "quarter",
+   "filed": "2026-10-09",
+   "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312526000023/mu-20260903.htm",
+   "accession": "0000723125-26-000023",
+   "source": "sec_explicit_equity_zero",
+   "basis": "reported_repurchase",
+   "taxonomy": "filing",
+   "tag": "explicit_zero",
+   "evidence": "We did not repurchase any common stock under the 2018 authorization in the fourth quarter of 2026, and as of September 3, 2026, $2.16 billion of the 2018 authorization remained available for the repurchase of our common stock."
+  }
+ ],
+ "diagnostic_version": 4,
+ "root_cause": "verified_evidence_present",
+ "diagnosis": {
+  "category": "evidence_extracted",
+  "reasons": [
+   "sec_explicit_equity_zero",
+   "sec_inline_xbrl"
+  ],
+  "positive_execution_verified": false
+ }
 }

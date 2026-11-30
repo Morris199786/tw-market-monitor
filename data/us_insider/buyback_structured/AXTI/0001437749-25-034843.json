@@ -124,8 +124,32 @@
     "fact_id": "c137947847"
    },
    "period_scope": "as_of"
+  },
+  {
+   "ticker": "AXTI",
+   "kind": "shares",
+   "value": 0,
+   "unit": "shares",
+   "end": "2025-09-30",
+   "period_scope": "quarter",
+   "filed": "2025-11-13",
+   "url": "https://www.sec.gov/Archives/edgar/data/1051627/000143774925034843/axti20250930_10q.htm",
+   "accession": "0001437749-25-034843",
+   "source": "sec_explicit_equity_zero",
+   "basis": "reported_repurchase",
+   "taxonomy": "filing",
+   "tag": "explicit_zero",
+   "evidence": "In the quarter ended September 30, 2025 and 2024 , we did not repurchase any of our outstanding common stock."
   }
  ],
- "diagnostic_version": 3,
- "root_cause": "verified_evidence_present"
+ "diagnostic_version": 4,
+ "root_cause": "verified_evidence_present",
+ "diagnosis": {
+  "category": "parser_gap_recovered",
+  "reasons": [
+   "sec_explicit_equity_zero",
+   "sec_inline_xbrl_recovery"
+  ],
+  "positive_execution_verified": false
+ }
 }

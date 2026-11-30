@@ -1040,7 +1040,32 @@
    "Additionally, on June 29, 2026, we announced that our board of directors authorized us to repurchase up to an aggregate purchase price of $1.0 billion of our class A common stock under our common stock repurchase program. Such program does not have an expiration date. We did not repurchase any shares of our class A common stock during the three months ended September 30, 2026 pursuant to such program."
   ]
  },
- "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "verified_evidence_present"
+ "recovered_rows": [
+  {
+   "ticker": "MSTR",
+   "kind": "shares",
+   "value": 0,
+   "unit": "shares",
+   "end": "2026-09-30",
+   "period_scope": "quarter",
+   "filed": "2026-11-02",
+   "url": "https://www.sec.gov/Archives/edgar/data/1050446/000105044626000060/mstr-20260930.htm",
+   "accession": "0001050446-26-000060",
+   "source": "sec_explicit_equity_zero",
+   "basis": "reported_repurchase",
+   "taxonomy": "filing",
+   "tag": "explicit_zero",
+   "evidence": "We did not repurchase any shares of our class A common stock during the three months ended September 30, 2026 pursuant to such program."
+  }
+ ],
+ "diagnostic_version": 4,
+ "root_cause": "verified_evidence_present",
+ "diagnosis": {
+  "category": "evidence_extracted",
+  "reasons": [
+   "sec_explicit_equity_zero",
+   "sec_filing_text"
+  ],
+  "positive_execution_verified": false
+ }
 }

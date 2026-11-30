@@ -30,9 +30,42 @@
    "Treasury stock, at cost",
    "Treasury Stock",
    "Purchase of equity securities"
+  ],
+  "section_evidence": [
+   "Market for Registrant's Common Equity, Related Stockholder Matters and Issuer Purchases of Equity Securities",
+   "59",
+   "Item 6.",
+   "Selected Financial Data",
+   "ITEM 5. MARKET FOR REGISTRANT’S COMMON EQUITY, RELATED STOCKHOLDER MATTERS AND ISSUER PURCHASES OF EQUITY SECURITIES",
+   "Market Information",
+   "Our Class A common stock has been listed on the Nasdaq Global Select Market under the symbol “FLNC” since October 28, 2021. Prior to that date, there was no public market for our Class A common stock.",
+   "Our Class B-1 common stock and Class B-2 common stock are not traded in any public market.",
+   "Issuer Purchases of Equity Securities",
+   "None.",
+   "Performance Graph"
   ]
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "common_share_text_requires_period_or_amount_verification"
+ "diagnostic_version": 4,
+ "root_cause": "common_share_text_requires_period_or_amount_verification",
+ "diagnosis": {
+  "category": "possible_parser_gap_or_mixed_scope",
+  "reasons": [
+   "share_exchange_or_issuance",
+   "balance_only"
+  ],
+  "examples": {
+   "share_exchange_or_issuance": "In particular, in the United States, there have been multiple significant changes recently proposed or enacted to the taxation of business entities (including the passing of the IRA and subsequent issuance of guidance thereto), including, among other things, implementing a 15% corporate minimum tax on book income of certain large corporations, a 1% excise tax on net stock repurchases after December 31, 2022, and several tax incentives to promote clean energy. We are still evaluating the impact these IRA-related tax",
+   "balance_only": "Treasury stock, at cost"
+  },
+  "possible_target": [
+   "As of the date of this Annual Report, the Continuing Equity Owners control approximately 83.7% of the combined voting power of our common stock through their ownership of both Class A common stock and Class B-1 common stock. The Continuing Equity Owners have the ability to substantially influence our corporate management and affairs through their ownership, including, subject to applicable law, and the voting arrangements, to elect a majority of the members of our board of directors. The directors so elected have the ability to control actions to be taken by our board of directors, including amendments to our amended and restated certificate of incorporation and amended and restated bylaws a"
+  ],
+  "unclassified": [
+   "Market for Registrant's Common Equity, Related Stockholder Matters and Issuer Purchases of Equity Securities",
+   "Purchase of equity securities"
+  ],
+  "candidate_tags": [],
+  "positive_execution_verified": false
+ }
 }

@@ -33,9 +33,38 @@
    "Basic weighted-average common shares net of shares subject to repurchase",
    "The maximum number of shares of the Company’s Class A common stock that will be authorized for sale under the ESPP is equal to the sum of (i) 3,554,189 shares of Class A common stock and (ii) an annual increase on the first day of each fiscal year beginning in 2027 and ending in 2036, equal to the lesser of (A) 1 % of the sum of (1) all shares of all classes of the Company’s common stock, and (2) the number of shares issuable upon the exercise of warrants to purchase shares of the Company’s common stock with an exercise price per share of $ 0.01 or less, in each case, outstanding on the last day of the immediately preceding fiscal year and (B) such smaller number of shares of Class A common stock as determined by the Company’s board of directors; provided, however, that no more than 48,870,099 shares of the Company’s Class A common stock may be issued under the ESPP. The shares reserved for issuance under the ESPP may be authorized but unissued shares, treasury shares, or reacquired shares.",
    "• pay dividends and make other distributions on, or redeem or repurchase, capital stock;"
-  ]
+  ],
+  "section_evidence": []
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "common_share_text_requires_period_or_amount_verification"
+ "diagnostic_version": 4,
+ "root_cause": "common_share_text_requires_period_or_amount_verification",
+ "diagnosis": {
+  "category": "possible_parser_gap_or_mixed_scope",
+  "reasons": [
+   "balance_only",
+   "employee_tax_or_equity",
+   "share_exchange_or_issuance",
+   "debt_or_convertible",
+   "eps_accounting"
+  ],
+  "examples": {
+   "balance_only": "Treasury stock, at cost, 889,890 shares as of September 30, 2026 and December 31, 2025",
+   "employee_tax_or_equity": "Shares issued upon exercise of stock options, net of repurchases of early exercised stock options",
+   "share_exchange_or_issuance": "Shares issued upon exercise of stock options, net of repurchases of early exercised stock options",
+   "debt_or_convertible": "Basic net income (loss) per share is computed by dividing net income (loss) attributable to common stockholders by the weighted-average number of shares of the Company’s common stock outstanding, adjusted for outstanding shares that are subject to repurchase. The shares of Class B common stock issued upon conversion of the Company’s redeemable convertible preferred stock and the Class A shares issued at the time of the IPO are included in the weighted average number of common shares outstanding from the date of IPO. Shares issuable upon exercise of certain vested warrants for Class N common stock are considered in-substance outstanding for basic net income (loss) per share because the exerci",
+   "eps_accounting": "Basic net income (loss) per share is computed by dividing net income (loss) attributable to common stockholders by the weighted-average number of shares of the Company’s common stock outstanding, adjusted for outstanding shares that are subject to repurchase. The shares of Class B common stock issued upon conversion of the Company’s redeemable convertible preferred stock and the Class A shares issued at the time of the IPO are included in the weighted average number of common shares outstanding from the date of IPO. Shares issuable upon exercise of certain vested warrants for Class N common stock are considered in-substance outstanding for basic net income (loss) per share because the exerci"
+  },
+  "possible_target": [
+   "Basic net income (loss) per share is computed by dividing net income (loss) attributable to common stockholders by the weighted-average number of shares of the Company’s common stock outstanding, adjusted for outstanding shares that are subject to repurchase. The shares of Class B common stock issued upon conversion of the Company’s redeemable convertible preferred stock and the Class A shares issued at the time of the IPO are included in the weighted average number of common shares outstanding from the date of IPO. Shares issuable upon exercise of certain vested warrants for Class N common stock are considered in-substance outstanding for basic net income (loss) per share because the exerci",
+   "Basic weighted-average common shares net of shares subject to repurchase",
+   "The maximum number of shares of the Company’s Class A common stock that will be authorized for sale under the ESPP is equal to the sum of (i) 3,554,189 shares of Class A common stock and (ii) an annual increase on the first day of each fiscal year beginning in 2027 and ending in 2036, equal to the lesser of (A) 1 % of the sum of (1) all shares of all classes of the Company’s common stock, and (2) the number of shares issuable upon the exercise of warrants to purchase shares of the Company’s common stock with an exercise price per share of $ 0.01 or less, in each case, outstanding on the last day of the immediately preceding fiscal year and (B) such smaller number of shares of Class A common "
+  ],
+  "unclassified": [
+   "Early exercised shares subject to repurchase",
+   "• pay dividends and make other distributions on, or redeem or repurchase, capital stock;"
+  ],
+  "candidate_tags": [],
+  "positive_execution_verified": false
+ }
 }

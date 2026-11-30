@@ -547,8 +547,34 @@
     "fact_id": "F_6f9692d2-d99c-4b51-b55e-9e3930efdd37"
    },
    "period_scope": "as_of"
+  },
+  {
+   "ticker": "TTMI",
+   "kind": "shares",
+   "value": 0,
+   "unit": "shares",
+   "end": "2024-12-30",
+   "period_scope": "quarter",
+   "filed": "2025-02-21",
+   "url": "https://www.sec.gov/Archives/edgar/data/1116942/000095017025024839/ttmi-20241230.htm",
+   "accession": "0000950170-25-024839",
+   "source": "sec_explicit_equity_zero",
+   "basis": "reported_repurchase",
+   "taxonomy": "filing",
+   "tag": "explicit_zero",
+   "evidence": "We did not repurchase any shares of our common stock during the quarter ended December 30, 2024."
   }
  ],
- "diagnostic_version": 3,
- "root_cause": "verified_evidence_present"
+ "diagnostic_version": 4,
+ "root_cause": "verified_evidence_present",
+ "diagnosis": {
+  "category": "evidence_extracted",
+  "reasons": [
+   "sec_explicit_equity_zero",
+   "sec_filing_text",
+   "sec_inline_xbrl",
+   "sec_inline_xbrl_recovery"
+  ],
+  "positive_execution_verified": false
+ }
 }

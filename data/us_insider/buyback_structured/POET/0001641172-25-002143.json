@@ -25,9 +25,36 @@
    "Purchases of Equity Securities by the Issuer and Affiliated Purchasers",
    "Item 16E. Purchases of Equity Securities by the Issuer and Affiliated Purchasers",
    "Basic loss per share, net of taxes is calculated by dividing net loss by the weighted average number of common shares outstanding during the year. Diluted loss per share is calculated by dividing net loss by the weighted average number of common shares outstanding during the period after giving effect to potentially dilutive financial instruments. The dilutive effect of stock options and warrants is determined using the treasury stock method."
+  ],
+  "section_evidence": [
+   "Purchases of Equity Securities by the Issuer and Affiliated Purchasers",
+   "68",
+   "Item 16F.",
+   "Change in Registrant’s Certifying Accountant",
+   "Item 16E. Purchases of Equity Securities by the Issuer and Affiliated Purchasers",
+   "Not applicable.",
+   "Item 16F. Change in Registrant’s Certifying Accountant.",
+   "April 22, 2024, Marcum resigned as the Company’s independent registered public accounting firm at the Company’s request effective as of such date."
   ]
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "common_share_text_requires_period_or_amount_verification"
+ "diagnostic_version": 4,
+ "root_cause": "common_share_text_requires_period_or_amount_verification",
+ "diagnosis": {
+  "category": "other_requires_review",
+  "reasons": [
+   "employee_tax_or_equity",
+   "eps_accounting"
+  ],
+  "examples": {
+   "employee_tax_or_equity": "Basic loss per share, net of taxes is calculated by dividing net loss by the weighted average number of common shares outstanding during the year. Diluted loss per share is calculated by dividing net loss by the weighted average number of common shares outstanding during the period after giving effect to potentially dilutive financial instruments. The dilutive effect of stock options and warrants is determined using the treasury stock method.",
+   "eps_accounting": "Basic loss per share, net of taxes is calculated by dividing net loss by the weighted average number of common shares outstanding during the year. Diluted loss per share is calculated by dividing net loss by the weighted average number of common shares outstanding during the period after giving effect to potentially dilutive financial instruments. The dilutive effect of stock options and warrants is determined using the treasury stock method."
+  },
+  "possible_target": [],
+  "unclassified": [
+   "Purchases of Equity Securities by the Issuer and Affiliated Purchasers"
+  ],
+  "candidate_tags": [],
+  "positive_execution_verified": false
+ }
 }

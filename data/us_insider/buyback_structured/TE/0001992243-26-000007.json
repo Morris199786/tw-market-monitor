@@ -40,6 +40,7 @@
    "scale": "6",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-895"
   },
   {
@@ -64,6 +65,7 @@
    "scale": "6",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-897"
   },
   {
@@ -88,6 +90,7 @@
    "scale": "6",
    "sign": "-",
    "format": null,
+   "nil": null,
    "fact_id": "f-935"
   },
   {
@@ -111,6 +114,7 @@
    "scale": "3",
    "sign": null,
    "format": "ixt:fixed-zero",
+   "nil": null,
    "fact_id": "f-955"
   },
   {
@@ -134,6 +138,7 @@
    "scale": "3",
    "sign": null,
    "format": "ixt:fixed-zero",
+   "nil": null,
    "fact_id": "f-956"
   },
   {
@@ -157,6 +162,7 @@
    "scale": "3",
    "sign": null,
    "format": "ixt:fixed-zero",
+   "nil": null,
    "fact_id": "f-957"
   },
   {
@@ -175,6 +181,7 @@
    "scale": "3",
    "sign": null,
    "format": "ixt:fixed-zero",
+   "nil": null,
    "fact_id": "f-958"
   },
   {
@@ -198,6 +205,7 @@
    "scale": "3",
    "sign": null,
    "format": "ixt:fixed-zero",
+   "nil": null,
    "fact_id": "f-959"
   },
   {
@@ -221,6 +229,7 @@
    "scale": "3",
    "sign": null,
    "format": "ixt:fixed-zero",
+   "nil": null,
    "fact_id": "f-960"
   },
   {
@@ -244,6 +253,7 @@
    "scale": "3",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "f-961"
   },
   {
@@ -262,6 +272,7 @@
    "scale": "3",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "f-962"
   }
  ],
@@ -282,9 +293,45 @@
    "Treasury Stock",
    "On December 16, 2025 , the Company completed a public offering of $ 161.0 million aggregate principal amount of the Company’s 5.25 % Convertible Senior Notes due 2030 (the “Convertible Notes”) at a public offering price of 100 % of the principal amount thereof (the “Convertible Notes Offering”). The Convertible Notes are the senior unsecured obligations of the Company and will bear interest at a rate of 5.25 % per annum from and including December 16, 2025, payable semi-annually in arrears on June 1 and December 1 of each year, beginning on June 1, 2026. The Convertible Notes will mature on December 1, 2030, unless earlier repurchased, redeemed or converted.",
    "Diluted net loss per share adjusts basic net loss per share to give effect to all potential common shares that were dilutive and outstanding during the period. The treasury stock method was used to assess our warrants and share-based payment awards, while the if-converted method was used to assess our shares of redeemable preferred stock."
+  ],
+  "section_evidence": [
+   "MARKET FOR REGISTRANT’S COMMON EQUITY, RELATED STOCKHOLDER MATTERS AND ISSUER PURCHASES OF EQUITY SECURITIES",
+   "33",
+   "ITEM 6.",
+   "RESERVED",
+   "ITEM 5. MARKET FOR REGISTRANT’S COMMON EQUITY, RELATED STOCKHOLDER MATTERS AND ISSUER PURCHASES OF EQUITY SECURITIES",
+   "Market Information",
+   "Our common stock and Public Warrants trade on the NYSE using the ticker symbols “TE” and “TE WS”, respectively. As of March 24, 2026, there were 289 holders of record of our common stock and 10 holders of record of our Warrants.",
+   "Dividends",
+   "Issuer Purchases of Equity Securities",
+   "None.",
+   "ITEM 6. [RESERVED]"
   ]
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "common_share_text_requires_period_or_amount_verification"
+ "diagnostic_version": 4,
+ "root_cause": "common_share_text_requires_period_or_amount_verification",
+ "diagnosis": {
+  "category": "possible_parser_gap_or_mixed_scope",
+  "reasons": [
+   "debt_or_convertible",
+   "balance_only",
+   "eps_accounting"
+  ],
+  "examples": {
+   "debt_or_convertible": "We currently have, and we will continue to have, a significant amount of indebtedness, including the Credit Agreement and Convertible Notes, and outstanding preferred stock. This significant amount of indebtedness and our obligations to our preferred stockholders could limit our ability to obtain additional financing for working capital, capital expenditures, acquisitions, debt service requirements, stock repurchases or other purposes. It may also increase our vulnerability to adverse economic, market and industry conditions, limit our flexibility in planning for, or reacting to, changes in our business operations or to our industry overall, and place us at a disadvantage in relation to our ",
+   "balance_only": "Treasury Stock",
+   "eps_accounting": "Diluted net loss per share adjusts basic net loss per share to give effect to all potential common shares that were dilutive and outstanding during the period. The treasury stock method was used to assess our warrants and share-based payment awards, while the if-converted method was used to assess our shares of redeemable preferred stock."
+  },
+  "possible_target": [],
+  "unclassified": [
+   "MARKET FOR REGISTRANT’S COMMON EQUITY, RELATED STOCKHOLDER MATTERS AND ISSUER PURCHASES OF EQUITY SECURITIES"
+  ],
+  "candidate_tags": [
+   "t1:SharePurchaseAgreementGainLossOnTermination",
+   "t1:SharePurchaseAgreementLiabilityFairValueDisclosure",
+   "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue"
+  ],
+  "positive_execution_verified": false
+ }
 }

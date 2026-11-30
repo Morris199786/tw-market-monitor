@@ -35,6 +35,7 @@
    "scale": "9",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-1104"
   }
  ],
@@ -51,9 +52,33 @@
    "We believe our cash and cash equivalents will be sufficient to meet our working capital and, capital expenditure needs, as well as to fund any repurchases of our shares under the Repurchase Program, for at least the next twelve months and for the foreseeable future thereafter. We believe we can also access the various capital markets to further supplement our liquidity position if necessary. Our ability to sustain our working capital position is subject to a number of risks that we discuss under the heading “Risk Factors” included in Part I, Item 1A. Risk Factors included in our Annual Report on Form 10-K.",
    "Share Repurchase Authorization",
    "On April 30, 2026, we announced that our Board of Directors has approved a $6 billion (exclusive of fees and commissions) share repurchase program (the “Repurchase Program”). The acquisition of shares under the Repurchase Program may be effected from time to time through open market purchases (including under a plan adopted pursuant to Rule 10b5-1 promulgated under the Securities Exchange Act of 1934) or other methods of acquiring shares, in each case on such terms and at such times as shall be permitted by applicable securities laws and determined by our management. We expect shares repurchased under the Repurchase Program to be funded by operating cash flows. The amount and timing of share repurchases will depend on market conditions and other relevant factors. We may suspend or discontinue the Repurchase Program at any time. The approval of the Repurchase Program does not obligate us to repurchase any common shares."
-  ]
+  ],
+  "section_evidence": []
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "common_share_text_requires_period_or_amount_verification"
+ "diagnostic_version": 4,
+ "root_cause": "common_share_text_requires_period_or_amount_verification",
+ "diagnosis": {
+  "category": "possible_parser_gap_or_mixed_scope",
+  "reasons": [
+   "employee_tax_or_equity",
+   "eps_accounting"
+  ],
+  "examples": {
+   "employee_tax_or_equity": "Basic net income (loss) per share is computed using (i) net income (loss) divided by (ii) weighted average basic shares outstanding. Diluted net income (loss) per share is computed as (i) net income (loss) divided by (ii) weighted average diluted shares outstanding. The treasury stock method is used to determine the dilutive impact of unvested equity awards.",
+   "eps_accounting": "Basic net income (loss) per share is computed using (i) net income (loss) divided by (ii) weighted average basic shares outstanding. Diluted net income (loss) per share is computed as (i) net income (loss) divided by (ii) weighted average diluted shares outstanding. The treasury stock method is used to determine the dilutive impact of unvested equity awards."
+  },
+  "possible_target": [
+   "On April 30, 2026, the Company announced that its Board of Directors had approved a $ 6 billion (exclusive of fees and commissions) share repurchase program (the “Repurchase Program”). The acquisition of shares under the Repurchase Program may be effected from time to time through open market purchases (including under a plan adopted pursuant to Rule 10b5-1 promulgated under the Securities Exchange Act of 1934) or other methods of acquiring shares, in each case on such terms and at such times as shall be permitted by applicable securities laws and determined by the Company’s management. The Company expects shares repurchased under the Repurchase Program to be funded by operating cash flows. ",
+   "On April 30, 2026, we announced that our Board of Directors has approved a $6 billion (exclusive of fees and commissions) share repurchase program (the “Repurchase Program”). The acquisition of shares under the Repurchase Program may be effected from time to time through open market purchases (including under a plan adopted pursuant to Rule 10b5-1 promulgated under the Securities Exchange Act of 1934) or other methods of acquiring shares, in each case on such terms and at such times as shall be permitted by applicable securities laws and determined by our management. We expect shares repurchased under the Repurchase Program to be funded by operating cash flows. The amount and timing of share"
+  ],
+  "unclassified": [
+   "We believe our cash and cash equivalents will be sufficient to meet our working capital and, capital expenditure needs, as well as to fund any repurchases of our shares under the Repurchase Program, for at least the next twelve months and for the foreseeable future thereafter. We believe we can also access the various capital markets to further supplement our liquidity position if necessary. Our ability to sustain our working capital position is subject to a number of risks that we discuss under the heading “Risk Factors” included in Part I, Item 1A. Risk Factors included in our Annual Report on Form 10-K.",
+   "Share Repurchase Authorization"
+  ],
+  "candidate_tags": [
+   "srt:StockRepurchaseProgramAuthorizedAmount1"
+  ],
+  "positive_execution_verified": false
+ }
 }

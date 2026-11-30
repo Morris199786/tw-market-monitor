@@ -23,9 +23,25 @@
   "tables": [],
   "passages": [
    "The Company uses the treasury stock method and the average market price per share during the period for calculating any potential dilutive effect of the restricted stock units (“RSUs”), 2022 Employee Stock Purchase Plan (the “ESPP”) and Warrant Units (defined below). The average stock price for the three and nine months ended June 29, 2024 was $ 40.46 and $ 42.69 , respectively. For the three months ended June 29, 2024, there were 6.1 million potentially dilutive common stock equivalents related to the RSUs. For the nine months ended June 29, 2024, there were 6.5 million and 0.2 million potentially dilutive common stock equivalents related to the RSUs and Warrant Units, respectively."
-  ]
+  ],
+  "section_evidence": []
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "common_share_text_requires_period_or_amount_verification"
+ "diagnostic_version": 4,
+ "root_cause": "common_share_text_requires_period_or_amount_verification",
+ "diagnosis": {
+  "category": "non_target_evidence_only",
+  "reasons": [
+   "employee_tax_or_equity",
+   "eps_accounting"
+  ],
+  "examples": {
+   "employee_tax_or_equity": "The Company uses the treasury stock method and the average market price per share during the period for calculating any potential dilutive effect of the restricted stock units (“RSUs”), 2022 Employee Stock Purchase Plan (the “ESPP”) and Warrant Units (defined below). The average stock price for the three and nine months ended June 29, 2024 was $ 40.46 and $ 42.69 , respectively. For the three months ended June 29, 2024, there were 6.1 million potentially dilutive common stock equivalents related to the RSUs. For the nine months ended June 29, 2024, there were 6.5 million and 0.2 million potentially dilutive common stock equivalents related to the RSUs and Warrant Units, respectively.",
+   "eps_accounting": "The Company uses the treasury stock method and the average market price per share during the period for calculating any potential dilutive effect of the restricted stock units (“RSUs”), 2022 Employee Stock Purchase Plan (the “ESPP”) and Warrant Units (defined below). The average stock price for the three and nine months ended June 29, 2024 was $ 40.46 and $ 42.69 , respectively. For the three months ended June 29, 2024, there were 6.1 million potentially dilutive common stock equivalents related to the RSUs. For the nine months ended June 29, 2024, there were 6.5 million and 0.2 million potentially dilutive common stock equivalents related to the RSUs and Warrant Units, respectively."
+  },
+  "possible_target": [],
+  "unclassified": [],
+  "candidate_tags": [],
+  "positive_execution_verified": false
+ }
 }

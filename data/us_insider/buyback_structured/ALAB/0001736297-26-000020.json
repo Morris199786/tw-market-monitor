@@ -23,9 +23,25 @@
   "tables": [],
   "passages": [
    "Potentially dilutive securities include dilutive common stock from assumed exercise of stock options, RSUs, Warrants, and Employee Stock Purchase Plan shares using the treasury stock method. Under the treasury stock method, potential shares outstanding are not included in the computation of diluted net income per share if their effect is anti-dilutive. Anti-dilutive potential shares are as follows (in thousands):"
-  ]
+  ],
+  "section_evidence": []
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "common_share_text_requires_period_or_amount_verification"
+ "diagnostic_version": 4,
+ "root_cause": "common_share_text_requires_period_or_amount_verification",
+ "diagnosis": {
+  "category": "non_target_evidence_only",
+  "reasons": [
+   "employee_tax_or_equity",
+   "eps_accounting"
+  ],
+  "examples": {
+   "employee_tax_or_equity": "Potentially dilutive securities include dilutive common stock from assumed exercise of stock options, RSUs, Warrants, and Employee Stock Purchase Plan shares using the treasury stock method. Under the treasury stock method, potential shares outstanding are not included in the computation of diluted net income per share if their effect is anti-dilutive. Anti-dilutive potential shares are as follows (in thousands):",
+   "eps_accounting": "Potentially dilutive securities include dilutive common stock from assumed exercise of stock options, RSUs, Warrants, and Employee Stock Purchase Plan shares using the treasury stock method. Under the treasury stock method, potential shares outstanding are not included in the computation of diluted net income per share if their effect is anti-dilutive. Anti-dilutive potential shares are as follows (in thousands):"
+  },
+  "possible_target": [],
+  "unclassified": [],
+  "candidate_tags": [],
+  "positive_execution_verified": false
+ }
 }

@@ -27,9 +27,40 @@
    "Issuer Purchases of Equity Securities",
    "Basic net income (loss) per share is computed using the weighted average number of ordinary shares outstanding during the period. Diluted net income (loss) per share is computed using the weighted average number of ordinary and potentially dilutive shares outstanding during the period using the treasury stock method. Under the treasury stock method, the effect of equity awards outstanding is not included in the computation of diluted net income (loss) per share for periods when their effect is anti-dilutive.",
    "Potential dilutive securities include dilutive ordinary shares from share-based awards attributable to the assumed exercise of share options, restricted share units and employee stock purchase plan shares using the treasury stock method. Under the treasury stock method, potential ordinary shares outstanding are not included in the computation of diluted net loss per share if their effect is anti-dilutive. The following potentially dilutive securities outstanding have been excluded from the computations of diluted weighted average shares outstanding for the years ended May 3, 2025, April 27, 2024 and April 29, 2023 :"
+  ],
+  "section_evidence": [
+   "Market for Registrant’s Common Equity, Related Stockholder Matters and Issuer Purchases of Equity Securities",
+   "60",
+   "Item 6.",
+   "[Reserved]",
+   "Item 5. Market for Registrant’s Common Equity, Related Stockholder Matters and Issuer Purchases of Equity Securities",
+   "Market Information",
+   "Since our initial public offering in January 2022, our ordinary shares have been traded on the Nasdaq Global Select Market under the symbol “CRDO”. Prior to that time, there was no public market for our ordinary shares.",
+   "Holders",
+   "Issuer Purchases of Equity Securities",
+   "None.",
+   "Item 6. [Reserved]",
+   "Item 7. Management’s Discussion and Analysis of Financial Condition and Results of Operations"
   ]
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "common_share_text_requires_period_or_amount_verification"
+ "diagnostic_version": 4,
+ "root_cause": "common_share_text_requires_period_or_amount_verification",
+ "diagnosis": {
+  "category": "other_requires_review",
+  "reasons": [
+   "employee_tax_or_equity",
+   "eps_accounting"
+  ],
+  "examples": {
+   "employee_tax_or_equity": "Basic net income (loss) per share is computed using the weighted average number of ordinary shares outstanding during the period. Diluted net income (loss) per share is computed using the weighted average number of ordinary and potentially dilutive shares outstanding during the period using the treasury stock method. Under the treasury stock method, the effect of equity awards outstanding is not included in the computation of diluted net income (loss) per share for periods when their effect is anti-dilutive.",
+   "eps_accounting": "Basic net income (loss) per share is computed using the weighted average number of ordinary shares outstanding during the period. Diluted net income (loss) per share is computed using the weighted average number of ordinary and potentially dilutive shares outstanding during the period using the treasury stock method. Under the treasury stock method, the effect of equity awards outstanding is not included in the computation of diluted net income (loss) per share for periods when their effect is anti-dilutive."
+  },
+  "possible_target": [],
+  "unclassified": [
+   "Market for Registrant’s Common Equity, Related Stockholder Matters and Issuer Purchases of Equity Securities"
+  ],
+  "candidate_tags": [],
+  "positive_execution_verified": false
+ }
 }

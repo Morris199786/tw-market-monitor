@@ -39,6 +39,7 @@
    "scale": "9",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-712"
   },
   {
@@ -66,6 +67,7 @@
    "scale": "9",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-717"
   },
   {
@@ -93,6 +95,7 @@
    "scale": "9",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-719"
   },
   {
@@ -120,6 +123,7 @@
    "scale": "9",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-720"
   },
   {
@@ -143,6 +147,7 @@
    "scale": "9",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-1120"
   },
   {
@@ -166,6 +171,7 @@
    "scale": "9",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-1121"
   },
   {
@@ -194,6 +200,7 @@
    "scale": "0",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "f-1681"
   },
   {
@@ -222,6 +229,7 @@
    "scale": "6",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-1682"
   },
   {
@@ -245,6 +253,7 @@
    "scale": "6",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-1684"
   }
  ],
@@ -307,9 +316,54 @@
    "Issuer Purchases of Equity Securities",
    "On June 29, 2026, as part of our Digital Credit Capital Framework, our board of directors authorized (i) a repurchase program for up to $1.0 billion aggregate purchase price of our outstanding Preferred Stock and (ii) a repurchase program for up to $1.0 billion aggregate purchase price of our class A common stock. Neither program obligates us to acquire any particular amount of securities, and each has no fixed expiration date and may be modified, suspended, or terminated at any time. For a description of these programs, see the \"Liquidity and Capital Resources—Digital Credit Capital Framework\" section in Part I, Item 2, Management's Discussion and Analysis of Financial Condition and Results of Operations of this Quarterly Report.",
    "During the three months ended June 30, 2026, we did not repurchase any equity securities registered by us pursuant to Section 12 of the Exchange Act, and no repurchases were made under either repurchase program. From July 1 through July 24, 2026, we repurchased 288,930 shares of STRC Stock under the Preferred Stock repurchase program, as described in Note 15, Subsequent Events, to the Consolidated Financial Statements contained in Part I, Item 1 of this Quarterly Report and in Part I, Item 2, Management's Discussion and Analysis of Financial Condition and Results of Operations of this Quarterly Report."
+  ],
+  "section_evidence": [
+   "Unregistered Sales of Equity Securities, Use of Proceeds, and Issuer Purchases of Equity Securities",
+   "100",
+   "Item 5.",
+   "Other Information",
+   "Item 2. Unregistered Sales of Equity Securities, Use of Proceeds, and Issuer Purchases of Equity Securities",
+   "Issuer Purchases of Equity Securities",
+   "On June 29, 2026, as part of our Digital Credit Capital Framework, our board of directors authorized (i) a repurchase program for up to $1.0 billion aggregate purchase price of our outstanding Preferred Stock and (ii) a repurchase program for up to $1.0 billion aggregate purchase price of our class A common stock. Neither program obligates us to acquire any particular amount of securities, and each has no fixed expiration date and may be modified, suspended, or terminated at any time. For a description of these programs, see the \"Liquidity and Capital Resources—Digital Credit Capital Framework\" section in Part I, Item 2, Management's Discussion and Analysis of Financial Condition and Results of Operations of this Quarterly Report.",
+   "During the three months ended June 30, 2026, we did not repurchase any equity securities registered by us pursuant to Section 12 of the Exchange Act, and no repurchases were made under either repurchase program. From July 1 through July 24, 2026, we repurchased 288,930 shares of STRC Stock under the Preferred Stock repurchase program, as described in Note 15, Subsequent Events, to the Consolidated Financial Statements contained in Part I, Item 1 of this Quarterly Report and in Part I, Item 2, Management's Discussion and Analysis of Financial Condition and Results of Operations of this Quarterly Report.",
+   "Item 5. Other Information"
   ]
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "common_share_text_requires_period_or_amount_verification"
+ "diagnostic_version": 4,
+ "root_cause": "common_share_text_requires_period_or_amount_verification",
+ "diagnosis": {
+  "category": "possible_parser_gap_or_mixed_scope",
+  "reasons": [
+   "debt_or_convertible",
+   "share_exchange_or_issuance",
+   "employee_tax_or_equity",
+   "eps_accounting"
+  ],
+  "examples": {
+   "debt_or_convertible": "(5) “Date of Holder Put Option” represents the respective dates upon which holders of the Outstanding Convertible Notes each have a noncontingent right to require the Company to repurchase for cash all or any portion of their respective notes at a repurchase price equal to 100 % of the principal amount of such notes to be repurchased, plus any accrued and unpaid interest to, but excluding, the repurchase date.",
+   "share_exchange_or_issuance": "On May 19, 2026, the Company completed privately negotiated repurchase transactions with certain holders of its outstanding 2029 Convertible Notes, pursuant to which the Company repurchased and canceled $ 1.50 billion aggregate principal amount of the 2029 Convertible Notes. The aggregate repurchase price, including third-party transaction costs, was $ 1.38 billion. The net carrying amount of the repurchased 2029 Convertible Notes was approximately $ 1.49 billion, reflecting the $ 1.50 billion principal amount repurchased, net of the related pro rata allocation of unamortized debt issuance costs. As a result, the Company recognized a gain on debt extinguishment of approximately $ 113.9 milli",
+   "employee_tax_or_equity": "The impact from potential shares of common stock on the diluted earnings (loss) per common share calculation are included when dilutive. Potential shares of class A common stock issuable upon the exercise of outstanding stock options, the vesting of restricted stock units and performance stock units considered probable of achievement, and in connection with the 2021 ESPP are computed using the treasury stock method. Potential shares of class A common stock issuable upon conversion of the Convertible Notes and upon conversion of the STRK Stock are computed using the if-converted method. In computing diluted earnings (loss) per common share, the Company first calculates the earnings per increm",
+   "eps_accounting": "The impact from potential shares of common stock on the diluted earnings (loss) per common share calculation are included when dilutive. Potential shares of class A common stock issuable upon the exercise of outstanding stock options, the vesting of restricted stock units and performance stock units considered probable of achievement, and in connection with the 2021 ESPP are computed using the treasury stock method. Potential shares of class A common stock issuable upon conversion of the Convertible Notes and upon conversion of the STRK Stock are computed using the if-converted method. In computing diluted earnings (loss) per common share, the Company first calculates the earnings per increm"
+  },
+  "possible_target": [
+   "On June 29, 2026, the Company's board of directors authorized (i) a repurchase program for up to $ 1.0 billion aggregate purchase price of the Company's outstanding Preferred Stock and (ii) a repurchase program for up to $ 1.0 billion aggregate purchase price of the Company's class A common stock. As of June 30, 2026, the Company had not repurchased any shares of Preferred Stock or class A common stock under either program. See Note 15, Subsequent Events, for information regarding repurchases made subsequent to June 30, 2026.",
+   "Subsequent to June 30, 2026, the Company repurchased 288,930 shares of STRC Stock under its share repurchase program, for an aggregate purchase price of $ 25.0 million. The repurchases were effected in open-market transactions, at an average price of approximately $ 86.52 per share, were funded through sales of class A common stock under the Company's ATM, and were the first repurchases announced under the share repurchase program. Following these repurchases, approximately $ 975.0 million remained available under the program. The repurchases were pending settlement as of July 24, 2026.",
+   "As part of our capital management strategy, we maintain a U.S. dollar reserve (the \"USD Reserve\") intended to support the payment of dividends on our Preferred Stock and interest expense on our outstanding indebtedness. In June 2026, our board of directors approved a formal policy governing the USD Reserve and adopted a broader capital management framework, which we refer to as our “Digital Credit Capital Framework,” consisting of a board-approved USD Reserve policy, a revised STRC dividend rate policy, a repurchase program for our Preferred Stock, a repurchase program for our class A common stock, and a BTC monetization program, as discussed in further detail under “Liquidity and Capital Re"
+  ],
+  "unclassified": [
+   "Unregistered Sales of Equity Securities, Use of Proceeds, and Issuer Purchases of Equity Securities",
+   "Redemption or Repurchase Date (11)",
+   "(1) “Maturity Date” is the stated maturity date under each applicable indenture governing such notes, unless earlier converted, redeemed, or repurchased in accordance with their terms."
+  ],
+  "candidate_tags": [
+   "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "us-gaap:DebtInstrumentRepurchaseAmount",
+   "us-gaap:DebtInstrumentRepurchasedFaceAmount",
+   "us-gaap:StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
+   "us-gaap:StockRepurchasedDuringPeriodShares",
+   "us-gaap:StockRepurchasedDuringPeriodValue"
+  ],
+  "positive_execution_verified": false
+ }
 }

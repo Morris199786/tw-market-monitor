@@ -108,9 +108,44 @@
    "Item 2. Unregistered Sales of Equity Securities, Use of Proceeds, and Issuer Purchases of Equity Securities",
    "Issuer Purchases of Equity Securities",
    "(1) A total of 39,557 shares were transferred to us from employees in satisfaction of minimum tax withholding obligations associated with the vesting of restricted stock units during the period. We did not purchase any shares of our common stock in the open market pursuant to a repurchase program."
+  ],
+  "section_evidence": [
+   "Item 2. Unregistered Sales of Equity Securities, Use of Proceeds, and Issuer Purchases of Equity Securities",
+   "Issuer Purchases of Equity Securities",
+   "The following table provides information about purchases we made during the quarter ended September 30, 2025, of equity securities that are registered by us pursuant to Section 12 of the Exchange Act:",
+   "(Dollars in millions, except per share data)",
+   "(a)",
+   "(1) A total of 39,557 shares were transferred to us from employees in satisfaction of minimum tax withholding obligations associated with the vesting of restricted stock units during the period. We did not purchase any shares of our common stock in the open market pursuant to a repurchase program."
   ]
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "table_requires_security_period_or_unit_verification"
+ "diagnostic_version": 4,
+ "root_cause": "table_requires_security_period_or_unit_verification",
+ "diagnosis": {
+  "category": "possible_parser_gap_or_mixed_scope",
+  "reasons": [
+   "balance_only",
+   "share_exchange_or_issuance",
+   "debt_or_convertible",
+   "eps_accounting",
+   "employee_tax_or_equity"
+  ],
+  "examples": {
+   "balance_only": "Treasury stock, at cost – 252,587,506 and 263,044,840 shares",
+   "share_exchange_or_issuance": "Treasury shares issued for 401(k) contributions",
+   "debt_or_convertible": "Diluted earnings per share is calculated by taking net earnings attributable to Boeing shareholders, less Mandatory convertible preferred stock dividends accumulated during the period and earnings available to participating securities, divided by the diluted weighted average common shares outstanding. Diluted weighted average common shares outstanding is calculated using the treasury stock method for share-based compensation awards and the if-converted method for Mandatory convertible preferred stock.",
+   "eps_accounting": "Diluted earnings per share is calculated by taking net earnings attributable to Boeing shareholders, less Mandatory convertible preferred stock dividends accumulated during the period and earnings available to participating securities, divided by the diluted weighted average common shares outstanding. Diluted weighted average common shares outstanding is calculated using the treasury stock method for share-based compensation awards and the if-converted method for Mandatory convertible preferred stock.",
+   "employee_tax_or_equity": "(1) A total of 39,557 shares were transferred to us from employees in satisfaction of minimum tax withholding obligations associated with the vesting of restricted stock units during the period. We did not purchase any shares of our common stock in the open market pursuant to a repurchase program."
+  },
+  "possible_target": [
+   "(1) A total of 39,557 shares were transferred to us from employees in satisfaction of minimum tax withholding obligations associated with the vesting of restricted stock units during the period. We did not purchase any shares of our common stock in the open market pursuant to a repurchase program."
+  ],
+  "unclassified": [
+   "Contingent repurchase commitments",
+   "Contingent Repurchase Commitments In conjunction with signing a definitive agreement for the sale of commercial aircraft, we have entered into contingent repurchase commitments with certain customers wherein we agree to repurchase the sold aircraft at a specified price, generally 10 to 15 years after delivery. Our repurchase of the aircraft is contingent upon entering into a mutually acceptable agreement for the sale of additional new aircraft in the future. The commercial aircraft repurchase price specified in contingent repurchase commitments is generally lower than the expected fair value at the specified repurchase date. Estimated proceeds from collateral/recourse in the table above repr",
+   "If a future sale agreement is reached and a customer elects to exercise its right under a contingent repurchase commitment, the contingent repurchase commitment becomes a trade-in commitment. Our historical experience is that contingent repurchase commitments infrequently become trade-in commitments."
+  ],
+  "candidate_tags": [],
+  "positive_execution_verified": false
+ }
 }

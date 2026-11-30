@@ -36,6 +36,7 @@
    "scale": "3",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "F_68783bf6-a469-49f0-a864-3a50a45da718"
   },
   {
@@ -60,6 +61,7 @@
    "scale": "3",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "F_6c9ebf81-f20a-4c97-9e7d-dc82c56e403e"
   },
   {
@@ -79,6 +81,7 @@
    "scale": "3",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "F_c8e3c6e9-de17-40ed-b256-ef7a756a6fb5"
   }
  ],
@@ -93,9 +96,32 @@
    "Treasury stock, at cost, 10,008 shares",
    "Treasury stock",
    "Purchases of equity securities"
+  ],
+  "section_evidence": [
+   "Purchases of equity securities",
+   "( 455",
+   ")",
+   "-"
   ]
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "unclassified_candidate_requires_review"
+ "diagnostic_version": 4,
+ "root_cause": "unclassified_candidate_requires_review",
+ "diagnosis": {
+  "category": "possible_parser_gap_or_mixed_scope",
+  "reasons": [
+   "balance_only"
+  ],
+  "examples": {
+   "balance_only": "Treasury stock, at cost, 10,008 shares"
+  },
+  "possible_target": [],
+  "unclassified": [
+   "Purchases of equity securities"
+  ],
+  "candidate_tags": [
+   "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue"
+  ],
+  "positive_execution_verified": false
+ }
 }

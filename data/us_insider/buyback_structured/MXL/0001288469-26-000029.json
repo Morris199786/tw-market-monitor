@@ -220,8 +220,34 @@
     "fact_id": "f-885"
    },
    "period_scope": "as_of"
+  },
+  {
+   "ticker": "MXL",
+   "kind": "shares",
+   "value": 0,
+   "unit": "shares",
+   "end": "2026-03-31",
+   "period_scope": "quarter",
+   "filed": "2026-04-23",
+   "url": "https://www.sec.gov/Archives/edgar/data/1288469/000128846926000029/mxl-20260331.htm",
+   "accession": "0001288469-26-000029",
+   "source": "sec_explicit_equity_zero",
+   "basis": "reported_repurchase",
+   "taxonomy": "filing",
+   "tag": "explicit_zero",
+   "evidence": "During the three months ended March 31, 2026, the Company did not repurchase any of its common stock under the repurchase program."
   }
  ],
- "diagnostic_version": 3,
- "root_cause": "verified_evidence_present"
+ "diagnostic_version": 4,
+ "root_cause": "verified_evidence_present",
+ "diagnosis": {
+  "category": "evidence_extracted",
+  "reasons": [
+   "sec_explicit_equity_zero",
+   "sec_filing_text",
+   "sec_inline_xbrl",
+   "sec_inline_xbrl_recovery"
+  ],
+  "positive_execution_verified": false
+ }
 }

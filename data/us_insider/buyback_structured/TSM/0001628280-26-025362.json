@@ -36,6 +36,7 @@
    "scale": "6",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "f-548"
   },
   {
@@ -60,6 +61,7 @@
    "scale": "6",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "f-549"
   },
   {
@@ -79,6 +81,7 @@
    "scale": "6",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "f-550"
   },
   {
@@ -103,6 +106,7 @@
    "scale": "6",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-551"
   },
   {
@@ -127,6 +131,7 @@
    "scale": "6",
    "sign": "-",
    "format": null,
+   "nil": null,
    "fact_id": "f-552"
   },
   {
@@ -151,6 +156,7 @@
    "scale": "6",
    "sign": "-",
    "format": null,
+   "nil": null,
    "fact_id": "f-553"
   },
   {
@@ -175,6 +181,7 @@
    "scale": "6",
    "sign": "-",
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "f-554"
   },
   {
@@ -199,6 +206,7 @@
    "scale": "6",
    "sign": "-",
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "f-555"
   },
   {
@@ -223,6 +231,7 @@
    "scale": "6",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "f-556"
   },
   {
@@ -247,6 +256,7 @@
    "scale": "6",
    "sign": null,
    "format": "ixt:fixed-zero",
+   "nil": null,
    "fact_id": "f-557"
   },
   {
@@ -266,6 +276,7 @@
    "scale": "6",
    "sign": null,
    "format": "ixt:fixed-zero",
+   "nil": null,
    "fact_id": "f-558"
   },
   {
@@ -284,6 +295,7 @@
    "scale": "6",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-2184"
   },
   {
@@ -302,6 +314,7 @@
    "scale": "6",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-2465"
   },
   {
@@ -320,6 +333,7 @@
    "scale": "6",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-2466"
   }
  ],
@@ -345,9 +359,41 @@
    "On August 13, 2024, TSMC’s Board of Directors resolved to cancel 3.2 million treasury shares.",
    "e. Treasury stock",
    "on June 5, 2024 to repurchase 3.2 million shares. TSMC has completed this share buyback program"
+  ],
+  "section_evidence": [
+   "PURCHASES OF EQUITY SECURITIES BY THE ISSUER AND AFFILIATED",
+   "PURCHASERS",
+   "76",
+   "ITEM 16F.",
+   "ITEM 16E. PURCHASES OF EQUITY SECURITIES BY THE ISSUER AND AFFILIATED PURCHASERS",
+   "Not applicable.",
+   "ITEM 16F. CHANGE IN REGISTRANT’S CERTIFYING ACCOUNTANT"
   ]
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "common_share_text_requires_period_or_amount_verification"
+ "diagnostic_version": 4,
+ "root_cause": "common_share_text_requires_period_or_amount_verification",
+ "diagnosis": {
+  "category": "possible_parser_gap_or_mixed_scope",
+  "reasons": [
+   "balance_only"
+  ],
+  "examples": {
+   "balance_only": "Treasury Stock"
+  },
+  "possible_target": [],
+  "unclassified": [
+   "PURCHASES OF EQUITY SECURITIES BY THE ISSUER AND AFFILIATED",
+   "Treasury stock acquired",
+   "Treasury stock retired"
+  ],
+  "candidate_tags": [
+   "ifrs-full:CancellationOfTreasuryShares",
+   "ifrs-full:PurchaseOfTreasuryShares",
+   "srt:StockRepurchaseProgramNumberOfSharesAuthorizedToBeRepurchased",
+   "tsm:CancellationOfTreasurySharesShares",
+   "tsm:NumberOfTreasurySharesCancelled"
+  ],
+  "positive_execution_verified": false
+ }
 }

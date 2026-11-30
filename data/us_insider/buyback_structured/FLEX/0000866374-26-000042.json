@@ -208,8 +208,33 @@
     "fact_id": "f-840"
    },
    "period_scope": "as_of"
+  },
+  {
+   "ticker": "FLEX",
+   "kind": "shares",
+   "value": 0,
+   "unit": "shares",
+   "end": "2026-09-25",
+   "period_scope": "quarter",
+   "filed": "2026-10-30",
+   "url": "https://www.sec.gov/Archives/edgar/data/866374/000086637426000042/flex-20260925.htm",
+   "accession": "0000866374-26-000042",
+   "source": "sec_explicit_equity_zero",
+   "basis": "reported_repurchase",
+   "taxonomy": "filing",
+   "tag": "explicit_zero",
+   "evidence": "The Company did not repurchase any of its ordinary shares during the quarter ended September 25, 2026."
   }
  ],
- "diagnostic_version": 3,
- "root_cause": "verified_evidence_present"
+ "diagnostic_version": 4,
+ "root_cause": "verified_evidence_present",
+ "diagnosis": {
+  "category": "evidence_extracted",
+  "reasons": [
+   "sec_explicit_equity_zero",
+   "sec_inline_xbrl",
+   "sec_inline_xbrl_recovery"
+  ],
+  "positive_execution_verified": false
+ }
 }

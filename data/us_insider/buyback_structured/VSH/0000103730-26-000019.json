@@ -396,7 +396,32 @@
    "The Company used $ 386,745 of the net proceeds from the 2023 offering of the 2030 Notes to repurchase $ 370,242 principal amount of its outstanding 2025 Notes. As a result, the Company recognized a loss on early extinguishment of the 2025 Notes of $ 18,874 , including the write-off of a portion of unamortized debt issuance costs. The Company repurchased $ 53,191 principal amount of its remaining outstanding 2025 Notes in 2024. The gain on early extinguishment was not material."
   ]
  },
- "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "verified_evidence_present"
+ "recovered_rows": [
+  {
+   "ticker": "VSH",
+   "kind": "shares",
+   "value": 0,
+   "unit": "shares",
+   "end": "2025-12-31",
+   "period_scope": "quarter",
+   "filed": "2026-02-13",
+   "url": "https://www.sec.gov/Archives/edgar/data/103730/000010373026000019/form10k.htm",
+   "accession": "0000103730-26-000019",
+   "source": "sec_explicit_equity_zero",
+   "basis": "reported_repurchase",
+   "taxonomy": "filing",
+   "tag": "explicit_zero",
+   "evidence": "There were no repurchases of our common stock during the fiscal quarter ended December 31, 2025."
+  }
+ ],
+ "diagnostic_version": 4,
+ "root_cause": "verified_evidence_present",
+ "diagnosis": {
+  "category": "evidence_extracted",
+  "reasons": [
+   "sec_explicit_equity_zero",
+   "sec_inline_xbrl"
+  ],
+  "positive_execution_verified": false
+ }
 }

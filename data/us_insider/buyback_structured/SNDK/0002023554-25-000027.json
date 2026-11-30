@@ -23,9 +23,25 @@
   "tables": [],
   "passages": [
    "Basic net income (loss) per share is computed using (i) net income (loss) divided by (ii) weighted average basic shares outstanding. Diluted net income (loss) per share is computed as (i) net income divided by (ii) weighted average diluted shares outstanding. The treasury stock method is used to determine the dilutive impact of unvested equity awards."
-  ]
+  ],
+  "section_evidence": []
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "unclassified_candidate_requires_review"
+ "diagnostic_version": 4,
+ "root_cause": "unclassified_candidate_requires_review",
+ "diagnosis": {
+  "category": "non_target_evidence_only",
+  "reasons": [
+   "employee_tax_or_equity",
+   "eps_accounting"
+  ],
+  "examples": {
+   "employee_tax_or_equity": "Basic net income (loss) per share is computed using (i) net income (loss) divided by (ii) weighted average basic shares outstanding. Diluted net income (loss) per share is computed as (i) net income divided by (ii) weighted average diluted shares outstanding. The treasury stock method is used to determine the dilutive impact of unvested equity awards.",
+   "eps_accounting": "Basic net income (loss) per share is computed using (i) net income (loss) divided by (ii) weighted average basic shares outstanding. Diluted net income (loss) per share is computed as (i) net income divided by (ii) weighted average diluted shares outstanding. The treasury stock method is used to determine the dilutive impact of unvested equity awards."
+  },
+  "possible_target": [],
+  "unclassified": [],
+  "candidate_tags": [],
+  "positive_execution_verified": false
+ }
 }

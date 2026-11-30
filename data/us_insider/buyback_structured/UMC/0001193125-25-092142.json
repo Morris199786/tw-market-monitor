@@ -30,6 +30,7 @@
    "scale": "3",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "ixv-60270"
   },
   {
@@ -48,6 +49,7 @@
    "scale": "3",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "ixv-60271"
   },
   {
@@ -66,6 +68,7 @@
    "scale": "3",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "ixv-60272"
   },
   {
@@ -85,6 +88,7 @@
    "scale": "3",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "ixv-60741"
   },
   {
@@ -104,6 +108,7 @@
    "scale": "3",
    "sign": null,
    "format": "ixt:fixed-zero",
+   "nil": null,
    "fact_id": "ixv-60742"
   },
   {
@@ -123,6 +128,7 @@
    "scale": "3",
    "sign": null,
    "format": "ixt:fixed-zero",
+   "nil": null,
    "fact_id": "ixv-60743"
   },
   {
@@ -142,6 +148,7 @@
    "scale": "3",
    "sign": null,
    "format": "ixt:fixed-zero",
+   "nil": null,
    "fact_id": "ixv-60744"
   },
   {
@@ -160,6 +167,7 @@
    "scale": "3",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "ixv-61116"
   },
   {
@@ -178,6 +186,7 @@
    "scale": "3",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "ixv-61117"
   },
   {
@@ -206,6 +215,7 @@
    "scale": "-2",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "ixv-61798"
   },
   {
@@ -225,6 +235,7 @@
    "scale": "6",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "ixv-61805"
   },
   {
@@ -244,6 +255,7 @@
    "scale": "6",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "ixv-61806"
   }
  ],
@@ -279,9 +291,48 @@
    "UMC may redeem the outstanding bonds in whole, but not in part, at the Early Redemption Amount, in the event that over 90 % of the bonds have been previously redeemed, repurchased and cancelled or exchanged.",
    "The bonds shall have been redeemed or repurchased by UMC and cancelled.",
    "As of December 31, 2023 and 2024, UMC has cumulatively repurchased and cancelled the outstanding principal amount of exchangeable bonds totaling USD 187.1 million and USD 187.1 million, respectively with derecognition of the related derivative financial liabilities."
+  ],
+  "section_evidence": [
+   "During 2022, 2023, and 2024, we did not purchase any of our common shares, and transfer such common shares that we repurchased under these plans to our employees as employee compensation.",
+   "We have from time to time announced plans, none of which was binding on us, to buy back up to a fixed amount of our common shares on the Taiwan Stock Exchange at the price range set forth in the plans disclosed in “Item 16E—Purchase Of Equity Securities By The Issuer And Affiliated Purchasers.” We may not spend more than the aggregate amount of the retained earnings, the premium from issuing stock and the realized portion of the capital reserve to purchase our common shares. Historically, we have cancelled some of the repurchased common shares and transferred some of the repurchased common shares to our employees as employee compensation. From June 8, 2020 through August 7, 2020, we purchased 105 million of our common shares on the Taiwan Stock Exchange at an average price of NT$15.98 per share to transfer to our employees as employee compensation. During 2022, 2023, and 2024, we did not purchase any of our common shares, and transfer such common shares that we repurchased under these plans to our employees as employee compensation."
   ]
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "common_share_text_requires_period_or_amount_verification"
+ "diagnostic_version": 4,
+ "root_cause": "common_share_text_requires_period_or_amount_verification",
+ "diagnosis": {
+  "category": "possible_parser_gap_or_mixed_scope",
+  "reasons": [
+   "employee_tax_or_equity",
+   "loan_or_financial_asset",
+   "debt_or_convertible",
+   "share_exchange_or_issuance",
+   "balance_only"
+  ],
+  "examples": {
+   "employee_tax_or_equity": "We have from time to time announced plans, none of which were binding on us, to repurchase up to a fixed amount of our common shares on the Taiwan Stock Exchange at the price range set forth in the plans. On April 24, 2019, our board of directors resolved to purchase up to 200 million common shares on the Taiwan Stock Exchange at a price between NT$8.40 and NT$18.10 per share during the period from April 25, 2019 to June 24, 2019 for cancellation. Our board of directors further resolved to repurchase up to 200 million common shares on the Taiwan Stock Exchange during a two-month period from June 8, 2020 to transfer to employees. We repurchased the total of 105 million common shares from June",
+   "loan_or_financial_asset": "As of December 31, 2024, we had NT$105,000 million (US$3,202 million) of cash and cash equivalents and NT$606 million (US$18 million) of current financial assets at fair value through profit or loss. Cash equivalents included time deposits with original maturities of three months or less and repurchase agreements collateralized by government bonds and corporate notes. These agreements bore interest rates ranging from 0.43% to 0.62%, 0.71% to 0.85% and 0.85% to 0.98%, in 2022, 2023 and 2024, respectively. The terms of these agreements were typically less than one month. As of December 31, 2022, 2023 and 2024, we held repurchase agreements in the amount of NT$5,923 million, NT$1,948 million an",
+   "debt_or_convertible": "As for our policy on dividend distributions, see “Item 10. Additional Information—B. Memorandum and Articles of Association—Dividends and Distributions.” On June 12, 2018, our shareholders approved a cash dividend of NT$0.7 per common share for an aggregate of NT$8,557,023,101. On June 12, 2018, our board of directors resolved to adjust the cash dividend ratio to NT$0.71164307 per common share because the number of outstanding common shares had changed as a result of our repurchase of treasury common shares. On June 12, 2019, our shareholders approved a cash dividend of NT$0.58 per common share for an aggregate of NT$6,916,104,855. On June 19, 2019, our board of directors resolved to adjust ",
+   "share_exchange_or_issuance": "As for our policy on dividend distributions, see “Item 10. Additional Information—B. Memorandum and Articles of Association—Dividends and Distributions.” On June 12, 2018, our shareholders approved a cash dividend of NT$0.7 per common share for an aggregate of NT$8,557,023,101. On June 12, 2018, our board of directors resolved to adjust the cash dividend ratio to NT$0.71164307 per common share because the number of outstanding common shares had changed as a result of our repurchase of treasury common shares. On June 12, 2019, our shareholders approved a cash dividend of NT$0.58 per common share for an aggregate of NT$6,916,104,855. On June 19, 2019, our board of directors resolved to adjust ",
+   "balance_only": "Treasury stock"
+  },
+  "possible_target": [
+   "We have from time to time announced plans, none of which were binding on us, to repurchase up to a fixed amount of our common shares on the Taiwan Stock Exchange at the price range set forth in the plans. On April 24, 2019, our board of directors resolved to purchase up to 200 million common shares on the Taiwan Stock Exchange at a price between NT$8.40 and NT$18.10 per share during the period from April 25, 2019 to June 24, 2019 for cancellation. Our board of directors further resolved to repurchase up to 200 million common shares on the Taiwan Stock Exchange during a two-month period from June 8, 2020 to transfer to employees. We repurchased the total of 105 million common shares from June",
+   "During 2022, 2023, and 2024, we did not purchase any of our common shares, and transfer such common shares that we repurchased under these plans to our employees as employee compensation.",
+   "In early July 2021, we issued zero coupon exchangeable bonds due 2026. The exchangeable bond offerings consist of US$400 million bonds exchangeable into common shares of Novatek Microelectronics Corp., Ltd., or Novatek. As of December 31, 2024, no bonds had been exchanged into common shares of Novatek and we had repurchased and cancelled the outstanding principal amount of exchangeable bonds totaling US$187 million in 2022."
+  ],
+  "unclassified": [
+   "PURCHASE OF EQUITY SECURITIES BY THE ISSUER AND AFFILIATED PURCHASERS",
+   "Treasury Share and Repurchase Programs",
+   "Each common share and Class A preferred share, if issued, is generally entitled to one vote and no voting discount will be applied. However, treasury shares and our shares held by (i) an entity in which we own more than 50% of the voting shares or paid-in capital, or (ii) a third party in which we and an entity controlled by us jointly own, directly or indirectly, more than 50% of the voting shares or paid-in capital are not entitled to any vote. Except as otherwise provided by law or our articles of incorporation, a resolution can be adopted by the holders of a simple majority of the issued and outstanding shares represented at a shareholders’ meeting. The quorum for a shareholders’ meeting"
+  ],
+  "candidate_tags": [
+   "ifrs-full:ReverseRepurchaseAgreementsAndCashCollateralOnSecuritiesBorrowed",
+   "ifrs-full:TreasuryShares",
+   "umc:AdjustmentsForLossOnRepurchaseOfBonds",
+   "umc:BondsRepurchasedAndCancelled",
+   "umc:PercentageOfTheBondsThatHaveBeenPreviouslyRedeemedRepurchasedAndCancelledOrExchangedWhereIssuerMayRedeemTheOutstandingBonds"
+  ],
+  "positive_execution_verified": false
+ }
 }

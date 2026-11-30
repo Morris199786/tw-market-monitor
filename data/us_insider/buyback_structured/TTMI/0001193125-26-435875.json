@@ -390,8 +390,34 @@
     "fact_id": "F_343ff902-3b37-48cb-b3e9-3a5c4041c56b"
    },
    "period_scope": "as_of"
+  },
+  {
+   "ticker": "TTMI",
+   "kind": "shares",
+   "value": 0,
+   "unit": "shares",
+   "end": "2026-09-28",
+   "period_scope": "quarter",
+   "filed": "2026-10-28",
+   "url": "https://www.sec.gov/Archives/edgar/data/1116942/000119312526435875/ttmi-20260928.htm",
+   "accession": "0001193125-26-435875",
+   "source": "sec_explicit_equity_zero",
+   "basis": "reported_repurchase",
+   "taxonomy": "filing",
+   "tag": "explicit_zero",
+   "evidence": "We did not repurchase any shares of our common stock during the quarter ended September 28, 2026."
   }
  ],
- "diagnostic_version": 3,
- "root_cause": "verified_evidence_present"
+ "diagnostic_version": 4,
+ "root_cause": "verified_evidence_present",
+ "diagnosis": {
+  "category": "evidence_extracted",
+  "reasons": [
+   "sec_explicit_equity_zero",
+   "sec_filing_text",
+   "sec_inline_xbrl",
+   "sec_inline_xbrl_recovery"
+  ],
+  "positive_execution_verified": false
+ }
 }

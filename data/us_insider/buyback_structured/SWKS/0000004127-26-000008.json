@@ -133,7 +133,32 @@
    "(1) The stock repurchase program approved by the Board of Directors on February 4, 2025 authorized the repurchase of up to $2.0 billion of our common stock from time to time on the open market or in privately negotiated transactions, in compliance with applicable securities laws and other legal requirements, and expires on February 3, 2027."
   ]
  },
- "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "verified_evidence_present"
+ "recovered_rows": [
+  {
+   "ticker": "SWKS",
+   "kind": "shares",
+   "value": 0,
+   "unit": "shares",
+   "end": "2026-01-02",
+   "period_scope": "quarter",
+   "filed": "2026-02-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/4127/000000412726000008/swks-20260102.htm",
+   "accession": "0000004127-26-000008",
+   "source": "sec_explicit_equity_zero",
+   "basis": "reported_repurchase",
+   "taxonomy": "filing",
+   "tag": "explicit_zero",
+   "evidence": "During each of the three months ended January 2, 2026 and December 27, 2024, the Company did not repurchase any shares of its common stock."
+  }
+ ],
+ "diagnostic_version": 4,
+ "root_cause": "verified_evidence_present",
+ "diagnosis": {
+  "category": "evidence_extracted",
+  "reasons": [
+   "sec_explicit_equity_zero",
+   "sec_filing_text"
+  ],
+  "positive_execution_verified": false
+ }
 }

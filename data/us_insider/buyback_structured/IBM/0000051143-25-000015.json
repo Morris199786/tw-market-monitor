@@ -10,7 +10,7 @@
   "review_status": "pending",
   "cik": 51143
  },
- "status": "needs_review",
+ "status": "extracted",
  "rows": [],
  "supplemental": [],
  "candidates": [],
@@ -93,9 +93,192 @@
    "Item 5. Market for the Registrant’s Common Equity, Related Stockholder Matters and Issuer Purchases of Equity Securities:",
    "The following table provides information relating to the company’s repurchase of common stock for the fourth quarter of 2024.",
    "(1) On October 30, 2018, the Board of Directors authorized $4.0 billion in funds for use in the company’s common stock repurchase program. The company stated that it would repurchase shares on the open market or in private transactions depending on market conditions. The common stock repurchase program does not have an expiration date. This table does not include shares tendered to satisfy the exercise price in connection with cashless exercises of employee stock options or shares tendered to satisfy tax withholding obligations in connection with employee equity awards. The company suspended its share repurchase program at the time of the Red Hat closing in 2019."
+  ],
+  "section_evidence": [
+   "Item 5. Market for Registrant’s Common Equity, Related Stockholder Matters and Issuer Purchases of Equity Securities",
+   "12",
+   "Item 6. [Reserved]",
+   "Item 5. Market for the Registrant’s Common Equity, Related Stockholder Matters and Issuer Purchases of Equity Securities:",
+   "Refer to page 123 of IBM’s 2024 Annual Report to Stockholders, which is incorporated herein by reference solely as it relates to this item.",
+   "IBM common stock is listed on the New York Stock Exchange and the NYSE Chicago under the symbol “IBM.” There were 348,544 common stockholders of record at February 10, 2025.",
+   "The following table provides information relating to the company’s repurchase of common stock for the fourth quarter of 2024."
   ]
  },
- "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "table_requires_security_period_or_unit_verification"
+ "recovered_rows": [
+  {
+   "ticker": "IBM",
+   "end": "2024-12-31",
+   "filed": "2025-02-25",
+   "url": "https://www.sec.gov/Archives/edgar/data/51143/000005114325000015/ibm-20241231.htm",
+   "accession": "0000051143-25-000015",
+   "source": "sec_item703_aligned_zero",
+   "taxonomy": "filing",
+   "evidence": {
+    "header": [
+     "",
+     "Total Number of Shares Purchased",
+     "",
+     "Average Price Paid per Share",
+     "",
+     "Total Number of Shares Purchased as Part of Publicly Announced Program",
+     "",
+     "Approximate Dollar Value of Shares that May Yet Be Purchased Under the Program (1)"
+    ],
+    "months": [
+     [
+      "October 1, 2024—October 31, 2024",
+      "—",
+      "",
+      "$",
+      "—",
+      "",
+      "",
+      "—",
+      "",
+      "$",
+      "2,007,611,768",
+      ""
+     ],
+     [
+      "November 1, 2024—November 30, 2024",
+      "—",
+      "",
+      "$",
+      "—",
+      "",
+      "",
+      "—",
+      "",
+      "$",
+      "2,007,611,768",
+      ""
+     ],
+     [
+      "December 1, 2024—December 31, 2024",
+      "—",
+      "",
+      "$",
+      "—",
+      "",
+      "",
+      "—",
+      "",
+      "$",
+      "2,007,611,768",
+      ""
+     ]
+    ],
+    "total": [
+     "Total",
+     "—",
+     "",
+     "$",
+     "—",
+     "",
+     "",
+     "—",
+     "",
+     ""
+    ]
+   },
+   "kind": "shares",
+   "value": 0,
+   "unit": "shares",
+   "period_scope": "quarter",
+   "basis": "program_shares",
+   "tag": "public_program_shares"
+  },
+  {
+   "ticker": "IBM",
+   "end": "2024-12-31",
+   "filed": "2025-02-25",
+   "url": "https://www.sec.gov/Archives/edgar/data/51143/000005114325000015/ibm-20241231.htm",
+   "accession": "0000051143-25-000015",
+   "source": "sec_item703_aligned_zero",
+   "taxonomy": "filing",
+   "evidence": {
+    "header": [
+     "",
+     "Total Number of Shares Purchased",
+     "",
+     "Average Price Paid per Share",
+     "",
+     "Total Number of Shares Purchased as Part of Publicly Announced Program",
+     "",
+     "Approximate Dollar Value of Shares that May Yet Be Purchased Under the Program (1)"
+    ],
+    "months": [
+     [
+      "October 1, 2024—October 31, 2024",
+      "—",
+      "",
+      "$",
+      "—",
+      "",
+      "",
+      "—",
+      "",
+      "$",
+      "2,007,611,768",
+      ""
+     ],
+     [
+      "November 1, 2024—November 30, 2024",
+      "—",
+      "",
+      "$",
+      "—",
+      "",
+      "",
+      "—",
+      "",
+      "$",
+      "2,007,611,768",
+      ""
+     ],
+     [
+      "December 1, 2024—December 31, 2024",
+      "—",
+      "",
+      "$",
+      "—",
+      "",
+      "",
+      "—",
+      "",
+      "$",
+      "2,007,611,768",
+      ""
+     ]
+    ],
+    "total": [
+     "Total",
+     "—",
+     "",
+     "$",
+     "—",
+     "",
+     "",
+     "—",
+     "",
+     ""
+    ]
+   },
+   "kind": "remaining",
+   "value": 2007611768,
+   "unit": "USD",
+   "period_scope": "as_of",
+   "basis": "authorization",
+   "tag": "remaining_authorization"
+  }
+ ],
+ "diagnostic_version": 4,
+ "root_cause": "verified_evidence_present",
+ "diagnosis": {
+  "category": "parser_gap_recovered",
+  "reasons": [
+   "sec_item703_aligned_zero"
+  ],
+  "positive_execution_verified": false
+ }
 }

@@ -117,9 +117,49 @@
    "Shares issued under the 2023 Incentive Stock Plan will be funded out of treasury shares, except to the extent there are insufficient treasury shares, in which case new shares will be issued. We believe we currently have adequate treasury shares to satisfy these issuances during 2026.",
    "On December 8, 2025, we issued 22,977,008 shares of common stock, $ 5.00 par value per share, from shares held in Treasury Stock in exchange for Spirit common stock as a result of the Spirit Acquisition. For additional discussion, see Note 2 to our Consolidated Financial Statements.",
    "On October 30, 2024, we issued 129,375,000 shares of common stock, $ 5.00 par value per share, from shares held in Treasury Stock. As a result of the transaction, we received cash proceeds of $ 18,181 , net of underwriting fees and other issuance costs."
+  ],
+  "section_evidence": [
+   "Market for Registrant’s Common Equity, Related Stockholder Matters and Issuer Purchases of Equity Securities",
+   "23",
+   "Item 6.",
+   "[Reserved]",
+   "Item 5. Market for Registrant’s Common Equity, Related Stockholder Matters and Issuer Purchases of Equity Securities",
+   "The principal market for our common stock is the New York Stock Exchange where it trades under the symbol BA. As of January 23, 2026, there were 78,957 common shareholders of record.",
+   "Issuer Purchases of Equity Securities",
+   "The following table provides information about purchases we made during the quarter ended December 31, 2025, of our common stock, which is registered by us pursuant to Section 12 of the Exchange Act:",
+   "(Dollars in millions, except per share data)",
+   "(a)"
   ]
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "table_requires_security_period_or_unit_verification"
+ "diagnostic_version": 4,
+ "root_cause": "table_requires_security_period_or_unit_verification",
+ "diagnosis": {
+  "category": "possible_parser_gap_or_mixed_scope",
+  "reasons": [
+   "employee_tax_or_equity",
+   "balance_only",
+   "share_exchange_or_issuance",
+   "debt_or_convertible",
+   "eps_accounting"
+  ],
+  "examples": {
+   "employee_tax_or_equity": "(1) A total of 33,665 shares were transferred to us from employees in satisfaction of minimum tax withholding obligations associated with the vesting of restricted stock units during the period. Our open market common stock repurchase program was terminated in March 2020.",
+   "balance_only": "Treasury stock, at cost",
+   "share_exchange_or_issuance": "Treasury shares issued for 401(k) contribution",
+   "debt_or_convertible": "Diluted earnings per share is calculated by taking net earnings attributable to Boeing shareholders, less Mandatory convertible preferred stock dividends accumulated during the period and earnings available to participating securities, divided by the diluted weighted average common shares outstanding. Diluted weighted average common shares outstanding is calculated using the treasury stock method for share-based compensation awards and the if-converted method for Mandatory convertible preferred stock and Exchangeable Notes. Under the if-converted method, if the potential conversion of our Mandatory convertible preferred stock and/or Exchangeable Notes is dilutive, net earnings attributable t",
+   "eps_accounting": "Diluted earnings per share is calculated by taking net earnings attributable to Boeing shareholders, less Mandatory convertible preferred stock dividends accumulated during the period and earnings available to participating securities, divided by the diluted weighted average common shares outstanding. Diluted weighted average common shares outstanding is calculated using the treasury stock method for share-based compensation awards and the if-converted method for Mandatory convertible preferred stock and Exchangeable Notes. Under the if-converted method, if the potential conversion of our Mandatory convertible preferred stock and/or Exchangeable Notes is dilutive, net earnings attributable t"
+  },
+  "possible_target": [
+   "(1) A total of 33,665 shares were transferred to us from employees in satisfaction of minimum tax withholding obligations associated with the vesting of restricted stock units during the period. Our open market common stock repurchase program was terminated in March 2020.",
+   "The Spirit Exchangeable Notes mature on November 1, 2028, unless earlier exchanged, redeemed or repurchased, and are exchangeable at an initial rate of 6.7067 shares of Boeing common stock per $ 1,000 principal amount, in whole dollars, of the Spirit Exchangeable Notes. Prior to August 1, 2028, if certain conditions are met, holders of the Spirit Exchangeable Notes may elect to exchange the Spirit Exchangeable Notes. On or after August 1, 2028, the holders of the Spirit Exchangeable Notes may elect to exchange the Spirit Exchangeable Notes without restriction. Upon exchange, we will pay cash and/or deliver shares of Boeing common stock, at our election, to the holders of the Spirit Exchangea"
+  ],
+  "unclassified": [
+   "Market for Registrant’s Common Equity, Related Stockholder Matters and Issuer Purchases of Equity Securities",
+   "Contingent repurchase commitments",
+   "C ontingent Repurchase Commitments In conjunction with signing a definitive agreement for the sale of commercial aircraft, we have entered into contingent repurchase commitments with certain customers wherein we agree to repurchase the sold aircraft at a specified price, generally 10 to 15 years after delivery. Our repurchase of the aircraft is contingent upon entering into a mutually acceptable agreement for the sale of additional new aircraft in the future. The commercial aircraft repurchase price specified in contingent repurchase commitments is generally lower than the expected fair value at the specified repurchase date. Estimated proceeds from collateral/recourse in the table above rep"
+  ],
+  "candidate_tags": [],
+  "positive_execution_verified": false
+ }
 }

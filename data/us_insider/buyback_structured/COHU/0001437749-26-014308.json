@@ -568,8 +568,66 @@
     "fact_id": "c1243"
    },
    "period_scope": "as_of"
+  },
+  {
+   "ticker": "COHU",
+   "kind": "shares",
+   "value": 0,
+   "unit": "shares",
+   "end": "2026-03-28",
+   "period_scope": "quarter",
+   "filed": "2026-05-01",
+   "url": "https://www.sec.gov/Archives/edgar/data/21535/000143774926014308/cohu20260328_10q.htm",
+   "accession": "0001437749-26-014308",
+   "source": "sec_explicit_equity_zero",
+   "basis": "reported_repurchase",
+   "taxonomy": "filing",
+   "tag": "explicit_zero",
+   "evidence": "We did not repurchase any common shares of our stock during the three months ended March 28, 2026."
+  },
+  {
+   "ticker": "COHU",
+   "kind": "shares",
+   "value": 0,
+   "unit": "shares",
+   "end": "2026-03-28",
+   "period_scope": "quarter",
+   "filed": "2026-05-01",
+   "url": "https://www.sec.gov/Archives/edgar/data/21535/000143774926014308/cohu20260328_10q.htm",
+   "accession": "0001437749-26-014308",
+   "source": "sec_explicit_equity_zero",
+   "basis": "reported_repurchase",
+   "taxonomy": "filing",
+   "tag": "explicit_zero",
+   "evidence": "For the three months ended March 28, 2026, we did not repurchase any shares of our common stock and, as of March 28, 2026, $22.8 million remained available for us to repurchase shares of our common stock under our share repurchase program."
+  },
+  {
+   "ticker": "COHU",
+   "kind": "shares",
+   "value": 0,
+   "unit": "shares",
+   "end": "2026-03-28",
+   "period_scope": "quarter",
+   "filed": "2026-05-01",
+   "url": "https://www.sec.gov/Archives/edgar/data/21535/000143774926014308/cohu20260328_10q.htm",
+   "accession": "0001437749-26-014308",
+   "source": "sec_explicit_equity_zero",
+   "basis": "reported_repurchase",
+   "taxonomy": "filing",
+   "tag": "explicit_zero",
+   "evidence": "We did not repurchase any shares of our common stock during the three months ended March 28, 2026."
   }
  ],
- "diagnostic_version": 3,
- "root_cause": "verified_evidence_present"
+ "diagnostic_version": 4,
+ "root_cause": "verified_evidence_present",
+ "diagnosis": {
+  "category": "evidence_extracted",
+  "reasons": [
+   "sec_explicit_equity_zero",
+   "sec_filing_text",
+   "sec_inline_xbrl",
+   "sec_inline_xbrl_recovery"
+  ],
+  "positive_execution_verified": false
+ }
 }

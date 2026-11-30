@@ -294,7 +294,32 @@
    "Our Board of Directors has authorized the discretionary repurchase of up to $ 10 billion of our outstanding common stock through open-market purchases, block trades, privately-negotiated transactions, derivative transactions, and/or pursuant to Rule 10b5-1 trading plans. The repurchase authorization has no expiration date, does not obligate us to acquire any common stock, and is subject to market conditions, restrictions applicable under our CHIPS Act direct funding agreements, and our ongoing determination of the best use of available cash. See Item 8. Financial Statements and Supplementary Data, Notes to Consolidated Financial Statements, Note 20. Government Incentives. No shares were repurchased in 2025. We repurchased 3.2 million shares of our common stock for $ 300 million in 2024. Through August 28, 2025, we had repurchased an aggregate of $ 7.19 billion under the authorization. Amounts repurchased are included in treasury stock."
   ]
  },
- "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "verified_evidence_present"
+ "recovered_rows": [
+  {
+   "ticker": "MU",
+   "kind": "shares",
+   "value": 0,
+   "unit": "shares",
+   "end": "2025-08-28",
+   "period_scope": "quarter",
+   "filed": "2025-10-03",
+   "url": "https://www.sec.gov/Archives/edgar/data/723125/000072312525000028/mu-20250828.htm",
+   "accession": "0000723125-25-000028",
+   "source": "sec_explicit_equity_zero",
+   "basis": "reported_repurchase",
+   "taxonomy": "filing",
+   "tag": "explicit_zero",
+   "evidence": "During the quarter ended August 28, 2025, we did not repurchase any common stock under the authorization, and as of August 28, 2025, $2.81 billion of the authorization remained available for the repurchase of our common stock."
+  }
+ ],
+ "diagnostic_version": 4,
+ "root_cause": "verified_evidence_present",
+ "diagnosis": {
+  "category": "evidence_extracted",
+  "reasons": [
+   "sec_explicit_equity_zero",
+   "sec_inline_xbrl"
+  ],
+  "positive_execution_verified": false
+ }
 }

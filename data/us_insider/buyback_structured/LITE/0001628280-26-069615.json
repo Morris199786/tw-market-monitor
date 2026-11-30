@@ -36,6 +36,7 @@
    "scale": "6",
    "sign": "-",
    "format": null,
+   "nil": null,
    "fact_id": "f-303"
   },
   {
@@ -55,6 +56,7 @@
    "scale": "6",
    "sign": "-",
    "format": null,
+   "nil": null,
    "fact_id": "f-304"
   },
   {
@@ -83,6 +85,7 @@
    "scale": "-2",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-836"
   },
   {
@@ -111,6 +114,7 @@
    "scale": "-2",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-838"
   },
   {
@@ -139,6 +143,7 @@
    "scale": "-2",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-858"
   },
   {
@@ -167,6 +172,7 @@
    "scale": "-2",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-860"
   },
   {
@@ -195,6 +201,7 @@
    "scale": "-2",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-875"
   },
   {
@@ -223,6 +230,7 @@
    "scale": "-2",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-877"
   },
   {
@@ -251,6 +259,7 @@
    "scale": "-2",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-895"
   },
   {
@@ -279,6 +288,7 @@
    "scale": "-2",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-896"
   },
   {
@@ -307,6 +317,7 @@
    "scale": "-2",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-897"
   },
   {
@@ -335,6 +346,7 @@
    "scale": "-2",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-898"
   }
  ],
@@ -368,9 +380,38 @@
    "Other income, net for the three months ended September 26, 2026 increased by $8.7 million compared to the three months ended September 27, 2025 primarily due to an increase of $11.8 million in interest and investment income driven by the $2.0 billion proceeds from issuance of Series A Convertible Preferred Stock in fiscal year 2026, which was invested in money market funds. In addition, there was no inducement expense in the three months ended September 26, 2026 compared to $5.9 million in the three months ended September 27, 2025 related to the partial repurchase of 2026 Notes. These were offset in part by an increase in net foreign exchange losses of $8.2 million as the U.S. dollar weakened against the underlying currencies for certain of our liabilities, including term loans.",
    "Cash from financing activities of $262.1 million during the three months ended September 27, 2025 was attributable to $1,255.7 million of net proceeds from the issuance of 2032 Notes and $1.5 million of proceeds from employee stock plans, offset by $843.1 million of payments for partial repurchase of the 2026 Notes, $102.0 million of payments for the 2032 Capped Call Options, $47.4 million of tax payments related to net share settlement of restricted stock, and $2.6 million of principal payments on term loans.",
    "We issued the 2032 Notes in September 2025, 2029 Notes in June 2023, the 2028 Notes in March 2022 and the 2026 Notes in December 2019. As of September 26, 2026, the aggregate principal amounts of the 2032 Notes, 2029 Notes, 2028 Notes and 2026 Notes were $1,265.0 million, $27.2 million, $21.1 million, and $4.2 million, respectively, and bear interest at a rate of 0.375%, 1.50%, 0.50% and 0.50% per year, respectively. Since the convertible notes bear interest at fixed rates, we have no financial statement risk associated with changes in market interest rates. However, the potential value of the shares to be distributed to the holders of our convertible notes changes when the market price of our stock fluctuates. The 2032 Notes, 2029 Notes, 2028 Notes and 2026 Notes will mature on March 15, 2032, December 15, 2029, June 15, 2028 and December 15, 2026, respectively, unless earlier repurchased by us or converted pursuant to their terms, at a conversion price of approximately $187.77 per share for the 2032 Notes, $69.54 per share for the 2029 Notes, $131.03 per share for the 2028 Notes and $99.29 per share for the 2026 Notes."
-  ]
+  ],
+  "section_evidence": []
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "common_share_text_requires_period_or_amount_verification"
+ "diagnostic_version": 4,
+ "root_cause": "common_share_text_requires_period_or_amount_verification",
+ "diagnosis": {
+  "category": "other_requires_review",
+  "reasons": [
+   "employee_tax_or_equity",
+   "eps_accounting",
+   "share_exchange_or_issuance",
+   "debt_or_convertible",
+   "loan_or_financial_asset"
+  ],
+  "examples": {
+   "employee_tax_or_equity": "Potentially dilutive common shares result from stock-based benefit plans, which includes the assumed exercise of outstanding stock options, assumed vesting of equity awards, and assumed issuance of stock under the ESPP, all using the treasury stock method .",
+   "eps_accounting": "Potentially dilutive common shares result from stock-based benefit plans, which includes the assumed exercise of outstanding stock options, assumed vesting of equity awards, and assumed issuance of stock under the ESPP, all using the treasury stock method .",
+   "share_exchange_or_issuance": "Potentially dilutive common shares result from stock-based benefit plans, which includes the assumed exercise of outstanding stock options, assumed vesting of equity awards, and assumed issuance of stock under the ESPP, all using the treasury stock method .",
+   "debt_or_convertible": "On September 8, 2025, concurrent with the issuance of the 2032 Notes, we used approximately $ 843.1 million of the net proceeds to repurchase $ 581.1 million aggregate principal amount of the 2026 Notes. We also paid $ 0.7 million of the related accrued interest. We have adopted and applied ASU 2024-04, Debt with Conversion and Other Options: Induced Conversions of Convertible Debt Instruments. We determined that this transaction met the requirements for the settlement of debt as an induced conversion. Accordingly, we recorded $ 256.9 million, which represents the increase in the fair value of the debt, as a reduction to additional paid-in capital within our consolidated balance sheets as of",
+   "loan_or_financial_asset": "Other income, net for the three months ended September 26, 2026 increased by $8.7 million compared to the three months ended September 27, 2025 primarily due to an increase of $11.8 million in interest and investment income driven by the $2.0 billion proceeds from issuance of Series A Convertible Preferred Stock in fiscal year 2026, which was invested in money market funds. In addition, there was no inducement expense in the three months ended September 26, 2026 compared to $5.9 million in the three months ended September 27, 2025 related to the partial repurchase of 2026 Notes. These were offset in part by an increase in net foreign exchange losses of $8.2 million as the U.S. dollar weakene"
+  },
+  "possible_target": [],
+  "unclassified": [
+   "Inducement expense on partial repurchase of 2026 Notes",
+   "Payment for partial repurchase of 2026 Notes",
+   "Fair value of incremental consideration on partial repurchase of 2026 Notes"
+  ],
+  "candidate_tags": [
+   "lite:AdjustmentsToAdditionalPaidInCapitalFairValueAdjustmentRelatedToPartialRepurchaseOfDebtInstrument",
+   "lite:DebtInstrumentPercentageOfPrincipalAmountRequiredToBePaidUponContingentNoteRepurchase"
+  ],
+  "positive_execution_verified": false
+ }
 }

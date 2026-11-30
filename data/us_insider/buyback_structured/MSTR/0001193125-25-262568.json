@@ -37,9 +37,45 @@
    "We or our affiliates may, at any time and from time to time, seek to retire or purchase our outstanding debt through cash purchases and/or exchanges for equity or debt, in open-market purchases, privately negotiated transactions or otherwise. Such repurchases or exchanges, if any, will be upon such terms and at such prices as we may determine, and will depend on prevailing market conditions, our liquidity requirements, contractual restrictions and other factors. We may also seek to prepay our outstanding indebtedness. The amounts involved in any such repurchase or prepayment may be material. We could seek to fund any such debt repurchases or prepayments using proceeds from equity offerings that we may choose to undertake from time-to-time.",
    "If any of our convertible notes mature or are redeemed without being converted into common stock, or if we elect to redeem or repurchase our non-convertible instruments, we may be required to sell shares of our class A common stock or bitcoin to generate sufficient cash proceeds to satisfy those obligations, either of which would have the effect of decreasing BPS, BTC Yield, BTC Gain and BTC $ Gain, and adjustments for such decreases are not contemplated by the assumptions made in calculating these metrics. Accordingly, these metrics might overstate or understate the accretive nature of our use of capital to buy bitcoin because not all bitcoin is purchased using proceeds of issuances of class A common stock, and not all proceeds from issuances of class A common stock are used to purchase bitcoin.",
    "Item 2. Unregistered Sales of Equi ty Securities, Use of Proceeds, and Issuer Purchases of Equity Securities"
+  ],
+  "section_evidence": [
+   "Unregistered Sales of Equity Securities, Use of Proceeds, and Issuer Purchases of Equity Securities",
+   "60",
+   "Item 5.",
+   "Other Information",
+   "Item 2. Unregistered Sales of Equi ty Securities, Use of Proceeds, and Issuer Purchases of Equity Securities",
+   "During the three months ended September 30, 2025, certain holders of the 2031 Convertible Notes elected to convert $2,000, in aggregate principal amount of the 2031 Convertible Notes and the Company elected to settle in $1,809.95 of shares of its class A common stock, together with $190.05 of cash in lieu of any fractional shares. The settlement provisions of the 2031 Convertible Notes provided for the settlement of such notes during the three months ended December 31, 2025. No shares of class A common stock were issued in respect of such conversions during the three months ended September 30, 2025.",
+   "Item 5. Other Information"
   ]
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "common_share_text_requires_period_or_amount_verification"
+ "diagnostic_version": 4,
+ "root_cause": "common_share_text_requires_period_or_amount_verification",
+ "diagnosis": {
+  "category": "possible_parser_gap_or_mixed_scope",
+  "reasons": [
+   "balance_only",
+   "debt_or_convertible",
+   "employee_tax_or_equity",
+   "eps_accounting",
+   "share_exchange_or_issuance"
+  ],
+  "examples": {
+   "balance_only": "Treasury Stock",
+   "debt_or_convertible": "“Date of Holder Put Option” represents the respective dates upon which holders of the 2028 Convertible Notes, 2029 Convertible Notes, 2030A Convertible Notes, 2030B Convertible Notes, 2031 Convertible Notes, and 2032 Convertible Notes each have a noncontingent right to require the Company to repurchase for cash all or any portion of their respective notes at a repurchase price equal to 100 % of the principal amount of such notes to be repurchased, plus any accrued and unpaid interest to, but excluding the repurchase date.",
+   "employee_tax_or_equity": "The impact from potential shares of common stock on the diluted earnings per common share calculation are included when dilutive. Potential shares of class A common stock issuable upon the exercise of outstanding stock options, the vestin g of restricted stock units and performance stock units considered probable of achievement, and in connection with the 2021 ESPP are computed using the treasury stock method. Potential shares of class A common stock issuable upon conversion of the Convertible Notes and upon conversion of the STRK Stock are computed using the if-converted method. In computing diluted earnings per common share, the Company first calculates the earnings per incremental share (",
+   "eps_accounting": "The impact from potential shares of common stock on the diluted earnings per common share calculation are included when dilutive. Potential shares of class A common stock issuable upon the exercise of outstanding stock options, the vestin g of restricted stock units and performance stock units considered probable of achievement, and in connection with the 2021 ESPP are computed using the treasury stock method. Potential shares of class A common stock issuable upon conversion of the Convertible Notes and upon conversion of the STRK Stock are computed using the if-converted method. In computing diluted earnings per common share, the Company first calculates the earnings per incremental share (",
+   "share_exchange_or_issuance": "If any of our convertible notes mature or are redeemed without being converted into common stock, or if we elect to redeem or repurchase our non-convertible instruments, we may be required to sell shares of our class A common stock or bitcoin to generate sufficient cash proceeds to satisfy those obligations, either of which would have the effect of decreasing BPS, BTC Yield, BTC Gain and BTC $ Gain, and adjustments for such decreases are not contemplated by the assumptions made in calculating these metrics. Accordingly, these metrics might overstate or understate the accretive nature of our use of capital to buy bitcoin because not all bitcoin is purchased using proceeds of issuances of clas"
+  },
+  "possible_target": [
+   "If any of our convertible notes mature or are redeemed without being converted into common stock, or if we elect to redeem or repurchase our non-convertible instruments, we may be required to sell shares of our class A common stock or bitcoin to generate sufficient cash proceeds to satisfy those obligations, either of which would have the effect of decreasing BPS, BTC Yield, BTC Gain and BTC $ Gain, and adjustments for such decreases are not contemplated by the assumptions made in calculating these metrics. Accordingly, these metrics might overstate or understate the accretive nature of our use of capital to buy bitcoin because not all bitcoin is purchased using proceeds of issuances of clas"
+  ],
+  "unclassified": [
+   "Unregistered Sales of Equity Securities, Use of Proceeds, and Issuer Purchases of Equity Securities",
+   "“Maturity Date” is the stated maturity date under each applicable indenture governing such notes, unless earlier converted, redeemed, or repurchased in accordance with their terms.",
+   "Repurchase Rights (4)"
+  ],
+  "candidate_tags": [],
+  "positive_execution_verified": false
+ }
 }

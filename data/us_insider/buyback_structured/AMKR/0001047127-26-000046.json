@@ -122,9 +122,41 @@
    "Issuer Repurchase of Equity Securities",
    "The following table provides information regarding repurchases of our common stock during the three months ended June 30, 2026.",
    "(b) On April 23, 2026, our Board of Directors authorized the repurchase of up to $300.0 million of our common stock, exclusive of any fees, commissions or other expenses, under the Stock Repurchase Program. Pursuant to the Stock Repurchase Program, we made no common stock purchases for the three months ended June 30, 2026, and at June 30, 2026, $300.0 million was available for repurchase. Repurchases of our common stock under the Stock Repurchase Program are funded with available cash, and the Stock Repurchase Program may be suspended or discontinued at any time."
+  ],
+  "section_evidence": [
+   "(b) On April 23, 2026, our Board of Directors authorized the repurchase of up to $300.0 million of our common stock, exclusive of any fees, commissions or other expenses, under the Stock Repurchase Program. Pursuant to the Stock Repurchase Program, we made no common stock purchases for the three months ended June 30, 2026, and at June 30, 2026, $300.0 million was available for repurchase. Repurchases of our common stock under the Stock Repurchase Program are funded with available cash, and the Stock Repurchase Program may be suspended or discontinued at any time."
   ]
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "table_requires_security_period_or_unit_verification"
+ "diagnostic_version": 4,
+ "root_cause": "table_requires_security_period_or_unit_verification",
+ "diagnosis": {
+  "category": "possible_parser_gap_or_mixed_scope",
+  "reasons": [
+   "debt_or_convertible",
+   "balance_only",
+   "employee_tax_or_equity",
+   "eps_accounting",
+   "share_exchange_or_issuance"
+  ],
+  "examples": {
+   "debt_or_convertible": "This Quarterly Report on Form 10-Q (this “Form 10-Q”) contains forward-looking statements within the meaning of the federal securities laws, including, but not limited to, statements regarding (1) the amount, timing and focus of our expected capital investments in 2026, (2) our ability to fund our operating activities and financial requirements for the next twelve months, (3) the effect of changes in revenue levels and capacity utilization on our gross margin, (4) the impact of natural disasters and other calamities, health conditions or pandemics, political instability, hostilities or other disruptions on our operations, financial results and supply chain, (5) the focus of our research and ",
+   "balance_only": "Treasury stock, at cost, 46,576 and 46,453 shares in 2026 and 2025, respectively",
+   "employee_tax_or_equity": "Treasury stock acquired through surrender of shares for tax withholding",
+   "eps_accounting": "Basic earnings per share (“EPS”) is computed by dividing net income attributable to Amkor common stockholders by the weighted-average number of common shares outstanding during the period. The weighted-average number of common shares outstanding is reduced for treasury stock.",
+   "share_exchange_or_issuance": "(1) In May 2026, we issued the 2031 Notes, which included the exercise in full of the option granted to the initial purchasers to purchase up to an additional $ 150 million aggregate principal amount of the 2031 Notes. The 2031 Notes are senior, unsecured obligations guaranteed by our wholly-owned subsidiary Guardian Assets, Inc. (“Guardian”). The 2031 Notes will mature on July 15, 2031, unless earlier repurchased, redeemed or converted. We incurred $ 21.0 million of debt issuance costs associated with the 2031 Notes. As of June 30, 2026, the effective interest rate for the 2031 Notes was 0.03 %, primarily reflecting the accretion of debt issuance costs. The net proceeds from the offering of"
+  },
+  "possible_target": [
+   "This Quarterly Report on Form 10-Q (this “Form 10-Q”) contains forward-looking statements within the meaning of the federal securities laws, including, but not limited to, statements regarding (1) the amount, timing and focus of our expected capital investments in 2026, (2) our ability to fund our operating activities and financial requirements for the next twelve months, (3) the effect of changes in revenue levels and capacity utilization on our gross margin, (4) the impact of natural disasters and other calamities, health conditions or pandemics, political instability, hostilities or other disruptions on our operations, financial results and supply chain, (5) the focus of our research and ",
+   "We operate in a capital-intensive industry. Servicing our current and future customers requires that we incur significant operating expenses and continue to make significant capital expenditures, which are generally made in advance of expected revenues and without firm customer commitments. We fund our operations, including capital expenditures and other investments and servicing principal and interest obligations with respect to our debt, from cash flows from our operations, existing cash and cash equivalents, borrowings under available debt facilities and/or proceeds from any additional debt or equity financing. Our liquidity is affected by, among other factors, volatility in the global ec",
+   "On April 23, 2026, our Board of Directors adopted a stock repurchase program (the “Stock Repurchase Program”) authorizing the repurchase of up to $300.0 million of our common stock, exclusive of any fees, commissions or other expenses. Under the Stock Repurchase Program, the purchase of stock may be made in the open market or through privately negotiated transactions. The timing, manner, price and amount of any repurchases will be determined by us at our discretion and will depend upon a variety of factors including economic and market conditions, the cash needs and investment opportunities for the business, the current market price of our stock, applicable legal requirements and other facto"
+  ],
+  "unclassified": [
+   "If a “fundamental change” (as defined in the indenture for the 2031 Notes) occurs, then, subject to certain conditions, noteholders may require us to repurchase their 2031 Notes for cash at a price equal to the principal amount of the 2031 Notes to be repurchased, plus accrued and unpaid interest, if any, to, but excluding, the applicable repurchase date.",
+   "The debt of Amkor Technology, Inc. is structurally subordinated in right of payment to all existing and future debt and other liabilities of our subsidiaries. From time to time, Amkor Technology, Inc., ATSH and Guardian guarantee certain indebtedness. The agreements governing our indebtedness contain affirmative and negative covenants, including, among others, covenants to maintain a minimum interest coverage ratio and a maximum consolidated leverage ratio, which restrict our ability to pay dividends and could restrict our operations. These restrictions do not currently have a material impact on our ability to make dividend payments or stock repurchases.",
+   "We assess our liquidity based on our current expectations regarding sales and operating expenses, capital spending, dividend payments, stock and debt repurchases, debt service requirements, lease obligations and other funding needs. Based on this assessment, we believe that our cash flow from operating activities, together with existing cash and cash equivalents, short-term investments and availability under our credit facilities, will be sufficient to fund our working capital, capital expenditures, dividend payments, debt service, debt repurchases and other financial requirements for at least the next 12 months."
+  ],
+  "candidate_tags": [],
+  "positive_execution_verified": false
+ }
 }

@@ -40,6 +40,7 @@
    "scale": "3",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-509"
   },
   {
@@ -68,6 +69,7 @@
    "scale": "3",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "f-521"
   },
   {
@@ -96,6 +98,7 @@
    "scale": "3",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "f-522"
   },
   {
@@ -124,6 +127,7 @@
    "scale": "3",
    "sign": null,
    "format": "ixt:fixed-zero",
+   "nil": null,
    "fact_id": "f-533"
   },
   {
@@ -152,6 +156,7 @@
    "scale": "3",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-534"
   },
   {
@@ -180,6 +185,7 @@
    "scale": "3",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-545"
   },
   {
@@ -208,6 +214,7 @@
    "scale": "3",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-546"
   },
   {
@@ -240,6 +247,7 @@
    "scale": "3",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-557"
   },
   {
@@ -272,6 +280,7 @@
    "scale": "3",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-558"
   },
   {
@@ -300,6 +309,7 @@
    "scale": "3",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "f-571"
   },
   {
@@ -328,6 +338,7 @@
    "scale": "3",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-581"
   },
   {
@@ -355,6 +366,7 @@
    "scale": "6",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-1232"
   },
   {
@@ -382,6 +394,7 @@
    "scale": "6",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-1234"
   },
   {
@@ -409,6 +422,7 @@
    "scale": "6",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-1236"
   },
   {
@@ -428,6 +442,7 @@
    "scale": "6",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-1680"
   },
   {
@@ -447,6 +462,7 @@
    "scale": "6",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-1681"
   },
   {
@@ -466,6 +482,7 @@
    "scale": "0",
    "sign": null,
    "format": "ixt-sec:numwordsen",
+   "nil": null,
    "fact_id": "f-2052"
   },
   {
@@ -484,6 +501,7 @@
    "scale": "6",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-2053"
   },
   {
@@ -502,6 +520,7 @@
    "scale": "6",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-2054"
   },
   {
@@ -520,6 +539,7 @@
    "scale": "9",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-2055"
   },
   {
@@ -538,6 +558,7 @@
    "scale": "9",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-2056"
   }
  ],
@@ -569,9 +590,40 @@
    "(2) Sale execution represents the ratio of cash proceeds and servicing assets recognized to the aggregate unpaid principal balance and accrued interest of the loans sold. Amounts included in repurchase liabilities are excluded from the calculation, as they typically would not materially differ from the fair value markdown on the loans over the repurchase period had they been held on balance sheet and entered delinquency.",
    "We may require liquidity resources associated with our guarantee arrangements. As a component of our loan sale agreements, we make certain representations to third parties that purchased our previously held loans. We have a three-year obligation to GSEs on loans that we sell to GSEs, to repurchase any originated loans that do not meet certain GSE guidelines, and we are required to pay the full initial purchase price back to the GSEs. In addition, we make standard representations and warranties related to personal, student and home loan transfers, as well as limited credit-related repurchase guarantees on certain such transfers. If realized, any of the repurchases would require the use of cash. See Note 14. Commitments, Guarantees, Concentrations and Contingencies to the Notes to Condensed Consolidated Financial Statements for further information on these and other guarantee obligations. We believe we have adequate liquidity to meet these expected obligations.",
    "We are subject to credit risk, which is the risk of default that results from a borrower’s inability or unwillingness to make contractually required loan payments or declines in home loan collateral values. Generally, all loans sold into the secondary market are sold without recourse. For such loans, our credit risk is generally limited to repurchase obligations due to fraud or origination defects. For loans that were repurchased or not sold in the secondary market, we are subject to credit risk to the extent a borrower defaults and we are not able to fully recover the principal balance. We believe that this risk is mitigated through the implementation of stringent underwriting standards, strong fraud detection tools and technology designed to comply with applicable laws and our standards. In addition, we believe that this risk is mitigated through the quality of our loan portfolio."
-  ]
+  ],
+  "section_evidence": []
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "common_share_text_requires_period_or_amount_verification"
+ "diagnostic_version": 4,
+ "root_cause": "common_share_text_requires_period_or_amount_verification",
+ "diagnosis": {
+  "category": "possible_parser_gap_or_mixed_scope",
+  "reasons": [
+   "loan_or_financial_asset",
+   "share_exchange_or_issuance",
+   "debt_or_convertible",
+   "eps_accounting"
+  ],
+  "examples": {
+   "loan_or_financial_asset": "recognize a servicing asset) and typically maintain a significant investment relative to the expected gains and losses of the securitization. In whole loan sales, we do not have a residual financial interest in the loans, nor do we have any other power over the loans that would constrain us from recognizing a sale. Additionally, we generally have no repurchase requirements related to transfers of personal loans, student loans and non-GSE home loans other than standard origination representations and warranties, for which we record a liability based on expected repurchase obligations. For GSE home loans, we have customary GSE repurchase requirements, which do not constrain sale treatment but ",
+   "share_exchange_or_issuance": "The VIEs are SPEs with portfolio loans securing debt obligations. The SPEs were created and designed to transfer credit and interest rate risk associated with consumer loans through the issuance of collateralized notes and trust certificates. We make standard representations and warranties to repurchase or replace qualified portfolio loans. Aside from these representations, the holders of the asset-backed debt obligations have no recourse to the Company if the cash flows from the underlying portfolio loans securing such debt obligations are not sufficient to pay all principal and interest on the asset-backed debt obligations. We hold a significant interest in these financing transactions thr",
+   "debt_or_convertible": "In October 2021, we issued $ 1.2 billion aggregate principal amount of convertible notes, pursuant to an indenture, dated October 4, 2021, between the Company and U.S. Bank National Association, as trustee (“2026 convertible notes”). The 2026 convertible notes are unsecured, unsubordinated obligations. The 2026 convertible notes do not bear regular interest. The 2026 convertible notes will mature on October 15, 2026, unless earlier repurchased, redeemed or converted.",
+   "eps_accounting": "Diluted EPS is computed by dividing net income attributable to common stockholders, as adjusted for activity related to convertible notes, net of tax, if dilutive and applicable, by the weighted average number of shares of common stock outstanding during the period plus the effect of dilutive potential common shares. These potential common shares relate to (i) contingently issuable shares including PSU awards which require future service as a condition of delivery of the underlying common stock as determined using contingently issuable share guidance, (ii) outstanding RSUs, options, warrants and shares issuable under the ESPP as determined using the treasury stock method, and (iii) shares is"
+  },
+  "possible_target": [
+   "In December 2023, the Company entered into separate, privately negotiated repurchase agreements with a limited number of holders of the 2026 convertible notes to repurchase $ 88.0 million aggregate principal amount of the 2026 convertible notes, which were settled through the issuance of 9,490,000 shares of common stock. In March 2024, the Company entered into separate, privately negotiated repurchase agreements with a limited number of holders of the 2026 convertible notes to repurchase $ 600.0 million aggregate principal amount of the 2026 convertible notes, which were settled through the issuance of 72,621,879 shares of common stock. In August 2024, the Company entered into separate, priv"
+  ],
+  "unclassified": [
+   "Repurchase liabilities recognized"
+  ],
+  "candidate_tags": [
+   "sofi:ContingentRepurchaseObligationWithCounterpartyAmountAtRisk",
+   "sofi:FairValueMeasurementWithUnobservableInputsReconciliationRecurringBasisAssetElectiveRepurchases",
+   "sofi:MaximumRepurchaseObligation",
+   "sofi:NumberOfContingentRepurchaseObligations",
+   "sofi:TransfersOfFinancialAssetsAccountedForAsSalesInitialFairValueOfRepurchaseLiabilitiesRecognized",
+   "us-gaap:DebtInstrumentRepurchasedFaceAmount"
+  ],
+  "positive_execution_verified": false
+ }
 }

@@ -44,9 +44,43 @@
    "On November 7, 2024, the Company issued, in a Rule 144A offering, the 2.25 % Convertible Notes with an aggregate principal amount of $ 402.5 million, due November 1, 2030, unless earlier repurchased, redeemed or converted. The proceeds from the 2.25% Convertible Notes will be used for general working capital and corporate purposes, which may include investment in technology development or deployment, repayment or repurchase of outstanding debt, capital expenditures, potential acquisitions and other business opportunities and purposes. There are no required principal payments prior to the maturity of the 2.25% Convertible Notes. The 2.25% Convertible Notes bear interest at an annual rate of 2.25%, payable semi-annually in arrears on May 1 and November 1 of each year, beginning on May 1, 2025. The Company incurred approximately $ 13.8 million in issuance costs related to the issuance of the 2.25% Convertible Notes. The carrying amount of the 2.25% Convertible Notes as of December 31, 2025 is $ 391.2 million, and included the remaining principal outstanding of $ 402.5 million, net of total unamortized debt discounts and premiums, and deferred debt issuance costs of $ 11.3 million.",
    "Beginning on November 8, 2027, the Company may redeem for cash all or any portion of the 2.25% Convertible Notes, at a repurchase price equal to 100% of the principal amount, plus accrued and unpaid interest, if the last reported sale price per share of the Company’s Class A Common Stock has been at least 130% of the conversion price then in effect for at least 20 trading days (whether or not consecutive) during any 30 consecutive trading day period (including the last trading day of such period) ending on, and including, the trading day immediately preceding the date on which the Company provides a redemption notice.",
    "If certain corporate events that constitute a “fundamental change” (as described below) occur at any time, holders may, subject to certain exceptions, require the Company to purchase their notes in whole or in part for cash at a price equal to 100% of the principal amount of the 2.25% Convertible Notes to be repurchased, plus accrued and unpaid interest, to, but excluding, the fundamental change repurchase date. A fundamental change relates to events such as business combination transactions involving the Company, shareholder approval of liquidation or dissolution of the Company, and certain de-listing events with respect to the Company’s Class A Common Stock."
+  ],
+  "section_evidence": [
+   "Market for Registrant’s Common Equity, Related Stockholder Matters and Issuer Purchases of Equity Securities",
+   "51",
+   "Item 6.",
+   "[Reserved]",
+   "Item 5. Market for Registrant’s Common Equity, Related Stockholder Matters and Issuer Purchases of Equity Securities",
+   "The Company’s certificate of incorporation authorizes 100,000,000 shares of common stock, consisting of 70,000,000 shares of Class A Common Stock and 30,000,000 shares of Class B Common Stock. As of February 2, 2026, the Company has issued 19,664,565 shares of Common Stock, consisting of 18,945,365 shares of Class A Common Stock and 719,200 shares of Class B Common Stock. The Class B Common Stock was issued to Toshiba America Nuclear Energy Corporation and Babcock & Wilcox Investment Company and has the same rights, powers, preferences and restrictions and ranks equally in all matters with the Class A Common Stock, except voting. Holders of Class B Common Stock are currently entitled to elect, in the aggregate, one member of the Board of Directors of the Company, subject to certain holding requirements. Additionally, the Company has reserved 1,900,000 shares of Class A Common Stock under its management incentive plan, of which 547,669 shares were available for future awards as of December 31, 2025, including 158,609 shares associated with awards which terminated or were cancelled without being exercised.",
+   "The Class A Common Stock currently trades on the New York Stock Exchange (“NYSE”) under the symbol “LEU”. On December 4, 2025, Centrus Energy Corp. transferred the listing of its Class A Common Stock to the NYSE from the NYSE American LLC, where the Class A Common Stock was previously listed.",
+   "As of February 2, 2026, there were approximately 636 holders of record and approximately 154,351 beneficial owners of the Company’s Class A Common Stock. As of February 2, 2026, there were two holders of record of the Company’s Class B Common Stock.",
+   "There were no repurchases of shares of our Common Stock pursuant to a share repurchase program in 2025."
   ]
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "common_share_text_requires_period_or_amount_verification"
+ "diagnostic_version": 4,
+ "root_cause": "common_share_text_requires_period_or_amount_verification",
+ "diagnosis": {
+  "category": "possible_parser_gap_or_mixed_scope",
+  "reasons": [
+   "debt_or_convertible",
+   "eps_accounting",
+   "share_exchange_or_issuance"
+  ],
+  "examples": {
+   "debt_or_convertible": "0% Convertible Senior Notes, maturing August 2032 unless repurchased, redeemed or converted",
+   "eps_accounting": "Our ability to make scheduled payments of the principal of, to pay interest on, or to refinance our indebtedness, including our 0% Convertible Notes or 2.25% Convertible Notes, depends on our future performance, which is subject to economic, financial, competitive and other factors beyond our control. In addition, holders of the 0% Convertible Notes and/or 2.25% Convertible Notes will have the right to require us to repurchase their notes for cash upon the occurrence of certain fundamental changes. Upon conversion of the notes, we will be required to make cash payments in respect of the notes being converted. Our business may not continue to generate cash flow from operations in the future s",
+   "share_exchange_or_issuance": "On August 18, 2025, the Company issued, in a Rule 144A offering, the 0% Convertible Notes with an aggregate principal amount of $805.0 million, due August 15, 2032, unless earlier repurchased, redeemed or converted. There are no required principal payments prior to the maturity of the 0% Convertible Notes. The 0% Convertible Notes do not bear regular interest, and the principal amount of the notes will not accrete. The Company incurred approximately $22.5 million in issuance costs for the issuance of the 0% Convertible Notes. Additional terms and conditions of the 0% Convertible Notes are described in Note 8, Debt , of the Consolidated Financial Statements in Part IV of this Annual Report."
+  },
+  "possible_target": [
+   "There were no repurchases of shares of our Common Stock pursuant to a share repurchase program in 2025."
+  ],
+  "unclassified": [
+   "Market for Registrant’s Common Equity, Related Stockholder Matters and Issuer Purchases of Equity Securities",
+   "We are managing our working capital to seek to improve the long-term value of our LEU and Technical Solutions segments and are planning to continue funding the Company’s qualified pension plans because we believe these uses of working capital are in the best interest of all stakeholders. We expect that any other uses of working capital will be undertaken in light of these strategic priorities and will be based on the Company’s determination as to the relative strength of its operating performance and prospects, financial position, and expected liquidity requirements. In addition, we expect that any such other uses of working capital will be subject to compliance with contractual restrictions",
+   "Repurchase Rights"
+  ],
+  "candidate_tags": [],
+  "positive_execution_verified": false
+ }
 }

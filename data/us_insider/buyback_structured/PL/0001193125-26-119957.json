@@ -31,6 +31,7 @@
    "scale": null,
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "F_5ec1cd4a-f925-40b2-983a-e13c3e379af8"
   }
  ],
@@ -52,9 +53,44 @@
    "As of January 31, 2026, the conditions permitting the holders of the 2030 Notes to convert their 2030 Notes, or to require the Company to repurchase the 2030 Notes for cash, had not been met. Therefore, the 2030 Notes are classified as long-term.",
    "The aggregate number of shares of Class A common stock reserved for issuance under the Incentive Plan is the sum of (i) 32,412,802 shares, (ii) any shares that were subject to awards outstanding under the Legacy Incentive Plan as of the effective date of the Incentive Plan and which, following the effectiveness of the Incentive Plan, became or become (as applicable) unused and reacquired in connection with the award expiring, lapsing, terminating, or, being paid out in cash, surrendered, repurchased, cancelled, forfeited, or applied toward the payment of the exercise price or tax withholding obligations under the award, and (iii) an annual increase on the first day of each fiscal year commencing with February 1, 2022 and ending on and including February 1, 2031, of a number of shares equal to 5 % of the aggregate number of shares of Class A and Class B common stock outstanding on the final day of the immediately preceding fiscal year (or such lesser number of shares as is determined by the board of directors). The maximum number of shares of Class A common stock that may be issued pursuant to ISOs granted under the Incentive Plan is 56,963,788 shares.",
    "The Legacy Incentive Plan provided for the early exercise of stock options for certain individuals as determined by the Company’s board of directors. Shares of common stock issued upon early exercises of unvested options are not deemed, for accounting purposes, to be issued until those shares vest according to their respective vesting schedules and accordingly, the consideration received for early exercises is initially recorded as a liability and reclassified to common stock and additional paid-in capital as the underlying awards vest. Stock options that are early exercised are subject to a repurchase option that allows the Company to repurchase within ninety days of an individual’s termination for any reason, any unvested shares of such individual for a repurchase price equal to the lesser of the then-current fair market value of a share and the amount previously paid by the individual for such unvested shares. During the fiscal year ended January 31, 2022, the Company issued 1,838,207 shares of Class A common stock upon the early exercise of unvested stock options. As of January 31, 2026 , the Company had a $ 1.8 million liability recorded for the early exercise of unvested stock options, and the related number of unvested shares subject to repurchase was 183,820 ."
+  ],
+  "section_evidence": [
+   "Item 5. Market for Registrant's Common Equity, Related Stockholder Matters and Issuer Purchases of Equity Securities",
+   "63",
+   "Item 6. [Reserved]",
+   "64",
+   "Item 5. M arket for Registrant's Common Equity, Related Stockholder Matters and Issuer Purchases of Equity Securities",
+   "Market Information",
+   "Our Class A common stock and warrants are listed on the New York Stock Exchange (“NYSE”) under the symbols “PL” and “PL WS,” respectively.",
+   "Holders",
+   "Purchases of Equity Securities by the Issuer and Affiliated Purchasers",
+   "None."
   ]
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "common_share_text_requires_period_or_amount_verification"
+ "diagnostic_version": 4,
+ "root_cause": "common_share_text_requires_period_or_amount_verification",
+ "diagnosis": {
+  "category": "possible_parser_gap_or_mixed_scope",
+  "reasons": [
+   "debt_or_convertible",
+   "share_exchange_or_issuance",
+   "employee_tax_or_equity"
+  ],
+  "examples": {
+   "debt_or_convertible": "In September 2025, we issued $460.0 million in aggregate principal amount of 0.50% Convertible Senior Notes due 2030, pursuant to the Indenture, dated September 12, 2025, between the Company and U.S. Bank Trust Company, National Association, as trustee. The total net proceeds from the offering, after deducting initial purchase discount and issuance costs, was $445.8 million. The 2030 Notes will mature on October 15, 2030, unless earlier repurchased, redeemed, or converted pursuant to their terms. In connection with the 2030 Notes, we entered into privately negotiated capped call transactions (the “Capped Calls Transactions”), which are expected generally to",
+   "share_exchange_or_issuance": "In September 2025, we issued $460.0 million in aggregate principal amount of 0.50% Convertible Senior Notes due 2030, pursuant to the Indenture, dated September 12, 2025, between the Company and U.S. Bank Trust Company, National Association, as trustee. The total net proceeds from the offering, after deducting initial purchase discount and issuance costs, was $445.8 million. The 2030 Notes will mature on October 15, 2030, unless earlier repurchased, redeemed, or converted pursuant to their terms. In connection with the 2030 Notes, we entered into privately negotiated capped call transactions (the “Capped Calls Transactions”), which are expected generally to",
+   "employee_tax_or_equity": "The aggregate number of shares of Class A common stock reserved for issuance under the Incentive Plan is the sum of (i) 32,412,802 shares, (ii) any shares that were subject to awards outstanding under the Legacy Incentive Plan as of the effective date of the Incentive Plan and which, following the effectiveness of the Incentive Plan, became or become (as applicable) unused and reacquired in connection with the award expiring, lapsing, terminating, or, being paid out in cash, surrendered, repurchased, cancelled, forfeited, or applied toward the payment of the exercise price or tax withholding obligations under the award, and (iii) an annual increase on the first day of each fiscal year commen"
+  },
+  "possible_target": [],
+  "unclassified": [
+   "Additionally, holders of the 2030 Notes have the right to require us to repurchase the 2030 Notes upon the occurrence of a fundamental change (as defined in the Indenture governing our 2030 Notes) prior to the maturity date at a repurchase price equal to 100% of the principal amount of such 2030 Notes to be repurchased, plus any accrued and unpaid interest to, but excluding, the fundamental change repurchase date for such 2030 Notes. If the 2030 Notes have not previously been converted or repurchased, we will be required to repay the 2030 Notes in cash at maturity.",
+   "Purchases of Equity Securities by the Issuer and Affiliated Purchasers",
+   "Upon the occurrence of a fundamental change (as defined in the Indenture) prior to October 15, 2030, holders may require the Company to repurchase all or a portion of the 2030 Notes for cash at a price equal to 100 % of the principal amount of the 2030 Notes to be repurchased, plus any accrued and unpaid interest to, but excluding, the fundamental change repurchase date."
+  ],
+  "candidate_tags": [
+   "pl:SharesSubjectToRepurchaseUponEarlyExerciseOfUnvestedStockOptions"
+  ],
+  "positive_execution_verified": false
+ }
 }

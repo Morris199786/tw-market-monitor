@@ -162,8 +162,33 @@
     "fact_id": "c145745861"
    },
    "period_scope": "as_of"
+  },
+  {
+   "ticker": "AXTI",
+   "kind": "shares",
+   "value": 0,
+   "unit": "shares",
+   "end": "2026-03-31",
+   "period_scope": "quarter",
+   "filed": "2026-05-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/1051627/000143774926017054/axti20260331_10q.htm",
+   "accession": "0001437749-26-017054",
+   "source": "sec_explicit_equity_zero",
+   "basis": "reported_repurchase",
+   "taxonomy": "filing",
+   "tag": "explicit_zero",
+   "evidence": "In the quarter ended March 31, 2026 and 2025 , we did not repurchase any of our outstanding common stock."
   }
  ],
- "diagnostic_version": 3,
- "root_cause": "verified_evidence_present"
+ "diagnostic_version": 4,
+ "root_cause": "verified_evidence_present",
+ "diagnosis": {
+  "category": "evidence_extracted",
+  "reasons": [
+   "sec_explicit_equity_zero",
+   "sec_filing_text",
+   "sec_inline_xbrl_recovery"
+  ],
+  "positive_execution_verified": false
+ }
 }

@@ -36,6 +36,7 @@
    "scale": "3",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-258"
   },
   {
@@ -60,6 +61,7 @@
    "scale": "3",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-259"
   },
   {
@@ -79,6 +81,7 @@
    "scale": "3",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-260"
   }
  ],
@@ -93,9 +96,30 @@
    "Repurchase of common stock upon termination",
    "Proceeds from exercises of stock options, net of repurchases",
    "Potentially dilutive securities include dilutive common stock from assumed exercise of stock options, RSUs, Warrants, and Employee Stock Purchase Plan (“ESPP”) shares using the treasury stock method. Under the treasury stock method, potential shares outstanding are not included in the computation of diluted net income per share if their effect is anti-dilutive. Anti-dilutive potential shares are as follows (in thousands):"
-  ]
+  ],
+  "section_evidence": []
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "common_share_text_requires_period_or_amount_verification"
+ "diagnostic_version": 4,
+ "root_cause": "common_share_text_requires_period_or_amount_verification",
+ "diagnosis": {
+  "category": "possible_parser_gap_or_mixed_scope",
+  "reasons": [
+   "employee_tax_or_equity",
+   "eps_accounting"
+  ],
+  "examples": {
+   "employee_tax_or_equity": "Proceeds from exercises of stock options, net of repurchases",
+   "eps_accounting": "Potentially dilutive securities include dilutive common stock from assumed exercise of stock options, RSUs, Warrants, and Employee Stock Purchase Plan (“ESPP”) shares using the treasury stock method. Under the treasury stock method, potential shares outstanding are not included in the computation of diluted net income per share if their effect is anti-dilutive. Anti-dilutive potential shares are as follows (in thousands):"
+  },
+  "possible_target": [
+   "Repurchase of common stock upon termination"
+  ],
+  "unclassified": [],
+  "candidate_tags": [
+   "us-gaap:StockRepurchasedAndRetiredDuringPeriodShares",
+   "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue"
+  ],
+  "positive_execution_verified": false
+ }
 }

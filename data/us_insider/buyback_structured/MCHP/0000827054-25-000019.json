@@ -221,8 +221,34 @@
     "fact_id": "f-1029"
    },
    "period_scope": "as_of"
+  },
+  {
+   "ticker": "MCHP",
+   "kind": "shares",
+   "value": 0,
+   "unit": "shares",
+   "end": "2024-12-31",
+   "period_scope": "quarter",
+   "filed": "2025-02-06",
+   "url": "https://www.sec.gov/Archives/edgar/data/827054/000082705425000019/mchp-20241231.htm",
+   "accession": "0000827054-25-000019",
+   "source": "sec_explicit_equity_zero",
+   "basis": "reported_repurchase",
+   "taxonomy": "filing",
+   "tag": "explicit_zero",
+   "evidence": "There were no repurchases of common stock during the three months ended December 31, 2024."
   }
  ],
- "diagnostic_version": 3,
- "root_cause": "verified_evidence_present"
+ "diagnostic_version": 4,
+ "root_cause": "verified_evidence_present",
+ "diagnosis": {
+  "category": "evidence_extracted",
+  "reasons": [
+   "sec_explicit_equity_zero",
+   "sec_filing_text",
+   "sec_inline_xbrl",
+   "sec_inline_xbrl_recovery"
+  ],
+  "positive_execution_verified": false
+ }
 }

@@ -105,9 +105,49 @@
    "Shares issued under the 2023 Incentive Stock Plan will be funded out of treasury shares, except to the extent there are insufficient treasury shares, in which case new shares will be issued. We believe we currently have adequate treasury shares to satisfy these issuances during 2025.",
    "Treasury Stock",
    "On October 30, 2024, we issued 129,375,000 shares of common stock, $ 5.00 par value per share, from shares held in Treasury Stock. As a result of the transaction, we received cash proceeds of $ 18,181 , net of underwriting fees and other issuance costs."
+  ],
+  "section_evidence": [
+   "Market for Registrant’s Common Equity, Related Stockholder Matters and Issuer Purchases of Equity Securities",
+   "23",
+   "Item 6.",
+   "[Reserved]",
+   "Item 5. Market for Registrant’s Common Equity, Related Stockholder Matters and Issuer Purchases of Equity Securities",
+   "The principal market for our common stock is the New York Stock Exchange where it trades under the symbol BA. As of January 27, 2025, there were 80,843 common shareholders of record.",
+   "Issuer Purchases of Equity Securities",
+   "The following table provides information about purchases we made during the quarter ended December 31, 2024, of our common stock, which is registered by us pursuant to Section 12 of the Exchange Act:",
+   "(Dollars in millions, except per share data)",
+   "(a)",
+   "(1) A total of 65,997 shares were transferred to us from employees in satisfaction of minimum tax withholding obligations associated with the vesting of restricted stock units during the period. We did not purchase any shares of our common stock in the open market pursuant to a repurchase program."
   ]
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "table_requires_security_period_or_unit_verification"
+ "diagnostic_version": 4,
+ "root_cause": "table_requires_security_period_or_unit_verification",
+ "diagnosis": {
+  "category": "possible_parser_gap_or_mixed_scope",
+  "reasons": [
+   "employee_tax_or_equity",
+   "balance_only",
+   "share_exchange_or_issuance",
+   "debt_or_convertible",
+   "eps_accounting"
+  ],
+  "examples": {
+   "employee_tax_or_equity": "(1) A total of 65,997 shares were transferred to us from employees in satisfaction of minimum tax withholding obligations associated with the vesting of restricted stock units during the period. We did not purchase any shares of our common stock in the open market pursuant to a repurchase program.",
+   "balance_only": "Treasury stock, at cost",
+   "share_exchange_or_issuance": "Treasury shares issued for 401(k) contribution",
+   "debt_or_convertible": "Diluted earnings per share is calculated by taking net earnings attributable to Boeing shareholders, less Mandatory convertible preferred stock dividends accumulated during the period and earnings available to participating securities, divided by the diluted weighted average common shares outstanding. Diluted weighted average common shares outstanding is calculated using the treasury stock method for share-based compensation awards and the if-converted method for mandatory convertible preferred shares.",
+   "eps_accounting": "Diluted earnings per share is calculated by taking net earnings attributable to Boeing shareholders, less Mandatory convertible preferred stock dividends accumulated during the period and earnings available to participating securities, divided by the diluted weighted average common shares outstanding. Diluted weighted average common shares outstanding is calculated using the treasury stock method for share-based compensation awards and the if-converted method for mandatory convertible preferred shares."
+  },
+  "possible_target": [
+   "(1) A total of 65,997 shares were transferred to us from employees in satisfaction of minimum tax withholding obligations associated with the vesting of restricted stock units during the period. We did not purchase any shares of our common stock in the open market pursuant to a repurchase program."
+  ],
+  "unclassified": [
+   "Market for Registrant’s Common Equity, Related Stockholder Matters and Issuer Purchases of Equity Securities",
+   "Contingent repurchase commitments",
+   "Contingent Repurchase Commitments In conjunction with signing a definitive agreement for the sale of commercial aircraft, we have entered into contingent repurchase commitments with certain customers wherein we agree to repurchase the sold aircraft at a specified price, generally 10 to 15 years after delivery. Our repurchase of the aircraft is contingent upon entering into a mutually acceptable agreement for the sale of additional new aircraft in the future. The commercial aircraft repurchase price specified in contingent repurchase commitments is generally lower than the expected fair value at the specified repurchase date. Estimated proceeds from collateral/recourse in the table above repr"
+  ],
+  "candidate_tags": [],
+  "positive_execution_verified": false
+ }
 }

@@ -40,6 +40,7 @@
    "scale": "0",
    "sign": "-",
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "f-323"
   }
  ],
@@ -52,9 +53,25 @@
   "tables": [],
   "passages": [
    "The Company uses the treasury stock method and the average market price per share during the period for calculating any potential dilutive effect of its equity instruments. The average stock price for the three and six months ended March 29, 2025 was $ 25.58 and $ 27.06 , respectively. For the three months ended March 29, 2025, there were 5.9 million potentially dilutive common stock equivalents related to the RSUs which would have been included in the diluted EPS calculation, and"
-  ]
+  ],
+  "section_evidence": []
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "common_share_text_requires_period_or_amount_verification"
+ "diagnostic_version": 4,
+ "root_cause": "common_share_text_requires_period_or_amount_verification",
+ "diagnosis": {
+  "category": "possible_parser_gap_or_mixed_scope",
+  "reasons": [
+   "eps_accounting"
+  ],
+  "examples": {
+   "eps_accounting": "The Company uses the treasury stock method and the average market price per share during the period for calculating any potential dilutive effect of its equity instruments. The average stock price for the three and six months ended March 29, 2025 was $ 25.58 and $ 27.06 , respectively. For the three months ended March 29, 2025, there were 5.9 million potentially dilutive common stock equivalents related to the RSUs which would have been included in the diluted EPS calculation, and"
+  },
+  "possible_target": [],
+  "unclassified": [],
+  "candidate_tags": [
+   "us-gaap:StockRepurchasedAndRetiredDuringPeriodShares"
+  ],
+  "positive_execution_verified": false
+ }
 }

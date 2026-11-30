@@ -30,9 +30,40 @@
    "OUTSTANDING SHARES, NET OF TREASURY STOCK",
    "Treasury Stock",
    "During 1999 and 1998, the Company funded the purchase by a trustee of an aggregate of approximately 87 thousand ordinary Tower shares. These shares are classified as treasury shares."
+  ],
+  "section_evidence": [
+   "PURCHASES OF EQUITY SECURITIES BY THE ISSUER AND AFFILIATED PURCHASERS",
+   "84",
+   "ITEM 16F.",
+   "CHANGE IN REGISTRANT'S CERTIFYING ACCOUNTANT",
+   "ITEM 16E . PURCHASES OF EQUITY SECURITIES BY THE ISSUER AND AFFILIATED PURCHASERS",
+   "Not applicable.",
+   "ITEM 16F . CHANGE IN REGISTRANT'S CERTIFYING ACCOUNTANT"
   ]
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "common_share_text_requires_period_or_amount_verification"
+ "diagnostic_version": 4,
+ "root_cause": "common_share_text_requires_period_or_amount_verification",
+ "diagnosis": {
+  "category": "possible_parser_gap_or_mixed_scope",
+  "reasons": [
+   "employee_tax_or_equity",
+   "balance_only"
+  ],
+  "examples": {
+   "employee_tax_or_equity": "We currently intend to use our future cash and earnings, along with our existing cash balance and deposits, to finance our growth and acquisition strategy, capacity expansion, ongoing operations, and other business and operational needs, including the $920 million capital expenditure plan in order to support our SiPho and SiGe capability and capacity growth at Fabs 2, 3, 7, and 9, the possible expansion of the 300mm capacity and capabilities build-out in a new shell in Uozu, Japan, adjacent to Fab 7 (subject to METI subsidies and other considerations), and the additional equipment for the Agrate facility. Therefore, we do not anticipate paying dividends in the foreseeable future. We may, how",
+   "balance_only": "Treasury stock, at cost - 87 shares"
+  },
+  "possible_target": [
+   "We currently intend to use our future cash and earnings, along with our existing cash balance and deposits, to finance our growth and acquisition strategy, capacity expansion, ongoing operations, and other business and operational needs, including the $920 million capital expenditure plan in order to support our SiPho and SiGe capability and capacity growth at Fabs 2, 3, 7, and 9, the possible expansion of the 300mm capacity and capabilities build-out in a new shell in Uozu, Japan, adjacent to Fab 7 (subject to METI subsidies and other considerations), and the additional equipment for the Agrate facility. Therefore, we do not anticipate paying dividends in the foreseeable future. We may, how",
+   "We currently intend to use our future cash and earnings, along with our existing cash balance and deposits, to finance our growth and acquisition strategy, capacity expansion, ongoing operations, and our other business and operational needs, including the buildout of the Agrate facility, the $920 million capital expenditure plan described above, primarily to support our SiPho and SiGe capability and capacity growth in Fabs 2, 3, 7 and 9, and the potential new fab shell build-out in Japan (subject to METI subsidies and other considerations) described above. Therefore, we do not anticipate paying dividends in the foreseeable future. We may, however, use our existing cash balance and/or future "
+  ],
+  "unclassified": [
+   "PURCHASES OF EQUITY SECURITIES BY THE ISSUER AND AFFILIATED PURCHASERS",
+   "OUTSTANDING SHARES, NET OF TREASURY STOCK",
+   "During 1999 and 1998, the Company funded the purchase by a trustee of an aggregate of approximately 87 thousand ordinary Tower shares. These shares are classified as treasury shares."
+  ],
+  "candidate_tags": [],
+  "positive_execution_verified": false
+ }
 }

@@ -95,9 +95,32 @@
   "passages": [
    "Purchases of Equity Securities by the Issuer and Affiliated Purchasers",
    "(1) The shares disclosed in this column were not repurchased in connection with a publicly announced plan or program, and no such plan or program has been announced. Such repurchases were made in connection with common stock withheld to satisfy tax withholding obligations related to the vesting of restricted stock units."
+  ],
+  "section_evidence": [
+   "Purchases of Equity Securities by the Issuer and Affiliated Purchasers",
+   "Period",
+   "Total number of shares (or units) purchased (1)",
+   "Average price paid per share (or unit)"
   ]
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "table_requires_security_period_or_unit_verification"
+ "diagnostic_version": 4,
+ "root_cause": "table_requires_security_period_or_unit_verification",
+ "diagnosis": {
+  "category": "possible_parser_gap_or_mixed_scope",
+  "reasons": [
+   "employee_tax_or_equity"
+  ],
+  "examples": {
+   "employee_tax_or_equity": "(1) The shares disclosed in this column were not repurchased in connection with a publicly announced plan or program, and no such plan or program has been announced. Such repurchases were made in connection with common stock withheld to satisfy tax withholding obligations related to the vesting of restricted stock units."
+  },
+  "possible_target": [
+   "(1) The shares disclosed in this column were not repurchased in connection with a publicly announced plan or program, and no such plan or program has been announced. Such repurchases were made in connection with common stock withheld to satisfy tax withholding obligations related to the vesting of restricted stock units."
+  ],
+  "unclassified": [
+   "Purchases of Equity Securities by the Issuer and Affiliated Purchasers"
+  ],
+  "candidate_tags": [],
+  "positive_execution_verified": false
+ }
 }

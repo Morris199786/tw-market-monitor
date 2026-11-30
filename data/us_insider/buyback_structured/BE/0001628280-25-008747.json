@@ -31,6 +31,7 @@
    "scale": "3",
    "sign": null,
    "format": "ixt:fixed-zero",
+   "nil": null,
    "fact_id": "f-586"
   },
   {
@@ -50,6 +51,7 @@
    "scale": "3",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "f-587"
   },
   {
@@ -69,6 +71,7 @@
    "scale": "3",
    "sign": null,
    "format": "ixt:fixed-zero",
+   "nil": null,
    "fact_id": "f-588"
   },
   {
@@ -96,6 +99,7 @@
    "scale": "-2",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-731"
   },
   {
@@ -115,6 +119,7 @@
    "scale": "6",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-1023"
   },
   {
@@ -134,6 +139,7 @@
    "scale": "6",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-1024"
   },
   {
@@ -161,6 +167,7 @@
    "scale": "-2",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-1370"
   }
  ],
@@ -193,9 +200,51 @@
    "Due to our repurchase option on the old PPA V Energy Servers, we concluded there was no transfer of control of the old PPA V Energy Servers upon sale of the membership interest to the financier. Accordingly, we continued to recognize the old PPA Energy Servers, despite the legal ownership of such assets having been transferred under the MIPA. We assessed the recorded assets for impairment. The carrying amount of the PPA V property, plant and equipment was determined to be not recoverable as the net undiscounted cash flows were less than the carrying amounts for PPA V property, plant and equipment. Therefore, we recognized the asset impairment charge as electricity cost, consistent with our depreciation expense classification for property, plant and equipment under leases.",
    "Under the EPC Agreement, Bloom has a right to repurchase the old Energy Server systems. Due to such repurchase right, we concluded there was no transfer of control of the old Energy Server systems upon sale of the SPV to the new financier. Consequently, the sale of the old Energy Server systems was recorded as a sales-type lease. Accordingly, we derecognized the old Energy Server systems with the carrying amount of $ 1.5 million, as determined at the time of the Buyout, resulting in the selling profit from the sales-type lease of $ 3.6 million, which was recorded in other income (expense), net on our consolidated statements of operations. Instead of recording the respective lease receivable for the sales-type lease, we adjusted customer deposits received from the new financier as part of the EPC Agreement by $ 5.1 million. The sales-type lease will have a term ending upon completion of the old Energy Server systems Repowering, which is expected to be completed by the end of the second quarter of fiscal year 2025.",
    "Net loss per share (diluted) is computed by using (i) the if-converted method when calculating the potentially dilutive effect, if any, of our convertible notes, and our redeemable convertible preferred stock, and (ii) the treasury stock method when calculating the potentially dilutive effect, if any, of our outstanding stock options and awards, and shares issued in conjunction with the Company’s ESPP. Net loss per share (diluted) available to common stockholders is then calculated by dividing the resulting adjusted net loss available to common stockholders by the combined weighted-average number of fully diluted common shares outstanding. There were no adjustments to net loss available to common stockholders (diluted). Equally, there were no adjustments to the weighted average number of outstanding shares of common stock (basic) in arriving at the weighted average number of outstanding shares (diluted), as such adjustments would have been antidilutive."
+  ],
+  "section_evidence": [
+   "Item 5 — Market for Registrants’ Common Equity, Related Stockholder Matters and Issuer Purchases of Equity Securities",
+   "46",
+   "Item 6 — [Reserved]",
+   "47",
+   "ITEM 5 — MARKET FOR REGISTRANT’S COMMON EQUITY, RELATED STOCKHOLDERS MATTERS AND ISSUER PURCHASES OF EQUITY SECURITIES",
+   "Our Class A common stock is listed on The New York Stock Exchange (“NYSE”) under the symbol “BE.” On February 24, 2025, there were 520 registered holders of record of our Class A common stock.",
+   "We have not declared or paid any cash dividends on our capital stock and do not intend to pay any cash dividends in the foreseeable future.",
+   "STOCK PERFORMANCE GRAPH",
+   "Issuer’s Purchases of Equity Securities",
+   "None.",
+   "ITEM 6 — [RESERVED]"
   ]
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "common_share_text_requires_period_or_amount_verification"
+ "diagnostic_version": 4,
+ "root_cause": "common_share_text_requires_period_or_amount_verification",
+ "diagnosis": {
+  "category": "possible_parser_gap_or_mixed_scope",
+  "reasons": [
+   "debt_or_convertible",
+   "share_exchange_or_issuance",
+   "loan_or_financial_asset",
+   "employee_tax_or_equity",
+   "eps_accounting"
+  ],
+  "examples": {
+   "debt_or_convertible": "Upon the occurrence of certain events to us, including a change in control, a significant asset sale or merger or similar transaction, our liquidation or dissolution or the cessation of our stock exchange listing, each of which may constitute a fundamental change under the outstanding notes, holders of certain of the notes have the right to cause us to repurchase for cash any or all of such outstanding notes. We cannot provide assurance that we would have sufficient liquidity to repurchase such notes. Furthermore, our financing and debt agreements contain events of default. If an event of default were to occur, the trustee or the lenders could, among other things, terminate their commitments",
+   "share_exchange_or_issuance": "On May 29, 2024, we issued the 3% Green Notes due June 2029 in an aggregate principal amount of $402.5 million due June 2029, unless earlier repurchased, redeemed or converted, less the initial purchasers’ discount of $12.1 million and other issuance costs of $0.7 million, resulting in net cash proceeds of $389.7 million. On May 29, 2024, we used approximately $141.8 million of the net proceeds from this issuance to repurchase $115.0 million, or 50%, of the outstanding principal amount of our 2.5% Green Convertible Senior Notes due August 2025 (the “2.5% Green Notes”) in privately negotiated transactions. The repurchase amount equaled 122.6% of the principal amount repurchased plus related a",
+   "loan_or_financial_asset": "On May 29, 2024, we issued the 3 % Green Convertible Senior Notes (the “ 3 % Green Notes due June 2029”) in an aggregate principal amount of $ 402.5 million due June 2029, unless earlier repurchased, redeemed or converted, resulting in net cash proceeds of $ 389.7 million. On May 29, 2024, we used approximately $ 141.8 million of the net cash proceeds from this issuance to repurchase $ 115.0 million, or 50 %, of the outstanding principal amount of our 2.5 % Green Convertible Senior Notes due August 2025 (the “ 2.5 % Green Notes”) in privately negotiated transactions. The repurchase amount equaled 122.6 % of the principal amount repurchased, plus related accrued and unpaid interest. For more ",
+   "employee_tax_or_equity": "Net loss per share (diluted) is computed by using (i) the if-converted method when calculating the potentially dilutive effect, if any, of our convertible notes, and our redeemable convertible preferred stock, and (ii) the treasury stock method when calculating the potentially dilutive effect, if any, of our outstanding stock options and awards, and shares issued in conjunction with the Company’s ESPP. Net loss per share (diluted) available to common stockholders is then calculated by dividing the resulting adjusted net loss available to common stockholders by the combined weighted-average number of fully diluted common shares outstanding. There were no adjustments to net loss available to c",
+   "eps_accounting": "Net loss per share (diluted) is computed by using (i) the if-converted method when calculating the potentially dilutive effect, if any, of our convertible notes, and our redeemable convertible preferred stock, and (ii) the treasury stock method when calculating the potentially dilutive effect, if any, of our outstanding stock options and awards, and shares issued in conjunction with the Company’s ESPP. Net loss per share (diluted) available to common stockholders is then calculated by dividing the resulting adjusted net loss available to common stockholders by the combined weighted-average number of fully diluted common shares outstanding. There were no adjustments to net loss available to c"
+  },
+  "possible_target": [],
+  "unclassified": [
+   "Our technology is moving faster than the regulatory process in many instances and there are inconsistencies between how we are regulated in different jurisdictions. It is possible that regulators could delay or prevent us from conducting our business in some way pending agreement on, and compliance with, shifting regulatory requirements. Such actions could delay the installation of our products, could result in penalties, could require modification or replacement or could trigger claims of performance warranties and defaults under customer contracts that could require us to repurchase equipment, any of which could adversely affect our business, financial performance, and brand and reputation",
+   "Issuer’s Purchases of Equity Securities",
+   "Interest expense for the year ended December 31, 2024, decreased by $45.7 million, as compared to the prior year period. The decrease was primarily as a result of the redemption on June 1, 2023, of the 10.25% Senior Secured Notes due March 2027, the repayment of the 3.04% Senior Secured Notes due June 2031, on August 24, 2023, and the partial repurchase of the 2.5% Green Notes, on May 29, 2024. The decrease was partially offset by an increase in interest expense related to the 3% Green Notes due June 2028, and the 3% Green Notes due June 2029, issued on May 16, 2023, and May 29, 2024, respectively."
+  ],
+  "candidate_tags": [
+   "be:DebtInstrumentRepurchasedNotesPercentage",
+   "be:PaymentsForRepurchaseOfEnergyServers",
+   "us-gaap:PaymentsForRepurchaseOfConvertiblePreferredStock"
+  ],
+  "positive_execution_verified": false
+ }
 }

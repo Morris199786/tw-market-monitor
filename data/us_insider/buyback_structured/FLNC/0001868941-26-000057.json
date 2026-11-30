@@ -33,9 +33,43 @@
    "The 2030 Convertible Senior Notes are senior unsecured obligations of the Company and accrue interest at a rate of 2.25 % per year, payable semi-annually in arrears, on June 15 and December 15 of each year, beginning on June 15, 2025. The 2030 Convertible Senior Notes will mature on June 15, 2030, unless earlier converted, redeemed, or repurchased. The 2030 Convertible Senior Notes have an initial conversion rate of 46.8472 shares of the Company’s Class A common stock per $1,000 principal amount of 2030 Convertible Senior Notes, which represents an initial conversion price of approximately $ 21.35 per share of the Company’s Class A common stock. The conversion rate is subject to customary adjustments upon the occurrence of certain events but will not be adjusted for any accrued and unpaid interest. If a “make-whole fundamental change” (as defined in the Indenture) occurs, then the Company will in certain circumstances increase the conversion rate for a specified period of time.",
    "No sinking fund is required to be provided for the 2030 Convertible Senior Notes. If a “fundamental change” (as defined in the Indenture) occurs prior to the maturity date of the 2030 Convertible Senior Notes, holders may require the Company to repurchase all or a portion of their 2030 Convertible Senior Notes at a cash repurchase price equal to 100% of the principal amount of the 2030 Convertible Senior Notes to be repurchased, plus any accrued and unpaid interest to, but excluding, the “fundamental change repurchase date” (as defined in the Indenture).",
    "The 2030 Convertible Senior Notes are senior unsecured obligations of the Parent Company and accrue interest at a rate of 2.25 % per year, payable semi-annually in arrears, on June 15 and December 15 of each year, beginning on June 15, 2025. The 2030 Convertible Senior Notes will mature on June 15, 2030, unless earlier converted, redeemed, or repurchased. The 2030 Convertible Senior Notes have an initial conversion rate of 46.8472 shares of the Parent Company’s Class A common stock per $1,000 principal amount of 2030 Convertible Senior Notes, which represents an initial conversion price of approximately $ 21.35 per share of the Parent Company’s Class A common stock. The conversion rate is subject to customary adjustments upon the occurrence of certain events but will not be adjusted for any accrued and unpaid interest. If a “make-whole fundamental change” (as defined in the Indenture) occurs, then the Parent Company will in certain circumstances increase the conversion rate for a specified period of time."
+  ],
+  "section_evidence": [
+   "Market for Registrant's Common Equity, Related Stockholder Matters and Issuer Purchases of Equity Securities",
+   "72",
+   "Item 6.",
+   "[Reserved]",
+   "ITEM 5. MARKET FOR REGISTRANT’S COMMON EQUITY, RELATED STOCKHOLDER MATTERS AND ISSUER PURCHASES OF EQUITY SECURITIES",
+   "Market Information",
+   "Our Class A common stock has been listed on the Nasdaq Global Select Market under the symbol “FLNC” since October 28, 2021. Prior to that date, there was no public market for our Class A common stock.",
+   "Our Class B-1 common stock and Class B-2 common stock are not traded in any public market.",
+   "Issuer Purchases of Equity Securities",
+   "None.",
+   "Performance Graph"
   ]
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "common_share_text_requires_period_or_amount_verification"
+ "diagnostic_version": 4,
+ "root_cause": "common_share_text_requires_period_or_amount_verification",
+ "diagnosis": {
+  "category": "possible_parser_gap_or_mixed_scope",
+  "reasons": [
+   "share_exchange_or_issuance",
+   "debt_or_convertible",
+   "balance_only"
+  ],
+  "examples": {
+   "share_exchange_or_issuance": "As of September 30, 2026, the Continuing Equity Owners control approximately 74.3% of the combined voting power of our common stock through their ownership of both Class A common stock and Class B-1 common stock. The Continuing Equity Owners have the ability to substantially influence our corporate management and affairs through their ownership, including, subject to applicable law, and the voting arrangements, to elect a majority of the members of our board of directors. The directors so elected have the ability to control actions to be taken by our board of directors, including amendments to our amended and restated certificate of incorporation and amended and restated bylaws and approval ",
+   "debt_or_convertible": "Certain provisions in the 2030 Convertible Senior Notes and its Indenture could make a third-party attempt to acquire us more difficult or expensive. For example, if a takeover constitutes a “fundamental change”, then noteholders will have the right to require us to repurchase their 2030 Convertible Senior Notes for cash. In addition, if a takeover constitutes a “make-whole fundamental change” (as defined in the Indenture), then we may be required to temporarily increase the conversion rate. In either case, and in other cases, our obligations under the 2030 Convertible Senior Notes and the Indenture could increase the cost of acquiring us or otherwise discourage a third party from acquiring ",
+   "balance_only": "Treasury stock, at cost"
+  },
+  "possible_target": [
+   "As of September 30, 2026, the Continuing Equity Owners control approximately 74.3% of the combined voting power of our common stock through their ownership of both Class A common stock and Class B-1 common stock. The Continuing Equity Owners have the ability to substantially influence our corporate management and affairs through their ownership, including, subject to applicable law, and the voting arrangements, to elect a majority of the members of our board of directors. The directors so elected have the ability to control actions to be taken by our board of directors, including amendments to our amended and restated certificate of incorporation and amended and restated bylaws and approval "
+  ],
+  "unclassified": [
+   "Market for Registrant's Common Equity, Related Stockholder Matters and Issuer Purchases of Equity Securities"
+  ],
+  "candidate_tags": [],
+  "positive_execution_verified": false
+ }
 }

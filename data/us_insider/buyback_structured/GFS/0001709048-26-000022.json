@@ -36,6 +36,7 @@
    "scale": "6",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-403"
   },
   {
@@ -60,6 +61,7 @@
    "scale": "6",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-404"
   },
   {
@@ -84,6 +86,7 @@
    "scale": "6",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-405"
   },
   {
@@ -103,6 +106,7 @@
    "scale": "6",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-406"
   },
   {
@@ -122,6 +126,7 @@
    "scale": "6",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-1387"
   },
   {
@@ -141,6 +146,7 @@
    "scale": "0",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-1388"
   },
   {
@@ -159,6 +165,7 @@
    "scale": "6",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-1389"
   },
   {
@@ -177,6 +184,7 @@
    "scale": "6",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-1965"
   }
  ],
@@ -227,9 +235,57 @@
    "Share repurchase and cancellation – When the Company repurchases and cancels its own equity shares (treasury shares), the amount of consideration, including directly attributable costs, is recognized as a deduction of equity. This is deducted against the issued ordinary share capital based on the par value of shares cancelled and the additional paid-in capital for the remaining amount.",
    "Share Capital – On May 22, 2024, the Company announced a share repurchase of 3.9 million ordinary shares from MTIC, a majority shareholder, at the price of $ 50.75 per share, for an aggregate purchase amount of $ 200 million. We completed the share repurchase on May 28, 2024.",
    "Share Repurchase - On February 11, 2026, the Company announced that its Board of Directors approved a share repurchase authorization of up to $ 500 million of its common stock. Under the repurchase authorization, GF may purchase shares of its common stock on a discretionary basis from time to time through open market repurchases, in privately negotiated transactions, through purchases made in compliance with Rule 10b-18 and/or Rule 10b5-1 under the Exchange Act, or other means. The actual timing and amount of any share repurchases remains subject to a variety of factors, including stock price, trading volume, market conditions, compliance with applicable legal requirements, and other general business considerations. The authorization does not require GF to repurchase any specific number of shares of common stock. The authorization is valid for an initial period of 12 months and may be modified, suspended or terminated at any time."
+  ],
+  "section_evidence": [
+   "PURCHASES OF EQUITY SECURITIES BY THE ISSUER AND AFFILIATED PURCHASERS",
+   "74",
+   "ITEM 16F.",
+   "CHANGE IN REGISTRANT’S CERTIFYING ACCOUNTANT",
+   "Cash used in investing activities was $1.3 billion for the year ended December 31, 2025, compared to cash used in investing activities of $1.1 billion for the year ended December 31, 2024, reflecting a $149 million increase. The year-over-year change was primarily attributable to a $613 million increase in cash paid for acquisitions, $97 million higher purchases of property, plant and equipment and intangible assets and a $59 million increase in purchases of equity securities. These changes were offset by a $258 million decrease in purchases of marketable securities, $138 million increase in proceeds from government grants, $114 million increase in proceeds from the sales of property, plant and equipment, primarily related to tool sales, and $110 million higher proceeds from the sales and maturities of marketable securities.",
+   "Financing Activities",
+   "Cash used in financing activities was $845 million for the year ended December 31, 2025, compared to cash used in financing activities of $785 million for the year ended December 31, 2024, reflecting a $60 million increase. The year-over-year increase was due to higher repayments of debt and finance lease obligations of $223 million, a $28 million decrease in proceeds from issuance of equity instruments, net of taxes paid, and $11 million decrease in net proceeds from borrowings. These were offset by the purchase of treasury stock for $200 million in 2024.",
+   "Contractual Obligations",
+   "ITEM 16E. PURCHASES OF EQUITY SECURITIES BY THE ISSUER AND AFFILIATED PURCHASERS",
+   "Period",
+   "Total number of shares ordinary shares",
+   "Average price paid per ordinary share",
+   "We made no repurchases of our securities during the period covered by this Annual Report.",
+   "Purchases of equity securities",
+   "( 59 )",
+   "—"
   ]
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "table_requires_security_period_or_unit_verification"
+ "diagnostic_version": 4,
+ "root_cause": "table_requires_security_period_or_unit_verification",
+ "diagnosis": {
+  "category": "possible_parser_gap_or_mixed_scope",
+  "reasons": [
+   "share_exchange_or_issuance",
+   "balance_only"
+  ],
+  "examples": {
+   "share_exchange_or_issuance": "Cash used in financing activities was $845 million for the year ended December 31, 2025, compared to cash used in financing activities of $785 million for the year ended December 31, 2024, reflecting a $60 million increase. The year-over-year increase was due to higher repayments of debt and finance lease obligations of $223 million, a $28 million decrease in proceeds from issuance of equity instruments, net of taxes paid, and $11 million decrease in net proceeds from borrowings. These were offset by the purchase of treasury stock for $200 million in 2024.",
+   "balance_only": "Treasury shares"
+  },
+  "possible_target": [
+   "We cannot guarantee that our stock repurchase program will be fully consummated or that it will enhance long-term stockholder value.",
+   "In February 2026, we announced that our Board of Directors approved a share repurchase authorization of up to $500 million of our ordinary shares. The authorization is valid for an initial period of 12 months and may be modified, suspended or terminated at any time. Our repurchase program does not require us to repurchase any specific dollar amount or to acquire any specific number of ordinary shares. We cannot guarantee that the program will be fully consummated or renewed, or that it will enhance long-term stockholder value. The timing and amount of any repurchases, if any, will depend on factors such as our historical and expected business performance and cash and liquidity positions, the",
+   "(1) On May 22, 2024, the Company announced a share repurchase of 3.9 million ordinary shares from MTIC, a majority shareholder, at the price of $50.75 per share, for an aggregate purchase amount of $200 million. We completed the share repurchase on May 28, 2024, following which the shares were cancelled."
+  ],
+  "unclassified": [
+   "PURCHASES OF EQUITY SECURITIES BY THE ISSUER AND AFFILIATED PURCHASERS",
+   "In November 2024, the Company entered into a direct funding agreement (the “Direct Funding Agreement”) with the U.S. Department of Commerce for up to $1.5 billion in planned direct funding of Company projects in Malta, New York, and Burlington, Vermont, under the CHIPS and Science Act. These projects will enable us to expand and create new manufacturing capacity and capabilities to securely produce more essential chips for automotive, IoT (including aerospace, defense), and other vital markets. The funding supports three GF projects: expansion of our existing Fab 8 facility, construction of a new state-of-the-art fab on the Fab 8 campus, and modernization of our Fab 9 facility in Burlington,",
+   "Cash used in investing activities was $1.3 billion for the year ended December 31, 2025, compared to cash used in investing activities of $1.1 billion for the year ended December 31, 2024, reflecting a $149 million increase. The year-over-year change was primarily attributable to a $613 million increase in cash paid for acquisitions, $97 million higher purchases of property, plant and equipment and intangible assets and a $59 million increase in purchases of equity securities. These changes were offset by a $258 million decrease in purchases of marketable securities, $138 million increase in proceeds from government grants, $114 million increase in proceeds from the sales of property, plant "
+  ],
+  "candidate_tags": [
+   "gfs:IncreaseDecreaseInNumberOfTreasuryShares",
+   "gfs:ShareRepurchasePricePerShare",
+   "gfs:SharesRepurchasedDuringPeriod",
+   "gfs:ValueOfSharesRepurchased",
+   "ifrs-full:PurchaseOfTreasuryShares",
+   "srt:StockRepurchaseProgramAuthorizedAmount1"
+  ],
+  "positive_execution_verified": false
+ }
 }

@@ -100,9 +100,43 @@
    "Item 5. Market for Registrant’s Common Equity, Related Stockholder Matters and Issuer Purchases of Equity Securities",
    "Purchases of Equity Securities by the Issuer and Affiliated Purchasers",
    "(1) The shares disclosed in this column were not repurchased in connection with a publicly announced plan or program, and no such plan or program has been announced. Such repurchases were made in connection with common stock withheld to satisfy tax withholding obligations related to the vesting of restricted stock units."
+  ],
+  "section_evidence": [
+   "Market for Registrant's Common Equity, Related Stockholder Matters and Issuer Purchases of Equity Securities",
+   "48",
+   "Item 6.",
+   "Reserved",
+   "Item 5. Market for Registrant’s Common Equity, Related Stockholder Matters and Issuer Purchases of Equity Securities",
+   "Market Information",
+   "Our common stock began trading on the New York Stock Exchange on May 10, 2024 under the symbol “OKLO.”",
+   "Holders",
+   "Purchases of Equity Securities by the Issuer and Affiliated Purchasers",
+   "Period",
+   "Total number of shares (or units) purchased (1)",
+   "Average price paid per share (or unit)"
   ]
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "table_requires_security_period_or_unit_verification"
+ "diagnostic_version": 4,
+ "root_cause": "table_requires_security_period_or_unit_verification",
+ "diagnosis": {
+  "category": "possible_parser_gap_or_mixed_scope",
+  "reasons": [
+   "employee_tax_or_equity",
+   "share_exchange_or_issuance"
+  ],
+  "examples": {
+   "employee_tax_or_equity": "Additional financing may not be available on terms favorable to us, if at all. If adequate funds are not available on acceptable terms, we may be unable to invest in future growth opportunities or business strategies and we may be required to delay, scale back, or terminate some or all of our research and development programs, each of which could harm our business, operating results, and financial condition. If we incur debt, the debt holders would have rights senior to holders of our common stock to make claims on our assets, and the terms of any debt could restrict our operations (including our ability to pay dividends on our common stock), limit our ability to incur liens or additional de",
+   "share_exchange_or_issuance": "Additional financing may not be available on terms favorable to us, if at all. If adequate funds are not available on acceptable terms, we may be unable to invest in future growth opportunities or business strategies and we may be required to delay, scale back, or terminate some or all of our research and development programs, each of which could harm our business, operating results, and financial condition. If we incur debt, the debt holders would have rights senior to holders of our common stock to make claims on our assets, and the terms of any debt could restrict our operations (including our ability to pay dividends on our common stock), limit our ability to incur liens or additional de"
+  },
+  "possible_target": [
+   "(1) The shares disclosed in this column were not repurchased in connection with a publicly announced plan or program, and no such plan or program has been announced. Such repurchases were made in connection with common stock withheld to satisfy tax withholding obligations related to the vesting of restricted stock units."
+  ],
+  "unclassified": [
+   "Market for Registrant's Common Equity, Related Stockholder Matters and Issuer Purchases of Equity Securities",
+   "Purchases of Equity Securities by the Issuer and Affiliated Purchasers"
+  ],
+  "candidate_tags": [],
+  "positive_execution_verified": false
+ }
 }

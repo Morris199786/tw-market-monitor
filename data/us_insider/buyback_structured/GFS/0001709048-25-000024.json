@@ -31,6 +31,7 @@
    "scale": "6",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-44"
   },
   {
@@ -50,6 +51,7 @@
    "scale": "0",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-45"
   },
   {
@@ -68,6 +70,7 @@
    "scale": "6",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-46"
   },
   {
@@ -87,6 +90,7 @@
    "scale": "6",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-441"
   },
   {
@@ -106,6 +110,7 @@
    "scale": "6",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-442"
   },
   {
@@ -125,6 +130,7 @@
    "scale": "6",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-443"
   },
   {
@@ -144,6 +150,7 @@
    "scale": "6",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-444"
   },
   {
@@ -163,6 +170,7 @@
    "scale": "6",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-1399"
   },
   {
@@ -182,6 +190,7 @@
    "scale": "0",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-1400"
   },
   {
@@ -200,6 +209,7 @@
    "scale": "6",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-1401"
   },
   {
@@ -219,6 +229,7 @@
    "scale": "6",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-2012"
   },
   {
@@ -238,6 +249,7 @@
    "scale": "0",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-2013"
   },
   {
@@ -256,6 +268,7 @@
    "scale": "6",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-2014"
   }
  ],
@@ -303,9 +316,46 @@
    "Share repurchase and cancellation— When the Company repurchases and cancels its own equity shares (treasury shares), the amount of consideration, including directly attributable costs, is recognized as a deduction of equity. This is deducted against the issued ordinary share capital based on the par value of shares cancelled and the additional paid-in capital for the remaining amount.",
    "In August 2022, the U.S. Inflation Reduction Act (the \"IRA\") was signed into law. The IRA establishes a new corporate alternative minimum tax (\"CAMT\") of 15% for corporations with an average global adjusted financial statement income in excess of $1 billion over a consecutive three year period, as well as a 1% excise tax on qualifying stock repurchases. The CAMT is effective for tax years beginning after December 31, 2022. The Company recorded $ 11 million of CAMT in 2024 and $ 0 in 2023. We may continue to be subject to this tax in future periods.",
    "On May 22, 2024, the Company announced a share repurchase of 3.9 million ordinary shares from MTIC, a majority shareholder, at the price of $ 50.75 per share, for an aggregate purchase amount of $ 200 million. We completed the share repurchase on May 28, 2024."
+  ],
+  "section_evidence": [
+   "PURCHASES OF EQUITY SECURITIES BY THE ISSUER AND AFFILIATED PURCHASERS",
+   "82",
+   "ITEM 16F.",
+   "CHANGE IN REGISTRANT’S CERTIFYING ACCOUNTANT",
+   "ITEM 16E. PURCHASES OF EQUITY SECURITIES BY THE ISSUER AND AFFILIATED PURCHASERS",
+   "Period",
+   "Total number of shares ordinary shares",
+   "Average price paid per ordinary share"
   ]
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "table_requires_security_period_or_unit_verification"
+ "diagnostic_version": 4,
+ "root_cause": "table_requires_security_period_or_unit_verification",
+ "diagnosis": {
+  "category": "possible_parser_gap_or_mixed_scope",
+  "reasons": [
+   "balance_only"
+  ],
+  "examples": {
+   "balance_only": "Treasury shares"
+  },
+  "possible_target": [
+   "On May 22, 2024, the Company announced a share repurchase of 3.9 million ordinary shares from MTIC, a majority shareholder, at the price of $50.75 per share, for an aggregate purchase price of $200 million. We completed the share repurchase on May 28, 2024, following which the 3.9 million ordinary shares were cancelled.",
+   "(1) On May 22, 2024, the Company announced a share repurchase of 3.9 million ordinary shares from MTIC, a majority shareholder, at the price of $ 50.75 per share, for an aggregate purchase amount of $ 200 million. We completed the share repurchase on May 28, 2024, following which the shares were cancelled.",
+   "On May 22, 2024, the Company announced a share repurchase of 3.9 million ordinary shares from MTIC, a majority shareholder, at the price of $ 50.75 per share, for an aggregate purchase amount of $ 200 million. We completed the share repurchase on May 28, 2024."
+  ],
+  "unclassified": [
+   "PURCHASES OF EQUITY SECURITIES BY THE ISSUER AND AFFILIATED PURCHASERS",
+   "In November 2024, the Company entered into a direct funding agreement (the “Direct Funding Agreement”) with the U.S. Department of Commerce for up to $1.5 billion in planned direct funding of Company projects in Malta, New York, and Burlington, Vermont, under the CHIPS and Science Act. These projects will enable us to expand and create new manufacturing capacity and capabilities to securely produce more essential chips for automotive, IoT, aerospace, defense, and other vital markets. The proposed funding will support three GF projects: expansion of our existing Fab 8 facility, construction of a new state-of-art fab on the Fab 8 campus, and modernization of our Fab 9 facility in Burlington, V",
+   "Cash used in financing activities was $785 million for the year ended December 31, 2024, compared to cash used in financing activities of $212 million for the year ended December 31, 2023, reflecting a $573 million increase. The year-over-year increase was due to higher repayments of debt and finance lease obligations of $332 million and the purchase of treasury stock for $200 million in 2024."
+  ],
+  "candidate_tags": [
+   "gfs:IncreaseDecreaseInNumberOfTreasuryShares",
+   "gfs:ShareRepurchasePricePerShare",
+   "gfs:SharesRepurchasedDuringPeriod",
+   "gfs:ValueOfSharesRepurchased",
+   "ifrs-full:PurchaseOfTreasuryShares"
+  ],
+  "positive_execution_verified": false
+ }
 }

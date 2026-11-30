@@ -31,6 +31,7 @@
    "scale": "6",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "Tc_2IkEIQcvRE2XLGdYTgzd2A_41_9"
   },
   {
@@ -55,6 +56,7 @@
    "scale": "6",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "Tc_AcpODE_1pkuoNQFj8nX_5Q_33_11"
   },
   {
@@ -79,6 +81,7 @@
    "scale": "6",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "Tc_zBFOpNy840Wg1ZqfofeDSA_33_17"
   },
   {
@@ -103,6 +106,7 @@
    "scale": "6",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "Tc_yIwxV1S6-E-XfXzfbneYdw_33_19"
   },
   {
@@ -122,6 +126,7 @@
    "scale": "6",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "Tc_frqn1S0TD0ev0LTcnUCGDA_33_21"
   }
  ],
@@ -249,9 +254,47 @@
    "In May 2024 and July 2024, the Company received in aggregate 162,485,725 of its Class A shares as part of the consideration for the Divestment (Note 3). Following the completion of the Divestment, such shares are held in treasury. Treasury stock was accounted for under the weighted-average cost method.",
    "In December 2024, the Company sold 33,333,334 Class A ordinary shares at a price of $ 21.00 per share in a private placement. The aggregate net proceeds to the Company of $ 667.5 were accounted against treasury shares at cost and the difference between the selling price and the weighted-average price per Class A share held in treasury was accounted in additional-paid-in capital.",
    "In February 2025, the Company filed declarations for dividend withholding tax to the Dutch tax authorities and subsequently paid EUR 173.7 million ($ 181.5 million at the exchange rate on the date of payment). The amount paid related to the treatment of a portion of the Class A shares received as partial consideration for the Divestment as a repurchase of shares, and corresponds to the contingent liability reflected in the Company’s balance sheets as of December 31, 2024, as disclosed in Note 11 “Commitments and Contingencies”."
+  ],
+  "section_evidence": [
+   "Purchases of Equity Securities by the Issuer and Affiliated Purchasers",
+   "79",
+   "Item 16F.",
+   "Change in Registrant’s Certifying Accountant",
+   "Item 16E. Purchases of Equity Securities by the Issuer and Affiliated Purchasers .",
+   "The consideration received by Nebius Group for the divestment that we completed in 2024 consisted of a combination of cash and Class A shares. The divestment was implemented in two closings, on May 17, and July 12, 2024. At the first closing, we received 67,632,122 Class A shares; at the second closing, we received 94,853,603 Class A shares. The weighted-average cost per Class A share received was $14.1 (based on the deemed repurchase price of RUB 1,251.8 per Class A share and applicable exchange rates as of the dates of each transfer).",
+   "​"
   ]
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "table_requires_security_period_or_unit_verification"
+ "diagnostic_version": 4,
+ "root_cause": "table_requires_security_period_or_unit_verification",
+ "diagnosis": {
+  "category": "possible_parser_gap_or_mixed_scope",
+  "reasons": [
+   "employee_tax_or_equity",
+   "debt_or_convertible",
+   "share_exchange_or_issuance",
+   "eps_accounting"
+  ],
+  "examples": {
+   "employee_tax_or_equity": "In addition, the tax treatment of the significant divestment transaction we completed in 2024 is complex. In particular, the Class A shares we received as partial consideration for the divestment are considered for Dutch tax purposes as having been repurchased, and therefore subject to dividend withholding tax, other than to the extent they qualify as “temporary investments” for Dutch tax purposes. Although we believe that we have paid all applicable withholding tax due in connection with such transaction, it is possible that the Dutch tax authorities may challenge our assessment and determine that additional tax is due.",
+   "debt_or_convertible": "which generated gross proceeds of $700 million. Those proceeds were partially offset by the following outflows: $32.5 million of private placement issuance costs, $10.0 million for repurchase of equity classified awards related to one of our business units, and $0.7 million cash payments for the repurchase of the company’s convertible notes restructured in 2022.",
+   "share_exchange_or_issuance": "which generated gross proceeds of $700 million. Those proceeds were partially offset by the following outflows: $32.5 million of private placement issuance costs, $10.0 million for repurchase of equity classified awards related to one of our business units, and $0.7 million cash payments for the repurchase of the company’s convertible notes restructured in 2022.",
+   "eps_accounting": "Basic net income/(loss) per Class A and Class B ordinary share from continuing and discontinued operations for the years ended December 31, 2022, 2023 and 2024 is computed on the basis of the weighted average number of ordinary shares outstanding using the two class method. Basic net income/(loss) from continuing and discontinued operations and per share is computed using the weighted average number of ordinary shares outstanding during the period and including vested restricted share units and shares to be delivered as part of the restructuring of the Company’s convertible notes in June 2022. Diluted net income/(loss) per ordinary share from continuing and discontinued operations is compute"
+  },
+  "possible_target": [
+   "A significant portion of the consideration for the divested businesses was received in the form of our Class A shares. The acquisition of such shares by our company is treated as a repurchase of its own shares for Dutch tax purposes, which would be subject to withholding tax at a rate of 15%, unless the shares so acquired qualify as \"temporary investments\". Based on our use of a portion of these shares in 2024 for financing purposes and our equity incentive program, in the fourth quarter of 2024, we accrued a contingent tax liability in respect of approximately 117 million repurchased Class A shares in the amount of $180.9 million, which has been subsequently settled in February 2025.",
+   "Taxes are subject to review and investigation by a number of authorities authorized by law to impose fines and penalties. Although the Group believes it has provided adequately for all tax liabilities based on its understanding of the applicable tax legislation, the relevant tax authorities may take different positions. As of December 31, 2024, the Group accrued $ 181.9 ( nil as of December 31, 2023) for contingencies related to non-income taxes, as a component of account payable, accrued and other liabilities in the consolidated balance sheets. The amount primarily consists of dividend withholding tax of $ 180.9 payable in connection with the portion of the consideration for the Divested Bu"
+  ],
+  "unclassified": [
+   "Purchases of Equity Securities by the Issuer and Affiliated Purchasers",
+   "The group’s principal source of liquidity to date is cash received as part of consideration for the Divestment, as well as the proceeds of an equity financing completed in December 2024 through a private placement of the company’s treasury shares.",
+   "Repurchase of shares"
+  ],
+  "candidate_tags": [
+   "us-gaap:PaymentsForRepurchaseOfEquity",
+   "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue"
+  ],
+  "positive_execution_verified": false
+ }
 }

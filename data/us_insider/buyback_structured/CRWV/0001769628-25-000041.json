@@ -36,6 +36,7 @@
    "scale": "3",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "f-392"
   },
   {
@@ -67,6 +68,7 @@
    "scale": "6",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-1262"
   }
  ],
@@ -92,9 +94,41 @@
    "For example, the United States tax law legislation commonly referred to as the Tax Cuts and Jobs Act of 2017 significantly reformed the Internal Revenue Code of 1986, as amended (the “Internal Revenue Code”), reducing U.S. federal tax rates, making sweeping changes to rules governing international business operations, and imposing significant additional limitations on tax benefits, including the deductibility of interest and the use of net operating loss (“NOL”) carryforwards. Effective from our taxable years beginning January 1, 2022 through our taxable year beginning January 1, 2024, the Tax Cuts and Jobs Act also required capitalization of research and certain software development expenses and amortization of such expenses over a period of five years if incurred in the United States and fifteen years if incurred outside the United States. On August 16, 2022, President Biden signed the Inflation Reduction Act of 2022 (the “IRA”) into law. The IRA contains certain tax measures, including a corporate alternative minimum tax of 15% on some large corporations and an excise tax of 1% on certain corporate stock buy-backs taking place after December 31, 2022. On July 4, 2025, the legislation commonly referred to as the One Big Beautiful Bill Act (the “OBBBA”) was signed into law. The OBBBA amends key provisions of the tax code, including modifications to bonus depreciation, domestic research cost expensing, and the business interest expense limitation. We are still evaluating the any changes required to our financial statements as a result of the OBBBA, which will be reflected on our Quarterly Report on Form 10-Q for the quarterly period ended September 30, 2025.",
    "• pay dividends and make other distributions on, or redeem or repurchase, capital stock;",
    "• prepay, redeem or repurchase any subordinated indebtedness or enter into amendments to certain subordinated indebtedness in a manner materially adverse to the lenders;"
-  ]
+  ],
+  "section_evidence": []
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "common_share_text_requires_period_or_amount_verification"
+ "diagnostic_version": 4,
+ "root_cause": "common_share_text_requires_period_or_amount_verification",
+ "diagnosis": {
+  "category": "possible_parser_gap_or_mixed_scope",
+  "reasons": [
+   "balance_only",
+   "employee_tax_or_equity",
+   "debt_or_convertible",
+   "share_exchange_or_issuance",
+   "eps_accounting"
+  ],
+  "examples": {
+   "balance_only": "Treasury stock, at cost, 6,588 shares as of June 30, 2025 and December 31, 2024",
+   "employee_tax_or_equity": "In connection with the acquisition, the Company entered into compensation arrangements for stock-based awards with a value totaling $ 123 million. Of this amount, $ 33 million was recognized in the total purchase price. $ 6 million was recognized as compensation expense on the acquisition date and $ 5 million was recorded as additional compensation expense during the three months ended June 30, 2025. The remaining compensation expense of $ 79 million will be recognized on a straight-line basis over the respective awards' remaining requisite service period. Certain stock-based awards are in the form of restricted stock awards (“RSAs”). The RSAs represent legally outstanding common shares that",
+   "debt_or_convertible": "The 2030 Senior Notes includes customary terms and covenants, including certain events of default, after which the 2030 Senior Notes may be due and payable immediately. In addition, if the Company experiences certain change of control events, as described in the Indenture, the Company will be required to make an offer to repurchase some or all of the 2030 Senior Notes at a price equal to 101 % of the principal amount of the 2030 Senior Notes to be repurchased plus accrued and unpaid interest.",
+   "share_exchange_or_issuance": "In July 2019, the Company adopted a stock option plan (the “2019 Plan”). The purpose of the 2019 Plan is to provide incentives to attract, retain, and motivate eligible persons whose potential contributions are important to the success of the Company by offering those eligible persons an opportunity to participate in the Company’s future performance through the grant of awards of common stock. The total number of shares authorized by the Board to be issued under the 2019 Plan was 73,637,600 shares as of December 31, 2024. Prior to the Company’s IPO, in the event that shares previously issued under the 2019 Plan were reacquired by the Company pursuant to a forfeiture provision, right of first",
+   "eps_accounting": "We may not have enough available cash at the time we are required to repurchase the Put Shares, and we may be required to adopt one or more alternatives, such as selling assets, restructuring debt or obtaining additional equity or debt capital on terms that may be onerous or highly dilutive in order to make these repurchases. Further, any payments of cash used to repurchase the Put Shares will divert our cash flow from our business operations and could impact our business initiatives. Any significant repurchase of the Put Shares would adversely affect our business, operating results, financial condition, and prospects."
+  },
+  "possible_target": [
+   "Repurchase of common stock for business combination",
+   "We may be required to repurchase a significant number of our outstanding shares of Class A common stock for cash upon the exercise of certain holders’ “put” rights, which would affect our financial condition and our ability to operate our business, as well as divert our cash flow from operations for such repurchases."
+  ],
+  "unclassified": [
+   "For example, the United States tax law legislation commonly referred to as the Tax Cuts and Jobs Act of 2017 significantly reformed the Internal Revenue Code of 1986, as amended (the “Internal Revenue Code”), reducing U.S. federal tax rates, making sweeping changes to rules governing international business operations, and imposing significant additional limitations on tax benefits, including the deductibility of interest and the use of net operating loss (“NOL”) carryforwards. Effective from our taxable years beginning January 1, 2022 through our taxable year beginning January 1, 2024, the Tax Cuts and Jobs Act also required capitalization of research and certain software development expense",
+   "• pay dividends and make other distributions on, or redeem or repurchase, capital stock;",
+   "• prepay, redeem or repurchase any subordinated indebtedness or enter into amendments to certain subordinated indebtedness in a manner materially adverse to the lenders;"
+  ],
+  "candidate_tags": [
+   "us-gaap:DebtInstrumentRepurchaseAmount",
+   "us-gaap:StockRepurchasedDuringPeriodShares"
+  ],
+  "positive_execution_verified": false
+ }
 }

@@ -403,8 +403,34 @@
     "fact_id": "f-1474"
    },
    "start": "2023-01-01"
+  },
+  {
+   "ticker": "MXL",
+   "kind": "shares",
+   "value": 0,
+   "unit": "shares",
+   "end": "2024-12-31",
+   "period_scope": "year",
+   "filed": "2025-01-29",
+   "url": "https://www.sec.gov/Archives/edgar/data/1288469/000128846925000008/mxl-20241231.htm",
+   "accession": "0001288469-25-000008",
+   "source": "sec_explicit_equity_zero",
+   "basis": "reported_repurchase",
+   "taxonomy": "filing",
+   "tag": "explicit_zero",
+   "evidence": "As a result, during the year ended December 31, 2024 and 2023, the Company did not repurchase any shares of its common stock under the repurchase program."
   }
  ],
- "diagnostic_version": 3,
- "root_cause": "verified_evidence_present"
+ "diagnostic_version": 4,
+ "root_cause": "verified_evidence_present",
+ "diagnosis": {
+  "category": "evidence_extracted",
+  "reasons": [
+   "sec_explicit_equity_zero",
+   "sec_filing_text",
+   "sec_inline_xbrl",
+   "sec_inline_xbrl_recovery"
+  ],
+  "positive_execution_verified": false
+ }
 }

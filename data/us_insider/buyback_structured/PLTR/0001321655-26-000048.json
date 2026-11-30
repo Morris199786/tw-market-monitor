@@ -36,6 +36,7 @@
    "scale": "3",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-266"
   },
   {
@@ -60,6 +61,7 @@
    "scale": "3",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "f-267"
   },
   {
@@ -84,6 +86,7 @@
    "scale": "3",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "f-268"
   },
   {
@@ -103,6 +106,7 @@
    "scale": "3",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "f-269"
   },
   {
@@ -127,6 +131,7 @@
    "scale": "3",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-304"
   },
   {
@@ -151,6 +156,7 @@
    "scale": "3",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "f-305"
   },
   {
@@ -175,6 +181,7 @@
    "scale": "3",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "f-306"
   },
   {
@@ -194,6 +201,7 @@
    "scale": "3",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "f-307"
   },
   {
@@ -218,6 +226,7 @@
    "scale": "3",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-342"
   },
   {
@@ -242,6 +251,7 @@
    "scale": "3",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "f-343"
   },
   {
@@ -266,6 +276,7 @@
    "scale": "3",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "f-344"
   },
   {
@@ -285,6 +296,7 @@
    "scale": "3",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "f-345"
   }
  ],
@@ -299,9 +311,31 @@
    "Repurchases of common stock",
    "Diluted earnings per share is calculated using our weighted-average shares of outstanding common stock including the dilutive effect of stock awards as determined under the treasury stock method. There were outstanding potentially dilutive common stock equivalents for stock-based compensation awards of 1 million for the three and nine months ended September 30, 2026 and 2025. These were excluded from the computation of diluted earnings per share attributable to common stockholders due to their antidilutive effect.",
    "Net cash provided by financing activities was $20 million for the nine months ended September 30, 2026 and net cash used in financing activities was $16 million for the nine months ended September 30, 2025. Financing cash inflows consisted primarily of proceeds from the exercise of common stock options. Financing cash outflows were driven by taxes paid related to the net share settlement of SARs and repurchases of our Class A common stock."
-  ]
+  ],
+  "section_evidence": []
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "common_share_text_requires_period_or_amount_verification"
+ "diagnostic_version": 4,
+ "root_cause": "common_share_text_requires_period_or_amount_verification",
+ "diagnosis": {
+  "category": "possible_parser_gap_or_mixed_scope",
+  "reasons": [
+   "eps_accounting",
+   "employee_tax_or_equity"
+  ],
+  "examples": {
+   "eps_accounting": "Diluted earnings per share is calculated using our weighted-average shares of outstanding common stock including the dilutive effect of stock awards as determined under the treasury stock method. There were outstanding potentially dilutive common stock equivalents for stock-based compensation awards of 1 million for the three and nine months ended September 30, 2026 and 2025. These were excluded from the computation of diluted earnings per share attributable to common stockholders due to their antidilutive effect.",
+   "employee_tax_or_equity": "Net cash provided by financing activities was $20 million for the nine months ended September 30, 2026 and net cash used in financing activities was $16 million for the nine months ended September 30, 2025. Financing cash inflows consisted primarily of proceeds from the exercise of common stock options. Financing cash outflows were driven by taxes paid related to the net share settlement of SARs and repurchases of our Class A common stock."
+  },
+  "possible_target": [
+   "Repurchases of common stock",
+   "Net cash provided by financing activities was $20 million for the nine months ended September 30, 2026 and net cash used in financing activities was $16 million for the nine months ended September 30, 2025. Financing cash inflows consisted primarily of proceeds from the exercise of common stock options. Financing cash outflows were driven by taxes paid related to the net share settlement of SARs and repurchases of our Class A common stock."
+  ],
+  "unclassified": [],
+  "candidate_tags": [
+   "us-gaap:StockRepurchasedDuringPeriodShares",
+   "us-gaap:StockRepurchasedDuringPeriodValue"
+  ],
+  "positive_execution_verified": false
+ }
 }

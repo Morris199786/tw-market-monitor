@@ -31,6 +31,7 @@
    "scale": "6",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-839"
   },
   {
@@ -50,6 +51,7 @@
    "scale": "3",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "f-847"
   }
  ],
@@ -67,9 +69,45 @@
    "There were no purchases of equity securities by the issuer or affiliated purchasers, as defined in Rule 10b-18(a)(3) the Securities Exchange Act of 1934, during the quarter ended September 28, 2024.",
    "Less: repurchase by Symbotic Inc. of New Symbotic Holdings Common Units",
    "The Company uses the treasury stock method and the average market price per share during the period for calculating any potential dilutive effect of the restricted stock units (“RSUs”), ESPP, and Warrant Units (defined below). The average stock price for the year ended September 28, 2024 was $ 38.79 . For the year ended September 28, 2024, there were 5,636,703 potentially dilutive common stock equivalents related to the RSUs. The Warrant Units and ESPP shares were not included as they created an anti-dilutive effect."
+  ],
+  "section_evidence": [
+   "Market for Registrant’s Common Equity, Related Stockholder Matters and Issuer Purchases of Equity Securities",
+   "48",
+   "Item 6.",
+   "[Reserved]",
+   "Item 5. Market for Registrant's Common Equity, Related Stockholder Matters and Issuer Purchases of Equity Securities",
+   "Market Information for Common Stock",
+   "Our Class A Common Stock, par value $0.0001 per share, is traded on NASDAQ under the symbol “SYM”. Our Class V-1 Common Stock, par value $0.0001 per share, and Class V-3 Common Stock, par value $0.0001 per share, that are convertible into our Class A common stock are not traded on any established public trading market.",
+   "Holders of our Common Stock",
+   "Issuer Purchases of Equity Securities",
+   "There were no purchases of equity securities by the issuer or affiliated purchasers, as defined in Rule 10b-18(a)(3) the Securities Exchange Act of 1934, during the quarter ended September 28, 2024.",
+   "Performance Graph",
+   "The following graph shows a 43-month comparison of cumulative total returns for our Class A common stock, the Standard & Poor’s (“S&P”) 500 Index, and the S&P 500 Information Technology Index.",
+   "Recent Sales of Unregistered Securities"
   ]
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "common_share_text_requires_period_or_amount_verification"
+ "diagnostic_version": 4,
+ "root_cause": "common_share_text_requires_period_or_amount_verification",
+ "diagnosis": {
+  "category": "possible_parser_gap_or_mixed_scope",
+  "reasons": [
+   "employee_tax_or_equity",
+   "eps_accounting"
+  ],
+  "examples": {
+   "employee_tax_or_equity": "The Company uses the treasury stock method and the average market price per share during the period for calculating any potential dilutive effect of the restricted stock units (“RSUs”), ESPP, and Warrant Units (defined below). The average stock price for the year ended September 28, 2024 was $ 38.79 . For the year ended September 28, 2024, there were 5,636,703 potentially dilutive common stock equivalents related to the RSUs. The Warrant Units and ESPP shares were not included as they created an anti-dilutive effect.",
+   "eps_accounting": "The Company uses the treasury stock method and the average market price per share during the period for calculating any potential dilutive effect of the restricted stock units (“RSUs”), ESPP, and Warrant Units (defined below). The average stock price for the year ended September 28, 2024 was $ 38.79 . For the year ended September 28, 2024, there were 5,636,703 potentially dilutive common stock equivalents related to the RSUs. The Warrant Units and ESPP shares were not included as they created an anti-dilutive effect."
+  },
+  "possible_target": [],
+  "unclassified": [
+   "Market for Registrant’s Common Equity, Related Stockholder Matters and Issuer Purchases of Equity Securities",
+   "There were no purchases of equity securities by the issuer or affiliated purchasers, as defined in Rule 10b-18(a)(3) the Securities Exchange Act of 1934, during the quarter ended September 28, 2024.",
+   "Less: repurchase by Symbotic Inc. of New Symbotic Holdings Common Units"
+  ],
+  "candidate_tags": [
+   "sym:ReverseRecapitalizationRepurchaseOfShares"
+  ],
+  "positive_execution_verified": false
+ }
 }

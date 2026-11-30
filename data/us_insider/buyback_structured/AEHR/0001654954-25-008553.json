@@ -42,7 +42,32 @@
    "Net cash provided by financing activities was $0.6 million for fiscal year 2025, compared to $0.1 million and $7.3 million for fiscal years 2024 and 2023, respectively. For the fiscal years 2023, net proceeds from the sale of our common stock under our “At-the-Market” offering program were $6.8 million, compared to no such sales during fiscal years 2025 and 2024. In fiscal years 2025, 2024, and 2023, the proceeds from the issuance of common stock under employee stock plans were $1.4 million, $1.8 million, and $2.6 million, respectively. In fiscal 2025, 2024 and 2023, cash used in shares repurchased for tax withholdings on vesting of restricted stock units was $0.8 million, $1.6 million and $2.0 million, respectively."
   ]
  },
- "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "verified_evidence_present"
+ "recovered_rows": [
+  {
+   "ticker": "AEHR",
+   "kind": "shares",
+   "value": 0,
+   "unit": "shares",
+   "end": "2025-05-30",
+   "period_scope": "year",
+   "filed": "2025-07-28",
+   "url": "https://www.sec.gov/Archives/edgar/data/1040470/000165495425008553/aehr_10k.htm",
+   "accession": "0001654954-25-008553",
+   "source": "sec_explicit_equity_zero",
+   "basis": "reported_repurchase",
+   "taxonomy": "filing",
+   "tag": "explicit_zero",
+   "evidence": "The Company did not repurchase any of its common stock in the open market during the fiscal year ended May 30, 2025 because the Company does not have a stock repurchase plan."
+  }
+ ],
+ "diagnostic_version": 4,
+ "root_cause": "verified_evidence_present",
+ "diagnosis": {
+  "category": "evidence_extracted",
+  "reasons": [
+   "sec_explicit_equity_zero",
+   "sec_filing_text"
+  ],
+  "positive_execution_verified": false
+ }
 }

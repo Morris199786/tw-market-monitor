@@ -39,6 +39,7 @@
    "scale": "-2",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-1051"
   },
   {
@@ -70,6 +71,7 @@
    "scale": "0",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "f-1054"
   },
   {
@@ -101,6 +103,7 @@
    "scale": "0",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "f-1056"
   },
   {
@@ -132,6 +135,7 @@
    "scale": "0",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "f-1058"
   },
   {
@@ -163,6 +167,7 @@
    "scale": "6",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-1059"
   },
   {
@@ -190,6 +195,7 @@
    "scale": "-2",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-1060"
   },
   {
@@ -217,6 +223,7 @@
    "scale": "6",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-2016"
   },
   {
@@ -244,6 +251,7 @@
    "scale": "6",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "f-2020"
   }
  ],
@@ -268,9 +276,50 @@
    "The 1.5L Convertible Notes bear cash interest at a rate of 3.5 % per year. Interest is payable semi-annually in arrears on March 15 and September 15 of each year, commencing on September 15, 2026. The 1.5L Convertible Notes mature on March 15, 2031, unless earlier repurchased, redeemed or converted.",
    "Upon the occurrence of a “Fundamental Change” (as defined below), subject to certain exceptions, holders may require the Company to repurchase all or a portion of their 1.5L Convertible Notes for cash at a price equal to 100 % of the principal amount of the 1.5L Convertible Notes to be repurchased, plus accrued and unpaid interest to, but excluding, the applicable repurchase date. A “Fundamental Change” includes certain business combination transactions involving the Company, acquisitions of more than 50 % of the Company's outstanding New Common Stock by specified persons or groups, and certain delisting events with respect to the New Common Stock.",
    "On June 23, 2025, the Company entered into the Second Supplemental Indenture (the “Second Supplemental Indenture”) to the Amended and Restated Indenture, dated as of October 11, 2024, which released Wolfspeed Germany GmbH, from its obligations and any related liens under the Senior Secured Notes and excludes net proceeds of the sale of “Building 21” from the offer to repurchase requirement under the 2030 Senior Notes Indenture."
+  ],
+  "section_evidence": [
+   "Market for Registrant’s Common Equity, Related Stockholder Matters and Issuer Purchases of Equity Securities",
+   "26",
+   "Item 6.",
+   "Reserved",
+   "Item 5. Market for Registrant’s Common Equity, Related Stockholder Matters and Issuer Purchases of Equity Securities",
+   "Common Stock Market Information",
+   "Our common stock is traded on the New York Stock Exchange under the trading symbol WOLF. There were 62 holders of record of our common stock as of August 13, 2026. Holders of record are defined as those stockholders whose shares are registered in their names in our stock records and do not include beneficial owners of common stock whose shares are held in the names of brokers, dealers or clearing agencies.",
+   "Stock Performance Graph"
   ]
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "common_share_text_requires_period_or_amount_verification"
+ "diagnostic_version": 4,
+ "root_cause": "common_share_text_requires_period_or_amount_verification",
+ "diagnosis": {
+  "category": "possible_parser_gap_or_mixed_scope",
+  "reasons": [
+   "debt_or_convertible",
+   "share_exchange_or_issuance",
+   "employee_tax_or_equity",
+   "eps_accounting"
+  ],
+  "examples": {
+   "debt_or_convertible": "The indenture governing the New Senior Secured Notes (the \"New Senior Secured Notes Indenture\") includes a liquidity maintenance financial covenant requiring us to have an aggregate amount of unrestricted cash and cash equivalents maintained in accounts over which the collateral agent for the New Senior Secured Notes has been granted a perfected first lien security interest of at least $350 million as of the last day of any calendar month. In addition, the New Senior Secured Notes Indenture, the indenture governing the New 2L Non-Convertible Notes (the \"New 2L Non-Convertible Notes Indenture\"), the indenture governing the New 2L Renesas Convertible Notes (the \"New 2L Renesas Convertible Note",
+   "share_exchange_or_issuance": "On March 19, 2026, the Company entered into a Securities Purchase Agreement (the “Securities Purchase Agreement”) with certain investors in connection with a private placement offering of shares of common stock and pre‑funded warrants to purchase shares of common stock, resulting in aggregate gross proceeds of approximately $96.9 million. On March 19, 2026, the Company also entered into a separate, privately negotiated issuance of 3.5% Convertible 1.5 Lien Senior Secured Notes due 2031 (the “1.5L Convertible Notes”) in an aggregate principal amount of $379.0 million. The aggregate gross proceeds from these transactions were used to repurchase $475.9 million aggregate principal amount of the ",
+   "employee_tax_or_equity": "Basic net (loss) earnings per share is computed by dividing net (loss) income by the weighted average shares of common stock outstanding. Diluted earnings per share is determined in the same manner as basic (loss) earnings per share except that the number of shares is increased to assume exercise of potentially dilutive stock options, nonvested restricted stock, contingently issuable shares using the treasury stock method and the potential issuance of shares in connection with the Company's convertible notes using the if-converted method, unless the effect of such increases would be anti-dilutive.",
+   "eps_accounting": "Basic net (loss) earnings per share is computed by dividing net (loss) income by the weighted average shares of common stock outstanding. Diluted earnings per share is determined in the same manner as basic (loss) earnings per share except that the number of shares is increased to assume exercise of potentially dilutive stock options, nonvested restricted stock, contingently issuable shares using the treasury stock method and the potential issuance of shares in connection with the Company's convertible notes using the if-converted method, unless the effect of such increases would be anti-dilutive."
+  },
+  "possible_target": [
+   "The indenture governing the New Senior Secured Notes (the \"New Senior Secured Notes Indenture\") includes a liquidity maintenance financial covenant requiring us to have an aggregate amount of unrestricted cash and cash equivalents maintained in accounts over which the collateral agent for the New Senior Secured Notes has been granted a perfected first lien security interest of at least $350 million as of the last day of any calendar month. In addition, the New Senior Secured Notes Indenture, the indenture governing the New 2L Non-Convertible Notes (the \"New 2L Non-Convertible Notes Indenture\"), the indenture governing the New 2L Renesas Convertible Notes (the \"New 2L Renesas Convertible Note",
+   "On March 19, 2026, the Company entered into a Securities Purchase Agreement (the “Securities Purchase Agreement”) with certain investors in connection with a private placement offering of shares of common stock and pre‑funded warrants to purchase shares of common stock, resulting in aggregate gross proceeds of approximately $96.9 million. On March 19, 2026, the Company also entered into a separate, privately negotiated issuance of 3.5% Convertible 1.5 Lien Senior Secured Notes due 2031 (the “1.5L Convertible Notes”) in an aggregate principal amount of $379.0 million. The aggregate gross proceeds from these transactions were used to repurchase $475.9 million aggregate principal amount of the "
+  ],
+  "unclassified": [
+   "Market for Registrant’s Common Equity, Related Stockholder Matters and Issuer Purchases of Equity Securities",
+   "The New Senior Secured Notes bear interest, payable quarterly in arrears on March 23, June 23, September 23, and December 23 of each year, (a) for the period from the Effective Date through and including June 22, 2026, at a rate of 9.875 % per annum (payable in cash), plus 4.00 % per annum (payable in-kind); and (b) for the period commencing on June 23, 2026 and at all times thereafter, (i) if the Interest Rate Step-Down Condition (as described below) is satisfied as of June 23 of the most recent year, at a rate of 13.875 % per annum (payable in cash) and (ii) if the Interest Rate Step-Down Condition is not satisfied as of June 23 of the most recent year, at a rate of 15.875 % per annum (pay",
+   "The New Senior Secured Notes Indenture requires the Company to make an offer to repurchase the New Senior Secured Notes with 100 % of the net cash proceeds of certain extraordinary receipts, at a price of 109.875 % of the principal amount plus accrued and unpaid interest upon the first to occur of the following : (i) in the event the Company and/or its subsidiaries receive in excess of $ 200,000,000 of such extraordinary receipts from the Effective Date through June 22, 2026, such offer to repurchase will be required to be in an aggregate principal amount of $ 175,000,000 of the New Senior Secured Notes, (ii) in the event the Company and/or its subsidiaries receive in excess of $ 200,000,000"
+  ],
+  "candidate_tags": [
+   "us-gaap:DebtInstrumentRepurchaseAmount",
+   "us-gaap:DebtInstrumentRepurchasedFaceAmount",
+   "wolf:DebtInstrumentPercentageOfNetProceedsFromExtraordinaryReceiptsOfferToRepurchaseDebt",
+   "wolf:DebtInstrumentPercentageOfNetProceedsFromNonOrdinaryAssetSalesAndCasualtyEventsOfferToRepurchaseDebt"
+  ],
+  "positive_execution_verified": false
+ }
 }

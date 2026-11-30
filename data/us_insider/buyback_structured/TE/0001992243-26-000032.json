@@ -36,6 +36,7 @@
    "scale": "6",
    "sign": "-",
    "format": null,
+   "nil": null,
    "fact_id": "f-1086"
   },
   {
@@ -60,6 +61,7 @@
    "scale": "6",
    "sign": "-",
    "format": null,
+   "nil": null,
    "fact_id": "f-1087"
   }
  ],
@@ -78,9 +80,33 @@
    "Diluted net loss per share adjusts basic net loss per share to give effect to all potential common shares that were dilutive and outstanding during the period. The treasury stock method was used to assess our warrants and share-based payment awards, while the if-converted method was used to assess our shares of redeemable preferred stock.",
    "On July 31, 2026, we completed a private placement of $120.0 million aggregate principal amount of the Company’s 4.75% Convertible Senior Notes due 2031 (the “4.75% Convertible Notes due 2031”) to certain qualified institutional buyers. On September 30, 2026, the Company issued an additional $50.0 million in aggregate principal amount of the 4.75% Convertible Notes due 2031. The additional 4.75% Convertible Notes due 2031 are treated as a single series with the existing 4.75% Convertible Notes due 2031 originally issued on July 31, 2026, and have the same terms and conditions. The 4.75% Convertible Notes due 2031 are senior unsecured obligations of the Company and bear interest of 4.75% per year, payable semi-annually in arrears on February 1 and August 1 of each year, beginning on February 1, 2027. The 4.75% Convertible Notes due 2031 will mature on August 1, 2031, unless earlier repurchased, redeemed or converted.",
    "Issuer Purchases of Equity Securities"
+  ],
+  "section_evidence": [
+   "Issuer Purchases of Equity Securities",
+   "None.",
+   "ITEM 3. DEFAULTS UPON SENIOR SECURITIES"
   ]
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "common_share_text_requires_period_or_amount_verification"
+ "diagnostic_version": 4,
+ "root_cause": "common_share_text_requires_period_or_amount_verification",
+ "diagnosis": {
+  "category": "possible_parser_gap_or_mixed_scope",
+  "reasons": [
+   "employee_tax_or_equity",
+   "debt_or_convertible",
+   "eps_accounting"
+  ],
+  "examples": {
+   "employee_tax_or_equity": "Cash paid for equity repurchases for equity-based compensation tax withholding",
+   "debt_or_convertible": "On December 16, 2025 , the Company completed a public offering of $ 161.0 million aggregate principal amount of the Company’s 5.25 % Convertible Senior Notes due 2030 (the “ 5.25 % Convertible Notes due 2030”) at a public offering price of 100 % of the principal amount thereof. The 5.25 % Convertible Notes due 2030 are senior unsecured obligations of the Company and bear interest at a rate of 5.25 % per annum, payable semi-annually in arrears on June 1 and December 1 of each year. The 5.25 % Convertible Notes due 2030 will mature on December 1, 2030, unless earlier repurchased, redeemed or converted.",
+   "eps_accounting": "Diluted net loss per share adjusts basic net loss per share to give effect to all potential common shares that were dilutive and outstanding during the period. The treasury stock method was used to assess our warrants and share-based payment awards, while the if-converted method was used to assess our shares of redeemable preferred stock."
+  },
+  "possible_target": [],
+  "unclassified": [],
+  "candidate_tags": [
+   "t1:SharePurchaseAgreementGainLossOnTermination"
+  ],
+  "positive_execution_verified": false
+ }
 }

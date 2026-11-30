@@ -676,8 +676,34 @@
     "fact_id": "f-1128"
    },
    "period_scope": "as_of"
+  },
+  {
+   "ticker": "PANW",
+   "kind": "shares",
+   "value": 0,
+   "unit": "shares",
+   "end": "2025-01-31",
+   "period_scope": "quarter",
+   "filed": "2025-02-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/1327567/000132756725000010/panw-20250131.htm",
+   "accession": "0001327567-25-000010",
+   "source": "sec_explicit_equity_zero",
+   "basis": "reported_repurchase",
+   "taxonomy": "filing",
+   "tag": "explicit_zero",
+   "evidence": "We did not repurchase shares of our common stock under our share repurchase program during the three months ended January 31, 2025."
   }
  ],
- "diagnostic_version": 3,
- "root_cause": "verified_evidence_present"
+ "diagnostic_version": 4,
+ "root_cause": "verified_evidence_present",
+ "diagnosis": {
+  "category": "evidence_extracted",
+  "reasons": [
+   "sec_explicit_equity_zero",
+   "sec_filing_text",
+   "sec_inline_xbrl",
+   "sec_inline_xbrl_recovery"
+  ],
+  "positive_execution_verified": false
+ }
 }

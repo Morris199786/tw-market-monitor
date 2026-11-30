@@ -35,6 +35,7 @@
    "scale": "0",
    "sign": null,
    "format": "ixt:num-dot-decimal",
+   "nil": null,
    "fact_id": "f-758"
   }
  ],
@@ -45,9 +46,21 @@
   "url": "https://www.sec.gov/Archives/edgar/data/1821769/000162828026069551/nvts-20260930.htm",
   "currency": "USD",
   "tables": [],
-  "passages": []
+  "passages": [],
+  "section_evidence": []
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "unclassified_candidate_requires_review"
+ "diagnostic_version": 4,
+ "root_cause": "unclassified_candidate_requires_review",
+ "diagnosis": {
+  "category": "possible_parser_gap_or_mixed_scope",
+  "reasons": [],
+  "examples": {},
+  "possible_target": [],
+  "unclassified": [],
+  "candidate_tags": [
+   "us-gaap:StockRepurchaseProgramRemainingNumberOfSharesAuthorizedToBeRepurchased"
+  ],
+  "positive_execution_verified": false
+ }
 }

@@ -36,6 +36,7 @@
    "scale": "-2",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "F_ad82055a-5af1-4dea-bd19-807a4b3efde0"
   },
   {
@@ -63,6 +64,7 @@
    "scale": "6",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "F_bdab4d26-5eea-4c63-b8e9-41ba3a033d4c"
   },
   {
@@ -90,6 +92,7 @@
    "scale": "6",
    "sign": null,
    "format": "ixt-sec:numwordsen",
+   "nil": null,
    "fact_id": "F_d5190534-35bc-41f0-bd08-9cde9918859d"
   },
   {
@@ -117,6 +120,7 @@
    "scale": "0",
    "sign": null,
    "format": null,
+   "nil": null,
    "fact_id": "F_36cd79be-9179-4cf9-b06e-e8d61a91bab5"
   }
  ],
@@ -152,9 +156,56 @@
    "An aggregate of up to 19,327,030 shares of the Company’s class A common stock were initially authorized for issuance under the 2023 Equity Plan, comprised of (i) 2,000,000 shares of the Company’s class A common stock authorized under the 2023 Equity Plan and (ii) up to an aggregate of 17,327,030 shares of the Company’s class A common stock consisting of: (a) the shares of class A common stock reserved for issuance under the 2013 Equity Plan that remained available for grant as of May 23, 2023, and (b) shares of class A common stock subject to awards granted under the 2013 Equity Plan that were outstanding as of May 23, 2023 and which subsequently expire, terminate or are otherwise surrendered, cancelled or forfeited or repurchased by the Company at their original issuance price pursuant to a contractual repurchase right, including shares subject to awards granted under the 2013 Equity Plan that are delivered (either by actual delivery, attestation or net exercise) to the Company by a participant to (x) purchase shares upon the exercise of such award or (y) satisfy tax withholding obligations with respect to such awards, including shares retained from the award creating the tax obligation, subject, in the case of incentive stock options, to any limitations under the Internal Revenue Code of 1986, as amended. As of December 31, 2024, there were 2,608,540 shares of class A common stock reserved and available for future issuance under the 2023 Equity Plan.",
    "(14) Treasury Stock",
    "The Board of Directors previously authorized the Company’s repurchase of up to an aggregate of $ 800.0 million of its class A common stock from time to time on the open market through April 29, 2023 under the Share Repurchase Program. The Share Repurchase Program expired by its own terms on April 29, 2023, and no shares of the Company’s class A common stock remain available for repurchase under the Share Repurchase Program. At the time of expiration, the Company had repurchased an aggregate of 5,674,226 shares of its class A common stock at an average price per share of $ 104.13 and an aggregate cost of $ 590.9 million pursuant to the Share Repurchase Program. The average price per share and aggregate cost amounts disclosed above include broker commissions. During 2023 and 2022, the Company did no t repurchase any shares of its class A common stock pursuant to the Share Repurchase Program."
+  ],
+  "section_evidence": [
+   "Market for Registrant’s Common Equity, Related Stockholder Matters and Issuer Purchases of Equity Securities",
+   "45",
+   "Item 6.",
+   "[Reserved]",
+   "Item 5. Market for Registrant’s Common Equity, Related Stoc kholder Matters and Issuer Purchases of Equity Securities",
+   "Our class A common stock is traded on the Nasdaq Global Select Market under the symbol “MSTR.” There is no established public trading market for our class B common stock. As of February 4, 2025, there were approximately 825 stockholders of record of our class A common stock and two stockholders of record of our class B common stock.",
+   "Holders of our class A common stock generally have the same rights as holders of our class B common stock, except that holders of class A common stock have one vote per share while holders of class B common stock have ten votes per share.",
+   "We have never declared or paid any cash dividends on either our class A or class B common stock and have no current plans to declare or pay any such dividends on our class A or class B common stock. Our series A perpetual strike preferred stock accumulates dividends at a rate per annum equal to 8.00% on the liquidation price thereof, which is $100 per share. Such dividends will be payable when, as and if declared by our board of directors, out of funds legally available for their payment to the extent paid in cash, quarterly in arrears on March 31, June 30, September 30 and December 31 of each year, beginning on March 31, 2025, and will be payable, at our election, in cash, shares of our class A common stock or a combination of cash and shares of our class A common stock. We expect to fund any dividends paid in cash on our series A perpetual strike preferred stock primarily through additional capital raising activities, including but not limited to, at-the-market offerings of our class A common stock. Refer to the “Liquidity and Capital Resources” section under “Item 7. Management’s Discussion and Analysis of Financial Condition and Results of Operations” for further information regarding our series A perpetual strike preferred stock, including such dividends.",
+   "Other than as discussed above, during 2024 and 2023, we did not repurchase or prepay any of our outstanding debt. We or our affiliates may, at any time and from time to time, seek to retire or purchase our outstanding debt through cash purchases and/or exchanges for equity or debt, in open-market purchases, privately negotiated transactions or otherwise. Such repurchases or exchanges, if any, will be upon such terms and at such prices as we may determine, and will depend on prevailing market conditions, our liquidity requirements, contractual restrictions and other factors. We may also seek to prepay our outstanding indebtedness. The amounts involved in any such repurchase or prepayment may be material. We could seek to fund any such debt repurchases or prepayments using proceeds from equity offerings that we may choose to undertake from time-to-time.",
+   "The Board of Directors previously authorized the Company’s repurchase of up to an aggregate of $ 800.0 million of its class A common stock from time to time on the open market through April 29, 2023 under the Share Repurchase Program. The Share Repurchase Program expired by its own terms on April 29, 2023, and no shares of the Company’s class A common stock remain available for repurchase under the Share Repurchase Program. At the time of expiration, the Company had repurchased an aggregate of 5,674,226 shares of its class A common stock at an average price per share of $ 104.13 and an aggregate cost of $ 590.9 million pursuant to the Share Repurchase Program. The average price per share and aggregate cost amounts disclosed above include broker commissions. During 2023 and 2022, the Company did no t repurchase any shares of its class A common stock pursuant to the Share Repurchase Program."
   ]
  },
  "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "common_share_text_requires_period_or_amount_verification"
+ "diagnostic_version": 4,
+ "root_cause": "common_share_text_requires_period_or_amount_verification",
+ "diagnosis": {
+  "category": "possible_parser_gap_or_mixed_scope",
+  "reasons": [
+   "debt_or_convertible",
+   "balance_only",
+   "treasury_retirement",
+   "employee_tax_or_equity",
+   "eps_accounting",
+   "share_exchange_or_issuance"
+  ],
+  "examples": {
+   "debt_or_convertible": "We may not have the ability to raise the funds necessary to settle conversions of our outstanding convertible notes in cash or to repurchase the convertible notes for cash upon a fundamental change, or to repurchase convertible notes if noteholders exercise their repurchase rights, and any future debt may contain limitations on our ability to engage in cash settled conversions or repurchases of convertible notes;",
+   "balance_only": "Treasury stock, at cost; 0 shares and 8,684 shares, respectively",
+   "treasury_retirement": "Retirement of treasury stock",
+   "employee_tax_or_equity": "Basic earnings (loss) per share is determined by dividing the net income (loss) attributable to common stockholders by the weighted average number of shares of common stock, including shares of class A common stock and class B common stock, outstanding during the period. Diluted earnings (loss) per share is determined by dividing the net income (loss) attributable to common stockholders by the weighted average number of shares of common stock and potential shares of common stock outstanding during the period. The impact from potential shares of common stock on the diluted earnings per share calculation are included when dilutive. Potential shares of common stock consisting of class A common ",
+   "eps_accounting": "Basic earnings (loss) per share is determined by dividing the net income (loss) attributable to common stockholders by the weighted average number of shares of common stock, including shares of class A common stock and class B common stock, outstanding during the period. Diluted earnings (loss) per share is determined by dividing the net income (loss) attributable to common stockholders by the weighted average number of shares of common stock and potential shares of common stock outstanding during the period. The impact from potential shares of common stock on the diluted earnings per share calculation are included when dilutive. Potential shares of common stock consisting of class A common ",
+   "share_exchange_or_issuance": "be granted under the Company’s 2013 Equity Plan, though awards previously granted under the 2013 Equity Plan remain outstanding in accordance with their terms. Under the Stock Incentive Plans, the Company’s employees, officers, directors, and other eligible participants may be (with respect to the 2023 Equity Plan) and have been (with respect to both the 2023 Equity Plan and the 2013 Equity Plan) awarded various types of share-based compensation, including options to purchase shares of the Company’s class A common stock, restricted stock units, and other stock-based awards. Additionally, under the 2023 Equity Plan, awards may be and have been granted that are subject to the achievement of on"
+  },
+  "possible_target": [
+   "be granted under the Company’s 2013 Equity Plan, though awards previously granted under the 2013 Equity Plan remain outstanding in accordance with their terms. Under the Stock Incentive Plans, the Company’s employees, officers, directors, and other eligible participants may be (with respect to the 2023 Equity Plan) and have been (with respect to both the 2023 Equity Plan and the 2013 Equity Plan) awarded various types of share-based compensation, including options to purchase shares of the Company’s class A common stock, restricted stock units, and other stock-based awards. Additionally, under the 2023 Equity Plan, awards may be and have been granted that are subject to the achievement of on",
+   "The Board of Directors previously authorized the Company’s repurchase of up to an aggregate of $ 800.0 million of its class A common stock from time to time on the open market through April 29, 2023 under the Share Repurchase Program. The Share Repurchase Program expired by its own terms on April 29, 2023, and no shares of the Company’s class A common stock remain available for repurchase under the Share Repurchase Program. At the time of expiration, the Company had repurchased an aggregate of 5,674,226 shares of its class A common stock at an average price per share of $ 104.13 and an aggregate cost of $ 590.9 million pursuant to the Share Repurchase Program. The average price per share and"
+  ],
+  "unclassified": [
+   "Market for Registrant’s Common Equity, Related Stockholder Matters and Issuer Purchases of Equity Securities",
+   "After enactment of the U.S. Tax Cuts and Jobs Act, most of our income is taxable in the U.S. with a significant portion taxable under the Global Intangible Low-Taxed Income (“GILTI”) regime. Beginning in fiscal year 2027, the deduction allowable under the GILTI regime will decrease from 50% to 37.5%, which will increase the effective tax rate imposed on our income. The U.S. also enacted the IRA in August 2022. On September 12, 2024, the Department of Treasury and the Internal Revenue Service issued proposed regulations with respect to the application of the CAMT. Unless an exemption applies, the IRA imposes (i) a 1% excise tax on certain stock repurchases made by publicly traded U.S. corpora",
+   "Certain provisions in our series A perpetual strike preferred stock could make a third-party attempt to acquire us more difficult or expensive. For example, if a takeover constitutes a fundamental change, then, subject to certain exceptions, preferred stockholders will have the right to require us to repurchase their series A perpetual strike preferred stock for cash. These fundamental change provisions"
+  ],
+  "candidate_tags": [
+   "mstr:PercentageOfDiscountedSharePurchaseRight",
+   "mstr:TreasuryStockSharesRepurchasedAveragePricePerShare",
+   "srt:StockRepurchaseProgramAuthorizedAmount1",
+   "us-gaap:StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1"
+  ],
+  "positive_execution_verified": false
+ }
 }

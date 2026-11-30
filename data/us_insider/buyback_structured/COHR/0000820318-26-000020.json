@@ -41,7 +41,32 @@
    "The Company did not repurchase any shares of its common stock during the fiscal year ended June 30, 2026, and no stock repurchase program was in effect during the period."
   ]
  },
- "recovered_rows": [],
- "diagnostic_version": 3,
- "root_cause": "verified_evidence_present"
+ "recovered_rows": [
+  {
+   "ticker": "COHR",
+   "kind": "shares",
+   "value": 0,
+   "unit": "shares",
+   "end": "2026-06-30",
+   "period_scope": "year",
+   "filed": "2026-08-14",
+   "url": "https://www.sec.gov/Archives/edgar/data/820318/000082031826000020/iivi-20260630.htm",
+   "accession": "0000820318-26-000020",
+   "source": "sec_explicit_equity_zero",
+   "basis": "reported_repurchase",
+   "taxonomy": "filing",
+   "tag": "explicit_zero",
+   "evidence": "The Company did not repurchase any shares of its common stock during the fiscal year ended June 30, 2026, and no stock repurchase program was in effect during the period."
+  }
+ ],
+ "diagnostic_version": 4,
+ "root_cause": "verified_evidence_present",
+ "diagnosis": {
+  "category": "evidence_extracted",
+  "reasons": [
+   "sec_explicit_equity_zero",
+   "sec_filing_text"
+  ],
+  "positive_execution_verified": false
+ }
 }
