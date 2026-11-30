@@ -22,10 +22,10 @@ def date_value(s):
 def save(path, obj):
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp=path.with_suffix('.tmp'); tmp.write_text(json.dumps(obj,ensure_ascii=False,separators=(',',':')),encoding='utf-8'); tmp.replace(path)
-def request(base, params):
+def request(base, params, attempts=5):
     url=base+'?'+urllib.parse.urlencode(dict(params,response='json'))
     error=None
-    for attempt in range(5):
+    for attempt in range(attempts):
         try:
             req=urllib.request.Request(url,headers={'User-Agent':'Mozilla/5.0','Accept':'application/json'})
             with urllib.request.urlopen(req,timeout=25) as r: j=json.load(r)
@@ -33,7 +33,7 @@ def request(base, params):
             return j
         except Exception as e:
             error=e
-            if attempt<4: time.sleep((2, 5, 15, 30)[attempt])
+            if attempt<attempts-1: time.sleep((2, 5, 15, 30)[attempt])
     raise RuntimeError(str(error))
 def read(path):
     try: return json.loads(path.read_text(encoding='utf-8'))
@@ -64,6 +64,30 @@ def parse_quotes(j, market, date):
             if '價格指數(臺灣證券交易所)' in t.get('title',''):
                 index=next((number(r[1]) for r in t.get('data',[]) if clean(r[0])=='發行量加權股價指數'),None)
     return {'schema':VERSION,'date':date,'market':market,'stocks':stocks,'index':index}
+
+TWSE_LEGACY = 'https://www.twse.com.tw/exchangeReport/MI_INDEX'
+def fetch_twse_quotes(date, previous=None):
+    params={'date':date.replace('-',''),'type':'ALLBUT0999'}
+    failures=[]
+    for endpoint in (TWSE+'afterTrading/MI_INDEX', TWSE_LEGACY):
+        try:
+            raw=request(endpoint,params,attempts=2)
+            q=parse_quotes(raw,'twse',date)
+            stocks=q['stocks']
+            priced=sum(v['close'] is not None and v['close']>0 and v['volume'] is not None and v['volume']>0 for v in stocks.values())
+            if previous:
+                prior=previous['stocks']
+                prior_priced=sum(v['close'] is not None and v['close']>0 and v['volume'] is not None and v['volume']>0 for v in prior.values())
+                if len(stocks)<0.95*len(prior) or len(set(stocks)&set(prior))<0.95*len(prior) or priced<0.85*prior_priced:
+                    raise ValueError('TWSE universe or priced coverage below safety threshold')
+            elif len(stocks)<500 or priced<400:
+                raise ValueError('TWSE universe below safety threshold')
+            q['source']=endpoint
+            print(f'TWSE verified {date}: {endpoint}; universe={len(stocks)}; priced={priced}',flush=True)
+            return q
+        except Exception as e:
+            failures.append(f'{endpoint}: {e}')
+    raise RuntimeError(' | '.join(failures))
 
 def calculate(days, cache, indices, actions, year):
     """Every denominator uses valid observations; gaps reset rolling history."""
@@ -176,9 +200,12 @@ def main():
             if j and j.get('schema')==VERSION and j.get('date')==date and j.get('market')==market and len(j.get('stocks',{}))>=100: result[date]=j; continue
             if time.monotonic()>=deadline: continue
             try:
-                if market=='twse': raw=request(TWSE+'afterTrading/MI_INDEX',{'date':date.replace('-',''),'type':'ALLBUT0999'})
-                else: raw=request(TPEX+'afterTrading/dailyQuotes',{'date':date.replace('-','/')})
-                j=parse_quotes(raw,market,date); save(path,j); result[date]=j
+                if market=='twse':
+                    j=fetch_twse_quotes(date, result.get(dates[i-1]) if i else None)
+                else:
+                    raw=request(TPEX+'afterTrading/dailyQuotes',{'date':date.replace('-','/')})
+                    j=parse_quotes(raw,market,date)
+                save(path,j); result[date]=j
                 if i%10==0 or i==total-1: print(f'{market}: {i+1}/{total} {date}',flush=True)
             except Exception as e: failures.append(f'{market} {date}: {e}'); print(failures[-1],flush=True)
             time.sleep(0.25)
@@ -188,7 +215,7 @@ def main():
     series={m:calculate(dates,results[m][0],otc if m=='tpex' else {},actions if m=='twse' else {},args.year) for m in results}
     series['all']=combine(series['twse'],series['tpex'])
     missing={m:[d for d in dates if d not in results[m][0]] for m in results}
-    out={'schema':VERSION,'year':args.year,'updated_at':now.isoformat(timespec='seconds'),'as_of_date':dates[-1],'baseline':f'{args.year}-01-01 前一交易日設為 0','warmup_start':start.isoformat(),'complete':not any(missing.values()),'missing_dates':missing,'errors':errors+sum((r[1] for r in results.values()),[]),'sources':{'twse_quotes':TWSE+'afterTrading/MI_INDEX','tpex_quotes':TPEX+'afterTrading/dailyQuotes','tpex_index':TPEX+'afterTrading/tradingIndex','corporate_actions':TWSE+'exRight/TWT49U'},'series':series}
+    out={'schema':VERSION,'year':args.year,'updated_at':now.isoformat(timespec='seconds'),'as_of_date':dates[-1],'baseline':f'{args.year}-01-01 前一交易日設為 0','warmup_start':start.isoformat(),'complete':not any(missing.values()),'missing_dates':missing,'errors':errors+sum((r[1] for r in results.values()),[]),'sources':{'twse_quotes':TWSE+'afterTrading/MI_INDEX','twse_quotes_fallback':TWSE_LEGACY,'tpex_quotes':TPEX+'afterTrading/dailyQuotes','tpex_index':TPEX+'afterTrading/tradingIndex','corporate_actions':TWSE+'exRight/TWT49U'},'series':series,'quote_fallbacks':{m:{d:q['source'] for d,q in v[0].items() if q.get('source')==TWSE_LEGACY} for m,v in results.items()}}
     latest_missing = [m for m, days_missing in missing.items() if dates[-1] in days_missing]
     # Never overwrite a more complete publication with an incomplete collection.
     old=read(Path(args.output))
