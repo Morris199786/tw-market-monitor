@@ -158,7 +158,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/us_insider/latest.json.gz data/us_insider/filing_cache.json.gz data/us_insider/amendment_audit.json data/us_insider/ui_latest.json.gz data/us_insider/ui_latest.json data/us_insider/ui_manifest.json data/us_insider/ui_prices data/us_insider/ui_rows
-          python -c 'import subprocess; paths=subprocess.check_output(["git","diff","--cached","--name-only","--diff-filter=ACM","-z"]).decode().split("\\0"); import pathlib; bad=[p for p in paths if p and pathlib.Path(p).stat().st_size>=24*1024*1024]; assert not bad, f"Oversized staged files: {bad}"'
+          python -c 'import subprocess; paths=subprocess.check_output(["git","diff","--cached","--name-only","--diff-filter=ACM","-z"]).split(bytes([0])); import pathlib, os; bad=[os.fsdecode(p) for p in paths if p and pathlib.Path(os.fsdecode(p)).stat().st_size>=24*1024*1024]; assert not bad, f"Oversized staged files: {bad}"'
           if git diff --cached --quiet; then echo "after=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"; exit 0; fi
           git commit -m "Update US insider transactions"
           branch="${{ github.head_ref || github.ref_name }}"
