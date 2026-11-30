@@ -122,3 +122,72 @@ html[data-theme=dark] #etfFlow .ef-buy-top-item{background:#202c3b}
 #etfFlow #efStockOverview .ef-buttons button{width:100%;min-width:0;padding:9px 3px;white-space:nowrap}
 #etfFlow #efStockLog>.ef-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:300px}
 #etfFlow #efStockLog>.ef-buttons button{width:100%;min-width:0}
+
+/* ETF terminal UI: presentation only, scoped to the four ETF views. */
+#etfFlow{--ef-surface:#fff;--ef-soft:#f1f4f8;--ef-selected:#172131;--ef-selected-text:#fff}
+html[data-theme=dark] #etfFlow{--ef-surface:#1b2532;--ef-soft:#253140;--ef-selected:#e5ebf3;--ef-selected-text:#172131}
+#etfFlow .ef-heading{justify-content:space-between;align-items:center;text-align:left;gap:8px;padding:4px 0}
+#etfFlow .ef-heading h1{margin:0!important;text-align:left!important;font-size:24px!important;line-height:1.35}
+#etfFlow .ef-heading>button{background:transparent!important;border-color:transparent!important;color:var(--ef-muted)!important;box-shadow:none!important;min-height:40px;padding:6px 8px}
+#etfFlow .ef-source{margin:4px 0 10px;font-size:12px;line-height:1.6;font-variant-numeric:tabular-nums}
+#etfFlow .ef-tabs{gap:3px;margin:8px 0 12px;border-bottom:1px solid var(--ef-border)}
+#etfFlow .ef-tabs button{border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;background:transparent!important;color:var(--ef-muted)!important;min-height:44px;font-weight:650;padding:7px 3px;box-shadow:none!important}
+#etfFlow .ef-tabs button[aria-pressed=true]{background:transparent!important;color:var(--ef-ink)!important;border-bottom-color:var(--ef-selected)!important;font-weight:750}
+#etfFlow .ef-inline{gap:8px;margin:8px 0;color:var(--ef-muted)}
+#etfFlow .ef-inline select,#etfFlow .ef-chart-selection select{border-radius:8px;min-height:40px;padding:7px 10px;font-size:16px;background:var(--ef-surface)}
+#etfFlow .ef-search{margin:10px 0 8px;gap:6px}
+#etfFlow .ef-search label{gap:5px;color:var(--ef-muted);min-width:0}
+#etfFlow .ef-search input{border-radius:8px;font-size:16px;min-height:44px;padding:9px 44px 9px 11px;background:var(--ef-surface)}
+#etfFlow .ef-search>button{border-radius:8px;min-height:44px;background:var(--ef-selected);color:var(--ef-selected-text);border-color:var(--ef-selected);font-weight:600}
+#etfFlow .ef-clear-input{border:0!important;background:transparent!important;box-shadow:none!important;color:var(--ef-muted)!important;right:3px;width:40px;height:40px;min-height:40px;line-height:1;white-space:nowrap}
+#etfFlow .ef-quick-funds{gap:3px;margin:8px 0 12px}
+#etfFlow .ef-quick-funds button{border:0!important;border-radius:6px;background:transparent;color:var(--ef-muted);min-height:38px}
+#etfFlow .ef-quick-funds button[aria-pressed=true]{background:var(--ef-selected)!important;color:var(--ef-selected-text)!important}
+#etfFlow h2{margin:14px 0 9px;font-size:21px}
+#etfFlow .ef-card{border-radius:12px;padding:16px;margin:10px 0 14px;box-shadow:none}
+#etfFlow .ef-card h3{font-size:18px;margin:0 0 8px;line-height:1.45;text-align:left}
+#etfFlow .ef-note{line-height:1.6;margin:6px 0 9px}
+#etfFlow .ef-stats,#etfFlow .ef-history-summary{gap:0!important;background:var(--ef-surface);border:1px solid var(--ef-border);border-radius:10px;overflow:hidden;margin:10px 0 12px}
+#etfFlow .ef-stat,#etfFlow .ef-history-metric{border:0!important;border-radius:0!important;background:transparent!important;padding:11px 12px;min-width:0}
+#etfFlow .ef-stat:not(:last-child),#etfFlow .ef-history-metric:not(:last-child){border-right:1px solid var(--ef-border)!important}
+#etfFlow .ef-stat small,#etfFlow .ef-history-metric small{margin-bottom:5px;line-height:1.45}
+#etfFlow .ef-stat strong,#etfFlow .ef-history-metric strong{font-variant-numeric:tabular-nums}
+#etfFlow .ef-card>.ef-stats{border:0;border-radius:0;border-block:1px solid var(--ef-border)}
+#etfFlow .ef-card .ef-buttons:not(.ef-quick-funds){gap:4px;margin:8px 0 10px}
+#etfFlow .ef-card .ef-buttons button{border:0!important;background:transparent!important;color:var(--ef-muted)!important;border-radius:6px;min-height:38px;padding:6px 9px;box-shadow:none!important}
+#etfFlow .ef-card .ef-buttons button[aria-pressed=true]{background:var(--ef-selected)!important;color:var(--ef-selected-text)!important}
+#etfFlow .ef-buy-top{padding:12px;margin:8px 0 12px;border-radius:12px}
+#etfFlow .ef-buy-top-toggle{min-height:44px;padding:0!important;gap:6px;box-shadow:none}
+#etfFlow .ef-buy-top-toggle strong{font-size:15px;flex:1 1 160px}
+#etfFlow .ef-buy-top-list{gap:0}
+#etfFlow .ef-buy-top-item{background:transparent!important;border:0!important;border-bottom:1px solid var(--ef-border)!important;border-radius:0!important;min-height:54px;padding:9px 2px}
+#etfFlow .ef-buy-top-item:last-child{border-bottom:0!important}
+#etfFlow .ef-buy-top-rank{background:transparent!important;color:var(--ef-muted)!important;border-radius:0;flex-basis:24px;height:26px;font-weight:500}
+#etfFlow .ef-buy-top-stock strong{font-size:14px}
+#etfFlow .ef-buy-top-lots{font-size:14px;font-weight:650}
+#etfFlow .ef-buy-top-lots small{margin-top:2px}
+#etfFlow #efStockOverview .ef-stock-net{margin:12px 0}
+#etfFlow .ef-stock-totals{gap:12px;padding-top:10px}
+#etfFlow .ef-stock-day{border:0;border-top:1px solid var(--ef-border);border-radius:0;padding:8px 0;margin:6px 0}
+#etfFlow .ef-stock-entry{padding-top:10px;margin-top:10px}
+#etfFlow .ef-ranking-table td{padding-block:8px}
+#etfFlow .ef-chart-selection{gap:8px;margin:8px 0}
+#etfFlow .ef-chart{margin-top:8px}
+#etfFlow .ef-table-scroll{border-radius:0}
+@media(max-width:650px){
+ #etfFlow .ef-heading h1{font-size:23px!important}
+ #etfFlow .ef-tabs button{font-size:clamp(11px,3.1vw,14px);padding:6px 1px;white-space:nowrap}
+ #etfFlow .ef-card{padding:12px}
+ #etfFlow #efStockOverview,#etfFlow #efStockLog{padding:12px}
+ #etfFlow>.ef-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #etfFlow>.ef-stats .ef-stat{padding:9px 6px}
+ #etfFlow>.ef-stats .ef-stat small{font-size:11px}
+ #etfFlow>.ef-stats .ef-stat strong{font-size:clamp(12px,3.4vw,15px);white-space:nowrap;overflow-wrap:normal}
+ #etfFlow .ef-card>.ef-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #etfFlow .ef-card>.ef-stats .ef-stat:nth-child(even){border-right:0!important}
+ #etfFlow .ef-card>.ef-stats .ef-stat:nth-child(-n+2){border-bottom:1px solid var(--ef-border)!important}
+ #etfFlow .ef-card .ef-buttons:not(.ef-quick-funds){gap:3px}
+ #etfFlow .ef-card .ef-buttons button{padding:6px 5px;font-size:12px}
+ #etfFlow .ef-buy-top-toggle strong{font-size:14px}
+ body:has(#etfFlow.active) #backHomeBtn{padding:8px 10px!important;min-height:40px!important;font-size:11px!important}
+}
