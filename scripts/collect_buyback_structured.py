@@ -299,6 +299,8 @@ def diagnose(d):
     d["diagnosis"]=classify_evidence(d)
     return d
 def main():
+    # Imported lazily: regression module imports the parser for replay.
+    from verify_buyback_regression import compare
     ap=argparse.ArgumentParser();ap.add_argument("--limit",type=int,default=500);args=ap.parse_args()
     if not 0<=args.limit<=5000:raise ValueError("limit out of range")
     manifest=json.loads((ROOT/"buyback_history_manifest.json").read_text())
@@ -310,14 +312,29 @@ def main():
             if f["form"].removesuffix("/A") in PERIODIC:jobs.append((t,dict(f,cik=issuer["cik"])))
             else:events+=1
     jobs.sort(key=lambda v:(v[1]["filed"],v[0]),reverse=True)
-    attempted=0;errors=[]
+    attempted=0;errors=[];quarantine=[];accepted=0;accepted_keys=set()
+    def accept(p,old,new):
+        nonlocal accepted
+        previous=old if old is not None else {"rows":[],"status":"pending"}
+        verdict=compare(previous,new)
+        if not verdict["pass"]:
+            quarantine.append(dict(ticker=new["ticker"],accession=new["filing"]["accession"],url=new["filing"]["url"],reason="per_filing_regression",details=verdict,proposed=new))
+            return False
+        write(p,new);accepted+=1;accepted_keys.add((new["ticker"],new["filing"]["accession"]))
+        return True
     for t,f in jobs:
         p=OUT/t/(f["accession"]+".json")
+        saved=None
         if p.exists():
             saved=json.loads(p.read_text())
             if saved.get('diagnostic_version')==5:continue
             if saved.get('status')=='extracted' or saved.get('diagnostic_version')==4 and 'section_evidence' in saved.get('evidence',{}):
-                write(p,diagnose(saved));continue
+                try:
+                    import copy
+                    accept(p,saved,diagnose(copy.deepcopy(saved)))
+                except Exception as e:
+                    errors.append(dict(ticker=t,accession=f["accession"],url=f["url"],error=str(e)[:300]))
+                continue
             # Re-download unresolved originals because the previous evidence was filtered.
         if attempted>=args.limit:continue
         attempted+=1
@@ -330,10 +347,10 @@ def main():
             tagged=[x for x in prior.get("rows",[]) if x["ticker"]==t]+rows
             supplemental=structured_filing_rows(t,[doc])+structured_table_rows(t,[doc])+reviewed_quarter_rows(t,[doc])+item703_program_rows(t,[doc],tagged)
             p.parent.mkdir(exist_ok=True)
-            write(p,diagnose(dict(ticker=t,filing=f,status="extracted" if rows or supplemental else "needs_review",rows=rows,supplemental=supplemental,candidates=candidates,evidence=doc)))
+            accept(p,saved,diagnose(dict(ticker=t,filing=f,status="extracted" if rows or supplemental else "needs_review",rows=rows,supplemental=supplemental,candidates=candidates,evidence=doc)))
             print(t,f["accession"],len(rows),len(supplemental),len(candidates),flush=True)
         except Exception as e:
-            errors.append(dict(ticker=t,accession=f["accession"],error=str(e)[:300]));print(t,"pending",str(e)[:200],flush=True)
+            errors.append(dict(ticker=t,accession=f["accession"],url=f["url"],error=str(e)[:300]));print(t,"pending",str(e)[:200],flush=True)
     counts=Counter(); per={}; causes=Counter(); categories=Counter(); unresolved=[]; review=[]
     for t,f in jobs:
         p=OUT/t/(f["accession"]+".json")
@@ -347,9 +364,18 @@ def main():
             if status!="extracted":unresolved.append(dict(ticker=t,accession=f["accession"],url=f["url"],status=status,root_cause=d.get("root_cause","not_rescanned"),candidate_tags=sorted({c["tag"] for c in d["candidates"]}),passages=len(d["evidence"].get("passages",[])),tables=len(d["evidence"].get("tables",[]))))
         counts[status]+=1
         per.setdefault(t,Counter())[status]+=1
+    # Durable retry queue: retain older failures until the same filing is accepted.
+    queue_path=OUT/"quarantine.json"
+    queue=json.loads(queue_path.read_text()) if queue_path.exists() else []
+    keyed={(x["ticker"],x["accession"]):x for x in queue}
+    for x in quarantine+errors:keyed[(x["ticker"],x["accession"])]=x
+    # A current successful record is not enough to clear a previous failed proposal;
+    # only an explicit successful reprocessing clears it (tracked below).
+    for k in accepted_keys:keyed.pop(k,None)
+    write(queue_path,list(keyed.values()))
     write(OUT/"unresolved_audit.json",unresolved)
     write(OUT/"filing_diagnosis.json",review)
-    audit=dict(diagnosis_categories=dict(categories),root_causes=dict(causes),periodic_filings=len(jobs),event_filings_pending_screen=events,attempted_this_run=attempted,status_counts=dict(counts),issuers=per,errors=errors,publication="held",provider="deterministic_no_ai")
+    audit=dict(accepted_this_run=accepted,quarantined_this_run=len(quarantine),retry_queue=len(keyed),diagnosis_categories=dict(categories),root_causes=dict(causes),periodic_filings=len(jobs),event_filings_pending_screen=events,attempted_this_run=attempted,status_counts=dict(counts),issuers=per,errors=errors,publication="held",provider="deterministic_no_ai")
     write(OUT/"audit.json",audit);print(json.dumps(audit),flush=True)
-    if errors:raise SystemExit("Some SEC downloads failed; checkpoints preserved")
+    if errors or quarantine:print("PARTIAL_UPDATE: individual failures isolated; successful filings retained",flush=True)
 if __name__=="__main__":main()
