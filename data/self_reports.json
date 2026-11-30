@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-30T18:19+08:00",
+  "updated_at": "2026-11-30T19:17+08:00",
   "monitor_start_date": "2026-09-26",
   "filter_version": "2026-11-23-v42-mops-blocks-and-corrections",
   "source_mode": "MOPS daily broad primary + direct self-report keyword + official feed ticker company-rescue additive fallback; Telegram only",
@@ -2671,8 +2671,7 @@
           "mode": "direct_self_report_keyword",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自行結算",
-          "rows": 0,
-          "hits": 0
+          "error": "SSLError(MaxRetryError(\"HTTPSConnectionPool(host='mopsov.twse.com.tw', port=443): Max retries exceeded with url: /mops/web/ajax_t05st01 (Caused by SSLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)')))\"))"
         },
         {
           "mode": "direct_self_report_keyword",
@@ -2753,7 +2752,7 @@
         {
           "mode": "company_rescue",
           "ticker": "2376",
-          "base": "https://mops.twse.com.tw",
+          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -2761,7 +2760,7 @@
         {
           "mode": "company_rescue",
           "ticker": "2727",
-          "base": "https://mopsov.twse.com.tw",
+          "base": "https://mops.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -2920,7 +2919,8 @@
           "mode": "keyword_fallback",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "近期財務",
-          "error": "SSLError(MaxRetryError(\"HTTPSConnectionPool(host='mopsov.twse.com.tw', port=443): Max retries exceeded with url: /mops/web/ajax_t05st01 (Caused by SSLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)')))\"))"
+          "rows": 240,
+          "hits": 0
         },
         {
           "mode": "keyword_fallback",
@@ -2946,7 +2946,8 @@
           "mode": "keyword_fallback",
           "base": "https://mops.twse.com.tw",
           "keyword": "近期財務",
-          "error": "ConnectionError(MaxRetryError('HTTPSConnectionPool(host=\\'mops.twse.com.tw\\', port=443): Max retries exceeded with url: /mops/web/ajax_t05st01 (Caused by NewConnectionError(\"HTTPSConnection(host=\\'mops.twse.com.tw\\', port=443): Failed to establish a new connection: [Errno 111] Connection refused\"))'))"
+          "rows": 0,
+          "hits": 0
         },
         {
           "mode": "keyword_fallback",
@@ -3003,8 +3004,7 @@
           "mode": "keyword_fallback",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自行結算",
-          "rows": 0,
-          "hits": 0
+          "error": "SSLError(MaxRetryError(\"HTTPSConnectionPool(host='mopsov.twse.com.tw', port=443): Max retries exceeded with url: /mops/web/ajax_t05st01 (Caused by SSLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)')))\"))"
         },
         {
           "mode": "keyword_fallback",
@@ -3031,7 +3031,8 @@
           "mode": "keyword_fallback",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自行結算損益",
-          "error": "SSLError(MaxRetryError(\"HTTPSConnectionPool(host='mopsov.twse.com.tw', port=443): Max retries exceeded with url: /mops/web/ajax_t05st01 (Caused by SSLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)')))\"))"
+          "rows": 240,
+          "hits": 0
         },
         {
           "mode": "keyword_fallback",
@@ -3070,14 +3071,13 @@
           "mode": "keyword_fallback",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "近期股價異常",
-          "rows": 222,
-          "hits": 0
+          "error": "SSLError(MaxRetryError(\"HTTPSConnectionPool(host='mopsov.twse.com.tw', port=443): Max retries exceeded with url: /mops/web/ajax_t05st01 (Caused by SSLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)')))\"))"
         },
         {
           "mode": "keyword_fallback",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "近期股價異常",
-          "rows": 222,
+          "rows": 240,
           "hits": 0
         },
         {
@@ -3162,7 +3162,8 @@
           "mode": "keyword_fallback",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "投資人區別瞭解",
-          "error": "ConnectionError(MaxRetryError('HTTPSConnectionPool(host=\\'mopsov.twse.com.tw\\', port=443): Max retries exceeded with url: /mops/web/ajax_t05st01 (Caused by NewConnectionError(\"HTTPSConnection(host=\\'mopsov.twse.com.tw\\', port=443): Failed to establish a new connection: [Errno 111] Connection refused\"))'))"
+          "rows": 0,
+          "hits": 0
         },
         {
           "mode": "keyword_fallback",
