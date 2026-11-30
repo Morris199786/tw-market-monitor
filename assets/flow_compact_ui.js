@@ -1,0 +1,2 @@
+/* Mobile-only view switch; existing data renderers remain unchanged. */
+(()=>{'use strict';const page=document.getElementById('flows');if(!page)return;const grid=page.querySelector('.flow-rank-grid');const buttons=[...page.querySelectorAll('[data-flow-side]')];if(!grid||!buttons.length)return;for(const b of buttons)b.addEventListener('click',()=>{grid.dataset.flowView=b.dataset.flowSide;for(const x of buttons)x.setAttribute('aria-pressed',String(x===b));});})();
