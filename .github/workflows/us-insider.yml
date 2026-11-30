@@ -16,6 +16,7 @@ on:
       - 'tests/test_us_insider.py'
       - '.github/workflows/us-insider.yml'
       - 'assets/us_insider.js'
+      - 'scripts/send_us_ownership.py'
 permissions:
   contents: read
 concurrency:
@@ -71,6 +72,7 @@ jobs:
       - run: pip install requests yfinance exchange-calendars
       - run: python -m unittest discover -s tests -p test_us_insider.py
       - run: node --check assets/us_insider.js
+      - run: python -m py_compile scripts/send_us_ownership.py
   update:
     if: github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event_name == 'pull_request' && github.actor != 'github-actions[bot]' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'feature/us-insider-monitor')
     needs: validate
@@ -237,3 +239,71 @@ jobs:
 # Publish exchange calendar for consolidated buy/sell research.
 
 # Verify split-aware SNDK fallback and explicit AEHR corrections.
+
+  notify_insider:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event_name == 'push')
+    needs: update
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Send new insider filings only
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python scripts/send_us_ownership.py insider
+      - name: Persist successful notification checkpoint
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/us_insider/telegram_insider_state.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Save insider Telegram notification checkpoint"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git rebase origin/main || { git rebase --abort; exit 1; }
+            git push origin HEAD:main && exit 0
+            sleep 3
+          done
+          exit 1
+
+  notify_institutional:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event_name == 'push')
+    needs: institutional
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Send new institutional filings only
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python scripts/send_us_ownership.py institutional
+      - name: Persist successful notification checkpoint
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/us_insider/telegram_institutional_state.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Save institutional Telegram notification checkpoint"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git rebase origin/main || { git rebase --abort; exit 1; }
+            git push origin HEAD:main && exit 0
+            sleep 3
+          done
+          exit 1
