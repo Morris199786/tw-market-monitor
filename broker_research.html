@@ -272,6 +272,69 @@ root.BusinessVisualMerge={reports,eps,businessRows,mergeReports,mergeEPS};
 })(typeof window==='undefined'?globalThis:window);
 </script>
 <script src="./assets/shared_financial_catalog.js?v=20261127-v3"></script>
+<style id="research-compact-visual-v1">
+/* Research iframe presentation only. Preserve all fields, filters, links, charts and tabs. */
+html.embedded-research{background:transparent}
+html.embedded-research body{padding:4px 2px 24px!important}
+.controls{padding:0!important;margin:0 0 6px!important;gap:6px!important}
+.controls .field{gap:3px!important}
+.controls input,.controls select{min-height:40px!important;border-radius:8px!important;box-shadow:none}
+.stock-search-row{position:relative;gap:0!important}
+.stock-search-row #search{padding-right:48px!important}
+.stock-search-row #searchClear{position:absolute;right:3px;top:50%;transform:translateY(-50%);min-width:40px;min-height:36px;padding:0!important;border:0!important;background:transparent!important;color:#68788a;font-size:12px!important}
+.company{margin:6px 0!important}
+.company h2{font-size:22px!important}
+.company-meta{margin-top:3px!important}
+.research-tabs{background:transparent!important;border-bottom:1px solid #dce3eb;border-radius:0!important;padding:0!important;gap:2px!important;margin:6px 0 10px!important}
+.research-tabs .research-tab{border:0!important;border-radius:0!important;border-bottom:2px solid transparent!important;box-shadow:none!important;background:transparent!important;color:#64748b;min-height:42px}
+.research-tabs .research-tab.active{color:#243246!important;border-bottom-color:#243246!important}
+.view-filter-fold{margin:0 0 5px!important}
+.view-filter-fold>summary{padding:5px 0;min-height:30px}
+.topic-summary{margin:6px 0 9px!important;gap:5px!important}
+.topic-chip{border:0!important;border-radius:5px!important;padding:4px 7px!important}
+.rs-topic,.synth-issue,.synth-panel,.synth-intro,.view-card,.meeting-research .meeting-card{border:0!important;border-bottom:1px solid #dce3eb!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding:10px 0!important;margin:0 0 8px!important}
+.rs-entry,.synth-source{padding:9px 0!important}
+.rs-topic h3,.view-cardhead strong,.meeting-card h3{font-size:16px!important;line-height:1.45}
+.rs-entry p,.synth-source p,.view-overview,.meeting-card p{line-height:1.7!important;font-size:14px!important}
+.tp-kpis{gap:0!important;background:#fff;border-radius:9px;border:1px solid #e2e7ee;overflow:hidden}
+.tp-section .tp-kpi{border:0!important;border-radius:0!important;padding:10px 12px!important;background:transparent!important}
+.tp-section .tp-kpi:nth-child(odd){border-right:1px solid #e2e7ee!important}
+.tp-section .tp-kpi small{font-size:12px!important}
+.tp-section .tp-kpi b{font-size:23px!important}
+.research-panel .card,#financialUnified .uf-overview,.rev-card{box-shadow:none!important;border:0!important;border-top:1px solid #dce3eb!important;border-radius:0!important;background:transparent!important;padding:12px 0!important;margin-bottom:9px!important}
+.research-panel .cardhead{margin-bottom:8px!important;gap:6px!important}
+#financialUnified .uf-heading,#financialUnified .uf-toolbar{margin-bottom:8px!important}
+#financialUnified select{padding:8px 9px!important;border-radius:8px!important}
+#financialUnified label{gap:4px!important}
+#financialUnified .uf-quick{gap:6px!important}
+#financialUnified .uf-line{padding:6px 0!important}
+.rev-grid{gap:6px!important}
+.br-history-list{gap:0!important}
+.br-history-item{padding:10px 0!important;border:0!important;border-bottom:1px solid #dce3eb!important;border-radius:0!important;background:transparent!important}
+#panel-reports .views-head{margin:4px 0 8px!important}
+#uf-table tr{border-radius:0!important}
+html[data-theme="dark"]{color-scheme:dark;color:#e5e8ec;background:transparent}
+html[data-theme="dark"] body{color:#e5e8ec}
+html[data-theme="dark"] :is(.company h2,.views-head h2,.rs-topic h3,.view-cardhead strong,.synth-issue-head h3,.synth-person b,.meeting-card h3,.rev-card h3,.tp-kpi b,.tp-val,.number,#financialUnified,.research-tab.active){color:#e5e8ec!important}
+html[data-theme="dark"] :is(.company-meta,.views-count,.rs-topic-meta,.rs-source,.synth-source p,.view-overview,.view-bullets,.meeting-card small,.meeting-card p,.tp-label,.tp-day,.uf-sub,.rev-meta,.br-history-date,.br-history-broker,.field label,.sectionnote,.topic-chip,.research-tab){color:#b7c1cd!important}
+html[data-theme="dark"] :is(.research-tabs,.rs-topic,.rs-entry,.synth-issue,.synth-panel,.synth-intro,.synth-source,.view-card,.meeting-card,.card,.uf-overview,.rev-card,.br-history-item,.tp-kpis,.tp-kpi,td,th){border-color:#414a55!important}
+html[data-theme="dark"] .research-tabs .research-tab.active{border-bottom-color:#e5e8ec!important;color:#e5e8ec!important}
+html[data-theme="dark"] :is(input,select,#searchClear,.tp-kpis,.view-expand,.topic-chip,.rev-item,.tp-step,.view-rating,th,td:first-child){background:#22272e!important;color:#e5e8ec!important;border-color:#414a55!important}
+html[data-theme="dark"] td{color:#e5e8ec!important}
+html[data-theme="dark"] :is(.track,.tp-bar){background:#343d48!important}
+html[data-theme="dark"] :is(.axis,.tw-svg-label){fill:#b7c1cd!important}
+html[data-theme="dark"] a{color:#8dc5ff}
+@media(max-width:600px){
+ html.embedded-research body{padding:4px 0 20px!important}
+ .research-tabs .research-tab{font-size:13px!important;padding:6px 2px!important}
+ .tp-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tp-section .tp-kpi:nth-child(-n+2){border-bottom:1px solid #e2e7ee!important}
+ .tp-section .tp-kpi b{font-size:21px!important}
+ #uf-table tr{padding:8px 0!important;border:0!important;border-bottom:1px solid #dce3eb!important;margin-top:0!important}
+}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #4388c7!important;outline-offset:2px}
+</style>
+<script id="research-compact-theme-sync">(()=>{try{if(window.parent===window)return;const root=window.parent.document.documentElement;const sync=()=>{document.documentElement.dataset.theme=root.dataset.theme==='dark'?'dark':'light'};sync();new MutationObserver(sync).observe(root,{attributes:true,attributeFilter:['data-theme']});}catch{}})();</script>
 </head><body>
 <script id="broker-resize-v2">(()=>{'use strict';
  let raf=0,last=0;
