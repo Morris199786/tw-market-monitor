@@ -109,3 +109,21 @@ html[data-theme=dark] #etfFlow.page .ef-link{color:#9dcaff}
 #etfFlow.page #efContent>.ef-stats>.ef-stat strong{font-size:clamp(11px,3.2vw,15px)!important;white-space:nowrap!important}
 #etfFlow.page #efContent>.ef-stats>.ef-stat small{font-size:11px!important}
 }
+
+/* Final information hierarchy: notes next to titles, equal-width periods. */
+#etfFlow.page .ef-card-heading{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px}
+#etfFlow.page .ef-card-heading>h3{margin:0!important;flex:1 1 auto;min-width:0}
+#etfFlow.page .ef-card-heading>.ef-method-note{margin:0!important;flex:0 0 auto}
+#etfFlow.page .ef-card-heading>.ef-method-note>summary{display:grid;place-items:center;width:36px;height:36px;min-height:36px;font-size:19px;list-style:none}
+#etfFlow.page .ef-card-heading>.ef-method-note>summary::before{content:none}
+#etfFlow.page .ef-method-note>summary::-webkit-details-marker{display:none}
+#etfFlow.page .ef-card-heading>.ef-method-note[open]{flex:1 0 100%;border-top:1px solid var(--ef-border)}
+#etfFlow.page .ef-card-heading>.ef-method-note[open]>p{margin:0 0 6px}
+#etfFlow.page .ef-range-buttons{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:3px!important;width:100%}
+#etfFlow.page .ef-range-buttons>button{min-width:0;width:100%;padding:6px 2px!important;white-space:nowrap}
+#etfFlow.page .ef-buy-top-desc{margin:4px 0 8px;font-size:12px}
+#etfFlow.page .ef-buy-top-method{margin:4px 0 0}
+#etfFlow.page .ef-stat strong.ef-positive,#etfFlow.page h4.ef-positive{color:#b83246!important}
+#etfFlow.page .ef-stat strong.ef-negative,#etfFlow.page h4.ef-negative{color:#087a62!important}
+html[data-theme=dark] #etfFlow.page .ef-stat strong.ef-positive,html[data-theme=dark] #etfFlow.page h4.ef-positive{color:#ff8996!important}
+html[data-theme=dark] #etfFlow.page .ef-stat strong.ef-negative,html[data-theme=dark] #etfFlow.page h4.ef-negative{color:#70d6b5!important}
