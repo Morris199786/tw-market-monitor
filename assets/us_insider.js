@@ -421,6 +421,17 @@ async function load(){
   }else{
    try{d=await getJson("./data/us_insider/latest.json.gz")}catch(e){d=await getJson("./data/us_insider/latest.json")}
   }
+  if(d.ui_row_shards){
+   for(const key of ["transactions","sales"]){
+    const rows=[];
+    for(const m of d.ui_row_shards[key]||[]){
+     const part=await getJson("./data/us_insider/"+m.file+"?v="+encodeURIComponent(m.version),"force-cache");
+     if(!Array.isArray(part)||part.length!==m.count)throw Error("交易分檔不完整");
+     for(const row of part)rows.push(row);
+    }
+    d[key]=rows;
+   }
+  }
   if(!Array.isArray(d.transactions)||!Array.isArray(d.sales)||!d.prices)throw Error("資料格式異常");
   data=d;render();
  }catch(e){data=null;loadError=e.name==="AbortError"?"連線逾時":String(e.message||e);console.error("ownership load",e);render()}
