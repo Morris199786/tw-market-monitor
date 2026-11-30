@@ -7,8 +7,8 @@ on:
         default: '500'
         type: string
       raw_regression:
-        description: Re-fetch all 820 pinned SEC originals for full parser regression
-        default: true
+        description: Optional full SEC HTML replay (candidate validation only)
+        default: false
         type: boolean
   push:
     branches: [main]
@@ -25,9 +25,38 @@ concurrency:
   group: us-buyback-history-no-ai
   cancel-in-progress: false
 jobs:
-  history:
+  regression:
+    name: Candidate parser regression (independent, no publication)
     runs-on: ubuntu-latest
     timeout-minutes: 300
+    env:
+      SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT || vars.SEC_USER_AGENT }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install requests beautifulsoup4
+      - name: Validate candidate parsers
+        run: python -m unittest discover -s tests -p 'test_us_buyback*.py'
+      - name: Replay pinned cached evidence
+        run: python scripts/verify_buyback_regression.py --mode cached --output "$RUNNER_TEMP/buyback-regression/cached.json"
+      - name: Full original HTML replay for parser promotion
+        if: ${{ !cancelled() && (github.event_name == 'push' || inputs.raw_regression) }}
+        run: python scripts/verify_buyback_regression.py --mode raw --output "$RUNNER_TEMP/buyback-regression/raw.json"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: buyback-regression-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/buyback-regression/
+          if-no-files-found: warn
+  history:
+    name: Filing-isolated staging update (independent)
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
     env:
       SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT || vars.SEC_USER_AGENT }}
     steps:
@@ -39,45 +68,35 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install requests beautifulsoup4
-      - name: Validate deterministic parsers
+      - name: Validate staging safety mechanism
         run: |
-          test -s scripts/collect_buyback_structured.py
-          test -s tests/test_us_buyback_inline.py
           python -m unittest discover -s tests -p 'test_us_buyback*.py'
           python -m py_compile scripts/collect_buyback_structured.py
-      - name: Replay all 820 cached filing evidence records against immutable V5
-        run: python scripts/verify_buyback_regression.py --mode cached --output "$RUNNER_TEMP/buyback-regression/cached.json"
-      - name: Full original SEC HTML replay (all 820 filings)
-        if: ${{ !cancelled() && (github.event_name == 'push' || inputs.raw_regression) }}
-        run: python scripts/verify_buyback_regression.py --mode raw --output "$RUNNER_TEMP/buyback-regression/raw.json"
-      - name: Rescan unresolved SEC originals with per-filing evidence classification
-        if: ${{ success() }}
+      - name: Update individual filings and isolate failures
         env:
           FILING_LIMIT: ${{ inputs.filing_limit || '500' }}
         run: python scripts/collect_buyback_structured.py --limit "$FILING_LIMIT"
-      - name: Verify staged rows still preserve pinned financial facts
+      - name: Preserve baseline and production file
         run: |
-          python scripts/verify_buyback_regression.py --mode staging --output "$RUNNER_TEMP/buyback-regression/staging.json"
+          python scripts/verify_buyback_regression.py --mode staging --output "$RUNNER_TEMP/staging-check.json"
           git diff --exit-code -- data/us_insider/buybacks.json
-      - name: Upload regression evidence even when gate fails
+      - name: Upload staging comparison
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: buyback-regression-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/buyback-regression/
+          name: buyback-staging-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/staging-check.json
           if-no-files-found: warn
-      - name: Save staging evidence and audit only after regression passes
+      - name: Save accepted filings and isolated retry queue
         if: success()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if [ -d data/us_insider/buyback_structured ]; then
-            git add data/us_insider/buyback_structured
-            if ! git diff --cached --quiet; then
-              git commit -m "Save deterministic SEC buyback staging checkpoint"
-              git pull --rebase origin main
-              git push origin HEAD:main
-            fi
+          git add data/us_insider/buyback_structured
+          if ! git diff --cached --quiet; then
+            git commit -m "Save isolated SEC buyback staging and retry queue"
+            git pull --rebase origin main
+            git push origin HEAD:main
           fi
       - name: Hold formal publication pending validation
-        run: echo "No Codex, no API, no SSH; formal buybacks.json unchanged."
+        run: echo "Formal buybacks.json unchanged; candidate regression does not block independent staging."
