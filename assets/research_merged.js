@@ -633,8 +633,40 @@ function cleanResearchDisplay(value){
   if(value&&typeof value==='object')return Object.fromEntries(Object.entries(value).map(([k,v])=>[k,cleanResearchDisplay(v)]));
   return value;
 }
+// Editorial corrections scoped to the exact cached report and matching original text.
+function correctMeetingArticle(content, reportId){
+  if(!content||!Array.isArray(content.blocks)||reportId!=='line-e8242f41cb106552f7d7')return content;
+  const edits=[
+    ['本篇依 2026 年 11 月 27 日業務提供的會議錄音 AI 逐字稿、附帶雙模型回聽轉寫及 Excel 摘要整理。逐字稿未經人工核校，開場公司名稱轉寫與會議標題有出入，公司識別採 Excel 公司欄與會議標題。文中以會議時間戳標示關鍵說法，並保留影響判讀的轉寫差異。','本篇整理 2026 年 11 月 27 日會議的營運與技術展望。'],
+    ['該段主逐字稿寫作「Effy」與「Geraluby」，雙模型回聽的 large-v3 辨識出第一項為「ASIC」，large-v2 寫作「Ethi」，兩個模型都未辨清第二項。ASIC 第四季開始出貨另有開場說法支持，第二項名稱及這些轉寫的對應關係均為術語待核對。','ASIC 產品於第四季開始出貨，另一項產品名稱尚未確認。'],
+    ['該段將終端客戶轉寫為「CST」，其他段落明確使用「CSP」，「CST」術語待核對。','終端客戶以大型 CSP 為主。'],
+    ['主逐字稿在垂直供電段落分別寫作「VVV」「VPD」及「VPC」，雙模型回聽在開場技術段落另有「B·B」，晶片背面元件也出現「BTT」與「BTE」兩種轉寫。上述不同字樣均為術語待核對，設計方向依會中明說的垂直供電與 HBM 堆疊脈絡整理。',''],
+    ['與逐字稿所稱的「PDP」無絕對關聯。Excel 摘要懷疑該詞指「TDP」，術語待核對。','與熱設計功耗（TDP）並非絕對相關。'],
+    ['主逐字稿將無風扇架構寫作「VanVis」、接觸層寫作「TEAM」，英文名稱均為術語待核對。',''],
+    ['逐字稿另寫作「ZQ-D」，正式名稱及個別平台的採用範圍仍待確認。','快接頭的正式規格及個別平台採用範圍仍待確認。'],
+    ['幣別轉寫為「財幣」，術語待核對。','幣別尚未確認。'],
+    ['省名轉寫為「新安省」，術語待核對。','新址所在省份尚未確認。'],
+    ['逐字稿所稱的「機箱」','機箱'],
+    ['Excel 摘要另列「機殼／Rack」作可能解讀，術語待核對。','具體產品範圍尚未確認。'],
+    ['2027 年第三季可能看到基本的「Romance」。Excel 展望欄將該詞解讀為 run rate，術語待核對，會中也未量化其水準。','2027 年第三季可能看到初步出貨規模（run rate），但未量化其水準。'],
+    ['同段提到另一項出貨略有延誤，主逐字稿寫作「Ruby」，Excel 展望欄寫作「Rubin」，術語待核對。','另提及 Rubin 相關產品出貨略有延誤，具體品項尚未確認。'],
+    ['逐字稿明示為假設情境，附帶 AI 解讀報告則把該段列入「事實」類別。','屬於假設情境，並非實際客戶預算。'],
+    ['投資人詢問 ASIC 與逐字稿所稱「CQ」的毛利率差異，「CQ」術語待核對。','投資人詢問 ASIC 與另一產品的毛利率差異，該比較對象尚未確認。'],
+    ['逐字稿將影響幅度寫作「一到兩個 SET」，Excel 展望欄懷疑單位為百分點，術語待核對。','影響幅度可能約一至兩個百分點，單位尚未確認。'],
+    ['區域政策問答中，Excel 產業欄記為東南亞「新規」，逐字稿交替出現「中南亞」與「東南亞」，具體政策及區域用語待核對。','區域政策變動可能影響客戶布局，具體政策及適用區域尚未確認。'],
+    ['冷卻液在主逐字稿轉寫為「PGO」，Excel 產業欄寫作「PG 系」，術語待核對。','冷卻液以 PG 系為主，具體配方尚未確認。'],
+    ['依 Excel 營收欄對問答的整理，機器人相關業務目前占營收不到 1%，逐字稿在比例前的母數語句轉寫不清。','機器人相關業務目前占營收不到 1%，具體統計口徑仍待確認。']
+  ];
+  function visit(v){
+    if(typeof v==='string')return edits.reduce((t,[a,b])=>t.split(a).join(b),v);
+    if(Array.isArray(v))return v.map(visit);
+    if(v&&typeof v==='object')return Object.fromEntries(Object.entries(v).map(([k,x])=>[k,visit(x)]));
+    return v;
+  }
+  return visit(content);
+}
 function renderAiDirect(entry, reportId=''){
-  const ai=cleanResearchDisplay(entry?.content);
+  const ai=cleanResearchDisplay(correctMeetingArticle(entry?.content,String(reportId)));
   // Exact report-ID source discrepancy; preserve original Excel and cached AI.
   const terminologyNote=String(reportId)==='line-ce9ff786e7a4de5b68a4'
     ? '<p class="rm-ai-paragraph" style="border-left:3px solid #b7791f;padding-left:12px"><strong>術語待核對：</strong>11/25 華南 memo（11/26 入庫）原文寫 NPU 可能先於 CPU；11/19 富邦 memo 原文則明確寫 scale-up 端預期 3Q27–4Q27 放量，NPO 先於 CPO。兩組縮寫意義不同，尚無法確認是否指同一產品。不得將華南的 NPU／CPU 順序視為 NPO／CPO 已獲確認的出貨順序。</p>' : '';
