@@ -27,8 +27,29 @@ def build(root=ROOT):
     assert json.loads(gzip.decompress(compressed))==slim
     assert slim["transactions"]==d["transactions"] and slim["sales"]==d["sales"]
     write(root/"ui_latest.json.gz",compressed)
-    # Plain JSON fallback for browsers without DecompressionStream.
-    write(root/"ui_latest.json",encode(slim))
+    # Plain fallback is split by byte size; never publish the full uncompressed payload.
+    fallback={k:v for k,v in slim.items() if k not in ("transactions","sales")}
+    fallback["ui_row_shards"]={}
+    for key in ("transactions","sales"):
+        chunks=[]; batch=[]; size=2
+        for row in slim[key]:
+            n=len(encode(row))+1
+            if n>8*1024*1024: raise ValueError("Oversized transaction row")
+            if batch and size+n>8*1024*1024:
+                chunks.append(batch);batch=[];size=2
+            batch.append(row);size+=n
+        if batch: chunks.append(batch)
+        files=[]; restored=[]
+        for i,chunk in enumerate(chunks):
+            blob=encode(chunk); sha=hashlib.sha256(blob).hexdigest()[:20]
+            path=f"ui_rows/{key}-{i}.json"
+            write(root/path,blob);files.append({"file":path,"version":sha,"count":len(chunk)})
+            restored.extend(json.loads((root/path).read_bytes()))
+        assert restored==slim[key]
+        fallback["ui_row_shards"][key]=files
+    write(root/"ui_latest.json",encode(fallback))
+    for p in [root/"ui_latest.json",root/"ui_latest.json.gz",*root.glob("ui_rows/*.json"),*root.glob("ui_prices/*.json")]:
+        if p.stat().st_size>=24*1024*1024: raise ValueError(f"UI file exceeds hosting safety limit: {p}")
     write(root/"ui_manifest.json",encode({"version":version,"updated_at":d["updated_at"]}))
     print("UI_SPLIT",json.dumps({"original_gzip":len(original),"ui_gzip":len(compressed),"ui_plain":len(encode(slim)),"price_shards":len(slim["price_shards"]),"transactions":len(slim["transactions"]),"sales":len(slim["sales"])}))
 if __name__=="__main__":build()
