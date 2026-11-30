@@ -1,7 +1,6 @@
 import argparse, collections, datetime as dt, gzip, hashlib, json, os, pathlib, subprocess, urllib.request, urllib.error
 from zoneinfo import ZoneInfo
 ROOT=pathlib.Path("data/us_insider")
-BASE="9bca7e0b77cb3fcf9c7549fd4a10899d8d0f383c"
 def read(p,ref=None):
     b=subprocess.check_output(["git","show",f"{ref}:{p}"]) if ref else pathlib.Path(p).read_bytes()
     return json.loads(gzip.decompress(b) if str(p).endswith(".gz") else b)
@@ -32,7 +31,7 @@ def insider_message(rr):
             post=r["post_shares"];old=post-n if r["side"]=="buy" else post+n
             if old>0:delta=(post-old)/old*100
         by[k[3]].append((a,n,r,delta,max(x["filed"] for x in rs)))
-    lines=[f"🇺🇸 美股內部人交易｜{date()}","本次新增／實質修正 SEC 申報"]
+    lines=[f"🇺🇸 美股內部人交易｜{date()}","本次新增 SEC 申報"]
     for side,label in [("buy","🟢 買進"),("sell","🔴 賣出")]:
         v=sorted(by[side],key=lambda x:x[0],reverse=True)
         if not v:continue
@@ -41,10 +40,10 @@ def insider_message(rr):
             change="未確認" if p is None else f"{p:+.1f}%"
             lines += [f"{i}. {r['ticker']}｜{money(a)}",f"{r['owner']}（{r.get('role') or '身分未揭露'}）",f"{n:,.0f}股 × "+money(a/n)+f"｜持股 {change}",f"{LABEL.get(r.get('purchase_class'),'未分類')}｜交易 {r['date'][5:]}／申報 {fd[5:]}"]
     buy=sum(x[0] for x in by["buy"]);sell=sum(x[0] for x in by["sell"])
-    lines+=["","📊 本次新增／修正交易",f"買進 {money(buy)}｜賣出 {money(sell)}",f"淨額 {'+' if buy>=sell else '−'}{money(abs(buy-sell))}"]
+    lines+=["","📊 本次新增交易",f"買進 {money(buy)}｜賣出 {money(sell)}",f"淨額 {'+' if buy>=sell else '−'}{money(abs(buy-sell))}"]
     return "\n".join(lines)
 def institutional_message(rr):
-    lines=[f"🏦 美股13F機構持股｜{date()}","本次新增／實質修正申報"]
+    lines=[f"🏦 美股13F機構持股｜{date()}","本次新增申報"]
     for p in sorted({r["period"] for r in rr},reverse=True):
         q=(int(p[5:7])+2)//3;lines+=["",f"{p[:4]} Q{q}"]
         totals=[]
@@ -81,19 +80,40 @@ def send(msg):
             with urllib.request.urlopen(req,timeout=30) as response:
                 if not json.load(response).get("ok"):raise RuntimeError("Telegram rejected message")
         except urllib.error.HTTPError as e:raise RuntimeError(f"Telegram HTTP {e.code}") from None
+def filing_ids(kind,ref=None):
+    if kind=="insider":
+        d=read(ROOT/"filing_cache.json.gz",ref)
+        return {k.rsplit(":",1)[-1] for k in d["entries"]}
+    if ref:
+        paths=subprocess.check_output(["git","ls-tree","-r","--name-only",ref,str(ROOT/"institutional_raw")],text=True).splitlines()
+    else:
+        paths=list((ROOT/"institutional_raw").glob("20*.json.gz"))
+    return {r["accession"] for p in paths if pathlib.Path(p).name[:2]=="20" and str(p).endswith(".json.gz") for r in read(p,ref)}
+def select_new(kind,now,old_ids,new_ids,seen,earliest):
+    result=[]
+    for k,(sig,r) in now.items():
+        acc=r["accession"]
+        if acc not in new_ids or acc in old_ids or acc in seen or r["filed"]<earliest:continue
+        if kind=="insider":
+            if r.get("amendment") or r.get("original_accession") or r.get("purchase_class")=="employee_plan":continue
+        elif not r["change"]:continue
+        result.append(r)
+    return result
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument("kind",choices=["insider","institutional"]);ap.add_argument("--dry-run",action="store_true");args=ap.parse_args()
-    p=ROOT/f"telegram_{args.kind}_state.json";now=snapshot(args.kind)
-    seen=read(p) if p.exists() else {k:v[0] for k,v in snapshot(args.kind,BASE).items()}
-    delta=[r for k,(sig,r) in now.items() if seen.get(k)!=sig]
-    if args.kind=="institutional":delta=[r for r in delta if r["change"]!=0]
-    else:delta=[r for r in delta if r.get("purchase_class")!="employee_plan"]
+    ap=argparse.ArgumentParser();ap.add_argument("kind",choices=["insider","institutional"]);ap.add_argument("--before",required=True);ap.add_argument("--after",required=True);ap.add_argument("--dry-run",action="store_true");args=ap.parse_args()
+    p=ROOT/f"telegram_{args.kind}_accessions.json"
+    seen=set(read(p)) if p.exists() else set()
+    old_ids=filing_ids(args.kind,args.before);new_ids=filing_ids(args.kind,args.after)
+    # Routine overlapping SEC scan, not historical backfills. Filing date, not transaction date.
+    before_data=read(ROOT/("latest.json.gz" if args.kind=="insider" else "institutional.json"),args.before)
+    cutoff=(dt.datetime.now(dt.timezone.utc).date()-dt.timedelta(days=3)).isoformat()
+    delta=select_new(args.kind,snapshot(args.kind,args.after),old_ids,new_ids,seen,cutoff)
     if delta:
         msg=insider_message(delta) if args.kind=="insider" else institutional_message(delta)
         if args.dry_run:print(msg)
         else:send(msg)
-    else:print("No new eligible filings; no Telegram message")
-    if not args.dry_run:
-        seen.update({k:v[0] for k,v in now.items()})
-        tmp=p.with_suffix(".tmp");tmp.write_text(json.dumps(seen,separators=(",",":")));tmp.replace(p)
+    else:print("No newly fetched eligible filings; no Telegram message")
+    if not args.dry_run and delta:
+        seen.update(r["accession"] for r in delta)
+        tmp=p.with_suffix(".tmp");tmp.write_text(json.dumps(sorted(seen)));tmp.replace(p)
 if __name__=="__main__":main()
