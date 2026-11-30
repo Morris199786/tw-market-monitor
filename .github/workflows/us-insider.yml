@@ -76,6 +76,9 @@ jobs:
   update:
     if: github.event_name == 'workflow_dispatch' || github.event_name == 'push' || (github.event_name == 'pull_request' && github.actor != 'github-actions[bot]' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.head.ref == 'feature/us-insider-monitor')
     needs: validate
+    outputs:
+      before: ${{ steps.snapshot.outputs.before }}
+      after: ${{ steps.publish.outputs.after }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
     permissions:
@@ -84,6 +87,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.head_ref || github.ref_name }}
+      - name: Capture collection starting revision
+        id: snapshot
+        run: echo "before=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -144,11 +150,12 @@ jobs:
             data/us_insider/filing_cache.json.gz
             data/us_insider/amendment_audit.json
       - name: Save data
+        id: publish
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/us_insider/latest.json.gz data/us_insider/filing_cache.json.gz data/us_insider/amendment_audit.json
-          if git diff --cached --quiet; then exit 0; fi
+          if git diff --cached --quiet; then echo "after=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"; exit 0; fi
           git commit -m "Update US insider transactions"
           branch="${{ github.head_ref || github.ref_name }}"
           for attempt in 1 2 3; do
@@ -159,7 +166,7 @@ jobs:
               exit 1
             fi
             git rebase "origin/$branch" || { git rebase --abort; exit 1; }
-            git push origin HEAD:"$branch" && exit 0
+            if git push origin HEAD:"$branch"; then echo "after=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"; exit 0; fi
             sleep 3
           done
           exit 1
@@ -167,6 +174,9 @@ jobs:
   institutional:
     if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && !contains(github.event.head_commit.message, '[ownership-audit]')))
     needs: validate
+    outputs:
+      before: ${{ steps.snapshot.outputs.before }}
+      after: ${{ steps.publish.outputs.after }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
     permissions:
@@ -175,6 +185,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+      - name: Capture collection starting revision
+        id: snapshot
+        run: echo "before=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -217,17 +230,18 @@ jobs:
           print('13F incremental:',d['incremental_audit'],'total accessions:',len(seen))
           PY
       - name: Publish verified 13F data and permanent checkpoints
+        id: publish
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/us_insider/institutional.json data/us_insider/institutional_stocks data/us_insider/institutional_raw
-          git diff --cached --quiet && exit 0
+          if git diff --cached --quiet; then echo "after=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"; exit 0; fi
           git commit -m "Update incremental 13F holdings"
           for attempt in 1 2 3; do
             git fetch origin main
             git diff --quiet HEAD origin/main -- scripts/update_us_institutional.py scripts/us_13f_reconcile.py data/us_insider/watchlist.json || exit 1
             git rebase origin/main || { git rebase --abort; exit 1; }
-            git push origin HEAD:main && exit 0
+            if git push origin HEAD:main; then echo "after=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"; exit 0; fi
             sleep 3
           done
           exit 1
@@ -258,12 +272,13 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python scripts/send_us_ownership.py insider
+        run: python scripts/send_us_ownership.py insider --before "${{ needs.update.outputs.before }}" --after "${{ needs.update.outputs.after }}"
       - name: Persist successful notification checkpoint
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/us_insider/telegram_insider_state.json
+          test -f data/us_insider/telegram_insider_accessions.json || exit 0
+          git add data/us_insider/telegram_insider_accessions.json
           git diff --cached --quiet && exit 0
           git commit -m "Save insider Telegram notification checkpoint"
           for attempt in 1 2 3; do
@@ -292,12 +307,13 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python scripts/send_us_ownership.py institutional
+        run: python scripts/send_us_ownership.py institutional --before "${{ needs.institutional.outputs.before }}" --after "${{ needs.institutional.outputs.after }}"
       - name: Persist successful notification checkpoint
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/us_insider/telegram_institutional_state.json
+          test -f data/us_insider/telegram_institutional_accessions.json || exit 0
+          git add data/us_insider/telegram_institutional_accessions.json
           git diff --cached --quiet && exit 0
           git commit -m "Save institutional Telegram notification checkpoint"
           for attempt in 1 2 3; do
