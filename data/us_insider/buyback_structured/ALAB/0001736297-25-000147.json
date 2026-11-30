@@ -100,26 +100,15 @@
   "section_evidence": []
  },
  "recovered_rows": [],
- "diagnostic_version": 4,
+ "diagnostic_version": 5,
  "root_cause": "common_share_text_requires_period_or_amount_verification",
  "diagnosis": {
-  "category": "possible_parser_gap_or_mixed_scope",
+  "category": "termination_related_repurchase_review",
   "reasons": [
-   "employee_tax_or_equity",
-   "eps_accounting"
+   "termination-related stock purchase; verify employee or contractual scope"
   ],
-  "examples": {
-   "employee_tax_or_equity": "Proceeds from exercises of stock options, net of repurchases",
-   "eps_accounting": "Potentially dilutive securities include dilutive common stock from assumed exercise of stock options, RSUs, Warrants, and Employee Stock Purchase Plan (“ESPP”) shares using the treasury stock method. Under the treasury stock method, potential shares outstanding are not included in the computation of diluted net income per share if their effect is anti-dilutive. Anti-dilutive potential shares are as follows (in thousands):"
-  },
-  "possible_target": [
+  "examples": [
    "Repurchase of common stock upon termination"
-  ],
-  "unclassified": [],
-  "candidate_tags": [
-   "us-gaap:StockRepurchasedAndRetiredDuringPeriodShares",
-   "us-gaap:StockRepurchasedAndRetiredDuringPeriodValue"
-  ],
-  "positive_execution_verified": false
+  ]
  }
 }

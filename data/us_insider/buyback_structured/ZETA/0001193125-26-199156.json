@@ -460,32 +460,18 @@
   "section_evidence": []
  },
  "recovered_rows": [],
- "diagnostic_version": 4,
+ "diagnostic_version": 5,
  "root_cause": "table_requires_security_period_or_unit_verification",
  "diagnosis": {
-  "category": "possible_parser_gap_or_mixed_scope",
+  "category": "mixed_program_requires_separation",
   "reasons": [
-   "employee_tax_or_equity"
+   "ordinary share purchases and employee withholding combined"
   ],
-  "examples": {
-   "employee_tax_or_equity": "On July 23, 2025, the Company’ s Board of Directors authorized a new stock repurchase and withholding program (the “2025 SRP”) of up to $ 200,000 in the aggregate for repurchase of the Company’s outstanding Class A Common Stock through December 31, 2027. The 2025 SRP supplements the Company’s prior stock repurchase program authorized in 2024. In addition to repurchases, the 2025 SRP also allow for the withholding of shares as an alternative to market sales by certain executives and other employees to satisfy tax withholding requirements upon vesting of restricted stock awards (the “RSA Withholding Program”)."
-  },
-  "possible_target": [
-   "Share repurchase plan",
+  "examples": [
    "On July 23, 2025, the Company’ s Board of Directors authorized a new stock repurchase and withholding program (the “2025 SRP”) of up to $ 200,000 in the aggregate for repurchase of the Company’s outstanding Class A Common Stock through December 31, 2027. The 2025 SRP supplements the Company’s prior stock repurchase program authorized in 2024. In addition to repurchases, the 2025 SRP also allow for the withholding of shares as an alternative to market sales by certain executives and other employees to satisfy tax withholding requirements upon vesting of restricted stock awards (the “RSA Withholding Program”).",
-   "During the three months ended March 31, 2026, the Company repurchased 1,549,368 shares of Class A Common Stock for a value of $ 25,727 . As of March 31, 2026, $ 138,284 remained available for purchases under this discretionary plan."
-  ],
-  "unclassified": [
-   "Shares repurchased",
-   "Repurchase of shares"
-  ],
-  "candidate_tags": [
-   "srt:StockRepurchaseProgramAuthorizedAmount1",
-   "us-gaap:StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
-   "us-gaap:StockRepurchasedDuringPeriodShares",
-   "us-gaap:StockRepurchasedDuringPeriodValue",
-   "zeta:PaymentsForRepurchaseOfShares"
-  ],
-  "positive_execution_verified": false
+   "During the three months ended March 31, 2026, we used $25.7 million of cash for financing activities, primarily due to the repurchase of $25.7 million of shares of our common stock repurchased under the 2025 SRP (as defined below), including the RSA Withholding Program (as defined below).",
+   "On July 23, 2025, the Company’s Board of Directors authorized a new stock repurchase and withholding program (the “2025 SRP”) of up to $200.0 million in the aggregate for repurchase of the Company’s outstanding Class A Common Stock through December 31, 2027. The 2025 SRP supplements the Company’s prior stock repurchase program authorized in 2024. In addition to repurchases, the 2025 SRP also allow for the withholding of shares as an alternative to market sales by certain executives and other employees to satisfy tax withholding requirements upon vesting of restricted stock awards (the “RSA Withholding Program”).",
+   "Stock Repurchase and Withholding Program"
+  ]
  }
 }

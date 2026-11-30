@@ -1816,15 +1816,17 @@
   "section_evidence": []
  },
  "recovered_rows": [],
- "diagnostic_version": 4,
+ "diagnostic_version": 5,
  "root_cause": "common_share_text_requires_period_or_amount_verification",
  "diagnosis": {
   "category": "possible_parser_gap_or_mixed_scope",
   "reasons": [
+   "preferred_security",
    "debt_or_convertible",
    "employee_tax_or_equity"
   ],
   "examples": {
+   "preferred_security": "Repurchase of common and redeemable convertible preferred stock",
    "debt_or_convertible": "Repurchase of common and redeemable convertible preferred stock",
    "employee_tax_or_equity": "During the three and nine months ended September 30, 2026, the Company repurchased a total of $ — and $ 2,013 million, respectively, of SpaceX Common Stock ( — and 41 million shares, respectively) and Redeemable Convertible Preferred Stock ( — and 2 million shares, respectively) in a number of unrelated transactions with existing shareholders at their then-current fair market value. During the nine months ended September 30, 2026, the Company also repurchased $ 2,413 million (or 25 million shares) of SpaceX Common Stock from eligible current and former xAI employees as part of the xAI Merger."
   },

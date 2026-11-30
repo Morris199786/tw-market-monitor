@@ -931,33 +931,18 @@
   "section_evidence": []
  },
  "recovered_rows": [],
- "diagnostic_version": 4,
+ "diagnostic_version": 5,
  "root_cause": "table_requires_security_period_or_unit_verification",
  "diagnosis": {
-  "category": "possible_parser_gap_or_mixed_scope",
+  "category": "mixed_program_requires_separation",
   "reasons": [
-   "employee_tax_or_equity"
+   "ordinary share purchases and employee withholding combined"
   ],
-  "examples": {
-   "employee_tax_or_equity": "On November 13, 2024, the Company’s Board of Directors authorized a stock repurchase and withholding program (the “2024 SRP”) of up to $ 100,000 in the aggregate for repurchases of the Company’s outstanding shares of Class A Common Stock through December 31, 2026. On July 23, 2025, the Company's Board of Directors authorized a new stock repurchase and withholding program (the “2025 SRP”) of up to $ 200,000 in the aggregate for repurchase of the Company’s outstanding Class A Common Stock through December 31, 2027. The 2025 SRP supplements the 2024 SRP. In addition to repurchases, both the 2024 SRP and 2025 SRP also allow for the withholding of shares as an alternative to market sales by certa"
-  },
-  "possible_target": [
-   "Share repurchase plan",
-   "On November 13, 2024, the Company’s Board of Directors authorized a stock repurchase and withholding program (the “2024 SRP”) of up to $ 100,000 in the aggregate for repurchases of the Company’s outstanding shares of Class A Common Stock through December 31, 2026. On July 23, 2025, the Company's Board of Directors authorized a new stock repurchase and withholding program (the “2025 SRP”) of up to $ 200,000 in the aggregate for repurchase of the Company’s outstanding Class A Common Stock through December 31, 2027. The 2025 SRP supplements the 2024 SRP. In addition to repurchases, both the 2024 SRP and 2025 SRP also allow for the withholding of shares as an alternative to market sales by certa",
-   "During the three and nine months ended September 30, 2025, the Company repurchased 1,668,508 and 5,958,584 shares of Class A Common Stock, respectively, for a value of $ 28,033 and $ 85,092 , respectively. The Company had an unsettled amount of $ 873 related to repurchases during the year ended December 31, 2024, which was subsequently paid by the Company during the nine months ended September 30, 2025. As of September 30, 2025, $ 198,944 remained available for purchases under this discretionary plan."
-  ],
-  "unclassified": [
-   "Shares repurchased",
-   "Repurchase of shares"
-  ],
-  "candidate_tags": [
-   "srt:StockRepurchaseProgramAuthorizedAmount1",
-   "us-gaap:StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
-   "us-gaap:StockRepurchasedDuringPeriodShares",
-   "us-gaap:StockRepurchasedDuringPeriodValue",
-   "zeta:PaymentsForRepurchaseOfShares",
-   "zeta:StockRepurchaseAmountUnsettled"
-  ],
-  "positive_execution_verified": false
+  "examples": [
+   "On November 13, 2024, the Company’s Board of Directors authorized a stock repurchase and withholding program (the “2024 SRP”) of up to $ 100,000 in the aggregate for repurchases of the Company’s outstanding shares of Class A Common Stock through December 31, 2026. On July 23, 2025, the Company's Board of Directors authorized a new stock repurchase and withholding program (the “2025 SRP”) of up to $ 200,000 in the aggregate for repurchase of the Company’s outstanding Class A Common Stock through December 31, 2027. The 2025 SRP supplements the 2024 SRP. In addition to repurchases, both the 2024 SRP and 2025 SRP also allow for the withholding of shares as an alternative to market sales by certain executives and other employees to satisfy tax withholding requirements upon vesting of restricted stock awards (the “RSA Withholding Program”).",
+   "During the nine months ended September 30, 2025, we used $88.7 million of cash for financing activities, primarily due to the repurchase of $86.0 million of shares of our common stock repurchased under the 2024 SRP and 2025 SRP (each as defined below), including the RSA Withholding Program (as defined below), and the payment of acquisition-related liabilities of $6.3 million, partially offset by receipts from our 2021 Employee Stock Purchase Plan (the “2021 ESPP”) and exercise of options of $3.6 million.",
+   "During the nine months ended September 30, 2024, we used $226.2 million of cash in financing activities, primarily due to equity capital raise of $229.3 million, net proceeds from the credit facility refinancing of $11.6 million and receipt from the ESPP and exercise of options of $4.5 million, partially offset by the repurchase of $12.3 million of common stock under our share repurchase and withholding program and payment of acquisition-related liabilities of $7.0 million.",
+   "On November 13, 2024, the Company’s Board of Directors authorized a stock repurchase and withholding program (the “2024 SRP”) of up to $100.0 million in the aggregate of the Company’s outstanding shares of Class A Common Stock through December 31, 2026. On July 23, 2025, the Company's Board of Directors authorized a new stock repurchase and withholding program (the “2025 SRP”) of up to $200.0 million in the aggregate for repurchase of the Company’s outstanding Class A Common Stock through December 31, 2027. The 2025 SRP supplements the 2024 SRP. In addition to repurchases, both the 2024 and 2025 SRP also allow for the withholding of shares as an alternative to market sales by certain executives and other employees to satisfy tax withholding requirements upon vesting of restricted stock awards (the “RSA Withholding Program”)."
+  ]
  }
 }

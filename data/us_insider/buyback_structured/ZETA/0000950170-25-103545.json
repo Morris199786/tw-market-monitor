@@ -763,33 +763,18 @@
   "section_evidence": []
  },
  "recovered_rows": [],
- "diagnostic_version": 4,
+ "diagnostic_version": 5,
  "root_cause": "table_requires_security_period_or_unit_verification",
  "diagnosis": {
-  "category": "possible_parser_gap_or_mixed_scope",
+  "category": "mixed_program_requires_separation",
   "reasons": [
-   "employee_tax_or_equity"
+   "ordinary share purchases and employee withholding combined"
   ],
-  "examples": {
-   "employee_tax_or_equity": "On November 13, 2024, the Company’s Board of Directors authorized a new stock repurchase and withholding program (the “2024 SRP”) of up to $ 100,000 in the aggregate for (i) repurchases of the Company’s outstanding shares of Class A Common Stock through December 31, 2026 and (ii) the withholding of shares as an alternative to market sales by certain executives and other employees to satisfy tax withholding requirements upon vesting of restricted stock awards (the “RSA Withholding Program”). The 2024 SRP supplements the Company’s prior stock repurchase program authorized in 2022."
-  },
-  "possible_target": [
-   "Share repurchase plan",
+  "examples": [
    "On November 13, 2024, the Company’s Board of Directors authorized a new stock repurchase and withholding program (the “2024 SRP”) of up to $ 100,000 in the aggregate for (i) repurchases of the Company’s outstanding shares of Class A Common Stock through December 31, 2026 and (ii) the withholding of shares as an alternative to market sales by certain executives and other employees to satisfy tax withholding requirements upon vesting of restricted stock awards (the “RSA Withholding Program”). The 2024 SRP supplements the Company’s prior stock repurchase program authorized in 2022.",
-   "During the three and six months ended June 30, 2025, the Company repurchased 2,673,451 and 4,290,076 shares of Class A Common Stock, respectively, for a value of $ 32,048 and $ 57,059 , respectively. The Company had an unsettled amount of $ 873 related to repurchases during the year ended December 31, 2024, which was subsequently paid by the Company during the six months ended June 30, 2025. As of June 30, 2025, $ 26,944 remained available for purchases under this discretionary plan."
-  ],
-  "unclassified": [
-   "Shares repurchased",
-   "Repurchase of shares"
-  ],
-  "candidate_tags": [
-   "srt:StockRepurchaseProgramAuthorizedAmount1",
-   "us-gaap:StockRepurchaseProgramRemainingAuthorizedRepurchaseAmount1",
-   "us-gaap:StockRepurchasedDuringPeriodShares",
-   "us-gaap:StockRepurchasedDuringPeriodValue",
-   "zeta:PaymentsForRepurchaseOfShares",
-   "zeta:StockRepurchaseAmountUnsettled"
-  ],
-  "positive_execution_verified": false
+   "During the six months ended June 30, 2025, we used $61.4 million of cash for financing activities, primarily due to the repurchase of $57.9 million of shares of our common stock repurchased under the 2024 SRP (as defined below), including the RSA Withholding Program (as defined below), and the payment of acquisition-related liabilities of $6.3 million, partially offset by receipt from the ESPP and exercise of options of $2.9 million.",
+   "During the six months ended June 30, 2024, we used $11.9 million of cash in financing activities, primarily due to the repurchase of $8.4 million of common stock under our share repurchase and withholding program and payment of acquisition related liabilities of $7.0 million, partially offset by receipt from the ESPP and exercise of options of $3.4 million.",
+   "On November 13, 2024, the Company’s Board of Directors authorized a new stock repurchase and withholding program (the “2024 SRP”) of up to $100.0 million in the aggregate for (i) repurchases of the Company’s outstanding shares of Class A Common Stock through December 31, 2026 and (ii) the withholding of shares as an alternative to market sales by certain executives and other employees to satisfy tax withholding requirements upon vesting of restricted stock awards (the “RSA Withholding Program”). The 2024 SRP supplements the Company’s prior stock repurchase program authorized in 2022."
+  ]
  }
 }

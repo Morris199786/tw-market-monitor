@@ -33,12 +33,13 @@
   "section_evidence": []
  },
  "recovered_rows": [],
- "diagnostic_version": 4,
+ "diagnostic_version": 5,
  "root_cause": "common_share_text_requires_period_or_amount_verification",
  "diagnosis": {
   "category": "possible_parser_gap_or_mixed_scope",
   "reasons": [
    "balance_only",
+   "preferred_security",
    "debt_or_convertible",
    "employee_tax_or_equity",
    "eps_accounting",
@@ -46,6 +47,7 @@
   ],
   "examples": {
    "balance_only": "Treasury stock, at cost, 889,890 shares as of March 31, 2026 and December 31, 2025",
+   "preferred_security": "Basic net loss per share is computed by dividing net loss attributable to common stockholders by the weighted-average number of shares of the Company’s common stock outstanding, adjusted for outstanding shares that are subject to repurchase. Shares issuable upon exercise of certain vested warrants for Class N common stock are considered in-substance outstanding for basic net loss per share because the exercise price is nominal and the issuance of shares is considered probable; accordingly, such shares are included in the weighted-average shares outstanding for purposes of basic net loss per share. Diluted net loss per share attributable to common stockholders gives effect to all potential sh",
    "debt_or_convertible": "Basic net loss per share is computed by dividing net loss attributable to common stockholders by the weighted-average number of shares of the Company’s common stock outstanding, adjusted for outstanding shares that are subject to repurchase. Shares issuable upon exercise of certain vested warrants for Class N common stock are considered in-substance outstanding for basic net loss per share because the exercise price is nominal and the issuance of shares is considered probable; accordingly, such shares are included in the weighted-average shares outstanding for purposes of basic net loss per share. Diluted net loss per share attributable to common stockholders gives effect to all potential sh",
    "employee_tax_or_equity": "Basic net loss per share is computed by dividing net loss attributable to common stockholders by the weighted-average number of shares of the Company’s common stock outstanding, adjusted for outstanding shares that are subject to repurchase. Shares issuable upon exercise of certain vested warrants for Class N common stock are considered in-substance outstanding for basic net loss per share because the exercise price is nominal and the issuance of shares is considered probable; accordingly, such shares are included in the weighted-average shares outstanding for purposes of basic net loss per share. Diluted net loss per share attributable to common stockholders gives effect to all potential sh",
    "eps_accounting": "Basic net loss per share is computed by dividing net loss attributable to common stockholders by the weighted-average number of shares of the Company’s common stock outstanding, adjusted for outstanding shares that are subject to repurchase. Shares issuable upon exercise of certain vested warrants for Class N common stock are considered in-substance outstanding for basic net loss per share because the exercise price is nominal and the issuance of shares is considered probable; accordingly, such shares are included in the weighted-average shares outstanding for purposes of basic net loss per share. Diluted net loss per share attributable to common stockholders gives effect to all potential sh",

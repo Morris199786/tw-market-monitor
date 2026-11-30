@@ -30,16 +30,18 @@
   "section_evidence": []
  },
  "recovered_rows": [],
- "diagnostic_version": 4,
+ "diagnostic_version": 5,
  "root_cause": "common_share_text_requires_period_or_amount_verification",
  "diagnosis": {
   "category": "non_target_evidence_only",
   "reasons": [
    "debt_or_convertible",
+   "preferred_security",
    "eps_accounting"
   ],
   "examples": {
    "debt_or_convertible": "On December 16, 2025 , the Company completed a public offering of $ 161.0 million aggregate principal amount of the Company’s 5.25 % Convertible Senior Notes due 2030 (the “2030 Convertible Notes”) at a public offering price of 100 % of the principal amount thereof (the “Convertible Notes Offering”). The 2030 Convertible Notes are the senior unsecured obligations of the Company and bear interest at a rate of 5.25 % per annum from and including December 16, 2025, payable semi-annually in arrears on June 1 and December 1 of each year, beginning on June 1, 2026. The 2030 Convertible Notes will mature on December 1, 2030, unless earlier repurchased, redeemed or converted.",
+   "preferred_security": "Diluted net loss per share adjusts basic net loss per share to give effect to all potential common shares that were dilutive and outstanding during the period. The treasury stock method was used to assess our warrants and share-based payment awards, while the if-converted method was used to assess our shares of redeemable preferred stock.",
    "eps_accounting": "Diluted net loss per share adjusts basic net loss per share to give effect to all potential common shares that were dilutive and outstanding during the period. The treasury stock method was used to assess our warrants and share-based payment awards, while the if-converted method was used to assess our shares of redeemable preferred stock."
   },
   "possible_target": [],

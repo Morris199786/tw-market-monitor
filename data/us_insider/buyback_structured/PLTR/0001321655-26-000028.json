@@ -10,7 +10,7 @@
   "review_status": "pending",
   "cik": 1321655
  },
- "status": "needs_review",
+ "status": "extracted",
  "rows": [],
  "supplemental": [],
  "candidates": [
@@ -290,30 +290,86 @@
   ],
   "section_evidence": []
  },
- "recovered_rows": [],
- "diagnostic_version": 4,
- "root_cause": "table_requires_security_period_or_unit_verification",
+ "recovered_rows": [
+  {
+   "ticker": "PLTR",
+   "kind": "shares",
+   "value": 8452,
+   "unit": "shares",
+   "end": "2026-03-31",
+   "period_scope": "quarter",
+   "filed": "2026-05-05",
+   "url": "https://www.sec.gov/Archives/edgar/data/1321655/000132165526000028/pltr-20260331.htm",
+   "accession": "0001321655-26-000028",
+   "source": "sec_item703_program_shares_v5",
+   "basis": "program_shares",
+   "taxonomy": "filing",
+   "tag": "public_program_shares",
+   "evidence": {
+    "header": [
+     "Period",
+     "Total Number of Shares Purchased",
+     "",
+     "Average Price Paid per Share (1)",
+     "",
+     "Total Number of Shares Purchased under Share Repurchase Program",
+     "",
+     "Approximate Dollar Amount Available for Future Purchases under Share Repurchase Program (2)"
+    ],
+    "months": [
+     [
+      "January 1, 2026 - January 31, 2026",
+      "8,452",
+      "",
+      "",
+      "$",
+      "177.45",
+      "",
+      "",
+      "8,452",
+      "",
+      "",
+      "N/A"
+     ],
+     [
+      "February 1, 2026 - February 28, 2026",
+      "—",
+      "",
+      "",
+      "$",
+      "—",
+      "",
+      "",
+      "—",
+      "",
+      "",
+      "N/A"
+     ],
+     [
+      "March 1, 2026 - March 31, 2026",
+      "—",
+      "",
+      "",
+      "$",
+      "—",
+      "",
+      "",
+      "—",
+      "",
+      "",
+      "N/A"
+     ]
+    ],
+    "total": 8452
+   }
+  }
+ ],
+ "diagnostic_version": 5,
+ "root_cause": "verified_evidence_present",
  "diagnosis": {
-  "category": "possible_parser_gap_or_mixed_scope",
+  "category": "parser_gap_recovered",
   "reasons": [
-   "eps_accounting",
-   "employee_tax_or_equity"
-  ],
-  "examples": {
-   "eps_accounting": "Diluted earnings per share is calculated using our weighted-average shares of outstanding common stock including the dilutive effect of stock awards as determined under the treasury stock method. There were outstanding potentially dilutive common stock equivalents for stock-based compensation awards of 2 million for the three months ended March 31, 2026 and an immaterial amount for the three months ended March 31, 2025. These were excluded from the computation of diluted earnings per share attributable to common stockholders due to their antidilutive effect.",
-   "employee_tax_or_equity": "Net cash provided by financing activities was $3 million for the three months ended March 31, 2026 and net cash used in financing activities was $29 million for the three months ended March 31, 2025. Financing cash inflows consisted primarily of proceeds from the exercise of common stock options. For the three months ended March 31, 2025, financing cash outflows were driven by taxes paid related to the net share settlement of SARs and repurchases of our Class A common stock."
-  },
-  "possible_target": [
-   "Repurchases of common stock",
-   "Net cash provided by financing activities was $3 million for the three months ended March 31, 2026 and net cash used in financing activities was $29 million for the three months ended March 31, 2025. Financing cash inflows consisted primarily of proceeds from the exercise of common stock options. For the three months ended March 31, 2025, financing cash outflows were driven by taxes paid related to the net share settlement of SARs and repurchases of our Class A common stock.",
-   "Total Number of Shares Purchased under Share Repurchase Program"
-  ],
-  "unclassified": [
-   "The following table summarizes stock repurchases during the three months ended March 31, 2026 (in thousands, except share and per share amounts):"
-  ],
-  "candidate_tags": [
-   "us-gaap:StockRepurchasedDuringPeriodShares",
-   "us-gaap:StockRepurchasedDuringPeriodValue"
+   "sec_item703_program_shares_v5"
   ],
   "positive_execution_verified": false
  }
