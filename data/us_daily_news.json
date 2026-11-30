@@ -3,72 +3,166 @@
     {
       "date": "2026-11-30",
       "session": "pre",
-      "updated_at": "2026-11-30T14:06:37.386Z",
+      "updated_at": "2026-11-30T14:28:28.952Z",
       "events": [
         {
           "tickers": [
-            "NVDA",
-            "AVGO",
-            "MU",
-            "AMD",
-            "SNDK",
-            "WDC"
+            "MCHP"
           ],
-          "sector": "AI 運算／AI 晶片／記憶體／儲存",
-          "kind": "族群帶動",
-          "impact": "利多（情緒）；NVDA 個別承壓",
-          "title": "AI 股盤前延續反彈，NVIDIA 逆勢承壓",
-          "analysis": "11/30 美國盤前，Reuters、AP 與 Investopedia 均報導股指期貨走高；記憶體與部分晶片股延續反彈，但 NVIDIA 股價走弱。這是新交易日的行情更新，不是重複刊登 11/27 收盤。\n\nAP 報導時點 Nasdaq 期貨上漲 1.1%、S&P 500 期貨上漲 0.6%、道瓊期貨上漲 0.3%。Investopedia 的較不同時點報價顯示 SNDK 約漲 7%、WDC 漲逾 6%。各來源報價時點不同，並非同步快照。\n\nNVIDIA 本週開發者會議與國會相關行程是個股觀察重點。市場仍關注 AI 投資回報與估值，不能從盤前反彈推論訂單或財測改善。\n\n風險與結論：觀察記憶體反彈是否延續、NVIDIA 能否止跌，以及週五就業報告與下週 Fed 決策。現階段屬風險偏好修復，尚無足夠證據確認基本面反轉。",
+          "sector": "類比／電源／功率／RF",
+          "kind": "公司催化",
+          "impact": "利多",
+          "title": "Microchip 計畫分拆資料中心業務，同時上修財測",
+          "analysis": "11/29官方公告將DCS拆分為PMC Solutions，2027/4/1獨立營運，2027年6月底季度開始獨立揭露成果，計畫12–18個月內IPO並保留至少80%股權。12月季度營收指引上修至原區間上半部，QoQ -1%至+1%。投資觀點：獨立估值及融資有利資料中心研發投入，但不代表傳統終端同步復甦；觀察獨立業務營收占比及獲利率。",
           "metrics": [
             {
-              "label": "Nasdaq 期貨",
-              "value": 1.1,
+              "label": "營收QoQ下限",
+              "value": -1,
               "unit": "%",
-              "context": "AP 11/30 報導時點"
+              "context": "新指引"
             },
             {
-              "label": "S&P 500 期貨",
-              "value": 0.6,
+              "label": "營收QoQ上限",
+              "value": 1,
               "unit": "%",
-              "context": "AP 11/30 報導時點"
+              "context": "新指引"
             },
             {
-              "label": "道瓊期貨",
-              "value": 0.3,
+              "label": "IPO後保留股權至少",
+              "value": 80,
               "unit": "%",
-              "context": "AP 11/30 報導時點"
-            },
-            {
-              "label": "SNDK 盤前漲幅（約）",
-              "value": 7,
-              "unit": "%",
-              "context": "Investopedia 11/30"
+              "context": "公司計畫"
             }
           ],
           "sources": [
             {
-              "title": "Reuters 11/30 盤前",
-              "url": "https://www.reuters.com/legal/government/wall-st-futures-rise-ai-trade-steadies-after-volatile-run-2026-11-30/"
-            },
-            {
-              "title": "AP 11/30 盤前",
-              "url": "https://apnews.com/article/8957deb2d799308d1aeada9f4f2dd158"
-            },
-            {
-              "title": "Investopedia 11/30 盤前",
-              "url": "https://www.investopedia.com/5-things-to-know-stock-market-november-30-2026-12279377"
+              "title": "Microchip官方11/29",
+              "url": "https://ir.microchip.com/news-events/press-releases/detail/1431/microchip-announces-intention-to-separate-its-data-center-solutions-business-unit-dcs-into-a-standalone-business-and-raises-revenue-guidance-for-december-2026-quarter"
             }
           ],
-          "dedup_key": "2026-11-30-ai-premarket-divergence"
+          "dedup_key": "2026-11-30-pre-research-1"
+        },
+        {
+          "tickers": [
+            "AMZN",
+            "NVDA",
+            "AVGO",
+            "MRVL"
+          ],
+          "sector": "CSP",
+          "kind": "公司催化",
+          "impact": "利多／競爭觀察",
+          "title": "Amazon收購Decart AI優化技術，加強自研晶片與推論能力",
+          "analysis": "11/30 Amazon官方確認簽署協議收購DOS專有技術並延攬研究團隊，加強軟硬體協同優化。投資觀點：CSP競爭轉向每美元算力及推論成本；AMZN自研晶片受惠，NVDA面臨長期替代風險，AVGO、MRVL未證實取得新訂單。交易金額、導入時間及效能改善未披露。",
+          "sources": [
+            {
+              "title": "Amazon官方11/30",
+              "url": "https://www.aboutamazon.com/news/company-news/amazon-news-today-top-stories-company?hideHeaderFooter=true&iframe=true"
+            }
+          ],
+          "dedup_key": "2026-11-30-pre-research-2"
+        },
+        {
+          "tickers": [
+            "AMZN",
+            "MSFT",
+            "GOOGL"
+          ],
+          "sector": "Cloud／Software／AI 應用",
+          "kind": "公司催化",
+          "impact": "競爭觀察",
+          "title": "AWS切入AI原生辦公軟體",
+          "analysis": "11/30 AWS發布Quick Docs、Sheets、Slides，支援AI Agent共同編輯，涵蓋七個產業專用工具，2027年與HP合作混合推論。Docs預計12月預覽，Sheets及Slides預計2027年1月。投資觀點：AWS爭奪企業應用收入，MSFT及GOOGL面臨競爭，但短期營收衝擊未證實，觀察定價、採用率及相容性。",
+          "sources": [
+            {
+              "title": "Amazon官方11/30",
+              "url": "https://www.aboutamazon.com/news/aws/aws-quick-ai-for-work"
+            },
+            {
+              "title": "Reuters 11/30",
+              "url": "https://www.reuters.com/business/retail-consumer/amazons-aws-adds-tools-quick-productivity-software-rival-google-microsoft-2026-11-30/"
+            }
+          ],
+          "dedup_key": "2026-11-30-pre-research-3"
+        },
+        {
+          "tickers": [
+            "MU",
+            "SK Hynix",
+            "SNDK",
+            "STX",
+            "WDC"
+          ],
+          "sector": "記憶體／儲存",
+          "kind": "產業催化",
+          "impact": "利多／供需觀察",
+          "title": "DRAM供給可能於2027–28年進一步收緊",
+          "analysis": "11/30 DIGITIMES引述Micron日本主管接受Nikkei訪問，預期2027–28 DRAM供給更緊，今年買方取得約半數需求。Samsung表示企業SSD需求超預期。KB Securities預估HBM占DRAM晶圓投入從2026年22%增至2027年32%，將SK Hynix列首選；原始券商報告尚未取得，目標價與財測未核實。投資觀點：HBM排擠傳統DRAM產能，AI Agent可能增加NAND需求；MU、SK Hynix、SNDK直接受惠邏輯較清楚，STX、WDC需觀察HDD訂單。風險為DDR4現貨走弱及新增產能。",
+          "comparison": [
+            {
+              "label": "HBM晶圓投入占比（KB預估）",
+              "before": 22,
+              "after": 32,
+              "unit": "%"
+            }
+          ],
+          "sources": [
+            {
+              "title": "DIGITIMES 11/30",
+              "url": "https://www.digitimes.com/topic/semiconductors/memory/"
+            },
+            {
+              "title": "KB觀點媒體轉述11/30",
+              "url": "https://247wallst.com/investing/2026/11/30/sandisk-rallies-5-as-kb-says-ai-memory-demand-is-still-underestimated-seagate-jumps-6-western-digital-gains-5/"
+            }
+          ],
+          "dedup_key": "2026-11-30-pre-research-4"
+        },
+        {
+          "tickers": [
+            "INTC",
+            "MSFT",
+            "TSM"
+          ],
+          "sector": "晶圓代工／封測／EMS",
+          "kind": "產業觀察",
+          "impact": "競爭觀察",
+          "title": "Intel先進封裝與14A製程進展",
+          "analysis": "DIGITIMES 11/30上週彙整稱Microsoft將採用EMIB封裝Azure自研晶片並簽多年Xeon協議，18A良率約70%但定義未確認；14A PDK 1.0預計2027 Q1、風險試產2027 H2、量產2028。若Intel透過封裝建立外部客戶關係，有利Foundry；不代表TSM市占已流失。本項為上週消息彙整，非全數今日新公告，原始公司文件未核實。",
+          "sources": [
+            {
+              "title": "DIGITIMES 11/30",
+              "url": "https://www.digitimes.com/news/a20261130VL200/weekly-news-roundup-micron-samsung-sk-hynix-intel-capacity-demand-2026.html"
+            }
+          ],
+          "dedup_key": "2026-11-30-pre-research-5"
+        },
+        {
+          "tickers": [
+            "NVDA",
+            "SK Hynix"
+          ],
+          "sector": "AI 運算／AI 晶片",
+          "kind": "產業觀察",
+          "impact": "風險觀察",
+          "title": "中國GPU訂單取消可能影響GDDR7需求",
+          "analysis": "DIGITIMES上週彙整指出RTX Pro 5500中國訂單取消可能影響GDDR7需求；300萬GPU對應8400萬顆記憶體僅為情境估算，非確認取消量。全球供給仍緊，需區分GDDR7、HBM與一般DRAM，不宜推論整體報價反轉。",
+          "sources": [
+            {
+              "title": "DIGITIMES 11/30",
+              "url": "https://www.digitimes.com/news/a20261130VL200/weekly-news-roundup-micron-samsung-sk-hynix-intel-capacity-demand-2026.html"
+            }
+          ],
+          "dedup_key": "2026-11-30-pre-research-6"
         }
       ],
       "coverage": {
         "watchlist_groups": 16,
         "watchlist_tickers": 102,
-        "verified_events": 1,
-        "matched_tickers": 6,
-        "market_status": "11/30 正常交易日；本報告為盤前消息",
-        "limitations": "本次補跑查核市場、AI 晶片、記憶體及 CSP 相關公開報導，未完成所有族群逐檔查核。Amazon 晶片外售及其他未取得獨立證據的公司消息不收錄；不同時點行情不視為同步報價。"
+        "verified_events": 4,
+        "matched_tickers": 14,
+        "market_status": "正常交易日",
+        "limitations": "16族群批次搜尋，非逐檔完整查核；4則核實公告或媒體引述及2則上週產業彙整觀察。AI晶片：AWS自研與中國GPU風險；CPU：Intel製程；記憶體：DRAM/HBM/SSD；高速傳輸、光通訊：尚未核實新增；設備：Intel投資觀察，無核實新增訂單；代工封測：EMIB；類比：MCHP；伺服器：尚未核實新增；CSP：AWS；軟體：辦公競爭；NeoCloud、能源、核能：尚未核實新增；太空及EV：Tesla/SpaceX合併媒體消息尚未正式確認。結論：記憶體供給、自研晶片效率、MCHP分拆為重點。"
       }
     },
     {
@@ -511,6 +605,12 @@
   "seen": [
     "2026-11-27-ai-premarket-rebound",
     "2026-11-27-ai-closing-rebound",
-    "2026-11-30-ai-premarket-divergence"
+    "2026-11-30-ai-premarket-divergence",
+    "2026-11-30-pre-research-1",
+    "2026-11-30-pre-research-2",
+    "2026-11-30-pre-research-3",
+    "2026-11-30-pre-research-4",
+    "2026-11-30-pre-research-5",
+    "2026-11-30-pre-research-6"
   ]
 }
