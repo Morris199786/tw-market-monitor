@@ -60,3 +60,7 @@ html[data-theme="dark"] #rmReader .rm-ai-quote{background:#272e36!important}
  body:has(#reports.page.active) #backHomeBtn .back-home-icon{font-size:16px!important}
 }
 #reports button:focus-visible,#rmReader button:focus-visible{outline:2px solid #4388c7!important;outline-offset:2px}
+
+/* Fixed-size icon controls: never wrap or inherit oversized text spacing. */
+#reports #researchMergedPanel #rmClear,#reports #researchMergedPanel #usnClear{display:grid!important;place-items:center!important;height:40px!important;max-height:40px!important;line-height:1!important;white-space:nowrap!important;writing-mode:horizontal-tb!important;letter-spacing:0!important;overflow:hidden!important;box-sizing:border-box!important}
+#reports #researchMergedPanel #usnLatest{background:transparent!important;border-color:transparent!important}
