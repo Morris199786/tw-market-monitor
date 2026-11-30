@@ -37,12 +37,14 @@ def extract_html(html):
      if len(ctx)<1500 and re.search(r"stock repurchase activity.*trade date.*in millions",ctx,re.I):
       grid.insert(0,[ctx]);break
    tables.append(grid)
- for el in soup.find_all(["p","div"]):
+ for el in soup.find_all(["p","div","li","td","th"]):
   if el.find(["p","div","table"]):continue
   txt=norm(el.get_text(" ",strip=True))
-  if len(txt)<25 or len(txt)>2200:continue
-  if not re.search(r"repurchas|buyback|buy.back|purchase of equity securities|purchase of own shares|treasury shares",txt,re.I):continue
+  if len(txt)<8:continue
+  if not re.search(r"repurchas|buyback|buy.back|purchase of equity securities|purchase of own shares|treasury (?:shares|stock)|acquisition of own shares|issuer purchases|purchases of equity securities|share buy.back",txt,re.I):continue
   if re.search(r"authoriz|remaining|expir|did not (?:repurchase|purchase)|no (?:shares|stock|purchases|repurchases)|not repurchase any|repurchased.{0,100}(?:million|billion|shares)|not applicable|treasury shares|purchase of equity securities",txt,re.I):
+   evidence.append(txt)
+  elif re.search(r"repurchas|buy.back|treasury (?:shares|stock)|issuer purchases|purchase of equity securities|purchases of equity securities",txt,re.I):
    evidence.append(txt)
  return {"tables":tables,"passages":list(dict.fromkeys(evidence))}
 
