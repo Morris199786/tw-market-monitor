@@ -134,7 +134,7 @@ def explicit_zero(t,f,doc):
     for p in doc.get("section_evidence",[])+doc.get("passages",[]):
         if len(p)>4000:continue
         for sentence in re.split(r"(?<=[.!?])\s+",p):
-            if not re.search(r"(?:did not (?:purchase|repurchase)|no (?:purchases|repurchases) of|there were no (?:purchases|repurchases) of)\s+(?:(?:any|shares of)\s+)*(?:our|its|the company.s|the registrant.s|common|ordinary|equity)\s*(?:common stock|ordinary shares|equity securities|common shares|stock|shares|equity securities)?",sentence,re.I):continue
+            if not re.search(r"(?:did not (?:purchase|repurchase)|no (?:purchases|repurchases) of|there were no (?:purchases|repurchases) of)\s+(?:(?:any(?: of)?|shares of)\s+)*(?:our|its|the company.s|the registrant.s|common|ordinary|equity)\s*(?:common stock|ordinary shares|equity securities|common shares|stock|shares|equity securities)?",sentence,re.I):continue
             if re.search(r"preferred|employee|withholding|loan|debt|convertible|third.party|subsequent",sentence,re.I):continue
             if not re.search(r"common stock|ordinary shares|common shares|(?:our|its|the company.s|the registrant.s) equity securities",sentence,re.I):continue
             scope=None
