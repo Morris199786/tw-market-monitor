@@ -25,7 +25,7 @@ def save(path, obj):
 def request(base, params):
     url=base+'?'+urllib.parse.urlencode(dict(params,response='json'))
     error=None
-    for attempt in range(3):
+    for attempt in range(5):
         try:
             req=urllib.request.Request(url,headers={'User-Agent':'Mozilla/5.0','Accept':'application/json'})
             with urllib.request.urlopen(req,timeout=25) as r: j=json.load(r)
@@ -33,7 +33,7 @@ def request(base, params):
             return j
         except Exception as e:
             error=e
-            if attempt<2: time.sleep(1+attempt*2)
+            if attempt<4: time.sleep((2, 5, 15, 30)[attempt])
     raise RuntimeError(str(error))
 def read(path):
     try: return json.loads(path.read_text(encoding='utf-8'))
@@ -189,6 +189,7 @@ def main():
     series['all']=combine(series['twse'],series['tpex'])
     missing={m:[d for d in dates if d not in results[m][0]] for m in results}
     out={'schema':VERSION,'year':args.year,'updated_at':now.isoformat(timespec='seconds'),'as_of_date':dates[-1],'baseline':f'{args.year}-01-01 前一交易日設為 0','warmup_start':start.isoformat(),'complete':not any(missing.values()),'missing_dates':missing,'errors':errors+sum((r[1] for r in results.values()),[]),'sources':{'twse_quotes':TWSE+'afterTrading/MI_INDEX','tpex_quotes':TPEX+'afterTrading/dailyQuotes','tpex_index':TPEX+'afterTrading/tradingIndex','corporate_actions':TWSE+'exRight/TWT49U'},'series':series}
+    latest_missing = [m for m, days_missing in missing.items() if dates[-1] in days_missing]
     # Never overwrite a more complete publication with an incomplete collection.
     old=read(Path(args.output))
     if old:
@@ -199,9 +200,13 @@ def main():
             print('Historical backfill still in progress. Quotes cached; previous publication preserved.',flush=True)
             if os.getenv('GITHUB_STEP_SUMMARY'):
                 with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f: f.write(f'歷史回補中，行情待補 {sum(map(len,missing.values()))} 日，保留上次公布資料。')
+            if latest_missing:
+                raise SystemExit('Latest trading day quotes missing: ' + dates[-1] + ' / ' + ', '.join(latest_missing))
             return
     save(Path(args.output),out)
     print(f"Saved {args.output}; complete={out['complete']}; sessions={len(series['all'])}; missing quotes={sum(map(len,missing.values()))}",flush=True)
     if os.getenv('GITHUB_STEP_SUMMARY'):
         with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f: f.write(f"### 騰落線與市場寬度\n截至 {dates[-1]}；自 {args.year} 年起 {len(series['all'])} 個交易日；行情待補 {sum(map(len,missing.values()))} 日。\n")
+    if latest_missing:
+        raise SystemExit('Latest trading day quotes missing: ' + dates[-1] + ' / ' + ', '.join(latest_missing))
 if __name__=='__main__': main()
