@@ -1,0 +1,62 @@
+/* Research database only. Presentation overrides; no data or behavior changes. */
+#reports{--research-rule:#dce3eb;--research-surface:#fff;--research-text:#243246;--research-muted:#64748b;--research-active:#171c26;--research-active-text:#fff}
+html[data-theme="dark"] #reports{--research-rule:#414a55;--research-surface:#22272e;--research-text:#e5e8ec;--research-muted:#aab5c3;--research-active:#e5e8ec;--research-active-text:#171c26}
+#reports>.hero{min-height:0!important;margin-bottom:4px!important;padding:10px 0!important;background:transparent!important;border:0!important;box-shadow:none!important}
+#reports>.hero::before,#reports>.hero::after{display:none!important}
+#reports>.page-update-meta{background:transparent!important;border:0!important;box-shadow:none!important;padding:0 2px!important;margin:0 0 9px!important;min-height:0!important;color:var(--research-muted)!important;font-size:12px!important}
+#reports .report-mode-tabs{gap:5px!important;margin:8px 0!important}
+#reports .report-mode-tabs .report-mode-tab{flex:1 1 0;min-height:40px!important;border:0!important;box-shadow:none!important;background:transparent!important;color:var(--research-muted)!important;font-size:14px!important;border-radius:8px!important;padding:7px 5px!important}
+#reports .report-mode-tabs .report-mode-tab.active{background:var(--research-active)!important;color:var(--research-active-text)!important}
+#reports #researchMergedPanel{margin:6px 0 22px!important;color:var(--research-text)}
+#reports #researchMergedPanel .rm-toolbar{gap:8px!important;margin-bottom:9px!important}
+#reports #researchMergedPanel .rm-cats{gap:3px!important;padding:0!important;border-bottom:1px solid var(--research-rule)!important;background:transparent!important;border-radius:0!important}
+#reports #researchMergedPanel .rm-cats .rm-chip{min-height:40px!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;background:transparent!important;color:var(--research-muted)!important;box-shadow:none!important}
+#reports #researchMergedPanel .rm-cats .rm-chip.active{border-bottom-color:var(--research-active)!important;color:var(--research-text)!important;font-weight:750!important}
+#reports #researchMergedPanel .rm-date-tools button{min-height:38px!important;padding:6px 11px!important;border-radius:8px!important;box-shadow:none!important;background:var(--research-surface)!important;border-color:var(--research-rule)!important;color:var(--research-text)!important}
+#reports #researchMergedPanel #rmLatest{background:transparent!important;border-color:transparent!important}
+#reports #researchMergedPanel .rm-search{position:relative;gap:0!important;min-width:0}
+#reports #researchMergedPanel .rm-search input{width:100%;min-height:44px!important;padding:8px 46px 8px 12px!important;border:1px solid var(--research-rule)!important;border-radius:9px!important;background:var(--research-surface)!important;color:var(--research-text)!important;font-size:16px!important;box-shadow:none!important}
+#reports #researchMergedPanel #rmClear,#reports #researchMergedPanel #usnClear{position:absolute;right:3px;top:50%;transform:translateY(-50%);width:40px;min-width:40px;min-height:40px!important;border:0!important;background:transparent!important;color:var(--research-muted)!important;font-size:22px!important;padding:0!important;box-shadow:none!important}
+#reports #researchMergedPanel .rm-search input::-webkit-search-cancel-button{display:none}
+#reports #researchMergedPanel .rm-meta{color:var(--research-muted)!important}
+#reports #researchMergedPanel .rm-date-group{border:0!important;border-top:1px solid var(--research-rule)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important;margin:0 0 8px!important}
+#reports #researchMergedPanel .rm-date-group>.report-date-head{min-height:44px!important;padding:8px 2px!important;background:transparent!important}
+#reports #researchMergedPanel .rm-date-group>.report-date-body{padding:0!important}
+#reports #researchMergedPanel .rm-card{border:1px solid var(--research-rule)!important;border-radius:10px!important;box-shadow:none!important;background:var(--research-surface)!important;margin:6px 0 10px!important;padding:12px 14px!important}
+#reports #researchMergedPanel .report-meta .report-chip:not(.report-target){border:0!important;background:transparent!important;padding:0!important;border-radius:0!important;color:var(--research-muted)!important}
+#reports #researchMergedPanel .report-meta{gap:8px!important}
+#reports #researchMergedPanel .rm-sub,#reports #researchMergedPanel .report-broker{color:var(--research-muted)!important}
+#reports #researchMergedPanel .rm-open{box-shadow:none!important}
+#reports #usDailyNews .usn-metrics{gap:0!important;border-block:1px solid var(--research-rule)}
+#reports #usDailyNews .usn-metrics>div{border:0!important;border-radius:0!important;background:transparent!important;padding:10px!important}
+#reports #usDailyNews .usn-comparison{border:0!important;border-top:1px solid var(--research-rule)!important;border-radius:0!important;padding:10px 0!important}
+#reports #twRatingsPanel .tw-rating-grid{gap:0!important;background:var(--research-surface);border-radius:10px}
+#reports #twRatingsPanel .tw-rating-card{border:0!important;border-bottom:1px solid var(--research-rule)!important;border-radius:0!important;box-shadow:none!important;padding:12px 14px!important}
+#reports #twRatingsPanel .tw-rating-card.is-up{border-left:3px solid #dc2626!important}
+#reports #twRatingsPanel .tw-rating-card.is-down,#reports #twRatingsPanel .tw-rating-card.has-negative{border-left:3px solid #059669!important}
+#reports #twRatingsPanel .tw-rating-target{margin-top:8px;padding-top:8px}
+#reports #twRatingsPanel .tw-rating-action{border-radius:5px;padding:4px 7px}
+#reports #twRatingsPanel .tw-rating-broker,#reports #twRatingsPanel .tw-rating-kind,#reports #twRatingsPanel .tw-rating-target span{font-size:12px}
+#reports #brokerResearchFrame{border-radius:0!important;background:transparent!important}
+#rmReader{background:#fff!important}
+#rmReader #rmReaderContent{padding:14px 14px calc(28px + env(safe-area-inset-bottom))!important}
+#rmReader .rm-section{border:0!important;border-bottom:1px solid #dce3eb!important;border-radius:0!important;box-shadow:none!important;padding:12px 0!important;background:transparent!important}
+#rmReader .brv-card{border:0!important;border-top:1px solid #dce3eb!important;border-radius:0!important;padding:12px 0!important;background:transparent!important}
+html[data-theme="dark"] #rmReader{background:#1b2026!important;color:#e5e8ec!important}
+html[data-theme="dark"] #rmReader>.rm-reader-header{background:#22272e!important;color:#e5e8ec!important;border-color:#414a55!important}
+html[data-theme="dark"] #rmReader #rmReaderTitle,html[data-theme="dark"] #rmReader h3,html[data-theme="dark"] #rmReader h4,html[data-theme="dark"] #rmReader .rm-ai-table-title{color:#e5e8ec!important}
+html[data-theme="dark"] #rmReader .rm-section,html[data-theme="dark"] #rmReader .brv-card{border-color:#414a55!important;color:#e5e8ec!important}
+html[data-theme="dark"] #rmReader th{background:#303741!important;color:#e5e8ec!important}
+html[data-theme="dark"] #rmReader td{color:#e5e8ec!important;border-color:#414a55!important}
+html[data-theme="dark"] #rmReader .rm-info,html[data-theme="dark"] #rmReader .rm-ai-table-note{color:#aab5c3!important}
+html[data-theme="dark"] #rmReader .rm-ai-quote{background:#272e36!important}
+@media(max-width:600px){
+ #reports>.hero h1{font-size:21px!important}
+ #reports #researchMergedPanel .rm-card{padding:11px 12px!important}
+ #reports #researchMergedPanel .rm-cats .rm-chip{font-size:clamp(11px,3.15vw,14px)!important;padding:6px 0!important}
+ #reports #researchMergedPanel .rm-date-tools button{font-size:13px!important}
+ #reports #twRatingsPanel .tw-rating-card{padding:10px 12px!important}
+ body:has(#reports.page.active) #backHomeBtn{padding:8px 10px!important;min-height:40px!important;gap:4px!important;font-size:11px!important;box-shadow:0 3px 12px #0002!important}
+ body:has(#reports.page.active) #backHomeBtn .back-home-icon{font-size:16px!important}
+}
+#reports button:focus-visible,#rmReader button:focus-visible{outline:2px solid #4388c7!important;outline-offset:2px}
