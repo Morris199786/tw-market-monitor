@@ -1,6 +1,77 @@
 {
   "reports": [
     {
+      "date": "2026-11-30",
+      "session": "pre",
+      "updated_at": "2026-11-30T14:06:37.386Z",
+      "events": [
+        {
+          "tickers": [
+            "NVDA",
+            "AVGO",
+            "MU",
+            "AMD",
+            "SNDK",
+            "WDC"
+          ],
+          "sector": "AI 運算／AI 晶片／記憶體／儲存",
+          "kind": "族群帶動",
+          "impact": "利多（情緒）；NVDA 個別承壓",
+          "title": "AI 股盤前延續反彈，NVIDIA 逆勢承壓",
+          "analysis": "11/30 美國盤前，Reuters、AP 與 Investopedia 均報導股指期貨走高；記憶體與部分晶片股延續反彈，但 NVIDIA 股價走弱。這是新交易日的行情更新，不是重複刊登 11/27 收盤。\n\nAP 報導時點 Nasdaq 期貨上漲 1.1%、S&P 500 期貨上漲 0.6%、道瓊期貨上漲 0.3%。Investopedia 的較不同時點報價顯示 SNDK 約漲 7%、WDC 漲逾 6%。各來源報價時點不同，並非同步快照。\n\nNVIDIA 本週開發者會議與國會相關行程是個股觀察重點。市場仍關注 AI 投資回報與估值，不能從盤前反彈推論訂單或財測改善。\n\n風險與結論：觀察記憶體反彈是否延續、NVIDIA 能否止跌，以及週五就業報告與下週 Fed 決策。現階段屬風險偏好修復，尚無足夠證據確認基本面反轉。",
+          "metrics": [
+            {
+              "label": "Nasdaq 期貨",
+              "value": 1.1,
+              "unit": "%",
+              "context": "AP 11/30 報導時點"
+            },
+            {
+              "label": "S&P 500 期貨",
+              "value": 0.6,
+              "unit": "%",
+              "context": "AP 11/30 報導時點"
+            },
+            {
+              "label": "道瓊期貨",
+              "value": 0.3,
+              "unit": "%",
+              "context": "AP 11/30 報導時點"
+            },
+            {
+              "label": "SNDK 盤前漲幅（約）",
+              "value": 7,
+              "unit": "%",
+              "context": "Investopedia 11/30"
+            }
+          ],
+          "sources": [
+            {
+              "title": "Reuters 11/30 盤前",
+              "url": "https://www.reuters.com/legal/government/wall-st-futures-rise-ai-trade-steadies-after-volatile-run-2026-11-30/"
+            },
+            {
+              "title": "AP 11/30 盤前",
+              "url": "https://apnews.com/article/8957deb2d799308d1aeada9f4f2dd158"
+            },
+            {
+              "title": "Investopedia 11/30 盤前",
+              "url": "https://www.investopedia.com/5-things-to-know-stock-market-november-30-2026-12279377"
+            }
+          ],
+          "dedup_key": "2026-11-30-ai-premarket-divergence"
+        }
+      ],
+      "coverage": {
+        "watchlist_groups": 16,
+        "watchlist_tickers": 102,
+        "verified_events": 1,
+        "matched_tickers": 6,
+        "market_status": "11/30 正常交易日；本報告為盤前消息",
+        "limitations": "本次補跑查核市場、AI 晶片、記憶體及 CSP 相關公開報導，未完成所有族群逐檔查核。Amazon 晶片外售及其他未取得獨立證據的公司消息不收錄；不同時點行情不視為同步報價。"
+      }
+    },
+    {
       "date": "2026-11-28",
       "session": "post",
       "updated_at": "2026-11-28T00:08:20.930Z",
@@ -439,6 +510,7 @@
   ],
   "seen": [
     "2026-11-27-ai-premarket-rebound",
-    "2026-11-27-ai-closing-rebound"
+    "2026-11-27-ai-closing-rebound",
+    "2026-11-30-ai-premarket-divergence"
   ]
 }
