@@ -76,3 +76,17 @@ html[data-theme="dark"] #flows{--fl-rule:#414a55;--fl-ink:#e8ebef;--fl-muted:#aa
  #flows .flow-rank-card tbody tr[data-chip-ticker]{padding:8px 12px!important;gap:1px 7px!important}
  #flows .flow-rank-card tbody tr[data-chip-ticker]>td:nth-child(2){font-weight:650!important}
 }
+
+/* Scheme B: primary investor tabs and one compact row of native selects. */
+#flows>.toolbar.flow-select-ready{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px!important}
+#flows>.toolbar.flow-select-ready>.flow-original-filter{display:none!important}
+#flows>.toolbar.flow-select-ready>.tabs:has([data-inst]){grid-column:1!important;grid-row:1!important;display:flex!important;width:100%!important;background:transparent!important;border-bottom:1px solid var(--fl-rule)!important;border-radius:0!important;padding:0!important}
+#flows>.toolbar.flow-select-ready>.tabs:has([data-inst])>.tab{flex:1 1 0;min-width:0;border-radius:0!important;border-bottom:2px solid transparent!important;background:transparent!important;color:var(--fl-muted)!important}
+#flows>.toolbar.flow-select-ready>.tabs:has([data-inst])>.tab.active{color:var(--fl-ink)!important;border-bottom-color:var(--fl-active)!important;font-weight:750!important}
+#flows .flow-filter-selects{grid-column:1;grid-row:2;display:grid;grid-template-columns:1.2fr 1fr .85fr;gap:8px;max-width:560px;width:100%}
+#flows .flow-filter-field{display:grid;gap:4px;min-width:0;color:var(--fl-muted);font-size:12px;font-weight:550}
+#flows .flow-filter-field select{width:100%;min-width:0;min-height:42px;box-sizing:border-box;border:1px solid var(--fl-rule);border-radius:8px;background:var(--fl-surface);color:var(--fl-ink);font:inherit;font-size:16px;font-weight:550;padding:7px 8px;box-shadow:none}
+#flows .flow-filter-field select:focus-visible{outline:2px solid #4388c7;outline-offset:1px}
+@media(max-width:760px){#flows .flow-filter-selects{max-width:none;gap:6px}#flows .flow-filter-field select{font-size:16px;padding:6px 5px}#flows .flow-side-switch button[data-flow-side=buy][aria-pressed=true]{color:#c43c3c;border-bottom-color:#c43c3c}#flows .flow-side-switch button[data-flow-side=sell][aria-pressed=true]{color:#16836b;border-bottom-color:#16836b}}
+html[data-theme="dark"] #flows .flow-side-switch button[data-flow-side=buy][aria-pressed=true]{color:#ff8585;border-bottom-color:#ff8585}
+html[data-theme="dark"] #flows .flow-side-switch button[data-flow-side=sell][aria-pressed=true]{color:#70d7af;border-bottom-color:#70d7af}
