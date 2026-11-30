@@ -28,14 +28,15 @@ def inline(html,t,f):
         tag=x.get("name",""); concept=tag.split(":")[-1]
         if not re.search(r"repurchas|buyback|treasuryshares|purchaseofownshares",concept,re.I):continue
         ctx=contexts.get(x.get("contextref"),{});unit=units.get(x.get("unitref"));raw=x.get_text(strip=True)
-        rec=dict(ticker=t,accession=f["accession"],filed=f["filed"],url=f["url"],tag=tag,context=ctx,unit=unit,raw=raw,scale=x.get("scale"),sign=x.get("sign"),format=x.get("format"),fact_id=x.get("id"))
+        rec=dict(ticker=t,accession=f["accession"],filed=f["filed"],url=f["url"],tag=tag,context=ctx,unit=unit,raw=raw,scale=x.get("scale"),sign=x.get("sign"),format=x.get("format"),nil=x.get("xsi:nil"),fact_id=x.get("id"))
         candidates.append(rec)
         kind=TAGS.get(concept)
         if not kind or not tag.startswith("us-gaap:") or ctx.get("dimensions") or not ctx.get("startdate") or not ctx.get("enddate") or x.get("xsi:nil")=="true":continue
         if str(ctx.get("identifier","")).lstrip("0")!=str(f["cik"]).lstrip("0"):continue
         if not (unit=="shares" if kind=="shares" else bool(re.fullmatch("[A-Z]{3}",unit or "")) if kind=="payments" else bool(re.fullmatch("[A-Z]{3}/shares",unit or ""))):continue
-        if x.get("format","").split(":")[-1] not in ("num-dot-decimal","numdotdecimal",""):continue
-        rawnum=raw.replace(",","").strip()
+        fmt=x.get("format","").split(":")[-1]
+        if fmt not in ("num-dot-decimal","numdotdecimal","","fixed-zero"):continue
+        rawnum="0" if fmt=="fixed-zero" and raw.strip() in ("—","–","-","0","") else raw.replace(",","").strip()
         if not re.fullmatch(r"\d+(?:\.\d+)?",rawnum) or x.get("sign")=="-":continue
         value=float(rawnum)*10**int(x.get("scale","0"))
         if not math.isfinite(value) or value<0:continue
@@ -49,6 +50,7 @@ def recover_saved(t,f,doc,candidates):
     out=[]
     for c in candidates:
         tag=c["tag"];ctx=c.get("context",{});unit=c.get("unit")
+        if c.get("nil")=="true" or c.get("sign")=="-":continue
         if str(ctx.get("identifier","")).lstrip("0")!=str(f["cik"]).lstrip("0"):continue
         kind=None;basis=None;end=ctx.get("enddate");start=ctx.get("startdate")
         if tag=="us-gaap:StockRepurchasedDuringPeriodShares" and unit=="shares" and not ctx.get("dimensions") and start and end and (c.get("format") or "").split(":")[-1]=="fixed-zero":
@@ -108,6 +110,113 @@ def zero_program_table(t,f,doc):
             out.append(dict(ticker=t,kind="shares",value=0,unit="shares",end=f["period"],period_scope="quarter",filed=f["filed"],url=f["url"],accession=f["accession"],source="sec_item703_explicit_zero",basis="program_shares",taxonomy="filing",tag="public_program_shares",evidence={"header":h,"months":[row for m,row in months],"total":total[0]}))
     return out
 
+
+def extra_evidence(html):
+    soup=BeautifulSoup(html,"html.parser")
+    for el in soup.find_all(lambda e:local(e.name) in {"header","hidden","context","unit"}):
+        if el.parent:el.decompose()
+    blocks=[]
+    for el in soup.find_all(["p","div","li","td","th"]):
+        if el.find(["p","div","table"]):continue
+        txt=" ".join(el.get_text(" ",strip=True).split())
+        if 0<len(txt)<4000:blocks.append(txt)
+    out=[]
+    for i,b in enumerate(blocks):
+        if re.search(r"issuer (?:purchases|repurchases) of equity securities|purchases of (?:our|its|the company.s|equity) equity securities|purchases of equity securities|did not (?:purchase|repurchase)|no (?:purchases|repurchases)|no .*repurchase program",b,re.I):
+            out.append(b)
+            if re.search(r"issuer (?:purchases|repurchases) of equity securities|purchases of equity securities",b,re.I):
+                out.extend(blocks[i+1:i+4])
+    return list(dict.fromkeys(out))
+
+def explicit_zero(t,f,doc):
+    out=[];period=f.get("period")
+    if not period:return out
+    for p in doc.get("section_evidence",[])+doc.get("passages",[]):
+        if len(p)>4000:continue
+        for sentence in re.split(r"(?<=[.!?])\s+",p):
+            if not re.search(r"(?:did not (?:purchase|repurchase)|no (?:purchases|repurchases) of|there were no (?:purchases|repurchases) of)\s+(?:(?:any|shares of)\s+)*(?:our|its|the company.s|the registrant.s|common|ordinary|equity)\s*(?:common stock|ordinary shares|equity securities|common shares|stock|shares|equity securities)?",sentence,re.I):continue
+            if re.search(r"preferred|employee|withholding|loan|debt|convertible|third.party|subsequent",sentence,re.I):continue
+            if not re.search(r"common stock|ordinary shares|common shares|(?:our|its|the company.s|the registrant.s) equity securities",sentence,re.I):continue
+            scope=None
+            m=re.search(r"(three months|year|fiscal year|twelve months|quarter) ended ([A-Za-z]+ \d{1,2}, \d{4})",sentence,re.I)
+            if m:
+                try: end=dt.datetime.strptime(m[2],"%B %d, %Y").date().isoformat()
+                except ValueError:continue
+                if end!=period:continue
+                scope="year" if "year" in m[1].lower() or "twelve" in m[1].lower() else "quarter"
+            else:
+                m=re.search(r"(?:fourth quarter|last quarter|fourth fiscal quarter) (?:of (?:fiscal )?(?:year )?)?(\d{4})",sentence,re.I)
+                if m and f["form"].removesuffix("/A")=="10-K" and int(m[1])==int(period[:4]):scope="quarter"
+            if scope:
+                out.append(dict(ticker=t,kind="shares",value=0,unit="shares",end=period,period_scope=scope,filed=f["filed"],url=f["url"],accession=f["accession"],source="sec_explicit_equity_zero",basis="reported_repurchase",taxonomy="filing",tag="explicit_zero",evidence=sentence))
+    return out
+
+def aligned_zero_table(t,f,doc):
+    out=[];period=f.get("period")
+    if not period:return out
+    end=dt.date.fromisoformat(period)
+    for grid in doc.get("tables",[]):
+        for i,h in enumerate(grid):
+            hdr=" ".join(h)
+            if not all(re.search(x,hdr,re.I) for x in (r"total number of shares purchased",r"average price paid",r"publicly announced",r"dollar value.*may yet be purchased")):continue
+            context=" ".join(p for p in doc.get("passages",[]) if len(p)<4000)
+            if not re.search(r"common stock repurchase program|repurchase of common stock|repurchase of (?:our|its) common stock",context,re.I):continue
+            if re.search(r"preferred (?:stock|shares).{0,50}repurchase program|repurchase program.{0,50}preferred (?:stock|shares)",context,re.I):continue
+            months=[];totals=[]
+            for row in grid[i+1:]:
+                cells=[c.strip() for c in row if c.strip() and c.strip()!="$"]
+                if not cells:continue
+                label=cells[0]
+                z={"—","–","-","0","0.0","0.00"}
+                if re.fullmatch(r"total(?: for the quarter)?",label,re.I):
+                    if len(cells)>=4 and all(c in z for c in cells[1:4]):totals.append(row)
+                    continue
+                m=re.match(r"(January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, (\d{4})",label,re.I)
+                if m and len(cells)==5 and all(c in z for c in cells[1:4]):
+                    months.append((int(m[2])*12+dt.datetime.strptime(m[1],"%B").month,row,cells[4]))
+            if len(totals)!=1 or [x[0] for x in months]!=list(range(end.year*12+end.month-2,end.year*12+end.month+1)):continue
+            ev={"header":h,"months":[x[1] for x in months],"total":totals[0]}
+            base=dict(ticker=t,end=period,filed=f["filed"],url=f["url"],accession=f["accession"],source="sec_item703_aligned_zero",taxonomy="filing",evidence=ev)
+            out.append(dict(base,kind="shares",value=0,unit="shares",period_scope="quarter",basis="program_shares",tag="public_program_shares"))
+            # Authorization is not execution; only explicit currency and unscaled full-dollar header.
+            v=months[-1][2].replace(",","")
+            if doc.get("currency")=="USD" and not re.search(r"in (?:thousands|millions|billions)|\b000s\b",hdr,re.I) and re.fullmatch(r"\d+",v) and "$" in months[-1][1]:
+                out.append(dict(base,kind="remaining",value=int(v),unit="USD",period_scope="as_of",basis="authorization",tag="remaining_authorization"))
+    return out
+
+def classify_evidence(d):
+    doc=d["evidence"]
+    rows=d["rows"]+d["supplemental"]+d.get("recovered_rows",[])
+    if rows:
+        return {"category":"parser_gap_recovered" if d.get("recovered_rows") and not (d["rows"] or d["supplemental"]) else "evidence_extracted","reasons":sorted({r.get("source","unknown") for r in rows}),"positive_execution_verified":False}
+    patterns={
+        "debt_or_convertible":r"convertible|senior (?:unsecured )?notes|repurchase (?:the |of )?notes|debt instrument",
+        "loan_or_financial_asset":r"loan|financial asset|securitiz",
+        "employee_tax_or_equity":r"withhold|employee|restricted stock|equity awards|stock options",
+        "treasury_retirement":r"treasury (?:share|stock)s? (?:retirement|cancellation)|retirement of .{0,50}treasury",
+        "eps_accounting":r"treasury stock method|dilutive|earnings per share",
+        "share_exchange_or_issuance":r"exchange agreement|preferred exchange|shares? (?:were |are )?issued|issuance|stock split",
+        "balance_only":r"^treasury (?:stock|shares)(?:\s*[-,:(]|\s*$)"
+    }
+    target=re.compile(r"(?:repurchase|buyback|purchase).{0,70}(?:common stock|ordinary shares|common shares|own shares|our equity securities)|(?:common stock|ordinary shares|common shares).{0,40}repurchas|(?:share|stock) repurchase (?:plan|program)|publicly announced",re.I)
+    passages=[p for p in doc.get("passages",[]) if len(p)<4000 and not re.match(r"^\d{10}\s",p)]
+    hits={};unknown=[];possible=[]
+    for p in passages:
+        matches=[k for k,v in patterns.items() if re.search(v,p,re.I)]
+        for k in matches:hits.setdefault(k,p[:700])
+        if target.search(p):possible.append(p[:700])
+        elif not matches and not re.search(r"^item \d|^issuer purchases",p,re.I):unknown.append(p[:700])
+    tags=sorted({c["tag"] for c in d["candidates"]})
+    target_tags=[t for t in tags if not re.search(r"debt|note|loan|financialasset|withhold|employee|preferred|noncontrolling",t,re.I)]
+    if doc.get("tables") or possible or target_tags:
+        cat="possible_parser_gap_or_mixed_scope"
+    elif hits and not unknown:
+        cat="non_target_evidence_only"
+    elif not passages and not tags and not doc.get("tables"):
+        cat="no_target_disclosure_located"
+    else:cat="other_requires_review"
+    return {"category":cat,"reasons":list(hits),"examples":hits,"possible_target":possible[:3],"unclassified":unknown[:3],"candidate_tags":tags,"positive_execution_verified":False}
+
 def root_cause(d):
     doc=d["evidence"];c=d["candidates"]
     if d["status"]=="extracted":return "verified_evidence_present"
@@ -124,6 +233,8 @@ def root_cause(d):
 def diagnose(d):
     recovered=recover_saved(d["ticker"],d["filing"],d["evidence"],d["candidates"])
     recovered+=zero_program_table(d["ticker"],d["filing"],d["evidence"])
+    recovered+=aligned_zero_table(d["ticker"],d["filing"],d["evidence"])
+    recovered+=explicit_zero(d["ticker"],d["filing"],d["evidence"])
     d["recovered_rows"]=recovered
     doc=d["evidence"]
     if d["rows"] or d["supplemental"] or recovered:
@@ -133,8 +244,9 @@ def diagnose(d):
     else:
         status="needs_review"
     d["status"]=status
-    d["diagnostic_version"]=3
+    d["diagnostic_version"]=4
     d["root_cause"]=root_cause(d)
+    d["diagnosis"]=classify_evidence(d)
     return d
 def main():
     ap=argparse.ArgumentParser();ap.add_argument("--limit",type=int,default=500);args=ap.parse_args()
@@ -153,7 +265,7 @@ def main():
         p=OUT/t/(f["accession"]+".json")
         if p.exists():
             saved=json.loads(p.read_text())
-            if saved.get('diagnostic_version')==3:continue
+            if saved.get('diagnostic_version')==4:continue
             if saved.get('status')=='extracted':
                 write(p,diagnose(saved));continue
             # Re-download unresolved originals because the previous evidence was filtered.
@@ -164,7 +276,7 @@ def main():
             if r is None:raise RuntimeError("SEC source missing")
             if "<html" not in r.text[:10000].lower():raise RuntimeError("not HTML")
             rows,candidates=inline(r.text,t,f)
-            doc=dict(form=f["form"],period=f["period"],filed=f["filed"],url=f["url"],currency=prior.get("issuer_currency",{}).get(t),**extract_html(r.text))
+            doc=dict(form=f["form"],period=f["period"],filed=f["filed"],url=f["url"],currency=prior.get("issuer_currency",{}).get(t),**extract_html(r.text),section_evidence=extra_evidence(r.text))
             tagged=[x for x in prior.get("rows",[]) if x["ticker"]==t]+rows
             supplemental=structured_filing_rows(t,[doc])+structured_table_rows(t,[doc])+reviewed_quarter_rows(t,[doc])+item703_program_rows(t,[doc],tagged)
             p.parent.mkdir(exist_ok=True)
@@ -172,18 +284,22 @@ def main():
             print(t,f["accession"],len(rows),len(supplemental),len(candidates),flush=True)
         except Exception as e:
             errors.append(dict(ticker=t,accession=f["accession"],error=str(e)[:300]));print(t,"pending",str(e)[:200],flush=True)
-    counts=Counter(); per={}; causes=Counter(); unresolved=[]
+    counts=Counter(); per={}; causes=Counter(); categories=Counter(); unresolved=[]; review=[]
     for t,f in jobs:
         p=OUT/t/(f["accession"]+".json")
         status="pending"
         if p.exists():
             d=json.loads(p.read_text());status=d["status"]
             causes[d.get("root_cause","not_rescanned")]+=1
+            diag=d.get("diagnosis",{"category":"not_rescanned"})
+            categories[diag["category"]]+=1
+            review.append(dict(ticker=t,accession=f["accession"],url=f["url"],period=f["period"],status=status,**diag))
             if status!="extracted":unresolved.append(dict(ticker=t,accession=f["accession"],url=f["url"],status=status,root_cause=d.get("root_cause","not_rescanned"),candidate_tags=sorted({c["tag"] for c in d["candidates"]}),passages=len(d["evidence"].get("passages",[])),tables=len(d["evidence"].get("tables",[]))))
         counts[status]+=1
         per.setdefault(t,Counter())[status]+=1
     write(OUT/"unresolved_audit.json",unresolved)
-    audit=dict(root_causes=dict(causes),periodic_filings=len(jobs),event_filings_pending_screen=events,attempted_this_run=attempted,status_counts=dict(counts),issuers=per,errors=errors,publication="held",provider="deterministic_no_ai")
+    write(OUT/"filing_diagnosis.json",review)
+    audit=dict(diagnosis_categories=dict(categories),root_causes=dict(causes),periodic_filings=len(jobs),event_filings_pending_screen=events,attempted_this_run=attempted,status_counts=dict(counts),issuers=per,errors=errors,publication="held",provider="deterministic_no_ai")
     write(OUT/"audit.json",audit);print(json.dumps(audit),flush=True)
     if errors:raise SystemExit("Some SEC downloads failed; checkpoints preserved")
 if __name__=="__main__":main()
