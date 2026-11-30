@@ -52,3 +52,27 @@ html[data-theme="dark"] #flows{--fl-rule:#414a55;--fl-ink:#e8ebef;--fl-muted:#aa
  #flows .flow-rank-card tbody tr:not([data-chip-ticker])>td{display:block!important}
  body:has(#flows.active) #backHomeBtn{padding:8px 10px!important;min-height:40px!important;font-size:11px!important}
 }
+
+/* v2: left-aligned header, two filter rows, compact ranking navigation. */
+#flows>.hero{display:flex!important;flex-direction:row!important;justify-content:space-between!important;align-items:baseline!important;text-align:left!important;gap:8px!important;padding:10px 0 4px!important}
+#flows>.hero>div{flex:1 1 auto!important;text-align:left!important;min-width:0}
+#flows>.hero h1{text-align:left!important}
+#flows #flowDate{flex:0 0 auto!important;font-size:12px!important;white-space:nowrap}
+#flows>.page-update-meta{margin-bottom:8px!important;font-size:11px!important}
+#flows .flow-side-switch button{font-size:14px!important}
+@media(max-width:760px){
+ #flows>.toolbar{grid-template-columns:minmax(0,1fr) minmax(0,1.12fr)!important;gap:5px 8px!important}
+ #flows>.toolbar>.tabs{background:transparent!important;padding:0!important;border-bottom:1px solid var(--fl-rule)!important;border-radius:0!important}
+ #flows>.toolbar>.tabs>.tab{min-height:36px!important;border-radius:0!important;border-bottom:2px solid transparent!important;font-weight:500!important}
+ #flows>.toolbar>.tabs>.tab.active{background:transparent!important;color:var(--fl-ink)!important;border-bottom-color:var(--fl-active)!important;font-weight:750!important}
+ #flows>.toolbar>.tabs:nth-child(3){grid-column:1/-1!important;grid-row:1!important}
+ #flows>.toolbar>.tabs:nth-child(1){grid-column:1!important;grid-row:2!important}
+ #flows>.toolbar>.tabs:nth-child(2){grid-column:2!important;grid-row:2!important}
+ #flows>.toolbar>.tabs:nth-child(4){grid-column:1!important;grid-row:3!important;width:100%!important}
+ #flows .flow-info-line{margin:2px 0 6px!important}
+ #flows .flow-side-switch{margin:0 0 6px!important}
+ #flows .flow-side-switch button{min-height:36px!important}
+ #flows .flow-section-title{padding:8px 12px!important}
+ #flows .flow-rank-card tbody tr[data-chip-ticker]{padding:8px 12px!important;gap:1px 7px!important}
+ #flows .flow-rank-card tbody tr[data-chip-ticker]>td:nth-child(2){font-weight:650!important}
+}
