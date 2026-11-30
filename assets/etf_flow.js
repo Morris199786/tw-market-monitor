@@ -61,7 +61,7 @@ const button=(label,k,v,active)=>`<button type="button" data-${k}="${esc(v)}" ar
 const ranges=(key,value)=>`<div class="ef-buttons">${[[5,'1週'],[21,'1個月'],[63,'3個月'],[126,'6個月'],[250,'1年'],[750,'3年']].map(([v,t])=>button(t,key,v,value===v)).join('')}</div>`;
 const stat=(title,value)=>`<div class="ef-stat"><small>${title}</small><strong>${value}</strong></div>`;
 const empty=t=>`<p class="ef-empty">${esc(t)}</p>`;
-const card=(title,body,note='',id='')=>`<section class="ef-card"${id?` id="${esc(id)}"`:''}><h3>${title}</h3>${note?`<p class="ef-note">${note}</p>`:''}${body}</section>`;
+const card=(title,body,note='',id='')=>`<section class="ef-card"${id?` id="${esc(id)}"`:''}><h3>${title}</h3>${note?`<details class="ef-method-note"><summary>資料與計算說明</summary><p>${note}</p></details>`:''}${body}</section>`;
 const table=(heads,rows,extraClass='')=>`<div class="ef-table-scroll ${extraClass}"><table><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')||`<tr><td colspan="${heads.length}">沒有符合的紀錄</td></tr>`}</tbody></table></div>`;
 const tr=c=>`<tr>${c.map(x=>`<td>${x}</td>`).join('')}</tr>`;
 const stockLink=(c,n)=>`<button type="button" class="ef-link" data-stock="${esc(c)}">${esc(c)} ${esc(n)}</button>`;
