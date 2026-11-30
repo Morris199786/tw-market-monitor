@@ -622,9 +622,9 @@ function researchPoint(text, index=0) {
 // Presentation only: remove parenthetical audio references, not dates, durations or financial values.
 function cleanAudioReferences(value){
   if(typeof value!=='string')return value;
-  const stamp=String.raw`\d{1,3}:\d{2}:\d{2}(?:\.\d+)?`;
+  const stamp=String.raw`(?:\d{1,3}:)?\d{1,2}:\d{2}(?:\.\d+)?`;
   const range=stamp+String.raw`(?:\s*[–—－~～至\-]\s*`+stamp+String.raw`)?`;
-  const refs=new RegExp('[（(]\\s*'+range+'(?:\\s*[、,，;；]\\s*'+range+')*\\s*[）)]','g');
+  const refs=new RegExp('[（(\\[［〔]\\s*(?:(?:法說|論壇|會議)?\\s*(?:逐字稿(?:及雙模型回聽)?|會議)\\s*)?'+range+'(?:\\s*[、,，;；]\\s*'+range+')*\\s*[）)\\]］〕]','g');
   return value.replace(refs,'').replace(/[ \t]+([。；，])/g,'$1').trim();
 }
 function cleanResearchDisplay(value){
