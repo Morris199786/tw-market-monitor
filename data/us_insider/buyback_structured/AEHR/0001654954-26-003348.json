@@ -10,7 +10,7 @@
   "review_status": "pending",
   "cik": 1040470
  },
- "status": "no_matching_evidence",
+ "status": "needs_review",
  "rows": [],
  "supplemental": [],
  "candidates": [],
@@ -21,8 +21,13 @@
   "url": "https://www.sec.gov/Archives/edgar/data/1040470/000165495426003348/aehr_10q.htm",
   "currency": "USD",
   "tables": [],
-  "passages": []
+  "passages": [
+   "Shares repurchased for tax withholdings on vesting of restricted stock units",
+   "Basic net loss per share is determined using the weighted average number of common shares outstanding during the period. Diluted net loss per share is determined using the weighted average number of common shares and potential common shares (representing the hypothetical number of incremental shares issuable under the assumed exercise of outstanding stock options, and vesting of outstanding RSUs and ESPP shares) during the period using the treasury stock method. The calculation of dilutive shares outstanding excludes securities that would have an antidilutive effect on net loss per share.",
+   "Net cash provided by financing activities increased by $19.1 million for the nine months ended February 27, 2026, compared to the same period in the prior year, primarily driven by net proceeds of $19.6 million from the issuance of common stock under the Company’s ATM offering program, partially offset by a $0.8 million increase in shares repurchased for tax withholdings on vesting of restricted stock units."
+  ]
  },
  "recovered_rows": [],
- "diagnostic_version": 2
+ "diagnostic_version": 3,
+ "root_cause": "common_share_text_requires_period_or_amount_verification"
 }

@@ -10,7 +10,7 @@
   "review_status": "pending",
   "cik": 1451809
  },
- "status": "no_matching_evidence",
+ "status": "needs_review",
  "rows": [],
  "supplemental": [],
  "candidates": [],
@@ -21,8 +21,12 @@
   "url": "https://www.sec.gov/Archives/edgar/data/1451809/000145180926000041/sitm-20260331.htm",
   "currency": "USD",
   "tables": [],
-  "passages": []
+  "passages": [
+   "Potential dilutive securities include dilutive common shares from share-based awards attributable to the restricted stock unit awards calculated using the treasury stock method. Under the treasury stock method, potential common shares outstanding are not included in the computation of diluted net income per share if their effect is anti-dilutive.",
+   "Anti-dilutive potential shares from share-based awards are excluded from the calculation of diluted earnings per share if either their exercise price exceeded the average market price during the period, or the share-based awards were determined to be anti-dilutive based on applying the treasury stock method. During the three months ended March 31, 2026 and 2025, the Company had 515,319 and 468,358 potential shares from restricted stock units that are anti-dilutive, respectively."
+  ]
  },
  "recovered_rows": [],
- "diagnostic_version": 2
+ "diagnostic_version": 3,
+ "root_cause": "common_share_text_requires_period_or_amount_verification"
 }

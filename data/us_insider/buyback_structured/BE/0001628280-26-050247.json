@@ -10,7 +10,7 @@
   "review_status": "pending",
   "cik": 1664703
  },
- "status": "no_matching_evidence",
+ "status": "needs_review",
  "rows": [],
  "supplemental": [],
  "candidates": [],
@@ -21,8 +21,12 @@
   "url": "https://www.sec.gov/Archives/edgar/data/1664703/000162828026050247/be-20260630.htm",
   "currency": "USD",
   "tables": [],
-  "passages": []
+  "passages": [
+   "3 Unless earlier repurchased, redeemed or converted.",
+   "We calculate basic earnings per share by dividing net income attributable to common stockholders (the “numerator”) by the weighted average number of common shares outstanding (the “denominator”) during the reporting period. Diluted earnings per share is calculated similarly but reflects the potential impact of outstanding stock options and awards, the Warrant (see Note 3— Revenue Recognition in this Quarterly Report on Form 10-Q), shares issued in conjunction with the Company’s ESPP by applying the treasury stock method, and other commitments to issue common stock, including shares issuable upon the conversion of convertible notes by applying the if-converted method, except where the impact would be anti-dilutive. For diluted earnings per share, we also adjust the numerator for interest expense on convertible debt, net of the related income tax effect, when assuming conversion under the if-converted method."
+  ]
  },
  "recovered_rows": [],
- "diagnostic_version": 2
+ "diagnostic_version": 3,
+ "root_cause": "common_share_text_requires_period_or_amount_verification"
 }
