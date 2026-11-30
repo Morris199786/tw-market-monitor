@@ -21,7 +21,7 @@
       if(!section.hidden)requestAnimationFrame(()=>{try{frame.contentWindow?.__resizeBrokerFrame?.()}catch{}});
     },{once:true});
     frame.loading='eager';
-    frame.setAttribute('scrolling','no');frame.src='./broker_research.html?v=20261127-topic-v2';
+    frame.setAttribute('scrolling','no');frame.src='./broker_research.html?v=20261130-compact-ui-v1';
   }
   function check(){
     loadOnce();
