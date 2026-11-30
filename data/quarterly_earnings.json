@@ -5578,7 +5578,7 @@
   "universe_scope": "上市上櫃科技普通股＋熱力圖成分股",
   "universe_count": 985,
   "version": "2026-11-09-official-ytd-margin-recovery",
-  "updated_at": "2026-11-30T22:12+08:00",
+  "updated_at": "2026-11-30T22:52+08:00",
   "upcoming": [],
   "reports": [
     {
@@ -28107,10 +28107,12 @@
     "source_errors": [
       "announcement_scan/2026-10-24~2026-10-31:ValueError:announcement schema unavailable",
       "announcement_scan/2026-11-01~2026-11-30:ValueError:announcement schema unavailable",
-      "daily_mops:SSLError"
+      "daily_mops:SSLError",
+      "daily_mops:ConnectTimeout",
+      "mops_board_schedule:2026-Q2/otc:URLError:<urlopen error timed out>"
     ],
     "historical_errors": [
-      "twse/2026-Q1: ValueError",
+      "tpex/2026-Q1: ValueError",
       "twse/2026-Q2: ValueError",
       "tpex/2026-Q2: ValueError"
     ],
@@ -28120,17 +28122,10 @@
     },
     "calendar_errors": [],
     "missing_field_backup": {
-      "attempted": 4,
+      "attempted": 1,
       "fields_filled": 0,
       "targets": 12,
-      "errors": [
-        {
-          "key": "8291|2026-Q3",
-          "notes": [
-            "ConnectTimeout:HTTPSConnectionPool(host='www.shinemore.com.tw', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutEr"
-          ]
-        }
-      ]
+      "errors": []
     }
   },
   "retention_note": "依季度保留：1–3月前一年Q4；4–6月Q1；7–9月Q2；10–12月Q3"
