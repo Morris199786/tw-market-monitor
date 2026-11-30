@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-11-30T21:27+08:00",
+  "updated_at": "2026-11-30T22:12+08:00",
   "monitor_start_date": "2026-09-26",
   "filter_version": "2026-11-23-v42-mops-blocks-and-corrections",
   "source_mode": "MOPS daily broad primary + direct self-report keyword + official feed ticker company-rescue additive fallback; Telegram only",
@@ -67,7 +67,7 @@
         "publish_time": "14:30:10",
         "subject": "1529 樂事綠能 115/11/30 14:30:10 公告本公司115年10月自結合併損益",
         "source": "mops_ajax",
-        "source_error": "https://mopsov.twse.com.tw:SSLError;https://mops.twse.com.tw:detail_validation_failed",
+        "source_error": "https://mopsov.twse.com.tw:detail_validation_failed;https://mops.twse.com.tw:detail_validation_failed",
         "eps_parse_status": "unrecognized_layout",
         "eps_parse_reason": "eps_label_not_found",
         "monthly_eps": null,
@@ -2665,8 +2665,8 @@
   "source_status": {
     "mops": {
       "ok": true,
-      "rows": 18,
-      "self_reports": 5,
+      "rows": 1,
+      "self_reports": 1,
       "debug": [
         {
           "mode": "daily_broad",
@@ -2678,8 +2678,21 @@
           "mode": "daily_broad",
           "base": "https://mopsov.twse.com.tw",
           "payload": 2,
-          "rows": 277,
-          "hits": 18
+          "error": "SSLError(MaxRetryError(\"HTTPSConnectionPool(host='mopsov.twse.com.tw', port=443): Max retries exceeded with url: /mops/web/ajax_t05st01 (Caused by SSLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)')))\"))"
+        },
+        {
+          "mode": "daily_broad",
+          "base": "https://mops.twse.com.tw",
+          "payload": 1,
+          "rows": 0,
+          "hits": 0
+        },
+        {
+          "mode": "daily_broad",
+          "base": "https://mops.twse.com.tw",
+          "payload": 2,
+          "rows": 0,
+          "hits": 0
         },
         {
           "mode": "direct_self_report_keyword",
@@ -2697,8 +2710,7 @@
           "mode": "direct_self_report_keyword",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自行結算",
-          "rows": 0,
-          "hits": 0
+          "error": "SSLError(MaxRetryError(\"HTTPSConnectionPool(host='mopsov.twse.com.tw', port=443): Max retries exceeded with url: /mops/web/ajax_t05st01 (Caused by SSLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)')))\"))"
         },
         {
           "mode": "direct_self_report_keyword",
@@ -2725,40 +2737,8 @@
           "mode": "direct_self_report_keyword",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自行結算損益",
-          "error": "SSLError(MaxRetryError(\"HTTPSConnectionPool(host='mopsov.twse.com.tw', port=443): Max retries exceeded with url: /mops/web/ajax_t05st01 (Caused by SSLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)')))\"))"
-        },
-        {
-          "mode": "direct_self_report_keyword",
-          "base": "https://mopsov.twse.com.tw",
-          "keyword": "自行結算損益",
-          "error": "SSLError(MaxRetryError(\"HTTPSConnectionPool(host='mopsov.twse.com.tw', port=443): Max retries exceeded with url: /mops/web/ajax_t05st01 (Caused by SSLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)')))\"))"
-        },
-        {
-          "mode": "direct_self_report_keyword",
-          "base": "https://mopsov.twse.com.tw",
-          "keyword": "自行結算損益",
-          "error": "SSLError(MaxRetryError(\"HTTPSConnectionPool(host='mopsov.twse.com.tw', port=443): Max retries exceeded with url: /mops/web/ajax_t05st01 (Caused by SSLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)')))\"))"
-        },
-        {
-          "mode": "direct_self_report_keyword",
-          "base": "https://mops.twse.com.tw",
-          "keyword": "自行結算損益",
-          "rows": 0,
-          "hits": 0
-        },
-        {
-          "mode": "direct_self_report_keyword",
-          "base": "https://mops.twse.com.tw",
-          "keyword": "自行結算損益",
-          "rows": 0,
-          "hits": 0
-        },
-        {
-          "mode": "direct_self_report_keyword",
-          "base": "https://mops.twse.com.tw",
-          "keyword": "自行結算損益",
-          "rows": 0,
-          "hits": 0
+          "rows": 279,
+          "hits": 1
         },
         {
           "mode": "openapi_rescue_pool",
@@ -2815,73 +2795,7 @@
           "rescued_tickers": []
         }
       ],
-      "rejected": [
-        {
-          "keyword": "daily_broad",
-          "reason": "candidate_row_rejected",
-          "text": "5271 紘通 115/11/30 11:39:22 公告115年10月份自結財務報告之負債比率、流動比率 及速動比率、預估未來三個月現金收支情形及銀行可使用 融資額度情形"
-        },
-        {
-          "keyword": "daily_broad",
-          "reason": "candidate_row_rejected",
-          "text": "8472 納維康 115/11/30 14:33:45 公告115年10月自結合併財務報告負債比率.流動比率.速動比率"
-        },
-        {
-          "keyword": "daily_broad",
-          "reason": "candidate_row_rejected",
-          "text": "3521 台鋼建設 115/11/30 14:46:02 公告本公司115年10月份自結合併財務報表 之流動比率、速動比率及負債比率"
-        },
-        {
-          "keyword": "daily_broad",
-          "reason": "candidate_row_rejected",
-          "text": "3625 西勝 115/11/30 15:25:15 公告本公司115年10月份自結合併財務報表之流動比率、 速動比率及負債比率。"
-        },
-        {
-          "keyword": "daily_broad",
-          "reason": "candidate_row_rejected",
-          "text": "3064 泰偉 115/11/30 16:35:17 公告本公司115年10月份自結合併財務報表之流動比率、速動 比率及負債比率"
-        },
-        {
-          "keyword": "daily_broad",
-          "reason": "candidate_row_rejected",
-          "text": "2760 巨宇翔 115/11/30 16:36:17 公告115年10月份自結財務報告之負債比率、流動比率及速動比率 、預估未來三個月現金收支情形及銀行可使用融資額度情形"
-        },
-        {
-          "keyword": "daily_broad",
-          "reason": "candidate_row_rejected",
-          "text": "6264 富裔 115/11/30 16:38:41 公告本公司115年10月自結合併財務報告之負債比率 、流動比率及速動比率"
-        },
-        {
-          "keyword": "daily_broad",
-          "reason": "candidate_row_rejected",
-          "text": "7847 豊漁 115/11/30 17:30:27 公告115年10月份自結財務報告之負債比率、流動比率及速動 比率、預估未來三個月現金收支情形及銀行可使用融資額度情形"
-        },
-        {
-          "keyword": "daily_broad",
-          "reason": "candidate_row_rejected",
-          "text": "8444 綠河-KY 115/11/30 17:47:41 公告本公司115年10月自結合併財務報告之負債比率、流動比率及 速動比率"
-        },
-        {
-          "keyword": "daily_broad",
-          "reason": "candidate_row_rejected",
-          "text": "3710 連展投控 115/11/30 17:52:21 公告115年10月份自結合併財務報告之 負債比率、流動比率及速動比率"
-        },
-        {
-          "keyword": "daily_broad",
-          "reason": "candidate_row_rejected",
-          "text": "5321 美而快 115/11/30 18:01:17 公告本公司115年10月份自結合併財務報表之負債比率、 流動比率及速動比率"
-        },
-        {
-          "keyword": "daily_broad",
-          "reason": "candidate_row_rejected",
-          "text": "6734 安盛生 115/11/30 19:34:27 公告本公司115年10月份自結財務報告之負債比率、 流動比率、速動比率、預估未來三個月現金收支情形及銀行 可使用融資額度情形"
-        },
-        {
-          "keyword": "daily_broad",
-          "reason": "candidate_row_rejected",
-          "text": "3522 御嵿 115/11/30 20:34:27 公告本公司115年10月自結合併財務報告之負債比率、 流動比率及速動比率。"
-        }
-      ],
+      "rejected": [],
       "error": ""
     },
     "twse": {
