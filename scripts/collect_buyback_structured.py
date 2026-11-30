@@ -77,8 +77,53 @@ def recover_saved(t,f,doc,candidates):
     by=defaultdict(list)
     for row in out:by[(row["kind"],row["unit"],row.get("start"),row["end"],row.get("period_scope"))].append(row)
     return [v[0] for v in by.values() if len({x["value"] for x in v})==1]
+def zero_program_table(t,f,doc):
+    # Explicit three monthly program cells and total, all zero; no scale inference.
+    out=[]
+    if f["form"].removesuffix("/A") not in ("10-Q","10-K") or not f.get("period"):return out
+    end=dt.date.fromisoformat(f["period"])
+    for grid in doc.get("tables",[]):
+        for i,h in enumerate(grid):
+            cols=[j for j,c in enumerate(h) if re.search(r"number.*(?:shares|stock).*purchased.*publicly announced",c,re.I)]
+            if len(cols)!=1:continue
+            j=cols[0]
+            ks=[k for k,c in enumerate(h) if k>j and re.search(r"may yet be purchased|remaining|maximum",c,re.I)]
+            if len(ks)!=1:continue
+            k=ks[0]
+            if not any(re.search("average price",c,re.I) for c in h[:j]):continue
+            context=" ".join(doc.get("passages",[]))
+            if not re.search(r"common (?:stock|shares) repurchase program|repurchase (?:of )?(?:our|its|the company.s) common stock",context,re.I):continue
+            if re.search(r"preferred (?:stock|shares).{0,80}repurchas|repurchas.{0,80}preferred (?:stock|shares)",context,re.I):continue
+            months=[];total=[]
+            for row in grid[i+1:]:
+                if len(row)<=j:continue
+                cells=[c.strip() for c in row[j:k] if c.strip()]
+                if len(cells)!=1 or cells[0] not in ("—","–","-","0","0.0"):continue
+                label=row[0]
+                if re.fullmatch(r"total(?: for the quarter)?",label,re.I):total.append(row);continue
+                m=re.search(r"(January|February|March|April|May|June|July|August|September|October|November|December).{0,35}\b(\d{4})\b",label,re.I)
+                if m:months.append((int(m[2])*12+dt.datetime.strptime(m[1],"%B").month,row))
+            ix=[m for m,row in months]
+            if len(total)!=1 or ix!=list(range(end.year*12+end.month-2,end.year*12+end.month+1)):continue
+            out.append(dict(ticker=t,kind="shares",value=0,unit="shares",end=f["period"],period_scope="quarter",filed=f["filed"],url=f["url"],accession=f["accession"],source="sec_item703_explicit_zero",basis="program_shares",taxonomy="filing",tag="public_program_shares",evidence={"header":h,"months":[row for m,row in months],"total":total[0]}))
+    return out
+
+def root_cause(d):
+    doc=d["evidence"];c=d["candidates"]
+    if d["status"]=="extracted":return "verified_evidence_present"
+    if not c and not doc.get("passages") and not doc.get("tables"):return "no_matching_evidence_after_rescan"
+    own=re.compile(r"common (?:stock|shares)|ordinary shares|share repurchase program|stock repurchase program|purchase of own shares",re.I)
+    debt=re.compile(r"debt|convertible|senior notes|bond|employee|withholding|preferred|noncontrolling",re.I)
+    passages=doc.get("passages",[])
+    if doc.get("tables"):return "table_requires_security_period_or_unit_verification"
+    if any(own.search(p) for p in passages):return "common_share_text_requires_period_or_amount_verification"
+    if any(own.search(x["tag"].replace("CommonStock","common stock").replace("OrdinaryShares","ordinary shares")) for x in c):return "common_share_tag_requires_context_verification"
+    if (passages or c) and all(debt.search(p) for p in passages) and all(debt.search(x["tag"]) for x in c):return "non_target_debt_or_equity_compensation_only"
+    return "unclassified_candidate_requires_review"
+
 def diagnose(d):
     recovered=recover_saved(d["ticker"],d["filing"],d["evidence"],d["candidates"])
+    recovered+=zero_program_table(d["ticker"],d["filing"],d["evidence"])
     d["recovered_rows"]=recovered
     doc=d["evidence"]
     if d["rows"] or d["supplemental"] or recovered:
@@ -88,7 +133,8 @@ def diagnose(d):
     else:
         status="needs_review"
     d["status"]=status
-    d["diagnostic_version"]=2
+    d["diagnostic_version"]=3
+    d["root_cause"]=root_cause(d)
     return d
 def main():
     ap=argparse.ArgumentParser();ap.add_argument("--limit",type=int,default=500);args=ap.parse_args()
@@ -107,8 +153,10 @@ def main():
         p=OUT/t/(f["accession"]+".json")
         if p.exists():
             saved=json.loads(p.read_text())
-            if saved.get('diagnostic_version')!=2:write(p,diagnose(saved))
-            continue
+            if saved.get('diagnostic_version')==3:continue
+            if saved.get('status')=='extracted':
+                write(p,diagnose(saved));continue
+            # Re-download unresolved originals because the previous evidence was filtered.
         if attempted>=args.limit:continue
         attempted+=1
         try:
@@ -124,15 +172,18 @@ def main():
             print(t,f["accession"],len(rows),len(supplemental),len(candidates),flush=True)
         except Exception as e:
             errors.append(dict(ticker=t,accession=f["accession"],error=str(e)[:300]));print(t,"pending",str(e)[:200],flush=True)
-    counts=Counter(); per={}
+    counts=Counter(); per={}; causes=Counter(); unresolved=[]
     for t,f in jobs:
         p=OUT/t/(f["accession"]+".json")
         status="pending"
         if p.exists():
             d=json.loads(p.read_text());status=d["status"]
+            causes[d.get("root_cause","not_rescanned")]+=1
+            if status!="extracted":unresolved.append(dict(ticker=t,accession=f["accession"],url=f["url"],status=status,root_cause=d.get("root_cause","not_rescanned"),candidate_tags=sorted({c["tag"] for c in d["candidates"]}),passages=len(d["evidence"].get("passages",[])),tables=len(d["evidence"].get("tables",[]))))
         counts[status]+=1
         per.setdefault(t,Counter())[status]+=1
-    audit=dict(periodic_filings=len(jobs),event_filings_pending_screen=events,attempted_this_run=attempted,status_counts=dict(counts),issuers=per,errors=errors,publication="held",provider="deterministic_no_ai")
+    write(OUT/"unresolved_audit.json",unresolved)
+    audit=dict(root_causes=dict(causes),periodic_filings=len(jobs),event_filings_pending_screen=events,attempted_this_run=attempted,status_counts=dict(counts),issuers=per,errors=errors,publication="held",provider="deterministic_no_ai")
     write(OUT/"audit.json",audit);print(json.dumps(audit),flush=True)
     if errors:raise SystemExit("Some SEC downloads failed; checkpoints preserved")
 if __name__=="__main__":main()
