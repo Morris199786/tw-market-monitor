@@ -122,7 +122,7 @@ def extra_evidence(html):
         if 0<len(txt)<4000:blocks.append(txt)
     out=[]
     for i,b in enumerate(blocks):
-        if re.search(r"issuer (?:purchases|repurchases) of equity securities|purchases of (?:our|its|the company.s|equity) equity securities|purchases of equity securities|did not (?:purchase|repurchase)|no (?:purchases|repurchases)|no .*repurchase program",b,re.I):
+        if re.search(r"issuer (?:purchases|repurchases) of equity securities|purchases of (?:our|its|the company.s) equity securities|purchases of (?:its|our) own equity securities|(?:no|not have any) (?:stock|share) repurchases|purchases of equity securities|did not (?:purchase|repurchase)|no (?:purchases|repurchases)|no .*repurchase program",b,re.I):
             out.append(b)
             if re.search(r"issuer (?:purchases|repurchases) of equity securities|purchases of equity securities",b,re.I):
                 out.extend(blocks[i+1:i+4])
@@ -134,7 +134,7 @@ def explicit_zero(t,f,doc):
     for p in doc.get("section_evidence",[])+doc.get("passages",[]):
         if len(p)>4000:continue
         for sentence in re.split(r"(?<=[.!?])\s+",p):
-            if not re.search(r"(?:did not (?:purchase|repurchase)|no (?:purchases|repurchases) of|there were no (?:purchases|repurchases) of)\s+(?:(?:any(?: of)?|shares of)\s+)*(?:our|its|the company.s|the registrant.s|common|ordinary|equity)\s*(?:common stock|ordinary shares|equity securities|common shares|stock|shares|equity securities)?",sentence,re.I):continue
+            if not re.search(r"(?:did not (?:purchase|repurchase|have any (?:purchases|repurchases) of)|no (?:purchases|repurchases) of|there were no (?:purchases|repurchases) of)\s+(?:(?:any(?: of)?|shares of)\s+)*(?:our|its|the company.s|the registrant.s|common|ordinary|equity)\s*(?:common stock|ordinary shares|equity securities|common shares|stock|shares|equity securities)?",sentence,re.I):continue
             if re.search(r"preferred|employee|withholding|loan|debt|convertible|third.party|subsequent",sentence,re.I):continue
             if not re.search(r"common stock|ordinary shares|common shares|(?:our|its|the company.s|the registrant.s) equity securities",sentence,re.I):continue
             scope=None
@@ -184,12 +184,61 @@ def aligned_zero_table(t,f,doc):
                 out.append(dict(base,kind="remaining",value=int(v),unit="USD",period_scope="as_of",basis="authorization",tag="remaining_authorization"))
     return out
 
+
+def program_table_v5(t,f,doc):
+    # Exact monthly program shares and displayed average price; do not infer cash paid.
+    out=[];period=f.get("period")
+    if not period:return out
+    end=dt.date.fromisoformat(period)
+    context=" ".join(p for p in doc.get("passages",[]) if len(p)<4000)
+    if not re.search(r"common stock|common shares|ordinary shares",context,re.I):return out
+    mixed=bool(re.search(r"repurchase and withholding program|repurchase.{0,40}and.{0,40}withholding program|including the RSA Withholding Program",context,re.I))
+    if mixed:return out
+    for grid in doc.get("tables",[]):
+        for i,h in enumerate(grid):
+            hdr=" ".join(h)
+            if not all(re.search(x,hdr,re.I) for x in (r"total number of shares purchased",r"average price paid",r"(?:publicly announced|under share repurchase program)",r"(?:dollar|number).{0,100}(?:future purchases|may yet be purchased|available)")):continue
+            # Positive share quantities require explicit shares scale; 'except share and per share amounts' or unscaled table header alone is insufficient unless caption confirms.
+            if re.search(r"in (?:thousands|millions|billions)",hdr,re.I):continue
+            if not re.search(r"(?:except share and per share amounts|shares and per share amounts|shares in units)",context,re.I):continue
+            months=[];total=[]
+            def val(x):
+                if x in ("—","–","-","0","0.0","0.00"):return 0
+                x=x.replace(",","")
+                return int(x) if re.fullmatch(r"\d+",x) else None
+            for row in grid[i+1:]:
+                cells=[c.strip() for c in row if c.strip() and c.strip()!="$"]
+                if not cells:continue
+                if re.fullmatch(r"total(?: for the quarter)?",cells[0],re.I):
+                    if len(cells)==3 and val(cells[1])==val(cells[2]) and val(cells[1]) is not None:total.append(val(cells[2]))
+                    continue
+                m=re.match(r"(January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}, (\d{4})",cells[0],re.I)
+                if m and len(cells)==5:
+                    a,b=val(cells[1]),val(cells[3])
+                    if a is not None and b is not None and a==b:months.append((int(m[2])*12+dt.datetime.strptime(m[1],"%B").month,b,row))
+            if len(total)!=1 or [x[0] for x in months]!=list(range(end.year*12+end.month-2,end.year*12+end.month+1)) or sum(x[1] for x in months)!=total[0]:continue
+            out.append(dict(ticker=t,kind="shares",value=total[0],unit="shares",end=period,period_scope="quarter",filed=f["filed"],url=f["url"],accession=f["accession"],source="sec_item703_program_shares_v5",basis="program_shares",taxonomy="filing",tag="public_program_shares",evidence={"header":h,"months":[x[2] for x in months],"total":total[0]}))
+    return out
+
+def mixed_scope_review(d):
+    doc=d["evidence"]
+    passages=[p for p in doc.get("passages",[]) if len(p)<4000]
+    context=" ".join(passages)
+    if re.search(r"repurchase and withholding program|including the RSA Withholding Program",context,re.I):
+        return {"category":"mixed_program_requires_separation","reasons":["ordinary share purchases and employee withholding combined"],"examples":[p[:1000] for p in passages if re.search(r"repurchase and withholding program|including the RSA Withholding Program",p,re.I)][:4]}
+    if re.search(r"repurchase of common stock upon termination",context,re.I):
+        return {"category":"termination_related_repurchase_review","reasons":["termination-related stock purchase; verify employee or contractual scope"],"examples":[p[:700] for p in passages if "upon termination" in p.lower()][:4]}
+    return None
+
 def classify_evidence(d):
     doc=d["evidence"]
     rows=d["rows"]+d["supplemental"]+d.get("recovered_rows",[])
     if rows:
         return {"category":"parser_gap_recovered" if d.get("recovered_rows") and not (d["rows"] or d["supplemental"]) else "evidence_extracted","reasons":sorted({r.get("source","unknown") for r in rows}),"positive_execution_verified":False}
+    mixed=mixed_scope_review(d)
+    if mixed:return mixed
     patterns={
+        "preferred_security":r"preferred (?:stock|shares)|redeemable preferred",
         "debt_or_convertible":r"convertible|senior (?:unsecured )?notes|repurchase (?:the |of )?notes|debt instrument",
         "loan_or_financial_asset":r"loan|financial asset|securitiz",
         "employee_tax_or_equity":r"withhold|employee|restricted stock|equity awards|stock options",
@@ -235,6 +284,7 @@ def diagnose(d):
     recovered+=zero_program_table(d["ticker"],d["filing"],d["evidence"])
     recovered+=aligned_zero_table(d["ticker"],d["filing"],d["evidence"])
     recovered+=explicit_zero(d["ticker"],d["filing"],d["evidence"])
+    recovered+=program_table_v5(d["ticker"],d["filing"],d["evidence"])
     d["recovered_rows"]=recovered
     doc=d["evidence"]
     if d["rows"] or d["supplemental"] or recovered:
@@ -244,7 +294,7 @@ def diagnose(d):
     else:
         status="needs_review"
     d["status"]=status
-    d["diagnostic_version"]=4
+    d["diagnostic_version"]=5
     d["root_cause"]=root_cause(d)
     d["diagnosis"]=classify_evidence(d)
     return d
@@ -265,8 +315,8 @@ def main():
         p=OUT/t/(f["accession"]+".json")
         if p.exists():
             saved=json.loads(p.read_text())
-            if saved.get('diagnostic_version')==4:continue
-            if saved.get('status')=='extracted':
+            if saved.get('diagnostic_version')==5:continue
+            if saved.get('status')=='extracted' or saved.get('diagnostic_version')==4 and 'section_evidence' in saved.get('evidence',{}):
                 write(p,diagnose(saved));continue
             # Re-download unresolved originals because the previous evidence was filtered.
         if attempted>=args.limit:continue
