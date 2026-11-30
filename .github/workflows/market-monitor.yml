@@ -148,7 +148,7 @@ jobs:
     name: TPEx margin daily refresh and missing history
     needs: market
     # Start with a fresh checkout after the primary market JSON is published.
-    if: ${{ !cancelled() && needs.market.result == 'success' }}
+    if: ${{ !cancelled() && (needs.market.result == 'success' || needs.market.result == 'failure') }}
     runs-on: ubuntu-latest
     timeout-minutes: 340
     steps:
