@@ -18,7 +18,7 @@ let limit = 30, loaded = false, loading = false, searchTimer, readerSerial = 0, 
 const cache = new Map();
 const panel = document.createElement('section');
 panel.id = 'researchMergedPanel';
-panel.innerHTML = `<div class="rm-toolbar"><div class="rm-cats">${categories.map(c => `<button type="button" class="rm-chip" data-category="${esc(c)}">${esc(c)}</button>`).join('')}</div><div class="rm-date-tools"><button id="rmDateToggle" type="button">📅 <span id="rmDateLabel">全部日期</span></button><button id="rmLatest" type="button">最新報告</button></div><div class="rm-search"><input id="rmQuery" type="search" placeholder="搜尋公司、代號、主題或內文" aria-label="搜尋研究報告"><button id="rmClear" type="button">清除</button></div><div class="rm-meta" id="rmMeta">載入研究索引中…</div><div id="rmCalendar" hidden></div></div><div id="rmCards"></div><button id="rmMore" type="button" hidden>顯示更多</button>`;
+panel.innerHTML = `<div class="rm-toolbar"><div class="rm-cats">${categories.map(c => `<button type="button" class="rm-chip" data-category="${esc(c)}">${esc(c)}</button>`).join('')}</div><div class="rm-date-tools"><button id="rmDateToggle" type="button">📅 <span id="rmDateLabel">全部日期</span></button><button id="rmLatest" type="button">最新報告</button></div><div class="rm-search"><input id="rmQuery" type="search" placeholder="搜尋公司、代號、主題或內文" aria-label="搜尋研究報告"><button id="rmClear" type="button" aria-label="清除搜尋" title="清除搜尋">×</button></div><div class="rm-meta" id="rmMeta">載入研究索引中…</div><div id="rmCalendar" hidden></div></div><div id="rmCards"></div><button id="rmMore" type="button" hidden>顯示更多</button>`;
 legacy.parentNode.insertBefore(panel, legacy);
 const reader = document.createElement('div');
 reader.id = 'rmReader'; reader.hidden = true;
