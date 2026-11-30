@@ -6,10 +6,19 @@ on:
         description: Maximum uncached SEC periodic filings per run
         default: '500'
         type: string
+      raw_regression:
+        description: Re-fetch all 820 pinned SEC originals for full parser regression
+        default: true
+        type: boolean
   push:
     branches: [main]
     paths:
       - '.github/workflows/us-buyback-coverage.yml'
+      - 'scripts/collect_buyback_structured.py'
+      - 'scripts/us_buyback_filing.py'
+      - 'scripts/us_buyback_verify.py'
+      - 'scripts/verify_buyback_regression.py'
+      - 'tests/test_us_buyback*.py'
 permissions:
   contents: write
 concurrency:
@@ -18,7 +27,7 @@ concurrency:
 jobs:
   history:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 300
     env:
       SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT || vars.SEC_USER_AGENT }}
     steps:
@@ -36,12 +45,29 @@ jobs:
           test -s tests/test_us_buyback_inline.py
           python -m unittest discover -s tests -p 'test_us_buyback*.py'
           python -m py_compile scripts/collect_buyback_structured.py
-      - name: Rescan unresolved SEC originals with v5 per-filing evidence classification
+      - name: Replay all 820 cached filing evidence records against immutable V5
+        run: python scripts/verify_buyback_regression.py --mode cached --output "$RUNNER_TEMP/buyback-regression/cached.json"
+      - name: Full original SEC HTML replay (all 820 filings)
+        if: ${{ !cancelled() && (github.event_name == 'push' || inputs.raw_regression) }}
+        run: python scripts/verify_buyback_regression.py --mode raw --output "$RUNNER_TEMP/buyback-regression/raw.json"
+      - name: Rescan unresolved SEC originals with per-filing evidence classification
+        if: ${{ success() }}
         env:
           FILING_LIMIT: ${{ inputs.filing_limit || '500' }}
         run: python scripts/collect_buyback_structured.py --limit "$FILING_LIMIT"
-      - name: Save staging evidence and audit
+      - name: Verify staged rows still preserve pinned financial facts
+        run: |
+          python scripts/verify_buyback_regression.py --mode staging --output "$RUNNER_TEMP/buyback-regression/staging.json"
+          git diff --exit-code -- data/us_insider/buybacks.json
+      - name: Upload regression evidence even when gate fails
         if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: buyback-regression-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/buyback-regression/
+          if-no-files-found: warn
+      - name: Save staging evidence and audit only after regression passes
+        if: success()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
