@@ -92,7 +92,7 @@ html[data-theme=dark] #usInsiderRoot .uii-warning{background:#382d1e;color:#f0c7
 
 #usInsiderRoot button.uii-detail-link{background:transparent;border:0;min-height:28px;padding:2px 0;font-size:inherit;color:#2771b6;text-decoration:underline;text-underline-offset:3px}#usInsiderRoot #uiiEventDetail{scroll-margin-top:230px}#usInsiderRoot #uiiEventDetail .uii-person-body{padding:8px 12px;background:var(--uii-soft);border-radius:9px;font-size:.82em}#usInsiderRoot #uiiEventDetail .uii-person-body p{margin:6px 0;overflow-wrap:anywhere}
 
-#usInsiderRoot .uii-tabs{grid-template-columns:repeat(5,minmax(0,1fr))}@media(max-width:650px){#usInsiderRoot .uii-tabs{grid-template-columns:repeat(6,minmax(0,1fr))}#usInsiderRoot .uii-tabs button{grid-column:span 2}#usInsiderRoot .uii-tabs button:nth-child(n+4){grid-column:span 3}}
+#usInsiderRoot .uii-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:650px){#usInsiderRoot .uii-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}#usInsiderRoot .uii-tabs button{grid-column:span 1}}
 
 /* Purchase type help: compact inline disclosure, scoped to insider filters. */
 #usInsiderRoot .uii-purchase-control{display:flex;align-items:center;gap:3px;min-width:0}
@@ -137,7 +137,7 @@ html[data-theme=dark] #usInsiderRoot .uii-rank-leg.uii-inst-down{color:#f18a93}
 #usInsiderRoot .uii-head h1{margin:2px 0 3px}
 #usInsiderRoot .uii-head p{font-size:.77em}
 #usInsiderRoot .uii-meta{margin:6px 0 8px;gap:4px 12px}
-#usInsiderRoot .uii-tabs{gap:0;margin:4px 0 10px;border-bottom:1px solid var(--uii-border);grid-template-columns:repeat(5,minmax(0,1fr))}
+#usInsiderRoot .uii-tabs{gap:0;margin:4px 0 10px;border-bottom:1px solid var(--uii-border);grid-template-columns:repeat(3,minmax(0,1fr))}
 #usInsiderRoot .uii-tabs button{background:transparent;border:0;border-bottom:2px solid transparent;border-radius:0;color:var(--uii-muted);font-size:.83em;font-weight:600;padding:6px 2px;min-height:44px;white-space:normal}
 #usInsiderRoot .uii-tabs button[aria-pressed=true]{background:transparent;color:var(--uii-accent);border-bottom-color:var(--uii-accent);font-weight:750}
 #usInsiderRoot .uii-side{gap:2px;padding:3px;margin:8px 0;background:var(--uii-soft);border-radius:9px}
@@ -159,9 +159,9 @@ html[data-theme=dark] #usInsiderRoot .uii-rank-leg.uii-inst-down{color:#f18a93}
 #usInsiderRoot button.uii-sort{background:transparent;border:0;padding:2px 0;min-height:28px;font-size:inherit;color:inherit;border-radius:0}
 html[data-theme=dark] #usInsiderRoot{--uii-accent:#8dbcf0;--uii-selected:#34506e}
 @media(max-width:650px){
- #usInsiderRoot .uii-tabs{grid-template-columns:repeat(6,minmax(0,1fr))}
- #usInsiderRoot .uii-tabs button{grid-column:span 2;min-height:40px}
- #usInsiderRoot .uii-tabs button:nth-child(n+4){grid-column:span 3}
+ #usInsiderRoot .uii-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #usInsiderRoot .uii-tabs button{grid-column:span 1;min-height:40px}
+ 
  #usInsiderRoot .uii-tools select,#usInsiderRoot .uii-stockfilters select,#usInsiderRoot .uii-rank-controls select{font-size:clamp(12px,3.6vw,14px)}
  #usInsiderRoot .uii-card{padding:10px}
  #usInsiderRoot .uii-rank table{min-width:0}
