@@ -478,6 +478,7 @@ function render() {
     // Within each date in the Taiwan broker tab, foreign research precedes business PDFs.
     // Preserve the existing newest-analysis-first order within each source group.
     if (broker()) group.sort((a,b) => Number(b.source_kind==='broker')-Number(a.source_kind==='broker') || compareReportDate(a,b));
+    if (category==='全部') group.sort((a,b) => allReportPriority(a)-allReportPriority(b) || compareReportDate(a,b));
     const details=document.createElement('details');details.className='report-date-group rm-date-group';
     if (query || selectedDay || n===0) details.open=true;
     const head=document.createElement('summary');head.className='report-date-head';
@@ -1355,6 +1356,13 @@ function analysisOrder(r) {
     !!(ai && (ai.ai_processed_at || ai.ai_processed===true || (ai.validation_status!=='needs_review' && (ai.summary?.length || ai.detail)))) || r.ai_processed===true:
     r.ai_processed===true;
   return [Number(completed),Number.isFinite(parsed)?parsed:0,Number(r.ai_processed_sequence)||0];
+}
+function allReportPriority(r) {
+  if (r.source_kind==='broker') return 0;
+  if (reportCategory(r)==='法說／訪談') return 1;
+  if (r.source_kind==='business') return analysisOrder(r)[0] ? 2 : 4;
+  // Retain other industry/market research before unparsed business PDFs.
+  return 3;
 }
 function compareReportDate(a,b) {
   const aa=analysisOrder(a),bb=analysisOrder(b);
