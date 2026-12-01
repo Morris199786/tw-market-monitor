@@ -1,0 +1,25 @@
+name: SOXL volume research
+on:
+  push:
+    branches: [research/soxl-volume-4sigma]
+    paths: [research/soxl_volume.py, .github/workflows/soxl-volume-research.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install yfinance pandas exchange-calendars
+      - run: python research/soxl_volume.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: soxl-volume-history
+          path: research-output/
+          if-no-files-found: error
+          retention-days: 90
