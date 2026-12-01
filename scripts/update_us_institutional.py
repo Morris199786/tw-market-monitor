@@ -59,6 +59,57 @@ def repair_filing_lines(entry,candidates):
  e=dict(entry,verified_lines=lines)
  return e
 
+def parse_bridge_documents(docs,form,cik,strict=True):
+ from xml.etree import ElementTree as ET
+ cover=None;tables=[]
+ for doc in docs:
+  root=ET.fromstring(doc.strip())
+  for e in root.iter():e.tag=e.tag.rsplit("}",1)[-1]
+  if root.tag=="edgarSubmission":
+   if cover is not None:raise ValueError("Duplicate cover")
+   cover=root
+  elif root.tag=="informationTable":tables.append(root)
+ if cover is None:raise ValueError("Missing cover")
+ period=cover.findtext(".//periodOfReport") or cover.findtext(".//reportCalendarOrQuarter")
+ if not period:raise ValueError("Missing reporting period")
+ reported=cover.findtext(".//credentials/cik") or cover.findtext(".//filer/cik")
+ if not reported or int(reported)!=int(cik):raise ValueError("Manager identity mismatch")
+ if not tables and form=="13F-HR":raise ValueError("Missing holdings table")
+ if strict:
+  total=cover.findtext(".//tableEntryTotal")
+  actual=sum(len(t.findall("infoTable")) for t in tables)
+  if total is None or int(total)!=actual:raise ValueError(f"Incomplete holdings table: cover={total}, XML={actual}")
+ return cover,tables,period
+
+def indexed_bridge_documents(cik,acc):
+ from urllib.parse import quote
+ base=f"{SEC}/Archives/edgar/data/{int(cik)}/{acc.replace('-','')}/"
+ ix=get(base+"index.json")
+ if ix is None:raise ValueError("Missing official attachment index")
+ docs=[]
+ for item in ix.json()["directory"]["item"]:
+  name=item["name"]
+  if not name.lower().endswith(".xml"):continue
+  attachment=get(base+quote(name))
+  if attachment is None:raise ValueError("Missing indexed XML attachment")
+  docs.append(attachment.text)
+ return docs
+
+def read_bridge_filing(cik,acc,form,path,strict=True):
+ try:
+  raw=get(SEC+"/Archives/"+path)
+  if raw is None:raise ValueError("Missing complete filing")
+  docs=re.findall(r"<XML>\s*(.*?)\s*</XML>",raw.text,re.I|re.S)
+  return parse_bridge_documents(docs,form,cik,strict)
+ except requests.HTTPError as exc:
+  if exc.response is None or exc.response.status_code not in (502,503,504):raise
+  time.sleep(15)
+ except (ValueError,SyntaxError) as exc:
+  print("Complete filing validation failed; retry indexed XML:",acc,str(exc),flush=True)
+ from xml.etree import ElementTree as ET
+ # ParseError inherits SyntaxError. Indexed attachments must independently pass.
+ return parse_bridge_documents(indexed_bridge_documents(cik,acc),form,cik,strict)
+
 def main():
  from probe_us_13f_sources import resolve_watchlist, positions as sample_positions
  watch=set(json.loads((ROOT/"watchlist.json").read_text())["tickers"])
@@ -135,6 +186,9 @@ def main():
   else:archive_last=archive_end(links[0])
   idx_sources=[]
   bridge_total=0; bridge_ok=0; bridge_failed=[]
+  pending={x['accession']:x for x in prior.get('pending_filings',[])} if incremental else {}
+  discovered={}
+  blocked_ciks=set()
   if archive_last<now:
    start=archive_last+dt.timedelta(days=1)
    year,q=start.year,(start.month-1)//3+1
@@ -148,66 +202,59 @@ def main():
      if len(fields)!=5 or fields[2] not in ("13F-HR","13F-HR/A") or fields[3]<start.isoformat():continue
      cik,name,form,filed,path=fields
      acc=path.rsplit("/",1)[-1].removesuffix(".txt")
-     if acc in filings or acc in cached_ids:continue
-     bridge_total+=1
-     try:
-      try:
-       raw=get(SEC+"/Archives/"+path)
-       if raw is None:raise ValueError("Missing complete filing")
-       docs=re.findall(r"<XML>\s*(.*?)\s*</XML>",raw.text,re.I|re.S)
-      except requests.HTTPError as exc:
-       # A gateway timeout on a large complete submission can be avoided by
-       # reading its officially indexed XML attachments. Never retry a denial.
-       if exc.response is None or exc.response.status_code not in (502,503,504):raise
-       time.sleep(15)
-       base=f"{SEC}/Archives/edgar/data/{int(cik)}/{acc.replace('-','')}/"
-       ix=get(base+"index.json")
-       if ix is None:raise ValueError("Missing official attachment index")
-       docs=[]
-       for item in ix.json()["directory"]["item"]:
-        name=item["name"]
-        if not name.lower().endswith(".xml"):continue
-        from urllib.parse import quote
-        attachment=get(base+quote(name))
-        if attachment is None:raise ValueError("Missing indexed XML attachment")
-        docs.append(attachment.text)
-      cover=None;tables=[]
-      for doc in docs:
-       root=ET.fromstring(doc.strip())
-       for e in root.iter():e.tag=e.tag.rsplit("}",1)[-1]
-       if root.tag=="edgarSubmission":cover=root
-       elif root.tag=="informationTable":tables.append(root)
-      if cover is None:raise ValueError("Missing cover")
-      period=cover.findtext(".//periodOfReport") or cover.findtext(".//reportCalendarOrQuarter")
-      if not period:raise ValueError("Missing reporting period")
-      if not tables and form=="13F-HR":raise ValueError("Missing holdings table")
-      if incremental:
-       total=cover.findtext(".//tableEntryTotal")
-       if total is None or int(total)!=sum(len(t.findall("infoTable")) for t in tables):raise ValueError("Incomplete holdings table")
-      local=defaultdict(int); local_values=defaultdict(int)
-      for root in tables:
-       for x in root.findall("infoTable"):
-        if (x.findtext("putCall") or "").strip() or x.findtext("shrsOrPrnAmt/sshPrnamtType")!="SH":continue
-        c=(x.findtext("cusip") or "").strip().upper()
-        if c in candidates:
-         local[c]+=int(x.findtext("shrsOrPrnAmt/sshPrnamt"))
-         if x.findtext("value"):local_values[c]+=int(x.findtext("value"))
-      filings[acc]=dict(cik=cik.zfill(10),period=period,filed=filed,form=form,manager_name=(cover.findtext(".//filingManager/name") or fields[1]).strip())
-      filings[acc].update(amendment_type=cover.findtext(".//amendmentType"),amendment_number=cover.findtext(".//amendmentNo"),report_type=cover.findtext(".//reportType"),confidential=cover.findtext(".//isConfidentialOmitted"))
-      for c,n in local.items():positions[(acc,c)]=n
-      for c,v in local_values.items():market_values[(acc,c)]=v
-      bridge_ok+=1
-     except Exception as e:
-      bridge_failed.append((acc,str(e)[:180]))
-     if bridge_total%500==0:print("EDGAR bridge progress:",bridge_ok,"/",bridge_total,"failed:",len(bridge_failed),flush=True)
+     discovered[acc]=dict(accession=acc,cik=cik.zfill(10),name=name,form=form,filed=filed,path=path)
     q+=1
     if q==5:year+=1;q=1
-   print("EDGAR bridge:",bridge_ok,"/",bridge_total,"failed examples:",bridge_failed[:12],flush=True)
-   if bridge_failed:raise RuntimeError("Incomplete latest filing bridge; preserve published data")
+   # Persistent pending queue is retried even when outside the 3-day index scan.
+   work={**discovered,**pending}
+   successful={}
+   for acc,item in work.items():
+    if acc in filings or acc in cached_ids:
+     pending.pop(acc,None)
+     continue
+    cik,name,form,filed,path=[item[k] for k in ("cik","name","form","filed","path")]
+    fields=[cik,name,form,filed,path]
+    bridge_total+=1
+    try:
+     cover,tables,period=read_bridge_filing(cik,acc,form,path,incremental)
+     local=defaultdict(int); local_values=defaultdict(int)
+     for root in tables:
+      for x in root.findall("infoTable"):
+       if (x.findtext("putCall") or "").strip() or x.findtext("shrsOrPrnAmt/sshPrnamtType")!="SH":continue
+       c=(x.findtext("cusip") or "").strip().upper()
+       if c in candidates:
+        local[c]+=int(x.findtext("shrsOrPrnAmt/sshPrnamt"))
+        if x.findtext("value"):local_values[c]+=int(x.findtext("value"))
+     filings[acc]=dict(cik=cik.zfill(10),period=period,filed=filed,form=form,manager_name=(cover.findtext(".//filingManager/name") or fields[1]).strip())
+     filings[acc].update(amendment_type=cover.findtext(".//amendmentType"),amendment_number=cover.findtext(".//amendmentNo"),report_type=cover.findtext(".//reportType"),confidential=cover.findtext(".//isConfidentialOmitted"))
+     for c,n in local.items():positions[(acc,c)]=n
+     for c,v in local_values.items():market_values[(acc,c)]=v
+     bridge_ok+=1
+    except Exception as e:
+     bridge_failed.append((acc,str(e)[:180]))
+     blocked_ciks.add(cik.zfill(10))
+     pending[acc]={**item,'error':str(e)[:500],'last_attempt':now.isoformat()}
+    if bridge_total%500==0:print("EDGAR bridge progress:",bridge_ok,"/",bridge_total,"failed:",len(bridge_failed),flush=True)
+
+    if acc in filings:successful[acc]=item
+   if bridge_failed and not incremental:raise RuntimeError("Incomplete latest filing bridge; preserve published data")
+   # Defer all new filings from a manager with an unresolved amendment, including
+   # adjacent quarters, to prevent false reconciliation or implied liquidation.
+   for acc,item in successful.items():
+    if item["cik"].zfill(10) in blocked_ciks:
+     filings.pop(acc,None)
+     for key in [k for k in positions if k[0]==acc]:positions.pop(key,None)
+     for key in [k for k in market_values if k[0]==acc]:market_values.pop(key,None)
+     pending[acc]={**item,"error":"Deferred: another filing for this manager is unresolved","last_attempt":now.isoformat()}
+     bridge_ok-=1
+    else:pending.pop(acc,None)
+   print("EDGAR bridge:",bridge_ok,"/",bridge_total,"pending:",len(pending),"failed examples:",bridge_failed[:12],flush=True)
+   if pending:print("::warning::13F partial success; pending filings retained for retry:",len(pending),flush=True)
    sources=list(dict.fromkeys(sources+idx_sources))
   if incremental and not filings:
    prior["incremental_scan_through"]=now.isoformat()
-   prior["incremental_audit"]={"scan_start":scan_start.isoformat(),"downloaded":0,"cached":len(cached_ids)}
+   prior["incremental_audit"]={"scan_start":scan_start.isoformat(),"downloaded":0,"cached":len(cached_ids),"pending":len(pending),"status":"partial" if pending else "success"}
+   prior["pending_filings"]=list(pending.values())
    tmp=ROOT/"institutional.tmp";tmp.write_text(json.dumps(prior,ensure_ascii=False,allow_nan=False,separators=(",",":")));tmp.replace(ROOT/"institutional.json")
    print("13F incremental: no new filings; skipped recomputation",flush=True);return
  else:
@@ -325,7 +372,8 @@ def main():
  if payload["missing_expected_period"]:raise RuntimeError("Latest expected quarter absent; preserve published data")
  if incremental:
   payload["incremental_scan_through"]=now.isoformat()
-  payload["incremental_audit"]={"scan_start":scan_start.isoformat(),"downloaded":bridge_ok,"cached":len(cached_ids)}
+  payload["incremental_audit"]={"scan_start":scan_start.isoformat(),"downloaded":bridge_ok,"cached":len(cached_ids),"pending":len(pending),"status":"partial" if pending else "success"}
+  payload["pending_filings"]=list(pending.values())
  payload["bridge_filing_count"]=bridge_ok
  payload["reconciliation_audit"]=dict(audit)
  payload["targeted_repair"]=repair_stats
