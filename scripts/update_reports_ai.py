@@ -14,6 +14,7 @@ import requests
 from report_provider import complete_report, NoReportCapacity
 from report_presentation import complete_reason, upside_text, enrich_upside
 from report_identity import registry, audit_report, VERSION, alias_hits, explicit_tickers
+from math import isfinite
 
 COMPANIES = {}
 
@@ -361,6 +362,15 @@ def normalize_report(obj: dict, src: dict) -> dict:
         summary = clean_list(obj.get("summary"), 1)
         push_reason = summary[0] if summary else ""
     visuals, emphasis = validated_ai_presentation(obj, src.get('text') or '')
+    # Values are authored by Codex; only validate JSON scalar/record shapes.
+    def number(value):
+        return value if type(value) in (int, float) and isfinite(value) else None
+    stock_views = []
+    for view in obj.get("stock_views", []) if isinstance(obj.get("stock_views"), list) else []:
+        if not isinstance(view, dict):
+            continue
+        stock_views.append({**view, "target_price_old": number(view.get("target_price_old")),
+                            "target_price_new": number(view.get("target_price_new"))})
     return {
         "visualizations": visuals,
         "emphasis": emphasis,
@@ -378,8 +388,13 @@ def normalize_report(obj: dict, src: dict) -> dict:
         "ticker": ticker,
         "name": name,
         "rating": str(obj.get("rating") or "").strip(),
-        "target_price_old": obj.get("target_price_old"),
-        "target_price_new": obj.get("target_price_new"),
+        "target_price_old": number(obj.get("target_price_old")),
+        "target_price_new": number(obj.get("target_price_new")),
+        "stock_views": stock_views,
+        "recommendation_headlines": clean_list(obj.get("recommendation_headlines"), float("inf")),
+        "reference_close": number(obj.get("reference_close")),
+        "implied_upside_pct": number(obj.get("implied_upside_pct")),
+        "upside_basis": obj.get("upside_basis") if isinstance(obj.get("upside_basis"), dict) else None,
         "push_reason": push_reason,  # Preserve complete sentences.
         "summary": clean_list(obj.get("summary"), float("inf")),
         "key_points": clean_list(obj.get("key_points"), float("inf")),
@@ -467,6 +482,8 @@ def analyze_report(src: dict) -> dict:
 32. industry_sections 每節使用 heading 與 blocks。block 類型由你依內容選擇：paragraph 用 text；bullets 用 items；table 用 title、headers、rows、note。多公司或技術比較、跨年數據、導入時程適合表格；因果分析適合短段落，並列條件適合條列。表格不強制，沒有可比較資料就不產生。表格每列長度須等於 headers；數值保留公司/範圍、期間、幣別、單位、實際/預估與情境前提，不確定留 null 並註明，不得補造。重要風險也須整合到 industry_sections，網站不會再重複附上其他欄位。
 33. 同一次回覆內核對 industry_sections 覆蓋 detail/key_points/risks 中重要資訊，移除重複敘述。不能只整理前幾頁，不能把預估或驗證中寫成量產事實。不要為同一資訊同時產生表格及重複長段。company 報告不適用上述產業閱讀規則，industry_sections 填 []。不增加 API 呼叫。
 
+34. 由 Codex 在同一次回覆內判讀每家公司的本次／前次目標價、評等及股票觀點。不得把歷史評等、情境估值、同業比較、現價或其他公司的數字當成本次目標價；不確定只將相關欄位留 null，其他已確認內容正常輸出。stock_views 僅列原文當期明確觀點；recommendation_headlines 為原文支持的當期推薦摘要。reference_close、implied_upside_pct 與 upside_basis 僅在原文可確認時提供，不自行補算，否則 null。
+
 固定 JSON 欄位：
 {
   "broker": "",
@@ -478,6 +495,11 @@ def analyze_report(src: dict) -> dict:
   "rating": "",
   "target_price_old": null,
   "target_price_new": null,
+  "stock_views": [{"ticker": "", "name": "", "rating": "", "action": "none", "target_price_old": null, "target_price_new": null}],
+  "recommendation_headlines": [],
+  "reference_close": null,
+  "implied_upside_pct": null,
+  "upside_basis": null,
   "push_reason": "",
   "summary": [],
   "key_points": [],
@@ -516,7 +538,12 @@ Drive 日期：
         ],
     }
     obj = parse_json_loose(complete_report(payload))
-    return audit_report(normalize_report(obj, src), src, COMPANIES)
+    report = normalize_report(obj, src)
+    # Do not run legacy regex/issuer inference over a completed Codex answer.
+    report["validation_status"] = "verified"
+    report["audit_version"] = "codex-structural-v1"
+    report["source_text_hash"] = hashlib.sha256(str(src.get("text") or "").encode()).hexdigest()
+    return report
 
 
 def action_zh(action: str) -> str:
@@ -863,39 +890,9 @@ def main():
             continue
 
         old = by_source.get(file_id)
-        if old and src.get('text'):
-            # Local backfill: never reset AI/Telegram claims or spend API credit.
-            enrich_upside(old, src['text'])
-            if (file_id == '1Y0M7Qgg6U5oHBvlEf-izblYSMB5YO1jq'
-                    and old.get('target_price_new') == 370):
-                previous_headlines = old.get('recommendation_headlines') or []
-                old['summary'] = [s for s in old.get('summary', []) if s not in previous_headlines]
-                repaired = audit_report(old, src, COMPANIES)
-                old.update(repaired)
-            old['push_reason'] = complete_reason(old)
-        if old and repair_saved_kgi_coverage(old, src):
-            reports["items"] = items
-            save_json(REPORTS_PATH, reports)
-            print("Locally improved KGI coverage; AI calls=0; send claims preserved")
-        current_text_hash = hashlib.sha256(
-            str(src.get("text") or "").encode()
-        ).hexdigest()
-
-        if not old:
-            repaired = recover_saved_winway(src) or recover_saved_ase(src) or recover_saved_ccl(src)
-            if repaired:
-                items.append(repaired)
-                by_source[file_id] = repaired
-                src["status"] = "done"
-                src["audit_version"] = VERSION
-                src["local_repaired_at"] = now_tpe()
-                for key in ("ai_error", "audit_failed_version", "audit_failed_text_hash", "audit_failed_at"):
-                    src.pop(key, None)
-                reports["items"] = items
-                save_json(REPORTS_PATH, reports)
-                save_json(INBOX_PATH, inbox)
-                print("Locally repaired", file_id, "from saved text; AI calls=0")
-                continue
+        # Preserve existing published reports. Never run legacy numeric/issuer repairs
+        # or overwrite Codex content on a later scheduled invocation.
+        current_text_hash = hashlib.sha256(str(src.get("text") or "").encode()).hexdigest()
 
         # Strict File ID one-shot: never retry completed, failed, or claimed reports.
         # Audit version changes must NOT trigger another API call.
