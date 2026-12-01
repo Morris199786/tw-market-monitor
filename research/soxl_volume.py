@@ -269,3 +269,43 @@ print("SHORT DIRECT AND VIX BASELINES")
 print(st[(st.quiet==60)&((st.rule=="direct")|((st.threshold==0)&st.rule.isin(["L5_D20_P25","L10_D20_P25","L20_D20_P25"])))].to_string(index=False))
 print("SHORT GRID CURRENT")
 print(sr[(sr.quiet==60)&(sr.threshold>0)&(sr.event>="2026-10-01")&sr.rule.isin(["direct","L5_D20_P25","L10_D20_P25","L20_D20_P25"])].to_string(index=False))
+
+# Freeze previously selected rules; vary only volume lookback.
+# Exclude the partial IPO week from the new sensitivity experiment.
+# Also report original 200-week convention for exact replication.
+ww=w.copy()
+first_full=ww.index[0]+pd.Timedelta(days=7)
+models=[("A_3.5_direct",3.5,"direct",20),("B_4_VIX_down10",4,"down10",60),("C_2.5_VIX_peak30_drop25",2.5,"L10_D25_P30",20),("D_3_VIX_down5",3,"down5",60),("E_6_direct",6,"direct",60),("F_4_direct",4,"direct",60)]
+early=[]
+for n in (13,26,52,78,100,150,200,260):
+    vol=ww.Volume if n==200 else ww.Volume.loc[first_full:]
+    roll=vol.rolling(n,min_periods=n)
+    z=(vol-roll.mean())/roll.std(ddof=0).replace(0,float("nan"))
+    print("LOOKBACK START",n,str(z.first_valid_index()))
+    for model,threshold,rule,quiet in models:
+        ss=[s.index.get_loc(x) for x in ww.loc[z.reindex(ww.index)>=threshold,"last_session"]]
+        ee=[i for k,i in enumerate(ss) if k==0 or i-ss[k-1]>quiet]
+        cond=rules_short[rule]
+        for i in ee:
+            t=next((t for t in range(i,min(i+21,len(q))) if bool(cond.iloc[t])),None)
+            row=short_record(threshold,rule,i,t,quiet)
+            row.update(lookback=n,model=model,z=float(z.loc[ww.index[ww.last_session==q.index[i]][0]]))
+            early.append(row)
+er=pd.DataFrame(early)
+er.to_csv(out/"SOXL_VIX_lookback_events.csv",index=False)
+est=[]
+for (n,model),a in er.groupby(["lookback","model"]):
+    for period,lo,hi in (("early","2010-03-11","2013-12-31"),("common","2014-01-01","2026-12-01"),("all","2010-03-11","2026-12-01")):
+        aa=a[(a.event>=lo)&(a.event<=hi)]
+        for h in horizons:
+            valid=aa.dropna(subset=[f"ret{h}"])
+            x=valid[f"ret{h}"]
+            est.append(dict(lookback=n,model=model,period=period,horizon=h,events=len(aa),n=len(x),mean=x.mean(),median=x.median(),win=(x>0).mean(),mae=valid[f"mae{h}"].mean(),worst=valid[f"mae{h}"].min()))
+es=pd.DataFrame(est)
+es.to_csv(out/"SOXL_VIX_lookback_summary.csv",index=False)
+print("LOOKBACK EARLY EVENTS")
+print(er[er.event<"2014-01-01"].to_string(index=False))
+print("LOOKBACK COMMON SUMMARY")
+print(es[(es.period=="common")&(es.horizon==20)].to_string(index=False))
+print("LOOKBACK ALL SUMMARY")
+print(es[(es.period=="all")].to_string(index=False))
