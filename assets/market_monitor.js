@@ -1050,12 +1050,23 @@ function getTwBreadth() {
       const detail=el('div','us-overlay-cursor');detail.hidden=true;chart.append(detail);
       let picked=null;
       const events=(rebound?.events||[]).filter(e=>e.date>=from&&Number.isFinite(priceData[e.date]));
-      for(const e of events){
+      const labelBoxes=[];
+      for(const e of [...events].sort((a,b)=>Number(b.kind==='confirmed')-Number(a.kind==='confirmed'))){
         const ix=dates.indexOf(e.date);if(ix<0)continue;
         const color=e.kind==='confirmed'?'#258653':'#bc7a22',x=xp(ix),y=yp(priceData[e.date]);
         const g=svgEl('g',{tabindex:0,role:'button','aria-label':e.date+' '+(e.kind==='confirmed'?'反彈確認':'爆量預警')});
         g.style.cursor='pointer';g.append(svgEl('circle',{cx:x,cy:y,r:14,fill:'transparent'}),svgEl('circle',{cx:x,cy:y,r:7,fill:color,stroke:'white','stroke-width':1.5}));
-        if(events.length<=6||e.kind==='confirmed'){const label=svgEl('text',{x:Math.max(L+55,Math.min(W-R-55,x)),y:Math.max(T+12,y-16),'text-anchor':'middle',fill:color,'font-size':18});label.textContent=e.date.slice(5)+' '+(e.kind==='confirmed'?'確認':'預警');g.append(label);}
+        if(e.kind==='confirmed'){
+          const lx=Math.max(L+65,Math.min(W-R-65,x));
+          const candidates=[y-24,y-52,y-80,y+32,y+60,y+88].filter(v=>v>=T+22&&v<=H-B-12);
+          const ly=candidates.find(v=>!labelBoxes.some(b=>Math.abs(b.x-lx)<140&&Math.abs(b.y-v)<28));
+          if(ly!==undefined){
+            labelBoxes.push({x:lx,y:ly});
+            const leader=svgEl('line',{x1:x,y1:y,x2:lx,y2:ly+4,stroke:color,'stroke-width':1.2,'pointer-events':'none'});
+            const label=svgEl('text',{x:lx,y:ly,'text-anchor':'middle',fill:color,'font-size':18,'font-weight':700,'pointer-events':'none'});
+            label.textContent=e.date.slice(5)+' 確認';g.append(leader,label);
+          }
+        }
         const choose=()=>{const key=e.date+e.kind;if(picked===key){picked=null;detail.hidden=true;return;}picked=key;setAt(ix);detail.hidden=false;detail.replaceChildren(el('strong','',e.date+' '+(e.kind==='confirmed'?'反彈確認':'爆量預警')),el('span','','26週 '+num(e.z26,2)+'σ · 200週 '+num(e.z200,2)+'σ · VIX '+num(e.vix,2)));if(e.kind==='confirmed')for(const h of [5,10,20])detail.append(el('span','',h+'日：'+signed(e['ret'+h],2,'%')+'｜不利跌幅 '+signed(e['mae'+h],2,'%')));};
         g.addEventListener('click',choose);g.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();choose();}});svg.append(g);
       }
