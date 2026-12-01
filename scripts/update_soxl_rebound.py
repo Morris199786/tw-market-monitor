@@ -44,6 +44,7 @@ def refresh_volume(ready):
     start=min(missing+[ready[max(0,len(ready)-10)]]) if prior else START
     end=(pd.Timestamp(ready[-1])+pd.Timedelta(days=1)).date().isoformat()
     new=fetch(start,end)
+    if ready[-1] not in new:raise ValueError('Latest completed SOXL session not supplied')
     # Vendor volumes are split adjusted. A new split requires a full rebase.
     if prior and any(v[1] and prior.get(d,[0,0])[1]!=v[1] for d,v in new.items()):
         new=fetch(START,end);prior={}
@@ -52,7 +53,7 @@ def refresh_volume(ready):
     return {'schema':1,'source':'Yahoo Finance vendor split-adjusted volume','rows':merged}
 def model(ready,all_sessions,archive,vix,sox):
     # No interpolation, no incomplete week, no lookahead.
-    if not ready or any(d not in vix or not numeric(vix[d]) or vix[d]<=0 for d in ready if d>='2011-01-03'):
+    if not ready or any(d not in vix or not numeric(vix[d]) or vix[d]<=0 for d in ready if d>='2011-03-01'):
         raise ValueError('VIX archive missing eligible sessions')
     if any(d not in sox or not numeric(sox[d].get('close')) for d in ready):raise ValueError('SOX archive missing sessions')
     # The existing VIX archive starts in 2011. Model A can first confirm in
@@ -99,14 +100,14 @@ def model(ready,all_sessions,archive,vix,sox):
                 else:row['ret'+str(h)]=None;row['mae'+str(h)]=None
         return row
     events=[make(t,'confirmed') for t in confirmed]
-    for i,t in sorted(set(ae+be)):
+    for i in sorted({i for i,t in ae+be}):
         if i>=shared:events.append(make(i,'warning'))
     # Deduplicate same day/type while retaining both model confirmations.
     events=sorted({(r['date'],r['kind']):r for r in events}.values(),key=lambda r:(r['date'],r['kind']))
     k=len(ready)-1
     def active(ep):
         for i,t in reversed(ep):
-            if (t is not None and k-t<=20) or (t is None and k-i<=20):
+            if (t is not None and k-t<20) or (t is None and k-i<20):
                 return {'burst':ready[i],'confirmation':ready[t] if t is not None else None,'burst_index':i,'confirmation_index':t}
         return None
     a=active(ae);b=active(be)
