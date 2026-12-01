@@ -1,4 +1,4 @@
-import json, os, pathlib, subprocess, urllib.request, sys
+import html, re, json, os, pathlib, subprocess, urllib.request, sys
 
 def read(ref):
     if not ref or set(ref)=={'0'}: return {'reports':[]}
@@ -24,14 +24,54 @@ def main():
     if not new: print('No new report'); return
     if len(new)!=1: raise ValueError('Expected one new session per commit')
     r=new[0]; label='盤前' if r['session']=='pre' else '盤後'
-    lines=[f'🇺🇸 美股每日新聞｜{label}',r['date'],f"新增 {len(r['events'])} 則"]
-    for e in r['events'][:12]:
-        lines.append(f"{e['impact']}｜{', '.join(e['tickers'])}：{e['title']}")
-        lines.append(' '.join(e['analysis'].split())[:180])
-    msg='\n'.join(lines)[:1700]+'\n完整研究及圖表：https://tw-market-monitor.pages.dev/?page=reports&usnews=1'
-    if '--dry-run' in sys.argv: print(msg); return
-    token=os.environ['TELEGRAM_BOT_TOKEN']; body=json.dumps({'chat_id':os.environ['TELEGRAM_CHAT_ID'],'text':msg}).encode()
-    req=urllib.request.Request(f'https://api.telegram.org/bot{token}/sendMessage',data=body,headers={'Content-Type':'application/json'})
-    with urllib.request.urlopen(req,timeout=30) as response:
-        if not json.load(response).get('ok'): raise RuntimeError('Telegram rejected message')
+    messages=format_messages(r,label)
+    if '--dry-run' in sys.argv:
+        print('\n\n'.join(messages)); return
+    token=os.environ['TELEGRAM_BOT_TOKEN']
+    for msg in messages:
+        body=json.dumps({'chat_id':os.environ['TELEGRAM_CHAT_ID'],'text':msg,'parse_mode':'HTML','link_preview_options':{'is_disabled':True}}).encode()
+        req=urllib.request.Request(f'https://api.telegram.org/bot{token}/sendMessage',data=body,headers={'Content-Type':'application/json'})
+        with urllib.request.urlopen(req,timeout=30) as response:
+            if not json.load(response).get('ok'): raise RuntimeError('Telegram rejected message')
+
+def format_messages(r,label):
+    esc=html.escape
+    groups=[[],[],[]]
+    for e in r['events']:
+        impact=str(e['impact']).strip()
+        i=1 if any(x in impact for x in ('利空','負面','風險','negative','bearish')) else 0 if any(x in impact for x in ('利多','正面','positive','bullish')) else 2
+        groups[i].append(e)
+    names=['🟢 利多消息','🔴 利空／風險消息','⚪ 中性／觀察消息']
+    header=f"<b>🇺🇸 美股每日新聞｜{label}</b>\n{esc(r['date'])}｜新增 {len(r['events'])} 則\n🟢 利多 {len(groups[0])}　🔴 風險 {len(groups[1])}　⚪ 觀察 {len(groups[2])}"
+    footer='\n\n<a href="https://tw-market-monitor.pages.dev/?page=reports&amp;usnews=1">查看完整研究與圖表</a>'
+    blocks=[]
+    n=0
+    for name,events in zip(names,groups):
+        for j,e in enumerate(events):
+            n+=1
+            title=f"<b>{n:02d}｜{esc('・'.join(e['tickers']))}</b>\n<b>{esc(e['title'])}</b>"
+            analysis=' '.join(e['analysis'].split())
+            sentences=re.findall(r'[^。！？；]+[。！？；]?',analysis)
+            selected=[]
+            for sentence in sentences:
+                sentence=sentence.strip()
+                if not sentence: continue
+                if len(sentence)>260: break
+                if sum(map(len,selected))+len(sentence)>340: break
+                selected.append(sentence)
+                if len(selected)==2: break
+            summary='\n'.join('• '+esc(x) for x in selected)
+            block=f"<b>{name}</b>\n\n{title}" if j==0 else title
+            if summary: block+='\n'+summary
+            blocks.append((name,block))
+    messages=[]
+    current=header
+    for name,block in blocks:
+        if len((current+'\n\n'+block+footer).encode('utf-16-le'))//2>3800:
+            messages.append(current+footer)
+            current=header+'\n\n<b>'+name+'（續）</b>'
+        current+='\n\n'+block
+    messages.append(current+footer)
+    return messages
+
 if __name__=='__main__': main()
