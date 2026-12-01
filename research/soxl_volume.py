@@ -50,3 +50,38 @@ summary={"source":"Yahoo Finance via yfinance","volume_basis":"vendor reported; 
 (out/"summary.json").write_text(json.dumps(summary,indent=2))
 print(json.dumps(summary,indent=2))
 print(signals[["last_session","Volume","z_26","z_52","z_104","z_156","z_260"]].to_string())
+
+# Compare split-neighborhood volumes and implied raw share counts.
+split_factor=d["Stock Splits"].replace(0,1).shift(-1,fill_value=1).iloc[::-1].cumprod().iloc[::-1]
+audit=d[["Close","Volume","Stock Splits"]].copy()
+audit["future_split_factor"]=split_factor
+audit["implied_unadjusted_volume"]=audit.Volume/split_factor
+audit["implied_unadjusted_close"]=audit.Close*split_factor
+audit["volume_divisible_by_factor"]=audit.Volume%split_factor==0
+print("SPLIT AUDIT")
+for date in d.index[d["Stock Splits"]!=0]:
+    print(audit.loc[date-pd.Timedelta(days=7):date+pd.Timedelta(days=7)].to_string())
+print(audit.groupby("future_split_factor").volume_divisible_by_factor.agg(["count","mean"]).to_string())
+audit.to_csv(out/"split_audit.csv")
+# Close times shares estimates notional; Yahoo split-adjusted volume assumption.
+w["dollar_volume_est"]=(d.Close*d.Volume).resample("W-FRI").sum().reindex(w.index)
+for n in (26,52,104,156,260):
+    base=w.dollar_volume_est.shift(1).rolling(n,min_periods=n)
+    w[f"dollar_z_{n}"]=(w.dollar_volume_est-base.mean())/base.std(ddof=1).replace(0,float("nan"))
+    w[f"dollar_signal_{n}"]=w[f"dollar_z_{n}"]>=4
+# Event-local trough: lowest SOX close within 20 sessions before to 60 after signal.
+# Future window is descriptive only; incomplete windows explicitly marked.
+for idx,row in w.iterrows():
+    pos=s.index.get_loc(row.last_session)
+    window=s.Close.iloc[max(0,pos-20):pos+61]
+    low=window.idxmin()
+    w.loc[idx,"local_low_date"]=str(low.date())
+    w.loc[idx,"sessions_to_low"]=s.index.get_loc(low)-pos
+    w.loc[idx,"low_window_complete"]=pos+60<len(s)
+    w.loc[idx,"return_to_local_low"]=window.min()/s.Close.iloc[pos]-1
+w.to_csv(out/"SOXL_weekly.csv",index_label="week_ending")
+mask=w.signal_52 | w.dollar_signal_52
+cols=["last_session","Volume","z_52","dollar_z_52","sessions_to_low","local_low_date","low_window_complete","SOX_return_20d","SOX_return_60d"]
+print("52W SHARE OR DOLLAR SIGNALS")
+print(w.loc[mask,cols].to_string())
+w.loc[mask].to_csv(out/"share_or_dollar_52w_signals.csv")
