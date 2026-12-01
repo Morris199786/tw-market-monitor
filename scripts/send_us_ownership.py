@@ -110,14 +110,17 @@ def filing_ids(kind,ref=None):
     else:
         paths=list((ROOT/"institutional_raw").glob("20*.json.gz"))
     return {r["accession"] for p in paths if pathlib.Path(p).name[:2]=="20" and str(p).endswith(".json.gz") for r in read(p,ref)}
-def select_new(kind,now,old_ids,new_ids,seen,earliest):
+def select_new(kind,now,old_ids,new_ids,seen,earliest,eligible_13f=None,latest_period=None):
     result=[]
     for k,(sig,r) in now.items():
         acc=r["accession"]
         if acc not in new_ids or acc in old_ids or acc in seen or r["filed"]<earliest:continue
         if kind=="insider":
             if r.get("amendment") or r.get("original_accession") or r.get("purchase_class")=="employee_plan":continue
-        elif not r["change"]:continue
+        else:
+            # Only fresh original filings for the newest reporting quarter.
+            # Never notify historical-quarter amendments, delayed repairs or backfills.
+            if eligible_13f is None or acc not in eligible_13f or r["period"]!=latest_period or not r["change"]:continue
         result.append(r)
     return result
 def main():
@@ -128,7 +131,23 @@ def main():
     # Routine overlapping SEC scan, not historical backfills. Filing date, not transaction date.
     before_data=read(ROOT/("latest.json.gz" if args.kind=="insider" else "institutional.json"),args.before)
     cutoff=(dt.datetime.now(dt.timezone.utc).date()-dt.timedelta(days=3)).isoformat()
-    delta=select_new(args.kind,snapshot(args.kind,args.after),old_ids,new_ids,seen,cutoff)
+    eligible=None;latest_period=None
+    if args.kind=="institutional":
+        after_data=read(ROOT/"institutional.json",args.after)
+        latest_period=after_data["latest_period"]
+        eligible=set()
+        # Raw accession metadata is authoritative; comparison rows may be rebuilt
+        # by an old-quarter amendment and must never masquerade as new reports.
+        if after_data.get("incremental_audit",{}).get("status") in ("success","partial"):
+            old_pending={x["accession"] for x in before_data.get("pending_filings",[])}
+            for path in subprocess.check_output(["git","ls-tree","-r","--name-only",args.after,str(ROOT/"institutional_raw")],text=True).splitlines():
+                if pathlib.Path(path).name!=latest_period+".json.gz":continue
+                for row in read(path,args.after):
+                    if row["accession"] in old_ids or row["accession"] in old_pending:continue
+                    if row.get("form")!="13F-HR" or row.get("period")!=latest_period:continue
+                    if row.get("filed","")<cutoff or row.get("filed","")>dt.datetime.now(dt.timezone.utc).date().isoformat():continue
+                    eligible.add(row["accession"])
+    delta=select_new(args.kind,snapshot(args.kind,args.after),old_ids,new_ids,seen,cutoff,eligible,latest_period)
     if delta:
         msg=insider_message(delta) if args.kind=="insider" else institutional_message(delta)
         if args.dry_run:print(msg)
