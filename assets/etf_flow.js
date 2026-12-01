@@ -263,12 +263,12 @@ async function flowsView(){
 }
 // Keep the existing DOM mounted while data loads. Replacing the whole section with a
 // loading placeholder used to collapse its height and snap mobile scroll to page top.
-function positionHistory(){
- const target=root.querySelector('#efStockHistoryAnchor');if(!target)return;
+function positionHistory(selector='#efStockHistoryAnchor',behavior='instant'){
+ const target=root.querySelector(selector);if(!target)return;
  const siteHeader=document.querySelector('body > header');
  const sticky=siteHeader&&/^(fixed|sticky)$/.test(getComputedStyle(siteHeader).position);
  const offset=sticky?Math.max(0,siteHeader.getBoundingClientRect().bottom)+12:12;
- window.scrollTo({top:Math.max(0,window.scrollY+target.getBoundingClientRect().top-offset),behavior:'instant'});
+ window.scrollTo({top:Math.max(0,window.scrollY+target.getBoundingClientRect().top-offset),behavior});
 }
 async function updateHistory(jump=false){
  if(state.tab!=='etf')return;
@@ -297,6 +297,7 @@ async function render(scrollTarget=''){
   if(seq!==serial)return;
   root.innerHTML=header()+'<div id="efContent" aria-live="polite">'+html+'</div>';
   if(scrollTarget==='history')positionHistory();
+  if(scrollTarget==='stock')requestAnimationFrame(()=>{if(seq===serial&&state.tab==='stock')positionHistory('#efStockOverview',matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth');});
  }catch(e){if(seq===serial)root.innerHTML=header()+'<div id="efContent" aria-live="polite">'+empty('載入失敗：'+e.message)+'</div>';}
 }
 root.addEventListener('click',e=>{
@@ -313,7 +314,7 @@ root.addEventListener('click',e=>{
    b.setAttribute('aria-expanded',String(buyTopOpen));
    b.querySelector('.ef-buy-top-action').textContent=buyTopOpen?'收合 ▴':'展開 ▾';return;
   }
-  if(d.topBuyStock&&state.tab==='stock'){state.stock=d.topBuyStock;state.region='ALL';state.page=80;state.stockPage=10;render();return;}
+  if(d.topBuyStock&&state.tab==='stock'){state.stock=d.topBuyStock;state.region='ALL';state.page=80;state.stockPage=10;render('stock');return;}
   if(d.stock&&state.tab==='etf'){
    state.stock=d.stock;state.selected['stock-flow']=null;
    // Click from holdings list: one direct move to the selected chart, no top-of-page reset.
