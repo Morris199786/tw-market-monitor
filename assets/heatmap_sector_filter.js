@@ -38,6 +38,8 @@
   let activePeriod = DEFAULT_PERIOD;
   let activeDetailTab = "trend";
 
+  let detailList = [];
+  let detailRequest = 0;
   let flowExpanded = false;
   let flowTouchStartY = null;
 
@@ -541,6 +543,19 @@
       .stock-detail-title{
         min-width:0
       }
+      .stock-detail-head .stock-detail-step{
+        flex:0 0 32px;width:32px;height:44px;padding:0;
+        border:0;background:transparent;color:var(--ink,#111827);
+        display:grid;place-items:center;cursor:pointer;
+      }
+      .stock-detail-head .stock-detail-step[hidden]{display:none}
+      .stock-detail-head .stock-detail-step:disabled{opacity:.25;cursor:default}
+      .stock-detail-head .stock-detail-step svg{width:20px;height:20px}
+      .stock-detail-head:has(.stock-detail-step:not([hidden])){gap:4px}
+      .stock-detail-head:has(.stock-detail-step:not([hidden])) .stock-cross-title-menu{margin-right:2px}
+      @media(max-width:420px){
+        .stock-detail-head .stock-detail-step{flex-basis:26px;width:26px}
+      }
 
       .stock-detail-title strong{
         display:block;
@@ -985,6 +1000,47 @@
     `;
   }
 
+  function listFromRow(row, origin) {
+    const parent = origin === "chips"
+      ? row.closest("#buyRows,#sellRows")
+      : row.closest(".heat-stock-list");
+    if (!parent) return [];
+    const seen = new Set();
+    return $$(origin === "chips" ? "[data-chip-ticker]" : ".heat-stock", parent)
+      .map(item => ({
+        ticker: origin === "chips" ? String(item.dataset.chipTicker || "") : tickerFromRow(item),
+        sector: origin === "chips" ? "" : sectorFromRow(item)
+      }))
+      .filter(item => item.ticker && !seen.has(item.ticker) && seen.add(item.ticker));
+  }
+
+  function updateDetailSteps() {
+    const index = detailList.findIndex(item => item.ticker === activeTicker);
+    for (const button of $$(".stock-detail-step")) {
+      const next = index + Number(button.dataset.stockStep);
+      button.hidden = detailList.length < 2 || index < 0;
+      button.disabled = button.hidden || next < 0 || next >= detailList.length;
+    }
+  }
+
+  function prefetchDetailNeighbors() {
+    const index = detailList.findIndex(item => item.ticker === activeTicker);
+    if (index < 0) return;
+    for (const neighbor of [detailList[index - 1], detailList[index + 1]]) {
+      if (neighbor) window.DailyK?.prefetch?.(neighbor.ticker);
+    }
+  }
+
+  function stepStock(delta) {
+    const index = detailList.findIndex(item => item.ticker === activeTicker);
+    const next = index < 0 ? null : detailList[index + delta];
+    if (!next) return;
+    openStockDetail(next.ticker, next.sector, detailOrigin, detailList, {
+      period: activePeriod, tab: activeDetailTab, flow: flowExpanded,
+      kline: window.DailyK?.captureSettings?.()
+    });
+  }
+
   function ensureStockDetailModal() {
     let modal = $("#stockDetailModal");
 
@@ -1008,6 +1064,7 @@
         aria-label="個股詳細資訊"
       >
         <header class="stock-detail-head">
+          <button class="stock-detail-step" type="button" data-stock-step="-1" aria-label="上一檔" title="上一檔" hidden disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
           <div class="stock-detail-title">
             <strong id="stockDetailTitle">
               個股資訊
@@ -1015,6 +1072,7 @@
 
             <small id="stockDetailSubtitle"></small>
           </div>
+          <button class="stock-detail-step" type="button" data-stock-step="1" aria-label="下一檔" title="下一檔" hidden disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
 
           <button
             class="stock-detail-close"
@@ -1034,6 +1092,9 @@
     `;
 
     document.body.appendChild(modal);
+    $$(".stock-detail-step", modal).forEach(button => {
+      button.addEventListener("click", () => stepStock(Number(button.dataset.stockStep)));
+    });
 
     const close = () => {
       window.DailyK?.destroy();
@@ -1047,7 +1108,10 @@
 
       document.documentElement.style.overflow = "";
 
+      ++detailRequest;
+      detailList = [];
       activeTicker = "";
+      updateDetailSteps();
       activePeriod = DEFAULT_PERIOD;
       activeDetailTab = "trend";
       flowExpanded = false;
@@ -1085,12 +1149,17 @@
   async function openStockDetail(
     ticker,
     sectorName = "",
-    origin = "heatmap"
+    origin = "heatmap",
+    list = [],
+    preserve = null
   ) {
     ticker = String(ticker || "").trim();
 
     if (!ticker) return;
 
+    const request = ++detailRequest;
+    window.DailyK?.destroy();
+    detailList = list.slice();
     activeTicker = ticker;
     detailOrigin = origin;
     activeSector = sectorName || "";
@@ -1102,8 +1171,14 @@
 
     activeDetailTab = "kline";
     flowExpanded = detailOrigin === "chips";
+    if (preserve) {
+      activePeriod = preserve.period;
+      activeDetailTab = preserve.tab;
+      flowExpanded = preserve.flow;
+    }
 
     const modal = ensureStockDetailModal();
+    updateDetailSteps();
 
     modal.classList.add("open");
 
@@ -1135,7 +1210,7 @@
     try {
       const data = await loadStockDetail();
 
-      if (activeTicker !== ticker) return;
+      if (request !== detailRequest || activeTicker !== ticker) return;
 
       const stock = data?.stocks?.[ticker];
 
@@ -1190,8 +1265,10 @@
         }`;
       }
 
-      renderStockDetail();
+      renderStockDetail(preserve?.kline);
+      prefetchDetailNeighbors();
     } catch (error) {
+      if (request !== detailRequest || activeTicker !== ticker) return;
       console.error(
         "[stock detail]",
         error
@@ -1208,12 +1285,12 @@
   }
 
   window.StockNavChart={
-    capture:()=>{const modal=$("#stockDetailModal");return modal?.classList.contains('open')?{ticker:activeTicker,sector:activeSector,origin:detailOrigin,period:activePeriod,tab:activeDetailTab,flow:flowExpanded,scroll:$("#stockDetailBody")?.scrollTop||0}:null;},
+    capture:()=>{const modal=$("#stockDetailModal");return modal?.classList.contains('open')?{ticker:activeTicker,sector:activeSector,origin:detailOrigin,list:detailList.slice(),period:activePeriod,tab:activeDetailTab,flow:flowExpanded,scroll:$("#stockDetailBody")?.scrollTop||0}:null;},
     hide:()=>{const modal=$("#stockDetailModal");if(modal){modal.classList.remove('open');modal.setAttribute('aria-hidden','true');}document.documentElement.style.overflow='';},
-    restore:async saved=>{if(!saved)return;if(activeTicker!==saved.ticker||activePeriod!==saved.period||activeDetailTab!==saved.tab){await openStockDetail(saved.ticker,saved.sector,saved.origin);activePeriod=saved.period;activeDetailTab=saved.tab;flowExpanded=saved.flow;renderStockDetail();}const modal=ensureStockDetailModal();modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.documentElement.style.overflow='hidden';const body=$("#stockDetailBody");if(body)body.scrollTop=saved.scroll;},
+    restore:async saved=>{if(!saved)return;if(activeTicker!==saved.ticker||activePeriod!==saved.period||activeDetailTab!==saved.tab){await openStockDetail(saved.ticker,saved.sector,saved.origin,saved.list||[]);activePeriod=saved.period;activeDetailTab=saved.tab;flowExpanded=saved.flow;renderStockDetail();}detailList=saved.list||[];updateDetailSteps();const modal=ensureStockDetailModal();modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.documentElement.style.overflow='hidden';const body=$("#stockDetailBody");if(body)body.scrollTop=saved.scroll;},
     open:code=>openStockDetail(code)
   };
-  function renderStockDetail() {
+  function renderStockDetail(klineSettings = null) {
     const body = $("#stockDetailBody");
 
     if (
@@ -1393,9 +1470,10 @@
       if (window.DailyK) {
         Promise.resolve(window.DailyK.mount(
           host,
-          activeTicker
-        )).then(() => updateKlineDate(host))
-          .catch(() => updateKlineDate(host));
+          activeTicker,
+          klineSettings
+        )).then(() => {if(host?.isConnected) updateKlineDate(host);})
+          .catch(() => {if(host?.isConnected) updateKlineDate(host);});
       } else if (host) {
         host.textContent =
           "日 K 元件未載入，請重新整理";
@@ -2287,7 +2365,8 @@
           openStockDetail(
             row.dataset.chipTicker,
             "",
-            "chips"
+            "chips",
+            listFromRow(row, "chips")
           );
         }
       }
@@ -2307,7 +2386,8 @@
           openStockDetail(
             row.dataset.chipTicker,
             "",
-            "chips"
+            "chips",
+            listFromRow(row, "chips")
           );
         }
       }
@@ -2324,7 +2404,9 @@
 
         openStockDetail(
           tickerFromRow(row),
-          sectorFromRow(row)
+          sectorFromRow(row),
+          "heatmap",
+          listFromRow(row, "heatmap")
         );
       }
     );
@@ -2349,7 +2431,9 @@
 
         openStockDetail(
           tickerFromRow(row),
-          sectorFromRow(row)
+          sectorFromRow(row),
+          "heatmap",
+          listFromRow(row, "heatmap")
         );
       }
     );

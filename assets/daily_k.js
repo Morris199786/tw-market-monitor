@@ -30,6 +30,7 @@
 
   const cache = new Map();
   const branchCache = new Map();
+  const pendingDaily = new Map();
 
   function movingAverage(bars, n, gaps = []) {
     let sum = 0;
@@ -516,7 +517,25 @@
     );
   }
 
-  async function mount(host, ticker) {
+  function loadDaily(ticker) {
+    const cached = cache.get(ticker);
+    if (cached && Date.now() - cached.at < 300000) return Promise.resolve(cached.data);
+    if (pendingDaily.has(ticker)) return pendingDaily.get(ticker);
+    const request = fetch('./data/daily_k/' + encodeURIComponent(ticker) +
+      '.json?v=' + new Date().toISOString().slice(0, 10), {cache:'no-cache'})
+      .then(response => {
+        if (!response.ok) throw new Error('行情檔尚未建立或讀取失敗');
+        return response.json();
+      }).then(result => {
+        if (String(result.ticker) !== String(ticker)) throw new Error('股票代號不符');
+        cache.set(ticker, {at:Date.now(),data:result});
+        return result;
+      }).finally(() => pendingDaily.delete(ticker));
+    pendingDaily.set(ticker, request);
+    return request;
+  }
+
+  async function mount(host, ticker, settings = null) {
     destroy();
     style();
 
@@ -533,33 +552,7 @@
       '<div class="dk-note">載入日 K 行情…</div>';
 
     try {
-      const cached = cache.get(ticker);
-
-      let result =
-        cached && Date.now() - cached.at < 300000
-          ? cached.data
-          : null;
-
-      if (!result) {
-        const response = await fetch(
-          './data/daily_k/' +
-          encodeURIComponent(ticker) +
-          '.json?v=' +
-          new Date().toISOString().slice(0, 10),
-          { cache: 'no-cache' }
-        );
-
-        if (!response.ok) {
-          throw new Error('行情檔尚未建立或讀取失敗');
-        }
-
-        result = await response.json();
-
-        cache.set(ticker, {
-          at: Date.now(),
-          data: result
-        });
-      }
+      const result = await loadDaily(ticker);
 
       if (token.dead || !host.isConnected) return;
 
@@ -576,7 +569,7 @@
         throw new Error('開高低收資料不完整');
       }
 
-      create(host, ticker, bars, result, token);
+      create(host, ticker, bars, result, token, settings);
 
     } catch (e) {
       if (!token.dead && host.isConnected) {
@@ -595,7 +588,7 @@
     }
   }
 
-  function create(host, ticker, bars, metadata, token) {
+  function create(host, ticker, bars, metadata, token, settings = null) {
     const gaps = metadata.missing_dates || [];
 
     const ma = Object.fromEntries(
@@ -617,13 +610,14 @@
       ])
     );
 
-    const enabled = new Set(periods);
+    const enabled = new Set(Array.isArray(settings?.enabled) ? periods.filter(n => settings.enabled.includes(n)) : periods);
     const branchAbort = new AbortController();
     let branchData = null;
     let branch = null;
     let branchDays = new Map();
 
-    let count = Math.min(INITIAL_BARS, bars.length);
+    let count = Math.min(Math.max(10, settings?.count || INITIAL_BARS), bars.length);
+    token.captureSettings = () => ({enabled:[...enabled], count});
     let end = bars.length;
 
     let selected = bars.length - 1;
@@ -699,7 +693,7 @@
             <input
               type="checkbox"
               data-ma="${n}"
-              checked
+              ${enabled.has(n) ? 'checked' : ''}
             >
             MA${n}
             <span data-value="${n}">—</span>
@@ -1987,6 +1981,8 @@
   window.DailyK = {
     mount,
     destroy,
+    prefetch: ticker => loadDaily(ticker).catch(() => {}),
+    captureSettings: () => active?.captureSettings?.() || null,
     movingAverage,
     validBars
   };
