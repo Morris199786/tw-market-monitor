@@ -1,6 +1,136 @@
 {
   "reports": [
     {
+      "date": "2026-12-01",
+      "session": "post",
+      "updated_at": "2026-12-01T00:02:24.872Z",
+      "events": [
+        {
+          "tickers": [
+            "NVDA",
+            "NBIS"
+          ],
+          "sector": "AI 運算／AI 晶片、NeoCloud",
+          "kind": "擴產／客戶",
+          "impact": "利多",
+          "title": "NVIDIA 與四家合作夥伴規劃以色列逾20萬顆GPU部署",
+          "analysis": "11/30 NVIDIA 官方宣布，與 Crusoe、Highrise AI、Nebius、SDS AI 合作，至2030年分階段建置以色列AI算力，使用Blackwell、Rubin、Grace與Vera CPU，以及高速乙太網路和InfiniBand。Nebius在以色列已簽約逾200MW容量，規劃部署數萬顆GPU。\n\n基本面：這是區域算力需求及整套網路平台的新增佐證，對NVDA及NBIS具正面意義；HBM、光通訊、電源及先進封裝可能間接受益，但未披露各供應商訂單。20萬顆為多年部署規模，不等於當季新增訂單或已認列營收。觀察實際交付、電力接入及融資進度。",
+          "metrics": [
+            {
+              "label": "規劃GPU數量（下限）",
+              "value": 200000,
+              "unit": "顆",
+              "context": "至2030年，四家合作夥伴合計，實際規劃超過此數"
+            },
+            {
+              "label": "Nebius已簽約容量（下限）",
+              "value": 200,
+              "unit": "MW",
+              "context": "以色列，實際超過此數"
+            }
+          ],
+          "sources": [
+            {
+              "title": "NVIDIA 官方公告 11/30",
+              "url": "https://nvidianews.nvidia.com/news/nvidia-and-partners-power-israels-ai-infrastructure-buildout"
+            },
+            {
+              "title": "Reuters 11/30",
+              "url": "https://www.reuters.com/world/middle-east/nvidia-says-more-than-200000-gpus-be-deployed-ai-sites-israel-by-2030-2026-11-30/"
+            },
+            {
+              "title": "Jerusalem Post 11/30",
+              "url": "https://www.jpost.com/business-and-innovation/article-916624"
+            }
+          ],
+          "dedup_key": "2026-11-30-nvda-israel-200k"
+        },
+        {
+          "tickers": [
+            "NVDA"
+          ],
+          "sector": "AI 運算／AI 晶片",
+          "kind": "政策／合規",
+          "impact": "風險觀察",
+          "title": "NVIDIA 加強海外晶片追蹤與出口合規",
+          "analysis": "11/30 Reuters報導，NVIDIA將加強海外雲端業者晶片位置及真偽驗證，Fleet Intelligence已涵蓋逾10萬顆資料中心AI晶片；公司亦增設合規及國安相關職務。\n\n基本面：合規成本及海外客戶審核可能增加，尤其需關注受出口限制地區的算力部署時程。這不是新增禁令，也沒有足夠證據量化營收損失。觀察美國國會調查、客戶許可及公司下一次財測。",
+          "sources": [
+            {
+              "title": "Reuters 11/30（含公司說法）",
+              "url": "https://www.reuters.com/technology/nvidia-deploy-tracking-tools-curb-chip-smuggling-2026-11-30/"
+            },
+            {
+              "title": "TECHi 11/30",
+              "url": "https://www.techi.com/nvidia-export-controls-compliance-fleet-intelligence-huang-house-interview/"
+            }
+          ],
+          "dedup_key": "2026-11-30-nvda-compliance"
+        },
+        {
+          "tickers": [
+            "AMD",
+            "AMZN"
+          ],
+          "sector": "CPU 概念股／CSP",
+          "kind": "產品／客戶",
+          "impact": "利多",
+          "title": "AWS C9a採用第六代EPYC，CPU推論效能最高提升37%",
+          "analysis": "AMD於11/30確認AWS新一代C9a運算型執行個體採用Zen 6架構第六代EPYC，目前開放客戶預覽。AWS宣稱相較C8a，CPU推論最高快37%，一般運算與影片編碼最高提升20%。AMD明示未自行驗證AWS的測試結果。\n\n基本面：AI需求不只來自GPU，CPU亦可承擔部分推論及資料處理工作，有利AMD伺服器CPU產品滲透。這不是與GPU的效能比較，也尚未全面商用，未披露採購金額。觀察正式上市、客戶採用率與實際工作負載效能。",
+          "tables": [
+            {
+              "title": "C9a相較C8a（AWS宣稱最高改善）",
+              "columns": [
+                "工作負載",
+                "改善"
+              ],
+              "rows": [
+                [
+                  "CPU AI推論",
+                  "37%"
+                ],
+                [
+                  "一般運算",
+                  "20%"
+                ],
+                [
+                  "影片編碼",
+                  "20%"
+                ]
+              ]
+            }
+          ],
+          "sources": [
+            {
+              "title": "AMD 官方新聞室 11/30",
+              "url": "https://newsroom.amd.com/news/6th-gen-epyc-power-amazon-ec2-c9a-instance-preview/"
+            }
+          ],
+          "dedup_key": "2026-11-30-amd-c9a"
+        },
+        {
+          "tickers": [
+            "SPCX"
+          ],
+          "sector": "太空／國防／無人系統",
+          "kind": "軟體產品整合",
+          "impact": "觀察",
+          "title": "Cursor與Grok Build品牌整合，強化企業AI程式開發",
+          "analysis": "11/30 Grok官方宣布將Cursor與SpaceXSI程式開發產品統一為Grok Build，既有IDE、代理工作階段及第三方模型仍受支援，桌面與終端工具進一步整合。此為8月收購後的產品整合，而非新的併購。\n\n基本面：有助整合企業開發工具與AI代理生態，但未公布新增收入、付費用戶或財測；不能直接推論衛星硬體訂單增加。觀察企業付費轉換及產品整合後的留存。",
+          "sources": [
+            {
+              "title": "Grok 官方公告 11/30",
+              "url": "https://grok.com/news/cursor-is-now-grok-build"
+            }
+          ],
+          "dedup_key": "2026-11-30-spcx-grok-build"
+        }
+      ],
+      "coverage": {
+        "verified_events": 4,
+        "limitations": "本次重點為AI算力地域擴張、出口合規與CPU推論。記憶體、高速傳輸、光通訊、設備、晶圓代工、類比電源、伺服器、雲端軟體、能源、核能、太空及EV相關批次搜尋未取得足夠新增且獨立核實的其他事件，並未完成逐檔查核。CoreWeave擬籌43億美元Meta相關貸款的報導主要追溯至Bloomberg，未取得獨立確認，暫不列正式事件。AWS Quick辦公軟體已在上一場收錄，不重複刊登。未以純行情充數。"
+      }
+    },
+    {
       "date": "2026-11-30",
       "session": "pre",
       "updated_at": "2026-11-30T14:28:28.952Z",
@@ -647,6 +777,10 @@
     "2026-11-30-pre-research-3",
     "2026-11-30-pre-research-4",
     "2026-11-30-pre-research-5",
-    "2026-11-30-pre-research-6"
+    "2026-11-30-pre-research-6",
+    "2026-11-30-nvda-israel-200k",
+    "2026-11-30-nvda-compliance",
+    "2026-11-30-amd-c9a",
+    "2026-11-30-spcx-grok-build"
   ]
 }
