@@ -580,7 +580,7 @@ function getTwBreadth() {
           <tbody data-us-overview-rows></tbody>
         </table>
       </div>
-      
+      <details class="us-compact-details" data-us-extra><summary>完整信用與籌碼數據</summary><div class="us-table-wrap"><table class="us-overview-table"><thead><tr><th>指標</th><th>最新數值</th><th>變化</th><th>資料日期</th></tr></thead><tbody data-us-extra-rows></tbody></table></div></details>
     </section>
 
     <section class="us-overview-card" data-us-rebound hidden></section>
@@ -592,9 +592,10 @@ function getTwBreadth() {
     </div>
     <section class="us-main-chart" data-us-chart-container>
       <div class="us-compare-controls">
-        <label>比較指標<select data-us-compare-metric aria-label="選擇要與股價比較的市場指標"><option value="cnn_fear_greed">CNN Fear &amp; Greed</option><option value="vix">VIX 恐慌指數</option><option value="soxl26">SOXL 26週爆量</option><option value="soxl200">SOXL 200週爆量</option><option value="rebound">半導體反彈訊號</option><option value="hy_oas_pct">HY OAS 高收益債利差</option><option value="ig_oas_pct">IG OAS 投資級債利差</option><option value="cftc_net_pct">CFTC 槓桿基金淨部位占比</option><option value="cftc_both">CFTC 槓桿基金多空比較</option><option value="finra_balance">FINRA 融資餘額</option><option value="finra_relative">FINRA 融資相對 S&amp;P 500</option></select></label>
+        <label>比較指標<select data-us-compare-metric aria-label="比較指標"><option value="cnn_fear_greed">市場情緒（Fear &amp; Greed）</option><option value="vix">市場恐慌（VIX）</option><option value="hy_oas_pct">信用風險（HY OAS）</option><option value="finra_relative">市場槓桿（FINRA）</option><option value="cftc_net_pct">期貨籌碼（CFTC）</option><option value="rebound">半導體反彈訊號</option></select></label>
         <label>股價指數<select data-us-compare-price aria-label="選擇股價指數"><option value="nasdaq_composite">Nasdaq 綜合指數</option><option value="sp500">S&amp;P 500</option><option value="sox">費城半導體指數</option></select></label>
       </div>
+      <div class="us-advanced-chart"><button type="button" data-us-advanced aria-pressed="false">進階指標</button><span data-us-chart-hint class="us-chart-hint"></span></div>
       <div data-us-groups></div>
       
     </section>
@@ -735,6 +736,7 @@ function getTwBreadth() {
   }
   function renderOverviewTable(){
     overviewRows.replaceChildren();
+    const extraRows=us.querySelector('[data-us-extra-rows]');extraRows.replaceChildren();
     const entries=[];
     if(sentiment){
       const s=sentiment.series||{};
@@ -758,21 +760,33 @@ function getTwBreadth() {
       entries.push({name:'槓桿基金淨部位占比',value:signed(x.leveraged_net_pct,2,'%'),changeLines:[['近4次',signed(x.leveraged_net_4report_change,0,'口')],['百分位',num(x.leveraged_net_pct_percentile,1)+'%']],date:x.date});
     }
     if(!entries.length){const tr=el('tr'),td=el('td','us-empty','尚未取得美股資料');td.colSpan=4;tr.append(td);overviewRows.append(tr);return;}
+    const labels={'Fear & Greed':'市場情緒','VIX':'市場恐慌','HY OAS':'信用風險','FINRA 融資':'市場槓桿','槓桿基金淨部位占比':'期貨籌碼'};
+    const secondary={'Fear & Greed':'Fear & Greed','VIX':'VIX','HY OAS':'HY OAS','FINRA 融資':'FINRA','槓桿基金淨部位占比':'CFTC'};
+    const primary=[];
     for(const row of entries){
+      if(!labels[row.name])continue;
+      let item={...row,display:labels[row.name],sub:secondary[row.name]};
+      if(row.name==='Fear & Greed'){const n=lastValue(sentiment?.series?.cnn_fear_greed)?.value;item.valueLines=Number.isFinite(n)?[fearLabel(n)]:[];}
+      if(row.name==='FINRA 融資'){item={...item,value:signed(latest.relative_pp,2,'pp'),valueLines:['相對大盤'],changeLines:[['融資月增',signed(latest.mom_pct,2,'%')]]};}
+      if(row.name==='槓桿基金淨部位占比'){item={...item,valueLines:['槓桿基金淨部位'],changeLines:[['歷史百分位',num(x.leveraged_net_pct_percentile,1)+'%'],['近4次',signed(x.leveraged_net_4report_change,0,'口')]]};}
+      primary.push(item);
+    }
+    const extra=entries.filter(row=>!labels[row.name]||row.name==='FINRA 融資');
+    for(const [row,target] of [...primary.map(row=>[row,overviewRows]),...extra.map(row=>[row,extraRows])]){
       const tr=el('tr');
       const th=el('th');th.scope='row';
-      const button=el('button','us-info-button',row.name);
+      const button=el('button','us-info-button',row.display||row.name);
       button.type='button';button.setAttribute('aria-label','查看 '+row.name+' 指標解釋');
       button.append(el('span','us-info-icon','ⓘ'));
       button.addEventListener('click',()=>showIndicatorInfo(row.name));
-      th.append(button,el('small','us-row-date',row.date));tr.append(th);
+      th.append(button);if(row.sub)th.append(el('small','us-compact-sub',row.sub));th.append(el('small','us-row-date',row.date));tr.append(th);
       const valueCell=el('td','us-table-value',row.value);for(const v of row.valueLines||[])valueCell.append(el('small','us-row-date',v));tr.append(valueCell);
       const ch=el('td','us-table-change');
       if(row.changeLines){
         for(const [label,value] of row.changeLines){const line=el('div','us-change-line');line.append(el('span','',label),el('b','',value));ch.append(line);}
       }else ch.textContent=row.change;
       tr.append(ch,el('td','us-table-date',row.date));
-      overviewRows.append(tr);
+      target.append(tr);
     }
   }
 
@@ -878,28 +892,54 @@ function getTwBreadth() {
     return card;
   }
 
+  function selectReboundMetric(key){
+    const picker=us.querySelector('[data-us-compare-metric]');
+    if(!Array.from(picker.options).some(o=>o.value===key))setAdvanced(true);
+    picker.value=key;us.querySelector('[data-us-compare-price]').value='sox';renderGroups();
+    us.querySelector('[data-us-chart-container]').scrollIntoView({block:'start',behavior:'smooth'});
+  }
   function renderRebound(){
-    const panel=us.querySelector('[data-us-rebound]');panel.hidden=false;panel.replaceChildren();
+    const panel=us.querySelector('[data-us-rebound]'),wasOpen=!!panel.querySelector('details[open]');
+    panel.hidden=false;panel.replaceChildren();
     const head=el('div','us-section-title us-section-title--tight');head.append(el('h3','','半導體反彈監測'));panel.append(head);
-    if(!rebound){panel.append(el('p','us-empty','SOXL 資料尚未載入或首次回補未完成'));return;}
+    if(!rebound){panel.append(el('p','us-empty','資料尚未更新'));return;}
     const w=rebound.latest_week||{},st=rebound.state;
     const stale=lastValue(sentiment?.series?.vix)?.date>rebound.as_of||soxArchive?.as_of_date>rebound.as_of;
-    const state=stale?'資料待同步':st==='confirmed'?'反彈訊號確認（冷卻期）':st==='waiting'?'等待反彈確認':'無訊號';
-    const row=el('div','us-overlay-cursor');const flag=el('strong','',state);flag.style.color=stale?'#9299a3':st==='confirmed'?'#258653':st==='waiting'?'#bc7a22':'#9299a3';
-    row.append(flag,el('span','',rebound.as_of+' 收盤'),el('span','','26週 '+num(w.z26,2)+'σ · 200週 '+num(w.z200,2)+'σ'),el('span','','VIX '+num(rebound.vix,2)+' · 完整週 '+w.date));panel.append(row);
-    if(!stale&&st==='waiting')for(const t of rebound.targets||[]){
-      panel.append(el('p','',t.model+' 下一交易日 VIX 收盤低於 '+num(t.value,2)+(t.other_expires_in!=null?'；另一組剩餘 '+t.other_expires_in+' 交易日':'；仍需另一組確認')));
+    const checks=[['半年成交量異常',rebound.a?.burst],['爆量後 VIX 降溫',rebound.a?.confirmation],['四年成交量異常',rebound.b?.burst],['爆量後 VIX 降溫',rebound.b?.confirmation]];
+    const n=checks.filter(x=>x[1]).length;
+    const state=stale?'資料待同步':st==='confirmed'?'反彈訊號已確認':st==='waiting'?'等待反彈確認':'目前無反彈訊號';
+    const header=el('div','us-rb-status');const flag=el('strong','us-rb-flag',state);flag.dataset.state=stale?'none':st;
+    header.append(flag,el('small','us-compact-sub',rebound.as_of+' 收盤'));panel.append(header);
+    const msg=stale?'資料日期不一致，暫不判斷。':st==='confirmed'?'最近確認：'+rebound.last_confirmed+'。60個交易日內不重複發出訊號。':st==='waiting'?'已出現異常成交量或部分確認條件，尚未達成完整反彈訊號。':'目前未符合模型的反彈確認條件。';
+    panel.append(el('p','us-rb-copy',msg));
+    if(!stale&&st==='waiting'){
+      const progress=el('div','us-rb-progress');for(const [,date] of checks){const bar=el('i');bar.dataset.done=String(!!date);progress.append(bar);}panel.append(progress,el('small','us-rb-caption','確認進度 '+n+'/4'));
+      for(const t of rebound.targets||[]){
+        const box=el('div','us-rb-target');box.append(el('small','us-compact-sub','下一交易日觀察重點'),el('strong','','VIX 收盤低於 '+num(t.value,2)),el('small','us-compact-sub',t.other_expires_in!=null?'雙重確認剩餘 '+t.other_expires_in+' 個交易日':'仍需另一組訊號確認'));panel.append(box);
+      }
     }
-    if(st==='confirmed')panel.append(el('p','','最近確認：'+rebound.last_confirmed+'；60交易日冷卻，非持續買入建議。'));
-    const details=el('details');details.append(el('summary','','模型條件及歷史績效'));
-    for(const [label,ep,limit,lag] of [['26週',rebound.a,3,5],['200週',rebound.b,4,10]]){
-      details.append(el('p','',label+' ≥ '+limit+'σ：'+(ep?.burst||'—')+'｜VIX低於'+lag+'日前：'+(ep?.confirmation||'未確認')));
-    }
-    details.append(el('p','','兩組確認間隔不超過20個交易日；每組爆量後20日內確認；60日去重。'));
-    const tab=el('table','us-overview-table');const body=el('tbody');
-    for(const h of [5,10,20]){const v=rebound.stats?.[h]||{};const tr=el('tr');for(const x of [h+'日',signed(v.mean,2,'%'),'勝率 '+num(v.win,1)+'%','樣本 '+(v.n??0)])tr.append(el('td','',x));body.append(tr);}tab.append(body);details.append(tab);
-    details.append(el('p','','20日平均最大不利跌幅 '+signed(rebound.stats?.[20]?.mae,2,'%')+'；最差 '+signed(rebound.stats?.[20]?.worst,2,'%')+'。樣本有限，未經真正樣本外驗證。'));
+    const go=el('button','us-rb-link','查看歷史反彈訊號 →');go.type='button';go.addEventListener('click',()=>selectReboundMetric('rebound'));panel.append(go);
+    const details=el('details','us-compact-details');details.open=wasOpen;details.append(el('summary','','模型原理與歷史績效'));
+    const list=el('div','us-rb-checks');
+    for(const [name,date] of checks){const row=el('div','us-rb-check');const icon=el('span','',date?'✓':'○');icon.dataset.done=String(!!date);row.append(icon,el('span','',name),el('small','us-compact-sub',date||'未確認'));list.append(row);}details.append(list);
+    const values=el('div','us-rb-values');
+    for(const [label,value,sub,key] of [['半年成交量強度',num(w.z26,2)+'σ','門檻 3σ','soxl26'],['四年成交量強度',num(w.z200,2)+'σ','門檻 4σ','soxl200'],['最新 VIX',num(rebound.vix,2),'恐慌指數','vix']]){
+      const cell=el('div');cell.append(el('small','us-compact-sub',label),el('strong','',value),el('small','us-compact-sub',sub));
+      if(key!=='vix'){const btn=el('button','us-rb-link','走勢 →');btn.type='button';btn.addEventListener('click',()=>selectReboundMetric(key));cell.append(btn);}values.append(cell);
+    }details.append(values,el('p','us-rb-copy','成交量以完整交易週 '+w.date+' 計算。已成立的歷史條件可在有效期限內保留。'));
+    details.append(el('p','us-rb-copy','SOXL 週成交量相對過去半年（26週）及約四年（200週）的平均值，以標準差衡量異常程度。兩組分別需達3σ、4σ，再於20個交易日內確認 VIX 低於5日、10日前；兩組確認間隔最多20日，60日去重。'));
+    const tab=el('table','us-rb-stats');const th=el('thead');const hr=el('tr');for(const x of ['期間','平均報酬','勝率','樣本'])hr.append(el('th','',x));th.append(hr);tab.append(th);
+    const body=el('tbody');for(const h of [5,10,20]){const v=rebound.stats?.[h]||{};const tr=el('tr');for(const x of [h+'日',signed(v.mean,2,'%'),num(v.win,1)+'%',String(v.n??0)])tr.append(el('td','',x));body.append(tr);}tab.append(body);details.append(tab);
+    details.append(el('p','us-rb-copy','20日平均不利跌幅 '+signed(rebound.stats?.[20]?.mae,2,'%')+'；最差 '+signed(rebound.stats?.[20]?.worst,2,'%')+'。樣本有限，未經真正樣本外驗證；不代表市場落底。'));
     panel.append(details);
+  }
+  function setAdvanced(on){
+    const picker=us.querySelector('[data-us-compare-metric]'),toggle=us.querySelector('[data-us-advanced]');
+    const selected=picker.value;
+    for(const group of picker.querySelectorAll('optgroup'))group.remove();
+    if(on){const group=el('optgroup');group.label='進階指標';for(const [key,label] of [['soxl26','SOXL 半年成交量強度'],['soxl200','SOXL 四年成交量強度'],['ig_oas_pct','IG OAS 投資級債利差'],['cftc_both','CFTC 槓桿基金多空'],['finra_balance','FINRA 融資餘額']]){const opt=el('option','',label);opt.value=key;group.append(opt);}picker.append(group);}
+    picker.value=Array.from(picker.options).some(o=>o.value===selected)?selected:'rebound';
+    toggle.setAttribute('aria-pressed',String(on));toggle.textContent=on?'收合進階指標':'進階指標';
   }
   function renderGroups(){
     groups.replaceChildren();
@@ -907,6 +947,7 @@ function getTwBreadth() {
     const s=sentiment.series||{};
     const priceKey=us.querySelector('[data-us-compare-price]').value;
     const metricKey=us.querySelector('[data-us-compare-metric]').value;
+    us.querySelector('[data-us-chart-hint]').textContent=metricKey==='rebound'?'黃點：爆量預警；綠點：反彈確認。點擊圓點查看明細。':metricKey==='soxl26'||metricKey==='soxl200'?'以完整交易週計算；虛線為爆量門檻。':metricKey==='finra_relative'||metricKey==='finra_balance'?'月度資料，不補每日數值。':metricKey.startsWith('cftc')?'週度持倉資料，不等同現貨買賣。':'';
     const cftcField={cftc_net_pct:"leveraged_net_pct",cftc_net:"leveraged_net",cftc_both:"leveraged_long"}[metricKey];
     const finraField={finra_balance:'balance',finra_mom:'mom_pct',finra_yoy:'yoy_pct',finra_relative:'relative_pp'}[metricKey];
     const priceData=priceKey==='sox'?Object.fromEntries((soxArchive?.rows||[]).map(r=>[r.date,r.close])):s[priceKey]||{};
@@ -1048,6 +1089,7 @@ function getTwBreadth() {
   }
 
   us.querySelector('[data-us-refresh]').addEventListener('click', load);
+  us.querySelector('[data-us-advanced]').addEventListener('click',e=>{setAdvanced(e.currentTarget.getAttribute('aria-pressed')!=='true');if(us.querySelector('[data-us-compare-metric]').value==='rebound')us.querySelector('[data-us-compare-price]').value='sox';renderGroups();});
   us.querySelectorAll('[data-us-compare-metric],[data-us-compare-price]').forEach(x=>x.addEventListener('change',()=>{if(x.matches('[data-us-compare-metric]')&&['rebound','soxl26','soxl200'].includes(x.value))us.querySelector('[data-us-compare-price]').value='sox';renderGroups();}));
   us.querySelectorAll('[data-us-range]').forEach(b=>b.addEventListener('click',()=>{
     range = b.dataset.usRange;
