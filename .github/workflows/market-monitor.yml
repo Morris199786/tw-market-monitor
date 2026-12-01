@@ -44,6 +44,11 @@ jobs:
         if: ${{ !cancelled() }}
         continue-on-error: true
         run: python scripts/update_sox_daily.py
+      - name: Refresh SOXL volume and semiconductor rebound model
+        id: soxl-rebound
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: python scripts/update_soxl_rebound.py
       # Publish SOX before slow Taiwan breadth/TPEx jobs so the morning AI run
       # can read it without waiting for the entire dashboard refresh.
       - name: Publish SOX archive early
@@ -55,6 +60,9 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -- data/history/sox-history.json
+          for f in data/history/soxl-volume.json data/soxl_rebound.json; do
+            if test -f "$f"; then git add -- "$f"; fi
+          done
           if git diff --cached --quiet; then echo 'SOX_UNCHANGED'; exit 0; fi
           git commit -m 'data: refresh SOX daily close'
           for attempt in 1 2 3 4 5; do
@@ -131,7 +139,7 @@ jobs:
           set -euo pipefail
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          for f in data/market_monitor.json data/market_breadth.json data/us_market_monitor.json data/twse_credit_dashboard.json data/us_sentiment_history.json data/history/sox-history.json; do
+          for f in data/market_monitor.json data/market_breadth.json data/us_market_monitor.json data/twse_credit_dashboard.json data/us_sentiment_history.json data/history/sox-history.json data/history/soxl-volume.json data/soxl_rebound.json; do
             if test -f "$f"; then git add -- "$f"; fi
           done
           if git diff --cached --quiet; then echo 'MARKET_DATA_UNCHANGED'; exit 0; fi
