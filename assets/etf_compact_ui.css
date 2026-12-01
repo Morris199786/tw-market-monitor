@@ -127,3 +127,21 @@ html[data-theme=dark] #etfFlow.page .ef-link{color:#9dcaff}
 #etfFlow.page .ef-stat strong.ef-negative,#etfFlow.page h4.ef-negative{color:#087a62!important}
 html[data-theme=dark] #etfFlow.page .ef-stat strong.ef-positive,html[data-theme=dark] #etfFlow.page h4.ef-positive{color:#ff8996!important}
 html[data-theme=dark] #etfFlow.page .ef-stat strong.ef-negative,html[data-theme=dark] #etfFlow.page h4.ef-negative{color:#70d6b5!important}
+
+/* Compact stock overview: keep all values and filters, reduce vertical whitespace. */
+#etfFlow.page #efStockOverview{padding:12px 14px;margin:8px 0 10px}
+#etfFlow.page #efStockOverview .ef-card-heading{margin-bottom:3px}
+#etfFlow.page #efStockOverview h3{font-size:18px}
+#etfFlow.page #efStockOverview>.ef-note{margin:2px 0 5px;font-size:12px;line-height:1.4}
+#etfFlow.page #efStockOverview .ef-buttons{margin:5px 0 8px;gap:3px}
+#etfFlow.page #efStockOverview .ef-stock-net{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:2px 8px;margin:6px 0 8px}
+#etfFlow.page #efStockOverview .ef-stock-net>small{grid-column:1/-1;font-size:12px}
+#etfFlow.page #efStockOverview .ef-stock-net>strong{font-size:clamp(19px,5.7vw,25px);line-height:1.2}
+#etfFlow.page #efStockOverview .ef-stock-net>span{font-size:12px;text-align:right}
+#etfFlow.page #efStockOverview .ef-stock-totals{gap:8px;padding-top:7px}
+#etfFlow.page #efStockOverview .ef-stock-totals>div{gap:2px}
+#etfFlow.page #efStockOverview .ef-stock-totals small{font-size:12px}
+#etfFlow.page #efStockOverview .ef-stock-totals strong{font-size:15px}
+#etfFlow.page #efStockOverview .ef-stock-method{margin-top:5px;font-size:12px}
+#etfFlow.page #efStockOverview .ef-stock-method summary{min-height:32px;color:var(--ef-muted)}
+@media(max-width:360px){#etfFlow.page #efStockOverview .ef-stock-net{grid-template-columns:1fr}#etfFlow.page #efStockOverview .ef-stock-net>span{text-align:left}}
