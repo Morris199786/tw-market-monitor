@@ -2,6 +2,160 @@
   "reports": [
     {
       "date": "2026-12-01",
+      "session": "pre",
+      "updated_at": "2026-12-01T13:01:09.882Z",
+      "events": [
+        {
+          "tickers": [
+            "AEHR"
+          ],
+          "sector": "半導體設備／測試",
+          "kind": "新客戶量產訂單",
+          "impact": "利多",
+          "title": "取得 OpenLight Photonics 首筆矽光子量產測試設備訂單",
+          "analysis": "Aehr 今日（12/1）正式宣布，取得 OpenLight Photonics 首筆 FOX-XP 晶圓級測試及老化測試設備訂單，雙方此前已合作開發整合雷射的矽光子可靠性測試流程。\n\n這次是正式量產設備訂單，而不只是研發驗證或技術合作。AEHR 有機會將測試設備市場從 AI 運算晶片擴大至矽光子及整合雷射元件。\n\nOpenLight 採用 IP 授權與開放製造生態系，因此未來其他授權客戶若採用相同測試流程，可能帶動後續設備及 WaferPak 耗材需求。\n\n訂單金額及後續採購數量尚未公布，不能直接上修營收預估。預計2027 Q2安裝。",
+          "metrics": [
+            {
+              "label": "同時測試晶圓數",
+              "value": 9,
+              "unit": "片",
+              "context": "FOX-XP"
+            }
+          ],
+          "charts": [
+            {
+              "type": "timeline",
+              "title": "矽光子製造流程與 AEHR 切入位置",
+              "points": [
+                {
+                  "label": "第一階段",
+                  "detail": "矽光子晶圓／整合雷射"
+                },
+                {
+                  "label": "第二階段",
+                  "detail": "FOX-XP 晶圓級 Burn-in"
+                },
+                {
+                  "label": "第三階段",
+                  "detail": "晶粒切割及光學模組組裝"
+                },
+                {
+                  "label": "應用",
+                  "detail": "AI 高速光互連"
+                }
+              ]
+            }
+          ],
+          "sources": [
+            {
+              "title": "AEHR 官方新聞稿｜12/1",
+              "url": "https://www.aehr.com/2026/12/aehr-test-systems-receives-first-fox-xp-production-wafer-level-burn-in-order-from-openlight-photonics/"
+            }
+          ],
+          "dedup_key": "2026-12-01-aehr-openlight"
+        },
+        {
+          "tickers": [
+            "NVDA"
+          ],
+          "sector": "AI 運算／AI 晶片",
+          "kind": "出口管制",
+          "impact": "潛在利空",
+          "title": "Megaspeed 133億美元交易文件曝光",
+          "analysis": "Reuters 今日披露 Megaspeed 於2024至2025年間的110筆內部交易核准紀錄，涉及 NVIDIA 晶片、海外算力服務、資料中心及相關融資，文件涉及金額約133億美元。\n\n上述金額包含押金、合約修訂及可能重疊交易，不能直接加總為 NVIDIA 營收。文件也尚未證實晶片實際流入中國。\n\n投資觀點：真正的風險是美國可能進一步加強東南亞資料中心、海外算力租賃及最終客戶審查，增加 NVIDIA 海外出貨的合規成本與不確定性。\n\n除了 NVIDIA，也需注意 AI 伺服器供應鏈是否受到客戶資格審查影響，但目前沒有證據顯示 DELL、SMCI 或其他追蹤公司已遭取消訂單。",
+          "charts": [
+            {
+              "type": "bar",
+              "orientation": "horizontal",
+              "title": "部分交易文件涉及金額",
+              "unit": "億美元",
+              "points": [
+                {
+                  "label": "615套算力系統相關押金",
+                  "value": 21.2
+                },
+                {
+                  "label": "440套Blackwell系統相關交易",
+                  "value": 15.2
+                },
+                {
+                  "label": "馬來西亞96MW機房協議",
+                  "value": 8.97
+                },
+                {
+                  "label": "249套GB300運算模組",
+                  "value": 8.04
+                },
+                {
+                  "label": "馬來西亞100MW機房計畫",
+                  "value": 7.81
+                }
+              ]
+            }
+          ],
+          "sources": [
+            {
+              "title": "Reuters 原始調查｜12/1",
+              "url": "https://www.reuters.com/world/china/megaspeed-records-reveal-13-billion-nvidia-deals-with-alibaba-unit-inspur-linked-2026-12-01/"
+            },
+            {
+              "title": "Reuters 交易明細｜12/1",
+              "url": "https://www.investing.com/news/stock-market-news/factboxmegaspeeds-13-billion-in-ai-computing-deals-what-internal-records-reveal-5057638"
+            }
+          ],
+          "dedup_key": "2026-12-01-megaspeed-records"
+        },
+        {
+          "tickers": [
+            "AMZN",
+            "NVDA",
+            "AVGO",
+            "MRVL"
+          ],
+          "sector": "CSP",
+          "kind": "自研晶片商業化",
+          "impact": "潛在利多／競爭觀察",
+          "title": "AWS 開始測試對外供應 Trainium",
+          "analysis": "Amazon 向 Network World 確認，已在 AWS 以外環境測試 Trainium 系統，目標於2027年底讓客戶在自己的資料中心部署。\n\n這代表 Trainium 未來可能不再只是 AWS 內部算力服務所使用的晶片，而是進入外部客戶的 AI 硬體市場。\n\n關鍵風險：Amazon 本身仍面臨算力供應限制，預計延續至2027年。外售時程、首批客戶、供貨量與售價均未正式披露，因此目前屬於產品商業化進展，而非確定的新客戶採購合約。",
+          "tables": [
+            {
+              "title": "受影響公司",
+              "columns": [
+                "公司",
+                "基本面影響"
+              ],
+              "rows": [
+                [
+                  "AMZN",
+                  "擴大自研晶片商業化市場"
+                ],
+                [
+                  "NVDA",
+                  "面臨新的外部硬體競爭"
+                ],
+                [
+                  "AVGO、MRVL",
+                  "有利市場關注 ASIC 需求，但未確認新增訂單"
+                ]
+              ]
+            }
+          ],
+          "sources": [
+            {
+              "title": "Network World｜12/1",
+              "url": "https://www.networkworld.com/article/4254485/amazon-starts-testing-trainium-outside-aws-as-it-targets-customer-data-centers-in-2027.html"
+            }
+          ],
+          "dedup_key": "2026-12-01-trainium-external-test"
+        }
+      ],
+      "coverage": {
+        "verified_events": 3,
+        "limitations": "本次核實三則今日新增資訊，未完成16族群逐檔及完整行情反查。查核資訊僅供後端使用。"
+      }
+    },
+    {
+      "date": "2026-12-01",
       "session": "post",
       "updated_at": "2026-12-01T00:02:24.872Z",
       "events": [
@@ -781,6 +935,9 @@
     "2026-11-30-nvda-israel-200k",
     "2026-11-30-nvda-compliance",
     "2026-11-30-amd-c9a",
-    "2026-11-30-spcx-grok-build"
+    "2026-11-30-spcx-grok-build",
+    "2026-12-01-aehr-openlight",
+    "2026-12-01-megaspeed-records",
+    "2026-12-01-trainium-external-test"
   ]
 }
