@@ -99,6 +99,8 @@ async function loadBuyTop5(){
  const missing=ranked.filter(v=>v.amount===null).length;
  const leaders=ranked.filter(v=>v.amount!==null).sort((a,b)=>b.amount-a.amount||a.code.localeCompare(b.code)).slice(0,5);
  topBuySnapshot={date:latest,covered,total:meta.funds.length,eligible:eligible.length,failed:eligible.length-covered,missing,leaders};
+ // Warm only the five visible stock files; failures can retry on click.
+ void Promise.allSettled(leaders.map(v=>stockFile(v.code)));
  return topBuySnapshot;
 }
 function buyTop5Markup(){
@@ -213,9 +215,9 @@ function stockAmountSummary(v){
  const tail=v.missing?`<p class="ef-note ef-stock-missing">另有 ${v.missing} 筆缺少當日均價或非台幣標的，合計僅含可估算紀錄。</p>`:'';
  return `<div class="ef-stock-net"><small>${v.missing?'可估算部分淨增持金額':'估算淨增持金額'}</small><strong class="${color(v.net)}">${estimatedTwd(v.missing&&!v.priced?null:v.net)}</strong><span>${v.buyers} 檔增加 · ${v.sellers} 檔減少</span></div><div class="ef-stock-totals"><div><small>增持金額${v.missing?'（可估算）':''}</small><strong class="ef-positive">${estimatedTwd(v.missing&&!v.priced?null:v.buy)}</strong></div><div><small>減持金額${v.missing?'（可估算）':''}</small><strong class="ef-negative">${estimatedTwd(v.missing&&!v.priced?null:v.sell)}</strong></div></div>${tail}`;
 }
-async function stockView(){
+async function stockView(detailsOnly=false){
  await loadBuyTop5();const prices=await getMarketPrices();
- const s=await stockFile(state.stock);const form=`<form id="efStockSearch" class="ef-search"><label>股票代號／名稱<span class="ef-input-wrap"><input id="efStockInput" list="efStocks" value="${esc(state.stock)}" autocomplete="off"><button type="button" class="ef-clear-input" data-clear-stock-input aria-label="清除股票搜尋文字" title="清除" ${state.stock?'':'hidden'}>×</button></span></label><datalist id="efStocks">${stockOptions()}</datalist><button>查詢</button></form>`;
+ const s=await stockFile(state.stock);const form=detailsOnly?'':`<form id="efStockSearch" class="ef-search"><label>股票代號／名稱<span class="ef-input-wrap"><input id="efStockInput" list="efStocks" value="${esc(state.stock)}" autocomplete="off"><button type="button" class="ef-clear-input" data-clear-stock-input aria-label="清除股票搜尋文字" title="清除" ${state.stock?'':'hidden'}>×</button></span></label><datalist id="efStocks">${stockOptions()}</datalist><button>查詢</button></form>`;
  if(!s)return form+empty('尚無這檔股票的持股變動紀錄');
  const allowed=new Set(funds().map(f=>f.code));
  const dates=[...new Set(Object.entries(s.calendars||{}).filter(([c])=>allowed.has(c)).flatMap(([,days])=>days))].sort();
@@ -290,6 +292,34 @@ async function updateHistory(jump=false){
   }
  }catch(e){console.error('ETF history chart update failed',e);}
 }
+async function openTopBuyStock(code){
+ const content=root.querySelector('#efContent'),form=content?.querySelector('#efStockSearch');
+ const overview=content?.querySelector('#efStockOverview');
+ state.stock=code;state.region='ALL';state.page=80;state.stockPage=10;
+ if(!content||!form||!overview){await render('stock');return;}
+ const seq=++serial;
+ const input=form.querySelector('#efStockInput');if(input)input.value=code;
+ const clear=form.querySelector('[data-clear-stock-input]');if(clear)clear.hidden=false;
+ const region=root.querySelector('#efRegion');if(region)region.value='ALL';
+ const name=marketStockNames.get(code)||meta.stocks.find(v=>v.code===code)?.name||'';
+ // Keep the search, ranking and navigation mounted. Never show the previous stock's numbers.
+ const oldHeight=overview.getBoundingClientRect().height;
+ overview.style.minHeight=oldHeight+'px';
+ overview.innerHTML='<div class="ef-card-heading"><h3>'+esc(code+' '+name)+'</h3></div><p class="ef-note" role="status">載入個股資料…</p>';
+ const log=content.querySelector('#efStockLog');if(log)log.style.visibility='hidden';
+ content.setAttribute('aria-busy','true');
+ positionHistory('#efStockOverview','instant');
+ try{
+  const html=await stockView(true);if(seq!==serial||state.tab!=='stock')return;
+  // Replace only the stock results, not the datalist or the rest of the page.
+  while(form.nextSibling)form.nextSibling.remove();
+  form.insertAdjacentHTML('afterend',html);
+ }catch(e){
+  if(seq!==serial)return;
+  while(form.nextSibling)form.nextSibling.remove();
+  form.insertAdjacentHTML('afterend',empty('載入失敗：'+e.message));
+ }finally{if(seq===serial)content.removeAttribute('aria-busy');}
+}
 async function render(scrollTarget=''){
  const seq=++serial;
  try{
@@ -314,7 +344,7 @@ root.addEventListener('click',e=>{
    b.setAttribute('aria-expanded',String(buyTopOpen));
    b.querySelector('.ef-buy-top-action').textContent=buyTopOpen?'收合 ▴':'展開 ▾';return;
   }
-  if(d.topBuyStock&&state.tab==='stock'){state.stock=d.topBuyStock;state.region='ALL';state.page=80;state.stockPage=10;render('stock');return;}
+  if(d.topBuyStock&&state.tab==='stock'){void openTopBuyStock(d.topBuyStock);return;}
   if(d.stock&&state.tab==='etf'){
    state.stock=d.stock;state.selected['stock-flow']=null;
    // Click from holdings list: one direct move to the selected chart, no top-of-page reset.
