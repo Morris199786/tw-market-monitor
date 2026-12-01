@@ -52,7 +52,10 @@ def key(row):
 
 
 def pending(rows, saved, day):
-    done = {key(r) for r in saved if r.get('status') == 'ready'}
+    # A deterministic rejection is terminal for this exact source fingerprint.
+    # Transient errors receive at most two attempts; a changed PDF is a new key.
+    done = {key(r) for r in saved if r.get('status') in ('ready', 'rejected', 'retry_exhausted')
+            or (r.get('status') == 'retryable' and int(r.get('attempt_count') or 0) >= 2)}
     seen = set()
     for row in rows:
         k = key(row)
@@ -370,6 +373,23 @@ def publish_checkpoint():
     print('[checkpoint] published to GitHub', flush=True)
 
 
+def record_analysis_failure(saved, row, day, exc, persist, transient=False):
+    """Durable, fingerprint-scoped failure; never publish an incomplete article."""
+    k = key(row)
+    previous = next((r for r in saved if key(r) == k), {})
+    attempts = int(previous.get('attempt_count') or 0) + 1
+    status = ('retryable' if attempts < 2 else 'retry_exhausted') if transient else 'rejected'
+    failure = {
+        'id': row['id'], 'source_fingerprint': k[1], 'group_date': day,
+        'source_name': row.get('filename'), 'status': status,
+        'attempt_count': attempts, 'error_code': error_reason(exc),
+        'last_attempt_at': datetime.now(TZ).isoformat(timespec='seconds'),
+    }
+    # Leave earlier ready content intact; the UI joins only an exact ready fingerprint.
+    saved[:] = [r for r in saved if key(r) != k] + [failure]
+    persist(saved)
+
+
 def run(rows, saved, day, get_files, extract, analyze, persist, clock=today):
     """Prepare private local text before Codex; no Drive requests during analysis."""
     todo = list(pending(rows, saved, day))[:MAX_REPORTS_PER_RUN]
@@ -413,6 +433,7 @@ def run(rows, saved, day, get_files, extract, analyze, persist, clock=today):
             except ReportTimeout as exc:
                 failed += 1
                 print(f'[AI {n}/{len(prepared)}] Timeout; retain PDF: {label} | {error_reason(exc)}', flush=True)
+                record_analysis_failure(saved, row, day, exc, persist, transient=True)
                 continue
             except NoReportCapacity:
                 print('Codex plan exhausted; remaining reports keep PDF preview.', flush=True)
@@ -420,10 +441,12 @@ def run(rows, saved, day, get_files, extract, analyze, persist, clock=today):
             except (RuntimeError, subprocess.SubprocessError, OSError) as exc:
                 failed += 1
                 print(f'[AI {n}/{len(prepared)}] Worker failure; retain PDF and continue: {label} | {error_reason(exc)} | {time.monotonic()-t:.1f}s', flush=True)
+                record_analysis_failure(saved, row, day, exc, persist, transient=True)
                 continue
             except Exception as exc:
                 failed += 1
                 print(f'[AI {n}/{len(prepared)}] Rejected: {label} | {error_reason(exc)} | {time.monotonic()-t:.1f}s', flush=True)
+                record_analysis_failure(saved, row, day, exc, persist)
                 continue
             saved[:] = [r for r in saved if r.get('id') != row['id']] + [result]
             persist(saved)
