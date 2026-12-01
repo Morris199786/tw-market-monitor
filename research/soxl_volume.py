@@ -114,3 +114,49 @@ w.to_csv(out/"SOXL_weekly.csv",index_label="week_ending")
 summary["tv_200_signal_count"]=int(w.tv_signal_200.sum())
 summary["dollar_200_signal_count"]=int(w.dollar_signal_200.sum())
 (out/"summary.json").write_text(json.dumps(summary,indent=2))
+
+# VIX confirmation, causal event grouping: new event after 60 sessions without a 4sigma week.
+v=fetch("^VIX")
+q=pd.DataFrame({"sox":s.Close,"open":s.Open,"vix":v.Close})
+q["ma10"]=q.sox.rolling(10).mean()
+q["ma20"]=q.sox.rolling(20).mean()
+q["vix_high10"]=q.vix.rolling(10).max()
+q["vix_ma5"]=q.vix.rolling(5).mean()
+q["vix_drop10"]=q.vix/q.vix_high10-1
+q["vix_down3"]=q.vix<q.vix.shift(3)
+q["vix_cool"]= (q.vix_drop10<=-.20)&(q.vix<q.vix_ma5)
+q["vix_elevated_cool"]=(q.vix_high10>=30)&q.vix_cool
+q["sox_dd60"]=q.sox/q.sox.rolling(60).max()-1
+q.to_csv(out/"SOX_VIX_daily.csv")
+signals=[s.index.get_loc(x) for x in w.loc[w.tv_signal_200,"last_session"]]
+events=[i for k,i in enumerate(signals) if k==0 or i-signals[k-1]>60]
+rules={"A_explosion":lambda i,t:True,"B_wait5":lambda i,t:t>=i+5,"C_VIX_down3":lambda i,t:bool(q.vix_down3.iloc[t]),"D_VIX_cool20pct":lambda i,t:bool(q.vix_cool.iloc[t]),"E_VIX_peak30_cool20pct":lambda i,t:bool(q.vix_elevated_cool.iloc[t]),"F_SOX_MA10":lambda i,t:q.sox.iloc[t]>q.ma10.iloc[t],"G_VIX_cool_MA10":lambda i,t:bool(q.vix_cool.iloc[t]) and q.sox.iloc[t]>q.ma10.iloc[t],"H_VIX_cool_MA20":lambda i,t:bool(q.vix_cool.iloc[t]) and q.sox.iloc[t]>q.ma20.iloc[t]}
+rows=[]
+for i in events:
+    for name,rule in rules.items():
+        t=next((t for t in range(i,min(i+21,len(q))) if rule(i,t)),None)
+        row={"event":str(q.index[i].date()),"rule":name,"signal":str(q.index[t].date()) if t is not None else None,"delay":t-i if t is not None else None}
+        if t is not None and t+1<len(q):
+            e=t+1; price=q.open.iloc[e]
+            row.update(entry=str(q.index[e].date()),vix_at_signal=q.vix.iloc[t],vix_drop=q.vix_drop10.iloc[t])
+            for h in (5,10,20,60):
+                if e+h-1<len(q):
+                    path=q.sox.iloc[e:e+h]
+                    row[f"ret{h}"]=path.iloc[-1]/price-1
+                    row[f"mae{h}"]=s.Low.iloc[e:e+h].min()/price-1
+        rows.append(row)
+res=pd.DataFrame(rows)
+res.to_csv(out/"SOXL_VIX_event_backtest.csv",index=False)
+print("VIX EVENT BACKTEST")
+print(res.to_string(index=False))
+print("VIX RULE SUMMARY")
+for name,g in res.groupby("rule"):
+    print(name, "events",len(g),"triggered",g.signal.notna().sum(), "entered",g.entry.notna().sum())
+    for h in (5,10,20,60):
+        col=f"ret{h}"
+        if col in g:
+            a=g[col].dropna()
+            print(h,"n",len(a),"mean",a.mean(),"win",(a>0).mean(),"avg_mae",g[f"mae{h}"].mean())
+print("VIX CURRENT STATUS")
+print(q.tail(15).to_string())
+print("VIX EVENTS", [str(q.index[i].date()) for i in events])
