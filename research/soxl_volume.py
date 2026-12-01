@@ -208,3 +208,64 @@ print(g.loc[g.event>="2026-10-01",["threshold","rule","event","signal","entry","
 # Sensitivity by crisis/year, not an out-of-sample optimization.
 g["event_year"]=g.event.str[:4]
 g.to_csv(out/"SOXL_VIX_threshold_events.csv",index=False)
+
+# Short-horizon sensitivity grid, causal first signals and VIX-only controls.
+# All rolling observations use closes available at signal time.
+short_rows=[]
+horizons=(5,10,20)
+zgrid=(2.5,3,3.5,4,4.5,5,5.5,6,6.5,7,8)
+rules_short={"direct":pd.Series(True,index=q.index)}
+for look in (5,10,20):
+    peak=q.vix.rolling(look).max()
+    for drop in (.10,.15,.20,.25,.30):
+        for floor in (0,25,30):
+            rules_short[f"L{look}_D{int(drop*100)}_P{floor}"]=(q.vix/peak-1<=-drop)&(q.vix<q.vix_ma5)&(peak>=floor)
+for lag in (3,5,10):
+    rules_short[f"down{lag}"]=q.vix<q.vix.shift(lag)
+def short_record(z,name,i,t,quiet):
+    row={"threshold":z,"rule":name,"quiet":quiet,"event":str(q.index[i].date()),"signal":str(q.index[t].date()) if t is not None else None,"delay":t-i if t is not None else None}
+    if t is not None and t+1<len(q):
+        e=t+1; price=q.open.iloc[e]
+        row["entry"]=str(q.index[e].date())
+        for h in horizons:
+            if e+h-1<len(q):
+                row[f"ret{h}"]=q.sox.iloc[e+h-1]/price-1
+                row[f"mae{h}"]=min(0,s.Low.iloc[e:e+h].min()/price-1)
+    return row
+for quiet in (20,60):
+    for z in zgrid:
+        ss=[s.index.get_loc(x) for x in w.loc[w.tv_z_200>=z,"last_session"]]
+        ee=[i for k,i in enumerate(ss) if k==0 or i-ss[k-1]>quiet]
+        for name,condition in rules_short.items():
+            for i in ee:
+                t=next((t for t in range(i,min(i+21,len(q))) if bool(condition.iloc[t])),None)
+                short_rows.append(short_record(z,name,i,t,quiet))
+    # VIX-only benchmark on same calendar start; first rising edge after quiet period.
+    start=s.index.get_loc(w.loc[w.tv_z_200.notna(),"last_session"].iloc[0])
+    for name,condition in rules_short.items():
+        if name=="direct": continue
+        ss=[i for i in range(start,len(q)) if bool(condition.iloc[i]) and not bool(condition.iloc[i-1])]
+        ee=[i for k,i in enumerate(ss) if k==0 or i-ss[k-1]>quiet]
+        for i in ee:
+            short_rows.append(short_record(0,name,i,i,quiet))
+sr=pd.DataFrame(short_rows)
+sr.to_csv(out/"SOXL_VIX_short_events.csv",index=False)
+short_stats=[]
+for (quiet,z,name),a in sr.groupby(["quiet","threshold","rule"]):
+    for h in horizons:
+        valid=a.dropna(subset=[f"ret{h}"])
+        if valid.empty: continue
+        x=valid[f"ret{h}"]
+        short_stats.append({"quiet":quiet,"threshold":z,"rule":name,"horizon":h,"events":len(a),"n":len(x),"coverage":len(x)/len(a),"mean":x.mean(),"median":x.median(),"win":(x>0).mean(),"mae":valid[f"mae{h}"].mean(),"worst_mae":valid[f"mae{h}"].min(),"delay":valid.delay.mean()})
+st=pd.DataFrame(short_stats)
+st.to_csv(out/"SOXL_VIX_short_summary.csv",index=False)
+print("SHORT GRID TOPS (exploratory in-sample, minimum 4 completed events)")
+for quiet in (20,60):
+    for h in horizons:
+        a=st[(st.quiet==quiet)&(st.horizon==h)&(st.threshold>0)&(st.n>=4)]
+        print("quiet",quiet,"horizon",h)
+        print(a.sort_values(["mean","n"],ascending=False).head(8).to_string(index=False))
+print("SHORT DIRECT AND VIX BASELINES")
+print(st[(st.quiet==60)&((st.rule=="direct")|((st.threshold==0)&st.rule.isin(["L5_D20_P25","L10_D20_P25","L20_D20_P25"])))].to_string(index=False))
+print("SHORT GRID CURRENT")
+print(sr[(sr.quiet==60)&(sr.threshold>0)&(sr.event>="2026-10-01")&sr.rule.isin(["direct","L5_D20_P25","L10_D20_P25","L20_D20_P25"])].to_string(index=False))
