@@ -31,17 +31,38 @@ def insider_message(rr):
             post=r["post_shares"];old=post-n if r["side"]=="buy" else post+n
             if old>0:delta=(post-old)/old*100
         by[k[3]].append((a,n,r,delta,max(x["filed"] for x in rs)))
-    lines=[f"🇺🇸 美股內部人交易｜{date()}","本次新增 SEC 申報"]
+    from html import escape
+    buy=sum(x[0] for x in by["buy"]);sell=sum(x[0] for x in by["sell"])
+    lines=[f"<b>🇺🇸 美股內部人交易｜{date()}</b>",f"新增交易：買進 {len(by['buy'])} 筆・賣出 {len(by['sell'])} 筆",f"買進 {money(buy)}｜賣出 {money(sell)}"]
+    sections=[]
     for side,label in [("buy","🟢 買進"),("sell","🔴 賣出")]:
         v=sorted(by[side],key=lambda x:x[0],reverse=True)
         if not v:continue
-        lines+=["",f"{label} Top {min(10,len(v))}"]
-        for i,(a,n,r,p,fd) in enumerate(v[:10],1):
+        blocks=[]
+        for a,n,r,p,fd in v[:10]:
             change="未確認" if p is None else f"{p:+.1f}%"
-            lines += [f"{i}. {r['ticker']}｜{money(a)}",f"{r['owner']}（{r.get('role') or '身分未揭露'}）",f"{n:,.0f}股 × "+money(a/n)+f"｜持股 {change}",f"{LABEL.get(r.get('purchase_class'),'未分類')}｜交易 {r['date'][5:]}／申報 {fd[5:]}"]
-    buy=sum(x[0] for x in by["buy"]);sell=sum(x[0] for x in by["sell"])
-    lines+=["","📊 本次新增交易",f"買進 {money(buy)}｜賣出 {money(sell)}",f"淨額 {'+' if buy>=sell else '−'}{money(abs(buy-sell))}"]
-    return "\n".join(lines)
+            role=r.get('role') or '身分未揭露'
+            for old,new in (("高階主管 COO","營運長 COO"),("高階主管 CEO","執行長 CEO"),("高階主管 CFO","財務長 CFO"),("高階主管 President, HES Division","HES 事業部總裁")):
+                if role==old:role=new;break
+            owner=r['owner']
+            if owner.isupper():owner=owner.title()
+            blocks.append("\n".join([f"<b>{escape(r['ticker'])}　{money(a)}</b>",f"{escape(owner)}（{escape(role)}）",f"{n:,.0f} 股 × {money(a/n)}",f"{LABEL.get(r.get('purchase_class'),'未分類')}｜持股 {change}",f"交易 {r['date'][5:].replace('-','/')}・申報 {fd[5:].replace('-','/')}"]))
+        sections.append((label,len(v),blocks))
+    # One Telegram message; trim only whole display blocks if the limit is reached.
+    def render():
+        out=list(lines)
+        for label,count,blocks in sections:
+            out+=["","━━━━━━━━━━━━━",f"<b>{label}｜{count} 筆</b>"]
+            for block in blocks:out+=["",block]
+            if count>len(blocks):out+=["",f"另有 {count-len(blocks)} 筆，請至網站查看"]
+        return "\n".join(out)
+    msg=render()
+    while len(msg.encode("utf-16-le"))//2>3800:
+        candidates=[x for x in sections if x[2]]
+        if not candidates:raise RuntimeError("Insider message exceeds Telegram limit")
+        max(candidates,key=lambda x:len(x[2]))[2].pop()
+        msg=render()
+    return msg
 def institutional_message(rr):
     lines=[f"🏦 美股13F機構持股｜{date()}","本次新增申報"]
     for p in sorted({r["period"] for r in rr},reverse=True):
@@ -66,7 +87,7 @@ def institutional_message(rr):
             a,b=totals;lines.append(f"增持 {money(a)}｜減持 {money(b)}｜淨額 {'+' if a>=b else '−'}{money(abs(a-b))}")
     lines+=["","金額按季末股價估算，非實際成交；新增／不再申報不等同買入／清倉。"]
     return "\n".join(lines)
-def send(msg):
+def send(msg, html=False):
     token=os.environ["TELEGRAM_BOT_TOKEN"];chat=os.environ["TELEGRAM_CHAT_ID"]
     if not token or not chat:raise RuntimeError("Telegram credentials unavailable")
     chunks=[];cur=""
@@ -75,7 +96,7 @@ def send(msg):
         cur=(cur+"\n"+line).lstrip("\n")
     if cur:chunks.append(cur)
     for chunk in chunks:
-        req=urllib.request.Request(f"https://api.telegram.org/bot{token}/sendMessage",data=json.dumps({"chat_id":chat,"text":chunk}).encode(),headers={"Content-Type":"application/json"})
+        req=urllib.request.Request(f"https://api.telegram.org/bot{token}/sendMessage",data=json.dumps({"chat_id":chat,"text":chunk,**({"parse_mode":"HTML"} if html else {})}).encode(),headers={"Content-Type":"application/json"})
         try:
             with urllib.request.urlopen(req,timeout=30) as response:
                 if not json.load(response).get("ok"):raise RuntimeError("Telegram rejected message")
@@ -111,7 +132,7 @@ def main():
     if delta:
         msg=insider_message(delta) if args.kind=="insider" else institutional_message(delta)
         if args.dry_run:print(msg)
-        else:send(msg)
+        else:send(msg, html=args.kind=='insider')
     else:print("No newly fetched eligible filings; no Telegram message")
     if not args.dry_run and delta:
         seen.update(r["accession"] for r in delta)
