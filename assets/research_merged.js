@@ -262,6 +262,8 @@ function reportCategory(r) {
 function inCategory(r) {
   const c=reportCategory(r);
   if (category==='全部') return c!=='美股';
+  // Broker tab includes all Taiwan broker-source reports, including sector/theme.
+  if (category==='券商報告') return marketOf(r)!=='US' && (r.source_kind==='broker'||r.source_kind==='business');
   return c===category;
 }
 
@@ -413,6 +415,7 @@ function topicText(r) {
 }
 function matching(r) {
   if (!inCategory(r) || (selectedDay && r.date!==selectedDay)) return false;
+  if (!query.trim()) return true;
   if(r._business){const b=r._business;const hay=normalizeSearch([b.company,b.ticker,b.title,b.filename,b.broker,JSON.stringify(b.ai||{})].join(' '));return searchTerms().every(t=>hay.includes(t)||[...(companyAliases.get(t)||[])].some(code=>hay.includes(code)));}
   const subjects=reportCompanies(r);
   const metadata=topicText(r);
@@ -1351,12 +1354,12 @@ function dateRank(value) {
 }
 function analysisOrder(r) {
   const ai=r.source_kind==='business'?r._business?.ai:r.source_kind==='broker'?r._liveBroker:r;
-  const stamp=ai?.ai_processed_at || r.ai_processed_at || '';
+  const stamp=ai?.ai_processed_at || ai?.analyzed_at || ai?.processed_at || r.ai_processed_at || '';
   const parsed=Date.parse(stamp);
   const completed=r.source_kind==='business'?!!ai:r.source_kind==='broker'?
     !!(ai && (ai.ai_processed_at || ai.ai_processed===true || (ai.validation_status!=='needs_review' && (ai.summary?.length || ai.detail)))) || r.ai_processed===true:
     r.ai_processed===true;
-  return [Number(completed),Number.isFinite(parsed)?parsed:0,Number(r.ai_processed_sequence)||0];
+  return [Number(completed),Number.isFinite(parsed)?parsed:0,Number(ai?.ai_processed_sequence||r.ai_processed_sequence)||0];
 }
 function allReportPriority(r) {
   if (r.source_kind==='broker') return 0;
@@ -1404,6 +1407,7 @@ function loadResearchSources(){
 async function init(){
   if(loaded||loading)return;loading=true;
   try{
+    const businessLoad=window.MergedBusinessReports?.load?.().catch(e=>console.warn('Business preload failed',e));
     const [mf,idx,live,registry]=await loadResearchSources();
     researchPrefetch=null;
     if(!Array.isArray(idx))throw Error('研究索引格式錯誤');
@@ -1426,6 +1430,7 @@ async function init(){
     rows.sort(compareReportDate);
     buildCompanyAliases(registry);
     // Publish the initial list only after business metadata and analysis have joined.
+    await businessLoad;
     await mergeBusiness(false);
     loaded=true;render();drawCalendar();if(query)fullTextSearch();
     if(!businessMerged)meta.textContent+='｜業務報告尚未完整載入';
