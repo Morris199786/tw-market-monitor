@@ -39,7 +39,7 @@
       "ticker": "3664",
       "period": "2026-Q2",
       "metrics": {},
-      "checked_at": "2026-11-30T22:52:17+08:00"
+      "checked_at": "2026-12-01T09:23:02+08:00"
     },
     "3712|2026-Q2": {
       "ticker": "3712",
@@ -135,7 +135,7 @@
       "ticker": "8291",
       "period": "2026-Q3",
       "metrics": {},
-      "checked_at": "2026-11-30T22:12:37+08:00"
+      "checked_at": "2026-12-01T09:23:02+08:00"
     },
     "4908|2026-Q3": {
       "ticker": "4908",
@@ -147,13 +147,13 @@
       "ticker": "6441",
       "period": "2026-Q2",
       "metrics": {},
-      "checked_at": "2026-11-30T22:12:37+08:00"
+      "checked_at": "2026-12-01T09:23:02+08:00"
     },
     "6895|2026-Q2": {
       "ticker": "6895",
       "period": "2026-Q2",
       "metrics": {},
-      "checked_at": "2026-11-30T22:12:37+08:00"
+      "checked_at": "2026-12-01T09:23:02+08:00"
     },
     "2327|2026-Q3": {
       "ticker": "2327",
@@ -165,7 +165,7 @@
       "ticker": "3718",
       "period": "2026-Q2",
       "metrics": {},
-      "checked_at": "2026-11-30T22:12:37+08:00"
+      "checked_at": "2026-12-01T09:23:02+08:00"
     },
     "8084|2026-Q3": {
       "ticker": "8084",
@@ -210,7 +210,7 @@
       "notes": []
     },
     "3664|2026-Q2": {
-      "at": "2026-11-30T22:52:17+08:00",
+      "at": "2026-12-01T09:23:02+08:00",
       "version": "quarter-missing-fields-v1",
       "status": "pending",
       "missing": [
@@ -375,7 +375,7 @@
       ]
     },
     "8291|2026-Q3": {
-      "at": "2026-11-30T22:12:37+08:00",
+      "at": "2026-12-01T09:23:02+08:00",
       "version": "quarter-missing-fields-v1",
       "status": "pending",
       "missing": [
@@ -395,7 +395,7 @@
       "notes": []
     },
     "6441|2026-Q2": {
-      "at": "2026-11-30T22:12:37+08:00",
+      "at": "2026-12-01T09:23:02+08:00",
       "version": "quarter-missing-fields-v1",
       "status": "pending",
       "missing": [
@@ -404,7 +404,7 @@
       "notes": []
     },
     "6895|2026-Q2": {
-      "at": "2026-11-30T22:12:37+08:00",
+      "at": "2026-12-01T09:23:02+08:00",
       "version": "quarter-missing-fields-v1",
       "status": "pending",
       "missing": [
@@ -422,7 +422,7 @@
       "notes": []
     },
     "3718|2026-Q2": {
-      "at": "2026-11-30T22:12:37+08:00",
+      "at": "2026-12-01T09:23:02+08:00",
       "version": "quarter-missing-fields-v1",
       "status": "pending",
       "missing": [
@@ -430,7 +430,9 @@
         "gross_margin",
         "operating_margin"
       ],
-      "notes": []
+      "notes": [
+        "HTTPError:403 Client Error: Forbidden for url: https://www.coreintelligence.com.tw/"
+      ]
     },
     "8084|2026-Q3": {
       "at": "2026-11-16T14:58:30+08:00",
@@ -474,31 +476,22 @@
     }
   },
   "version": "quarter-missing-fields-v1",
-  "updated_at": "2026-12-01T08:20:55+08:00",
+  "updated_at": "2026-12-01T09:23:02+08:00",
   "last_run": {
-    "attempted": 7,
+    "attempted": 5,
     "fields_filled": 0,
     "targets": 12,
     "errors": [
       {
-        "key": "6405|2026-Q2",
+        "key": "8291|2026-Q3",
         "notes": [
-          "ConnectTimeout:HTTPSConnectionPool(host='www.onano-nm.com', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError("
+          "ConnectTimeout:HTTPSConnectionPool(host='www.shinemore.com.tw', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutEr"
         ]
       },
       {
-        "key": "6405|2026-Q3",
+        "key": "3718|2026-Q2",
         "notes": [
-          "ConnectTimeout:HTTPSConnectionPool(host='www.onano-nm.com', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError("
-        ]
-      },
-      {
-        "key": "8291|2026-Q2",
-        "notes": [
-          "ConnectTimeout:HTTPSConnectionPool(host='www.shinemore.com.tw', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutEr",
-          "TimeoutError:financial_news_discovery",
-          "TimeoutError:financial_news_discovery",
-          "TimeoutError:news_discovery"
+          "HTTPError:403 Client Error: Forbidden for url: https://www.coreintelligence.com.tw/"
         ]
       }
     ]
