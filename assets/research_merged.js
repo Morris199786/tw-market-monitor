@@ -464,6 +464,7 @@ function matchedSummary(r) {
 }
 function render() {
   panel.querySelectorAll('[data-category]').forEach(b => b.classList.toggle('active',b.dataset.category===category));
+  if (!loaded) { meta.textContent='載入研究報告中…'; return; }
   const found = rows.filter(matching);
   const counts = Object.fromEntries(categories.slice(1).map(c => [c,found.filter(r => classify(r)===c).length]));
   meta.textContent = `${query ? '搜尋結果' : category}｜${found.length} 筆` + (query ? '｜'+Object.entries(counts).map(([k,v])=>`${k} ${v}`).join('・') : '');
@@ -1372,8 +1373,21 @@ function dateLabel(day) {
   return day.replaceAll('-','/')+(/^\d{4}-\d{2}$/.test(day)?'（日期未詳）':'');
 }
 let businessMerged=false;
-async function mergeBusiness(){if(!loaded||businessMerged||!window.MergedBusinessReports)return;businessMerged=true;try{await window.MergedBusinessReports.load();rows=rows.filter(r=>r.source_kind!=='business').concat(window.MergedBusinessReports.rows()).sort(compareReportDate);render();drawCalendar();sync();}catch(e){businessMerged=false;console.warn('Business reports unavailable',e);meta.textContent+='｜部分 PDF 報告載入失敗';}}
-document.addEventListener('merged-business-ready',mergeBusiness);
+let businessMergeTask=null;
+async function mergeBusiness(publish=true){
+ if(businessMerged||!window.MergedBusinessReports)return;
+ if(businessMergeTask)return businessMergeTask;
+ businessMergeTask=(async()=>{
+  try{
+   await window.MergedBusinessReports.load();
+   rows=rows.filter(r=>r.source_kind!=='business').concat(window.MergedBusinessReports.rows()).sort(compareReportDate);
+   businessMerged=true;
+   if(publish&&loaded){render();drawCalendar();sync();}
+  }catch(e){console.warn('Business reports unavailable',e);if(publish&&loaded)meta.textContent+='｜部分 PDF 報告載入失敗';}
+ })();
+ try{await businessMergeTask;}finally{businessMergeTask=null;}
+}
+document.addEventListener('merged-business-ready',()=>{if(loaded)void mergeBusiness();});
 let researchPrefetch=null;
 function loadResearchSources(){
   if(researchPrefetch && Date.now()-researchPrefetch.at<60000)return researchPrefetch.promise;
@@ -1411,7 +1425,10 @@ async function init(){
     rows=rows.map(r=>({...r,original_date:r.original_date||r.date,date:r.source_kind==='broker'&&!r._liveBroker?window.ReportDates.group(r):brokerDay(r.date)}));
     rows.sort(compareReportDate);
     buildCompanyAliases(registry);
-    loaded=true;render();drawCalendar();if(query)fullTextSearch();mergeBusiness();
+    // Publish the initial list only after business metadata and analysis have joined.
+    await mergeBusiness(false);
+    loaded=true;render();drawCalendar();if(query)fullTextSearch();
+    if(!businessMerged)meta.textContent+='｜業務報告尚未完整載入';
     // Homepage memo metric counts 法說會 / call memo, not all reports.
     // 首頁三項統計由 index.html 統一讀取來源資料，不在此覆寫。
 
@@ -1448,7 +1465,7 @@ window.StockNavResearch={
  open:async code=>{const epoch=++stockNavEpoch;clearTimeout(searchTimer);await init();for(let i=0;loading&&i<200;i++)await new Promise(r=>setTimeout(r,100));if(epoch!==stockNavEpoch)return;if(!loaded)throw Error('研究資料暫時無法載入，請重試');category='全部';selectedDay='';calendarMonth='';query=code;input.value=query;limit=30;searchHits=null;await fullTextSearch();sync();}
 };
 sync();
-const prefetchResearch=()=>{if(!loaded&&!loading&&!document.hidden&&!navigator.connection?.saveData)loadResearchSources().catch(()=>{});};
+const prefetchResearch=()=>{if(!loaded&&!loading&&!document.hidden&&!navigator.connection?.saveData){loadResearchSources().catch(()=>{});window.MergedBusinessReports?.load?.().catch(()=>{});}};
 if(typeof requestIdleCallback==='function')requestIdleCallback(prefetchResearch,{timeout:4000});
 else setTimeout(prefetchResearch,1800);
 })();
