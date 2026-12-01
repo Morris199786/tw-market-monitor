@@ -309,3 +309,80 @@ print("LOOKBACK COMMON SUMMARY")
 print(es[(es.period=="common")&(es.horizon==20)].to_string(index=False))
 print("LOOKBACK ALL SUMMARY")
 print(es[(es.period=="all")].to_string(index=False))
+
+# Frozen final candidates. Compare on shared eligibility calendar, no parameter search.
+# A and B preserve the original 60-session quiet period and 20-session confirmation window.
+# Combined signals are causal; a 20-session match means both confirmations observed,
+# never backdate the trade to the earlier signal. Common 60-day entry cooldown
+# is applied to all five models separately, with original singles also reported.
+from bisect import bisect_left
+vol26=ww.Volume.loc[first_full:]
+r26=vol26.rolling(26,min_periods=26)
+z26=(vol26-r26.mean())/r26.std(ddof=0).replace(0,float("nan"))
+z200=ww.tv_z_200
+shared=s.index.get_loc(ww.loc[z200.notna(),"last_session"].iloc[0])
+def candidate_events(z,threshold,lag):
+    ss=[s.index.get_loc(x) for x in ww.loc[z.reindex(ww.index)>=threshold,"last_session"]]
+    ee=[i for k,i in enumerate(ss) if k==0 or i-ss[k-1]>60]
+    cond=q.vix<q.vix.shift(lag)
+    return [(i,next((t for t in range(i,min(i+21,len(q))) if bool(cond.iloc[t])),None)) for i in ee]
+ae=candidate_events(z26,3,5)
+be=candidate_events(z200,4,10)
+aa=sorted({t for i,t in ae if t is not None})
+bb=sorted({t for i,t in be if t is not None})
+aset,bset=set(aa),set(bb)
+both=set()
+ordered=set()
+for t in sorted(aset|bset):
+    if t in aset and any(t-20<=u<=t for u in bb): both.add(t)
+    if t in bset and any(t-20<=u<=t for u in aa):
+        both.add(t); ordered.add(t)
+raw={"A_26W":aa,"B_200W":bb,"C_OR":sorted(aset|bset),"D_BOTH_20D":sorted(both),"E_A_then_B_20D":sorted(ordered)}
+# Exact same day intersection is supplemental, not a replacement for D.
+raw["D_exact_day"]=sorted(aset&bset)
+def cooldown(seq,gap=60):
+    result=[]
+    for t in sorted(set(seq)):
+        if not result or t-result[-1]>gap: result.append(t)
+    return result
+final_rows=[]
+for name,seq in raw.items():
+    for scope,start in (("common",shared),("all_available",0)):
+        eligible=[t for t in seq if t>=start]
+        for t in cooldown(eligible):
+            row=short_record(0,name,t,t,60)
+            row["scope"]=scope
+            row["model"]=name
+            row["A_recent"]=any(t-20<=u<=t for u in aa)
+            row["B_recent"]=any(t-20<=u<=t for u in bb)
+            # Ex-post local close trough within +/-20 sessions, complete only.
+            if t+20<len(q):
+                local=q.sox.iloc[max(0,t-20):t+21].idxmin()
+                row["signal_minus_trough_days"]=t-q.index.get_loc(local)
+            final_rows.append(row)
+fr=pd.DataFrame(final_rows)
+fr.to_csv(out/"SOXL_VIX_final_candidates_events.csv",index=False)
+fs=[]
+for (scope,model),a in fr.groupby(["scope","model"]):
+    for period,lo,hi in (("all","2010-03-11","9999-12-31"),("early","2010-03-11","2013-12-31"),("2014_2021","2014-01-01","2021-12-31"),("2022_2026","2022-01-01","9999-12-31")):
+        aa1=a[(a.signal>=lo)&(a.signal<=hi)]
+        for h in horizons:
+            valid=aa1.dropna(subset=[f"ret{h}"]); x=valid[f"ret{h}"]
+            fs.append(dict(scope=scope,model=model,period=period,horizon=h,signals=len(aa1),n=len(x),mean=x.mean(),median=x.median(),win=(x>0).mean(),mae=valid[f"mae{h}"].mean(),worst=valid[f"mae{h}"].min(),trough_lag=valid.signal_minus_trough_days.median()))
+fstats=pd.DataFrame(fs)
+fstats.to_csv(out/"SOXL_VIX_final_candidates_summary.csv",index=False)
+print("FINAL COMMON COMPARISON")
+print(fstats[(fstats.scope=="common")&(fstats.period=="all")].to_string(index=False))
+print("FINAL ALL AVAILABLE COMPARISON")
+print(fstats[(fstats.scope=="all_available")&(fstats.period=="all")].to_string(index=False))
+print("FINAL PERIOD COMPARISON")
+print(fstats[(fstats.scope=="common")&(fstats.period!="all")&(fstats.horizon==20)].to_string(index=False))
+print("FINAL ALL EVENTS")
+print(fr[fr.scope=="common"].to_string(index=False))
+print("FINAL LIVE")
+print("latest weekly",ww.index[-1], "z26",z26.iloc[-1],"z200",z200.iloc[-1])
+for label,ev in (("A",ae),("B",be)):
+    print(label,"recent episodes",[(str(q.index[i].date()),str(q.index[t].date()) if t is not None else None) for i,t in ev if i>=len(q)-100])
+for name,seq in raw.items():
+    print(name,"recent raw", [str(q.index[t].date()) for t in seq if t>=len(q)-100],"recent eligible",[str(q.index[t].date()) for t in cooldown([u for u in seq if u>=shared]) if t>=len(q)-100])
+print("FINAL LIMITATION: retrospective candidates; calendar split is not true untouched forward validation.")
