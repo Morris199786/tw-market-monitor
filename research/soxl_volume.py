@@ -17,6 +17,12 @@ def fetch(symbol):
     d=yf.Ticker(symbol).history(start="2010-03-11",end=(expected[-1]+pd.Timedelta(days=1)).strftime("%Y-%m-%d"),auto_adjust=False,actions=True,raise_errors=True)
     d.index=d.index.tz_localize(None).normalize()
     d=d.loc[d.index<=expected[-1]]
+    if symbol == "^VIX":
+        if d.index.has_duplicates:
+            raise RuntimeError("VIX duplicate dates")
+        extra=d.index.difference(expected)
+        print("VIX non-SOX-session dates excluded:",extra.tolist())
+        d=d.loc[d.index.isin(expected)].copy()
     if d.index.has_duplicates or not expected.equals(d.index):
         raise RuntimeError(f"{symbol}: missing sessions {expected.difference(d.index).tolist()[:20]}, extra {d.index.difference(expected).tolist()[:20]}")
     if d[["Open","High","Low","Close","Volume"]].isna().any().any():
