@@ -76,36 +76,36 @@
           "impact": "利多",
           "title": "AWS C9a採用第六代EPYC，CPU推論效能最高提升37%",
           "analysis": "AMD於11/30確認AWS新一代C9a運算型執行個體採用Zen 6架構第六代EPYC，目前開放客戶預覽。AWS宣稱相較C8a，CPU推論最高快37%，一般運算與影片編碼最高提升20%。AMD明示未自行驗證AWS的測試結果。\n\n基本面：AI需求不只來自GPU，CPU亦可承擔部分推論及資料處理工作，有利AMD伺服器CPU產品滲透。這不是與GPU的效能比較，也尚未全面商用，未披露採購金額。觀察正式上市、客戶採用率與實際工作負載效能。",
-          "tables": [
-            {
-              "title": "C9a相較C8a（AWS宣稱最高改善）",
-              "columns": [
-                "工作負載",
-                "改善"
-              ],
-              "rows": [
-                [
-                  "CPU AI推論",
-                  "37%"
-                ],
-                [
-                  "一般運算",
-                  "20%"
-                ],
-                [
-                  "影片編碼",
-                  "20%"
-                ]
-              ]
-            }
-          ],
+          "tables": [],
           "sources": [
             {
               "title": "AMD 官方新聞室 11/30",
               "url": "https://newsroom.amd.com/news/6th-gen-epyc-power-amazon-ec2-c9a-instance-preview/"
             }
           ],
-          "dedup_key": "2026-11-30-amd-c9a"
+          "dedup_key": "2026-11-30-amd-c9a",
+          "charts": [
+            {
+              "type": "bar",
+              "orientation": "horizontal",
+              "title": "C9a相較C8a（AWS宣稱最高改善）",
+              "unit": "%",
+              "points": [
+                {
+                  "label": "CPU AI推論",
+                  "value": 37
+                },
+                {
+                  "label": "一般運算",
+                  "value": 20
+                },
+                {
+                  "label": "影片編碼",
+                  "value": 20
+                }
+              ]
+            }
+          ]
         },
         {
           "tickers": [
