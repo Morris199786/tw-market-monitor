@@ -475,6 +475,9 @@ function render() {
   let n=0;
   for (const [day, group] of grouped) {
     if (n >= limit) break;
+    // Within each date in the Taiwan broker tab, foreign research precedes business PDFs.
+    // Preserve the existing newest-analysis-first order within each source group.
+    if (broker()) group.sort((a,b) => Number(b.source_kind==='broker')-Number(a.source_kind==='broker') || compareReportDate(a,b));
     const details=document.createElement('details');details.className='report-date-group rm-date-group';
     if (query || selectedDay || n===0) details.open=true;
     const head=document.createElement('summary');head.className='report-date-head';
