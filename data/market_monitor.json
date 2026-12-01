@@ -17,17 +17,26 @@
       "missing_signals": 0
     },
     "2026": {
-      "sessions": 219,
-      "missing_data": 0,
-      "missing_signals": 0
+      "sessions": 220,
+      "missing_data": 1,
+      "missing_signals": 1
     }
   },
   "calendar_complete": true,
-  "complete": true,
-  "pending": [],
-  "updated_at": "2026-11-30T23:18+08:00",
-  "as_of_date": "2026-11-30",
-  "errors": [],
+  "complete": false,
+  "pending": [
+    {
+      "date": "2026-12-01",
+      "fields": [
+        "margin"
+      ]
+    }
+  ],
+  "updated_at": "2026-12-01T19:21+08:00",
+  "as_of_date": "2026-12-01",
+  "errors": [
+    "2026-12-01 margin：ValueError: 很抱歉，沒有符合條件的資料"
+  ],
   "raw": [
     {
       "date": "2023-11-01",
@@ -5593,6 +5602,11 @@
       "foreign": 342.5463083,
       "margin": 431064581000.0,
       "margin_previous": 430171978000.0
+    },
+    {
+      "date": "2026-12-01",
+      "index": 41540.04,
+      "foreign": 16.98185646
     }
   ],
   "rows": [
@@ -16491,6 +16505,19 @@
       "foreign_light": "red",
       "margin_light": "normal",
       "intersection": "normal"
+    },
+    {
+      "date": "2026-12-01",
+      "index": 41540.04,
+      "foreign": 16.98185646,
+      "relative": null,
+      "z": 0.32177069623179144,
+      "p10": 0.9160257637466487,
+      "relative5": null,
+      "relative20": null,
+      "foreign_light": "red",
+      "margin_light": null,
+      "intersection": null
     }
   ],
   "scope": "上市全市場；外資及陸資不含外資自營商；融資金額餘額；加權指數",
