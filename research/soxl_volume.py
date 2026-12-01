@@ -166,3 +166,45 @@ for name,g in res.groupby("rule"):
 print("VIX CURRENT STATUS")
 print(q.tail(15).to_string())
 print("VIX EVENTS", [str(q.index[i].date()) for i in events])
+
+# Predeclared threshold sensitivity; no SOX price filters.
+# Compare same causal 60-session quiet-period definition at each threshold.
+grid=[]
+for threshold in (3,3.5,4,4.5,5,5.5,6):
+    ss=[s.index.get_loc(x) for x in w.loc[w.tv_z_200>=threshold,"last_session"]]
+    ee=[i for k,i in enumerate(ss) if k==0 or i-ss[k-1]>60]
+    for rule in ("direct","vix_down3","vix_drop10","vix_drop15","vix_drop20","vix_drop25"):
+        for i in ee:
+            def qualifies(t):
+                if rule=="direct": return True
+                if rule=="vix_down3": return bool(q.vix_down3.iloc[t])
+                drop=int(rule.replace("vix_drop",""))/100
+                return q.vix_drop10.iloc[t]<=-drop and q.vix.iloc[t]<q.vix_ma5.iloc[t]
+            t=next((t for t in range(i,min(i+21,len(q))) if qualifies(t)),None)
+            row={"threshold":threshold,"rule":rule,"event":str(q.index[i].date()),"signal":str(q.index[t].date()) if t is not None else None,"delay":t-i if t is not None else None,"pending":t is None and i+20>=len(q)}
+            if t is not None and t+1<len(q):
+                e=t+1; price=q.open.iloc[e]
+                row.update(entry=str(q.index[e].date()),vix=q.vix.iloc[t])
+                for h in (5,10,20,60):
+                    if e+h-1<len(q):
+                        row[f"ret{h}"]=q.sox.iloc[e+h-1]/price-1
+                        row[f"mae{h}"]=min(0,s.Low.iloc[e:e+h].min()/price-1)
+            grid.append(row)
+g=pd.DataFrame(grid)
+g.to_csv(out/"SOXL_VIX_threshold_events.csv",index=False)
+stats=[]
+for (z,rule),a in g.groupby(["threshold","rule"]):
+    row={"threshold":z,"rule":rule,"events":len(a),"triggered":a.signal.notna().sum(),"pending":int(a.pending.sum()),"mean_delay":a.delay.mean()}
+    for h in (5,10,20,60):
+        x=a[f"ret{h}"].dropna()
+        row.update({f"n{h}":len(x),f"mean{h}":x.mean(),f"median{h}":x.median(),f"win{h}":(x>0).mean(),f"mae{h}":a[f"mae{h}"].mean(),f"worst_mae{h}":a[f"mae{h}"].min()})
+    stats.append(row)
+stats=pd.DataFrame(stats)
+stats.to_csv(out/"SOXL_VIX_threshold_summary.csv",index=False)
+print("THRESHOLD GRID SUMMARY")
+print(stats[["threshold","rule","events","triggered","n20","mean20","win20","mae20","n60","mean60","win60","mae60"]].to_string(index=False))
+print("THRESHOLD GRID CURRENT")
+print(g.loc[g.event>="2026-10-01",["threshold","rule","event","signal","entry","pending"]].to_string(index=False))
+# Sensitivity by crisis/year, not an out-of-sample optimization.
+g["event_year"]=g.event.str[:4]
+g.to_csv(out/"SOXL_VIX_threshold_events.csv",index=False)
