@@ -12,17 +12,19 @@
     "tw-feature-order-v4";
 
   const DEFAULT_ORDER = [
-    "heat",
     "reports",
+    "heat",
     "selfReports",
     "flows",
     "etfFlow",
+    "marketMonitor",
+    "holders",
     "usInsider",
     "volume",
     "turnover",
     "marginLending",
+    "patterns",
     "ai",
-    "holders",
     "monthlyRevenue"
   ];
 
@@ -320,15 +322,21 @@
       readOrder();
 
     if (saved) {
-
-      applyOrder(
-        saved
-      );
-
+      // Migrate only the two moved cards once; preserve other custom positions.
+      let order = saved;
+      try {
+        const marker = "tw-feature-order-20261202-moved";
+        if (!localStorage.getItem(marker)) {
+          order = saved.filter(id => id !== "marketMonitor" && id !== "holders");
+          const at = order.indexOf("etfFlow");
+          order.splice(at < 0 ? order.length : at + 1, 0, "marketMonitor", "holders");
+          saveOrder(order);
+          localStorage.setItem(marker, "1");
+        }
+      } catch (_) {}
+      applyOrder(order);
     } else {
-
-      updateCardNumbers();
-
+      applyOrder(DEFAULT_ORDER);
     }
   }
 
@@ -2191,6 +2199,18 @@ document.createElement(
     ensureUI();
 
     restoreSavedOrder();
+
+    // Distinct outline symbols, matching existing feature-icon styling.
+    const icons = {
+      etfFlow: '<circle cx="12" cy="12" r="9"></circle><path d="M12 3v9h9M12 12l-6.4 6.4"></path>',
+      usInsider: '<circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"></path>',
+      marginLending: '<path d="M4 7h16M4 12h16M4 17h16"></path><circle cx="8" cy="7" r="2"></circle><circle cx="16" cy="12" r="2"></circle><circle cx="10" cy="17" r="2"></circle>',
+      turnover: '<path d="M4 5h16M4 12h12M4 19h8"></path>'
+    };
+    for (const [id, paths] of Object.entries(icons)) {
+      const icon = rail.querySelector('[data-feature="' + id + '"] .feature-icon');
+      if (icon) icon.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + paths + '</svg>';
+    }
 
     bindGlobalPointerEvents();
 
