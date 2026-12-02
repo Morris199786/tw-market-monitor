@@ -1229,7 +1229,7 @@ function getTwBreadth() {
     <div class="mm-composite-scroll" tabindex="0" role="region" aria-label="每日綜合原始指標，左右滑動，頁面上下捲動">
       <table class="mm-composite-table"><thead><tr>
         <th scope="col">日期／燈號<br>綜合分數</th>
-        <th scope="col" data-futures-col hidden>外資期貨淨部位<small>口數／FZ14加減分</small></th>
+        <th scope="col" data-futures-col hidden>外資期貨淨部位<small>口數／日變化</small></th>
         <th scope="col">外資日<br>買賣超（億）</th>
         <th scope="col">融資日增減 <span class="mm-unit">億元</span><small>上市／上櫃、相對大盤</small></th>
         <th scope="col">20 日<br>市場廣度</th>
@@ -1547,7 +1547,16 @@ function getTwBreadth() {
     const available=funds.filter(r=>r.date.startsWith(compYear.value)).map(r=>r.date.slice(5,7));
     compMonth.value=(y===compYear.value&&months.includes(m))?m:(available.at(-1)||'01');
     const selected=funds.filter(r=>r.date.startsWith(compYear.value+'-'+compMonth.value));
-    const showFutures=selected.some(f=>twRiskByDate.get(f.date)?.futuresReady);
+    // Compare adjacent trading sessions across the entire calendar, never across a missing futures record.
+    const validFuturesNet=date=>{
+      const p=twFuturesArchive[date];
+      return p&&Number.isInteger(p.long)&&Number.isInteger(p.short)&&p.long>=0&&p.short>=0&&p.net===p.long-p.short?p.net:null;
+    };
+    const futuresDaily=new Map(funds.map((f,i)=>{
+      const net=validFuturesNet(f.date),prior=i?validFuturesNet(funds[i-1].date):null;
+      return [f.date,{net,change:Number.isFinite(net)&&Number.isFinite(prior)?net-prior:null}];
+    }));
+    const showFutures=selected.some(f=>Number.isFinite(futuresDaily.get(f.date)?.net));
     composite.querySelector('[data-futures-col]').hidden=!showFutures;
     const colCount=[...composite.querySelectorAll('.mm-composite-table thead th')].filter(th=>!th.hidden).length;
     compBody.replaceChildren();let calculated=0;
@@ -1575,9 +1584,21 @@ function getTwBreadth() {
       if(showFutures){
         const t=r?.futures;
         const fresh=!!(t&&(t.fz||t.acc||t.div||t.cashDiv));
-        const td=appendCell(tr,t?.net,0,' 口',fresh?'mm-cbad':t?.add?'mm-cwarn':'');
-        if(t)td.append(h('small','mm-futures-adjust',(t.add-t.sub>0?'+':'')+(t.add-t.sub)+' 分'+(fresh?'｜惡化':t.add?'｜警戒延續':'')));
-        else td.append(h('small','mm-futures-adjust','未納入'));
+        const daily=futuresDaily.get(d),change=daily?.change;
+        const td=appendCell(tr,daily?.net,0,' 口',fresh?'mm-cbad':t?.add?'mm-cwarn':'');
+        td.classList.add('mm-futures-cell');
+        if(Number.isFinite(daily?.net)){
+          const tone=Number.isFinite(change)?change>0?'is-up':change<0?'is-down':'':'';
+          const value=Number.isFinite(change)?(change>0?'+':'')+rawNum(change,0,''):'—';
+          const line=h('div','mm-futures-daily');
+          line.append(h('span','mm-futures-label','日變化'),h('span','mm-futures-delta '+tone,value));
+          td.append(line);
+        }
+        const adjustment=t?t.add-t.sub:0;
+        if(fresh||t?.add||adjustment!==0){
+          const status=fresh?'異常惡化':t.add?'警戒延續':'回補';
+          td.append(h('small','mm-futures-adjust '+(fresh?'is-alert':t.add?'is-hold':'is-up'),status+' '+(adjustment>0?'+':'')+adjustment+'分'));
+        }else if(!t&&Number.isFinite(daily?.net))td.append(h('small','mm-futures-adjust','未納入評分'));
       }
       appendCell(tr,f.foreign,2,'',colorLight(f.foreign_light));
       const tw=billionChange(f.twseMargin,f.twseMarginPrevious);
