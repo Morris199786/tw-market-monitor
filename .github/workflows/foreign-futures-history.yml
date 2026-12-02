@@ -1,0 +1,50 @@
+name: Foreign TX futures history
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/foreign-futures-history.yml'
+      - 'scripts/update_foreign_futures.py'
+  schedule:
+    - cron: '35 11 * * 1-5'
+permissions:
+  contents: write
+concurrency:
+  group: foreign-futures-history
+  cancel-in-progress: false
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch and validate TX foreign positions
+        env:
+          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+        run: python scripts/update_foreign_futures.py
+      - name: Preserve archive even if calendar gaps remain
+        if: ${{ always() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          file=data/history/foreign-futures-tx.json
+          test -f "$file" || exit 1
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "$file"
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'data: archive TX foreign futures positions'
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep "$attempt"
+          done
+          exit 1
