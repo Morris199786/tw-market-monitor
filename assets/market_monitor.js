@@ -844,13 +844,15 @@ function getTwBreadth() {
       button.type='button';button.setAttribute('aria-label','查看 '+row.name+' 指標解釋');
       button.append(el('span','us-info-icon','ⓘ'));
       button.addEventListener('click',()=>showIndicatorInfo(row.name));
-      th.append(button);if(row.sub)th.append(el('small','us-compact-sub',row.sub));th.append(el('small','us-row-date',row.date));tr.append(th);
+      const frequency=row.name==='FINRA 融資'?'月更':row.name.startsWith('CFTC ')||row.name==='槓桿基金淨部位占比'?'週更':'';
+      const dateLabel=row.date+(frequency?' · '+frequency:'');
+      th.append(button);if(row.sub)th.append(el('small','us-compact-sub',row.sub));th.append(el('small','us-row-date',dateLabel));tr.append(th);
       const valueCell=el('td','us-table-value',row.value);for(const v of row.valueLines||[])valueCell.append(el('small','us-row-date',v));tr.append(valueCell);
       const ch=el('td','us-table-change');
       if(row.changeLines){
         for(const [label,value] of row.changeLines){const line=el('div','us-change-line');line.append(el('span','',label),el('b','',value));ch.append(line);}
       }else ch.textContent=row.change;
-      tr.append(ch,el('td','us-table-date',row.date));
+      tr.append(ch,el('td','us-table-date',dateLabel));
       target.append(tr);
     }
   }
