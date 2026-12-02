@@ -2,6 +2,98 @@
   "reports": [
     {
       "date": "2026-12-02",
+      "session": "pre",
+      "updated_at": "2026-12-02T12:57:18Z",
+      "events": [
+        {
+          "tickers": [
+            "MRVL",
+            "LITE"
+          ],
+          "sector": "AI 晶片／光通訊",
+          "kind": "財測／併購補充",
+          "impact": "觀察",
+          "title": "Marvell FY2028營收目標由200億上修至逾220億美元",
+          "analysis": "12/2 Reuters補充前場財報未列出的年度展望：Marvell將FY2028營收目標由200億美元上修至逾220億美元，預期下一年度客製晶片業務規模超過翻倍。Barron's另報導合併Lumentum後FY2031營收協同效益目標為110億美元。\n\n基本面：年度營收目標至少提高10%，顯示客製ASIC與互連需求強於先前預期。但110億美元是合併協同效益目標，不是已取得訂單；1150億美元全股票交易仍面臨股東與監管審批、稀釋及整合風險。",
+          "charts": [
+            {
+              "type": "bar",
+              "orientation": "horizontal",
+              "title": "FY2028營收目標（新目標為下限）",
+              "unit": "億美元",
+              "points": [
+                {
+                  "label": "原目標",
+                  "value": 200
+                },
+                {
+                  "label": "新目標下限",
+                  "value": 220
+                }
+              ]
+            }
+          ],
+          "sources": [
+            {
+              "title": "Reuters｜12/2",
+              "url": "https://www.reuters.com/technology/marvell-forecasts-quarterly-revenue-above-estimates-2026-12-01/"
+            },
+            {
+              "title": "Barron's｜12/2",
+              "url": "https://www.barrons.com/articles/marvell-earnings-stock-price-6ec14806"
+            }
+          ],
+          "dedup_key": "2026-12-02-mrvl-fy28-detail"
+        },
+        {
+          "tickers": [
+            "AVGO",
+            "ORCL"
+          ],
+          "sector": "AI 晶片／資料中心",
+          "kind": "潛在客戶部署",
+          "impact": "觀察",
+          "title": "OpenAI洽談300MW自研Jalapeno晶片部署",
+          "analysis": "12/2 Reuters引述The Information報導，OpenAI正與SoftBank支持的SB Energy洽談，在擬租用的資料中心部署約300MW自研Jalapeno AI晶片。\n\n基本面：若落實，代表自研ASIC可能進入大型商用算力部署，對客製晶片、記憶體、互連及供電需求具有正面意義，也可能增加GPU以外的算力選擇。但目前只是洽談，未確認最終合約、晶片數量、供應商分配或交付時程；不能據此認定AVGO或ORCL取得新增訂單。",
+          "sources": [
+            {
+              "title": "Reuters｜12/2",
+              "url": "https://www.reuters.com/business/media-telecom/openai-talks-put-its-jalapeo-ai-chips-sb-energy-data-center-information-reports-2026-12-02/"
+            }
+          ],
+          "dedup_key": "2026-12-02-openai-jalapeno"
+        },
+        {
+          "tickers": [
+            "AMZN",
+            "MSFT",
+            "GOOGL"
+          ],
+          "sector": "CSP／AI 軟體",
+          "kind": "產品／競爭",
+          "impact": "利多",
+          "title": "AWS推出開放權重Ergo模型及AI代理基礎設施",
+          "analysis": "AWS於12/1 re:Invent公布Amazon Ergo、AWS Greenlight，以及Bedrock、Graviton5與Trainium的新功能，針對AI代理的大規模運行、成本與治理。Ergo 1.0開放權重授權自12/1生效。\n\n基本面：AWS將模型、CPU、自研加速器與代理管理工具整合，有機會增加企業工作負載及雲端使用量，也加劇與Microsoft、Google的競爭。新功能並非新增採購合約，未公布相關收入或客戶承諾金額。",
+          "sources": [
+            {
+              "title": "AWS官方re:Invent公告｜12/1",
+              "url": "https://aws.amazon.com/blogs/aws/category/events/reinvent/"
+            },
+            {
+              "title": "AWS Ergo授權文件｜12/1",
+              "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0-license.html"
+            }
+          ],
+          "dedup_key": "2026-12-01-aws-ergo"
+        }
+      ],
+      "coverage": {
+        "verified_events": 3,
+        "limitations": "已讀取最新16族群設定及前場報告，進行多族群批次搜尋；未完成逐檔正常時段、盤後及盤前行情反查。前場已刊登財報僅補充新年度目標及協同效益。"
+      }
+    },
+    {
+      "date": "2026-12-02",
       "session": "post",
       "updated_at": "2026-12-02T00:00:00Z",
       "events": [
@@ -1124,6 +1216,9 @@
     "2026-11-30-spcx-grok-build",
     "2026-12-01-aehr-openlight",
     "2026-12-01-megaspeed-records",
-    "2026-12-01-trainium-external-test"
+    "2026-12-01-trainium-external-test",
+    "2026-12-02-mrvl-fy28-detail",
+    "2026-12-02-openai-jalapeno",
+    "2026-12-01-aws-ergo"
   ]
 }
