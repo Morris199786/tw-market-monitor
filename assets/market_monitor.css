@@ -930,7 +930,7 @@ html[data-theme="dark"] #marketMonitor .mm-rebound-trigger.is-confirmed{backgrou
 
 /* FZ14 market monitor additions: keep existing daily-table columns and mobile layout. */
 #marketMonitor [data-futures-col][hidden]{display:none!important}
-#marketMonitor .mm-composite-table [data-futures-col],#marketMonitor .mm-composite-table:has([data-futures-col]:not([hidden])) tbody td:last-child{width:132px!important;min-width:132px!important}
+#marketMonitor .mm-composite-table [data-futures-col],#marketMonitor .mm-composite-table tbody td.mm-futures-cell{width:132px!important;min-width:132px!important}
 #marketMonitor .mm-futures-adjust{display:block;margin-top:4px;font-size:10px;color:var(--muted)}
 #marketMonitor .mm-fz14-performance{margin:14px 0 18px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 #marketMonitor .mm-fz14-performance:empty{display:none}
@@ -944,3 +944,18 @@ html[data-theme="dark"] #marketMonitor .mm-rebound-trigger.is-confirmed{backgrou
 #marketMonitor .mm-fz14-better{color:#16835d;font-weight:750}
 html[data-theme="dark"] #marketMonitor .mm-fz14-better{color:#78d7b1}
 @media(max-width:720px){#marketMonitor .mm-fz14-compare-table{font-size:11px}#marketMonitor .mm-fz14-compare-table :is(th,td){padding:7px 3px}}
+
+/* Foreign futures: compact, right-aligned daily change, independent of risk background. */
+#marketMonitor .mm-composite-table .mm-futures-cell{padding:8px 10px!important;text-align:right!important;font-variant-numeric:tabular-nums}
+#marketMonitor .mm-futures-cell .mm-table-value{font-size:13px;font-weight:700;line-height:1.35}
+#marketMonitor .mm-futures-daily{display:flex;justify-content:flex-end;align-items:baseline;gap:6px;margin-top:3px;white-space:nowrap;font-size:11px;line-height:1.35}
+#marketMonitor .mm-futures-label{color:var(--muted);font-weight:500}
+#marketMonitor .mm-futures-delta{font-weight:650;color:var(--muted)}
+#marketMonitor .mm-futures-cell .is-up{color:#11794f!important}
+#marketMonitor .mm-futures-cell .is-down,#marketMonitor .mm-futures-cell .is-alert{color:#ac303f!important}
+#marketMonitor .mm-futures-cell .is-hold{color:#92630a!important}
+#marketMonitor .mm-futures-cell .mm-futures-adjust{margin-top:3px;font-size:11px;line-height:1.3;white-space:nowrap;font-weight:600}
+html[data-theme="dark"] #marketMonitor .mm-futures-cell .is-up{color:#72dcae!important}
+html[data-theme="dark"] #marketMonitor .mm-futures-cell :is(.is-down,.is-alert){color:#f098a2!important}
+html[data-theme="dark"] #marketMonitor .mm-futures-cell .is-hold{color:#f0c65f!important}
+@media(max-width:720px){#marketMonitor .mm-composite-table :is([data-futures-col],tbody td.mm-futures-cell){width:122px!important;min-width:122px!important;padding:8px!important}#marketMonitor .mm-futures-daily{gap:4px}}
