@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-02T08:20+08:00",
+  "updated_at": "2026-12-02T09:23+08:00",
   "monitor_start_date": "2026-09-26",
   "filter_version": "2026-11-23-v42-mops-blocks-and-corrections",
   "source_mode": "MOPS daily broad primary + direct self-report keyword + official feed ticker company-rescue additive fallback; Telegram only",
@@ -2691,7 +2691,7 @@
           "mode": "daily_broad",
           "base": "https://mopsov.twse.com.tw",
           "payload": 2,
-          "error": "SSLError(MaxRetryError(\"HTTPSConnectionPool(host='mopsov.twse.com.tw', port=443): Max retries exceeded with url: /mops/web/ajax_t05st01 (Caused by SSLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)')))\"))"
+          "error": "ConnectionError(MaxRetryError('HTTPSConnectionPool(host=\\'mopsov.twse.com.tw\\', port=443): Max retries exceeded with url: /mops/web/ajax_t05st01 (Caused by NewConnectionError(\"HTTPSConnection(host=\\'mopsov.twse.com.tw\\', port=443): Failed to establish a new connection: [Errno 111] Connection refused\"))'))"
         },
         {
           "mode": "daily_broad",
@@ -2711,7 +2711,7 @@
           "mode": "direct_self_report_keyword",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自行結算",
-          "error": "SSLError(MaxRetryError(\"HTTPSConnectionPool(host='mopsov.twse.com.tw', port=443): Max retries exceeded with url: /mops/web/ajax_t05st01 (Caused by SSLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)')))\"))"
+          "error": "ConnectionError(MaxRetryError('HTTPSConnectionPool(host=\\'mopsov.twse.com.tw\\', port=443): Max retries exceeded with url: /mops/web/ajax_t05st01 (Caused by NewConnectionError(\"HTTPSConnection(host=\\'mopsov.twse.com.tw\\', port=443): Failed to establish a new connection: [Errno 111] Connection refused\"))'))"
         },
         {
           "mode": "direct_self_report_keyword",
@@ -2723,8 +2723,7 @@
           "mode": "direct_self_report_keyword",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自行結算",
-          "rows": 0,
-          "hits": 0
+          "error": "ConnectionError(MaxRetryError('HTTPSConnectionPool(host=\\'mopsov.twse.com.tw\\', port=443): Max retries exceeded with url: /mops/web/ajax_t05st01 (Caused by NewConnectionError(\"HTTPSConnection(host=\\'mopsov.twse.com.tw\\', port=443): Failed to establish a new connection: [Errno 111] Connection refused\"))'))"
         },
         {
           "mode": "direct_self_report_keyword",
@@ -2751,13 +2750,15 @@
           "mode": "direct_self_report_keyword",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自行結算損益",
-          "error": "SSLError(MaxRetryError(\"HTTPSConnectionPool(host='mopsov.twse.com.tw', port=443): Max retries exceeded with url: /mops/web/ajax_t05st01 (Caused by SSLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)')))\"))"
+          "rows": 4,
+          "hits": 0
         },
         {
           "mode": "direct_self_report_keyword",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自行結算損益",
-          "error": "SSLError(MaxRetryError(\"HTTPSConnectionPool(host='mopsov.twse.com.tw', port=443): Max retries exceeded with url: /mops/web/ajax_t05st01 (Caused by SSLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)')))\"))"
+          "rows": 4,
+          "hits": 0
         },
         {
           "mode": "direct_self_report_keyword",
@@ -2805,7 +2806,7 @@
         {
           "mode": "company_rescue",
           "ticker": "1225",
-          "base": "https://mops.twse.com.tw",
+          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -2829,7 +2830,7 @@
         {
           "mode": "company_rescue",
           "ticker": "1463",
-          "base": "https://mops.twse.com.tw",
+          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -2925,7 +2926,7 @@
         {
           "mode": "company_rescue",
           "ticker": "2031",
-          "base": "https://mopsov.twse.com.tw",
+          "base": "https://mops.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -2933,7 +2934,7 @@
         {
           "mode": "company_rescue",
           "ticker": "2107",
-          "base": "https://mops.twse.com.tw",
+          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -2941,7 +2942,7 @@
         {
           "mode": "company_rescue",
           "ticker": "2247",
-          "base": "https://mopsov.twse.com.tw",
+          "base": "https://mops.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -2949,7 +2950,7 @@
         {
           "mode": "company_rescue",
           "ticker": "2308",
-          "base": "https://mopsov.twse.com.tw",
+          "base": "https://mops.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -2957,7 +2958,7 @@
         {
           "mode": "company_rescue",
           "ticker": "2332",
-          "base": "https://mops.twse.com.tw",
+          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -2965,7 +2966,7 @@
         {
           "mode": "company_rescue",
           "ticker": "2337",
-          "base": "https://mops.twse.com.tw",
+          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -2989,9 +2990,10 @@
         {
           "mode": "company_rescue",
           "ticker": "2351",
+          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
-          "error": "https://mopsov.twse.com.tw:SSLError;https://mops.twse.com.tw:ConnectTimeout"
+          "error": ""
         },
         {
           "mode": "company_rescue",
@@ -3004,7 +3006,7 @@
         {
           "mode": "company_rescue",
           "ticker": "2383",
-          "base": "https://mopsov.twse.com.tw",
+          "base": "https://mops.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3028,7 +3030,7 @@
         {
           "mode": "company_rescue",
           "ticker": "2408",
-          "base": "https://mops.twse.com.tw",
+          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3044,10 +3046,9 @@
         {
           "mode": "company_rescue",
           "ticker": "2438",
-          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
-          "error": ""
+          "error": "https://mopsov.twse.com.tw:SSLError;https://mops.twse.com.tw:ConnectionError"
         },
         {
           "mode": "company_rescue",
@@ -3076,13 +3077,6 @@
         {
           "mode": "company_rescue",
           "ticker": "2484",
-          "rows": 0,
-          "hits": 0,
-          "error": "https://mopsov.twse.com.tw:SSLError;https://mops.twse.com.tw:ConnectTimeout"
-        },
-        {
-          "mode": "company_rescue",
-          "ticker": "2520",
           "base": "https://mops.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -3090,10 +3084,19 @@
         },
         {
           "mode": "company_rescue",
-          "ticker": "2534",
+          "ticker": "2520",
+          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
-          "error": "https://mopsov.twse.com.tw:SSLError;https://mops.twse.com.tw:ConnectTimeout"
+          "error": ""
+        },
+        {
+          "mode": "company_rescue",
+          "ticker": "2534",
+          "base": "https://mops.twse.com.tw",
+          "rows": 0,
+          "hits": 0,
+          "error": ""
         },
         {
           "mode": "company_rescue",
@@ -3146,7 +3149,7 @@
         {
           "mode": "company_rescue",
           "ticker": "2881",
-          "base": "https://mops.twse.com.tw",
+          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3154,7 +3157,7 @@
         {
           "mode": "company_rescue",
           "ticker": "2882",
-          "base": "https://mops.twse.com.tw",
+          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3162,7 +3165,7 @@
         {
           "mode": "company_rescue",
           "ticker": "2884",
-          "base": "https://mopsov.twse.com.tw",
+          "base": "https://mops.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3186,18 +3189,16 @@
         {
           "mode": "company_rescue",
           "ticker": "2892",
-          "base": "https://mops.twse.com.tw",
           "rows": 0,
           "hits": 0,
-          "error": ""
+          "error": "https://mopsov.twse.com.tw:SSLError;https://mops.twse.com.tw:ConnectionError"
         },
         {
           "mode": "company_rescue",
           "ticker": "3002",
-          "base": "https://mops.twse.com.tw",
           "rows": 0,
           "hits": 0,
-          "error": ""
+          "error": "https://mopsov.twse.com.tw:SSLError;https://mops.twse.com.tw:ConnectionError"
         },
         {
           "mode": "company_rescue",
@@ -3210,7 +3211,7 @@
         {
           "mode": "company_rescue",
           "ticker": "3044",
-          "base": "https://mops.twse.com.tw",
+          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3226,7 +3227,7 @@
         {
           "mode": "company_rescue",
           "ticker": "3050",
-          "base": "https://mopsov.twse.com.tw",
+          "base": "https://mops.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3234,10 +3235,9 @@
         {
           "mode": "company_rescue",
           "ticker": "3138",
-          "base": "https://mops.twse.com.tw",
           "rows": 0,
           "hits": 0,
-          "error": ""
+          "error": "https://mopsov.twse.com.tw:SSLError;https://mops.twse.com.tw:ConnectionError"
         },
         {
           "mode": "company_rescue",
@@ -3258,7 +3258,7 @@
         {
           "mode": "company_rescue",
           "ticker": "3557",
-          "base": "https://mops.twse.com.tw",
+          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3274,7 +3274,7 @@
         {
           "mode": "company_rescue",
           "ticker": "3703",
-          "base": "https://mops.twse.com.tw",
+          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3282,7 +3282,7 @@
         {
           "mode": "company_rescue",
           "ticker": "3711",
-          "base": "https://mops.twse.com.tw",
+          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3322,7 +3322,7 @@
         {
           "mode": "company_rescue",
           "ticker": "4764",
-          "base": "https://mopsov.twse.com.tw",
+          "base": "https://mops.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3330,7 +3330,7 @@
         {
           "mode": "company_rescue",
           "ticker": "4958",
-          "base": "https://mopsov.twse.com.tw",
+          "base": "https://mops.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3362,7 +3362,7 @@
         {
           "mode": "company_rescue",
           "ticker": "5880",
-          "base": "https://mopsov.twse.com.tw",
+          "base": "https://mops.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3402,7 +3402,7 @@
         {
           "mode": "company_rescue",
           "ticker": "6515",
-          "base": "https://mopsov.twse.com.tw",
+          "base": "https://mops.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3418,7 +3418,7 @@
         {
           "mode": "company_rescue",
           "ticker": "6641",
-          "base": "https://mops.twse.com.tw",
+          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3426,7 +3426,7 @@
         {
           "mode": "company_rescue",
           "ticker": "6674",
-          "base": "https://mops.twse.com.tw",
+          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3450,7 +3450,7 @@
         {
           "mode": "company_rescue",
           "ticker": "6854",
-          "base": "https://mops.twse.com.tw",
+          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3458,7 +3458,7 @@
         {
           "mode": "company_rescue",
           "ticker": "6869",
-          "base": "https://mopsov.twse.com.tw",
+          "base": "https://mops.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3482,14 +3482,15 @@
         {
           "mode": "company_rescue",
           "ticker": "7788",
+          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
-          "error": "https://mopsov.twse.com.tw:SSLError;https://mops.twse.com.tw:ConnectTimeout"
+          "error": ""
         },
         {
           "mode": "company_rescue",
           "ticker": "7795",
-          "base": "https://mops.twse.com.tw",
+          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3561,7 +3562,7 @@
         {
           "mode": "company_rescue",
           "ticker": "9917",
-          "base": "https://mopsov.twse.com.tw",
+          "base": "https://mops.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3627,7 +3628,8 @@
           "mode": "keyword_fallback",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "公布交易資訊標準",
-          "error": "SSLError(MaxRetryError(\"HTTPSConnectionPool(host='mopsov.twse.com.tw', port=443): Max retries exceeded with url: /mops/web/ajax_t05st01 (Caused by SSLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)')))\"))"
+          "rows": 4,
+          "hits": 0
         },
         {
           "mode": "keyword_fallback",
@@ -3638,12 +3640,6 @@
         {
           "mode": "keyword_fallback",
           "base": "https://mopsov.twse.com.tw",
-          "keyword": "公布交易資訊標準",
-          "error": "SSLError(MaxRetryError(\"HTTPSConnectionPool(host='mopsov.twse.com.tw', port=443): Max retries exceeded with url: /mops/web/ajax_t05st01 (Caused by SSLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)')))\"))"
-        },
-        {
-          "mode": "keyword_fallback",
-          "base": "https://mops.twse.com.tw",
           "keyword": "公布交易資訊標準",
           "rows": 0,
           "hits": 0
@@ -3659,13 +3655,15 @@
           "mode": "keyword_fallback",
           "base": "https://mops.twse.com.tw",
           "keyword": "公布交易資訊標準",
-          "error": "ConnectTimeout(MaxRetryError(\"HTTPSConnectionPool(host='mops.twse.com.tw', port=443): Max retries exceeded with url: /mops/web/ajax_t05st01 (Caused by ConnectTimeoutError(<HTTPSConnection(host='mops.twse.com.tw', port=443) at 0x76c74eb570b0>, 'Connection to mops.twse.com.tw timed out. (connect timeout=45)'))\"))"
+          "rows": 0,
+          "hits": 0
         },
         {
           "mode": "keyword_fallback",
-          "base": "https://mopsov.twse.com.tw",
-          "keyword": "財務業務",
-          "error": "SSLError(MaxRetryError(\"HTTPSConnectionPool(host='mopsov.twse.com.tw', port=443): Max retries exceeded with url: /mops/web/ajax_t05st01 (Caused by SSLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)')))\"))"
+          "base": "https://mops.twse.com.tw",
+          "keyword": "公布交易資訊標準",
+          "rows": 0,
+          "hits": 0
         },
         {
           "mode": "keyword_fallback",
@@ -3682,6 +3680,12 @@
         },
         {
           "mode": "keyword_fallback",
+          "base": "https://mopsov.twse.com.tw",
+          "keyword": "財務業務",
+          "error": "SSLError(MaxRetryError(\"HTTPSConnectionPool(host='mopsov.twse.com.tw', port=443): Max retries exceeded with url: /mops/web/ajax_t05st01 (Caused by SSLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)')))\"))"
+        },
+        {
+          "mode": "keyword_fallback",
           "base": "https://mops.twse.com.tw",
           "keyword": "財務業務",
           "rows": 0,
@@ -3723,8 +3727,7 @@
           "mode": "keyword_fallback",
           "base": "https://mops.twse.com.tw",
           "keyword": "近期財務",
-          "rows": 0,
-          "hits": 0
+          "error": "ConnectionError(MaxRetryError('HTTPSConnectionPool(host=\\'mops.twse.com.tw\\', port=443): Max retries exceeded with url: /mops/web/ajax_t05st01 (Caused by NewConnectionError(\"HTTPSConnection(host=\\'mops.twse.com.tw\\', port=443): Failed to establish a new connection: [Errno 111] Connection refused\"))'))"
         },
         {
           "mode": "keyword_fallback",
@@ -3737,7 +3740,20 @@
           "mode": "keyword_fallback",
           "base": "https://mops.twse.com.tw",
           "keyword": "近期財務",
-          "rows": 0,
+          "error": "ConnectionError(MaxRetryError('HTTPSConnectionPool(host=\\'mops.twse.com.tw\\', port=443): Max retries exceeded with url: /mops/web/ajax_t05st01 (Caused by NewConnectionError(\"HTTPSConnection(host=\\'mops.twse.com.tw\\', port=443): Failed to establish a new connection: [Errno 111] Connection refused\"))'))"
+        },
+        {
+          "mode": "keyword_fallback",
+          "base": "https://mopsov.twse.com.tw",
+          "keyword": "自結",
+          "rows": 4,
+          "hits": 0
+        },
+        {
+          "mode": "keyword_fallback",
+          "base": "https://mopsov.twse.com.tw",
+          "keyword": "自結",
+          "rows": 4,
           "hits": 0
         },
         {
@@ -3745,19 +3761,6 @@
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自結",
           "error": "SSLError(MaxRetryError(\"HTTPSConnectionPool(host='mopsov.twse.com.tw', port=443): Max retries exceeded with url: /mops/web/ajax_t05st01 (Caused by SSLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)')))\"))"
-        },
-        {
-          "mode": "keyword_fallback",
-          "base": "https://mopsov.twse.com.tw",
-          "keyword": "自結",
-          "error": "SSLError(MaxRetryError(\"HTTPSConnectionPool(host='mopsov.twse.com.tw', port=443): Max retries exceeded with url: /mops/web/ajax_t05st01 (Caused by SSLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)')))\"))"
-        },
-        {
-          "mode": "keyword_fallback",
-          "base": "https://mopsov.twse.com.tw",
-          "keyword": "自結",
-          "rows": 0,
-          "hits": 0
         },
         {
           "mode": "keyword_fallback",
@@ -3779,12 +3782,6 @@
           "keyword": "自結",
           "rows": 0,
           "hits": 0
-        },
-        {
-          "mode": "keyword_fallback",
-          "base": "https://mopsov.twse.com.tw",
-          "keyword": "自行結算",
-          "error": "SSLError(MaxRetryError(\"HTTPSConnectionPool(host='mopsov.twse.com.tw', port=443): Max retries exceeded with url: /mops/web/ajax_t05st01 (Caused by SSLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)')))\"))"
         },
         {
           "mode": "keyword_fallback",
@@ -3796,8 +3793,13 @@
           "mode": "keyword_fallback",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自行結算",
-          "rows": 0,
-          "hits": 0
+          "error": "SSLError(MaxRetryError(\"HTTPSConnectionPool(host='mopsov.twse.com.tw', port=443): Max retries exceeded with url: /mops/web/ajax_t05st01 (Caused by SSLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)')))\"))"
+        },
+        {
+          "mode": "keyword_fallback",
+          "base": "https://mopsov.twse.com.tw",
+          "keyword": "自行結算",
+          "error": "SSLError(MaxRetryError(\"HTTPSConnectionPool(host='mopsov.twse.com.tw', port=443): Max retries exceeded with url: /mops/web/ajax_t05st01 (Caused by SSLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)')))\"))"
         },
         {
           "mode": "keyword_fallback",
@@ -3817,7 +3819,13 @@
           "mode": "keyword_fallback",
           "base": "https://mops.twse.com.tw",
           "keyword": "自行結算",
-          "rows": 0,
+          "error": "ConnectionError(MaxRetryError('HTTPSConnectionPool(host=\\'mops.twse.com.tw\\', port=443): Max retries exceeded with url: /mops/web/ajax_t05st01 (Caused by NewConnectionError(\"HTTPSConnection(host=\\'mops.twse.com.tw\\', port=443): Failed to establish a new connection: [Errno 111] Connection refused\"))'))"
+        },
+        {
+          "mode": "keyword_fallback",
+          "base": "https://mopsov.twse.com.tw",
+          "keyword": "自行結算損益",
+          "rows": 4,
           "hits": 0
         },
         {
@@ -3830,20 +3838,14 @@
           "mode": "keyword_fallback",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自行結算損益",
-          "error": "SSLError(MaxRetryError(\"HTTPSConnectionPool(host='mopsov.twse.com.tw', port=443): Max retries exceeded with url: /mops/web/ajax_t05st01 (Caused by SSLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)')))\"))"
-        },
-        {
-          "mode": "keyword_fallback",
-          "base": "https://mopsov.twse.com.tw",
-          "keyword": "自行結算損益",
-          "error": "SSLError(MaxRetryError(\"HTTPSConnectionPool(host='mopsov.twse.com.tw', port=443): Max retries exceeded with url: /mops/web/ajax_t05st01 (Caused by SSLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)')))\"))"
+          "rows": 0,
+          "hits": 0
         },
         {
           "mode": "keyword_fallback",
           "base": "https://mops.twse.com.tw",
           "keyword": "自行結算損益",
-          "rows": 0,
-          "hits": 0
+          "error": "ConnectionError(MaxRetryError('HTTPSConnectionPool(host=\\'mops.twse.com.tw\\', port=443): Max retries exceeded with url: /mops/web/ajax_t05st01 (Caused by NewConnectionError(\"HTTPSConnection(host=\\'mops.twse.com.tw\\', port=443): Failed to establish a new connection: [Errno 111] Connection refused\"))'))"
         },
         {
           "mode": "keyword_fallback",
@@ -3875,7 +3877,8 @@
           "mode": "keyword_fallback",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "近期股價異常",
-          "error": "SSLError(MaxRetryError(\"HTTPSConnectionPool(host='mopsov.twse.com.tw', port=443): Max retries exceeded with url: /mops/web/ajax_t05st01 (Caused by SSLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)')))\"))"
+          "rows": 0,
+          "hits": 0
         },
         {
           "mode": "keyword_fallback",
@@ -3902,7 +3905,7 @@
           "mode": "keyword_fallback",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "股價異常",
-          "error": "ConnectTimeout(MaxRetryError(\"HTTPSConnectionPool(host='mopsov.twse.com.tw', port=443): Max retries exceeded with url: /mops/web/ajax_t05st01 (Caused by ConnectTimeoutError(<HTTPSConnection(host='mopsov.twse.com.tw', port=443) at 0x76c74eb55280>, 'Connection to mopsov.twse.com.tw timed out. (connect timeout=45)'))\"))"
+          "error": "SSLError(MaxRetryError(\"HTTPSConnectionPool(host='mopsov.twse.com.tw', port=443): Max retries exceeded with url: /mops/web/ajax_t05st01 (Caused by SSLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)')))\"))"
         },
         {
           "mode": "keyword_fallback",
@@ -3941,20 +3944,20 @@
           "mode": "keyword_fallback",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "投資人區別瞭解",
-          "error": "ConnectTimeout(MaxRetryError(\"HTTPSConnectionPool(host='mopsov.twse.com.tw', port=443): Max retries exceeded with url: /mops/web/ajax_t05st01 (Caused by ConnectTimeoutError(<HTTPSConnection(host='mopsov.twse.com.tw', port=443) at 0x76c74eb565d0>, 'Connection to mopsov.twse.com.tw timed out. (connect timeout=45)'))\"))"
+          "error": "SSLError(MaxRetryError(\"HTTPSConnectionPool(host='mopsov.twse.com.tw', port=443): Max retries exceeded with url: /mops/web/ajax_t05st01 (Caused by SSLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)')))\"))"
         },
         {
           "mode": "keyword_fallback",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "投資人區別瞭解",
-          "error": "ReadTimeout(ReadTimeoutError(\"HTTPSConnectionPool(host='mopsov.twse.com.tw', port=443): Read timed out. (read timeout=45)\"))"
-        },
-        {
-          "mode": "keyword_fallback",
-          "base": "https://mopsov.twse.com.tw",
-          "keyword": "投資人區別瞭解",
-          "rows": 0,
+          "rows": 4,
           "hits": 0
+        },
+        {
+          "mode": "keyword_fallback",
+          "base": "https://mopsov.twse.com.tw",
+          "keyword": "投資人區別瞭解",
+          "error": "SSLError(MaxRetryError(\"HTTPSConnectionPool(host='mopsov.twse.com.tw', port=443): Max retries exceeded with url: /mops/web/ajax_t05st01 (Caused by SSLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)')))\"))"
         },
         {
           "mode": "keyword_fallback",
@@ -3987,8 +3990,7 @@
           "mode": "keyword_fallback",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "投資人區別了解",
-          "rows": 4,
-          "hits": 0
+          "error": "SSLError(MaxRetryError(\"HTTPSConnectionPool(host='mopsov.twse.com.tw', port=443): Max retries exceeded with url: /mops/web/ajax_t05st01 (Caused by SSLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1011)')))\"))"
         },
         {
           "mode": "keyword_fallback",
