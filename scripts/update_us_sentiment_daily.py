@@ -9,6 +9,9 @@ import io
 import json
 import math
 import os
+import re
+import html
+from urllib.parse import urlencode
 import sys
 import time
 import urllib.request
@@ -48,29 +51,29 @@ def number(value):
         return None
 
 
-def download(url):
+def download(url, *, attempts=3, timeout=40, allow_html=False):
     last = None
-    for attempt in range(3):
+    for attempt in range(attempts):
         try:
             req = urllib.request.Request(url, headers={
                 'User-Agent': 'Mozilla/5.0 (compatible; MarketMonitor/1.0)',
                 'Accept': 'text/csv,text/plain,*/*',
             })
-            with urllib.request.urlopen(req, timeout=40) as response:
+            with urllib.request.urlopen(req, timeout=timeout) as response:
                 body = response.read(15_000_001)
-            if not body or len(body) > 15_000_000 or b'<html' in body[:300].lower():
+            if not body or len(body) > 15_000_000 or (not allow_html and b'<html' in body[:300].lower()):
                 raise ValueError('Invalid provider response')
             return body.decode('utf-8-sig')
         except (OSError, ValueError) as error:
             last = error
-            if attempt < 2:
-                time.sleep(attempt + 1)
+            if attempt < attempts - 1:
+                time.sleep(2 ** attempt)
     raise RuntimeError(str(last))
 
 
-def read_csv_recent(url, date_field, value_field, since, before, minimum=0, maximum=None):
+def read_csv_recent(url, date_field, value_field, since, before, minimum=0, maximum=None, **download_options):
     rows = {}
-    for r in csv.DictReader(io.StringIO(download(url))):
+    for r in csv.DictReader(io.StringIO(download(url, **download_options))):
         day = (r.get(date_field) or '').strip()[:10]
         if len(day) != 10 or not since <= day < before:
             continue
@@ -85,6 +88,67 @@ def read_csv_recent(url, date_field, value_field, since, before, minimum=0, maxi
     if not rows:
         raise ValueError('No valid recent rows from provider')
     return rows
+
+
+def fred_recent(sid, since, before):
+    """Use official endpoints only; never substitute a different spread."""
+    errors = []
+    candidates = []
+    key = os.environ.get('FRED_API_KEY', '').strip()
+    if key:
+        def api():
+            query = urlencode(dict(series_id=sid, api_key=key, file_type='json',
+                                   observation_start=since, observation_end=before))
+            try:
+                obj = json.loads(download('https://api.stlouisfed.org/fred/series/observations?'+query,
+                                          attempts=2, timeout=20))
+            except Exception as error:
+                # Never include the API key or request URL in logs.
+                raise ValueError(type(error).__name__) from None
+            return {r['date']: number(r['value']) for r in obj.get('observations', [])
+                    if since <= r['date'] < before and number(r['value']) is not None
+                    and number(r['value']) >= 0}
+        candidates.append(('fred_api', api))
+    candidates.append(('fred_csv', lambda: read_csv_recent(
+        FRED_URL.format(sid=sid, start=since)+'&coed='+before,
+        'observation_date', sid, since, before, attempts=2, timeout=20)))
+    def table():
+        body = download('https://fred.stlouisfed.org/data/'+sid,
+                        attempts=2, timeout=25, allow_html=True)
+        # Official table may be preformatted text or HTML table rows.
+        if sid not in body:
+            raise ValueError('Series ID missing in official table')
+        clean = html.unescape(re.sub(r'<[^>]+>', ' ', body))
+        rows = {}
+        for day, value in re.findall(r'(?<![\d-])(\d{4}-\d{2}-\d{2})\s+([\d]+(?:\.\d+)?|\.)(?![\d-])', clean):
+            if since <= day < before and number(value) is not None:
+                rows[day] = number(value)
+        return rows
+    candidates.append(('fred_table', table))
+    best = {}
+    best_source = None
+    for source, action in candidates:
+        started = time.monotonic()
+        try:
+            rows = action()
+            if not rows:
+                raise ValueError('No valid observations')
+            if len(rows) < 4:
+                raise ValueError('Too few recent observations')
+            # A successful but stale response is not sufficient.
+            if not best or max(rows) > max(best):
+                best, best_source = rows, source
+            age = (datetime.fromisoformat(before).date()-datetime.fromisoformat(max(rows)).date()).days
+            print('FRED_PROVIDER', sid, source, 'latest', max(rows), 'elapsed', round(time.monotonic()-started, 1), flush=True)
+            if age <= 4:
+                return rows, source, errors
+            errors.append(source+': stale latest '+max(rows))
+        except Exception as error:
+            errors.append(source+': '+type(error).__name__+' '+str(error)[:120])
+            print('FRED_PROVIDER_FAILED', sid, source, type(error).__name__, 'elapsed', round(time.monotonic()-started, 1), flush=True)
+    if best:
+        return best, best_source, errors
+    raise RuntimeError('; '.join(errors))
 
 
 def yahoo_recent(since, before):
@@ -160,11 +224,16 @@ def main():
             provider_status[name] = {'status': 'failed', 'error': str(error)[:250]}
         print('US_DAILY_SOURCE_FAILED Yahoo', str(error), file=sys.stderr)
 
+    credit_meta = {}
     for name, sid in [('hy_oas_pct', 'BAMLH0A0HYM2'),
                       ('ig_oas_pct', 'BAMLC0A0CM')]:
-        collect(name, lambda sid=sid: read_csv_recent(
-            FRED_URL.format(sid=sid, start=since), 'observation_date', sid,
-            since, before))
+        def credit(sid=sid, name=name):
+            rows, source, attempts = fred_recent(sid, since, before)
+            credit_meta[name] = {'source': source, 'previous_attempts': attempts}
+            return rows
+        collect(name, credit)
+        if name in credit_meta:
+            provider_status[name].update(credit_meta[name])
 
     # FRED is authoritative for VIXCLS; Yahoo fills lagged released closes.
     fred_vix = {}
@@ -199,8 +268,9 @@ def main():
     payload = dict(original)
     payload['series'] = {k:dict(sorted(v.items())) for k,v in merged.items()}
     payload['checked_at_utc'] = datetime.now(timezone.utc).isoformat(timespec='seconds')
-    payload['complete'] = not problems
-    payload['issues'] = ['daily provider unavailable: '+k for k in problems]
+    stale = [k for k in ('hy_oas_pct', 'ig_oas_pct') if (datetime.fromisoformat(before).date()-datetime.fromisoformat(max(merged[k])).date()).days > 4]
+    payload['complete'] = not problems and not stale
+    payload['issues'] = ['daily provider unavailable: '+k for k in problems] + ['credit spread stale: '+k for k in stale]
     payload['daily_update'] = {
         'mode': 'incremental', 'window_start': since, 'window_end_exclusive': before,
         'provider_status': provider_status, 'changed_rows': changed,
@@ -231,7 +301,7 @@ def main():
 
     # Avoid repeated commits of identical content on market holidays unless
     # there is an actual new/corrected observation.
-    if not any(changed.values()):
+    if not any(changed.values()) and original.get('issues') == payload['issues'] and original.get('daily_update', {}).get('provider_status') == provider_status:
         print('US_DAILY_UNCHANGED', json.dumps({
             'window_start':since, 'latest':{k:max(v) for k,v in merged.items()},
             'provider_status':provider_status}, ensure_ascii=False))
@@ -243,7 +313,7 @@ def main():
     print('US_DAILY_UPDATED', json.dumps({
         'changed_rows':changed, 'latest':{k:max(v) for k,v in merged.items()},
         'issues':payload['issues']}, ensure_ascii=False))
-    return 0 if not problems else 2
+    return 0 if not problems and not stale else 2
 
 
 if __name__ == '__main__':
