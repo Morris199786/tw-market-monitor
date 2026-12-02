@@ -39,6 +39,8 @@ jobs:
       - name: Refresh US sentiment, VIX, indices and credit spreads (incremental)
         if: ${{ !cancelled() }}
         continue-on-error: true
+        env:
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
         run: python scripts/update_us_sentiment_daily.py
       - name: Refresh SOX daily close (incremental only)
         if: ${{ !cancelled() }}
