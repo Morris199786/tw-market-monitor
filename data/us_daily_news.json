@@ -1,6 +1,212 @@
 {
   "reports": [
     {
+      "date": "2026-12-03",
+      "session": "post",
+      "updated_at": "2026-12-03T07:58:35+08:00",
+      "events": [
+        {
+          "dedup_key": "2026-12-02-meta-tpu",
+          "tickers": [
+            "META",
+            "GOOGL",
+            "NVDA",
+            "AVGO"
+          ],
+          "sector": "CSP／AI 晶片",
+          "kind": "潛在客戶／租賃",
+          "impact": "利多",
+          "title": "Meta 傳洽租375MW Google TPU，另談Google Cloud算力",
+          "analysis": "12/02 Bloomberg消息經The Next Web及Seeking Alpha轉述：Meta正洽談向Crux AI租用約375MW TPU，期限約五年，占該合資公司明年500MW出租目標的75%；另有Google Cloud算力交易正在洽談。兩項交易各可能達數百億美元，條款仍可能改變，相關公司未確認。\n\n基本面：若落實，Google自研ASIC對外商業化將取得大型客戶，可能增加客製晶片、HBM及互連需求；對NVIDIA形成部分替代壓力，但不代表GPU採購必然下降。AVGO實際新增訂單未披露，不能將租賃總額視為晶片營收。",
+          "sources": [
+            {
+              "title": "12/02 The Next Web（引述Bloomberg）",
+              "url": "https://thenextweb.com/news/meta-google-tpu-crux-ai-blackstone-lease-bloomberg"
+            },
+            {
+              "title": "12/02 Seeking Alpha（同源）",
+              "url": "https://seekingalpha.com/news/4678852-meta-plans-to-rent-capacity-from-crux-ai-in-multi-billion-dollar-deal-report"
+            }
+          ],
+          "charts": [
+            {
+              "type": "donut",
+              "title": "Crux AI 2027出租目標容量（洽談情境）",
+              "unit": "MW",
+              "points": [
+                {
+                  "label": "Meta洽談",
+                  "value": 375
+                },
+                {
+                  "label": "其餘目標容量",
+                  "value": 125
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-02-snow",
+          "tickers": [
+            "SNOW",
+            "MSFT"
+          ],
+          "sector": "Cloud／Software／CSP",
+          "kind": "財報／財測／採購承諾",
+          "impact": "利多",
+          "title": "Snowflake 上修全年產品營收，擴大Azure多年算力承諾",
+          "analysis": "12/02 Snowflake公布FY27 Q3總營收17.4億美元、年增43%，產品營收16.8億美元、年增45%；調整後EPS 0.57美元，低於市場預期0.60美元。RPO達95.7億美元、年增21%。Q4產品營收指引17.19–17.24億美元，高於市場預期16.5億美元；全年產品營收由60.7億上修至62.3億美元。另據WSJ，公司擴大對Microsoft Azure約五年的數十億美元基礎設施承諾，接續先前10億美元承諾，確切金額未披露。\n\n基本面：產品消費成長加速及Azure採購承諾支持企業AI資料平台需求，但EPS低於預期，須留意算力成本及利潤轉化。Azure承諾並非當期收入。",
+          "sources": [
+            {
+              "title": "12/02 WSJ",
+              "url": "https://www.wsj.com/business/earnings/snowflake-raises-full-year-view-as-ai-demand-boosts-revenue-0c6474bc"
+            },
+            {
+              "title": "Snowflake前季官方財測",
+              "url": "https://investors.snowflake.com/financials/quarterly-results/default.aspx"
+            }
+          ],
+          "charts": [
+            {
+              "type": "bar",
+              "orientation": "horizontal",
+              "title": "FY27全年產品營收指引歷次上修",
+              "unit": "億美元",
+              "points": [
+                {
+                  "label": "Q1後",
+                  "value": 58.4
+                },
+                {
+                  "label": "Q2後",
+                  "value": 60.7
+                },
+                {
+                  "label": "Q3後",
+                  "value": 62.3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-02-crdo-brokers",
+          "tickers": [
+            "CRDO",
+            "SPCX"
+          ],
+          "sector": "高速傳輸",
+          "kind": "券商調整／客戶集中",
+          "impact": "利空",
+          "title": "Credo遭券商下修目標價，SpaceX客戶集中與AEC成長受關注",
+          "analysis": "12/02 Stocktwits引述券商報告：Rosenblatt指出SpaceX占Credo Q2營收51%，另外兩家大型雲端客戶各占12%，維持Neutral並下修目標價；Jefferies認為毛利率及SpaceX需求未帶來更強指引；BofA指出銅纜成長放緩、光產品上行有限，雖上修FY28及FY29獲利預估各2%，仍因估值及成長預期調降目標價。Goldman亦關注全年展望未上修及AEC銷售預期持平。\n\n基本面：客戶集中使單一客戶採購節奏對營收影響放大，光互連新產品能否接棒是關鍵。客戶占比為券商轉述，未獨立核實公司原始揭露。",
+          "sources": [
+            {
+              "title": "12/02 Stocktwits（引述券商及TheFly）",
+              "url": "https://stocktwits.com/news-articles/markets/equity/crdo-stock-gets-price-target-cuts-jp-morgan-execution-is-now-clearly-in-question/cN5Tk2JR9pj"
+            }
+          ],
+          "tables": [
+            {
+              "title": "券商目標價調整（美元）",
+              "columns": [
+                "券商",
+                "原→新目標價",
+                "原→新評等",
+                "財測變化"
+              ],
+              "rows": [
+                [
+                  "Jefferies",
+                  "270→205",
+                  "未披露",
+                  "未披露"
+                ],
+                [
+                  "Rosenblatt",
+                  "235→140",
+                  "Neutral→Neutral",
+                  "未披露"
+                ],
+                [
+                  "BofA",
+                  "275→140",
+                  "未披露",
+                  "FY28/29獲利各+2%"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-02-crm",
+          "tickers": [
+            "CRM"
+          ],
+          "sector": "Cloud／Software",
+          "kind": "財報／財測",
+          "impact": "利空",
+          "title": "Salesforce Q4財測低於預期，合約收入成長放緩",
+          "analysis": "12/02 Salesforce FY27 Q3營收116.3億美元、年增13%，調整後EPS 4.14美元；自由現金流14.7億美元，低於市場預期19.4億美元。Q4營收指引121.4–122.9億美元，低於市場預期123.4億美元；調整後EPS 3.39–3.41美元，低於市場預期3.55–3.56美元。cRPO預計年增9%，低於市場預期約11%。全年營收及EPS指引仍上修。\n\n基本面：當季獲利超預期未能消除後續訂閱成長疑慮。AI代理商業化能否抵銷傳統席次授權壓力，以及併購對有機成長的影響，是主要風險。",
+          "sources": [
+            {
+              "title": "12/02 Beinsure",
+              "url": "https://beinsure.com/news/salesforce-stock-plunges-as-q4-guidance-disappoints/"
+            },
+            {
+              "title": "12/02 Seeking Alpha",
+              "url": "https://www.tradingview.com/news/seekingalpha%3A332b1aa30094b%3A0-salesforce-sinks-as-q4-guidance-falls-short-of-estimates/"
+            }
+          ],
+          "tables": [
+            {
+              "title": "FY27全年財測調整",
+              "columns": [
+                "指標",
+                "原指引",
+                "新指引"
+              ],
+              "rows": [
+                [
+                  "營收（億美元）",
+                  "461–464",
+                  "462.5–464"
+                ],
+                [
+                  "調整後EPS（美元）",
+                  "16.67–16.71",
+                  "17.31–17.33"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-02-aws-sr",
+          "tickers": [
+            "AMZN",
+            "NVDA"
+          ],
+          "sector": "AI 晶片／CSP",
+          "kind": "新產品／競爭",
+          "impact": "利多",
+          "title": "AWS推出Trainium3SR，以SRAM晶片加速推論",
+          "analysis": "12/02 AWS宣布Trainium3SR，將Trainium3與新SRAM晶片搭配，以改善AI推論速度及能效；同時推出六款Graviton5執行個體及Nitro v7。AWS表示預計2027年推出的Trainium4已超越原定效能目標。\n\n基本面：AWS持續擴張自研晶片產品線，推論市場競爭加劇；SRAM與其他記憶體架構的搭配可能改變系統設計，但未公布供應商訂單或採購金額，不能直接推定HBM需求減少。",
+          "sources": [
+            {
+              "title": "12/02 Amazon官方",
+              "url": "https://www.aboutamazon.com/news/aws/aws-trainium3sr-ai-inference-chip"
+            }
+          ]
+        }
+      ],
+      "coverage": {
+        "verified_events": 5,
+        "limitations": "已讀最新16族群設定並進行批次搜尋及重點異動反查；未取得全清單同期行情，未完成逐檔IR及族群中位數反查。部分財報與券商資訊為媒體轉述，已標明；無新增事件族群不列正文。"
+      }
+    },
+    {
       "date": "2026-12-02",
       "session": "pre",
       "updated_at": "2026-12-02T12:57:18Z",
@@ -1219,6 +1425,11 @@
     "2026-12-01-trainium-external-test",
     "2026-12-02-mrvl-fy28-detail",
     "2026-12-02-openai-jalapeno",
-    "2026-12-01-aws-ergo"
+    "2026-12-01-aws-ergo",
+    "2026-12-02-meta-tpu",
+    "2026-12-02-snow",
+    "2026-12-02-crdo-brokers",
+    "2026-12-02-crm",
+    "2026-12-02-aws-sr"
   ]
 }
