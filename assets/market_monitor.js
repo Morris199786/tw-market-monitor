@@ -1229,20 +1229,20 @@ function getTwBreadth() {
     <div class="mm-composite-scroll" tabindex="0" role="region" aria-label="每日綜合原始指標，左右滑動，頁面上下捲動">
       <table class="mm-composite-table"><thead><tr>
         <th scope="col">日期／燈號<br>綜合分數</th>
+        <th scope="col" data-futures-col hidden>外資期貨淨部位<small>口數／FZ14加減分</small></th>
         <th scope="col">外資日<br>買賣超（億）</th>
         <th scope="col">融資日增減 <span class="mm-unit">億元</span><small>上市／上櫃、相對大盤</small></th>
         <th scope="col">20 日<br>市場廣度</th>
         <th scope="col">60 日<br>市場廣度</th>
         <th scope="col">60MA<br>乖離率</th>
         <th scope="col">當日<br>騰落淨家數</th>
-        <th scope="col" data-futures-col hidden>外資期貨淨部位<small>口數／FZ14加減分</small></th>
       </tr></thead><tbody></tbody></table>
     </div>
     <dialog class="mm-details-dialog" data-mm-details-dialog aria-label="單日綜合燈號詳細分析">
       <div class="mm-dialog-head"><div><strong data-mm-dialog-title>當日模型分析</strong><small data-mm-dialog-subtitle></small></div><button type="button" class="mm-dialog-close" data-mm-dialog-close aria-label="關閉明細">✕</button></div>
       <div class="mm-dialog-content" data-mm-dialog-content></div>
     </dialog>
-    <p class="mm-composite-footnote">紅／黃底：警戒；綠底：當日融資去槓桿（相對大盤 ≤−2pp）；60MA 橘／藍綠：過熱／超跌。</p>
+    <p class="mm-composite-footnote">紅／黃底：警戒（期貨紅底：異常惡化；黃底：警戒延續）；綠底：當日融資去槓桿（相對大盤 ≤−2pp）；60MA 橘／藍綠：過熱／超跌。</p>
     <section class="mm-history" aria-label="歷史重大跌勢燈號回測">
       <div class="mm-history-heading"><div><span class="mb-eyebrow">HISTORICAL DRAWDOWNS</span><h2>歷史重大跌勢｜燈號時間軸</h2><p>依正式 FZ14（暖機前 V12）重算高低點、首次黃／橘／紅燈及轉綠；期貨完整期間另列 V12 對照。事件名稱為市場背景。</p></div></div>
       <div class="mm-fz14-performance" data-fz14-performance></div>
@@ -1574,6 +1574,13 @@ function getTwBreadth() {
         twAppendDailyTags(day,d);
         btn.addEventListener('click',()=>openDailyDetail(d,r,f,b));
       } else day.append(h('small','mm-day-score','資料待齊'));
+      if(showFutures){
+        const t=r?.futures;
+        const fresh=!!(t&&(t.fz||t.acc||t.div||t.cashDiv));
+        const td=appendCell(tr,t?.net,0,' 口',fresh?'mm-cbad':t?.add?'mm-cwarn':'');
+        if(t)td.append(h('small','mm-futures-adjust',(t.add-t.sub>0?'+':'')+(t.add-t.sub)+' 分'+(fresh?'｜惡化':t.add?'｜警戒延續':'')));
+        else td.append(h('small','mm-futures-adjust','未納入'));
+      }
       appendCell(tr,f.foreign,2,'',colorLight(f.foreign_light));
       const tw=billionChange(f.twseMargin,f.twseMarginPrevious);
       const otc=billionChange(f.tpexMargin,f.tpexMarginPrevious);
@@ -1609,12 +1616,6 @@ function getTwBreadth() {
         else if(bias60< -15)biasCell.classList.add('mm-bias-oversold');
       }
       appendCell(tr,b?.complete?b.net:null,0);
-      if(showFutures){
-        const t=r?.futures;
-        const td=appendCell(tr,t?.net,0,' 口',t?.add?'mm-cwarn':'');
-        if(t)td.append(h('small','mm-futures-adjust',(t.add-t.sub>0?'+':'')+(t.add-t.sub)+' 分'));
-        else td.append(h('small','mm-futures-adjust','未納入'));
-      }
     }
     if(!selected.length){const tr=compBody.insertRow(),td=tr.insertCell();td.colSpan=colCount;td.textContent='本月尚無交易日資料';}
     compStatus.textContent='';
