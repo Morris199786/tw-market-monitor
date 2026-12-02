@@ -9,7 +9,7 @@ from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 
 DEST = Path("data/history/foreign-futures-tx.json")
-START = date(2021, 1, 1)
+START = date(2018, 6, 5)
 URL = "https://api.finmindtrade.com/api/v4/data"
 DATASET = "TaiwanFuturesInstitutionalInvestors"
 
@@ -59,7 +59,7 @@ def main():
             day = date.fromisoformat(r["date"])
             if START <= day <= today:
                 expected.add(str(day))
-    if not expected or min(expected) > "2021-01-04":
+    if not expected or min(expected) > str(START):
         raise ValueError("Historical trading calendar unavailable")
     due = (expected - rows.keys()) | {d for d in expected if d >= str(today-timedelta(days=14))}
     # Query month-sized windows, including today even if TWSE calendar is not refreshed.
