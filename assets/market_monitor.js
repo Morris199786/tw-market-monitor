@@ -7,6 +7,9 @@ async function loadTaiwanMonitorArchive(kind) {
 
 const twRiskNames = ['🟢 綠燈', '🟡 黃燈', '🟠 橘燈', '🔴 紅燈'];
 let twRiskByDate = new Map();
+let twV12ByDate = new Map();
+let twFuturesArchive = {};
+const TW_FZ14_START='2018-09-12';
 let twBreadthRequest;
 // Display-only inputs for the daily composite table; never used to calculate the signal.
 let twCompositeFunds = [];
@@ -234,6 +237,58 @@ function buildTwRisk(funds,breadth){
   }
   return results;
 }
+
+/* FZ14: preserve V12 scoring; use the same fixed parameters as the research backtest.
+   Trading-calendar offsets are never compressed when a futures session is missing. */
+function buildTwFz14(funds,breadth,futures,baseline){
+  const v12=baseline||buildTwRisk(funds,breadth);
+  const rows=[...new Map(funds.map(r=>[r.date,r])).values()].sort((a,b)=>a.date.localeCompare(b.date));
+  const bmap=new Map(breadth.map(r=>[r.date,r]));
+  const finite=Number.isFinite, pos=r=>r&&Number.isInteger(r.long)&&Number.isInteger(r.short)&&r.long>=0&&r.short>=0&&r.net===r.long-r.short;
+  const net=rows.map(r=>pos(futures?.[r.date])?futures[r.date].net:null);
+  const delta=(a,i,n)=>i>=n&&a.slice(i-n,i+1).every(finite)?a[i]-a[i-n]:null;
+  const d3=rows.map((r,i)=>delta(net,i,3)),d5=rows.map((r,i)=>delta(net,i,5));
+  const accel=rows.map((r,i)=>delta(d5,i,5));
+  function z(a,i){
+    if(i<60||!finite(a[i]))return null;
+    const p=a.slice(i-60,i);if(p.length!==60||!p.every(finite))return null;
+    const m=p.reduce((s,x)=>s+x,0)/60,sd=Math.sqrt(p.reduce((s,x)=>s+(x-m)**2,0)/60);
+    return sd>0?(a[i]-m)/sd:null;
+  }
+  const out=new Map();let prev=0,lastHit=-Infinity;
+  for(let i=0;i<rows.length;i++){
+    const f=rows[i],r=v12.get(f.date);
+    if(!r){prev=0;lastHit=-Infinity;continue;}
+    const z3=z(d3,i),z5=z(d5,i),za=z(accel,i);
+    const b5=-r.drop5,p5=i>=5?f.index-rows[i-5].index:null;
+    const cash=i>=2?rows.slice(i-2,i+1).map(x=>x.foreign):[];
+    const cash3=cash.length===3&&cash.every(finite)?cash.reduce((s,x)=>s+x,0):null;
+    const ready=f.date>=TW_FZ14_START&&[z3,z5,za,b5,p5,cash3].every(finite);
+    if(!ready){
+      lastHit=-Infinity;prev=r.level;
+      const note=f.date<TW_FZ14_START?'V12（期貨未完成暖機）':'V12 備援（期貨資料不足）';
+      out.set(f.date,{...r,model:note,futuresReady:false,baseScore:r.score,baseLevel:r.level,basis:r.basis+'｜'+note});
+      continue;
+    }
+    const fz=z3<=-1.5&&b5<=-8,acc=za<=-2,div=z5<=-1.5&&p5>0,cashDiv=z3<=-1&&cash3>0;
+    if(fz)lastHit=i;
+    const remain=Math.max(0,5-(i-lastHit)),hold=remain>0;
+    const add=fz||acc||div||cashDiv||hold?10:0;
+    const recovery=prev===3&&z3>=1.5&&b5>=0,sub=recovery?5:0;
+    const score=r.score+add-sub,trigger=score>=65?3:score>=52?2:score>=38?1:0;
+    const level=prev===3&&score>=60?3:trigger;
+    const reason=level===3?'高度警戒':level===2?'橘燈觀察':level===1?'初步警訊':'暫未達警戒門檻';
+    const label='FZ14｜風險 '+score.toFixed(1)+' 分，'+reason+'。';
+    const basis='FZ14：V12 '+r.score.toFixed(2)+' 分；期貨預警／延續 +'+add+'；回補 −'+sub+'。'+r.basis.replace(/^V12 研究候選｜/,'基礎評分｜')+(prev===3&&score>=60&&score<65?' FZ14 紅燈維持：分數尚未低於60。':'');
+    out.set(f.date,{...r,model:'FZ14',futuresReady:true,baseScore:r.score,baseLevel:r.level,score,trigger,level,reason:label,basis,
+      prevScore1:out.get(rows[i-1]?.date)?.score??null,prevScore5:out.get(rows[i-5]?.date)?.score??null,
+      components:{...r.components,futuresWarning:add,futuresRecovery:-sub},
+      futures:{net:net[i],d3:d3[i],d5:d5[i],z3,z5,accelerationZ:za,breadth5:b5,price5:p5,cash3,fz,acc,div,cashDiv,remain,recovery,add,sub}});
+    prev=level;
+  }
+  return out;
+}
+
 function paintTwRisk(date){
  const card=document.querySelector('[data-tw-risk]');if(!card)return;
  const risk=twRiskByDate.get(date);
@@ -241,7 +296,7 @@ function paintTwRisk(date){
  card.classList.add('mm-risk-card');card.setAttribute('aria-live','polite');
  const strong=card.querySelector('strong'),stamp=card.querySelector('small');
  if(strong)strong.textContent=risk?twRiskNames[risk.level]:'資料待齊';
- if(stamp)stamp.textContent=date||'';
+ if(stamp)stamp.textContent=(date||'')+(risk?' · '+(risk.model||'V12'):'');
  const summary=card.querySelector('[data-summary]');if(summary){
    summary.replaceChildren();
    summary.append(document.createTextNode(risk?risk.reason:'等待完整的歷史價格、外資及市場廣度資料'));
@@ -421,7 +476,7 @@ function getTwBreadth() {
         dataset={...next,rows:next.rows};
         twCompositeFunds=next.rows;
         twCompositeBreadth=[];
-        twRiskByDate=new Map();
+        twRiskByDate=new Map();twV12ByDate=new Map();
         twRecoveryByDate=new Map();twRecoveryEvents=[];
         document.dispatchEvent(new Event('tw-composite-data-updated'));
         const otcPromise = fetch('./data/market_margin_tpex.json?v=' + Date.now(), {cache:'no-store'})
@@ -437,9 +492,17 @@ function getTwBreadth() {
         ]);
         const historicalFundsPromise = bounded(loadTaiwanMonitorArchive('funds'),'歷史資金資料');
         const breadthPromise = bounded(getTwBreadth(),'市場廣度資料');
+        const futuresPromise=bounded(fetch('./data/history/foreign-futures-tx.json?v='+Date.now(),{cache:'no-store'}).then(async r=>{
+          if(!r.ok)throw Error('期貨 HTTP '+r.status);
+          const j=await r.json();
+          if(j.data_id!=='TX'||j.unit!=='contracts'||!j.rows||Array.isArray(j.rows))throw Error('期貨資料格式不符');
+          return j.rows;
+        }),'外資期貨資料');
         // A failed optional historical source must not wipe the latest official records.
-        const [otcRes, fundRes, breadthRes] = await Promise.allSettled([otcPromise,historicalFundsPromise,breadthPromise]);
+        const [otcRes, fundRes, breadthRes, futuresRes] = await Promise.allSettled([otcPromise,historicalFundsPromise,breadthPromise,futuresPromise]);
         const warnings = [];
+        twFuturesArchive=futuresRes.status==='fulfilled'?futuresRes.value:{};
+        if(futuresRes.status!=='fulfilled')warnings.push('外資期貨讀取失敗，使用 V12 備援');
         const otc = otcRes.status==='fulfilled' ? otcRes.value : {};
         if(otcRes.status!=='fulfilled')warnings.push('上櫃融資讀取失敗');
         const archive = fundRes.status==='fulfilled' ? fundRes.value : null;
@@ -454,14 +517,16 @@ function getTwBreadth() {
         if(!breadth)warnings.push('市場廣度讀取失敗');
         twCompositeBreadth = breadth?.series?.all || [];
         try {
-          twRiskByDate = breadth ? buildTwRisk(dataset.rows,twCompositeBreadth) : new Map();
+          twV12ByDate = breadth ? buildTwRisk(dataset.rows,twCompositeBreadth) : new Map();
+          twRiskByDate = breadth ? buildTwFz14(dataset.rows,twCompositeBreadth,twFuturesArchive,twV12ByDate) : new Map();
+          if(latest>=TW_FZ14_START&&twRiskByDate.get(latest)&&!twRiskByDate.get(latest).futuresReady)warnings.push('最新期貨統計不足，當日使用 V12 備援');
           const recovered = breadth ? buildTwRecovery(dataset.rows,twCompositeBreadth,twRiskByDate) : null;
           twRecoveryByDate = recovered?.states || new Map();
           twRecoveryEvents = recovered?.events || [];
         } catch (error) {
-          console.error('V12 signal calculation failed',error);
+          console.error('FZ14 signal calculation failed',error);
           warnings.push('綜合燈號計算失敗：'+error.message);
-          twRiskByDate = new Map();twRecoveryByDate=new Map();twRecoveryEvents=[];
+          twRiskByDate = new Map();twV12ByDate=new Map();twRecoveryByDate=new Map();twRecoveryEvents=[];
         }
         dataset.archiveWarning = warnings.length ? '｜'+warnings.join('｜') : '';
         const years=[...new Set(dataset.rows.map(r=>r.date.slice(0,4)))].sort();
@@ -473,7 +538,7 @@ function getTwBreadth() {
         paintTwRisk(latest);
         try { render(); }
         catch (viewError) {
-          console.warn('Legacy finance table render failed; composite V12 remains available:', viewError);
+          console.warn('Legacy finance table render failed; composite risk remains available:', viewError);
           warnings.push('舊版資金表格顯示異常');
         }
         document.dispatchEvent(new Event('tw-composite-data-updated'));
@@ -1144,16 +1209,16 @@ function getTwBreadth() {
   const details = riskCard.querySelector('details');
   const factors = details.querySelector('[data-factors]');
   details.replaceChildren(details.querySelector('summary'), factors);
-  details.querySelector('summary').textContent = 'V12 燈號與每日狀態｜判斷規則';
-  details.insertAdjacentHTML('beforeend', `<p><b>V12 研究候選｜加權風險</b>　風險分數使用 20 日市場廣度變化速度 35%、外資持續性 25%、20 日廣度水準 20%、指數距近 120 日高點回撤 20%，另加 10 日內警訊累積與資金／廣度先後惡化分數。</p><p><b>外資五日 Z-score</b>：五日累計外資淨買賣超相對過去 60 個交易日同指標之標準化異常程度；均值與標準差均排除當日。Z ≤ -2.0 加 3 分。融資單項仍獨立呈現，但不再是綜合燈號的必要條件。</p><p><b>黃燈 38／橘燈 52／紅燈 65 分</b>。紅燈退出門檻 60 分；每日依風險分數升降級，不固定鎖定數天。燈號可跳級，沒有單一外資或融資的必要條件。資料不足顯示待齊而非綠燈。</p><p><b>每日狀態</b>：20 日市場廣度五日變化 ≥+15pp 為「廣度改善」，≤−15pp 為「廣度惡化」；融資五日相對大盤 ≤−3pp 且當日上市櫃合計融資餘額確實下降（資料完整）才為「去槓桿加速」，≥+3pp 為「槓桿加速」。未達門檻不顯示。<b>試單機會</b>沿用原模型：前 15 個交易日曾有 V12 紅燈、當日廣度五日改善 ≥15pp、近 10 日曾有融資五日相對指數 ≤−3pp。只顯示首次觸發當日，後續 10 交易日僅用於事件回測及去重，不延續顯示。V12 分數與燈號不變。</p><p><b>融資綠色提示</b>：上市櫃合計融資餘額當日確實下降，且融資日報酬率減去加權指數日報酬率 ≤ −2pp。既有融資紅／黃燈優先顯示，避免同格混淆。</p><p>此為研究候選 V12，融資／廣度改善條件亦屬探索性輔助訊號，未證實獨立交易優勢。歷史警示時間軸使用這套公式重算，不沿用舊模型的燈號日期。</p>`);
+  details.querySelector('summary').textContent = 'FZ14 燈號與每日狀態｜判斷規則';
+  details.insertAdjacentHTML('beforeend', `<p><b>FZ14｜外資期貨強化模型</b>　完整保留 V12：20MA 廣度變化速度 35%、外資現貨警戒持續性 25%、20MA 廣度水準 20%、距近120日高點回撤 20%。過去10日基礎分數≥42每次加2分（最多12分）；外資先惡化且廣度5日下降≥12pp加4分；現貨5日累計 Z≤−2加3分。</p><p><b>期貨預警（+10分，上限10）</b>：大台 TX 外資未平倉淨部位＝多單−空單；任一成立即加10分：①3日變化Z≤−1.5且20MA廣度5日下降≥8pp；②5日變化減前5日變化（加速度）Z≤−2；③指數5日上漲且期貨5日變化Z≤−1.5；④外資現貨3日累計買超且期貨3日變化Z≤−1。所有 Z 使用之前60個交易日同指標、排除當日、母體標準差。</p><p><b>警戒延續與解除</b>：①觸發後加10分共5個交易日（含當日，重新觸發重計）；與其餘預警取最大值、不累加。前一日為紅燈且3日期貨變化Z≥1.5、20MA廣度5日持平或改善時扣5分。黃38／橘52／紅65分；紅燈須低於60才解除。分數不是機率，不封頂。</p><p><b>歷史適用</b>：期貨資料自2018/06/05；完整暖機自2018/09/12起採FZ14。較早日期及期貨缺漏時採V12備援並標示，非零口。歷史跌勢只有完整期貨期間才顯示雙模型比較。期貨資料來源 FinMind TX，僅大台，不含小微台。</p><p><b>每日狀態</b>：廣度5日改善≥15pp／惡化≤−15pp；融資5日相對大盤≤−3pp且當日上市櫃融資餘額下降為去槓桿加速，≥3pp為槓桿加速。試單機會：前15日曾紅燈、當日廣度5日改善≥15pp、近10日曾有融資5日相對指數≤−3pp；僅首次觸發顯示，後續10日觀察去重。融資單獨提示不納入FZ14分數。</p><p>FZ14 為歷史研究模型，2018–2020新增歷史驗證表現略遜V12；整體歷史優勢不保證未來績效。</p>`);
   riskCard.classList.add('mm-risk-card');
   riskCard.setAttribute('aria-live', 'polite');
   const composite = document.createElement('section');
   composite.className = 'mm-composite-page';
   composite.setAttribute('aria-label', '綜合指標每日監控');
   composite.innerHTML = `
-    <div class="mm-composite-intro"><span class="mb-eyebrow">COMPOSITE SIGNAL · V12 RESEARCH</span><h2>綜合指標</h2>
-      <p>四級風險評分｜點燈號查看明細。</p></div>
+    <div class="mm-composite-intro"><span class="mb-eyebrow">COMPOSITE SIGNAL · FZ14</span><h2>綜合指標</h2>
+      <p>FZ14 四級風險評分｜外資期貨動態調節｜點燈號查看明細。</p></div>
     <div class="mm-composite-filters">
       <label>年份 <select data-composite-year aria-label="綜合指標年份"></select></label>
       <label>月份 <select data-composite-month aria-label="綜合指標月份"></select></label>
@@ -1170,6 +1235,7 @@ function getTwBreadth() {
         <th scope="col">60 日<br>市場廣度</th>
         <th scope="col">60MA<br>乖離率</th>
         <th scope="col">當日<br>騰落淨家數</th>
+        <th scope="col" data-futures-col hidden>外資期貨淨部位<small>口數／FZ14加減分</small></th>
       </tr></thead><tbody></tbody></table>
     </div>
     <dialog class="mm-details-dialog" data-mm-details-dialog aria-label="單日綜合燈號詳細分析">
@@ -1178,7 +1244,8 @@ function getTwBreadth() {
     </dialog>
     <p class="mm-composite-footnote">紅／黃底：警戒；綠底：當日融資去槓桿（相對大盤 ≤−2pp）；60MA 橘／藍綠：過熱／超跌。</p>
     <section class="mm-history" aria-label="歷史重大跌勢燈號回測">
-      <div class="mm-history-heading"><div><span class="mb-eyebrow">HISTORICAL DRAWDOWNS</span><h2>歷史重大跌勢｜燈號時間軸</h2><p>按歷史區間自動計算高低點、首次黃／橘／紅燈、轉綠及再次警戒；事件名稱為市場背景，不代表單一成因。</p></div></div>
+      <div class="mm-history-heading"><div><span class="mb-eyebrow">HISTORICAL DRAWDOWNS</span><h2>歷史重大跌勢｜燈號時間軸</h2><p>依正式 FZ14（暖機前 V12）重算高低點、首次黃／橘／紅燈及轉綠；期貨完整期間另列 V12 對照。事件名稱為市場背景。</p></div></div>
+      <div class="mm-fz14-performance" data-fz14-performance></div>
       <div class="mm-history-filters"><label>警報分類 <select data-history-filter aria-label="歷史跌勢警報篩選"><option value="all">全部跌勢</option><option value="early">紅燈：回撤 5% 前</option><option value="mid">紅燈：回撤 5～10%</option><option value="late">紅燈：回撤 10% 後</option><option value="miss">未亮紅燈</option></select></label><span data-history-count></span></div>
       <div class="mm-history-list" data-mm-history><p class="mm-history-empty">歷史資料載入後顯示。</p></div>
     </section>`;
@@ -1338,12 +1405,25 @@ function getTwBreadth() {
   function makeDailyDetails(r,f,b){
     const body=h('div','mm-detail-grid');
     const group=(name)=>{const sect=h('section','mm-detail-group');sect.append(h('h4','',name));body.append(sect);return sect;};
-    const money=group('外資買賣超｜加工分析');
+    const money=group('外資現貨買賣超｜加工分析');
     appendMetric(money,'近 5 日累計（億）',riskNum(r.foreign5,2),Number.isFinite(r.foreign5)&&r.foreign5<=-1000);
     appendMetric(money,'5 日 Z-score（過去 60 日）',riskNum(r.z5,2),Number.isFinite(r.z5)&&r.z5<=-2);
     appendMetric(money,'5 日內黃／紅警戒日數',r.foreignWarn5+'/5',r.foreignWarn5>=4);
     appendMetric(money,'5 日內紅燈日數',r.foreignRed5+'/5',r.foreignRed5>=3);
     appendMetric(money,'外資原始燈號',{'red':'紅燈','yellow':'黃燈','normal':'正常'}[f.foreign_light]||'待齊',f.foreign_light==='red');
+    if(r.futuresReady){
+      const t=r.futures,fg=group('外資期貨 TX｜FZ14');
+      appendMetric(fg,'淨未平倉部位',riskNum(t.net,0,' 口'));
+      appendMetric(fg,'近3日／5日變化',riskNum(t.d3,0)+'／'+riskNum(t.d5,0)+' 口');
+      appendMetric(fg,'3日／5日變化 Z',riskNum(t.z3,2)+'／'+riskNum(t.z5,2));
+      appendMetric(fg,'5日加速度 Z',riskNum(t.accelerationZ,2),t.acc);
+      appendMetric(fg,'期貨＋廣度',t.fz?'觸發':'未觸發',t.fz);
+      appendMetric(fg,'期貨加速度',t.acc?'觸發':'未觸發',t.acc);
+      appendMetric(fg,'價格／期貨背離',t.div?'觸發':'未觸發',t.div);
+      appendMetric(fg,'現貨／期貨背離',t.cashDiv?'觸發':'未觸發',t.cashDiv);
+      appendMetric(fg,'警戒延續（含當日）',t.remain+' 日',t.remain>0);
+      appendMetric(fg,'回補確認',t.recovery?'觸發':'未觸發',false,t.recovery);
+    }
     const margin=group('融資｜加工分析');
     const strongDeleveraging=isStrongDailyDeleverage(f);
     appendMetric(margin,'上市融資餘額',riskNum(Number.isFinite(f.twseMargin)?f.twseMargin/1e8:null,2,' 億'));
@@ -1367,6 +1447,11 @@ function getTwBreadth() {
     appendMetric(parts,'當日綜合分數（非機率／不封頂）',riskNum(r.score,1,' 分'),Number.isFinite(r.score)&&r.score>=TW_RISK_MODEL.red);
     const c=r.components;
     for(const [label,val] of [['廣度速度',c.speed],['外資持續性',c.foreign],['廣度絕對水準',c.breadth],['價格回撤',c.price],['警報累積',c.memory],['序列惡化',c.sequence],['極端外資加分',c.foreignZBonus]])appendMetric(parts,label,riskNum(val,2,' 分'),Number.isFinite(val)&&({'廣度速度':25,'外資持續性':20,'廣度絕對水準':16,'價格回撤':16,'警報累積':10,'序列惡化':4,'極端外資加分':3}[label]??Infinity)<=val);
+    if(r.futuresReady){
+      appendMetric(parts,'V12 基準分數',riskNum(r.baseScore,2,' 分'));
+      appendMetric(parts,'期貨預警／延續',riskNum(c.futuresWarning,2,' 分'),c.futuresWarning>0);
+      appendMetric(parts,'期貨回補扣分',riskNum(c.futuresRecovery,2,' 分'),false,c.futuresRecovery<0);
+    }
     const note=h('p','mm-detail-note',r.basis);body.append(note);
     return body;
   }
@@ -1419,7 +1504,7 @@ function getTwBreadth() {
   detailDialog.addEventListener('click',e=>{if(e.target===detailDialog)closeDetail();});
   function openDailyDetail(date,r,f,b){
     detailTitle.textContent=date+'｜'+['綠燈','黃燈','橘燈','紅燈'][r.level];
-    detailSubtitle.textContent='風險 '+fmtRisk(r.score,1)+' 分｜'+TW_RISK_MODEL.name+'｜分數不封頂';
+    detailSubtitle.textContent='風險 '+fmtRisk(r.score,1)+' 分｜'+(r.model||'V12')+'｜分數不封頂';
     detailContent.replaceChildren(makeDailyDetails(r,f,b));
     // Dialog is outside the horizontally scrolled table. Its contents are always visible on mobile.
     if(typeof detailDialog.showModal==='function')detailDialog.showModal();else detailDialog.setAttribute('open','');
@@ -1464,7 +1549,9 @@ function getTwBreadth() {
     const available=funds.filter(r=>r.date.startsWith(compYear.value)).map(r=>r.date.slice(5,7));
     compMonth.value=(y===compYear.value&&months.includes(m))?m:(available.at(-1)||'01');
     const selected=funds.filter(r=>r.date.startsWith(compYear.value+'-'+compMonth.value));
-    const colCount=composite.querySelectorAll('.mm-composite-table thead th').length;
+    const showFutures=selected.some(f=>twRiskByDate.get(f.date)?.futuresReady);
+    composite.querySelector('[data-futures-col]').hidden=!showFutures;
+    const colCount=[...composite.querySelectorAll('.mm-composite-table thead th')].filter(th=>!th.hidden).length;
     compBody.replaceChildren();let calculated=0;
     const appendCell=(tr,value,digits=1,suffix='',tone='')=>{
       const td=tr.insertCell();
@@ -1483,6 +1570,7 @@ function getTwBreadth() {
         const btn=h('button','mm-day-light light-'+r.level,['綠燈','黃燈','橘燈','紅燈'][r.level]);
         btn.type='button';btn.setAttribute('aria-haspopup','dialog');btn.setAttribute('aria-label',d+' '+btn.textContent+'，開啟模型加工數據及評分');
         day.append(btn,h('small','mm-day-score',fmtRisk(r.score,1)+' 分'));
+        if(d>=TW_FZ14_START&&!r.futuresReady)day.append(h('small','mm-day-score','V12 備援'));
         twAppendDailyTags(day,d);
         btn.addEventListener('click',()=>openDailyDetail(d,r,f,b));
       } else day.append(h('small','mm-day-score','資料待齊'));
@@ -1521,7 +1609,12 @@ function getTwBreadth() {
         else if(bias60< -15)biasCell.classList.add('mm-bias-oversold');
       }
       appendCell(tr,b?.complete?b.net:null,0);
-
+      if(showFutures){
+        const t=r?.futures;
+        const td=appendCell(tr,t?.net,0,' 口',t?.add?'mm-cwarn':'');
+        if(t)td.append(h('small','mm-futures-adjust',(t.add-t.sub>0?'+':'')+(t.add-t.sub)+' 分'));
+        else td.append(h('small','mm-futures-adjust','未納入'));
+      }
     }
     if(!selected.length){const tr=compBody.insertRow(),td=tr.insertCell();td.colSpan=colCount;td.textContent='本月尚無交易日資料';}
     compStatus.textContent='';
@@ -1637,14 +1730,44 @@ function getTwBreadth() {
     dropBtn.addEventListener('click',()=>render('drop'));
     render('date');body.append(root);
   }
+
+  function renderFz14Performance(funds){
+    const host=composite.querySelector('[data-fz14-performance]');if(!host)return;
+    host.replaceChildren();
+    const rows=funds.filter(x=>x.date>=TW_FZ14_START);
+    if(rows.length<2||rows.some(x=>!twRiskByDate.get(x.date)?.futuresReady||!twV12ByDate.has(x.date)))return;
+    const fmt=x=>x.toFixed(2)+'%';
+    function perf(map){
+      let equity=1,peak=1,mdd=0,pos=1,trades=0,red=0;
+      for(let i=0;i<rows.length;i++){
+        if(i>0)equity*=1+pos*(rows[i].index/rows[i-1].index-1);
+        const prior=i>0?rows[i-1]:funds[funds.indexOf(rows[0])-1];
+        const next=map.get(prior?.date)?.level===3?0:1;
+        if(next!==pos){equity*=.997;trades++;pos=next;}
+        peak=Math.max(peak,equity);mdd=Math.min(mdd,equity/peak-1);
+        red+=map.get(rows[i].date)?.level===3?1:0;
+      }
+      return {ret:(equity-1)*100,mdd:mdd*100,trades,red};
+    }
+    const a=perf(twV12ByDate),b=perf(twRiskByDate);
+    const title=h('h3','','全期間模型績效');const note=h('p','mm-fz14-note',rows[0].date+'～'+rows.at(-1).date+'｜紅燈賣、解除買回｜次日收盤成交｜單邊成本0.3%');
+    const table=h('table','mm-fz14-compare-table'),thead=h('thead'),hr=h('tr');for(const s of ['項目','V12','FZ14'])hr.append(h('th','',s));thead.append(hr);table.append(thead);
+    const tb=h('tbody');
+    for(const [label,x,y,isPct] of [['累計報酬',a.ret,b.ret,true],['最大回撤',a.mdd,b.mdd,true],['買賣次數',a.trades,b.trades,false],['紅燈天數',a.red,b.red,false]]){
+      const tr=h('tr');tr.append(h('th','',label),h('td','',isPct?fmt(x):String(x)),h('td',isPct&&y>x?'mm-fz14-better':'',isPct?fmt(y):String(y)));tb.append(tr);
+    }
+    table.append(tb);host.append(title,note,table,h('p','mm-fz14-note','歷史模擬非實際交易。2018–2020額外歷史樣本表現略低於V12，不保證未來優勢。'));
+  }
+
   function renderHistory(){
     const funds=[...twCompositeFunds].filter(x=>Number.isFinite(x.index)).sort((a,b)=>a.date.localeCompare(b.date));
     if(!funds.length)return;
     const filter=historyFilter.value;
-    const key=funds.length+'-'+funds.at(-1).date+'-'+funds.at(-1).index+'-'+twRiskByDate.size+'-'+filter;
+    const key=funds.length+'-'+funds.at(-1).date+'-'+funds.at(-1).index+'-'+twRiskByDate.size+'-'+twRiskByDate.get(funds.at(-1).date)?.score+'-'+Object.keys(twFuturesArchive).length+'-'+filter;
     if(key===historyRenderedKey)return;historyRenderedKey=key;
     const savedOpen=new Set([...historyHost.querySelectorAll('details[open]')].map(x=>x.dataset.event));
     historyHost.replaceChildren();let count=0;
+    renderFz14Performance(funds);
     for(const event of historyEvents){
       const peaks=funds.filter(x=>x.date>=event.peakStart&&x.date<=event.peakEnd);
       if(!peaks.length)continue;
@@ -1682,6 +1805,22 @@ function getTwBreadth() {
       card.append(sm);
       const body=h('div','mm-history-body');
       body.append(h('p','mm-history-peaks','高點 '+fmtRisk(peak.index,2)+'（'+peak.date+'） → '+(event.ongoing&&!closedAt?'暫定':'')+'低點 '+fmtRisk(trough.index,2)+'（'+trough.date+'）'));
+      const comparable=peak.date>=TW_FZ14_START&&path.every(x=>twRiskByDate.get(x.date)?.futuresReady&&twV12ByDate.has(x.date));
+      if(comparable){
+        const comparison=h('section','mm-fz14-event-compare');
+        comparison.append(h('h4','','首次警戒｜V12 與 FZ14'));
+        const table=h('table','mm-fz14-compare-table'),thead=h('thead'),hr=h('tr');
+        for(const label of ['燈號','V12','FZ14','提前'])hr.append(h('th','',label));
+        thead.append(hr);table.append(thead);const tb=h('tbody');
+        for(const level of [1,2,3]){
+          const old=path.find(x=>twV12ByDate.get(x.date)?.level>=level),next=report[level];
+          const tr=h('tr'),cell=(date,drop)=>date?date.slice(5).replace('-','/')+' · '+drop.toFixed(2)+'%':'未觸發';
+          const lead=old&&next?path.findIndex(x=>x.date===old.date)-path.findIndex(x=>x.date===next.date):null;
+          tr.append(h('th','',levelNames[level]),h('td','',cell(old?.date,old?datePct(peak.index,old.index):0)),h('td','',cell(next?.date,next?.drop??0)),h('td',lead>0?'mm-fz14-better':'',lead===null?'—':lead===0?'相同':(lead>0?'+':'')+lead+'日'));
+          tb.append(tr);
+        }
+        table.append(tb);comparison.append(table,h('p','mm-fz14-note','跌幅以本事件高點為基準；提前為交易日。'));body.append(comparison);
+      }
       const states=eventSignals(period,peak,trough);
       addTimeline(body,peak,trough,period,report,states);
       const inPeriod=twRecoveryEvents.filter(x=>x.date>=peak.date&&x.date<=endDate);
