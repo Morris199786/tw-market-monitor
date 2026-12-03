@@ -144,6 +144,40 @@ html[data-theme="dark"] #marketMonitor .mm-logic-content{background:#22272e!impo
 <link rel="stylesheet" href="./assets/research_compact_ui.css?v=20261130-v2">
 <link rel="stylesheet" href="./assets/flow_compact_ui.css?v=20261130-scheme-b-v3">
 <link rel="stylesheet" href="./assets/etf_compact_ui.css?v=20261201-stock-v1">
+<style id="heat-compact-style">
+#heat>.hero{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;padding:10px 0!important;margin:0 0 8px!important;min-height:0!important;background:none!important;border:0!important;box-shadow:none!important;overflow:visible!important}
+#heat>.hero:before,#heat>.hero:after,#heat>.hero p,#heat>.hero .kicker,#heat>.page-update-meta,#heatStrengthNote,#heatWeightDescription,#heatBalancedHelp{display:none!important}
+#heat>.hero h1{font-size:1.3em!important;line-height:1.25!important;margin:0!important}
+#heat>.hero .badges{display:flex!important;align-items:center;gap:6px!important;margin:0!important;flex-wrap:nowrap!important}
+#heat #heatTime{border:0!important;background:none!important;padding:0!important;font-size:11px!important;color:var(--muted);white-space:nowrap}
+#heat .heat-info{position:relative;color:var(--muted);font-size:16px}
+#heat .heat-info summary{cursor:pointer;list-style:none}
+#heat .heat-info summary::-webkit-details-marker{display:none}
+#heat .heat-info>div{position:absolute;right:0;top:25px;width:min(280px,80vw);z-index:20;padding:12px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;font-size:12px;line-height:1.6;box-shadow:0 6px 20px #0002}
+#heat #heatPvSwitch{width:100%!important;margin:0 0 8px!important;padding:2px!important}
+#heat #heatPvSwitch button{flex:1;min-width:0!important;min-height:32px!important;padding:4px 8px!important}
+#heat #heatPeriodWrap{margin:0 0 8px!important;padding:0!important}
+#heat #heatPeriodWrap .heat-period-meta{margin:4px 0!important;padding:0!important}
+#heat #heatPeriodWrap .heat-weight-tabs button{min-height:32px!important;padding:5px 8px!important}
+#heat #heatSectorControls{margin:0 0 6px!important;padding:0!important;gap:6px!important}
+#heat #heatSectorControls select{min-height:32px!important;padding:4px 8px!important}
+#heat.momentum-active>:not(.hero):not(#heatPvSwitch):not(#heatMomentum){display:none!important}
+#heat #heatMomentum[hidden]{display:none!important}
+#heatMomentum{color:var(--ink);font-size:13px;min-width:0}
+#heatMomentum .hm-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 8px}
+#heatMomentum .hm-tools select{flex:1;min-width:0;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:6px;font:inherit}
+#heatMomentum .hm-status{color:var(--muted);font-size:11px;margin:0 0 8px}
+#heatMomentum .hm-table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:6px}
+#heatMomentum table{width:100%;border-collapse:collapse;white-space:nowrap;background:var(--card);font-variant-numeric:tabular-nums}
+#heatMomentum th,#heatMomentum td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;font-size:12px}
+#heatMomentum th:first-child,#heatMomentum td:first-child{text-align:left;position:sticky;left:0;background:var(--card)}
+#heatMomentum th{color:var(--muted);font-weight:500}
+#heatMomentum .hm-stock{display:block;background:none;border:0;color:var(--ink);text-align:left;padding:0;font:inherit;cursor:pointer}
+#heatMomentum .hm-stock small{display:block;color:var(--muted);font-size:10px;font-weight:400}
+#heatMomentum .hm-up{color:var(--up,#dc2626)}
+#heatMomentum .hm-down{color:var(--down,#059669)}
+#heatMomentum .hm-note{font-size:11px;color:var(--muted);margin:8px 0}
+</style>
 </head>
 <body>
 <header><div class="head">
@@ -178,7 +212,7 @@ html[data-theme="dark"] #marketMonitor .mm-logic-content{background:#22272e!impo
 </div></header>
 <main>
 <section id="home" class="page active"><div class="hero"><div><div class="kicker">MARKET DASHBOARD</div><h1>台股市場監測</h1><p>法人籌碼、量價、大戶、AI 選股、自結與月營收監測</p></div><div class="badges"><span class="badge live">GitHub 自動更新</span></div></div><div id="featureRail" class="feature-rail"></div><div id="homeCards" class="grid four"></div><div class="section"><h2>目前強勢族群</h2><span>市值加權</span></div><div id="topSectors" class="grid three"></div></section>
-<section id="heat" class="page"><div class="hero"><div><div class="kicker">SECTOR HEATMAP</div><h1>市場熱力圖</h1><p>自訂產業鏈族群｜市值加權｜紅漲綠跌｜可直接下拉選族群</p></div><div class="badges"><span class="badge live">盤中每 2 分鐘</span><span id="heatTime" class="badge"></span></div></div><div id="heatGrid" class="heatgrid"></div></section>
+<section id="heat" class="page"><div class="hero"><div><h1>市場熱力圖</h1><p hidden>自訂產業鏈族群</p></div><div class="badges"><span id="heatTime" class="badge" title="交易日盤中每2分鐘更新"></span><details class="heat-info"><summary aria-label="熱力圖說明">ⓘ</summary><div>盤中每2分鐘更新。紅漲綠跌，金色為各族群近5日漲幅前2強。市值加權依實際市值占比；權重上限依族群家數限制單股權重。強勢股採已完成交易日收盤資料。</div></details></div></div><div id="heatGrid" class="heatgrid"></div><div id="heatMomentum" hidden></div></section>
 <section id="reports" class="page"><div class="hero"><div><div class="kicker">BROKER RESEARCH</div><h1>產業資料庫</h1><p>券商報告、法說／訪談、業務報告與美股研究</p></div></div><div class="report-mode-tabs" role="tablist" aria-label="券商報告分類"><button id="reportModeReports" class="report-mode-tab active" type="button" data-report-mode="reports">資料庫</button><button id="reportModeRatings" class="report-mode-tab" type="button" data-report-mode="ratings">台股評等</button><button id="reportModeVisual" class="report-mode-tab" type="button" data-report-mode="visual">視覺化</button></div><div id="reportList" class="card"></div><div id="twRatingsPanel" class="tw-ratings-panel" hidden><div id="twRatingsStatus" class="status"></div><div id="twRatingsList"></div></div><div id="brokerResearch" class="broker-research-embedded" hidden>
   <div style="padding:0;margin-bottom:8px">
     <div id="brokerResearchLoadStatus" class="muted" style="display:none" hidden></div>
@@ -325,11 +359,71 @@ html[data-theme="dark"] #marketMonitor .mm-logic-content{background:#22272e!impo
 <script src="./assets/tw_ratings.js?v=20261111-tabs-click-fix-v3"></script>
 <script src="./assets/font_scale_v2.js?v=20260929-fontscale-v2"></script>
 <script src="./assets/daily_k.js?v=20261201-stock-step-v1"></script>
-<script src="./assets/heatmap_sector_filter.js?v=20261201-stock-step-v1"></script>
+<script src="./assets/heatmap_sector_filter.js?v=20261203-strength-v1"></script>
 <script src="./assets/heatmap_trend_periods.js?v=20261127-load-opt-v1"></script>
 <script src="./assets/heatmap_period.js?v=20261003-otc-fix"></script>
 <script src="./assets/heatmap_breadth_mode.js?v=20261001-breadth-v1"></script>
 <script src="./assets/heatmap_auto_refresh.js?v=20261008-capital-direction-v1"></script>
+<script id="heat-momentum-script">
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const periods=[5,10,20], weights=[.25,.35,.4];
+const esc=v=>String(v??"").replace(/[&<>"']/g,x=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[x]));
+let active=false, cache=null, loading=null, rows=[], sector="", sort="score", shown=[];
+function compute(h,t){
+ const map=new Map();
+ for(const g of h.sectors||[])for(const s of g.stocks||[]){const id=String(s.ticker);if(!map.has(id))map.set(id,{id,name:s.name,sectors:[]});map.get(id).sectors.push(g.name);}
+ const bm=periods.map(p=>t.benchmark?.returns_by_period?.[p]?.at(-1));
+ if(!bm.every(Number.isFinite))throw Error("大盤區間資料不完整");
+ let valid=0;const result=[];
+ for(const s of map.values()){
+  const a=periods.map(p=>t.stocks?.[s.id]?.returns_by_period?.[p]);
+  if(a.some((v,i)=>!Array.isArray(v)||v.length!==periods[i]||!v.every(Number.isFinite)))continue;
+  valid++;
+  const v=a.map(x=>x.at(-1));const high=Math.max(0,...a[2]);
+  const gap=(100+v[2])/(100+high)*100-100;
+  if(!v.every((x,i)=>x>Math.max(0,bm[i]))||gap< -5)continue;
+  result.push({...s,v,gap,score:v.reduce((sum,x,i)=>sum+x*weights[i],0)});
+ }
+ return {rows:result,total:map.size,valid,date:t.as_of_date,sectors:[...new Set([...map.values()].flatMap(x=>x.sectors))],bm};
+}
+function fmt(x){return (x>0?"+":"")+x.toFixed(1)+"%";}
+function render(){
+ if(!active||!cache)return;
+ const p=$("heatMomentum");
+ shown=rows.filter(r=>!sector||r.sectors.includes(sector)).sort((a,b)=> (sort==="gap"?b.gap-a.gap:sort==="score"?b.score-a.score:b.v[Number(sort)]-a.v[Number(sort)])||a.id.localeCompare(b.id));
+ p.innerHTML='<div class="hm-status">強勢股 '+shown.length+' / '+cache.total+' 檔 · '+esc(cache.date)+' 收盤'+(cache.valid<cache.total?' · '+(cache.total-cache.valid)+' 檔資料不足':'')+'</div><div class="hm-tools"><select id="hmSector" aria-label="族群"><option value="">全部族群</option>'+cache.sectors.map(s=>'<option value="'+esc(s)+'"'+(s===sector?' selected':'')+'>'+esc(s)+'</option>').join('')+'</select><select id="hmSort" aria-label="排序">'+[['score','綜合強度'],['0','近5日'],['1','近10日'],['2','近20日'],['gap','距20日高點']].map(([k,n])=>'<option value="'+k+'"'+(sort===k?' selected':'')+'>'+n+'</option>').join('')+'</select></div><div class="hm-table-wrap"><table><thead><tr><th>股票</th><th>5日</th><th>10日</th><th>20日</th><th>距高點</th></tr></thead><tbody>'+shown.map((r,i)=>'<tr><td><button class="hm-stock" data-hm-id="'+esc(r.id)+'">'+(i+1)+'. '+esc(r.name)+'<small>'+esc(r.id)+' · '+esc(r.sectors.join('／'))+'</small></button></td>'+r.v.map(x=>'<td class="hm-up">'+fmt(x)+'</td>').join('')+'<td class="'+(Math.abs(r.gap)<1e-8?'hm-up':'')+'">'+(Math.abs(r.gap)<1e-8?'新高':fmt(r.gap))+'</td></tr>').join('')+(!shown.length?'<tr><td colspan="5">此族群無符合條件股票</td></tr>':'')+'</tbody></table></div><details class="hm-note"><summary>篩選條件</summary>5、10、20日漲幅均為正且高於加權指數同期漲幅，距近20日最高收盤價不超過5%。綜合排序採5日25%、10日35%、20日40%；非買進訊號。</details>';
+ $("hmSector").addEventListener("change",e=>{sector=e.target.value;render();});
+ $("hmSort").addEventListener("change",e=>{sort=e.target.value;render();});
+ p.querySelectorAll("[data-hm-id]").forEach(b=>b.addEventListener("click",()=>{const r=shown.find(x=>x.id===b.dataset.hmId);if(r)window.StockNavChart?.open(r.id,sector||r.sectors[0],shown.map(x=>({ticker:x.id,sector:sector||x.sectors[0]})));}));
+}
+async function load(force=false){
+ if(loading)return loading;
+ if(cache&&!force){render();return;}
+ const p=$("heatMomentum");if(!cache)p.textContent="載入強勢股…";
+ const get=path=>typeof window.J==="function"?window.J(path,{force}):fetch(path,{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error(r.status);return r.json();});
+ loading=Promise.all([get("./data/heatmap.json"),get("./data/stock_trend.json")]).then(([h,t])=>{cache=compute(h,t);rows=cache.rows;if(sector&&!cache.sectors.includes(sector))sector="";render();}).catch(e=>{if(active)p.textContent="強勢股資料載入失敗，請重新切換重試。";cache=null;console.warn(e);}).finally(()=>{loading=null;});
+ return loading;
+}
+function sync(){
+ const w=$("heatPvSwitch");if(!w)return;
+ let b=$("heatMomentumTab");
+ if(!b){b=document.createElement("button");b.id="heatMomentumTab";b.type="button";b.textContent="強勢股";w.appendChild(b);b.addEventListener("click",()=>{active=true;$("heat").classList.add("momentum-active");$("heatMomentum").hidden=false;sync();load(true);});}
+ if(active){w.querySelectorAll("[data-heat-pv]").forEach(x=>x.classList.remove("active"));b.classList.add("active");}
+ else b.classList.remove("active");
+ b.setAttribute("aria-pressed",String(active));
+}
+function bind(){
+ const heat=$("heat");if(!heat)return;
+ heat.addEventListener("click",e=>{if(e.target.closest("[data-heat-pv]")&&active){active=false;heat.classList.remove("momentum-active");$("heatMomentum").hidden=true;sync();}},true);
+ new MutationObserver(sync).observe(heat,{childList:true});
+ window.addEventListener("heatmap:data-updated",()=>{if(active){sync();load(true);}});
+ sync();
+}
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bind,{once:true});else bind();
+})();
+</script>
 <script src="./assets/refresh_controller.js?v=20261002-performance-v1"></script>
 <script src="./assets/earnings_tracker.js?v=20261127-site-load-v2"></script>
 <script src="./assets/self_report_forecast.js?v=20261027-calendar-v1"></script>
