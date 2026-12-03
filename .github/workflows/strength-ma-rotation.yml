@@ -1,0 +1,27 @@
+name: Strength MA exit and surplus allocation research
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/strength-ma-rotation.yml'
+      - 'research/strength_ma_rotation.py'
+permissions:
+  contents: read
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 1956a2a5589e279111439fb114f3f0170e2548c2
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: pip install numpy pandas
+      - run: python research/strength_ma_rotation.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: strength-ma-rotation
+          path: strength_ma_output/
