@@ -12,11 +12,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 8ece290f0fe541d8b3041719417a939de2d7df28
+          ref: 041becd95d93503a5101dbc6ddb8ee32d0ba94d9
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - run: pip install 'pandas>=2.2,<3' numpy
+      - run: python -m py_compile research/strength_hold_threshold.py
       - run: python research/strength_hold_threshold.py
       - uses: actions/upload-artifact@v4
         with:
