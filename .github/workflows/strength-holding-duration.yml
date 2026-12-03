@@ -1,0 +1,25 @@
+name: Strength holding duration
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/strength-holding-duration.yml'
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 568fbdddfe46228882a7603b0dd641a7982ac1ca
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m py_compile research/strength_holding_duration.py
+      - run: pip install 'pandas>=2.2,<3' numpy
+      - run: python research/strength_holding_duration.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: strength-holding-duration
+          path: strength_holding_duration_output/
