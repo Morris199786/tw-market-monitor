@@ -1,0 +1,61 @@
+name: Strength full Taiwan market comparison
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/strength-full-market.yml'
+permissions:
+  contents: read
+jobs:
+  fetch:
+    strategy:
+      fail-fast: false
+      matrix:
+        market: [twse, tpex]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 1c065c18551be050f9b9526475f41c4f921751e7
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/cache@v4
+        with:
+          path: research_market_cache
+          key: strength-full-ohlcv-v1-${{ matrix.market }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: strength-full-ohlcv-v1-${{ matrix.market }}-
+      - run: pip install requests
+      - run: python -m py_compile research/strength_full_market_fetch.py research/strength_full_market.py
+      - run: python research/strength_full_market_fetch.py ${{ matrix.market }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: market-ohlcv-${{ matrix.market }}
+          path: research_market_cache/
+  research:
+    needs: fetch
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 1c065c18551be050f9b9526475f41c4f921751e7
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: market-ohlcv-*
+          merge-multiple: true
+          path: research_market_cache
+      - run: pip install 'pandas>=2.2,<3' numpy
+      - run: |
+          STRENGTH_POOL=legacy python research/strength_full_market.py
+          STRENGTH_POOL=official_heat python research/strength_full_market.py
+          STRENGTH_POOL=full python research/strength_full_market.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: strength-full-market-results
+          path: strength_full_market_output/
