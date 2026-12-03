@@ -61,8 +61,9 @@ out=pathlib.Path("strength_ma_output");out.mkdir(exist_ok=True)
 from decimal import Decimal, ROUND_FLOOR
 MA={w:C.rolling(w,min_periods=w).mean() for w in (5,10)}
 rows=[]; trades=[]; issues=[]; durations=[]
-def run(start,end,w,redistribute):
+def run(start,end,w,redistribute,recycle_blocked=False):
  label=start+"_"+end; strategy=f"{'rank' if w==0 else 'ma'+str(w)}_{'add' if redistribute else 'cash'}"
+ if recycle_blocked:strategy+='_blocked_add'
  cash=1.;hold={};marks={};entered={}
  for step,i in enumerate(i for i,d in enumerate(dates) if start<=d<=end and i>0):
   d,sig=dates[i],dates[i-1]; top=orders[sig][:5]; desired=set(top)
@@ -114,13 +115,14 @@ def run(start,end,w,redistribute):
    trades.append((label,strategy,d,k,"buy",amt))
   # Only actual sale proceeds in excess of all replacement target allocations are recycled.
   # Do not use prior cash or cash reserved for an unfilled slot. Equal dollar add to existing positions.
-  if redistribute and proceeds>0 and candidates and len(eligible)==len(candidates) and len(hold)==5:
-   excess=min(cash,max(0.,proceeds-target*len(candidates)))
+  if redistribute and candidates:
+   surplus=max(0.,proceeds-target*len(candidates)) if len(eligible)==len(candidates) or recycle_blocked else 0.
+   blocked_budget=per*sum(1 for k in candidates if k not in eligible and pd.notna(O.at[d,k]) and pd.notna(C.at[sig,k]) and O.at[d,k]/C.at[sig,k]-1>=.09) if recycle_blocked else 0.
+   excess=min(cash,surplus+blocked_budget)
    if retained and excess>1e-12:
-    share=excess/len(retained)
-    for k in retained:
-     if not allowed(k,"buy"):
-      issues.append((label,strategy,d,k,"blocked_add"));continue
+    addable=[k for k in retained if allowed(k,'buy')]
+    share=excess/len(addable) if addable else 0.
+    for k in addable:
      op=float(O.at[d,k]);amt=min(share,cash);hold[k]+=amt/op;marks[k]=op;cash-=amt;turn+=amt;adds+=1
      trades.append((label,strategy,d,k,"add",amt))
   for k in hold:
@@ -135,6 +137,7 @@ def run(start,end,w,redistribute):
 for start,end in [("2025-01-02","2026-12-02"),("2025-01-02","2025-12-31"),("2026-01-01","2026-12-02")]:
  for w in (0,5,10):
   for add in (False,True):run(start,end,w,add)
+  run(start,end,w,True,True)
 df=pd.DataFrame(rows,columns="period strategy date nav benchmark cash holdings buys sells adds turnover".split())
 df.to_csv(out/"daily.csv",index=False)
 dur=pd.DataFrame(durations,columns="period strategy ticker entry exit_or_end sessions open".split());dur.to_csv(out/"durations.csv",index=False)
@@ -147,4 +150,4 @@ for (period,strategy),g in df.groupby(["period","strategy"]):
  summary.append(dict(period=period,strategy=strategy,days=len(g),ret=(a[-1]-1)*100,bm=(b[-1]-1)*100,dd=dd.min()*100,sharpe=r.mean()/r.std()*np.sqrt(252),calmar=(a[-1]**(252/len(a))-1)/abs(dd.min()),cash=g.cash.mean()*100,holdings=g.holdings.mean(),buys=g.buys.sum(),sells=g.sells.sum(),adds=g.adds.sum(),avg_hold=dur0.sessions.mean(),max_hold=dur0.sessions.max(),turnover=g.turnover.sum()))
 s=pd.DataFrame(summary);s.to_csv(out/"summary.csv",index=False)
 print("MA ROTATION COMPARISON",s.to_string(index=False),flush=True)
-print("LIMITATIONS: raw prices and prior-close price limit proxy; no costs; current universe; annual runs reset capital; MA requires close below average AND outside top5",flush=True)
+print("LIMITATIONS: raw prices and prior-close price limit proxy; no costs; current universe; annual runs reset capital; MA requires close below average AND outside top5; blocked entry cash redistributed only to tradable prior holdings; no prior holdings means cash",flush=True)
