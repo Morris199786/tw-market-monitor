@@ -58,7 +58,7 @@ const fund=c=>meta.funds.find(f=>f.code===c);
 async function get(file){const key=base+file;if(!cache.has(key))cache.set(key,fetch(key).then(r=>{if(!r.ok)throw Error('HTTP '+r.status+'：'+file);return r.json()}).catch(e=>{cache.delete(key);throw e}));return cache.get(key);}
 const stockFile=async c=>{if(!stocksIndex)stocksIndex=await get('stock-index.json');if(!stocksIndex[c])return null;return get('stocks/'+stocksIndex[c]+'.json');};
 const button=(label,k,v,active)=>`<button type="button" data-${k}="${esc(v)}" aria-pressed="${active}">${label}</button>`;
-const ranges=(key,value)=>`<div class="ef-buttons ef-range-buttons">${[[5,'1週'],[21,'1個月'],[63,'3個月'],[126,'6個月'],[250,'1年'],[750,'3年']].map(([v,t])=>button(t,key,v,value===v)).join('')}</div>`;
+const ranges=(key,value)=>`<div class="ef-buttons ef-range-buttons">${(key==='rank'?[[1,'當日'],[5,'1週'],[21,'1個月'],[63,'3個月'],[126,'6個月'],[250,'1年']]:[[5,'1週'],[21,'1個月'],[63,'3個月'],[126,'6個月'],[250,'1年'],[750,'3年']]).map(([v,t])=>button(t,key,v,value===v)).join('')}</div>`;
 const stat=(title,value,tone="")=>`<div class="ef-stat"><small>${title}</small><strong class="${tone}">${value}</strong></div>`;
 const empty=t=>`<p class="ef-empty">${esc(t)}</p>`;
 const card=(title,body,note='',id='')=>`<section class="ef-card"${id?` id="${esc(id)}"`:''}><div class="ef-card-heading"><h3>${title}</h3>${note?`<details class="ef-method-note"><summary aria-label="資料與計算說明" title="資料與計算說明">ⓘ</summary><p>${note}</p></details>`:''}</div>${body}</section>`;
@@ -237,7 +237,9 @@ async function stockView(detailsOnly=false){
  return form+summary+card('每日持股變化',filter+`<div class="ef-stock-mobile">${mobile}</div><div class="ef-stock-desktop">${table(['日期','ETF','估算增減金額','當日增減（張）','近5日（張）','近10日（張）','近30日（張）','剩餘持股（張）','權重','當日權重變化','近5日權重變化','ETF最新快照'],body)}</div>`+(visibleDays.length<groups.size?`<button type="button" data-stock-more>再顯示10個日期</button>`:''),'','efStockLog');
 }
 async function rankingView(){
- const data=await get('ranking.json');
+ let data=await get('ranking.json');
+ // Existing snapshots before the daily-return schema update use the same adjusted closes.
+ if(state.rank===1){data=await Promise.all(data.map(async v=>{if(Object.hasOwn(v.returns,1))return v;try{const f=await get('etfs/'+v.code+'.json');const p=f.prices||[],a=p.at(-1),b=p.at(-2);const ret=a&&b&&a[0]===v.date&&Number.isFinite(a[1])&&Number.isFinite(b[1])&&b[1]>0?(a[1]/b[1]-1)*100:null;return {...v,returns:{...v.returns,1:ret}};}catch(e){console.warn('ETF daily return unavailable',v.code,e);return {...v,returns:{...v.returns,1:null}};}}));}
  // Ranking defaults to all active equity ETFs, independently of the other tabs' fund filter.
  const allowed=new Set(meta.funds.filter(f=>state.rankRegion==='ALL'||f.region===state.rankRegion).map(f=>f.code));
  const all=data.filter(v=>allowed.has(v.code)).sort((a,b)=>(b.returns[state.rank]??-Infinity)-(a.returns[state.rank]??-Infinity));
@@ -251,7 +253,7 @@ async function rankingView(){
   const value=ret==null?'<span class="ef-ranking-na">—</span>':`<span class="ef-ranking-return ${color(ret)}">${signed(ret,2)}%</span>`;
   return tr([comparable?++rank:'—',item,value]);
  });
- return card('主動式 ETF 績效排名',ranges('rank',state.rank)+table(['排名','ETF','區間報酬'],rows,'ef-ranking-table'),'以還原收盤價計算；5／21／63／126／250／750 個交易日。歷史不足不縮短期間硬算；行情日期不同者不混列名次。');
+ return card('主動式 ETF 績效排名',ranges('rank',state.rank)+table(['排名','ETF',state.rank===1?'當日報酬':'區間報酬'],rows,'ef-ranking-table'),'以還原收盤價計算；1／5／21／63／126／250 個交易日。當日為最新已取得收盤價相對前一交易日，非即時盤中報酬。歷史不足不縮短期間硬算；行情日期不同者不混列名次。');
 }
 async function flowsView(){
  const all=await get('flows.json');const data=all.slice(-state.range);const complete=data.every(v=>v.amount!=null);const sum=complete?data.reduce((s,v)=>s+v.amount,0):null;
