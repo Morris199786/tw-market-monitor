@@ -1,0 +1,24 @@
+name: Strength ranking tolerance
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/strength-rank-buffer.yml'
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 644a916f7055e5474aa640eb1a3184fd8269cdb5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: pip install 'pandas>=2.2,<3' numpy
+      - run: python research/strength_rank_buffer.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: strength-rank-buffer
+          path: strength_rank_buffer_output/
