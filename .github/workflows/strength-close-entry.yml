@@ -1,0 +1,24 @@
+name: Strength close execution comparison
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/strength-close-entry.yml'
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 692d8b5f8615271d5b7f4628e9aa64e580728e3b
+      - uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+      - run: pip install 'pandas>=2.2,<3' numpy
+      - run: python research/strength_close_entry.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: strength-close-entry
+          path: strength_close_entry_output/
