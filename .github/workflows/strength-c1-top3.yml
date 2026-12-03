@@ -1,0 +1,24 @@
+name: Original C1 Top3 versus Top5
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/strength-c1-top3.yml'
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ef80f992387309f1ea1b5a601c2a508396da2738
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: pip install numpy pandas
+      - run: python research/strength_c1_top3.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: strength-c1-top3
+          path: strength_c1_top3_output/
