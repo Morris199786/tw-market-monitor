@@ -1,0 +1,24 @@
+name: Strength holding threshold sweep
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/strength-hold-threshold.yml'
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 8ece290f0fe541d8b3041719417a939de2d7df28
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install 'pandas>=2.2,<3' numpy
+      - run: python research/strength_hold_threshold.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: strength-hold-threshold
+          path: strength_hold_threshold_output/
