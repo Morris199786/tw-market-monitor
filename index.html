@@ -429,21 +429,33 @@ function compute(h,t){
  let valid=0;const result=[];
  for(const s of map.values()){
   const a=periods.map(p=>t.stocks?.[s.id]?.returns_by_period?.[p]);
-  if(a.some((v,i)=>!Array.isArray(v)||v.length!==periods[i]||!v.every(Number.isFinite)))continue;
-  valid++;
-  const v=a.map(x=>x.at(-1));const high=Math.max(0,...a[2]);
-  const gap=(100+v[2])/(100+high)*100-100;
-  if(!v.every((x,i)=>x>Math.max(0,bm[i]))||gap< -5)continue;
-  result.push({...s,v,gap,score:v.reduce((sum,x,i)=>sum+x*weights[i],0)});
+  const complete=a.map((v,i)=>Array.isArray(v)&&v.length===periods[i]&&v.every(Number.isFinite));
+  const v=a.map((x,i)=>complete[i]?x.at(-1):null);
+  const high=complete[2]?Math.max(0,...a[2]):null;
+  const gap=complete[2]?(100+v[2])/(100+high)*100-100:null;
+  const full=complete.every(Boolean);
+  if(full)valid++;
+  const strong=full&&v.every((x,i)=>x>Math.max(0,bm[i]))&&gap>=-5;
+  result.push({...s,v,gap,strong,score:full?v.reduce((sum,x,i)=>sum+x*weights[i],0):null});
  }
  return {rows:result,total:map.size,valid,date:t.as_of_date,sectors:[...new Set([...map.values()].flatMap(x=>x.sectors))],bm};
 }
-function fmt(x){return (x>0?"+":"")+x.toFixed(1)+"%";}
+function fmt(x){return Number.isFinite(x)?(x>0?"+":"")+x.toFixed(1)+"%":"—";}
+function sortValue(r,key){return key==="score"?r.score:key==="gap"?r.gap:r.v[Number(key)];}
+function selectRows(rows,sector,sort){
+ const universe=rows.filter(r=>!sector||r.sectors.includes(sector));
+ const available=universe.filter(r=>Number.isFinite(sortValue(r,sort))&&(sort!=="score"||r.v.every(Number.isFinite)&&Number.isFinite(r.gap)));
+ const shown=available.filter(r=>sort!=="score"||r.strong).sort((a,b)=>sortValue(b,sort)-sortValue(a,sort)||a.id.localeCompare(b.id));
+ return {universe,available,shown};
+}
 function render(){
  if(!active||!cache)return;
  const p=$("heatMomentum");
- shown=rows.filter(r=>!sector||r.sectors.includes(sector)).sort((a,b)=> (sort==="gap"?b.gap-a.gap:sort==="score"?b.score-a.score:b.v[Number(sort)]-a.v[Number(sort)])||a.id.localeCompare(b.id));
- p.innerHTML='<div class="hm-status">強勢股 '+shown.length+' / '+cache.total+' 檔 · '+esc(cache.date)+' 收盤'+(cache.valid<cache.total?' · '+(cache.total-cache.valid)+' 檔資料不足':'')+'</div><div class="hm-tools"><label class="hm-field"><span>族群篩選</span><select id="hmSector" aria-label="族群篩選"><option value="">全部族群</option>'+cache.sectors.map(s=>'<option value="'+esc(s)+'"'+(s===sector?' selected':'')+'>'+esc(s)+'</option>').join('')+'</select></label><label class="hm-field"><span>排序依據 ↓</span><select id="hmSort" aria-label="排序依據">'+[['score','綜合強度'],['0','近5日漲幅'],['1','近10日漲幅'],['2','近20日漲幅'],['gap','最接近20日高點']].map(([k,n])=>'<option value="'+k+'"'+(sort===k?' selected':'')+'>'+n+'</option>').join('')+'</select></label></div><details id="hmRules" class="hm-note"'+(helpOpen?' open':'')+'><summary>強勢股篩選與排序說明 <span>ⓘ</span></summary><div class="hm-rule-body"><b>入選條件</b>：近5、10、20日漲幅皆為正，且分別高於同期加權指數；距近20日最高收盤價不超過5%。<br><b>綜合強度</b>＝5日漲幅 × 25%＋10日漲幅 × 35%＋20日漲幅 × 40%，由高至低排序。分數非百分制。<br><b>其他排序</b>：只調整已入選股票的順序；漲幅由高至低，距高點由最接近至最遠。「新高」指近20日收盤新高。<br>採最近完成交易日收盤資料，僅供研究篩選。</div></details><div class="hm-table-wrap"><table><thead><tr><th>股票</th><th'+(sort==="0"?' class="hm-sorted" aria-sort="descending"':'')+'>5日'+(sort==="0"?' ↓':'')+'</th><th'+(sort==="1"?' class="hm-sorted" aria-sort="descending"':'')+'>10日'+(sort==="1"?' ↓':'')+'</th><th'+(sort==="2"?' class="hm-sorted" aria-sort="descending"':'')+'>20日'+(sort==="2"?' ↓':'')+'</th><th'+(sort==="gap"?' class="hm-sorted" aria-sort="descending"':'')+'>距高點'+(sort==="gap"?' ↓':'')+'</th></tr></thead><tbody>'+shown.map((r,i)=>'<tr><td><button class="hm-stock" data-hm-id="'+esc(r.id)+'">'+(i+1)+'. '+esc(r.name)+'<small>'+esc(r.id)+' · '+esc(r.sectors.join('／'))+'</small></button></td>'+r.v.map(x=>'<td class="hm-up">'+fmt(x)+'</td>').join('')+'<td class="'+(Math.abs(r.gap)<1e-8?'hm-up':'')+'">'+(Math.abs(r.gap)<1e-8?'新高':fmt(r.gap))+'</td></tr>').join('')+(!shown.length?'<tr><td colspan="5">此族群無符合條件股票</td></tr>':'')+'</tbody></table></div>';
+ const selected=selectRows(rows,sector,sort);
+ shown=selected.shown;
+ const missing=selected.universe.length-selected.available.length;
+ const status=(sector?esc(sector)+' · ':'')+(sort==="score"?'符合強勢條件 ':'股票排名 ')+shown.length+' / '+selected.universe.length+' 檔 · '+esc(cache.date)+' 收盤'+(missing?' · '+missing+' 檔資料不足':'');
+ p.innerHTML='<div class="hm-status">'+status+'</div><div class="hm-tools"><label class="hm-field"><span>族群篩選</span><select id="hmSector" aria-label="族群篩選"><option value="">全部族群</option>'+cache.sectors.map(s=>'<option value="'+esc(s)+'"'+(s===sector?' selected':'')+'>'+esc(s)+'</option>').join('')+'</select></label><label class="hm-field"><span>排序依據 ↓</span><select id="hmSort" aria-label="排序依據">'+[['score','綜合強度'],['0','近5日漲幅'],['1','近10日漲幅'],['2','近20日漲幅'],['gap','最接近20日高點']].map(([k,n])=>'<option value="'+k+'"'+(sort===k?' selected':'')+'>'+n+'</option>').join('')+'</select></label></div><details id="hmRules" class="hm-note"'+(helpOpen?' open':'')+'><summary>強勢股篩選與排序說明 <span>ⓘ</span></summary><div class="hm-rule-body"><b>綜合強度入選條件</b>：近5、10、20日漲幅皆為正，且分別高於同期加權指數；距近20日最高收盤價不超過5%。<br><b>綜合強度</b>＝5日漲幅 × 25%＋10日漲幅 × 35%＋20日漲幅 × 40%，由高至低排序。分數非百分制。<br><b>其他排序</b>：不套用強勢股入選條件，顯示所選族群中具備該指標資料的全部股票；漲幅由高至低，距高點由最接近至最遠。「新高」指近20日收盤新高。<br>採最近完成交易日收盤資料，僅供研究篩選。</div></details><div class="hm-table-wrap"><table><thead><tr><th>股票</th><th'+(sort==="0"?' class="hm-sorted" aria-sort="descending"':'')+'>5日'+(sort==="0"?' ↓':'')+'</th><th'+(sort==="1"?' class="hm-sorted" aria-sort="descending"':'')+'>10日'+(sort==="1"?' ↓':'')+'</th><th'+(sort==="2"?' class="hm-sorted" aria-sort="descending"':'')+'>20日'+(sort==="2"?' ↓':'')+'</th><th'+(sort==="gap"?' class="hm-sorted" aria-sort="descending"':'')+'>距高點'+(sort==="gap"?' ↓':'')+'</th></tr></thead><tbody>'+shown.map((r,i)=>'<tr><td><button class="hm-stock" data-hm-id="'+esc(r.id)+'">'+(i+1)+'. '+esc(r.name)+'<small>'+esc(r.id)+' · '+esc(r.sectors.join('／'))+'</small></button></td>'+r.v.map(x=>'<td class="'+(x>0?'hm-up':x<0?'hm-down':'')+'">'+fmt(x)+'</td>').join('')+'<td class="'+(Number.isFinite(r.gap)&&Math.abs(r.gap)<1e-8?'hm-up':'')+'">'+(Number.isFinite(r.gap)&&Math.abs(r.gap)<1e-8?'新高':fmt(r.gap))+'</td></tr>').join('')+(!shown.length?'<tr><td colspan="5">'+(sort==="score"?'此族群無符合強勢條件股票':'此族群無該指標資料')+'</td></tr>':'')+'</tbody></table></div>';
  $("hmRules").addEventListener("toggle",e=>{helpOpen=e.target.open;});
  $("hmSector").addEventListener("change",e=>{sector=e.target.value;render();});
  $("hmSort").addEventListener("change",e=>{sort=e.target.value;render();});
