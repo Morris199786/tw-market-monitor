@@ -1,0 +1,40 @@
+name: Strength signal archive backfill
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/strength-archive.yml'
+permissions:
+  contents: write
+concurrency:
+  group: tw-market-data-writer
+  cancel-in-progress: false
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pandas numpy
+      - name: Generate and publish archive
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git reset --hard origin/main
+            python scripts/strength_archive.py --backfill
+            python scripts/strength_archive.py
+            git add data/history/strength_signals.json
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -m 'data: archive daily strength signals'
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 3
+          done
+          exit 1
