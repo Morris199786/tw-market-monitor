@@ -1,0 +1,26 @@
+name: Strength FZ14 exposure overlay research
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/strength-fz14-overlay.yml'
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: da9c875f263cd12c3f780bc6bc7c02c68347afd2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m py_compile research/strength_fz14_overlay.py
+      - run: pip install 'pandas>=2.2,<3' numpy
+      - run: python research/strength_fz14_overlay.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: strength-fz14-overlay
+          path: strength_fz14_overlay_output/
