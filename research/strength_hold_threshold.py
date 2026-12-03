@@ -192,5 +192,7 @@ w.columns=[a+"_"+("25" if z.endswith("2025-12-31") else "26" if z.startswith("20
 w["min_improve"]=np.minimum(w.ret_25-b.loc["2025-01-02_2025-12-31","ret"],w.ret_26-b.loc["2026-01-01_2026-12-02","ret"])
 w["balanced"]=np.minimum(w.ret_25-25.736810,w.ret_26-42.427081)
 w=w[["ret_25","ret_26","ret_all","dd_all","sharpe_all","calmar_all","sells_all","min_improve","balanced"]]
-print("ALL MODELS",w.sort_values("min_improve",ascending=False).to_string(),flush=True)\nprint("SINGLE HIGH",w.loc[[x for x in w.index if x.startswith("high_")]].to_string(),flush=True)\nprint("SINGLE FIVE",w.loc[[x for x in w.index if x.startswith("five_")]].to_string(),flush=True)
+print("ALL MODELS",w.sort_values("min_improve",ascending=False).to_string(),flush=True)
+print("SINGLE HIGH",w.loc[[x for x in w.index if x.startswith("high_")]].to_string(),flush=True)
+print("SINGLE FIVE",w.loc[[x for x in w.index if x.startswith("five_")]].to_string(),flush=True)
 print("LIMITATIONS: same fixed heatmap universe and raw unadjusted bars; paired daily entrants basket not causal; no fees; full-day locked sell proxy; annual resets; parameter selection in sample",flush=True)
