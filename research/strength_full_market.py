@@ -82,7 +82,7 @@ score=.7*rank(old.where(u))+.3*rank(vol.where(u))
 orders={d:score.loc[d].dropna().sort_values(ascending=False,kind="stable").index.tolist() for d in dates}
 
 
-out=pathlib.Path("strength_full_market_output/"+mode+"");out.mkdir(exist_ok=True)
+out=pathlib.Path("strength_full_market_output/"+mode+"");out.mkdir(parents=True,exist_ok=True)
 from decimal import Decimal, ROUND_FLOOR
 # use exact original prices and rank engine, vectorize lookup only
 cs,os,hs,ls=[x.to_numpy() for x in (C,O,H,L)]
