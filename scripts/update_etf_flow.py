@@ -131,7 +131,7 @@ def build(raw,market=None):
         if f['sourceLatest'] and (not days or days[-1]<f['sourceLatest']):raise ValueError('Truncated holdings for '+c)
         etfs[c]={'fund':f,'dates':days,'events':events,'holdings':sorted(holdings,key=lambda x:x[3] if x[3] is not None else -1,reverse=True),'nav':sorted(navs[c].values(),key=lambda x:x['date']),'prices':sorted(prices[c].items())}
         p=sorted(prices[c].items());returns={}
-        for n in [5,21,63,126,250,750]:returns[str(n)]=(p[-1][1]/p[-n-1][1]-1)*100 if len(p)>n else None
+        for n in [1,5,21,63,126,250,750]:returns[str(n)]=(p[-1][1]/p[-n-1][1]-1)*100 if len(p)>n else None
         ranking.append({'code':c,'date':p[-1][0] if p else None,'returns':returns,'days':len(p)})
     flow=[];domestic=[f for f in funds.values() if f['region']=='TW'];calendar=sorted({d for f in domestic for d in navs[f['code']]})
     for d in calendar:
