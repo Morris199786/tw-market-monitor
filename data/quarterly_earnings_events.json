@@ -5578,7 +5578,7 @@
   "universe_scope": "上市上櫃科技普通股＋熱力圖成分股",
   "universe_count": 985,
   "version": "2026-11-09-official-ytd-margin-recovery",
-  "updated_at": "2026-12-03T15:48+08:00",
+  "updated_at": "2026-12-03T16:25+08:00",
   "upcoming": [],
   "reports": [
     {
@@ -5611,7 +5611,7 @@
       "publish_date": "2026-11-19",
       "publish_time": "17:15:49",
       "subject": "公告金融監督管理委員會來函有關115年第3季財務報告 ，於文到20日內重行公告申報。",
-      "source_url": "https://mopsov.twse.com.tw/mops/web/t05st01?co_id=8084&year=115",
+      "source_url": "https://mopsov.twse.com.tw/mops/web/ajax_t05sr01_1?firstin=true&TYPEK=all&step=1&COMPANY_ID=8084&SPOKE_DATE=20261119&SPOKE_TIME=171549&SEQ_NO=2&skey=8084202611192",
       "retention_status": "reporting_quarter",
       "release_type": "financial_report",
       "source_label": "公開資訊觀測站",
@@ -28105,35 +28105,26 @@
   ],
   "diagnostics": {
     "source_errors": [
-      "planned_date/4583/2026-10-27:unavailable",
-      "planned_date/8131/2026-10-27:unavailable",
-      "announcement_scan/2026-11-01~2026-11-30:ValueError:announcement schema unavailable",
-      "announcement_scan:time_budget"
+      "announcement_scan/2026-10-24~2026-10-31:ValueError:announcement schema unavailable",
+      "planned_date/6994/2026-11-05:unavailable",
+      "planned_date/3149/2026-11-05:unavailable",
+      "detail/4609/2026-11-26",
+      "detail/5301/2026-11-27",
+      "detail/3521/2026-11-30",
+      "detail/3064/2026-11-30"
     ],
     "historical_errors": [],
     "coverage": {
-      "2026-10-24~2026-10-31": "ok",
-      "2026-11-01~2026-11-30": "failed"
+      "2026-10-24~2026-10-31": "failed",
+      "2026-11-01~2026-11-30": "ok",
+      "2026-12-01~2026-12-03": "ok"
     },
     "calendar_errors": [],
     "missing_field_backup": {
-      "attempted": 4,
+      "attempted": 0,
       "fields_filled": 0,
       "targets": 12,
-      "errors": [
-        {
-          "key": "8291|2026-Q3",
-          "notes": [
-            "ConnectTimeout:HTTPSConnectionPool(host='www.shinemore.com.tw', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutEr"
-          ]
-        },
-        {
-          "key": "3718|2026-Q2",
-          "notes": [
-            "HTTPError:403 Client Error: Forbidden for url: https://www.coreintelligence.com.tw/"
-          ]
-        }
-      ]
+      "errors": []
     }
   },
   "retention_note": "依季度保留：1–3月前一年Q4；4–6月Q1；7–9月Q2；10–12月Q3"
