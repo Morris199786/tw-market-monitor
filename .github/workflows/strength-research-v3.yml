@@ -1,0 +1,25 @@
+name: Strength model research V3
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/strength-research-v3.yml'
+      - 'research/strength_backtest_v3.py'
+permissions:
+  contents: read
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy pandas
+      - run: python research/strength_backtest_v3.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: strength-research-v3
+          path: strength_research_v3_output/
