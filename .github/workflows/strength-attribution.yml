@@ -1,0 +1,27 @@
+name: Strength annual performance attribution
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/strength-attribution.yml'
+      - 'research/strength_attribution.py'
+permissions:
+  contents: read
+jobs:
+  attribution:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: cb605648ca667f956b9e28f479f5046786a94b70
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: pip install numpy pandas
+      - run: python research/strength_attribution.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: strength-attribution
+          path: strength_attribution_output/
