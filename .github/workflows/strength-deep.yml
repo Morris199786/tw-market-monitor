@@ -1,0 +1,29 @@
+name: Strength deep rotation research
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/strength-deep.yml'
+      - 'research/strength_rotation_deep.py'
+permissions:
+  contents: read
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: pip install numpy pandas
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node research/strength_risk_export.cjs
+      - run: python research/strength_rotation_deep.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: strength-deep
+          path: strength_deep_output/
