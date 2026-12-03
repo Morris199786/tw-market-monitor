@@ -1,0 +1,24 @@
+name: Strength exit diagnostics
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/strength-exit-diagnostics.yml'
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: a8b6ec05f2190e7676364fd580624967ee7e0ba3
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install 'pandas>=2.2,<3' numpy
+      - run: python research/strength_exit_diagnostics.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: strength-exit-diagnostics
+          path: strength_exit_diagnostics_output/
