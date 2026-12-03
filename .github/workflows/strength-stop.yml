@@ -1,0 +1,27 @@
+name: Strength stop loss research
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/strength-stop.yml'
+      - 'research/strength_stop_rotation.py'
+permissions:
+  contents: read
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 7c31faf6e76ee5849003b005b07d897720a978a3
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: pip install numpy pandas
+      - run: python research/strength_stop_rotation.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: strength-stop
+          path: strength_stop_output/
