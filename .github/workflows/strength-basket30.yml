@@ -1,0 +1,25 @@
+name: Strength heatmap basket 30 percent
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/strength-basket30.yml'
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 509bd6480e26d40a17f46dd254bed2baacdbe969
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m py_compile research/strength_basket30.py
+      - run: pip install 'pandas>=2.2,<3' numpy
+      - run: python research/strength_basket30.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: strength-basket30
+          path: strength_basket30_output/
