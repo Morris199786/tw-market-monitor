@@ -1288,7 +1288,7 @@
     capture:()=>{const modal=$("#stockDetailModal");return modal?.classList.contains('open')?{ticker:activeTicker,sector:activeSector,origin:detailOrigin,list:detailList.slice(),period:activePeriod,tab:activeDetailTab,flow:flowExpanded,scroll:$("#stockDetailBody")?.scrollTop||0}:null;},
     hide:()=>{const modal=$("#stockDetailModal");if(modal){modal.classList.remove('open');modal.setAttribute('aria-hidden','true');}document.documentElement.style.overflow='';},
     restore:async saved=>{if(!saved)return;if(activeTicker!==saved.ticker||activePeriod!==saved.period||activeDetailTab!==saved.tab){await openStockDetail(saved.ticker,saved.sector,saved.origin,saved.list||[]);activePeriod=saved.period;activeDetailTab=saved.tab;flowExpanded=saved.flow;renderStockDetail();}detailList=saved.list||[];updateDetailSteps();const modal=ensureStockDetailModal();modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.documentElement.style.overflow='hidden';const body=$("#stockDetailBody");if(body)body.scrollTop=saved.scroll;},
-    open:code=>openStockDetail(code)
+    open:(code,sector='',list=[])=>openStockDetail(code,sector,'heatmap',list)
   };
   function renderStockDetail(klineSettings = null) {
     const body = $("#stockDetailBody");
