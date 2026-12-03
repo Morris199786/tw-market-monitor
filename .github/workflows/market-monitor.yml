@@ -77,6 +77,13 @@ jobs:
       - name: Refresh TWSE index, foreign investment and listed margin
         if: ${{ !cancelled() }}
         run: python scripts/update_market_monitor.py
+      - name: Refresh TX foreign futures positions
+        id: foreign-futures
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        env:
+          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+        run: python scripts/update_foreign_futures.py
       - name: Restore market breadth cache
         id: breadth-cache
         if: ${{ !cancelled() }}
@@ -141,7 +148,7 @@ jobs:
           set -euo pipefail
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          for f in data/market_monitor.json data/market_breadth.json data/us_market_monitor.json data/twse_credit_dashboard.json data/us_sentiment_history.json data/history/sox-history.json data/history/soxl-volume.json data/soxl_rebound.json; do
+          for f in data/history/foreign-futures-tx.json data/market_monitor.json data/market_breadth.json data/us_market_monitor.json data/twse_credit_dashboard.json data/us_sentiment_history.json data/history/sox-history.json data/history/soxl-volume.json data/soxl_rebound.json; do
             if test -f "$f"; then git add -- "$f"; fi
           done
           if git diff --cached --quiet; then echo 'MARKET_DATA_UNCHANGED'; exit 0; fi
