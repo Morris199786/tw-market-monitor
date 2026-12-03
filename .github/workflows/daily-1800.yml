@@ -11,6 +11,10 @@ on:
     - cron: "0 10 * * *"
     - cron: "20 10 * * *"
   workflow_dispatch:
+  push:
+    paths:
+      - 'scripts/update_stock_trend.py'
+      - '.github/workflows/daily-1800.yml'
 
 permissions:
   contents: write
@@ -47,7 +51,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if [[ "$TRIGGER_KIND" == "schedule" && "$TRIGGER_SCHEDULE" != "0 10 * * *" && "$TRIGGER_SCHEDULE" != "20 10 * * *" ]]; then
+          if [[ "$TRIGGER_KIND" == "push" || ( "$TRIGGER_KIND" == "schedule" && "$TRIGGER_SCHEDULE" != "0 10 * * *" && "$TRIGGER_SCHEDULE" != "20 10 * * *" ) ]]; then
             # Extra runs write only stock_trend.json, its status and private cache.
             python scripts/update_stock_trend.py
           else
