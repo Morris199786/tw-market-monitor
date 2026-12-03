@@ -1,0 +1,27 @@
+name: Strength comprehensive optimization
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/strength-opt.yml'
+      - 'research/strength_opt_sweep.py'
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: b1c2ccf4c82e92e93fb084ae8874b1be8fb798a3
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: pip install numpy pandas
+      - run: python research/strength_opt_sweep.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: strength-opt
+          path: strength_opt_output/
