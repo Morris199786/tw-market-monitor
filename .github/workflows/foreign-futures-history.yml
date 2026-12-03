@@ -1,17 +1,11 @@
 name: Foreign TX futures history
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/foreign-futures-history.yml'
-      - 'scripts/update_foreign_futures.py'
-  schedule:
-    - cron: '35 11 * * 1-5'
+  # Daily refresh is now owned by market-monitor.yml; manual backfill only.
 permissions:
   contents: write
 concurrency:
-  group: foreign-futures-history
+  group: tw-market-monitor-update
   cancel-in-progress: false
 jobs:
   archive:
