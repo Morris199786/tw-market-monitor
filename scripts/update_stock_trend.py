@@ -8,6 +8,60 @@ import update_stock_detail as detail
 from stock_trend_history import completed_sessions, ensure_close_history
 
 
+
+def add_strength(stocks, rows, benchmark_prices):
+    """G1+V30; same close window, positive relative returns and global eligible ranks."""
+    import math
+    from statistics import mean
+    def positive(x):
+        return isinstance(x, (int, float)) and math.isfinite(x) and x > 0
+    def pct_rank(values):
+        ordered = sorted(values.items(), key=lambda kv: kv[1])
+        result = {}
+        i = 0
+        while i < len(ordered):
+            j = i + 1
+            while j < len(ordered) and ordered[j][1] == ordered[i][1]:
+                j += 1
+            for k in range(i, j):
+                result[ordered[k][0]] = (i + 1 + j) / (2 * len(ordered))
+            i = j
+        return result
+    days = [row['date'] for row in rows]
+    bm = [benchmark_prices[days[-1]] / benchmark_prices[days[-p-1]] - 1 for p in (5,10,20)]
+    momentum, volume = {}, {}
+    for ticker, stock in stocks.items():
+        stock['strength'] = None
+        quotes = [r.get('stocks', {}).get(ticker, {}) for r in rows]
+        prices = [q.get('price') for q in quotes]
+        vols = [q.get('volume') for q in quotes]
+        # Historical snapshots contain exchange share volumes. If a snapshot has
+        # no volume, use only the exact same dated daily candle, never a stale day.
+        if any(not positive(v) for v in vols[-20:]):
+            candle = load_json(ROOT / 'data/daily_k' / (ticker+'.json'), {})
+            by_date = {b.get('time'): b.get('volume') for b in candle.get('bars', [])}
+            # Use a whole consistent candle series when snapshot volume is incomplete.
+            fallback = [by_date.get(d) for d in days]
+            if sum(positive(v) for v in fallback[-20:]) > sum(positive(v) for v in vols[-20:]):
+                vols = fallback
+        if not all(positive(p) for p in prices) or any(abs(b/a-1)>.22 for a,b in zip(prices,prices[1:])):
+            continue
+        v5=[v for v in vols[-5:] if positive(v)];v20=[v for v in vols[-20:] if positive(v)]
+        if len(v5)<4 or len(v20)<18:
+            continue
+        ret=[prices[-1]/prices[-p-1]-1 for p in (5,10,20)]
+        gap=prices[-1]/max(prices)-1
+        strong=all(r>max(0,b) for r,b in zip(ret,bm)) and gap>=-.10
+        stock['strength']={'eligible':strong,'score':None,'volume_ratio':mean(v5)/mean(v20)}
+        if strong:
+            momentum[ticker]=sum(r*w for r,w in zip(ret,(.25,.35,.40)))
+            volume[ticker]=stock['strength']['volume_ratio']
+    mr,vr=pct_rank(momentum),pct_rank(volume)
+    for ticker in momentum:
+        stocks[ticker]['strength']['score']=100*(.7*mr[ticker]+.3*vr[ticker])
+    return {'model':'G1_V30','as_of_date':days[-1], 'eligible':len(momentum),
+            'valid':sum(s['strength'] is not None for s in stocks.values()),'universe':len(stocks)}
+
 def build_trends(rows):
     dates = [row['date'] for row in rows]
     sectors = load_json(ROOT / 'data/sectors.json', {}).get('sectors', [])
@@ -39,9 +93,12 @@ def build_trends(rows):
     if any(day not in benchmark_prices for day in dates):
         raise RuntimeError('Incomplete official benchmark history for the trend window')
     benchmark_periods = detail.build_period_block([benchmark_prices[day] for day in dates])
+    strength_model = add_strength(stocks, rows, benchmark_prices)
+    print('Strength model:', strength_model, flush=True)
     windows = {str(days): dates[-days:] for days in (5, 10, 20)}
     return {
         'schema': 1,
+        'strength_model': strength_model,
         'price_mode': 'completed_close',
         'updated_at': now_tpe().isoformat(timespec='minutes'),
         'as_of_date': dates[-1],
