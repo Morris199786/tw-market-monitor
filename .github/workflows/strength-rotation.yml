@@ -1,0 +1,25 @@
+name: Strength continuous rotation
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/strength-rotation.yml'
+      - 'research/strength_rotation.py'
+permissions:
+  contents: read
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+      - run: pip install numpy pandas
+      - run: python research/strength_rotation.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: strength-rotation
+          path: strength_rotation_output/
