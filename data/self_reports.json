@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-04T17:39+08:00",
+  "updated_at": "2026-12-04T18:05+08:00",
   "monitor_start_date": "2026-09-26",
   "filter_version": "2026-11-23-v42-mops-blocks-and-corrections",
   "source_mode": "MOPS daily broad primary + direct self-report keyword + official feed ticker company-rescue additive fallback; Telegram only",
@@ -15,9 +15,9 @@
         "publish_time": "17:16:29",
         "subject": "4994 傳奇 115/12/04 17:16:29 公告本公司115年11月份合併自結損益",
         "source": "mops_ajax",
-        "source_error": "",
-        "eps_parse_status": "failed",
-        "eps_parse_reason": "eps_values_not_parsed",
+        "source_error": "https://mopsov.twse.com.tw:ConnectionError;https://mops.twse.com.tw:detail_validation_failed",
+        "eps_parse_status": "unrecognized_layout",
+        "eps_parse_reason": "eps_label_not_found",
         "monthly_eps": null,
         "quarter_eps": null
       },
@@ -28,9 +28,9 @@
         "publish_time": "17:07:50",
         "subject": "2838 聯邦銀 115/12/04 17:07:50 公布本行115年10月自結盈餘相關資訊。",
         "source": "mops_ajax",
-        "source_error": "",
-        "eps_parse_status": "failed",
-        "eps_parse_reason": "eps_values_not_parsed",
+        "source_error": "https://mopsov.twse.com.tw:ConnectionError;https://mops.twse.com.tw:detail_validation_failed",
+        "eps_parse_status": "unrecognized_layout",
+        "eps_parse_reason": "eps_label_not_found",
         "monthly_eps": null,
         "quarter_eps": null
       },
@@ -41,7 +41,7 @@
         "publish_time": "16:04:21",
         "subject": "6581 鋼聯 115/12/04 16:04:21 公告115年11月份合併自結損益",
         "source": "mops_ajax",
-        "source_error": "https://mopsov.twse.com.tw:detail_validation_failed;https://mops.twse.com.tw:detail_validation_failed",
+        "source_error": "https://mopsov.twse.com.tw:ConnectionError;https://mops.twse.com.tw:detail_validation_failed",
         "eps_parse_status": "unrecognized_layout",
         "eps_parse_reason": "eps_label_not_found",
         "monthly_eps": null,
@@ -2815,21 +2815,21 @@
           "mode": "daily_broad",
           "base": "https://mopsov.twse.com.tw",
           "payload": 1,
-          "rows": 190,
+          "rows": 205,
           "hits": 9
         },
         {
           "mode": "direct_self_report_keyword",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自行結算",
-          "rows": 190,
+          "rows": 205,
           "hits": 2
         },
         {
           "mode": "direct_self_report_keyword",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自行結算損益",
-          "rows": 190,
+          "rows": 205,
           "hits": 2
         },
         {
@@ -3108,7 +3108,7 @@
           "mode": "company_rescue",
           "ticker": "2886",
           "base": "https://mopsov.twse.com.tw",
-          "rows": 5,
+          "rows": 8,
           "hits": 0,
           "error": ""
         },
@@ -3140,7 +3140,7 @@
           "mode": "company_rescue",
           "ticker": "2923",
           "base": "https://mopsov.twse.com.tw",
-          "rows": 0,
+          "rows": 3,
           "hits": 0,
           "error": ""
         },
@@ -3315,7 +3315,7 @@
         {
           "mode": "company_rescue",
           "ticker": "5243",
-          "base": "https://mops.twse.com.tw",
+          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3436,7 +3436,7 @@
           "mode": "company_rescue",
           "ticker": "6918",
           "base": "https://mopsov.twse.com.tw",
-          "rows": 0,
+          "rows": 3,
           "hits": 0,
           "error": ""
         },
@@ -3452,7 +3452,7 @@
           "mode": "company_rescue",
           "ticker": "7769",
           "base": "https://mopsov.twse.com.tw",
-          "rows": 3,
+          "rows": 1,
           "hits": 0,
           "error": ""
         },
@@ -3468,7 +3468,7 @@
           "mode": "company_rescue",
           "ticker": "8374",
           "base": "https://mopsov.twse.com.tw",
-          "rows": 0,
+          "rows": 1,
           "hits": 0,
           "error": ""
         },
