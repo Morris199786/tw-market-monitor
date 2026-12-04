@@ -57,14 +57,14 @@ for x in official:
  print("TOP_DIFF_TICKERS",x,diff.sum().sort_values(ascending=False).head(12).to_dict(),flush=True)
 # reuse original simulator, changing only input matrices; log portfolio and fills
 src=pathlib.Path("research/strength_selection_cost_v7.py").read_text()
-mid=src[src.index("C,O,H,L,V="):src.index("for start,end in periods:\n for policy")]
-mid=mid.replace('for name,sc in [("pure5",r5.where(ok)),("composite",score)]:','for name,sc in []:') if False else mid
+audit_engine_source=src[src.index("C,O,H,L,V="):src.index("for start,end in periods:\n for policy")]
+audit_engine_source=audit_engine_source.replace('for name,sc in [("pure5",r5.where(ok)),("composite",score)]:','for name,sc in []:') if False else audit_engine_source
 # inject per-day ledger in original run
-mid=mid.replace("equity=cash+sum(q*marks[k] for k,q in hold.items())","equity=cash+sum(q*marks[k] for k,q in hold.items()); sold=[]; bought=[]")
-mid=mid.replace("amt=hold.pop(k)*marks.pop(k);net=sell(amt)","amt=hold.pop(k)*marks.pop(k);sold.append((ks[k],float(os[i,k]),float(amt)));net=sell(amt)")
-mid=mid.replace("op=os[i,k];hold[k]","op=os[i,k];bought.append((ks[k],float(op),float(spent)));hold[k]")
-mid=mid.replace("  prev=e\n","  audit.append(dict(date=d,nav=nav,cash=cash,top='|'.join(ks[k] for k in top),held='|'.join(sorted(ks[k] for k in hold)),desired='|'.join(sorted(ks[k] for k in desired)),sold=json.dumps(sold),bought=json.dumps(bought),valid=int(valid[sig].sum()),cost=costs));prev=e\n")
-mid=mid.replace('out=pathlib.Path("selection_cost_output")/mode;out.mkdir(parents=True,exist_ok=True)','tmpout=pathlib.Path("selection_cost_output")/mode;tmpout.mkdir(parents=True,exist_ok=True)')
+audit_engine_source=audit_engine_source.replace("equity=cash+sum(q*marks[k] for k,q in hold.items())","equity=cash+sum(q*marks[k] for k,q in hold.items()); sold=[]; bought=[]")
+audit_engine_source=audit_engine_source.replace("amt=hold.pop(k)*marks.pop(k);net=sell(amt)","amt=hold.pop(k)*marks.pop(k);sold.append((ks[k],float(os[i,k]),float(amt)));net=sell(amt)")
+audit_engine_source=audit_engine_source.replace("op=os[i,k];hold[k]","op=os[i,k];bought.append((ks[k],float(op),float(spent)));hold[k]")
+audit_engine_source=audit_engine_source.replace("  prev=e\n","  audit.append(dict(date=d,nav=nav,cash=cash,top='|'.join(ks[k] for k in top),held='|'.join(sorted(ks[k] for k in hold)),desired='|'.join(sorted(ks[k] for k in desired)),sold=json.dumps(sold),bought=json.dumps(bought),valid=int(valid[sig].sum()),cost=costs));prev=e\n")
+audit_engine_source=audit_engine_source.replace('out=pathlib.Path("selection_cost_output")/mode;out.mkdir(parents=True,exist_ok=True)','tmpout=pathlib.Path("selection_cost_output")/mode;tmpout.mkdir(parents=True,exist_ok=True)')
 ledgers={}
 for label in ("official","legacy","legacy_close","legacy_volume","legacy_execution","legacy_missing"):
  mode=label
@@ -78,7 +78,7 @@ for label in ("official","legacy","legacy_close","legacy_volume","legacy_executi
   for x in data:data[x]=data[x].where(legacy[x].notna())
  series=data
  audit=[]
- exec(mid)
+ exec(audit_engine_source)
  run("2025-01-02","2026-12-02","composite_high0.85","resize",.28)
  d=pd.DataFrame(audit).set_index("date");ledgers[label]=d;d.to_csv(out/(label+"_ledger.csv"))
  print("REPLAY",label,results[-1],flush=True)
