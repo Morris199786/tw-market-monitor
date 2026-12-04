@@ -9,7 +9,7 @@ from stock_trend_history import completed_sessions, ensure_close_history
 
 
 
-def add_strength(stocks, rows, benchmark_prices):
+def add_strength(stocks, rows, benchmark_prices, universe):
     """J1 entry ranking; same close window, positive relative returns and global eligible ranks."""
     import math
     from statistics import mean
@@ -32,6 +32,8 @@ def add_strength(stocks, rows, benchmark_prices):
     momentum, volume = {}, {}
     for ticker, stock in stocks.items():
         stock['strength'] = None
+        if ticker not in universe:
+            continue
         quotes = [r.get('stocks', {}).get(ticker, {}) for r in rows]
         prices = [q.get('price') for q in quotes]
         vols = [q.get('volume') for q in quotes]
@@ -52,15 +54,15 @@ def add_strength(stocks, rows, benchmark_prices):
         ret=[prices[-1]/prices[-p-1]-1 for p in (5,10,20)]
         gap=prices[-1]/max(prices)-1
         strong=all(r>max(0,b) for r,b in zip(ret,bm)) and gap>=-.125
-        stock['strength']={'eligible':strong,'score':None,'volume_ratio':mean(v5)/mean(v20)}
+        stock['strength']={'eligible':strong,'score':None,'volume_ratio':mean(v5)/mean(v20), 'near_high':1+gap, 'relative15':prices[-1]/prices[-16]-1>max(0,benchmark_prices[days[-1]]/benchmark_prices[days[-16]]-1), 'close':prices[-1]}
         if strong:
             momentum[ticker]=sum(r*w for r,w in zip(ret,(.25,.35,.40)))
             volume[ticker]=stock['strength']['volume_ratio']
     mr,vr=pct_rank(momentum),pct_rank(volume)
     for ticker in momentum:
         stocks[ticker]['strength']['score']=100*(.85*mr[ticker]+.15*vr[ticker])
-    return {'model':'J1','as_of_date':days[-1], 'eligible':len(momentum),
-            'valid':sum(s['strength'] is not None for s in stocks.values()),'universe':len(stocks)}
+    return {'model':'M7','as_of_date':days[-1], 'eligible':len(momentum),
+            'valid':sum(s['strength'] is not None for s in stocks.values()),'universe':len(universe)}
 
 def build_trends(rows, benchmark_prices=None):
     dates = [row['date'] for row in rows]
@@ -94,7 +96,7 @@ def build_trends(rows, benchmark_prices=None):
     if any(day not in benchmark_prices for day in dates):
         raise RuntimeError('Incomplete official benchmark history for the trend window')
     benchmark_periods = detail.build_period_block([benchmark_prices[day] for day in dates])
-    strength_model = add_strength(stocks, rows, benchmark_prices)
+    strength_model = add_strength(stocks, rows, benchmark_prices, set(ticker_sectors))
     print('Strength model:', strength_model, flush=True)
     windows = {str(days): dates[-days:] for days in (5, 10, 20)}
     return {
