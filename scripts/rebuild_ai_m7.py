@@ -3,13 +3,14 @@ import json,pathlib,numpy as np,pandas as pd
 P=pathlib.Path("data")
 def read(p):return json.loads(p.read_text())
 heat=read(P/"heatmap.json")
-ids=sorted({str(s["ticker"]) for g in heat["sectors"] for s in g["stocks"]})
+ids=read(pathlib.Path("research/m7_universe.json"))
 idx=pd.Series({r["date"]:r["index"] for r in read(P/"market_monitor.json")["raw"] if r.get("index")}).sort_index()
 dates=idx.index
 import os as environment,sys
+END=environment.environ.get("M7_END","2026-12-02")
 mode="official_heat"
 if mode!="legacy":
- dates=dates[(dates>="2024-11-01")&(dates<="2026-12-02")]
+ dates=dates[(dates>="2024-11-01")&(dates<=END)]
  idx=idx.reindex(dates)
 series={x:{} for x in ("close","open","high","low","volume")}
 markets={};coverage=[]
@@ -193,7 +194,7 @@ mom={15:(C/C.shift(15)-1).to_numpy()}
 relmom={15:(C/C.shift(15)-1).gt((idx/idx.shift(15)-1).clip(lower=0),axis=0).to_numpy()}
 
 from datetime import date
-def simulate(profile, mode, financing=.6, annual=.0625, guard=1.3,band=0.,trim_trigger=0.,hard_cap=False,check_daily=False,partial=False,start='2025-01-02',end='2026-12-02'):
+def simulate(profile, mode, financing=.6, annual=.0625, guard=1.3,band=0.,trim_trigger=0.,hard_cap=False,check_daily=False,partial=False,start='2025-01-02',end=END):
  ordr,ranks,n,*_=variants["J1"]
  cash=1.;hold={};debt={};interest={};marks={};entry={};opened={};claims=[];last=None
  fees=interest_total=0.;buys=sells=trims=adds=blocked=margin_days=margin_sales=0
@@ -323,12 +324,12 @@ def simulate(profile, mode, financing=.6, annual=.0625, guard=1.3,band=0.,trim_t
  a=np.array(navs);r=np.diff(np.r_[1.,a])/np.r_[1.,a][:-1];dd=np.min(a/np.maximum.accumulate(np.r_[1.,a])[1:]-1)
  rec=dict(trim_days=len(trim_dates),ret=(a[-1]-1)*100 if not insolvent else -100,dd=dd*100 if not insolvent else -100,sharpe=r.mean()/r.std()*np.sqrt(252),calmar=(a[-1]**(252/len(a))-1)/max(abs(dd),1e-12),fees=fees*20000000,interest=interest_total*20000000,buys=buys,sells=sells,trims=trims,adds=adds,blocked=blocked,margin_days=margin_days,margin_sales=margin_sales,min_ratio=min_ratio,max_exposure=max_exposure*100,exposure=np.mean([x[3] for x in rows])*100,hold=float(np.mean(dur)) if dur else 0,insolvent=insolvent)
  df=pd.DataFrame(rows,columns=["date","nav","target","exposure","cash","debt","accrued","maintenance"]).set_index("date")
- for key,a,b in [("june","2026-06-22","2026-07-29"),("oct","2026-10-06","2026-11-20"),("year2025","2025-01-02","2025-12-31"),("year2026","2026-01-01","2026-12-02")]:
+ for key,a,b in [("june","2026-06-22","2026-07-29"),("oct","2026-10-06","2026-11-20"),("year2025","2025-01-02","2025-12-31"),("year2026","2026-01-01",END)]:
   w=df.loc[a:b,"nav"];p0=df.loc[df.index<a,"nav"]
   rec[key]=(w.iloc[-1]/(p0.iloc[-1] if len(p0) else 1)-1)*100 if len(w) else None
  return rec,rows,snapshots,journal,decisions
 signals=read(pathlib.Path("fz14_research_signals.json"))
-needed=[dates[i-1] for i,d in enumerate(dates) if i>0 and "2025-01-02"<=d<="2026-12-02"]
+needed=[dates[i-1] for i,d in enumerate(dates) if i>0 and "2025-01-02"<=d<=END]
 assert all(d in signals for d in needed)
 from itertools import product
 def profile(trigger=70,release=50,floor=.25,normal=1.,peak=1.,strong=20,recovery=.25,confirm=3,curve=False,width=20):
@@ -349,9 +350,12 @@ def profile(trigger=70,release=50,floor=.25,normal=1.,peak=1.,strong=20,recovery
 
 p=profile(normal=1.,peak=2.,strong=35,width=20,curve=True)
 metrics,rows,snapshots,journal,decisions=simulate(p,"hybrid",.6,.0625,1.2,.4,55,True,True)
-assert len(rows)==464 and abs(metrics["ret"]-1997.1406639633565)<.0001 and abs(metrics["dd"]+29.019759803063106)<.0001,metrics
+assert len(rows)>=464 and rows[-1][0]==END and not metrics["insolvent"],metrics
+ref=[x for x in snapshots if x["date"]<="2026-12-02"]
+assert len(ref)==464 and abs(ref[-1]["equity"]-419428132.79267126)<.1,(len(ref),ref[-1]["equity"])
+assert abs(min(x["equity"]/max([20000000]+[v["equity"] for v in ref[:i+1]])-1 for i,x in enumerate(ref))*100+29.019759803063106)<.0001
 assert abs(sum(t["fee"]+t["tax"] for t in journal)-metrics["fees"])<.01
-assert len(journal)==327
+assert len([t for t in journal if t["date"]<="2026-12-02"])==327
 for x in snapshots:
  assert abs(x["equity"]-(x["cash"]+x["stock_value"]+x["receivables"]-x["debt"]-x["accrued"]))<.01
 names={str(t["ticker"]):t.get("name",str(t["ticker"])) for g in heat["sectors"] for t in g["stocks"]}
@@ -359,7 +363,16 @@ for x in snapshots:
  for h in x["positions"]:h["name"]=names.get(h["ticker"],h["ticker"])
 for t in journal:t["name"]=names.get(t["ticker"],t["ticker"])
 last=snapshots[-1]
-summary=dict(schema=7,model="M7",start=rows[0][0],date=rows[-1][0],initial=20000000,metrics=metrics,latest=last,curve=[{k:x[k] for k in ("date","equity","benchmark","target","exposure","maintenance","score")} for x in snapshots],latest_decision=decisions[-1],rules=dict(financing=.6,annual=.0625,fee=.000399,min_fee=20,tax=.003,slippage=0,normal=100,peak=200,trim_gate=55,band=40,trigger=70,release=50,confirm=3,recovery=25,check_daily=True,opening_cap=250))
+sig=len(dates)-1
+assert dates[sig]==END and END in signals and signals[END].get("ready"),"latest risk not ready"
+ordr,ranks,n,*_=variants["J1"]
+held={ki[h["ticker"]]:h for h in last["positions"]}
+stopped={k for k,h in held.items() if np.isfinite(scs[sig,k]) and scs[sig,k]<h["entry_adjusted"]*.85}
+order=ordr[sig];top=set(order[:n])
+retained=sorted([k for k in held if k not in stopped and (k in top or (valid[sig,k] and ng[sig,k]>=.775 and relmom[15][sig,k]))],key=lambda k:(ranks[sig,k],ks[k]))[:n]
+desired=(retained+[k for k in order if k not in retained and k not in stopped])[:n]
+next_decision=dict(signal_date=END,target=p[sig]*100,score=signals[END]["score"],desired=[dict(ticker=ks[k],name=names.get(ks[k],ks[k]),held=k in held) for k in desired],exits=[dict(ticker=ks[k],name=names.get(ks[k],ks[k]),reason="stop" if k in stopped else "rank") for k in held if k not in desired])
+summary=dict(schema=7,model="M7",start=rows[0][0],date=rows[-1][0],initial=20000000,metrics=metrics,latest=last,curve=[{k:x[k] for k in ("date","equity","benchmark","target","exposure","maintenance","score")} for x in snapshots],latest_decision=decisions[-1],next_decision=next_decision,rules=dict(financing=.6,annual=.0625,fee=.000399,min_fee=20,tax=.003,slippage=0,normal=100,peak=200,trim_gate=55,band=40,trigger=70,release=50,confirm=3,recovery=25,check_daily=True,opening_cap=250))
 def publish(path,obj):
  path=pathlib.Path(path);tmp=path.with_suffix(".tmp");tmp.write_text(json.dumps(obj,ensure_ascii=False,allow_nan=False,separators=(",",":")));tmp.replace(path)
 publish("data/ai_m7_detail.json",dict(schema=7,model="M7",date=last["date"],snapshots=snapshots,journal=journal,decisions=decisions))
