@@ -3,6 +3,525 @@
     {
       "visualizations": [
         {
+          "type": "bar",
+          "title": "台灣 IP 公司年度預估 EPS（新台幣元／股）",
+          "labels": [
+            "M31",
+            "晶心科",
+            "力旺"
+          ],
+          "series": [
+            {
+              "name": "2026 年預估",
+              "values": [
+                5.84,
+                -3.81,
+                33.9
+              ]
+            },
+            {
+              "name": "2027 年預估",
+              "values": [
+                10.72,
+                6.14,
+                44.47
+              ]
+            }
+          ],
+          "note": "採報告列示之年度預估，負值表示預估每股虧損。"
+        },
+        {
+          "type": "bar",
+          "title": "NVIDIA GPU 世代 HBM 頻寬比較（TB/s）",
+          "labels": [
+            "Blackwell",
+            "Rubin"
+          ],
+          "values": [
+            8,
+            22
+          ],
+          "note": "報告列示的世代規格，Rubin 為單顆 GPU 最高頻寬。"
+        },
+        {
+          "type": "bar",
+          "title": "Google TPU 世代單晶片 HBM 頻寬比較（GB/s）",
+          "labels": [
+            "Trillium",
+            "Ironwood"
+          ],
+          "values": [
+            1638,
+            7380
+          ],
+          "note": "報告列示的單顆晶片頻寬規格。"
+        },
+        {
+          "type": "timeline",
+          "title": "台積電先進製程規劃與 IP 商業化",
+          "events": [
+            {
+              "date": "2027",
+              "label": "N2 家族擴產",
+              "description": "台積電預期全年產能逾 2026 年兩倍，已採用相關 IP 的專案須量產才可能貢獻權利金。"
+            },
+            {
+              "date": "2027",
+              "label": "A14 風險試產",
+              "description": "台積電預計進行風險試產，前期 IP 開發有望支持新一輪授權。"
+            },
+            {
+              "date": "2028",
+              "label": "A14 量產",
+              "description": "台積電規劃的量產年度。"
+            }
+          ]
+        }
+      ],
+      "emphasis": [
+        "單案 IP 價值提升、先進製程授權與既有案件權利金兌現並行",
+        "2027 年 N2 家族全年產能逾 2026 年兩倍",
+        "外購比例、授權模式、量產進度與競爭格局"
+      ],
+      "date": "2026-12-04",
+      "broker": "國泰證期研究部",
+      "report_type": "sector",
+      "title": "2027 IP 產業展望：從算力擴張走向 IP 價值量提升與權利金兌現",
+      "action": "sector",
+      "ticker": "",
+      "name": "",
+      "rating": "",
+      "target_price_old": null,
+      "target_price_new": null,
+      "push_reason": "研究部預期 2027 年 IP 產業成長將轉向單案價值提升、先進製程授權與權利金兌現並行，高速互連及安全規格升級可擴大授權價值，權利金則取決於既有專案的量產進度。",
+      "summary": [
+        "M31 與晶心科本期均列買進，目標價分別為新台幣 540 元及 430 元，報告未列前次目標價或評等調整。",
+        "研究部預期 2027 年半導體 IP 成長將由晶片出貨及新增設計案，逐步轉向單案 IP 價值提升、先進製程授權與既有案件權利金兌現並行。",
+        "AI 推論擴大、GPU 與客製 ASIC 並存，以及 Chiplet 帶來的互連與安全需求，可增加外購授權機會，但營收能否實現取決於外購比例、授權模式、量產進度與競爭格局。",
+        "台積電預期 2027 年 N2 家族全年產能逾 2026 年兩倍，A14 預計於 2027 年風險試產、2028 年量產，使既有 N2 專案的權利金與下一代製程前期授權有望並行。",
+        "研究部看好未評等的力旺及海外的 Arm、Synopsys、Cadence、Arteris 分別受惠於硬體安全、較高費率產品、高速介面或晶粒互連需求。"
+      ],
+      "key_points": [
+        "同為 100 萬顆晶片的假設情境下，若設計由 2 項增至 7 項，且每案均需重新取得相同價值的 IP 授權，潛在授權案件數可達原先的 3.5 倍。",
+        "NVIDIA Rubin 每顆 GPU 最高搭載 288 GB HBM4，最高頻寬由 Blackwell 的 8 TB/s 升至 22 TB/s，增幅為 175%。",
+        "Google TPU 單顆晶片 HBM 頻寬由 Trillium 的 1,638 GB/s 升至 Ironwood 的 7,380 GB/s，較 Trillium 增加約 350.5%。",
+        "Arm 公布授權及其他收入 7.73 億美元、較上年同期增加 50%，權利金收入 6.70 億美元、較上年同期增加 8%，擷取文字未標明對應財報期間。",
+        "報告列示 M31 的 2026 年及 2027 年預估 EPS 分別為新台幣 5.84 元及 10.72 元，晶心科分別為新台幣 -3.81 元及 6.14 元，力旺分別為新台幣 33.90 元及 44.47 元。",
+        "Chiplet 增加 Die-to-Die PHY、協定控制器、跨晶粒安全認證、測試及時脈管理需求，NoC 則承擔晶片內多模組的資料傳輸與排程。",
+        "由 FinFET 轉向 GAA 奈米片架構後，Standard Cell、Memory Compiler、OTP、部分 PUF、PLL、SerDes PHY、HBM PHY 等 Hard IP 須配合製程重新適配及驗證。"
+      ],
+      "beneficiaries": [
+        {
+          "ticker": "3529",
+          "name": "力旺",
+          "reason": "先進製程及 AI 資料中心提高硬體安全需求，若 PUF、OTP 及硬體信任根逐步導入高階運算晶片，可望擴大單顆晶片 IP 產值。"
+        },
+        {
+          "ticker": "6643",
+          "name": "M31",
+          "reason": "N2 擴產與高速傳輸介面規格升級有利於需求，過往先進製程授權案須陸續量產，才有望帶動權利金收入與營運槓桿。"
+        },
+        {
+          "ticker": "6533",
+          "name": "晶心科",
+          "reason": "受惠於 AI ASIC 客製化與 RISC-V 架構滲透率提升，研究部預期 2027 年持續認列 CSP 案件收入。"
+        },
+        {
+          "ticker": "ARM",
+          "name": "Arm",
+          "reason": "Armv9、CSS 及資料中心 CPU 滲透率提升有利於權利金成長，Armv9 與 CSS 採用較高單顆晶片費率，資料中心晶片部署增加亦為驅動因素。"
+        },
+        {
+          "ticker": "SNPS",
+          "name": "Synopsys",
+          "reason": "研究部看好 HBM、高速介面及 IP 次系統整合需求增加帶動相關 IP 需求，收入仍取決於客戶外購、授權模式及量產進度。"
+        },
+        {
+          "ticker": "CDNS",
+          "name": "Cadence",
+          "reason": "研究部看好 HBM、高速介面及 IP 次系統整合需求增加帶動相關 IP 需求，收入仍取決於客戶外購、授權模式及量產進度。"
+        },
+        {
+          "ticker": "AIP",
+          "name": "Arteris",
+          "reason": "SoC 架構複雜化與 Chiplet 互連需求增加，有利於互連 IP 需求，商業化仍取決於外購採用、授權模式及量產。"
+        }
+      ],
+      "risks": [
+        "技術需求增加能否轉成獨立 IP 廠商營收，取決於客戶外購比例、授權模式及供應商競爭格局。",
+        "晶圓廠擴產僅提供放量條件，個別供應商的權利金仍須等已採用其 IP 的晶片完成設計與驗證並進入量產。",
+        "設計案增加能否帶來更多授權，取決於各案是否需要獨立重新授權及授權價值，報告的 3.5 倍為條件式情境。"
+      ],
+      "forecast_changes": [],
+      "detail": "GPU 與 ASIC 並存擴大外購機會\nAI 應用由訓練延伸至大規模推論後，雲端業者同時權衡算力、記憶體容量、延遲、功耗與單位推論成本。GPU 的軟體生態及工作負載彈性，與 ASIC 針對模型和資料流的最佳化能力，使兩種架構持續並存。即使晶片出貨相同，設計案多元化仍可能帶來更多授權，但前提是每案需要獨立重新取得相同價值的授權。高速 PHY、嵌入式記憶體、硬體安全及複雜互連需長期研發、製程驗證與工程支援，較有機會形成持續外購需求。\n\n記憶體頻寬與多晶粒整合提高單案價值\nRubin 與 Ironwood 的 HBM 頻寬升級分別反映通用 GPU 與客製 ASIC 對資料搬移的要求。Chiplet 將運算及 I/O 功能拆分到不同晶粒，增加晶粒間介面、控制、安全、測試與時脈管理工作，功能與模組增加也提高 NoC 的重要性。Arm 公布的授權及權利金收入均較上年同期成長，並將權利金成長歸因於較高費率的 Armv9 與 CSS 以及資料中心晶片部署增加。CSS 整合並預先驗證多項功能，可降低客戶的系統設計成本。\n\nN2 放量與 A14 前期開發形成兩階段需求\n台積電預期 2027 年 N2 家族全年產能逾 2026 年兩倍，A14 預計於 2027 年風險試產、2028 年量產。GAA 製程改變設計規則、電晶體特性及可靠度要求，Hard IP 必須重新進行製程適配、效能功耗面積最佳化與晶圓驗證。平台開發與驗證有望帶動新案授權，既有 N2 設計案則須在完成驗證並量產後才可能貢獻權利金，個別廠商收入仍取決於導入與量產進度。\n\n硬體安全導入與次系統整合\nAI 資料中心對晶片身分識別、韌體完整性、金鑰管理與安全啟動的要求增加。硬體信任根建立可信任基礎，OTP 可儲存金鑰及設定，PUF 可由晶片物理差異衍生身分或祕密資訊。安全功能由單一模組整合至完整次系統，有望擴大第三方可取得的設計價值。處理器軟體生態、Hard IP 的跨製程量產紀錄及重新認證成本，以及整合 PHY、Controller、驗證與安全的能力，共同影響客戶轉換成本與供應商競爭地位。\n\n台灣與海外受惠公司的商業化條件\nM31 的買進觀點來自介面規格升級、N2 擴產及既有授權案轉量產的權利金機會。晶心科的買進觀點來自 AI ASIC 客製化、RISC-V 滲透及預期持續認列 CSP 案件收入。未評等的力旺須觀察安全功能導入高階運算晶片能否拉高每顆晶片的 IP 價值。海外方面，Arm 受惠於較高費率產品及資料中心 CPU 滲透，Synopsys 與 Cadence 對應 HBM、高速介面及次系統整合需求，Arteris 對應複雜 SoC 與 Chiplet 互連需求。研究部優先看好具量產紀錄、技術門檻及權利金兌現能力的業者，實際收入仍受外購比例、授權模式、量產進度與競爭格局影響。",
+      "research_sections": [
+        {
+          "heading": "AI 推論分化設計路徑",
+          "paragraphs": [
+            "大規模推論使雲端業者同時權衡算力、記憶體容量、延遲、功耗與單位推論成本。GPU 維持軟體生態及工作負載彈性，客製 ASIC 則針對模型與資料流最佳化。若相同的 100 萬顆晶片由 2 項設計分散至 7 項，而且每案均須重新取得相同價值的 IP 授權，潛在授權案件數可達原先 3.5 倍。高速 PHY、嵌入式記憶體、硬體安全及複雜互連因研發與驗證門檻較高，較有機會獲得外購。"
+          ]
+        },
+        {
+          "heading": "記憶體、Chiplet 與 IP 次系統",
+          "paragraphs": [
+            "NVIDIA Rubin 每顆 GPU 最高搭載 288 GB HBM4，頻寬最高 22 TB/s，較 Blackwell 的 8 TB/s 增加 175%。Google TPU 的單晶片 HBM 頻寬由 Trillium 的 1,638 GB/s 升至 Ironwood 的 7,380 GB/s，增幅約 350.5%。兩類架構均面臨資料搬移要求提高。",
+            "Chiplet 拆分運算與 I/O 功能，新增晶粒間 PHY、協定控制、安全認證、測試和時脈管理，晶片內多模組協同也提高 NoC 的重要性。Arm 公布授權及其他收入 7.73 億美元、年增 50%，權利金收入 6.70 億美元、年增 8%，擷取文字未載明財報期間。Arm 將權利金成長連結至較高費率的 Armv9、CSS 及資料中心晶片部署，CSS 可透過整合及預先驗證降低客戶的設計成本。"
+          ]
+        },
+        {
+          "heading": "N2 量產權利金與 A14 前期授權",
+          "paragraphs": [
+            "台積電預期 2027 年 N2 家族全年產能逾 2026 年兩倍，A14 預計 2027 年風險試產、2028 年量產。FinFET 轉向 GAA 使基礎元件、嵌入式記憶體、安全及高速介面 Hard IP 必須重新適配、最佳化及驗證。前期平台開發與驗證提供授權機會，後期須由已採用相關 IP 的設計完成驗證並進入量產，才能貢獻權利金。"
+          ]
+        },
+        {
+          "heading": "硬體安全與供應商切換成本",
+          "paragraphs": [
+            "AI 資料中心對晶片身分識別、韌體完整性、金鑰管理及安全啟動的要求，提高硬體信任根、OTP 及 PUF 等功能的導入機會。完整次系統可整合 PHY、Controller、驗證及安全，增加供應商可取得的單案價值。處理器軟體生態、特定製程的晶圓驗證及跨製程量產紀錄，會影響切換供應商所需的修改及重新認證成本。"
+          ]
+        },
+        {
+          "heading": "個股觀點與權利金兌現條件",
+          "paragraphs": [
+            "M31 買進、目標價新台幣 540 元，受惠於高速介面規格升級，既有先進製程授權案件若量產，有望帶動權利金與營運槓桿。晶心科買進、目標價新台幣 430 元，受惠於 AI ASIC 客製化與 RISC-V 滲透，研究部預期 2027 年持續認列 CSP 案件收入。力旺未評等，若硬體安全功能逐步導入高階運算晶片，有望提高單顆晶片 IP 產值。",
+            "Arm 的成長機會來自較高費率的 Armv9、CSS 與資料中心 CPU 滲透，Synopsys、Cadence 對應 HBM、高速介面及次系統整合，Arteris 對應複雜 SoC 與 Chiplet 互連。研究部優先看好具技術差異化及量產紀錄、能將授權逐步轉為權利金的廠商，實際營收仍由外購比例、授權模式、量產進度與競爭格局決定。"
+          ]
+        }
+      ],
+      "industry_sections": [
+        {
+          "heading": "AI 推論帶動設計案多元化",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "研究部預期 2027 年半導體 IP 成長將更依賴每案價值、先進製程授權與量產權利金。AI 推論擴大後，雲端業者須同時權衡記憶體容量、延遲、功耗及單位推論成本，GPU 的軟體生態與工作負載彈性，以及 ASIC 的模型和資料流最佳化能力，可支撐兩種架構並存。"
+            },
+            {
+              "type": "paragraph",
+              "text": "設計案多元化可在出貨量相同的情況下擴大獨立授權機會。報告以 100 萬顆晶片由 2 項設計分散至 7 項為例，假設每案均重新取得相同價值的 IP 授權，潛在授權案件數可達原先 3.5 倍。高速 PHY、嵌入式記憶體、硬體安全與複雜互連需要較多研發、製程驗證、相容性測試及工程支援，具備相對較高的外購機會。"
+            }
+          ]
+        },
+        {
+          "heading": "記憶體頻寬與晶粒互連提高單案價值",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "記憶體頻寬、容量與資料搬移效率會限制 AI 系統效能。NVIDIA Rubin 每顆 GPU 最高搭載 288 GB HBM4，頻寬由 Blackwell 的 8 TB/s 升至最高 22 TB/s，增加 175%。Google TPU 單晶片 HBM 頻寬由 Trillium 的 1,638 GB/s 升至 Ironwood 的 7,380 GB/s，增幅約 350.5%。"
+            },
+            {
+              "type": "paragraph",
+              "text": "多晶粒封裝使原本在單晶粒內整合的功能須經由晶粒間連線協同運作，新增 Die-to-Die PHY、協定控制器、安全認證、測試與時脈管理需求。晶片內模組增加則提高 NoC 傳輸與排程的重要性。"
+            },
+            {
+              "type": "paragraph",
+              "text": "Arm 的公開收入提供單顆晶片費率與部署規模同時影響權利金的例證。其授權及其他收入為 7.73 億美元、年增 50%，權利金收入為 6.70 億美元、年增 8%，擷取文字未列財報期間。Arm 指出較高費率的 Armv9、預先整合驗證的 CSS 與資料中心晶片部署增加均帶動權利金。"
+            }
+          ]
+        },
+        {
+          "heading": "先進製程授權與量產權利金並行",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "台積電預期 2027 年 N2 家族全年產能逾 2026 年兩倍，A14 預計 2027 年風險試產、2028 年量產。由 FinFET 轉向 GAA 會改變設計規則、電晶體特性及可靠度要求，Standard Cell、Memory Compiler、OTP、部分 PUF、PLL、SerDes PHY 與 HBM PHY 須重新適配、最佳化及驗證。"
+            },
+            {
+              "type": "paragraph",
+              "text": "A14 前期開發及平台驗證有望支持新一輪授權，既有 N2 專案則視設計完成、驗證及量產進度貢獻權利金。晶圓廠擴產提供放量條件，個別供應商的收入仍取決於其 IP 採用與案件量產情形。"
+            }
+          ]
+        },
+        {
+          "heading": "安全功能、整合能力與切換成本",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "硬體信任根提供底層可信任基礎，OTP 可儲存金鑰或設定，PUF 可利用晶片物理差異衍生身分或祕密資訊。AI 資料中心提高晶片身分識別、韌體完整性、金鑰管理及安全啟動需求，安全功能的導入以及從單一模組走向完整次系統，各可擴大第三方 IP 的設計價值。"
+            },
+            {
+              "type": "paragraph",
+              "text": "處理器指令集及軟體生態、Hard IP 的製程適配與重新認證成本，以及完整次系統的整合能力，影響供應商的可替代性。具跨製程量產紀錄的廠商有機會維持客戶黏著度，能整合 PHY、Controller、驗證及安全的業者則可擴大單案價值。"
+            }
+          ]
+        },
+        {
+          "heading": "受惠公司與收入實現條件",
+          "blocks": [
+            {
+              "type": "table",
+              "title": "台灣個股本期觀點與年度預估",
+              "headers": [
+                "公司",
+                "評等",
+                "目標價（新台幣元）",
+                "2026 年預估 EPS（新台幣元／股）",
+                "2027 年預估 EPS（新台幣元／股）",
+                "受惠機制"
+              ],
+              "rows": [
+                [
+                  "M31",
+                  "買進",
+                  540,
+                  5.84,
+                  10.72,
+                  "N2 擴產與高速介面規格升級，既有授權案量產後有望帶動權利金及營運槓桿。"
+                ],
+                [
+                  "晶心科",
+                  "買進",
+                  430,
+                  -3.81,
+                  6.14,
+                  "AI ASIC 客製化與 RISC-V 滲透率提升，研究部預期 2027 年持續認列 CSP 案件收入。"
+                ],
+                [
+                  "力旺",
+                  "未評等",
+                  null,
+                  33.9,
+                  44.47,
+                  "PUF、OTP 及硬體信任根逐步導入高階運算晶片時，可望提高每顆晶片的 IP 產值。"
+                ]
+              ],
+              "note": "資料為本期報告列示值，未提供前次目標價或明確評等調整。"
+            },
+            {
+              "type": "paragraph",
+              "text": "海外方面，Arm 受惠於 Armv9、CSS 及資料中心 CPU 滲透，Synopsys 與 Cadence 受惠於 HBM、高速介面及次系統整合，Arteris 受惠於複雜 SoC 與 Chiplet 互連需求。報告對上述海外公司均列未評等。"
+            },
+            {
+              "type": "paragraph",
+              "text": "研究部優先看好具量產紀錄、技術門檻及單案價值提升能力，且能由授權逐步轉向權利金兌現的廠商。客戶外購比例、授權模式、量產進度與競爭格局，仍會影響技術需求能否反映在獨立 IP 廠商的營收。"
+            }
+          ]
+        }
+      ],
+      "ai_layout_version": "ai-directed-v2",
+      "ai_processed_at": "2026-12-04T08:57+08:00",
+      "quarterly_eps": [],
+      "financial_forecasts": [
+        {
+          "period": "2026",
+          "metric": "eps",
+          "value": 2.23,
+          "unit": "當地幣別／股",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Arm（ARM）",
+          "evidence": "ARM       ARM    2.23    3.07    26.0%    37.7%"
+        },
+        {
+          "period": "2027",
+          "metric": "eps",
+          "value": 3.07,
+          "unit": "當地幣別／股",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Arm（ARM）",
+          "evidence": "ARM       ARM    2.23    3.07    26.0%    37.7%"
+        },
+        {
+          "period": "2026",
+          "metric": "eps",
+          "value": 15.14,
+          "unit": "當地幣別／股",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Synopsys（SNPS）",
+          "evidence": "Synopsys   SNPS   15.14   18.73   17.3%   23.7%"
+        },
+        {
+          "period": "2027",
+          "metric": "eps",
+          "value": 18.73,
+          "unit": "當地幣別／股",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Synopsys（SNPS）",
+          "evidence": "Synopsys   SNPS   15.14   18.73   17.3%   23.7%"
+        },
+        {
+          "period": "2026",
+          "metric": "eps",
+          "value": 8.41,
+          "unit": "當地幣別／股",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Cadence（CDNS）",
+          "evidence": "Cadence    CDNS   8.41    9.57    17.8%   13.8%"
+        },
+        {
+          "period": "2027",
+          "metric": "eps",
+          "value": 9.57,
+          "unit": "當地幣別／股",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Cadence（CDNS）",
+          "evidence": "Cadence    CDNS   8.41    9.57    17.8%   13.8%"
+        },
+        {
+          "period": "2026",
+          "metric": "eps",
+          "value": -0.14,
+          "unit": "當地幣別／股",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Arteris（AIP）",
+          "evidence": "Arteris    AIP   -0.14   0.12     N.A.    N.A."
+        },
+        {
+          "period": "2027",
+          "metric": "eps",
+          "value": 0.12,
+          "unit": "當地幣別／股",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Arteris（AIP）",
+          "evidence": "Arteris    AIP   -0.14   0.12     N.A.    N.A."
+        },
+        {
+          "period": "2026",
+          "metric": "eps",
+          "value": 33.9,
+          "unit": "新台幣元／股",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "力旺（3529）",
+          "evidence": "力旺       3529   33.90   44.47   32.4%    31.2%"
+        },
+        {
+          "period": "2027",
+          "metric": "eps",
+          "value": 44.47,
+          "unit": "新台幣元／股",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "力旺（3529）",
+          "evidence": "力旺       3529   33.90   44.47   32.4%    31.2%"
+        },
+        {
+          "period": "2026",
+          "metric": "eps",
+          "value": 5.84,
+          "unit": "新台幣元／股",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "M31（6643）",
+          "evidence": "M31      6643   5.84    10.72   245.6%   83.6%"
+        },
+        {
+          "period": "2027",
+          "metric": "eps",
+          "value": 10.72,
+          "unit": "新台幣元／股",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "M31（6643）",
+          "evidence": "M31      6643   5.84    10.72   245.6%   83.6%"
+        },
+        {
+          "period": "2026",
+          "metric": "eps",
+          "value": -3.81,
+          "unit": "新台幣元／股",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "晶心科（6533）",
+          "evidence": "晶心科       6533   -3.81   6.14     N.A.    N.A."
+        },
+        {
+          "period": "2027",
+          "metric": "eps",
+          "value": 6.14,
+          "unit": "新台幣元／股",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "晶心科（6533）",
+          "evidence": "晶心科       6533   -3.81   6.14     N.A.    N.A."
+        }
+      ],
+      "recommendation_headlines": [
+        "M31 買進、目標價新台幣 540 元，受惠於高速傳輸規格升級，過往先進製程授權案若陸續量產，可望帶動權利金與營運槓桿。",
+        "晶心科買進、目標價新台幣 430 元，研究部看好 AI ASIC 客製化與 RISC-V 滲透率提升，預期 2027 年持續認列 CSP 案件收入。",
+        "力旺未評等，研究部看好先進製程與 AI 資料中心硬體安全功能導入帶動單顆晶片 IP 價值提升。"
+      ],
+      "stock_views": [
+        {
+          "ticker": "6643",
+          "name": "M31",
+          "rating": "買進",
+          "action": "none",
+          "target_price_old": null,
+          "target_price_new": 540
+        },
+        {
+          "ticker": "6533",
+          "name": "晶心科",
+          "rating": "買進",
+          "action": "none",
+          "target_price_old": null,
+          "target_price_new": 430
+        },
+        {
+          "ticker": "3529",
+          "name": "力旺",
+          "rating": "未評等",
+          "action": "none",
+          "target_price_old": null,
+          "target_price_new": null
+        },
+        {
+          "ticker": "ARM",
+          "name": "Arm",
+          "rating": "未評等",
+          "action": "none",
+          "target_price_old": null,
+          "target_price_new": null
+        },
+        {
+          "ticker": "SNPS",
+          "name": "Synopsys",
+          "rating": "未評等",
+          "action": "none",
+          "target_price_old": null,
+          "target_price_new": null
+        },
+        {
+          "ticker": "CDNS",
+          "name": "Cadence",
+          "rating": "未評等",
+          "action": "none",
+          "target_price_old": null,
+          "target_price_new": null
+        },
+        {
+          "ticker": "AIP",
+          "name": "Arteris",
+          "rating": "未評等",
+          "action": "none",
+          "target_price_old": null,
+          "target_price_new": null
+        }
+      ],
+      "implied_upside_pct": null,
+      "upside_basis": null,
+      "reference_close": null,
+      "validation_status": "verified",
+      "audit_version": "codex-structural-v1",
+      "id": "1Y6HofnWR5_ugYjGzwQ1_2gpEPP-KHJ0V",
+      "source_fingerprint": "21a7266c2c76ea27f596960003ac0bd8",
+      "status": "ready",
+      "group_date": "2026-12-04",
+      "source_name": "【國泰證期研究部】2027 IP產業展望-從算力擴張走向IP價值量提升與權利金兌現-20261204.pdf",
+      "source_url": "https://drive.google.com/file/d/1Y6HofnWR5_ugYjGzwQ1_2gpEPP-KHJ0V/view",
+      "provider": "codex-plan"
+    },
+    {
+      "visualizations": [
+        {
           "type": "line",
           "title": "中華資安單季EPS（元／股）",
           "labels": [
