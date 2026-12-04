@@ -1,0 +1,31 @@
+name: Foundation exact exception inventory
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/strength-foundation-exceptions.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: foundation-reconciled-evidence
+          path: evidence
+          github-token: ${{ github.token }}
+          run-id: 47292790466
+      - run: |
+          python - <<'PY'
+          import json,pathlib
+          p=pathlib.Path("evidence")
+          m=json.loads((p/"event_evidence.json").read_text())
+          print("UNMATCHED",json.dumps([x["event"] for x in m if not x["secondary_candidates"]],ensure_ascii=False))
+          stock=[x for x in m if any(float(y.get("StockEarningsDistribution",0) or 0)+float(y.get("StockStatutorySurplus",0) or 0)>0 and y.get("StockExDividendTradingDate")==x["event"]["date"] for y in x["secondary_candidates"])]
+          print("STOCK_EVENTS",len(stock),json.dumps([{"event":x["event"],"candidates":x["secondary_candidates"]} for x in stock],ensure_ascii=False))
+          print("MISSING",json.dumps([x for x in json.loads((p/"missing_recheck.json").read_text()) if not x["quotes"]],ensure_ascii=False))
+          print("JUMPS",json.dumps(json.loads((p/"jump_recheck.json").read_text()),ensure_ascii=False))
+          print("ERRORS", (p/"errors.json").read_text()[:5000])
+          PY
