@@ -1,0 +1,41 @@
+name: Strength selection full exposure no slippage
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/strength-selection-cost-v7.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  research:
+    strategy:
+      fail-fast: false
+      matrix:
+        pool: [legacy, official_heat]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fc2b25a4468c48f2665f2458d518bc53a5caebeb
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        if: matrix.pool == 'official_heat'
+        with:
+          pattern: market-ohlcv-*
+          merge-multiple: true
+          path: research_market_cache
+          github-token: ${{ github.token }}
+          run-id: 47089969997
+      - run: python -m py_compile research/strength_selection_cost_v7.py
+      - run: pip install 'pandas>=2.2,<3' numpy
+      - run: python research/strength_selection_cost_v7.py
+        env:
+          STRENGTH_POOL: ${{ matrix.pool }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: strength-selection-cost-v7-${{ matrix.pool }}
+          path: selection_cost_output/
