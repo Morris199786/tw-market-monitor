@@ -1,0 +1,46 @@
+name: Publish J1 strength ranking
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/strength-j1-publish.yml'
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install requests
+      - run: python -m py_compile scripts/update_stock_trend.py
+      - name: Check strength UI syntax
+        run: |
+          python -c "from pathlib import Path; s=Path('index.html').read_text().split('<script id=\"heat-momentum-script\">',1)[1].split('</script>',1)[0]; Path('/tmp/strength-ui.js').write_text(s)"
+          node --check /tmp/strength-ui.js
+      - run: python scripts/update_stock_trend.py
+      - name: Validate J1 output
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          t=json.loads(Path('data/stock_trend.json').read_text())
+          m=t['strength_model']
+          assert m['model']=='J1' and m['as_of_date']==t['as_of_date']
+          r=sorted(((k,s['strength']['score']) for k,s in t['stocks'].items() if s.get('strength') and s['strength']['eligible']),key=lambda x:(-x[1],x[0]))
+          assert len(r)==m['eligible'] and all(0<=v<=100 for k,v in r)
+          print('J1_PUBLISHED',t['as_of_date'],m,'TOP30',r[:30])
+          PY
+      - name: Commit trend only
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/stock_trend.json data/stock_trend_status.json
+          git add data/history/stock-trend-market/ || true
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Publish J1 strength rankings from completed session"
+          git pull --rebase origin main
+          git push origin HEAD:main
