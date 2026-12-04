@@ -474053,13 +474053,14 @@
     }
   },
   "line-4380742fbbbdd45ec0a7": {
-    "status": "attempted",
+    "status": "failed",
     "fingerprint": "602cd98ded4d160bf58425c9f3e6f4fadca0ccbfdb282924b7fd9ed20a41157a",
     "meeting_event_key": "meeting-day-v1:2026-12-03:ticker:2412|7765|CHKP.US|CRWD.US|FTNT.US|PANW.US|S.US|ZS.US",
     "category": "法說／訪談",
     "model": "gpt-5.6-luna",
     "at": "2026-12-04T15:37:55.634202+00:00",
     "original_id": null,
-    "attempt_count": 1
+    "attempt_count": 1,
+    "error": "Command '['ssh', '-T', '-oBatchMode=yes', '-oStrictHostKeyChecking=yes', '-oConnectTimeout=15', '-oIdentitiesOnly=yes', '-i', '/home/runner/.ssh/report_worker', '--', 'morris@100.76.168.53']' timed out after 660 seconds"
   }
 }
