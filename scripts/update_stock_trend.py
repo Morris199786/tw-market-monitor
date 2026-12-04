@@ -62,7 +62,7 @@ def add_strength(stocks, rows, benchmark_prices):
     return {'model':'J1','as_of_date':days[-1], 'eligible':len(momentum),
             'valid':sum(s['strength'] is not None for s in stocks.values()),'universe':len(stocks)}
 
-def build_trends(rows):
+def build_trends(rows, benchmark_prices=None):
     dates = [row['date'] for row in rows]
     sectors = load_json(ROOT / 'data/sectors.json', {}).get('sectors', [])
     names, shares, _ = detail.display_names_and_shares()
@@ -88,7 +88,8 @@ def build_trends(rows):
             'returns': periods['5'],
             'returns_by_period': periods,
         }
-    benchmark_prices = detail.fetch_taiex(dates)
+    if benchmark_prices is None:
+        benchmark_prices = detail.fetch_taiex(dates)
     # A missing latest benchmark must not masquerade as a complete comparison.
     if any(day not in benchmark_prices for day in dates):
         raise RuntimeError('Incomplete official benchmark history for the trend window')
