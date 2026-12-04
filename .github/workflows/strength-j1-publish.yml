@@ -1,13 +1,39 @@
 name: Publish J1 strength ranking
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '20,23,26 5 * * 1-5'
+    - cron: '35 6 * * 1-5'
   push:
     paths:
       - '.github/workflows/strength-j1-publish.yml'
 permissions:
   contents: write
 jobs:
+  preview:
+    if: github.event_name == 'schedule' && github.event.schedule == '20,23,26 5 * * 1-5'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install requests
+      - run: python -m py_compile scripts/update_strength_preview.py scripts/update_stock_trend.py
+      - run: python scripts/update_strength_preview.py
+      - name: Publish preview only
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if [ ! -f data/strength_preview.json ]; then exit 0; fi
+          git add data/strength_preview.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Publish pre-close J1 strength preview'
+          git pull --rebase origin main
+          git push origin HEAD:main
   refresh:
+    if: github.event_name != 'schedule' || github.event.schedule == '35 6 * * 1-5'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
