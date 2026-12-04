@@ -10,7 +10,7 @@ from stock_trend_history import completed_sessions, ensure_close_history
 
 
 def add_strength(stocks, rows, benchmark_prices):
-    """G1+V30; same close window, positive relative returns and global eligible ranks."""
+    """J1 entry ranking; same close window, positive relative returns and global eligible ranks."""
     import math
     from statistics import mean
     def positive(x):
@@ -51,15 +51,15 @@ def add_strength(stocks, rows, benchmark_prices):
             continue
         ret=[prices[-1]/prices[-p-1]-1 for p in (5,10,20)]
         gap=prices[-1]/max(prices)-1
-        strong=all(r>max(0,b) for r,b in zip(ret,bm)) and gap>=-.10
+        strong=all(r>max(0,b) for r,b in zip(ret,bm)) and gap>=-.125
         stock['strength']={'eligible':strong,'score':None,'volume_ratio':mean(v5)/mean(v20)}
         if strong:
             momentum[ticker]=sum(r*w for r,w in zip(ret,(.25,.35,.40)))
             volume[ticker]=stock['strength']['volume_ratio']
     mr,vr=pct_rank(momentum),pct_rank(volume)
     for ticker in momentum:
-        stocks[ticker]['strength']['score']=100*(.7*mr[ticker]+.3*vr[ticker])
-    return {'model':'G1_V30','as_of_date':days[-1], 'eligible':len(momentum),
+        stocks[ticker]['strength']['score']=100*(.85*mr[ticker]+.15*vr[ticker])
+    return {'model':'J1','as_of_date':days[-1], 'eligible':len(momentum),
             'valid':sum(s['strength'] is not None for s in stocks.values()),'universe':len(stocks)}
 
 def build_trends(rows):
