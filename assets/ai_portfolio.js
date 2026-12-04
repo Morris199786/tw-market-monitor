@@ -2,8 +2,8 @@
 (()=>{'use strict';
 let live=null,history=null,bench=null,tab='hold',pending=null,scale='linear';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const money=n=>(Number(n||0)/10000).toLocaleString('zh-TW',{maximumFractionDigits:2})+'萬';
-const price=n=>Number(n||0).toLocaleString('zh-TW',{maximumFractionDigits:2})+'元';
+const money=n=>Number(n||0).toLocaleString('zh-TW',{maximumFractionDigits:0});
+const price=n=>Number.isFinite(n)?n.toLocaleString('zh-TW',{minimumFractionDigits:2,maximumFractionDigits:2}):'—';
 const pct=n=>Number.isFinite(n)?n.toFixed(2)+'%':'—';
 const tone=n=>n>0?'m7-up':n<0?'m7-down':'';
 const get=async path=>{const r=await fetch(path,{cache:'no-cache'});if(!r.ok)throw Error(path);return r.json()};
@@ -52,7 +52,26 @@ function tradeLedger(a){
   const reason=({stop:'停損',rank:'換股',maintenance:'維持率調整',market_trim:'風險水位減碼',opening_cap:'曝險上限',exit:'出場'})[t.reason]||'—';
   h+='<details class="m7-trade-row"><summary class="m7-trade-grid"><span class="m7-trade-date">'+esc(parts[0])+'/<br>'+esc(parts.slice(1).join('/'))+'</span><span class="m7-trade-stock"><strong>'+esc(t.name||t.ticker)+'</strong><small>'+esc(t.ticker)+'</small><span class="'+(buy?'m7-up':'m7-down')+'">'+action+'</span></span><span class="m7-trade-numbers"><strong>'+price(t.price)+'</strong><small>'+shareText(t.shares)+'股</small></span><span class="m7-trade-numbers"><strong>'+signedMoney(sett)+'</strong><small class="'+tone(p)+'">'+(buy?'—':signedMoney(p))+'</small></span><span class="m7-trade-chevron" aria-hidden="true">⌄</span></summary><div class="m7-trade-details">'+table(['項目','金額／說明'],[['成交總額',money(t.gross)],['手續費',money(t.fee)],['證交稅',money(t.tax)],[buy?'新增融資本金':'償還融資本金',money(t.principal)],['支付融資利息',money(t.interest)],['交割應收付',signedMoney(sett)],['已實現損益',buy?'—':signedMoney(p)],['交易原因',buy?'新建倉':reason]])+'</div></details>';
  }
- return h+'<p class="m7-muted m7-trade-note">金額單位：萬；成交價：元；股數為模擬成交股數。應收付已扣除費稅、融資本金及實付利息；已實現損益按成本比例計算，不含另列股利。</p></div>';
+ return h+'<p class="m7-muted m7-trade-note">幣別：新台幣（元）；股數為模擬成交股數。應收付已扣除費稅、融資本金及實付利息；已實現損益按成本比例計算，不含另列股利。</p></div>';
+}
+
+let inventoryInterest='with';
+function inventory(a){
+ const items=(a.positions||[]).map(p=>{
+  const value=p.shares*p.mark,basis=Number.isFinite(p.cost_basis)?p.cost_basis:null,interest=inventoryInterest==='with'?(p.accrued||0):0;
+  const exitFee=Math.max(20,value*.000399),exitTax=value*.003,own=basis===null?null:basis-p.principal,pnl=basis===null?null:value-exitFee-exitTax-basis-interest;
+  return {p,value,basis,own,pnl,interest,exitFee,exitTax,rate:own>0&&pnl!==null?pnl/own*100:null};
+ });
+ const complete=items.every(x=>x.basis!==null),total=items.reduce((n,x)=>n+x.value,0),cost=complete?items.reduce((n,x)=>n+x.own,0):null,pnl=complete?items.reduce((n,x)=>n+x.pnl,0):null,rate=cost>0&&pnl!==null?pnl/cost*100:null;
+ const amount=n=>Number.isFinite(n)?money(n):'—';
+ const ringPct=cost>0&&pnl!==null?Math.min(100,Math.abs(pnl)/(cost+Math.abs(pnl))*100):0,ringColor=pnl<0?'#15966d':pnl>0?'#d54c59':'#94a3b8';
+ let h='<div class="m7-inventory"><div class="m7-trade-heading"><h3>目前庫存</h3><span class="m7-muted">'+items.length+' / 5檔</span></div><div class="m7-inventory-overview"><div class="m7-inventory-ring" style="--ring-pct:'+ringPct+'%;--ring-color:'+ringColor+'"><div><small>股票報酬</small><strong class="'+tone(rate)+'">'+pct(rate)+'</strong></div></div><div class="m7-inventory-data"><div class="m7-inventory-tools"><div class="m7-trade-interest"><button data-m7-inv-interest="with" aria-pressed="'+(inventoryInterest==='with')+'">含息</button><button data-m7-inv-interest="without" aria-pressed="'+(inventoryInterest==='without')+'">不含息</button></div><small>新台幣</small></div><div><span>股票市值</span><strong>'+money(total)+'</strong></div><div><span>自備總成本</span><strong>'+amount(cost)+'</strong></div><div><span>未實現損益</span><strong class="'+tone(pnl)+'">'+signedMoney(pnl)+'</strong></div></div></div><div class="m7-inv-grid m7-trade-labels"><span>名稱</span><span>市價<br>均價</span><span>股數</span><span>損益<br>報酬率</span><span></span></div>';
+ if(!items.length)h+='<p class="m7-empty">尚未建倉，等待下一交易日開盤模擬成交。</p>';
+ for(const x of items){
+  const p=x.p,avg=x.basis!==null&&p.shares>0?x.basis/p.shares:null;
+  h+='<details class="m7-trade-row"><summary class="m7-inv-grid"><span class="m7-trade-stock"><strong>'+esc(p.name||p.ticker)+'</strong><small>'+esc(p.ticker)+'</small><span class="m7-up">資買</span></span><span class="m7-trade-numbers"><strong>'+price(p.mark)+'</strong><small>'+price(avg)+'</small></span><span class="m7-trade-numbers"><strong>'+shareText(p.shares)+'</strong></span><span class="m7-trade-numbers"><strong class="'+tone(x.pnl)+'">'+signedMoney(x.pnl)+'</strong><small class="'+tone(x.rate)+'">'+pct(x.rate)+'</small></span><span class="m7-trade-chevron">⌄</span></summary><div class="m7-trade-details">'+table(['項目','數值'],[['建倉日期',esc(p.entry_date)],['股票市值',money(x.value)],['買入總成本（含手續費）',amount(x.basis)],['自備成本',amount(x.own)],['融資本金',money(p.principal)],['未支付融資利息',money(p.accrued)],['預估賣出費稅',money(x.exitFee+x.exitTax)],['個股維持率',p.principal>0?pct(x.value/p.principal*100):'—']])+'</div></details>';
+ }
+ return h+'<p class="m7-muted m7-trade-note">均價含買進手續費；未實現損益預扣賣出費稅，報酬率以自備成本計算。含息另扣未支付融資利息，不含另列股利。</p></div>';
 }
 function draw(){
  const root=document.getElementById('aiPortfolioRoot');if(!root||!live)return;
@@ -60,7 +79,7 @@ function draw(){
  const cash=a.cash||0,debt=a.debt||0,mv=a.stock_value||0,actual=a.exposure||0;
  const kpis=metric('帳戶淨值',money(a.equity),'初始 '+money(a.initial))+metric('累積淨報酬','<span class="'+tone(ret)+'">'+pct(ret)+'</span>','自 '+a.start)+metric('剩餘現金',money(cash),'占淨值 '+pct(cash/a.equity*100))+metric('股票市值',money(mv),'實際水位 '+pct(actual))+metric('融資本金',money(debt),'維持率 '+pct(a.maintenance))+metric('下次目標水位',pct(n.target),n.defensive?'防禦模式':'動態配置');
  let body='';
- if(tab==='hold')body='<h3>目前持股 <span class="m7-muted">'+positions.length+' / 5</span></h3>'+(positions.length?table(['股票','成交成本','收盤價','市值','融資本金'],positions.map(p=>[esc(p.ticker+' '+p.name),price(p.entry_adjusted),price(p.mark),money(p.shares*p.mark),money(p.principal)])):'<p class="m7-empty">尚未建倉。首批名單於下一交易日開盤模擬成交。</p>')+'<h3>帳務結構</h3>'+table(['項目','金額'],[['現金',money(cash)],['股票市值',money(mv)],[info('尚未入帳股利','已取得但尚未發放的現金股利與股票股利價值。'),money(a.receivables)],['融資本金',money(debt)],[info('未支付融資利息','目前持倉已產生、尚未結清的融資利息，已從帳戶淨值扣除。'),money(a.accrued)],['累計融資利息（含未支付）',money(a.interest_total)]]);
+ if(tab==='hold')body=inventory(a)+'<h3>帳務結構</h3>'+table(['項目','金額'],[['現金',money(cash)],['股票市值',money(mv)],[info('尚未入帳股利','已取得但尚未發放的現金股利與股票股利價值。'),money(a.receivables)],['融資本金',money(debt)],[info('未支付融資利息','目前持倉已產生、尚未結清的融資利息，已從帳戶淨值扣除。'),money(a.accrued)],['累計融資利息（含未支付）',money(a.interest_total)]]);
  if(tab==='plan'){
   const desired=new Set(candidates.map(p=>p.ticker)),held=new Set(positions.map(p=>p.ticker)),goal=Number.isFinite(n.target)?n.target/100:null;
   const sells=positions.filter(p=>!desired.has(p.ticker)),keep=positions.filter(p=>desired.has(p.ticker));
@@ -82,6 +101,7 @@ function draw(){
  root.innerHTML='<div class="m7-head"><div><p>訊號 '+esc(a.date)+' · '+(a.status==='awaiting_first_open'?'等待首次開盤':'正式模擬運作')+'</p></div><a href="https://m7-strategy-guide.vercel.app/" target="_blank" rel="noopener">策略說明 ↗</a></div><div class="m7-metrics">'+kpis+'</div><div class="m7-forward-summary">'+(tab==='performance'?'':compare(a))+'</div><div class="m7-tabs" role="tablist">'+[['hold','持倉與帳務'],['plan','下次名單'],['trades','交易紀錄'],['performance','同期績效'],['history','歷史回測']].map(([id,label])=>'<button role="tab" aria-selected="'+(id===tab)+'" data-m7-tab="'+id+'">'+label+'</button>').join('')+'</div><div class="m7-panel">'+body+'</div><details class="m7-rules"><summary>M7交易規則</summary><p>股票池僅市場熱力圖；5、10、20日正報酬且勝過加權指數、距21日高點不超過12.5%，價格動能85%＋量能15%。最多5檔，跌出前五仍可依15日相對強度與距高點22.5%條件續抱；原始進場價下跌超過15%停損。</p><p>一般目標100%，低風險最高200%，風險≥70進入25%防禦；連續3日低於50才解除，每日目標上調最多25個百分點。分數≥55且曝險超過目標40個百分點時主動減碼。新建倉60%融資，手續費0.0399%最低20元、賣出稅0.3%、年息6.25%，零滑價。歷史績效不代表未來。</p></details>';
  const period=root.querySelector('[data-m7-trade-period]');if(period)period.onchange=()=>{tradePeriod=period.value;draw()};
  const side=root.querySelector('[data-m7-trade-side]');if(side)side.onchange=()=>{tradeSide=side.value;draw()};
+ root.querySelectorAll('[data-m7-inv-interest]').forEach(b=>b.onclick=()=>{inventoryInterest=b.dataset.m7InvInterest;draw()});
  root.querySelectorAll('[data-m7-interest]').forEach(b=>b.onclick=()=>{tradeInterest=b.dataset.m7Interest;draw()});
  root.querySelectorAll('[data-m7-info]').forEach(b=>b.onclick=()=>{const old=b.parentElement.querySelector('.m7-tip');root.querySelectorAll('.m7-tip').forEach(x=>x.remove());root.querySelectorAll('[data-m7-info]').forEach(x=>x.setAttribute('aria-expanded','false'));if(!old){const p=document.createElement('span');p.className='m7-tip';p.setAttribute('role','status');p.textContent=b.dataset.m7Info;b.parentElement.append(p);b.setAttribute('aria-expanded','true')}});
  root.querySelectorAll('[data-m7-scale]').forEach(b=>b.onclick=()=>{scale=scale==='linear'?'log':'linear';draw()});
