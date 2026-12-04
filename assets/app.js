@@ -354,7 +354,7 @@ function heatClass(v) {
 async function home(force = false) {
   const [h, a, ho] = await Promise.all([
     J("./data/heatmap.json", { force }),
-    J("./data/ai_portfolio.json", { force }).catch(() => ({positions:{}})),
+    J("./data/ai_m7_live.json", { force }).catch(() => ({positions:{}})),
     J("./data/holders.json", { force })
   ]);
 
@@ -385,13 +385,13 @@ async function home(force = false) {
       </div>
 
       <div class="card metric">
-        <small>AI 模擬持倉</small>
+        <small>M7 模擬持倉</small>
         <strong>
           ${
             Object.keys(a.positions || {}).length
           } 檔
         </strong>
-        <small>每天 18:00 更新</small>
+        <small>交易日收盤後更新</small>
       </div>
 
       <div class="card metric">
