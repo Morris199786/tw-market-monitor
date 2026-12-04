@@ -1,0 +1,45 @@
+name: Strength foundation strict ten percent audit
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/strength-foundation-10pct.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 0b7bbc071f0b4948ec12979f1e898820a4f0d0c1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: market-ohlcv-*
+          merge-multiple: true
+          path: research_market_cache
+          github-token: ${{ github.token }}
+          run-id: 47089969997
+      - uses: actions/download-artifact@v4
+        with:
+          name: strength-foundation-audit
+          path: foundation_audit
+          github-token: ${{ github.token }}
+          run-id: 47291565852
+      - uses: actions/download-artifact@v4
+        with:
+          name: foundation-reconciled-evidence
+          path: evidence
+          github-token: ${{ github.token }}
+          run-id: 47292790466
+      - run: pip install pandas numpy
+      - run: python research/strength_foundation_10pct.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: foundation-10pct
+          path: foundation_10pct/
