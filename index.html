@@ -416,7 +416,7 @@ function compute(h,t){
   const gap=complete[2]?(100+v[2])/(100+high)*100-100:null;
   const full=complete.every(Boolean);
   if(full)valid++;
-  const model=t.strength_model?.model==="J1"&&t.strength_model?.as_of_date===t.as_of_date?t.stocks?.[s.id]?.strength:null;
+  const model=t.strength_model?.model==="M7"&&t.strength_model?.as_of_date===t.as_of_date?t.stocks?.[s.id]?.strength:null;
   const strong=full&&model?.eligible===true&&Number.isFinite(model.score);
   result.push({...s,v,gap,strong,modelValid:full&&typeof model?.eligible==="boolean",score:strong?model.score:null,volumeRatio:model?.volume_ratio??null});
  }
@@ -448,7 +448,7 @@ async function load(force=false){
  if(cache&&!force){render();return;}
  const p=$("heatMomentum");if(!cache)p.textContent="載入強勢股…";
  const get=path=>typeof window.J==="function"?window.J(path,{force}):fetch(path,{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error(r.status);return r.json();});
- loading=Promise.all([get("./data/heatmap.json"),get("./data/stock_trend.json"),get("./data/strength_preview.json").catch(()=>null)]).then(([h,t,pv])=>{const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());if(pv?.price_mode==="intraday_preview"&&pv?.strength_model?.model==="J1"&&pv.as_of_date===today&&pv.as_of_date>t.as_of_date)t=pv;cache=compute(h,t);rows=cache.rows;if(sector&&!cache.sectors.includes(sector))sector="";render();}).catch(e=>{if(active)p.textContent="強勢股資料載入失敗，請重新切換重試。";cache=null;console.warn(e);}).finally(()=>{loading=null;});
+ loading=Promise.all([get("./data/heatmap.json"),get("./data/stock_trend.json"),get("./data/strength_preview.json").catch(()=>null)]).then(([h,t,pv])=>{const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());if(pv?.price_mode==="intraday_preview"&&pv?.strength_model?.model==="M7"&&pv.as_of_date===today&&pv.as_of_date>t.as_of_date)t=pv;cache=compute(h,t);rows=cache.rows;if(sector&&!cache.sectors.includes(sector))sector="";render();}).catch(e=>{if(active)p.textContent="強勢股資料載入失敗，請重新切換重試。";cache=null;console.warn(e);}).finally(()=>{loading=null;});
  return loading;
 }
 function sync(){
