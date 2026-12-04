@@ -7,6 +7,9 @@ on:
   push:
     paths:
       - '.github/workflows/ai-portfolio.yml'
+      - 'scripts/extend_m7_market.py'
+      - 'scripts/rebuild_ai_m7.py'
+      - 'research/strength_foundation_manual_evidence.json'
 permissions:
   contents: write
   actions: read
