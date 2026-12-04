@@ -38,8 +38,8 @@ jobs:
           github-token: ${{ github.token }}
           run-id: 47292790466
       - run: pip install 'pandas>=2.2,<3' numpy
-      - run: python -m py_compile research/strength_selection_j1_exact_audit.py
-      - run: python research/strength_selection_j1_exact_audit.py
+      - run: python -m py_compile research/strength_j1_exact_audit.py
+      - run: python research/strength_j1_exact_audit.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
