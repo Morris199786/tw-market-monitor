@@ -1,0 +1,28 @@
+name: Inspect foundation event records
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/strength-foundation-6669-check.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: strength-foundation-audit
+          path: foundation_audit
+          github-token: ${{ github.token }}
+          run-id: 47291565852
+      - run: |
+          python - <<'PY'
+          import json,pathlib
+          p=pathlib.Path("foundation_audit")
+          e=json.loads((p/"events.json").read_text())
+          print("6669 EVENTS",json.dumps([x for x in e if x["ticker"]=="6669"],ensure_ascii=False))
+          print("INVALID FACTORS",json.dumps([x for x in e if not x["factor"] or x["factor"]<=0],ensure_ascii=False))
+          print("MISSING", (p/"missing_active.csv").read_text())
+          PY
