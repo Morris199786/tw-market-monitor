@@ -5578,7 +5578,7 @@
   "universe_scope": "上市上櫃科技普通股＋熱力圖成分股",
   "universe_count": 985,
   "version": "2026-11-09-official-ytd-margin-recovery",
-  "updated_at": "2026-12-03T22:38+08:00",
+  "updated_at": "2026-12-04T08:06+08:00",
   "upcoming": [],
   "reports": [
     {
@@ -5588,7 +5588,7 @@
       "publish_date": "2026-11-24",
       "publish_time": "16:42:51",
       "subject": "更補正115年第3季合併財務報告附註十三、附註揭露事項之 -附表二 為他人背書保證及iXBRL相關申報",
-      "source_url": "https://mopsov.twse.com.tw/mops/web/t05st01?co_id=3664&year=115",
+      "source_url": "https://mopsov.twse.com.tw/mops/web/ajax_t05sr01_1?firstin=true&TYPEK=all&step=1&COMPANY_ID=3664&SPOKE_DATE=20261124&SPOKE_TIME=164251&SEQ_NO=1&skey=3664202611241",
       "retention_status": "reporting_quarter",
       "release_type": "financial_report",
       "source_label": "公開資訊觀測站",
@@ -28106,22 +28106,58 @@
   "diagnostics": {
     "source_errors": [
       "planned_date/4583/2026-10-27:unavailable",
-      "detail/8131/2026-10-27",
       "planned_date/8131/2026-10-27:unavailable",
-      "announcement_scan/2026-11-01~2026-11-30:ValueError:announcement schema unavailable"
+      "planned_date/6994/2026-11-05:unavailable",
+      "planned_date/3149/2026-11-05:unavailable",
+      "announcement_scan/2026-11-01~2026-11-30:ValueError:announcement schema unavailable",
+      "announcement_scan:time_budget"
     ],
     "historical_errors": [],
     "coverage": {
       "2026-10-24~2026-10-31": "ok",
-      "2026-11-01~2026-11-30": "failed",
-      "2026-12-01~2026-12-03": "ok"
+      "2026-11-01~2026-11-30": "failed"
     },
     "calendar_errors": [],
     "missing_field_backup": {
-      "attempted": 0,
+      "attempted": 9,
       "fields_filled": 0,
       "targets": 12,
-      "errors": []
+      "errors": [
+        {
+          "key": "3712|2026-Q2",
+          "notes": [
+            "HTTPError:403 Client Error: Forbidden for url: https://www.fit-holding.com/"
+          ]
+        },
+        {
+          "key": "6405|2026-Q2",
+          "notes": [
+            "ConnectTimeout:HTTPSConnectionPool(host='www.onano-nm.com', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError("
+          ]
+        },
+        {
+          "key": "6405|2026-Q3",
+          "notes": [
+            "ConnectTimeout:HTTPSConnectionPool(host='www.onano-nm.com', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError("
+          ]
+        },
+        {
+          "key": "8291|2026-Q2",
+          "notes": [
+            "ConnectTimeout:HTTPSConnectionPool(host='www.shinemore.com.tw', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutEr"
+          ]
+        },
+        {
+          "key": "8291|2026-Q3",
+          "notes": [
+            "ConnectTimeout:HTTPSConnectionPool(host='www.shinemore.com.tw', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutEr",
+            "TimeoutError:financial_news_company_page",
+            "TimeoutError:financial_news_discovery",
+            "TimeoutError:financial_news_discovery",
+            "TimeoutError:news_discovery"
+          ]
+        }
+      ]
     }
   },
   "retention_note": "依季度保留：1–3月前一年Q4；4–6月Q1；7–9月Q2；10–12月Q3"
