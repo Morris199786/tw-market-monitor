@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-04T16:05+08:00",
+  "updated_at": "2026-12-04T16:35+08:00",
   "monitor_start_date": "2026-09-26",
   "filter_version": "2026-11-23-v42-mops-blocks-and-corrections",
   "source_mode": "MOPS daily broad primary + direct self-report keyword + official feed ticker company-rescue additive fallback; Telegram only",
@@ -2782,62 +2782,28 @@
   "source_status": {
     "mops": {
       "ok": true,
-      "rows": 4,
+      "rows": 6,
       "self_reports": 3,
       "debug": [
         {
           "mode": "daily_broad",
           "base": "https://mopsov.twse.com.tw",
           "payload": 1,
-          "rows": 85,
-          "hits": 3
+          "rows": 110,
+          "hits": 6
         },
         {
           "mode": "direct_self_report_keyword",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自行結算",
-          "rows": 85,
-          "hits": 0
-        },
-        {
-          "mode": "direct_self_report_keyword",
-          "base": "https://mopsov.twse.com.tw",
-          "keyword": "自行結算",
-          "rows": 85,
-          "hits": 0
-        },
-        {
-          "mode": "direct_self_report_keyword",
-          "base": "https://mopsov.twse.com.tw",
-          "keyword": "自行結算",
-          "rows": 0,
-          "hits": 0
-        },
-        {
-          "mode": "direct_self_report_keyword",
-          "base": "https://mops.twse.com.tw",
-          "keyword": "自行結算",
-          "error": "ConnectionError(ProtocolError('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer')))"
-        },
-        {
-          "mode": "direct_self_report_keyword",
-          "base": "https://mops.twse.com.tw",
-          "keyword": "自行結算",
-          "rows": 0,
-          "hits": 0
-        },
-        {
-          "mode": "direct_self_report_keyword",
-          "base": "https://mops.twse.com.tw",
-          "keyword": "自行結算",
-          "rows": 0,
-          "hits": 0
+          "rows": 110,
+          "hits": 1
         },
         {
           "mode": "direct_self_report_keyword",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自行結算損益",
-          "rows": 86,
+          "rows": 110,
           "hits": 1
         },
         {
@@ -3171,9 +3137,10 @@
         {
           "mode": "company_rescue",
           "ticker": "3040",
+          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
-          "error": "https://mopsov.twse.com.tw:ConnectionError;https://mops.twse.com.tw:ConnectionError"
+          "error": ""
         },
         {
           "mode": "company_rescue",
@@ -3395,7 +3362,7 @@
           "mode": "company_rescue",
           "ticker": "6657",
           "base": "https://mopsov.twse.com.tw",
-          "rows": 0,
+          "rows": 3,
           "hits": 0,
           "error": ""
         },
@@ -3499,6 +3466,16 @@
           "keyword": "daily_broad",
           "reason": "candidate_row_rejected",
           "text": "3665 貿聯-KY 115/12/04 16:00:49 公告本公司115年11月份自結合併營收"
+        },
+        {
+          "keyword": "daily_broad",
+          "reason": "candidate_row_rejected",
+          "text": "2439 美律 115/12/04 16:13:29 公告本公司自行結算115年11月集團合併營收"
+        },
+        {
+          "keyword": "daily_broad",
+          "reason": "candidate_row_rejected",
+          "text": "6278 台表科 115/12/04 16:22:03 台表科115年11月份自結合併營收為新臺幣49.83億元"
         }
       ],
       "error": ""
