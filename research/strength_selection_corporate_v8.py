@@ -6,7 +6,7 @@ heat=read(P/"heatmap.json")
 ids=sorted({str(s["ticker"]) for g in heat["sectors"] for s in g["stocks"]})
 idx=pd.Series({r["date"]:r["index"] for r in read(P/"market_monitor.json")["raw"] if r.get("index")}).sort_index()
 dates=idx.index
-import os,sys
+import os as environment,sys
 mode="official_heat"
 if mode!="legacy":
  dates=dates[(dates>="2024-11-01")&(dates<="2026-12-02")]
@@ -300,7 +300,7 @@ def run(start,end,policy,style,discount):
 
 for start,end in periods:
  for policy in variants:
-  run(start,end,policy,os.environ.get("SETTLEMENT_SCENARIO","deferred"),.28)
+  run(start,end,policy,environment.environ.get("SETTLEMENT_SCENARIO","deferred"),.28)
  # Benchmark close-to-close from previous session to final close.
  ii=idx.loc[start:end].dropna(); first=idx.index.get_loc(ii.index[0]); a=ii.to_numpy()/idx.iloc[first-1]
  dd=np.min(a/np.maximum.accumulate(np.r_[1.,a])[1:]-1)
