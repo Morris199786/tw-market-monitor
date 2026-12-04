@@ -1,0 +1,31 @@
+name: Strength foundation consolidated reconciliation
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/strength-foundation-reconcile.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  reconcile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 9981eafeffa7ec3ab51e6dd18960dc01bae9a4bc
+      - uses: actions/download-artifact@v4
+        with:
+          name: strength-foundation-audit
+          path: foundation_audit
+          github-token: ${{ github.token }}
+          run-id: 47291565852
+      - run: pip install requests beautifulsoup4 pandas
+      - run: python -m py_compile research/strength_foundation_reconcile.py
+      - run: python research/strength_foundation_reconcile.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: foundation-reconciled-evidence
+          path: foundation_reconcile/
