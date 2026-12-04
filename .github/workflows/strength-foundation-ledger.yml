@@ -1,0 +1,29 @@
+name: Strength foundation ledger validation
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/strength-foundation-ledger.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 1e66d8bb21c65ef736838b8e73198da7f504a632
+      - uses: actions/download-artifact@v4
+        with:
+          name: strength-foundation-audit
+          path: foundation_audit
+          github-token: ${{ github.token }}
+          run-id: 47291565852
+      - run: python -m py_compile research/strength_foundation_ledger.py
+      - run: python research/strength_foundation_ledger.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: foundation-ledger-audit
+          path: foundation_ledger_audit/
