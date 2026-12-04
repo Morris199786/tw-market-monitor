@@ -92,6 +92,9 @@ for key,url in sources.items():
     if not key.endswith("_ex"):
      if (d,k) not in manual:raise RuntimeError(f"new restructure requires verified terms {d} {k}")
      candidates=[]
+    elif manual.get((d,k),{}).get("kind")=="rights_only":
+     candidates=[]
+     print("M7_VERIFIED_RIGHTS_ONLY",d,k,flush=True)
     else:
      q=request("https://api.finmindtrade.com/api/v4/data",{"dataset":"TaiwanStockDividend","data_id":k,"start_date":begin,"end_date":finish})
      if q.get("status")!=200:raise RuntimeError(f"dividend candidate unavailable {k} {d}")
