@@ -33,12 +33,32 @@ jobs:
           node research/export_j1_fz14_signals.cjs
       - name: Advance independent M7 account
         run: python scripts/update_m7_live.py
+      - name: Refresh compact benchmark history
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root=Path('data')
+          a=json.loads((root/'market_monitor.json').read_text())
+          b=json.loads((root/'market_breadth.json').read_text())
+          old=json.loads((root/'ai_m7_benchmarks.json').read_text())
+          rows={r['date']:r for r in old['rows']}
+          otc={r['date']:r.get('index') for r in b['series']['tpex']}
+          for r in a['raw']:
+              d=r['date']
+              if d<'2024-12-31' or not r.get('index'):continue
+              prev=rows.get(d,{})
+              rows[d]={'date':d,'taiex':r['index'],'otc':otc.get(d) or prev.get('otc')}
+          old['rows']=[rows[d] for d in sorted(rows)]
+          (root/'ai_m7_benchmarks.json').write_text(json.dumps(old,ensure_ascii=False,separators=(',',':')))
+          print('M7 benchmark sessions',len(rows),'missing OTC',sum(not r.get('otc') for r in rows.values()))
+          PY
       - name: Publish M7 ledger and shared ranking
         run: |
           set -euo pipefail
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/ai_m7_live.json data/stock_trend.json data/stock_trend_status.json
+          git add data/ai_m7_live.json data/stock_trend.json data/stock_trend_status.json data/ai_m7_benchmarks.json
           git diff --cached --quiet && exit 0
           git commit -m 'data: publish M7 live portfolio and heatmap strength'
           git pull --rebase origin main
