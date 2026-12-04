@@ -7,19 +7,15 @@ on:
   push:
     paths:
       - '.github/workflows/ai-portfolio.yml'
-      - 'scripts/extend_m7_market.py'
-      - 'scripts/rebuild_ai_m7.py'
-      - 'research/strength_foundation_manual_evidence.json'
 permissions:
   contents: write
-  actions: read
 concurrency:
   group: tw-market-data-writer
   cancel-in-progress: false
 jobs:
   portfolio:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -28,73 +24,22 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install 'pandas>=2.2,<3' numpy requests
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: market-ohlcv-*
-          merge-multiple: true
-          path: research_market_cache
-          github-token: ${{ github.token }}
-          run-id: 47089969997
-      - uses: actions/download-artifact@v4
-        with:
-          name: foundation-reconciled-evidence
-          path: evidence
-          github-token: ${{ github.token }}
-          run-id: 47292790466
-      - name: Determine latest completed session
+      - run: pip install requests pandas numpy
+      - name: Refresh heatmap-only strength ranking
+        run: python scripts/update_stock_trend.py
+      - name: Read FZ14 risk signals
         run: |
-          python - <<'PY'
-          import json,os
-          from datetime import datetime
-          from zoneinfo import ZoneInfo
-          from pathlib import Path
-          now=datetime.now(ZoneInfo('Asia/Taipei'))
-          m=json.load(open('data/market_monitor.json'))
-          days=sorted({r['date'] for r in m['raw'] if r.get('index') and (r['date']<now.date().isoformat() or (r['date']==now.date().isoformat() and now.hour>=15))})
-          end=days[-1]
-          prior=json.load(open('data/ai_m7_summary.json'))
-          assert end>=prior['date'], 'M7 cannot regress'
-          # Do not silently publish yesterday as today's completed session on a weekday evening.
-          if now.weekday()<5 and now.hour>=18 and end!=now.date().isoformat():
-              print('::warning::Latest official market date is '+end+'; holiday or upstream data pending')
-          with open(os.environ['GITHUB_ENV'],'a') as f:f.write('M7_END='+end+'\n')
-          print('M7_SESSION',end)
-          PY
-      - name: Extend dated market and corporate action data
-        run: python scripts/extend_m7_market.py
-      - name: Export daily risk signals
-        run: node research/export_j1_fz14_signals.cjs
-      - name: Replay M7 and validate historical parity, transaction costs and ledger
-        run: |
-          python -m py_compile scripts/rebuild_ai_m7.py scripts/extend_m7_market.py
-          python scripts/rebuild_ai_m7.py
-      - name: Publish M7 without touching legacy ledger or other website data
+          export M7_END=$(python -c "import json;print(json.load(open('data/stock_trend.json'))['as_of_date'])")
+          node research/export_j1_fz14_signals.cjs
+      - name: Advance independent M7 account
+        run: python scripts/update_m7_live.py
+      - name: Publish M7 ledger and shared ranking
         run: |
           set -euo pipefail
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/ai_m7_summary.json data/ai_m7_detail.json
-          if git diff --cached --quiet; then echo 'M7 data already current'; exit 0; fi
-          git commit -m 'data: advance M7 paper portfolio'
+          git add data/ai_m7_live.json data/stock_trend.json data/stock_trend_status.json
+          git diff --cached --quiet && exit 0
+          git commit -m 'data: publish M7 live portfolio and heatmap strength'
+          git pull --rebase origin main
           git push origin HEAD:main
-      - name: Report verified M7 status
-        run: |
-          python - <<'PY'
-          import os,json
-          s=json.load(open('data/ai_m7_summary.json'))
-          assert s['model']=='M7' and s['date']==os.environ['M7_END']
-          assert s['next_decision']['signal_date']==s['date']
-          m=s['metrics']; n=s['next_decision']
-          lines=['M7 paper portfolio',f"Session: {s['date']}",f"Equity: {s['latest']['equity']:,.2f}",f"Net return: {m['ret']:.2f}%",f"Next target: {n['target']:.2f}%",f"Next candidates: {len(n['desired'])}",'Fees 0.0399% / tax 0.3% / interest 6.25% / financing 60%']
-          print('\n'.join(lines))
-          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:f.write('\n\n'.join(lines))
-          PY
-      - uses: actions/upload-artifact@v4
-        if: success()
-        with:
-          name: ai-m7-daily
-          path: |
-            data/ai_m7_summary.json
-            data/ai_m7_detail.json
-            fz14_research_signals.json
