@@ -48,10 +48,13 @@ def run():
  def sell(k,f=1,reason="exit"):
   p=pos[k];q=p["shares"]*f;g=q*p["mark"];cost=fee(g);tax=g*.003;pr=p["principal"]*f;it=p["accrued"]*f
   a["cash"]+=g-cost-tax-pr-it
-  a["journal"].append(dict(date=d,ticker=k,name=p["name"],kind="sell" if f>=1-1e-10 else "trim",reason=reason,shares=q,price=p["mark"],gross=g,fee=cost,tax=tax,principal=pr,interest=it))
+  basis=p.get("cost_basis")
+  realized=None if basis is None else g-cost-tax-it-basis*f
+  a["journal"].append(dict(realized_pnl=realized,settlement=g-cost-tax-pr-it,date=d,ticker=k,name=p["name"],kind="sell" if f>=1-1e-10 else "trim",reason=reason,shares=q,price=p["mark"],gross=g,fee=cost,tax=tax,principal=pr,interest=it))
   if f>=1-1e-10:del pos[k]
   else:
    for x in ("shares","principal","accrued"):p[x]*=1-f
+   if "cost_basis" in p:p["cost_basis"]*=1-f
  if d>a["date"]:
   assert dates[dates.index(d)-1]==a["date"],"missing session: restore dated signal before continuing"
   plan=a["next_decision"];assert plan["signal_date"]==a["date"]
@@ -131,8 +134,8 @@ def run():
    if lo<.01:continue
    g=lo;b=bars[k];q=g/b["open"];cost=fee(g);name=t["stocks"].get(k,{}).get("name",k)
    a["cash"]-=g*.4+cost
-   pos[k]=dict(ticker=k,name=name,shares=q,mark=b["open"],principal=g*.6,accrued=0,entry_adjusted=b["open"],entry_date=d)
-   a["journal"].append(dict(date=d,ticker=k,name=name,kind="buy",shares=q,price=b["open"],gross=g,fee=cost,tax=0,principal=g*.6,interest=0))
+   pos[k]=dict(ticker=k,name=name,shares=q,cost_basis=g+cost,mark=b["open"],principal=g*.6,accrued=0,entry_adjusted=b["open"],entry_date=d)
+   a["journal"].append(dict(settlement=-(g*.4+cost),realized_pnl=None,date=d,ticker=k,name=name,kind="buy",shares=q,price=b["open"],gross=g,fee=cost,tax=0,principal=g*.6,interest=0))
   for k,p in pos.items():
    if k in bars:p["mark"]=bars[k]["close"]
   for c in claims:
