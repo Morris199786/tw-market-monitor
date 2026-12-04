@@ -1,0 +1,64 @@
+{
+  "schema": 7,
+  "model": "M7",
+  "start": "2026-12-04",
+  "date": "2026-12-04",
+  "initial": 20000000,
+  "status": "awaiting_first_open",
+  "cash": 20000000,
+  "equity": 20000000,
+  "positions": [],
+  "journal": [],
+  "curve": [],
+  "initial_candidates": [
+    {
+      "ticker": "7717",
+      "name": "萊德光電-KY",
+      "score": 97.15328467153284
+    },
+    {
+      "ticker": "4576",
+      "name": "大銀微系統",
+      "score": 95.07299270072993
+    },
+    {
+      "ticker": "6870",
+      "name": "騰雲",
+      "score": 94.81751824817518
+    },
+    {
+      "ticker": "7765",
+      "name": "中華資安",
+      "score": 91.45985401459853
+    },
+    {
+      "ticker": "2471",
+      "name": "資通",
+      "score": 91.16788321167884
+    }
+  ],
+  "rules": {
+    "financing": 0.6,
+    "annual": 0.0625,
+    "fee": 0.000399,
+    "min_fee": 20,
+    "tax": 0.003,
+    "slippage": 0,
+    "normal": 100,
+    "peak": 200,
+    "trim_gate": 55,
+    "band": 40,
+    "trigger": 70,
+    "release": 50,
+    "confirm": 3,
+    "recovery": 25,
+    "check_daily": true,
+    "opening_cap": 250
+  },
+  "source": {
+    "ranking": "data/stock_trend.json",
+    "universe": "data/heatmap.json",
+    "ranking_sha": "b459cd6ce4af75928b40b3f6fc12af0d8c3ae222",
+    "universe_sha": "6da340b9798e5f2480bd7e848079cb3a45a1f27c"
+  }
+}
