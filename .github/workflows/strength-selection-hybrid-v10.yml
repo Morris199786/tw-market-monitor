@@ -1,0 +1,47 @@
+name: Strength hybrid V10 research
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/strength-selection-hybrid-v10.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  backtest:
+    strategy:
+      fail-fast: false
+      matrix:
+        settlement: [deferred, immediate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      SETTLEMENT_SCENARIO: ${{ matrix.settlement }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 6148219bafae8832fdb1751e4bfca0d68a53e7a6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: market-ohlcv-*
+          merge-multiple: true
+          path: research_market_cache
+          github-token: ${{ github.token }}
+          run-id: 47089969997
+      - uses: actions/download-artifact@v4
+        with:
+          name: foundation-reconciled-evidence
+          path: evidence
+          github-token: ${{ github.token }}
+          run-id: 47292790466
+      - run: pip install 'pandas>=2.2,<3' numpy
+      - run: python -m py_compile research/strength_selection_hybrid_v10.py
+      - run: python research/strength_selection_hybrid_v10.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: selection-hybrid-v10-${{ matrix.settlement }}
+          path: selection_cost_output/
