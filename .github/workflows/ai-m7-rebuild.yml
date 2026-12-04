@@ -1,0 +1,58 @@
+name: AI M7 verified historical rebuild
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/ai-m7-rebuild.yml'
+permissions:
+  contents: write
+  actions: read
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 0d08f878b74b06e820e3f15793b64e11eb5fb7e2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: market-ohlcv-*
+          merge-multiple: true
+          path: research_market_cache
+          github-token: ${{ github.token }}
+          run-id: 47089969997
+      - uses: actions/download-artifact@v4
+        with:
+          name: foundation-reconciled-evidence
+          path: evidence
+          github-token: ${{ github.token }}
+          run-id: 47292790466
+      - run: pip install 'pandas>=2.2,<3' numpy
+      - run: python -m py_compile scripts/rebuild_ai_m7.py
+      - run: node research/export_j1_fz14_signals.cjs
+      - run: python scripts/rebuild_ai_m7.py
+      - name: Publish validated M7 data only
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/m7
+          cp data/ai_m7_*.json /tmp/m7/
+          git fetch origin main
+          git checkout -B publish-m7 origin/main
+          cp /tmp/m7/*.json data/
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/ai_m7_summary.json data/ai_m7_detail.json
+          git diff --cached --quiet || git commit -m 'data: publish verified M7 historical simulation'
+          git push origin HEAD:main
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ai-m7-verified
+          path: |
+            data/ai_m7_summary.json
+            data/ai_m7_detail.json
+            fz14_research_signals.json
