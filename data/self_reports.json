@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-04T18:37+08:00",
+  "updated_at": "2026-12-04T19:07+08:00",
   "monitor_start_date": "2026-09-26",
   "filter_version": "2026-11-23-v42-mops-blocks-and-corrections",
   "source_mode": "MOPS daily broad primary + direct self-report keyword + official feed ticker company-rescue additive fallback; Telegram only",
@@ -2815,21 +2815,21 @@
           "mode": "daily_broad",
           "base": "https://mopsov.twse.com.tw",
           "payload": 1,
-          "rows": 216,
+          "rows": 224,
           "hits": 9
         },
         {
           "mode": "direct_self_report_keyword",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自行結算",
-          "rows": 216,
+          "rows": 225,
           "hits": 2
         },
         {
           "mode": "direct_self_report_keyword",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自行結算損益",
-          "rows": 216,
+          "rows": 225,
           "hits": 2
         },
         {
@@ -3003,7 +3003,7 @@
         {
           "mode": "company_rescue",
           "ticker": "2436",
-          "base": "https://mops.twse.com.tw",
+          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3011,7 +3011,7 @@
         {
           "mode": "company_rescue",
           "ticker": "2465",
-          "base": "https://mops.twse.com.tw",
+          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3212,7 +3212,7 @@
           "mode": "company_rescue",
           "ticker": "3515",
           "base": "https://mopsov.twse.com.tw",
-          "rows": 0,
+          "rows": 3,
           "hits": 0,
           "error": ""
         },
@@ -3573,7 +3573,7 @@
       "monthly_eps_yoy_text": "88.89%",
       "quarter_eps_yoy_text": null,
       "eps_parse_status": "parsed",
-      "eps_parse_reason": "eps_label_not_found",
+      "eps_parse_reason": "",
       "_eps_parse_revision": "2026-11-23-mops-blocks-v3",
       "_eps_parse_fingerprint": "c07c14decaab229080a0def23e4be183f69becaf8f402dcfcb7915328ec2d690"
     },
