@@ -1,0 +1,37 @@
+name: Four corporate action reconciliation
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/strength-foundation-four-check.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: foundation-reconciled-evidence
+          path: evidence
+          github-token: ${{ github.token }}
+          run-id: 47292790466
+      - run: |
+          python - <<'PY'
+          import json
+          from decimal import Decimal as D
+          pairs={('4991','2025-12-22'):D('211.5'),('2464','2026-09-02'):D('202'),('6834','2026-10-02'):D('131'),('3691','2026-10-27'):D('119.5')}
+          def n(v):
+           try:return D(str(v).replace(',',''))
+           except:return None
+          for x in json.load(open('evidence/event_evidence.json')):
+           e=x['event'];key=(e['ticker'],e['date'])
+           if key not in pairs:continue
+           r=e['raw']; close=pairs[key]
+           base=n(r.get('開盤競價基準',r.get('開始交易基準價')))
+           upper=n(r.get('漲停價格',r.get('漲停價')))
+           lower=n(r.get('跌停價格',r.get('跌停價')))
+           print('EVENT',json.dumps(x,ensure_ascii=False))
+           print('CHECK',key,'base',base,'upper',upper,'lower',lower,'close',close,'return',float(close/base-1) if base else None,'inside',lower<=close<=upper if lower and upper else None)
+          PY
