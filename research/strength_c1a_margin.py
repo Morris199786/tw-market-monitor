@@ -226,7 +226,9 @@ def simulate(profile, mode, financing=.6, annual=.0625, guard=1.3):
   for ev in events.get(d,[]):
    k=ki[ev["k"]];q=hold.get(k,0.)
    if not q:continue
-   if ev["ratio"]!=1:hold[k]=q*ev["ratio"];marks[k]/=ev["ratio"]
+   if ev["ratio"]!=1:
+    hold[k]=q*ev["ratio"]
+    if financing:marks[k]/=ev["ratio"]
    if ev["cash"]:claims.append((ev["cp"] or "9999-12-31",k,"cash",q*ev["cash"]))
    if ev["stock"]:claims.append((ev["sp"] or "9999-12-31",k,"stock",q*ev["stock"]))
   remain=[]
@@ -244,7 +246,7 @@ def simulate(profile, mode, financing=.6, annual=.0625, guard=1.3):
   stopped={k for k in hold if np.isfinite(scs[sig,k]) and scs[sig,k]<entry[k]*.85}
   retained=sorted([k for k in hold if k not in stopped and (k in top or (valid[sig,k] and ng[sig,k]>=.775 and relmom[15][sig,k]))],key=lambda k:(ranks[sig,k],ks[k]))[:n]
   desired=set((retained+[k for k in order if k not in retained and k not in stopped])[:n])
-  eq=equity()
+  eq=equity();opening_equity=eq
   for k in sorted(set(hold)-desired,key=lambda k:ks[k]):
    if sellok[i,k]:sell(k)
    else:blocked+=1
@@ -263,12 +265,12 @@ def simulate(profile, mode, financing=.6, annual=.0625, guard=1.3):
    fraction=max(0,1-eq*e/mv())
    for k in list(hold):
     if sellok[i,k] and fraction>1e-10:sell(k,fraction);excluded.add(k)
-  eq=equity()
-  if eq<=0:insolvent=True;break
+  eq=equity() if financing else opening_equity
+  if eq<=0 or cash<-1e-9:insolvent=True;break
   target=eq*e/n
   requests={}
   slots=max(0,n-len(hold))
-  for k in order:
+  for k in sorted(desired,key=lambda k:ks[k]):
    if k in desired and k not in hold and k not in excluded and buyok[i,k] and slots>0:
     requests[k]=target;slots-=1
   if mode=="add" and e>prev+1e-12:
@@ -276,11 +278,12 @@ def simulate(profile, mode, financing=.6, annual=.0625, guard=1.3):
     if buyok[i,k]:requests[k]=max(0,target-hold[k]*marks[k])
   room=max(0,eq*e-mv())
   total=sum(requests.values())
-  scale=min(1,room/total) if total>0 and cash>0 and ratio()>=threshold else 0.
+  budget=min(cash,room) if not financing else cash
+  scale=min(1,(budget if not financing else room)/total) if total>0 and cash>0 and ratio()>=threshold else 0.
   lo,hi=0.,scale
-  for _ in range(40):
+  for _ in range(35):
    mid=(lo+hi)/2
-   if sum((1-financing)*v*mid+fee(v*mid) for v in requests.values())<=cash:lo=mid
+   if sum((1-financing)*v*mid+fee(v*mid) for v in requests.values())<=budget:lo=mid
    else:hi=mid
   for k,v in requests.items():
    g=v*lo
