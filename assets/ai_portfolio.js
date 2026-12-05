@@ -82,23 +82,59 @@ function draw(){
  if(tab==='hold')body=inventory(a)+'<h3>帳務結構</h3>'+table(['項目','金額'],[['現金',money(cash)],['股票市值',money(mv)],[info('尚未入帳股利','已取得但尚未發放的現金股利與股票股利價值。'),money(a.receivables)],['融資本金',money(debt)],[info('未支付融資利息','目前持倉已產生、尚未結清的融資利息，已從帳戶淨值扣除。'),money(a.accrued)],['累計融資利息（含未支付）',money(a.interest_total)]]);
  if(tab==='plan'){
   const desired=new Set(candidates.map(p=>p.ticker)),held=new Set(positions.map(p=>p.ticker)),goal=Number.isFinite(n.target)?n.target/100:null;
-  const sells=positions.filter(p=>!desired.has(p.ticker)),keep=positions.filter(p=>desired.has(p.ticker));
-  const saleValue=sells.reduce((sum,p)=>sum+p.shares*p.mark,0);
-  let eq=a.equity,available=cash+ sells.reduce((sum,p)=>{const g=p.shares*p.mark;return sum+g-Math.max(20,g*.000399)-g*.003-p.principal-p.accrued},0);
-  eq-=sells.reduce((sum,p)=>{const g=p.shares*p.mark;return sum+Math.max(20,g*.000399)+g*.003},0);
-  let remain=keep.reduce((sum,p)=>sum+p.shares*p.mark,0),trim=goal!==null&&n.score>=55&&remain>eq*(goal+.4)?Math.max(0,1-eq*goal/remain):0;
-  const trims=keep.filter(p=>trim>0).map(p=>({p,g:p.shares*p.mark*trim}));
-  for(const {p,g} of trims){const cost=Math.max(20,g*.000399)+g*.003;available+=g-cost-(p.principal+p.accrued)*trim;eq-=cost;remain-=g}
-  const newcomers=candidates.filter(p=>!held.has(p.ticker)).slice(0,Math.max(0,5-keep.length));
-  let hi=goal===null||!newcomers.length?0:Math.max(0,Math.min(eq*goal/5,(eq*goal-remain)/newcomers.length,(2.5*eq-remain)/(1+2.5*.000399)/newcomers.length)),lo=0;
-  for(let i=0;i<40;i++){const mid=(lo+hi)/2;if(newcomers.length*(mid*.4+Math.max(20,mid*.000399))<=available)lo=mid;else hi=mid}
-  const buy=lo<.01?0:lo,total=buy*newcomers.length;
-  body='<h3>下一交易日交易計畫</h3><p class="m7-muted">訊號日 '+esc(n.signal_date||a.start)+' · 風險分數 '+(Number.isFinite(n.score)?n.score.toFixed(2):'—')+' · '+(n.defensive?'防禦':'動態配置')+'</p><div class="m7-metrics">'+metric('預計買入',goal===null?'待確認':money(total))+metric('預計賣出／減碼',money(saleValue+trims.reduce((x,y)=>x+y.g,0)))+metric('新增自備款',money(total*.4))+metric('新增融資',money(total*.6))+metric('交易前現金',money(cash))+metric('預估交易後現金',goal===null?'待確認':money(available-total*.4-(buy>0?newcomers.length*Math.max(20,buy*.000399):0)))+'</div>'+table(['股票','強度','操作','預計金額'],[...sells.map(p=>[esc(p.ticker+' '+p.name),'—',(n.stopped||[]).includes(p.ticker)?'停損賣出':'換股賣出',money(p.shares*p.mark)]),...candidates.map(p=>[esc(p.ticker+' '+p.name),Number.isFinite(p.score)?p.score.toFixed(2):'—',held.has(p.ticker)?(trim?'減碼':'續抱'):'買入',held.has(p.ticker)?money((trims.find(x=>x.p.ticker===p.ticker)||{}).g||0):goal===null?'待確認':money(newcomers.some(x=>x.ticker===p.ticker)?buy:0)])])+'<p class="m7-muted">金額依訊號日收盤淨值及現金估算，不含買入手續費。實際成交依開盤價格、漲跌停、融資維持率及可用現金重新計算；舊股不補買。</p>';
+  const state=new Map(positions.map(p=>[p.ticker,{...p}]));
+  const rank=new Map((n.ranked||[]).map((k,i)=>[k,i])),excluded=new Set(),actions=new Map();
+  let eq=a.equity,available=cash,saleValue=0,total=0,buyFees=0;
+  const fee=g=>g>0?Math.max(20,g*.000399):0;
+  const remain=()=>[...state.values()].reduce((z,p)=>z+p.shares*p.mark,0);
+  const outstanding=()=>[...state.values()].reduce((z,p)=>z+p.principal,0);
+  const ratio=()=>outstanding()>0?remain()/outstanding():Infinity;
+  const sell=(k,f,reason)=>{
+   const p=state.get(k);if(!p||!p.shares||!Number.isFinite(p.mark)||p.mark<=0)return;
+   const q=f>=1-1e-10?p.shares:Math.min(p.shares,1000*(reason==='opening_cap'?Math.ceil(p.shares*f/1000-1e-9):Math.floor(p.shares*f/1000+1e-9)));
+   if(q<=0)return;
+   f=q/p.shares;const g=q*p.mark,cost=fee(g)+g*.003;
+   available+=g-cost-(p.principal+p.accrued)*f;eq-=cost;saleValue+=g;
+   const old=actions.get(k);actions.set(k,{q:q+(old?.q||0),reason});
+   if(f>=1-1e-10)state.delete(k);else{p.shares-=q;p.principal*=1-f;p.accrued*=1-f}
+  };
+  const weaker=()=>[...state.keys()].sort((a,b)=>(rank.get(b)??9999)-(rank.get(a)??9999)||b.localeCompare(a));
+  for(const k of [...state.keys()].filter(k=>!desired.has(k)).sort())sell(k,1,(n.stopped||[]).includes(k)?'stop':'rank');
+  if(Number.isFinite(a.maintenance)&&a.maintenance<120||available<0){
+   for(const k of weaker()){if(ratio()>=1.2&&available>=0)break;if(state.get(k).principal>0){sell(k,1,'maintenance');excluded.add(k)}}
+  }
+  if(goal!==null&&n.score>=55&&remain()>eq*(goal+.4)){
+   const f=Math.max(0,1-eq*goal/remain());
+   for(const k of [...state.keys()]){sell(k,f,'market_trim');excluded.add(k)}
+  }
+  if(eq>0&&remain()>2.5*eq){
+   const f=Math.min(1,Math.max(0,(remain()-2.5*eq)/(remain()*(1-2.5*.003399))));
+   for(const k of [...state.keys()]){sell(k,f,'opening_cap');excluded.add(k)}
+  }
+  for(const k of weaker()){if(remain()<=2.5*eq+1e-8)break;const p=state.get(k),need=Math.max(0,(remain()-2.5*eq)/(p.mark*(1-2.5*.003399)));sell(k,Math.min(1,Math.ceil(need/1000-1e-9)*1000/p.shares),'opening_cap');excluded.add(k)}
+  const newcomers=candidates.filter(p=>!state.has(p.ticker)&&!excluded.has(p.ticker)).sort((a,b)=>a.ticker.localeCompare(b.ticker)).slice(0,Math.max(0,5-state.size));
+  const pricesReady=newcomers.every(p=>Number.isFinite(p.reference_price)&&p.reference_price>0);
+  const ready=goal!==null&&pricesReady;
+  let hi=!ready||!newcomers.length||ratio()<1.2||eq<=0?0:Math.max(0,Math.min(eq*goal/5,(eq*goal-remain())/newcomers.length,(2.5*eq-remain())/(1+2.5*.000399)/newcomers.length)),lo=0;
+  for(let i=0;i<40;i++){const mid=(lo+hi)/2;if(newcomers.length*(mid*.4+fee(mid))<=available)lo=mid;else hi=mid}
+  const buys=new Map();let projectedMV=remain();
+  for(const p of newcomers){
+   if(!ready)continue;const unit=p.reference_price*1000;
+   let lots=Math.min(Math.floor(lo/unit+1e-9),Math.floor(Math.max(0,(2.5*eq-projectedMV)/(1+2.5*.000399))/unit+1e-9));
+   while(lots>0&&(lots*unit*.4+fee(lots*unit)>available+1e-8||projectedMV+lots*unit>2.5*(eq-fee(lots*unit))+1e-8))lots--;
+   buys.set(p.ticker,lots);if(lots<=0)continue;
+   const g=lots*unit,c=fee(g);total+=g;buyFees+=c;available-=g*.4+c;eq-=c;projectedMV+=g;
+  }
+  const lotsText=q=>Number.isInteger(q/1000)?String(q/1000)+' 張':String(Math.floor(q/1000))+' 張＋'+Number((q%1000).toFixed(2)).toLocaleString('en-US')+' 股';
+  const reasonText={stop:'停損賣出',rank:'換股賣出',maintenance:'維持率賣出',market_trim:'減碼',opening_cap:'強制減碼'};
+  const rows=[...positions.filter(p=>!desired.has(p.ticker)).map(p=>{const x=actions.get(p.ticker);return [esc(p.ticker+' '+p.name),'—',x?reasonText[x.reason]+' '+lotsText(x.q):'待確認']}),
+   ...candidates.map(p=>{const x=actions.get(p.ticker),l=buys.get(p.ticker)||0;let op=x?reasonText[x.reason]+' '+lotsText(x.q):held.has(p.ticker)?'續抱':!ready?'待確認':l>0?'買入 '+l+' 張':'不足一張／不買入';return [esc(p.ticker+' '+p.name),Number.isFinite(p.score)?p.score.toFixed(2):'—',op]})];
+  body='<h3>下一交易日交易計畫</h3><p class="m7-muted">訊號日 '+esc(n.signal_date||a.start)+' · 風險分數 '+(Number.isFinite(n.score)?n.score.toFixed(2):'—')+' · '+(n.defensive?'防禦':'動態配置')+'</p><div class="m7-metrics">'+metric('預計買入',ready?money(total):'待確認')+metric('預計賣出／減碼',money(saleValue))+metric('新增自備款',ready?money(total*.4):'待確認')+metric('新增融資',ready?money(total*.6):'待確認')+metric('交易前現金',money(cash))+metric('預估交易後現金',ready?money(available):'待確認')+'</div>'+table(['股票','強度','操作'],rows)+'<p class="m7-muted">張數按訊號日收盤價估算；新建倉及一般減碼無條件捨去至整張，強制曝險減碼進位。實際依開盤價格、漲跌停、融資維持率及可用現金重新計算；不足一張不買，舊股不補買。配股產生的零股另行處理。</p>';
  }
  if(tab==='trades')body=tradeLedger(a);
  if(tab==='performance')body='<h3>正式帳戶逐日追蹤</h3><p class="m7-muted">自2026/12/04收盤起，按實際模擬成交逐日累積，與歷史回測完全獨立。</p>'+compare(a);
  if(tab==='history'){let h=history,m=h?.metrics;body='<h3>獨立歷史回測</h3><p class="m7-muted">與12/4開始的正式帳戶完全分開，不承接歷史持倉。</p>'+(m?'<div class="m7-metrics">'+metric('累積淨報酬',pct(m.ret))+metric('最大回撤',pct(m.dd))+metric('2025年',pct(m.year2025))+metric('2026年',pct(m.year2026))+'</div>'+compare(h,true)+table(['回測期間','股票池','初始資金'],[[esc(h.start+' ～ '+h.date),'308檔',money(h.initial)]])+table(['項目','數值'],[['交易費稅',money(m.fees)],['融資利息',money(m.interest)]])+'<details class="m7-rules"><summary>進階風險統計</summary>'+table(['指標','數值'],[[info('夏普比率（Sharpe）','衡量每承擔一單位報酬波動所獲得的報酬；此回測使用日報酬年化。'),m.sharpe.toFixed(3)],[info('卡瑪比率（Calmar）','年化報酬率除以最大回撤幅度，衡量相對下跌風險的報酬效率。'),m.calmar.toFixed(3)]])+'</details>':'<p>歷史資料尚未載入。</p>');}
- root.innerHTML='<div class="m7-head"><div><p>訊號 '+esc(a.date)+' · '+(a.status==='awaiting_first_open'?'等待首次開盤':'正式模擬運作')+'</p></div><a href="https://m7-strategy-guide.vercel.app/" target="_blank" rel="noopener">策略說明 ↗</a></div><div class="m7-metrics">'+kpis+'</div><div class="m7-forward-summary">'+(tab==='performance'?'':compare(a))+'</div><div class="m7-tabs" role="tablist">'+[['hold','持倉與帳務'],['plan','下次名單'],['trades','交易紀錄'],['performance','同期績效'],['history','歷史回測']].map(([id,label])=>'<button role="tab" aria-selected="'+(id===tab)+'" data-m7-tab="'+id+'">'+label+'</button>').join('')+'</div><div class="m7-panel">'+body+'</div><details class="m7-rules"><summary>M7交易規則</summary><p>股票池僅市場熱力圖；5、10、20日正報酬且勝過加權指數、距21日高點不超過12.5%，價格動能85%＋量能15%。最多5檔，跌出前五仍可依15日相對強度與距高點22.5%條件續抱；原始進場價下跌超過15%停損。</p><p>一般目標100%，低風險最高200%，風險≥70進入25%防禦；連續3日低於50才解除，每日目標上調最多25個百分點。分數≥55且曝險超過目標40個百分點時主動減碼。新建倉60%融資，手續費0.0399%最低20元、賣出稅0.3%、年息6.25%，零滑價。歷史績效不代表未來。</p></details>';
+ root.innerHTML='<div class="m7-head"><div><p>訊號 '+esc(a.date)+' · '+(a.status==='awaiting_first_open'?'等待首次開盤':'正式模擬運作')+'</p></div><a href="https://m7-strategy-guide.vercel.app/" target="_blank" rel="noopener">策略說明 ↗</a></div><div class="m7-metrics">'+kpis+'</div><div class="m7-forward-summary">'+(tab==='performance'?'':compare(a))+'</div><div class="m7-tabs" role="tablist">'+[['hold','持倉與帳務'],['plan','下次名單'],['trades','交易紀錄'],['performance','同期績效'],['history','歷史回測']].map(([id,label])=>'<button role="tab" aria-selected="'+(id===tab)+'" data-m7-tab="'+id+'">'+label+'</button>').join('')+'</div><div class="m7-panel">'+body+'</div><details class="m7-rules"><summary>M7交易規則</summary><p>股票池僅市場熱力圖；5、10、20日正報酬且勝過加權指數、距21日高點不超過12.5%，價格動能85%＋量能15%。最多5檔，跌出前五仍可依15日相對強度與距高點22.5%條件續抱；原始進場價下跌超過15%停損。</p><p>一般目標100%，低風險最高200%，風險≥70進入25%防禦；連續3日低於50才解除，每日目標上調最多25個百分點。分數≥55且曝險超過目標40個百分點時主動減碼。新建倉60%融資，限整張買入、不足一張不買；一般減碼捨去、強制曝險減碼進位。手續費0.0399%最低20元、賣出稅0.3%、年息6.25%，零滑價。歷史績效不代表未來。</p></details>';
  const period=root.querySelector('[data-m7-trade-period]');if(period)period.onchange=()=>{tradePeriod=period.value;draw()};
  const side=root.querySelector('[data-m7-trade-side]');if(side)side.onchange=()=>{tradeSide=side.value;draw()};
  root.querySelectorAll('[data-m7-inv-interest]').forEach(b=>b.onclick=()=>{inventoryInterest=b.dataset.m7InvInterest;draw()});
