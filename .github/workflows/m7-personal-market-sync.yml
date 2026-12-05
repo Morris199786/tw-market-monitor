@@ -26,7 +26,7 @@ jobs:
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
-          ref: 7f76611bfd666ae192b72bf1298d75ebcca373b4
+          ref: e84f5fa4cfb96c7fa992b7739ec4dda9c3b6663b
           path: isolated-personal
           sparse-checkout: personal
           persist-credentials: false
@@ -39,6 +39,7 @@ jobs:
           export M7_END=$(python -c "import json;print(json.load(open('data/stock_trend.json'))['as_of_date'])")
           node research/export_j1_fz14_signals.cjs
           python personal/export_signal.py
+          python personal/export_close.py
           node --test personal/*.test.mjs
       - name: Import validated snapshot to isolated D1
         env:
