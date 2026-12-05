@@ -1,3 +1,4 @@
+import {appendEvent,revise,effectiveLedger,effectiveFills} from './day-edit.mjs';
 import {costs,normalizeFill} from './costs.mjs';
 import {receiveDividend} from './corporate.mjs';
 import {taipeiClock,confirmClose,processPending} from './settlement.mjs';
@@ -23,10 +24,7 @@ async function body(req){const t=await req.text();if(t.length>32000)throw fail('
 async function own(db,id,owner){const a=await db.prepare('SELECT * FROM accounts WHERE id=? AND owner=?').bind(id,owner).first();if(!a)throw fail('account not found',404);return a}
 const unpack=a=>({id:a.id,label:a.label,mode:a.mode,tracking:a.tracking,enabled:!!a.enabled,revision:a.revision,state:JSON.parse(a.state)});
 function today(){return new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
-async function fillsFor(db,account,session){
- const rows=await db.prepare("SELECT payload FROM ledger WHERE account_id=? AND kind IN ('buy','sell') AND json_extract(payload,'$.session')=? ORDER BY revision").bind(account,session).all();
- return rows.results.map(x=>JSON.parse(x.payload));
-}
+async function fillsFor(db,account,session){return effectiveFills(db,account,session)}
 async function lockedResult(db,a,saved,session){
  const p=JSON.parse(saved.payload);
  return {...p,execution_session:session,revision:saved.revision,locked:true,account_changed:a.revision!==saved.revision,progress:remainingOrders(p,await fillsFor(db,a.id,session))};
@@ -59,7 +57,7 @@ export async function handle(req,env){
     return json({id,state,revision:0},201)
    }
   }
-  const match=path.match(/^\/api\/accounts\/([a-zA-Z0-9_-]+)(?:\/(plan|fill|flow|ledger|performance|reconcile|dividend|cancelclose|notifications|names|costs))?$/);
+  const match=path.match(/^\/api\/accounts\/([a-zA-Z0-9_-]+)(?:\/(plan|fill|flow|ledger|performance|reconcile|dividend|cancelclose|notifications|names|costs|edit))?$/);
   if(!match)throw fail('not found',404);
   const [,id,action]=match,a=await own(db,id,owner),state=JSON.parse(a.state);
   if(!action&&m==='GET')return json(unpack(a));
@@ -69,7 +67,7 @@ export async function handle(req,env){
    let c;try{c=costs(b.costs)}catch(e){throw fail(e.message)}
    // Do not retroactively change interest on open financing without accrual replay.
    if(state.positions.some(p=>p.principal>0)&&c.interestRate!==costs(state.costs).interestRate)throw fail('有未清償融資時暫不支援變更利率，避免追溯修改既有利息',409);
-   const next={...state,costs:c,revision:a.revision+1};
+   const next=appendEvent(state,{...state,costs:c,revision:a.revision+1},today(),{kind:'costs',costs:c});
    const r=await db.batch([
     db.prepare("INSERT INTO ledger(id,account_id,kind,payload,revision) SELECT ?,id,'reconcile',?,? FROM accounts WHERE id=? AND owner=? AND revision=?").bind(b.requestId,JSON.stringify({session:today(),phase:'cost_settings',before:costs(state.costs),after:c}),next.revision,id,owner,a.revision),
     db.prepare('UPDATE accounts SET state=?,revision=? WHERE id=? AND owner=? AND revision=? AND EXISTS(SELECT 1 FROM ledger WHERE id=? AND account_id=?)').bind(JSON.stringify(next),next.revision,id,owner,a.revision,b.requestId,id)
@@ -84,7 +82,20 @@ export async function handle(req,env){
    await db.prepare('UPDATE accounts SET enabled=? WHERE id=? AND owner=?').bind(b.enabled?1:0,id,owner).run();return json(unpack(await own(db,id,owner)));
   }
   if(action==='performance'&&m==='GET')return json({asOf:state.last_close||null,valuation:valuation(state),performance:state.performance||null,contributions:state.contributions});
-  if(action==='ledger'&&m==='GET'){const r=await db.prepare('SELECT id,kind,payload,revision,created_at FROM ledger WHERE account_id=? ORDER BY revision DESC LIMIT 100').bind(id).all();return json(r.results.map(x=>({...x,payload:JSON.parse(x.payload)})))}
+  if(action==='ledger'&&m==='GET')return json((await effectiveLedger(db,id)).slice(0,100));
+  if(action==='edit'&&m==='POST'){
+   const b=await body(req);if(!validId(b.requestId)||!validId(b.targetId)||b.revision!==a.revision)throw fail('帳戶已變更，請重新整理',409);
+   const session=today();if(!isTradingDay(session))throw fail('僅能修改當日交易',409);
+   const frozen=await db.prepare('SELECT payload FROM plans WHERE account_id=? AND execution_session=? ORDER BY revision LIMIT 1').bind(id,session).first();
+   if(!frozen)throw fail('找不到原始交易計畫',409);
+   let result;try{result=revise(state,session,b.targetId,b.fill,JSON.parse(frozen.payload))}catch(e){throw fail(e.message,409)}
+   if(b.preview===true)return json(result.preview);
+   const next=result.next;
+   const r=await db.batch([
+    db.prepare("INSERT INTO ledger(id,account_id,kind,payload,revision) SELECT ?,id,'reconcile',?,? FROM accounts WHERE id=? AND owner=? AND revision=?").bind(b.requestId,JSON.stringify({session,phase:'day_edit',targetId:b.targetId,before:result.before,after:result.after}),next.revision,id,owner,a.revision),
+    db.prepare('UPDATE accounts SET state=?,revision=? WHERE id=? AND owner=? AND revision=? AND EXISTS(SELECT 1 FROM ledger WHERE id=? AND account_id=?)').bind(JSON.stringify(next),next.revision,id,owner,a.revision,b.requestId,id)
+   ]);if(r.some(x=>x.meta.changes!==1))throw fail('帳戶已變更，請重新整理',409);return json(unpack(await own(db,id,owner)));
+  }
   if(action==='plan'&&m==='GET'){
    const s=await db.prepare('SELECT * FROM signals WHERE execution_session>=? AND session<=? ORDER BY session DESC LIMIT 1').bind(today(),today()).first();
    if(!s||!isTradingDay(s.execution_session)||nextTradingDay(s.session)!==s.execution_session)throw fail('尚無已驗證的下一個交易日計畫，請勿依舊訊號交易',409);
@@ -123,7 +134,10 @@ export async function handle(req,env){
     try{validatePlannedFill(JSON.parse(frozen.payload),await fillsFor(db,id,today()),b.fill)}catch(e){throw fail(e.message,409)}
     b.fill=normalizeFill(state,b.fill);planId=frozen.id;
    }
-   const next=action==='dividend'?receiveDividend(state,b.claimId,b.amount,today()):['reconcile','cancelclose'].includes(action)?confirmedState:action==='fill'?applyFill(state,b.fill):performanceFlow(state,b.amount);
+   let next=action==='dividend'?receiveDividend(state,b.claimId,b.amount,today()):['reconcile','cancelclose'].includes(action)?confirmedState:action==='fill'?applyFill(state,b.fill):performanceFlow(state,b.amount);
+   if(action==='fill')next=appendEvent(state,next,today(),{kind:'fill',id:b.requestId,fill:b.fill});
+   if(action==='flow')next=appendEvent(state,next,today(),{kind:'flow',amount:b.amount});
+   if(action==='dividend')next=appendEvent(state,next,today(),{kind:'dividend',claimId:b.claimId,amount:b.amount});
    const kind=action==='dividend'?'corporate_action':['reconcile','cancelclose'].includes(action)?'reconcile':action==='fill'?b.fill.side:b.amount>0?'deposit':'withdraw';
    // D1 batch is transactional. Conditional INSERT plus conditional UPDATE prevent stale writes.
    const r=await db.batch([
