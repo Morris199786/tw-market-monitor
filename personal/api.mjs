@@ -55,6 +55,7 @@ export async function handle(req,env){
    const saved=await db.prepare('SELECT * FROM plans WHERE account_id=? AND execution_session=? ORDER BY revision LIMIT 1').bind(id,s.execution_session).first();
    // Preview before the execution session. Freeze on the first trading-day request.
    if(saved)return json(await lockedResult(db,a,saved,s.execution_session));
+   if(state.positions.length&&state.last_close!==s.session)throw fail('請先完成最近交易日帳務結算，避免使用過時持股產生新計畫',409);
    const p=plan(state,JSON.parse(s.payload));
    if(today()===s.execution_session){
     await db.prepare('INSERT INTO plans(id,account_id,session,execution_session,revision,payload) SELECT ?,id,?,?,revision,? FROM accounts WHERE id=? AND owner=? AND revision=? AND NOT EXISTS(SELECT 1 FROM plans WHERE account_id=? AND execution_session=?)').bind(crypto.randomUUID(),s.session,s.execution_session,JSON.stringify(p),id,owner,a.revision,id,s.execution_session).run();
@@ -81,7 +82,7 @@ export async function handle(req,env){
     if(!evidence)throw fail('正式收盤核對資料尚未匯入',409);
     const data=JSON.parse(evidence.payload),quotes={};
     for(const p of state.positions){const q=data.quotes[p.ticker];if(!q||q.corporateAction!==false)throw fail('持股除權息狀態尚未驗證，暫停正式結算：'+p.ticker,409);quotes[p.ticker]=q;}
-    settled=settleClose(state,session,quotes,{session,previousSession:state.last_close,complete:true,fillsReconciled:true,taiex:data.taiex});
+    settled=settleClose(state,session,quotes,{session,previousSession:state.last_close,complete:true,fillsReconciled:true,taiex:data.taiex,previousTaiex:data.previousTaiex});
    }
    if(action==='fill'){
     if(state.last_close&&state.last_close>=today())throw fail('今日已結算，不可再新增成交',409);
