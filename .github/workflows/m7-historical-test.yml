@@ -1,0 +1,66 @@
+name: M7 frozen 2023-2024 test
+on:
+  push:
+    branches: ['research/m7-whole-lot-20261205']
+    paths: ['.github/workflows/m7-historical-test.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: m7-historical-repaired-ohlcv
+          path: research_market_cache
+          github-token: ${{ github.token }}
+          run-id: 47483981181
+      - uses: actions/download-artifact@v4
+        with:
+          name: m7-historical-repaired-risk
+          github-token: ${{ github.token }}
+          run-id: 47483981181
+      - uses: actions/download-artifact@v4
+        with:
+          name: m7-historical-corporate-evidence
+          path: historical
+          github-token: ${{ github.token }}
+          run-id: 47483981181
+      - run: pip install 'pandas>=2.2,<3' numpy
+      - name: Prepare historical corporate terms
+        run: |
+          cp -r historical/foundation_reconcile evidence
+          python - <<'PY'
+          import json,pathlib
+          p=pathlib.Path("research/strength_foundation_manual_evidence.json")
+          m=json.loads(p.read_text())
+          # Exact published share ratios and cash terms. Pre-start events affect only warmup.
+          for d,k,ratio,cash,pay in [
+           ("2022-11-21","6207",.95,.5,None),
+           ("2022-12-12","6271",.9,1,None),
+           ("2022-12-30","4903",.6886,0,None),
+           ("2023-08-28","3481",.95,.5,"2023-09-01"),
+           ("2023-10-23","3149",.6433818874,0,None),
+           ("2024-08-26","3481",.88,1.2,"2024-08-30"),
+           ("2024-10-21","5469",.92,.8,"2024-10-25")]:
+           m.append(dict(date=d,ticker=k,ratio=ratio,cash_per_old_share=cash,cash_pay=pay))
+          m.append(dict(date="2023-11-20",ticker="3563",kind="cash",cash_per_old_share=1,cash_pay="2023-12-14"))
+          p.write_text(json.dumps(m))
+          PY
+      - name: Frozen whole-lot test, no publication
+        env:
+          M7_END: '2024-12-31'
+        run: python research/m7_2023_2024_driver.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m7-frozen-test-2023-2024
+          path: m7_2023_2024_comparison.json
+          retention-days: 90
