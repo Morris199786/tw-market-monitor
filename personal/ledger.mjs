@@ -9,6 +9,7 @@ export function initial(mode,capital){
 export function applyFill(account,fill){
  const a=structuredClone(account),{ticker,side,shares,price,session}=fill;
  if(!/^\d{4,6}$/.test(ticker)||!['buy','sell'].includes(side)||!Number.isSafeInteger(shares)||shares<=0||!positive(price)||!/^\d{4}-\d{2}-\d{2}$/.test(session))throw Error('invalid fill');
+ if(a.last_close&&session<=a.last_close)throw Error('session already settled');
  const gross=shares*price,commission=fill.fee??fee(gross),tax=fill.tax??(side==='sell'?gross*.003:0);
  if(!nonnegative(commission)||!nonnegative(tax)||(side==='buy'&&tax!==0))throw Error('invalid costs');
  let p=a.positions.find(x=>x.ticker===ticker);
@@ -20,10 +21,16 @@ export function applyFill(account,fill){
   if(!nonnegative(principal)||principal>gross||gross-principal+commission>a.cash+1e-8)throw Error('cash or principal invalid');
   a.cash-=gross-principal+commission;
   if(!p){p={ticker,shares:0,entry_date:session,entry_adjusted:price,mark:price,principal:0,interest:0,cost_basis:0};a.positions.push(p)}
+  p.interest_through=session;
   p.entry_adjusted=(p.entry_adjusted*p.shares+price*shares)/(p.shares+shares);
   p.shares+=shares;p.cost_basis+=gross+commission;p.principal+=principal;p.mark=price;
  }else{
   if(!p||shares>p.shares)throw Error('oversell');
+  const from=p.interest_through||p.entry_date;
+  const days=(Date.parse(session+'T00:00:00Z')-Date.parse(from+'T00:00:00Z'))/86400000;
+  if(!Number.isFinite(days)||days<0)throw Error('invalid interest date');
+  if(a.mode==='margin')p.interest+=p.principal*.0625*days/365;
+  p.interest_through=session;
   const f=shares/p.shares,pr=p.principal*f,it=p.interest*f,basis=p.cost_basis*f;
   a.cash+=gross-commission-tax-pr-it;a.realized+=gross-commission-tax-it-basis;
   p.shares-=shares;p.principal-=pr;p.interest-=it;p.cost_basis-=basis;p.mark=price;
