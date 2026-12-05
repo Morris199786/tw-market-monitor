@@ -127,9 +127,16 @@ function draw(){
   }
   const lotsText=q=>Number.isInteger(q/1000)?String(q/1000)+' 張':String(Math.floor(q/1000))+' 張＋'+Number((q%1000).toFixed(2)).toLocaleString('en-US')+' 股';
   const reasonText={stop:'停損賣出',rank:'換股賣出',maintenance:'維持率賣出',market_trim:'減碼',opening_cap:'強制減碼'};
-  const rows=[...positions.filter(p=>!desired.has(p.ticker)).map(p=>{const x=actions.get(p.ticker);return [esc(p.ticker+' '+p.name),'—',x?reasonText[x.reason]+' '+lotsText(x.q):'待確認']}),
-   ...candidates.map(p=>{const x=actions.get(p.ticker),l=buys.get(p.ticker)||0;let op=x?reasonText[x.reason]+' '+lotsText(x.q):held.has(p.ticker)?'續抱':!ready?'待確認':l>0?'買入 '+l+' 張':'不足一張／不買入';return [esc(p.ticker+' '+p.name),Number.isFinite(p.score)?p.score.toFixed(2):'—',op]})];
-  body='<h3>下一交易日交易計畫</h3><p class="m7-muted">訊號日 '+esc(n.signal_date||a.start)+' · 風險分數 '+(Number.isFinite(n.score)?n.score.toFixed(2):'—')+' · '+(n.defensive?'防禦':'動態配置')+'</p><div class="m7-metrics">'+metric('預計買入',ready?money(total):'待確認')+metric('預計賣出／減碼',money(saleValue))+metric('新增自備款',ready?money(total*.4):'待確認')+metric('新增融資',ready?money(total*.6):'待確認')+metric('交易前現金',money(cash))+metric('預估交易後現金',ready?money(available):'待確認')+'</div>'+table(['股票','強度','操作'],rows)+'<p class="m7-muted">張數按訊號日收盤價估算；新建倉及一般減碼無條件捨去至整張，強制曝險減碼進位。實際依開盤價格、漲跌停、融資維持率及可用現金重新計算；不足一張不買，舊股不補買。配股產生的零股另行處理。</p>';
+  // Portfolio composition: projected invested stock value, not account equity or target budget.
+  const weight=k=>{
+   if(!ready)return '—';
+   const heldPosition=state.get(k),candidate=candidates.find(p=>p.ticker===k);
+   const invested=(heldPosition?heldPosition.shares*heldPosition.mark:0)+((buys.get(k)||0)>0?(buys.get(k)*1000*candidate.reference_price):0);
+   return pct(projectedMV>0?invested/projectedMV*100:0);
+  };
+  const rows=[...positions.filter(p=>!desired.has(p.ticker)).map(p=>{const x=actions.get(p.ticker);return [esc(p.ticker+' '+p.name),'—',x?reasonText[x.reason]+' '+lotsText(x.q):'待確認',weight(p.ticker)]}),
+   ...candidates.map(p=>{const x=actions.get(p.ticker),l=buys.get(p.ticker)||0;let op=x?reasonText[x.reason]+' '+lotsText(x.q):held.has(p.ticker)?'續抱':!ready?'待確認':l>0?'買入 '+l+' 張':'不足一張／不買入';return [esc(p.ticker+' '+p.name),Number.isFinite(p.score)?p.score.toFixed(2):'—',op,weight(p.ticker)]})];
+  body='<h3>下一交易日交易計畫</h3><p class="m7-muted">訊號日 '+esc(n.signal_date||a.start)+' · 風險分數 '+(Number.isFinite(n.score)?n.score.toFixed(2):'—')+' · '+(n.defensive?'防禦':'動態配置')+'</p><div class="m7-metrics">'+metric('預計買入',ready?money(total):'待確認')+metric('預計賣出／減碼',money(saleValue))+metric('新增自備款',ready?money(total*.4):'待確認')+metric('新增融資',ready?money(total*.6):'待確認')+metric('交易前現金',money(cash))+metric('預估交易後現金',ready?money(available):'待確認')+'</div>'+table(['股票','強度','操作','持股占比'],rows)+'<p class="m7-muted">持股占比＝預估交易後各股市值 ÷ 全部投入股票市值（含融資、不含現金），合計約100%。張數按訊號日收盤價估算；新建倉及一般減碼無條件捨去至整張，強制曝險減碼進位。實際依開盤價格、漲跌停、融資維持率及可用現金重新計算；不足一張不買，舊股不補買。配股產生的零股另行處理。</p>';
  }
  if(tab==='trades')body=tradeLedger(a);
  if(tab==='performance')body='<h3>正式帳戶逐日追蹤</h3><p class="m7-muted">自2026/12/04收盤起，按實際模擬成交逐日累積，與歷史回測完全獨立。</p>'+compare(a);
