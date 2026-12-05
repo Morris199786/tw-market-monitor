@@ -19,7 +19,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test personal/*.test.mjs # includes same-day corrections and account costs
+      - run: node --test personal/*.test.mjs # includes shared LINE Flex card validation
       - name: Verify browser module syntax and referenced DOM IDs
         run: |
           python - <<'PY'
