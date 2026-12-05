@@ -1,16 +1,17 @@
-import {fee} from './engine.mjs';
+import {costs,normalizeFill} from './costs.mjs';
 const positive=v=>typeof v==='number'&&Number.isFinite(v)&&v>0;
 const nonnegative=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0;
 export function initial(mode,capital){
  if(!['cash','margin'].includes(mode)||!positive(capital))throw Error('invalid initial capital');
- return {mode,cash:capital,positions:[],receivables:0,contributions:capital,realized:0,revision:0};
+ return {mode,initialCapital:capital,cash:capital,positions:[],receivables:0,contributions:capital,realized:0,revision:0};
 }
 // Pure transition. Caller commits ledger row and account revision atomically.
 export function applyFill(account,fill){
+ fill=normalizeFill(account,fill);
  const a=structuredClone(account),{ticker,side,shares,price,session}=fill;
  if(!/^\d{4,6}$/.test(ticker)||!['buy','sell'].includes(side)||!Number.isSafeInteger(shares)||shares<=0||!positive(price)||!/^\d{4}-\d{2}-\d{2}$/.test(session))throw Error('invalid fill');
  if(a.last_close&&session<=a.last_close)throw Error('session already settled');
- const gross=shares*price,commission=fill.fee??fee(gross),tax=fill.tax??(side==='sell'?gross*.003:0);
+ const gross=shares*price,commission=fill.fee,tax=fill.tax;
  if(!nonnegative(commission)||!nonnegative(tax)||(side==='buy'&&tax!==0))throw Error('invalid costs');
  let p=a.positions.find(x=>x.ticker===ticker);
  if(side==='buy'){
@@ -29,7 +30,7 @@ export function applyFill(account,fill){
   const from=p.interest_through||p.entry_date;
   const days=(Date.parse(session+'T00:00:00Z')-Date.parse(from+'T00:00:00Z'))/86400000;
   if(!Number.isFinite(days)||days<0)throw Error('invalid interest date');
-  if(a.mode==='margin')p.interest+=p.principal*.0625*days/365;
+  if(a.mode==='margin')p.interest+=p.principal*costs(a.costs).interestRate*days/365;
   p.interest_through=session;
   const f=shares/p.shares,pr=p.principal*f,it=p.interest*f,basis=p.cost_basis*f;
   a.cash+=gross-commission-tax-pr-it;a.realized+=gross-commission-tax-it-basis;
