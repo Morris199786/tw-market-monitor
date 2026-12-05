@@ -1,3 +1,4 @@
+import {costs,commission} from './costs.mjs';
 // Deterministic personal M7 planning; no orders or external side effects.
 export const fee=g=>g>0?Math.max(20,g*.000399):0;
 export function risk(scores,mode){
@@ -11,7 +12,7 @@ export function risk(scores,mode){
  return {target:w,defensive:active,confirmation:good};
 }
 export function plan(account,signal){
- const mode=account.mode;
+ const mode=account.mode,cost=costs(account.costs),fee=g=>commission(g,cost),rate=.001425*cost.discount/10;
  if(!["cash","margin"].includes(mode))throw Error("invalid mode");
  const lot=mode==="cash"?1:1000,finance=mode==="cash"?0:.6;
  let cash=Number(account.cash),positions=new Map(),orders=[],excluded=new Set();
@@ -44,7 +45,7 @@ export function plan(account,signal){
  const ratio=()=>debt()>0?mv()/debt():Infinity;
  const sell=(k,q,reason)=>{
   let p=positions.get(k);if(!p||q<=0||stocks[k].sellable===false)return;
-  q=Math.min(q,p.shares);const f=q/p.shares,g=q*p.mark,c=fee(g),tax=g*.003,pr=p.principal*f,it=p.interest*f;
+  q=Math.min(q,p.shares);const f=q/p.shares,g=q*p.mark,c=fee(g),tax=g*cost.taxRate,pr=p.principal*f,it=p.interest*f;
   cash+=g-c-tax-pr-it;
   orders.push({ticker:k,name:stocks[k].name,side:"sell",shares:q,price:p.mark,gross:g,fee:c,tax,principal:pr,interest:it,reason});
   if(q===p.shares)positions.delete(k);else{p.shares-=q;p.principal-=pr;p.interest-=it;}
@@ -64,19 +65,19 @@ export function plan(account,signal){
  }
  if(mode==="margin"){
   if(eq()>0&&mv()>2.5*eq()){
-   const f=Math.min(1,(mv()-2.5*eq())/(mv()*(1-2.5*.003399)));
+   const f=Math.min(1,(mv()-2.5*eq())/(mv()*(1-2.5*(cost.taxRate+rate))));
    for(const [k,p] of [...positions]){sell(k,Math.ceil(p.shares*f/lot-1e-9)*lot,"opening_cap");excluded.add(k)}
   }
   for(const k of weak()){
    if(mv()<=2.5*eq()+1e-8)break;
    const p=positions.get(k);
-   sell(k,Math.ceil(Math.max(0,(mv()-2.5*eq())/(p.mark*(1-2.5*.003399)))/lot-1e-9)*lot,"opening_cap");excluded.add(k)
+   sell(k,Math.ceil(Math.max(0,(mv()-2.5*eq())/(p.mark*(1-2.5*(cost.taxRate+rate))))/lot-1e-9)*lot,"opening_cap");excluded.add(k)
   }
  }
  const candidates=[...desired].sort().filter(k=>!positions.has(k)&&!excluded.has(k)&&stocks[k].buyable!==false&&stocks[k].close>0).slice(0,Math.max(0,5-positions.size));
  if(eq()<=0||cash<-.01)throw Error("cash or equity risk unresolved");
  let room=Math.max(0,eq()*e-mv());
- if(mode==="margin")room=Math.min(room,Math.max(0,(2.5*eq()-mv())/(1+2.5*.000399)));
+ if(mode==="margin")room=Math.min(room,Math.max(0,(2.5*eq()-mv())/(1+2.5*rate)));
  let lo=0,hi=candidates.length&&ratio()>=1.2?Math.min(eq()*e/5,room/candidates.length):0;
  const budget=cash;
  for(let i=0;i<40;i++){const mid=(lo+hi)/2;if(candidates.length*(mid*(1-finance)+fee(mid))<=budget)lo=mid;else hi=mid}
