@@ -36,6 +36,19 @@ export async function handle(req,env){
   if(path==='/api/config'&&m==='GET')return json({liffId:env.LIFF_ID||null,ready:!!(env.DB&&env.LIFF_ID&&env.LINE_LOGIN_CHANNEL_ID),pushEnabled:env.ENABLE_PUSH==='true'});
   if(!env.DB)throw fail('private database not configured',503);
   const owner=await auth(req,env),db=env.DB;
+  if(path==='/api/notifications/test'&&m==='POST'){
+   if(!env.LINE_CHANNEL_ACCESS_TOKEN)throw fail('尚未設定LINE Token',503);
+   const info=await fetch('https://api.line.me/v2/bot/info',{headers:{authorization:'Bearer '+env.LINE_CHANNEL_ACCESS_TOKEN}});
+   if(!info.ok)throw fail('LINE Token 驗證失敗（HTTP '+info.status+'）',409);
+   const bot=await info.json();
+   if(bot.basicId!=='@809vajpm')throw fail('LINE Bot 身分不符，停止發送',409);
+   const key='test:'+owner+':'+today();
+   const claim=await db.prepare('INSERT OR IGNORE INTO notification_tests(id) VALUES(?)').bind(key).run();
+   if(claim.meta.changes!==1)throw fail('今日已提出測試推播，請確認LINE訊息',409);
+   const result=await fetch('https://api.line.me/v2/bot/message/push',{method:'POST',headers:{authorization:'Bearer '+env.LINE_CHANNEL_ACCESS_TOKEN,'content-type':'application/json','X-Line-Retry-Key':crypto.randomUUID()},body:JSON.stringify({to:owner,messages:[{type:'text',text:'My Personal｜LINE 推播測試成功\\n這是測試訊息，沒有交易指令。\\n'+env.APP_URL}]})});
+   if(!result.ok)throw fail('LINE 發送失敗（HTTP '+result.status+'）',409);
+   return json({accepted:true});
+  }
   if(path==='/api/accounts'){
    if(m==='GET'){const r=await db.prepare('SELECT * FROM accounts WHERE owner=? ORDER BY created_at').bind(owner).all();return json(r.results.map(unpack))}
    if(m==='POST'){
