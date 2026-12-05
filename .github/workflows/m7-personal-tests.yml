@@ -23,3 +23,24 @@ jobs:
           assert len(c.execute("select name from sqlite_master where type='table'").fetchall())==5
           print('SCHEMA_OK')
           PY
+      - name: Rebuild and validate production market signal (read-only)
+        run: |
+          export M7_END=$(python -c "import json;print(json.load(open('data/stock_trend.json'))['as_of_date'])")
+          node research/export_j1_fz14_signals.cjs
+          python personal/export_signal.py
+      - name: Compare latest empty-account reference plans
+        run: |
+          node --input-type=module - <<'JS'
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          import {plan} from './personal/engine.mjs';
+          const s=JSON.parse(fs.readFileSync('personal/shared_signal.json'));
+          const live=JSON.parse(fs.readFileSync('data/ai_m7_live.json')).next_decision;
+          for(const mode of ['cash','margin']){
+            const a=plan({mode,cash:mode==='cash'?3897004:20000000,positions:[]},s);
+            assert.equal(a.defensive,live.defensive);
+            assert.deepEqual(a.desired,live.ranked.slice(0,5));
+            if(mode==='margin')assert.equal(a.target,live.target);
+            console.log('PERSONAL_REFERENCE',JSON.stringify({mode,target:a.target,orders:a.orders.map(x=>[x.ticker,x.shares]),cash:a.projected.cash}));
+          }
+          JS
