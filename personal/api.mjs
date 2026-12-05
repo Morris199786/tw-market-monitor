@@ -45,10 +45,15 @@ export async function handle(req,env){
     return json({id,state,revision:0},201)
    }
   }
-  const match=path.match(/^\/api\/accounts\/([a-zA-Z0-9_-]+)(?:\/(plan|fill|flow|ledger|performance|reconcile|dividend|cancelclose))?$/);
+  const match=path.match(/^\/api\/accounts\/([a-zA-Z0-9_-]+)(?:\/(plan|fill|flow|ledger|performance|reconcile|dividend|cancelclose|notifications))?$/);
   if(!match)throw fail('not found',404);
   const [,id,action]=match,a=await own(db,id,owner),state=JSON.parse(a.state);
   if(!action&&m==='GET')return json(unpack(a));
+  if(action==='notifications'&&m==='POST'){
+   const b=await body(req);if(typeof b.enabled!=='boolean'||a.tracking!=='manual')throw fail('invalid notification setting');
+   if(b.enabled&&(env.ENABLE_PUSH!=='true'||!env.LINE_CHANNEL_ACCESS_TOKEN))throw fail('LINE推播尚未正式啟用',409);
+   await db.prepare('UPDATE accounts SET enabled=? WHERE id=? AND owner=?').bind(b.enabled?1:0,id,owner).run();return json(unpack(await own(db,id,owner)));
+  }
   if(action==='performance'&&m==='GET')return json({asOf:state.last_close||null,valuation:valuation(state),performance:state.performance||null,contributions:state.contributions});
   if(action==='ledger'&&m==='GET'){const r=await db.prepare('SELECT id,kind,payload,revision,created_at FROM ledger WHERE account_id=? ORDER BY revision DESC LIMIT 100').bind(id).all();return json(r.results.map(x=>({...x,payload:JSON.parse(x.payload)})))}
   if(action==='plan'&&m==='GET'){
