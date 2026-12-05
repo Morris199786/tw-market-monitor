@@ -26,3 +26,13 @@ await query('INSERT INTO signals(session,execution_session,payload) VALUES(?,?,?
 const rows=(await query('SELECT session,execution_session,payload FROM signals WHERE session=? OR execution_session=?',[signal.date,execution])).results;
 if(rows.length!==1||rows[0].session!==signal.date||rows[0].execution_session!==execution||rows[0].payload!==payload)throw Error('Immutable signal conflict');
 console.log('SIGNAL_IMPORT_VERIFIED',signal.date,execution,Object.keys(signal.stocks).length);
+
+if(fs.existsSync('personal/close_evidence.json')){
+ const close=JSON.parse(fs.readFileSync('personal/close_evidence.json','utf8'));
+ if(close.schema!==1||close.session!==signal.date||nextTradingDay(close.previousSession)!==close.session||Object.keys(close.quotes).length<800||!Number.isFinite(close.taiex))throw Error('invalid close evidence');
+ const value=JSON.stringify(close);
+ await query('INSERT INTO close_evidence(session,payload) VALUES(?,?) ON CONFLICT DO NOTHING',[close.session,value]);
+ const stored=(await query('SELECT payload FROM close_evidence WHERE session=?',[close.session])).results;
+ if(stored.length!==1||stored[0].payload!==value)throw Error('immutable close evidence conflict');
+ console.log('CLOSE_EVIDENCE_VERIFIED',close.session,Object.keys(close.quotes).length);
+}
