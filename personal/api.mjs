@@ -1,5 +1,6 @@
 import {plan} from './engine.mjs';
-import {initial,applyFill,cashFlow} from './ledger.mjs';
+import {initial,applyFill} from './ledger.mjs';
+import {valuation,performanceFlow} from './accounting.mjs';
 const json=(x,status=200)=>new Response(JSON.stringify(x),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'}});
 const fail=(msg,status=400)=>Object.assign(new Error(msg),{status});
 const validId=x=>typeof x==='string'&&/^[a-zA-Z0-9_-]{1,100}$/.test(x);
@@ -32,10 +33,11 @@ export async function handle(req,env){
     return json({id,state,revision:0},201)
    }
   }
-  const match=path.match(/^\/api\/accounts\/([a-zA-Z0-9_-]+)(?:\/(plan|fill|flow|ledger))?$/);
+  const match=path.match(/^\/api\/accounts\/([a-zA-Z0-9_-]+)(?:\/(plan|fill|flow|ledger|performance))?$/);
   if(!match)throw fail('not found',404);
   const [,id,action]=match,a=await own(db,id,owner),state=JSON.parse(a.state);
   if(!action&&m==='GET')return json(unpack(a));
+  if(action==='performance'&&m==='GET')return json({asOf:state.last_close||null,valuation:valuation(state),performance:state.performance||null,contributions:state.contributions});
   if(action==='ledger'&&m==='GET'){const r=await db.prepare('SELECT id,kind,payload,revision,created_at FROM ledger WHERE account_id=? ORDER BY revision DESC LIMIT 100').bind(id).all();return json(r.results.map(x=>({...x,payload:JSON.parse(x.payload)})))}
   if(action==='plan'&&m==='GET'){
    const s=await db.prepare('SELECT * FROM signals WHERE execution_session=?').bind(today()).first();
@@ -48,7 +50,7 @@ export async function handle(req,env){
    if(existing)return json(unpack(a));
    if(b.revision!==a.revision)throw fail('account changed; refresh',409);
    if(action==='fill'&&b.fill?.session!==today())throw fail('only current session fills; historical reconciliation required');
-   const next=action==='fill'?applyFill(state,b.fill):cashFlow(state,b.amount);
+   const next=action==='fill'?applyFill(state,b.fill):performanceFlow(state,b.amount);
    const kind=action==='fill'?b.fill.side:b.amount>0?'deposit':'withdraw';
    // D1 batch is transactional. Conditional INSERT plus conditional UPDATE prevent stale writes.
    const r=await db.batch([
