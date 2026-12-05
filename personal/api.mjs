@@ -45,7 +45,7 @@ export async function handle(req,env){
    const key='test:'+owner+':'+today();
    const claim=await db.prepare('INSERT OR IGNORE INTO notification_tests(id) VALUES(?)').bind(key).run();
    if(claim.meta.changes!==1)throw fail('今日已提出測試推播，請確認LINE訊息',409);
-   const result=await fetch('https://api.line.me/v2/bot/message/push',{method:'POST',headers:{authorization:'Bearer '+env.LINE_CHANNEL_ACCESS_TOKEN,'content-type':'application/json','X-Line-Retry-Key':crypto.randomUUID()},body:JSON.stringify({to:owner,messages:[{type:'text',text:'My Personal｜LINE 推播測試成功\\n這是測試訊息，沒有交易指令。\\n'+env.APP_URL}]})});
+   const result=await fetch('https://api.line.me/v2/bot/message/push',{method:'POST',headers:{authorization:'Bearer '+env.LINE_CHANNEL_ACCESS_TOKEN,'content-type':'application/json','X-Line-Retry-Key':crypto.randomUUID()},body:JSON.stringify({to:owner,messages:[{type:'text',text:'My Personal｜LINE 推播測試成功\n這是測試訊息，沒有交易指令。\n'+env.APP_URL}]})});
    if(!result.ok)throw fail('LINE 發送失敗（HTTP '+result.status+'）',409);
    return json({accepted:true});
   }
