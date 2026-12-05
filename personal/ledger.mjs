@@ -1,0 +1,38 @@
+import {fee} from './engine.mjs';
+const positive=v=>typeof v==='number'&&Number.isFinite(v)&&v>0;
+const nonnegative=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0;
+export function initial(mode,capital){
+ if(!['cash','margin'].includes(mode)||!positive(capital))throw Error('invalid initial capital');
+ return {mode,cash:capital,positions:[],receivables:0,contributions:capital,realized:0,revision:0};
+}
+// Pure transition. Caller commits ledger row and account revision atomically.
+export function applyFill(account,fill){
+ const a=structuredClone(account),{ticker,side,shares,price,session}=fill;
+ if(!/^\d{4,6}$/.test(ticker)||!['buy','sell'].includes(side)||!Number.isSafeInteger(shares)||shares<=0||!positive(price)||!/^\d{4}-\d{2}-\d{2}$/.test(session))throw Error('invalid fill');
+ const gross=shares*price,commission=fill.fee??fee(gross),tax=fill.tax??(side==='sell'?gross*.003:0);
+ if(!nonnegative(commission)||!nonnegative(tax)||(side==='buy'&&tax!==0))throw Error('invalid costs');
+ let p=a.positions.find(x=>x.ticker===ticker);
+ if(side==='buy'){
+  if(a.mode==='margin'&&shares%1000)throw Error('margin whole lots');
+  if(p&&p.entry_date!==session)throw Error('existing position requires reconciliation');
+  if(!p&&a.positions.length>=5)throw Error('five slots');
+  const principal=a.mode==='margin'?fill.principal:0;
+  if(!nonnegative(principal)||principal>gross||gross-principal+commission>a.cash+1e-8)throw Error('cash or principal invalid');
+  a.cash-=gross-principal+commission;
+  if(!p){p={ticker,shares:0,entry_date:session,entry_adjusted:price,mark:price,principal:0,interest:0,cost_basis:0};a.positions.push(p)}
+  p.entry_adjusted=(p.entry_adjusted*p.shares+price*shares)/(p.shares+shares);
+  p.shares+=shares;p.cost_basis+=gross+commission;p.principal+=principal;p.mark=price;
+ }else{
+  if(!p||shares>p.shares)throw Error('oversell');
+  const f=shares/p.shares,pr=p.principal*f,it=p.interest*f,basis=p.cost_basis*f;
+  a.cash+=gross-commission-tax-pr-it;a.realized+=gross-commission-tax-it-basis;
+  p.shares-=shares;p.principal-=pr;p.interest-=it;p.cost_basis-=basis;p.mark=price;
+  if(!p.shares)a.positions=a.positions.filter(x=>x!==p);
+ }
+ if(a.cash<-.01)throw Error('cash deficit: reconcile broker statement');
+ a.revision++;return a;
+}
+export function cashFlow(account,amount){
+ if(typeof amount!=='number'||!Number.isFinite(amount)||amount===0||account.cash+amount<0)throw Error('invalid cash flow');
+ return {...account,cash:account.cash+amount,contributions:account.contributions+amount,revision:account.revision+1};
+}
