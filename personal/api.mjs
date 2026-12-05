@@ -58,10 +58,13 @@ export async function handle(req,env){
     return json({id,state,revision:0},201)
    }
   }
-  const match=path.match(/^\/api\/accounts\/([a-zA-Z0-9_-]+)(?:\/(plan|fill|flow|ledger|performance|reconcile|dividend|cancelclose|notifications))?$/);
+  const match=path.match(/^\/api\/accounts\/([a-zA-Z0-9_-]+)(?:\/(plan|fill|flow|ledger|performance|reconcile|dividend|cancelclose|notifications|names))?$/);
   if(!match)throw fail('not found',404);
   const [,id,action]=match,a=await own(db,id,owner),state=JSON.parse(a.state);
   if(!action&&m==='GET')return json(unpack(a));
+  if(action==='names'&&m==='GET'){
+   const sig=await db.prepare('SELECT payload FROM signals ORDER BY session DESC LIMIT 1').first();const stocks=sig?JSON.parse(sig.payload).stocks:{};return json(Object.fromEntries(Object.entries(stocks).map(([k,v])=>[k,v.name||k])));
+  }
   if(action==='notifications'&&m==='POST'){
    const b=await body(req);if(typeof b.enabled!=='boolean'||a.tracking!=='manual')throw fail('invalid notification setting');
    if(b.enabled&&(env.ENABLE_PUSH!=='true'||!env.LINE_CHANNEL_ACCESS_TOKEN))throw fail('LINE推播尚未正式啟用',409);
