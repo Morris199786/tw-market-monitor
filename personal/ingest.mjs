@@ -1,0 +1,29 @@
+// Server-only import; never accepts financial data from the public client.
+const response=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'content-type':'application/json','cache-control':'no-store'}});
+const iso=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s+'T00:00:00Z'))&&new Date(s+'T00:00:00Z').toISOString().slice(0,10)===s;
+async function same(a,b){
+ const enc=new TextEncoder();
+ const [x,y]=await Promise.all([crypto.subtle.digest('SHA-256',enc.encode(a)),crypto.subtle.digest('SHA-256',enc.encode(b))]);
+ const xx=new Uint8Array(x),yy=new Uint8Array(y);let diff=0;for(let i=0;i<xx.length;i++)diff|=xx[i]^yy[i];return diff===0;
+}
+export function validateSignal(s,execution){
+ if(!s||s.schema!==1||!iso(s.date)||!iso(execution)||execution<=s.date||Date.parse(execution)-Date.parse(s.date)>10*86400000)throw Error('invalid signal dates');
+ if(!Array.isArray(s.scores)||s.scores.length<60||!s.scores.every(Number.isFinite)||!Array.isArray(s.score_dates)||s.score_dates.length!==s.scores.length||s.score_dates.at(-1)!==s.date||!s.score_dates.every((d,i)=>iso(d)&&(!i||d>s.score_dates[i-1])))throw Error('invalid risk history');
+ if(!s.stocks||Object.keys(s.stocks).length<100)throw Error('incomplete stock coverage');
+ for(const [k,v] of Object.entries(s.stocks))if(!/^\d{4,6}$/.test(k)||!Number.isFinite(v.close)||v.close<=0||typeof v.eligible!=='boolean'||(v.eligible&&!Number.isFinite(v.score)))throw Error('invalid quote');
+ return true;
+}
+export async function internal(req,env){
+ if(req.method!=='POST'||new URL(req.url).pathname!=='/internal/signal')return response({error:'not found'},404);
+ if(!env.DB||!env.SIGNAL_IMPORT_SECRET||env.SIGNAL_IMPORT_SECRET.length<32)return response({error:'not configured'},503);
+ if(!await same(req.headers.get('authorization')||'','Bearer '+env.SIGNAL_IMPORT_SECRET))return response({error:'unauthorized'},401);
+ try{
+  const t=await req.text();if(t.length>300000)return response({error:'too large'},413);
+  const {signal,execution_session}=JSON.parse(t);validateSignal(signal,execution_session);
+  const payload=JSON.stringify(signal);
+  const existing=await env.DB.prepare('SELECT * FROM signals WHERE session=? OR execution_session=?').bind(signal.date,execution_session).first();
+  if(existing){if(existing.session===signal.date&&existing.execution_session===execution_session&&existing.payload===payload)return response({status:'already imported'});return response({error:'immutable signal conflict'},409)}
+  await env.DB.prepare('INSERT INTO signals(session,execution_session,payload) VALUES(?,?,?)').bind(signal.date,execution_session,payload).run();
+  return response({status:'imported',session:signal.date,execution_session},201);
+ }catch{return response({error:'signal rejected'},400)}
+}
