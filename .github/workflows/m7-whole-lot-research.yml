@@ -74,7 +74,7 @@ jobs:
              need=max(0,(mv()-2.5*equity())/(marks[k]*(1-2.5*.003399)))
              sell(k,min(1.,np.ceil(need*20000-1e-9)/20000/hold[k]),hard_trim=True)
              excluded.add(k)
-           eq=equity() if financing else opening_equity''')
+            eq=equity() if financing else opening_equity''')
           replace('   cost=fee(g);q=g/os[i,k];payment=g*(1-financing)+cost','''   px=os[i,k]
              unit=px/20000
              lots=lot_count(g/unit)
