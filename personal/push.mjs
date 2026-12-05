@@ -1,3 +1,4 @@
+import {isTradingDay,nextTradingDay} from './calendar.mjs';
 import {plan} from './engine.mjs';
 const day=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 const n=x=>Math.round(x).toLocaleString('zh-TW');
@@ -9,8 +10,9 @@ export async function daily(env){
  if(env.ENABLE_PUSH!=='true')return {status:'disabled'};
  if(!env.DB||!env.LINE_CHANNEL_ACCESS_TOKEN||!env.APP_URL)throw Error('push config incomplete');
  const session=day(),db=env.DB;
+ if(!isTradingDay(session))return {status:'market_closed_or_calendar_unknown'};
  const s=await db.prepare('SELECT * FROM signals WHERE execution_session=?').bind(session).first();
- if(!s)return {status:'no_verified_session'};
+ if(!s||nextTradingDay(s.session)!==session)return {status:'no_verified_session'};
  const sig=JSON.parse(s.payload);
  const hours=(Date.now()-Date.parse(sig.date+'T13:30:00+08:00'))/3600000;
  if(sig.date!==s.session||hours<0||hours>24*10||sig.schema!==1)throw Error('invalid or stale market signal');
