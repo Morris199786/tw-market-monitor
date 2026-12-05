@@ -31,16 +31,15 @@ jobs:
             exit 1
           fi
           node deploy.mjs
-      - name: Import verified December 4 close for December 7 (bootstrap only)
+      - name: Read latest official completed market snapshot from main
+        run: |
+          git fetch origin main --depth=1
+          git checkout FETCH_HEAD -- data research/export_j1_fz14_signals.cjs
+          export M7_END=$(python -c "import json;print(json.load(open('data/stock_trend.json'))['as_of_date'])")
+          node research/export_j1_fz14_signals.cjs
+          python personal/export_signal.py
+      - name: Import verified market signal
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.M7_PERSONAL_CF_TOKEN }}
-        run: |
-          export M7_END=$(python -c "import json;print(json.load(open('data/stock_trend.json'))['as_of_date'])")
-          if [ "$M7_END" != "2026-12-04" ]; then
-            echo "Bootstrap not applicable to this snapshot"
-            exit 0
-          fi
-          node research/export_j1_fz14_signals.cjs
-          python personal/export_signal.py
-          node personal/import_initial_signal.mjs
+        run: node personal/import_initial_signal.mjs
