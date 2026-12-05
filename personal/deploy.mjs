@@ -18,7 +18,7 @@ for(let page=1;page<=100;page++){
 if(!db){db=(await cf('/d1/database','POST',{name})).result;console.log('D1_CREATED')}else console.log('D1_REUSED');
 if(db.name!==name||!/^[-0-9a-f]{36}$/i.test(db.uuid))throw Error('unexpected D1 identity');
 const cfg=JSON.parse(fs.readFileSync('wrangler.jsonc','utf8'));
-if(cfg.name!==name||cfg.vars.ENABLE_PUSH!=='false')throw Error('unsafe deployment config');
+if(cfg.name!==name||!['true','false'].includes(cfg.vars.ENABLE_PUSH))throw Error('unsafe deployment config');
 cfg.d1_databases[0].database_id=db.uuid;
 fs.writeFileSync('wrangler.generated.json',JSON.stringify(cfg));
 function wr(...args){const r=spawnSync('npx',['--yes','wrangler@4',...args,'--config','wrangler.generated.json'],{stdio:'inherit',env:{...process.env,CI:'true',WRANGLER_SEND_METRICS:'false'}});if(r.status!==0)throw Error('WRANGLER_FAILED '+args.slice(0,2).join(' '))}
@@ -27,4 +27,4 @@ const audit=await cf('/d1/database/'+db.uuid+'/query','POST',{sql:"SELECT name F
 if(audit.result[0].results.length!==7)throw Error('D1_SCHEMA_INCOMPLETE');
 console.log('D1_SCHEMA_OK');
 wr('deploy');
-console.log('PERSONAL_DEPLOY_OK push=false');
+console.log('PERSONAL_DEPLOY_OK push='+cfg.vars.ENABLE_PUSH);
