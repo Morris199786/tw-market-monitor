@@ -1,3 +1,4 @@
+import {flexMessage} from './flex.mjs';
 import {appendEvent,revise,effectiveLedger,effectiveFills} from './day-edit.mjs';
 import {costs,normalizeFill} from './costs.mjs';
 import {receiveDividend} from './corporate.mjs';
@@ -41,11 +42,19 @@ export async function handle(req,env){
    if(!info.ok)throw fail('LINE Token 驗證失敗（HTTP '+info.status+'）',409);
    const bot=await info.json();
    if(bot.basicId!=='@809vajpm')throw fail('LINE Bot 身分不符，停止發送',409);
-   const key='test:'+owner+':'+today();
+   const b=await body(req);if(!validId(b.accountId))throw fail('請先選擇帳戶');
+   const a=await own(db,b.accountId,owner),state=JSON.parse(a.state);
+   const sig=await db.prepare('SELECT * FROM signals WHERE execution_session>=? AND session<=? ORDER BY session DESC LIMIT 1').bind(today(),today()).first();
+   if(!sig||!isTradingDay(sig.execution_session)||nextTradingDay(sig.session)!==sig.execution_session)throw fail('沒有已驗證的交易計畫可供測試',409);
+   const saved=await db.prepare('SELECT payload FROM plans WHERE account_id=? AND execution_session=? ORDER BY revision LIMIT 1').bind(a.id,sig.execution_session).first();
+   if(!saved&&(state.pending_close||state.positions.length&&state.last_close!==sig.session))throw fail('請先完成帳務結算',409);
+   const p=saved?JSON.parse(saved.payload):plan(state,JSON.parse(sig.payload));
+   const msg=flexMessage(a,p,sig.execution_session,env.APP_URL,{test:true});
+   const key='flex-test:'+owner+':'+a.id+':'+today()+':'+Math.floor(Date.now()/60000);
    const claim=await db.prepare('INSERT OR IGNORE INTO notification_tests(id) VALUES(?)').bind(key).run();
-   if(claim.meta.changes!==1)throw fail('今日已提出測試推播，請確認LINE訊息',409);
-   const result=await fetch('https://api.line.me/v2/bot/message/push',{method:'POST',headers:{authorization:'Bearer '+env.LINE_CHANNEL_ACCESS_TOKEN,'content-type':'application/json','X-Line-Retry-Key':crypto.randomUUID()},body:JSON.stringify({to:owner,messages:[{type:'text',text:'My Personal｜LINE 推播測試成功\n這是測試訊息，沒有交易指令。\n'+env.APP_URL}]})});
-   if(!result.ok)throw fail('LINE 發送失敗（HTTP '+result.status+'）',409);
+   if(claim.meta.changes!==1)throw fail('同一分鐘已發送測試，避免重複訊息',409);
+   const result=await fetch('https://api.line.me/v2/bot/message/push',{method:'POST',headers:{authorization:'Bearer '+env.LINE_CHANNEL_ACCESS_TOKEN,'content-type':'application/json','X-Line-Retry-Key':crypto.randomUUID()},body:JSON.stringify({to:owner,messages:[msg]})});
+   if(!result.ok)throw fail('LINE卡片發送失敗（HTTP '+result.status+'）',409);
    return json({accepted:true});
   }
   if(path==='/api/accounts'){
