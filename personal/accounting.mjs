@@ -1,3 +1,4 @@
+import {costs} from './costs.mjs';
 // Daily mark-to-market and time-weighted performance. No assumed fills.
 const finite=x=>typeof x==='number'&&Number.isFinite(x);
 const iso=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x+'T00:00:00Z'));
@@ -19,7 +20,7 @@ export function settleClose(account,session,quotes,proof){
   if(!q||q.session!==session||!finite(q.close)||q.close<=0||q.corporateAction!==false)throw Error('missing quote or unresolved corporate action '+p.ticker);
   const from=p.interest_through||p.entry_date;
   if(!iso(from)||from>session)throw Error('interest date invalid');
-  if(a.mode==='margin')p.interest+=p.principal*.0625*days(from,session)/365;
+  if(a.mode==='margin')p.interest+=p.principal*costs(a.costs).interestRate*days(from,session)/365;
   p.interest_through=session;p.mark=q.close;
  }
  const v=valuation(a),prior=a.performance||{unit:1,units:a.contributions,peak:1,mdd:0,curve:[]};
