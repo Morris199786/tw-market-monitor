@@ -1,3 +1,4 @@
+import {capitalEditable,profileChange} from './profile.mjs';
 import {flexMessage} from './flex.mjs';
 import {appendEvent,revise,effectiveLedger,effectiveFills} from './day-edit.mjs';
 import {costs,normalizeFill} from './costs.mjs';
@@ -66,10 +67,34 @@ export async function handle(req,env){
     return json({id,state,revision:0},201)
    }
   }
-  const match=path.match(/^\/api\/accounts\/([a-zA-Z0-9_-]+)(?:\/(plan|fill|flow|ledger|performance|reconcile|dividend|cancelclose|notifications|names|costs|edit))?$/);
+  const match=path.match(/^\/api\/accounts\/([a-zA-Z0-9_-]+)(?:\/(plan|fill|flow|ledger|performance|reconcile|dividend|cancelclose|notifications|names|costs|edit|profile))?$/);
   if(!match)throw fail('not found',404);
   const [,id,action]=match,a=await own(db,id,owner),state=JSON.parse(a.state);
   if(!action&&m==='GET')return json(unpack(a));
+  if(action==='profile'&&['GET','POST'].includes(m)){
+   // Audit history includes deleted trades; a locked strategy alone is not a trade.
+   const activity=await db.prepare("SELECT id FROM ledger WHERE account_id=? AND (kind<>'reconcile' OR COALESCE(json_extract(payload,'$.phase'),'') NOT IN ('cost_settings','profile_settings')) LIMIT 1").bind(id).first();
+   const can=capitalEditable(state,!!activity);
+   if(m==='GET')return json({label:a.label,initialCapital:state.initialCapital??(can?state.contributions:null),capitalEditable:can});
+   const b=await body(req);if(!validId(b.requestId)||b.revision!==a.revision)throw fail('帳戶已變更，請重新整理',409);
+   let result;try{result=profileChange(state,b,!!activity)}catch(e){throw fail(e.message,409)}
+   const next=result.next;
+   const statements=[
+    db.prepare("INSERT INTO ledger(id,account_id,kind,payload,revision) SELECT ?,id,'reconcile',?,? FROM accounts WHERE id=? AND owner=? AND revision=?").bind(b.requestId,JSON.stringify({session:today(),phase:'profile_settings',before:{label:a.label,capital:state.initialCapital??state.contributions},after:{label:result.label,capital:next.initialCapital??next.contributions}}),next.revision,id,owner,a.revision),
+    db.prepare('UPDATE accounts SET state=?,label=?,revision=? WHERE id=? AND owner=? AND revision=? AND EXISTS(SELECT 1 FROM ledger WHERE id=? AND account_id=?)').bind(JSON.stringify(next),result.label,next.revision,id,owner,a.revision,b.requestId,id)
+   ];
+   if(b.capital!==undefined){
+    // Rebuild only unsent/unexecuted frozen plans. Never delete any plan referenced by a delivery.
+    const delivered=await db.prepare('SELECT execution_session FROM deliveries WHERE account_id=? AND execution_session=? LIMIT 1').bind(id,today()).first();
+    if(delivered)throw fail('今日策略已發送，為避免與既有通知不一致，請於下一交易日前更正本金',409);
+    statements.push(db.prepare('DELETE FROM plans WHERE account_id=? AND execution_session>=? AND NOT EXISTS(SELECT 1 FROM deliveries WHERE plan_id=plans.id) AND NOT EXISTS(SELECT 1 FROM ledger WHERE plan_id=plans.id) AND EXISTS(SELECT 1 FROM accounts WHERE id=? AND revision=?) AND EXISTS(SELECT 1 FROM ledger WHERE id=? AND account_id=?)').bind(id,today(),id,next.revision,b.requestId,id));
+   }else{
+    // A rename does not invalidate the already locked strategy or suppress its scheduled delivery.
+    statements.push(db.prepare('UPDATE plans SET revision=? WHERE account_id=? AND execution_session=? AND revision=? AND EXISTS(SELECT 1 FROM accounts WHERE id=? AND revision=?) AND EXISTS(SELECT 1 FROM ledger WHERE id=? AND account_id=?)').bind(next.revision,id,today(),a.revision,id,next.revision,b.requestId,id));
+   }
+   const r=await db.batch(statements);if(r[0].meta.changes!==1||r[1].meta.changes!==1)throw fail('帳戶已變更，請重新整理',409);
+   return json(unpack(await own(db,id,owner)));
+  }
   if(action==='costs'&&m==='POST'){
    const b=await body(req);if(!validId(b.requestId)||b.revision!==a.revision)throw fail('帳戶已變更，請重新整理',409);
    if(state.pending_close)throw fail('請先完成待結算帳務',409);
