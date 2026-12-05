@@ -51,9 +51,6 @@ export async function handle(req,env){
    if(!saved&&(state.pending_close||state.positions.length&&state.last_close!==sig.session))throw fail('請先完成帳務結算',409);
    const p=saved?JSON.parse(saved.payload):plan(state,JSON.parse(sig.payload));
    const msg=flexMessage(a,p,sig.execution_session,env.APP_URL,{test:true});
-   const key='flex-test:'+owner+':'+a.id+':'+today()+':'+Math.floor(Date.now()/60000);
-   const claim=await db.prepare('INSERT OR IGNORE INTO notification_tests(id) VALUES(?)').bind(key).run();
-   if(claim.meta.changes!==1)throw fail('同一分鐘已發送測試，避免重複訊息',409);
    const result=await fetch('https://api.line.me/v2/bot/message/push',{method:'POST',headers:{authorization:'Bearer '+env.LINE_CHANNEL_ACCESS_TOKEN,'content-type':'application/json','X-Line-Retry-Key':crypto.randomUUID()},body:JSON.stringify({to:owner,messages:[msg]})});
    if(!result.ok)throw fail('LINE卡片發送失敗（HTTP '+result.status+'）',409);
    return json({accepted:true});
