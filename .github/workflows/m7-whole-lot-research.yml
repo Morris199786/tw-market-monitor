@@ -5,7 +5,7 @@ on:
     paths: ['.github/workflows/m7-whole-lot-research.yml']
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
   actions: read
 jobs:
   comparison:
@@ -115,6 +115,27 @@ jobs:
            print("SKIPPED",capital,json.dumps(m["skipped_details"]),flush=True)
           pathlib.Path('m7_capital_comparison.json').write_text(json.dumps(dict(baseline=base[0],variants=results),ensure_ascii=False))
           PY
+      - name: Save public aggregate chart series on research branch
+        run: |
+          python - <<'PY'
+          import json,pathlib
+          j=json.loads(pathlib.Path("m7_capital_comparison.json").read_text())["variants"]
+          out={}
+          for cap,v in j.items():
+           peak=float(cap); curve=[]
+           for x in v["snapshots"]:
+            peak=max(peak,x["equity"]);curve.append(dict(date=x["date"],ret=round((x["equity"]/int(cap)-1)*100,4),benchmark=round(x["benchmark"],4),dd=round((x["equity"]/peak-1)*100,4),target=round(x["target"],4),exposure=round(x["exposure"],4)))
+           out[cap]=dict(metrics={k:y for k,y in v["metrics"].items() if k!="skipped_details"},curve=curve)
+          pathlib.Path("/tmp/m7_public_aggregate.json").write_text(json.dumps(out,separators=(",",":")))
+          PY
+          git fetch origin research/m7-whole-lot-20261205
+          git checkout -B research-publish origin/research/m7-whole-lot-20261205
+          cp /tmp/m7_public_aggregate.json research/m7_public_aggregate.json
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add research/m7_public_aggregate.json
+          git diff --cached --quiet || git commit -m "research: save public aggregate capital comparison only"
+          git push origin HEAD:research/m7-whole-lot-20261205
       - uses: actions/upload-artifact@v4
         with:
           name: m7-capital-comparison
