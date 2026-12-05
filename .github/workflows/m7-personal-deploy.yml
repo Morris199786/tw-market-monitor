@@ -19,7 +19,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test personal/*.test.mjs # includes dividend reconciliation, benchmark, calendar and partial fill validation
+      - run: node --test personal/*.test.mjs # includes notification preferences and self-test delivery
       - name: Deploy isolated Worker with push disabled
         working-directory: personal
         env:
