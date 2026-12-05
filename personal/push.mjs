@@ -1,0 +1,40 @@
+import {plan} from './engine.mjs';
+const day=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+const n=x=>Math.round(x).toLocaleString('zh-TW');
+export function message(a,p,session,url){
+ const rows=p.orders.map(x=>(x.side==='buy'?'買入':'賣出')+' '+x.ticker+' '+(x.name||'')+' '+n(x.shares)+'股 @ '+x.price+'元');
+ return ['M7 個人操作計畫｜'+session,a.label+'｜'+(a.mode==='cash'?'現金A':'融資'), '訊號 '+p.signal_date+'｜風險 '+p.score.toFixed(2)+'｜目標 '+p.target.toFixed(2)+'%', '預估淨值 '+n(p.before.equity)+' 元',...(rows.length?rows:['今日無買賣']), '預估剩餘現金 '+n(p.projected.cash)+' 元','前日收盤估算；先確認賣出、可用資金及實際成交，不自動下單。',url].filter(Boolean).join('\n');
+}
+export async function daily(env){
+ if(env.ENABLE_PUSH!=='true')return {status:'disabled'};
+ if(!env.DB||!env.LINE_CHANNEL_ACCESS_TOKEN||!env.APP_URL)throw Error('push config incomplete');
+ const session=day(),db=env.DB;
+ const s=await db.prepare('SELECT * FROM signals WHERE execution_session=?').bind(session).first();
+ if(!s)return {status:'no_verified_session'};
+ const sig=JSON.parse(s.payload);
+ const hours=(Date.now()-Date.parse(sig.date+'T13:30:00+08:00'))/3600000;
+ if(sig.date!==s.session||hours<0||hours>24*10||sig.schema!==1)throw Error('invalid or stale market signal');
+ const list=await db.prepare("SELECT * FROM accounts WHERE enabled=1 AND tracking='manual'").all();
+ let sent=0,skipped=0,errors=0;
+ for(const a of list.results){
+  try{
+   // Until daily accounting, corporate-action and settlement checks are implemented,
+   // only reconciled empty cash accounts may receive automated plans.
+   const state=JSON.parse(a.state);
+   if(a.mode!=='cash'||state.positions.length||state.receivables){skipped++;continue}
+   const p=plan(state,sig),id=crypto.randomUUID(),retry=crypto.randomUUID();
+   await db.prepare('INSERT OR IGNORE INTO plans(id,account_id,session,execution_session,revision,payload) VALUES(?,?,?,?,?,?)').bind(id,a.id,s.session,session,a.revision,JSON.stringify(p)).run();
+   const saved=await db.prepare('SELECT id FROM plans WHERE account_id=? AND execution_session=? AND revision=?').bind(a.id,session,a.revision).first();
+   const claim=await db.prepare("INSERT OR IGNORE INTO deliveries(account_id,execution_session,retry_key,plan_id,status) SELECT id,?,?,?,'claimed' FROM accounts WHERE id=? AND revision=? AND enabled=1").bind(session,retry,saved.id,a.id,a.revision).run();
+   if(claim.meta.changes!==1){skipped++;continue}
+   let status='uncertain';
+   try{
+    const r=await fetch('https://api.line.me/v2/bot/message/push',{method:'POST',headers:{authorization:'Bearer '+env.LINE_CHANNEL_ACCESS_TOKEN,'content-type':'application/json','X-Line-Retry-Key':retry},body:JSON.stringify({to:a.owner,messages:[{type:'text',text:message(a,p,session,env.APP_URL)}]})});
+    status=r.ok||(r.status===409&&r.headers.has('x-line-accepted-request-id'))?'sent':r.status>=400&&r.status<500&&r.status!==429?'failed':'uncertain';
+   }catch{}
+   await db.prepare('UPDATE deliveries SET status=?,updated_at=CURRENT_TIMESTAMP WHERE account_id=? AND execution_session=? AND retry_key=?').bind(status,a.id,session,retry).run();
+   if(status==='sent')sent++;else errors++;
+  }catch{errors++}
+ }
+ return {status:'complete',sent,skipped,errors};
+}
