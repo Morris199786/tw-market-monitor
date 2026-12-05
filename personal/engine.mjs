@@ -3,7 +3,7 @@ export const fee=g=>g>0?Math.max(20,g*.000399):0;
 export function risk(scores,mode){
  let active=false,good=0,w=100;
  for(const s of scores){
-  if(!Number.isFinite(s)||s<0||s>100)throw Error("invalid score");
+  if(!Number.isFinite(s))throw Error("invalid score");
   if(s>=70){active=true;good=0}else if(active){good=s<50?good+1:0;if(good>=3)active=false}
   const g=active?25:mode==="cash"?100-20*Math.max(0,Math.min(1,(s-40)/30)):100+100*Math.max(0,Math.min(1,(55-s)/20));
   w=Math.min(g,w+(mode==="cash"?50:25));
@@ -78,7 +78,7 @@ export function plan(account,signal){
  let room=Math.max(0,eq()*e-mv());
  if(mode==="margin")room=Math.min(room,Math.max(0,(2.5*eq()-mv())/(1+2.5*.000399)));
  let lo=0,hi=candidates.length&&ratio()>=1.2?Math.min(eq()*e/5,room/candidates.length):0;
- const budget=mode==="cash"?Math.min(cash,room):cash;
+ const budget=cash;
  for(let i=0;i<40;i++){const mid=(lo+hi)/2;if(candidates.length*(mid*(1-finance)+fee(mid))<=budget)lo=mid;else hi=mid}
  for(const k of candidates){
   const p=stocks[k].close;let q=Math.floor(lo/p/lot+1e-9)*lot;
