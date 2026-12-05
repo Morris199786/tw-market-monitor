@@ -17,6 +17,8 @@ assert "2022-12-30" in dates and "2023-01-03" in dates and "2024-12-31" in dates
 print("CALENDAR",len(dates),dates[0],dates[-1],flush=True)
 part=os.environ.get("M7_YEAR","")
 if part:dates=[d for d in dates if d.startswith(part)]
+only=os.environ.get("M7_ONLY_DATES","").split(",")
+if only[0]:dates=[d for d in dates if d in only]
 def get(day,market):
  path=P/(day+"_"+market+".json")
  minimum=700 if market=="twse" else 500
@@ -28,8 +30,10 @@ def get(day,market):
  endpoints=[("https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX",{"date":day.replace("-",""),"type":"ALLBUT0999","response":"json"})] if market=="twse" else [
  ("https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes",{"date":day.replace("-","/"),"id":"","response":"json"}),
  ("https://www.tpex.org.tw/www/zh-tw/afterTrading/otc",{"date":day.replace("-","/"),"type":"EW","response":"json"})]
+ if market=="twse":
+  endpoints += [("https://www.twse.com.tw/exchangeReport/MI_INDEX",{"date":day.replace("-",""),"type":"ALLBUT0999","response":"json"}),("https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX",{"date":day.replace("-",""),"type":"ALL","response":"json"})]
  errs=[]
- for attempt in range(4):
+ for attempt in range(6):
   for url,params in endpoints:
    try:
     with requests.get(url,params=params,headers={"User-Agent":"Mozilla/5.0","Accept-Encoding":"identity"},timeout=(12,40)) as r:
@@ -39,8 +43,9 @@ def get(day,market):
     if len(rows)<minimum:raise ValueError(f"coverage {len(rows)} < {minimum}")
     tmp=path.with_suffix(".tmp");tmp.write_text(json.dumps({"date":day,"market":market,"stocks":rows},separators=(",",":")));tmp.replace(path)
     return len(rows)
-   except Exception as e:errs.append(str(e)[:200])
-  time.sleep(2*(attempt+1))
+   except Exception as e:
+    errs.append(str(e)[:200]);print("RETRY",day,market,url,str(e)[:150],flush=True)
+  time.sleep(5*(attempt+1))
  raise RuntimeError(f"{day} {market}: {errs[-3:]}")
 def market_run(market,workers=2):
  errors=[];counts=[]
