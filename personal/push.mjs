@@ -1,9 +1,10 @@
 import {isTradingDay,nextTradingDay} from './calendar.mjs';
 import {plan} from './engine.mjs';
 const day=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+export function eligible(a,state,session){return a.tracking==='manual'&&!!a.enabled&&!state.pending_close&&(!state.positions.length||state.last_close===session)&&(!state.last_close||state.last_close===session)}
 const n=x=>Math.round(x).toLocaleString('zh-TW');
 export function message(a,p,session,url){
- const rows=p.orders.map(x=>(x.side==='buy'?'買入':'賣出')+' '+x.ticker+' '+(x.name||'')+' '+n(x.shares)+'股 @ '+x.price+'元');
+ const rows=p.orders.map(x=>(x.side==='buy'?'買入':'賣出')+' '+x.ticker+' '+(x.name||'')+' '+(x.shares/1000).toLocaleString('zh-TW',{maximumFractionDigits:3})+'張 @ '+x.price+'元');
  return ['M7 個人操作計畫｜'+session,a.label+'｜'+(a.mode==='cash'?'現金A':'融資'), '訊號 '+p.signal_date+'｜風險 '+p.score.toFixed(2)+'｜目標 '+p.target.toFixed(2)+'%', '預估淨值 '+n(p.before.equity)+' 元',...(rows.length?rows:['今日無買賣']), '預估剩餘現金 '+n(p.projected.cash)+' 元','前日收盤估算；先確認賣出、可用資金及實際成交，不自動下單。',url].filter(Boolean).join('\n');
 }
 export async function daily(env){
@@ -20,13 +21,13 @@ export async function daily(env){
  let sent=0,skipped=0,errors=0;
  for(const a of list.results){
   try{
-   // Until daily accounting, corporate-action and settlement checks are implemented,
-   // only reconciled empty cash accounts may receive automated plans.
    const state=JSON.parse(a.state);
-   if(a.mode!=='cash'||state.positions.length||state.receivables){skipped++;continue}
-   const p=plan(state,sig),id=crypto.randomUUID(),retry=crypto.randomUUID();
-   await db.prepare('INSERT OR IGNORE INTO plans(id,account_id,session,execution_session,revision,payload) VALUES(?,?,?,?,?,?)').bind(id,a.id,s.session,session,a.revision,JSON.stringify(p)).run();
-   const saved=await db.prepare('SELECT id FROM plans WHERE account_id=? AND execution_session=? AND revision=?').bind(a.id,session,a.revision).first();
+   if(!eligible(a,state,s.session)){skipped++;continue}
+   const id=crypto.randomUUID(),retry=crypto.randomUUID();
+   let saved=await db.prepare('SELECT * FROM plans WHERE account_id=? AND execution_session=? ORDER BY revision LIMIT 1').bind(a.id,session).first();
+   if(!saved){const p=plan(state,sig);await db.prepare('INSERT INTO plans(id,account_id,session,execution_session,revision,payload) SELECT ?,id,?,?,revision,? FROM accounts WHERE id=? AND revision=? AND NOT EXISTS(SELECT 1 FROM plans WHERE account_id=? AND execution_session=?)').bind(id,s.session,session,JSON.stringify(p),a.id,a.revision,a.id,session).run();saved=await db.prepare('SELECT * FROM plans WHERE account_id=? AND execution_session=? ORDER BY revision LIMIT 1').bind(a.id,session).first()}
+   if(!saved||saved.revision!==a.revision){skipped++;continue}
+   const p=JSON.parse(saved.payload);
    const claim=await db.prepare("INSERT OR IGNORE INTO deliveries(account_id,execution_session,retry_key,plan_id,status) SELECT id,?,?,?,'claimed' FROM accounts WHERE id=? AND revision=? AND enabled=1").bind(session,retry,saved.id,a.id,a.revision).run();
    if(claim.meta.changes!==1){skipped++;continue}
    let status='uncertain';
