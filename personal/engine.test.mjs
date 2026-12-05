@@ -1,0 +1,11 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {risk,plan} from './engine.mjs';
+const stocks=Object.fromEntries([['7717',665],['6870',624],['4576',237],['7765',405.5],['2471',87.5]].map(([k,close],i)=>[k,{name:k,close,eligible:true,score:99-i,valid:true,near_high:1,relative15:true}]));
+const signal={date:'2026-12-04',scores:[75,60.16],stocks};
+test('cash A hysteresis and recovery',()=>{assert.equal(risk([75,49,49,50,49,49],'cash').target,25);assert.equal(risk([75,49,49,49],'cash').target,75);assert.equal(risk([75,49,49,49,39],'cash').target,100);assert.ok(Math.abs(risk([60],'cash').target-86.6666666667)<1e-8)});
+test('margin recovery differs',()=>assert.equal(risk([75,49,49,49],'margin').target,50));
+test('cash preview uses integer shares, no borrowing, no account mutation',()=>{const a={mode:'cash',cash:3897004,positions:[]};const p=plan(a,signal);assert.equal(p.target,25);assert.equal(p.orders.length,5);assert.equal(p.projected.debt,0);assert.ok(p.projected.cash>=0);assert.ok(p.projected.stock<=a.cash*.25);assert.ok(p.orders.every(x=>Number.isInteger(x.shares)));assert.deepEqual(a,{mode:'cash',cash:3897004,positions:[]});console.log('CASH_PREVIEW',JSON.stringify(p.orders.map(x=>[x.ticker,x.shares])));});
+test('margin preview whole lots',()=>{const p=plan({mode:'margin',cash:20000000,positions:[]},signal);assert.equal(p.target,25);assert.ok(p.orders.every(x=>x.shares%1000===0));assert.ok(p.projected.debt>0);assert.ok(p.projected.cash>=0)});
+test('stop uses strict inequality and no same-session buyback',()=>{const s={...signal,stocks:{...stocks,'7717':{...stocks['7717'],close:84}}};const p=plan({mode:'cash',cash:1000000,positions:[{ticker:'7717',shares:100,entry_adjusted:100}]},s);assert.equal(p.orders[0].reason,'stop');assert.ok(!p.orders.some(x=>x.ticker==='7717'&&x.side==='buy'))});
+test('fail closed on missing held quote and cash account debt',()=>{assert.throws(()=>plan({mode:'cash',cash:100,positions:[{ticker:'X',shares:1,entry_adjusted:1}]},signal));assert.throws(()=>plan({mode:'cash',cash:100,positions:[{ticker:'7717',shares:1,entry_adjusted:1,principal:1}]},signal))});
