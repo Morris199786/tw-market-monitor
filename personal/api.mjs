@@ -1,0 +1,64 @@
+import {plan} from './engine.mjs';
+import {initial,applyFill,cashFlow} from './ledger.mjs';
+const json=(x,status=200)=>new Response(JSON.stringify(x),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'}});
+const fail=(msg,status=400)=>Object.assign(new Error(msg),{status});
+const validId=x=>typeof x==='string'&&/^[a-zA-Z0-9_-]{1,100}$/.test(x);
+async function auth(req,env){
+ if(!env.LINE_LOGIN_CHANNEL_ID)throw fail('LINE login not configured',503);
+ const token=req.headers.get('authorization')?.match(/^Bearer (.+)$/i)?.[1];
+ if(!token||token.length>8192)throw fail('authentication required',401);
+ const r=await fetch('https://api.line.me/oauth2/v2.1/verify',{method:'POST',body:new URLSearchParams({id_token:token,client_id:env.LINE_LOGIN_CHANNEL_ID})});
+ if(!r.ok)throw fail('invalid LINE session',401);
+ const p=await r.json();
+ if(p.iss!=='https://access.line.me'||String(p.aud)!==String(env.LINE_LOGIN_CHANNEL_ID)||!p.sub||p.exp<=Date.now()/1000)throw fail('invalid LINE identity',401);
+ return p.sub;
+}
+async function body(req){const t=await req.text();if(t.length>32000)throw fail('request too large',413);try{return JSON.parse(t)}catch{throw fail('invalid JSON')}}
+async function own(db,id,owner){const a=await db.prepare('SELECT * FROM accounts WHERE id=? AND owner=?').bind(id,owner).first();if(!a)throw fail('account not found',404);return a}
+const unpack=a=>({id:a.id,label:a.label,mode:a.mode,tracking:a.tracking,enabled:!!a.enabled,revision:a.revision,state:JSON.parse(a.state)});
+function today(){return new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
+export async function handle(req,env){
+ try{
+  const u=new URL(req.url),path=u.pathname,m=req.method;
+  if(path==='/api/config'&&m==='GET')return json({liffId:env.LIFF_ID||null,ready:!!(env.DB&&env.LIFF_ID&&env.LINE_LOGIN_CHANNEL_ID),pushEnabled:env.ENABLE_PUSH==='true'});
+  if(!env.DB)throw fail('private database not configured',503);
+  const owner=await auth(req,env),db=env.DB;
+  if(path==='/api/accounts'){
+   if(m==='GET'){const r=await db.prepare('SELECT * FROM accounts WHERE owner=? ORDER BY created_at').bind(owner).all();return json(r.results.map(unpack))}
+   if(m==='POST'){
+    const b=await body(req);if(typeof b.label!=='string'||!b.label.trim()||b.label.length>60||!['manual','paper'].includes(b.tracking))throw fail('invalid account settings');
+    const state=initial(b.mode,b.capital),id=crypto.randomUUID();
+    await db.prepare('INSERT INTO accounts(id,owner,label,mode,tracking,state) VALUES(?,?,?,?,?,?)').bind(id,owner,b.label.trim(),b.mode,b.tracking,JSON.stringify(state)).run();
+    return json({id,state,revision:0},201)
+   }
+  }
+  const match=path.match(/^\/api\/accounts\/([a-zA-Z0-9_-]+)(?:\/(plan|fill|flow|ledger))?$/);
+  if(!match)throw fail('not found',404);
+  const [,id,action]=match,a=await own(db,id,owner),state=JSON.parse(a.state);
+  if(!action&&m==='GET')return json(unpack(a));
+  if(action==='ledger'&&m==='GET'){const r=await db.prepare('SELECT id,kind,payload,revision,created_at FROM ledger WHERE account_id=? ORDER BY revision DESC LIMIT 100').bind(id).all();return json(r.results.map(x=>({...x,payload:JSON.parse(x.payload)})))}
+  if(action==='plan'&&m==='GET'){
+   const s=await db.prepare('SELECT * FROM signals WHERE execution_session=?').bind(today()).first();
+   if(!s)throw fail('no verified market signal for today',409);
+   const p=plan(state,JSON.parse(s.payload));return json({...p,execution_session:s.execution_session,revision:a.revision});
+  }
+  if(['fill','flow'].includes(action)&&m==='POST'){
+   const b=await body(req);if(!validId(b.requestId)||!Number.isInteger(b.revision))throw fail('missing request or revision');
+   const existing=await db.prepare('SELECT id FROM ledger WHERE id=? AND account_id=?').bind(b.requestId,id).first();
+   if(existing)return json(unpack(a));
+   if(b.revision!==a.revision)throw fail('account changed; refresh',409);
+   if(action==='fill'&&b.fill?.session!==today())throw fail('only current session fills; historical reconciliation required');
+   const next=action==='fill'?applyFill(state,b.fill):cashFlow(state,b.amount);
+   const kind=action==='fill'?b.fill.side:b.amount>0?'deposit':'withdraw';
+   // D1 batch is transactional. Conditional INSERT plus conditional UPDATE prevent stale writes.
+   const r=await db.batch([
+    db.prepare('INSERT INTO ledger(id,account_id,kind,payload,revision) SELECT ?,id,?,?,? FROM accounts WHERE id=? AND owner=? AND revision=?').bind(b.requestId,kind,JSON.stringify(action==='fill'?b.fill:{amount:b.amount}),next.revision,id,owner,a.revision),
+    db.prepare('UPDATE accounts SET state=?,revision=? WHERE id=? AND owner=? AND revision=? AND EXISTS(SELECT 1 FROM ledger WHERE id=? AND account_id=?)').bind(JSON.stringify(next),next.revision,id,owner,a.revision,b.requestId,id)
+   ]);
+   if(r[0].meta.changes!==1||r[1].meta.changes!==1)throw fail('account changed; refresh',409);
+   return json({...unpack(a),state:next,revision:next.revision});
+  }
+  throw fail('not found',404);
+ }catch(e){return json({error:e.status?e.message:'operation rejected; review inputs or reconcile account'},e.status||400)}
+}
+export default {fetch:handle};
