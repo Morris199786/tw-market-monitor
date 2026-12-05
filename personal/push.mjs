@@ -1,3 +1,4 @@
+import {flexMessage} from './flex.mjs';
 import {isTradingDay,nextTradingDay} from './calendar.mjs';
 import {plan} from './engine.mjs';
 const day=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -32,7 +33,7 @@ export async function daily(env){
    if(claim.meta.changes!==1){skipped++;continue}
    let status='uncertain';
    try{
-    const r=await fetch('https://api.line.me/v2/bot/message/push',{method:'POST',headers:{authorization:'Bearer '+env.LINE_CHANNEL_ACCESS_TOKEN,'content-type':'application/json','X-Line-Retry-Key':retry},body:JSON.stringify({to:a.owner,messages:[{type:'text',text:message(a,p,session,env.APP_URL)}]})});
+    const r=await fetch('https://api.line.me/v2/bot/message/push',{method:'POST',headers:{authorization:'Bearer '+env.LINE_CHANNEL_ACCESS_TOKEN,'content-type':'application/json','X-Line-Retry-Key':retry},body:JSON.stringify({to:a.owner,messages:[flexMessage(a,p,session,env.APP_URL)]})});
     status=r.ok||(r.status===409&&r.headers.has('x-line-accepted-request-id'))?'sent':r.status>=400&&r.status<500&&r.status!==429?'failed':'uncertain';
    }catch{}
    await db.prepare('UPDATE deliveries SET status=?,updated_at=CURRENT_TIMESTAMP WHERE account_id=? AND execution_session=? AND retry_key=?').bind(status,a.id,session,retry).run();
