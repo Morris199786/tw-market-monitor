@@ -77,9 +77,11 @@ export async function handle(req,env){
     const session=sig.session;
     if(state.last_close===session)return json(unpack(a));
     if(state.last_close&&nextTradingDay(state.last_close)!==session)throw fail('有未結算交易日，需先核對歷史資料',409);
-    const data=JSON.parse(sig.payload),quotes={};
-    for(const p of state.positions){const q=data.stocks[p.ticker];if(!q||q.corporateAction!==false)throw fail('持股除權息狀態尚未驗證，暫停正式結算：'+p.ticker,409);quotes[p.ticker]={session,close:q.close,corporateAction:false};}
-    settled=settleClose(state,session,quotes,{session,previousSession:state.last_close,complete:true,fillsReconciled:true});
+    const evidence=await db.prepare('SELECT payload FROM close_evidence WHERE session=?').bind(session).first();
+    if(!evidence)throw fail('正式收盤核對資料尚未匯入',409);
+    const data=JSON.parse(evidence.payload),quotes={};
+    for(const p of state.positions){const q=data.quotes[p.ticker];if(!q||q.corporateAction!==false)throw fail('持股除權息狀態尚未驗證，暫停正式結算：'+p.ticker,409);quotes[p.ticker]=q;}
+    settled=settleClose(state,session,quotes,{session,previousSession:state.last_close,complete:true,fillsReconciled:true,taiex:data.taiex});
    }
    if(action==='fill'){
     if(state.last_close&&state.last_close>=today())throw fail('今日已結算，不可再新增成交',409);
