@@ -1,6 +1,165 @@
 {
   "reports": [
     {
+      "date": "2026-12-05",
+      "session": "post",
+      "updated_at": "2026-12-05T09:04:00+08:00",
+      "events": [
+        {
+          "dedup_key": "2026-12-04-trendforce-ai-servers",
+          "tickers": [
+            "NVDA",
+            "AMD",
+            "AVGO",
+            "MRVL",
+            "TSM",
+            "MU",
+            "AMKR",
+            "LITE",
+            "COHR",
+            "AAOI",
+            "HPE",
+            "DELL",
+            "SMCI"
+          ],
+          "sector": "AI晶片／伺服器",
+          "kind": "產業出貨預測",
+          "impact": "利空",
+          "title": "TrendForce下修2027年AI伺服器出貨成長預測",
+          "analysis": "12/4 TrendForce將2027年AI伺服器出貨年增率由36%下修至近30%，2028年預估約10%。出口限制、資料中心監管、GPU／CPU／基板備料不齊及新平台量產延遲是主要風險；多數OEM／ODM接單目前大致未變。2027年GPU加速器出貨預估年增約30%，北美四大CSP自研ASIC年增85%，中國四大CSP自研ASIC年增超過66%。Google預計領先、AWS居次。基本面：ASIC相對成長較快，但不等於GPU需求萎縮；伺服器、記憶體、封裝、光通訊供應商須留意交付時程，尚無個別公司砍單確認。",
+          "sources": [
+            {
+              "title": "12/4 TrendForce 官方研究",
+              "url": "https://www.trendforce.com/presscenter/news/20261204-13338.html"
+            }
+          ],
+          "charts": [
+            {
+              "type": "bar",
+              "orientation": "horizontal",
+              "title": "2027年AI伺服器出貨年增率預測",
+              "unit": "%",
+              "points": [
+                {
+                  "label": "原預測",
+                  "value": 36
+                },
+                {
+                  "label": "最新預測（約）",
+                  "value": 30
+                }
+              ]
+            },
+            {
+              "type": "bar",
+              "orientation": "horizontal",
+              "title": "2027年AI晶片出貨年增率預測",
+              "unit": "%",
+              "points": [
+                {
+                  "label": "北美四大CSP自研ASIC",
+                  "value": 85
+                },
+                {
+                  "label": "中國四大CSP自研ASIC（下限）",
+                  "value": 66
+                },
+                {
+                  "label": "GPU加速器（約）",
+                  "value": 30
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-04-trendforce-csp-capex",
+          "tickers": [
+            "ORCL",
+            "MSFT",
+            "GOOGL",
+            "AMZN",
+            "META",
+            "NBIS",
+            "CRWV"
+          ],
+          "sector": "CSP／資料中心",
+          "kind": "資本支出預測",
+          "impact": "利空",
+          "title": "全球九大CSP資本支出預測下修，NeoCloud融資分化",
+          "analysis": "12/4 TrendForce預估全球九大CSP 2027年資本支出約1.46兆美元、年增55%，2028年約1.67兆美元。Oracle因融資依賴與需求風險可能下修較多；Microsoft增加算力租賃，部分支出轉為營業費用。Nebius與CoreWeave受大型客戶預付款及既有訂單支持，2027年資本支出可能持平；未取得融資的小型業者擴張風險較高。以上為產業機構預測，非公司正式財測。",
+          "sources": [
+            {
+              "title": "12/4 TrendForce 官方研究",
+              "url": "https://www.trendforce.com/presscenter/news/20261204-13338.html"
+            }
+          ],
+          "charts": [
+            {
+              "type": "bar",
+              "orientation": "horizontal",
+              "title": "全球九大CSP資本支出預測",
+              "unit": "兆美元",
+              "points": [
+                {
+                  "label": "2027E",
+                  "value": 1.46
+                },
+                {
+                  "label": "2028E",
+                  "value": 1.67
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-04-openai-revenue",
+          "tickers": [
+            "ORCL",
+            "MSFT",
+            "CRWV",
+            "NVDA",
+            "AMD",
+            "AVGO",
+            "NBIS"
+          ],
+          "sector": "AI模型／雲端算力",
+          "kind": "媒體報導／營收",
+          "impact": "利空",
+          "title": "OpenAI營收據報落後內部目標",
+          "analysis": "12/4 MarketWatch引述WSJ報導，OpenAI 11月年化營收約500億美元，較第四季內部預測低約20%。尚未取得公司正式財務數字。基本面：算力租賃及資料中心投資回收、客戶信用與融資能力受到檢視，可能影響ORCL、CRWV、NBIS及晶片供應商的未來需求假設；尚無證據顯示現有採購合約已取消。",
+          "sources": [
+            {
+              "title": "12/4 MarketWatch（引述WSJ）",
+              "url": "https://www.marketwatch.com/story/nvidia-oracle-and-other-ai-stocks-fall-as-new-questions-emerge-about-openais-finances-b83d696a"
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-04-nvda-filing",
+          "tickers": [
+            "NVDA"
+          ],
+          "sector": "AI晶片",
+          "kind": "財務內控／監管",
+          "impact": "利空",
+          "title": "NVIDIA據報因財務內控重大缺失延遲季度申報",
+          "analysis": "12/4 WSJ報導NVIDIA延遲季度財務申報，原因涉及財務報告內控重大缺失；同時執行長面臨國會對晶片出口相關問題的審查。尚未取得SEC原始文件，故以媒體報導呈現。基本面：財報可信度與出口合規風險可能造成估值折價，但不代表已確認財報造假或實際營收損失。",
+          "sources": [
+            {
+              "title": "12/4 WSJ",
+              "url": "https://www.wsj.com/finance/stocks/wall-streets-jensen-huang-comeback-party-is-running-on-fumes-e608a361"
+            }
+          ]
+        }
+      ],
+      "coverage": {
+        "status": "partial",
+        "note": "本次重新核實四則事件；未完成全族群查核，不阻塞發布。"
+      }
+    },
+    {
       "date": "2026-12-03",
       "session": "post",
       "updated_at": "2026-12-03T07:58:35+08:00",
@@ -1430,6 +1589,10 @@
     "2026-12-02-snow",
     "2026-12-02-crdo-brokers",
     "2026-12-02-crm",
-    "2026-12-02-aws-sr"
+    "2026-12-02-aws-sr",
+    "2026-12-04-trendforce-ai-servers",
+    "2026-12-04-trendforce-csp-capex",
+    "2026-12-04-openai-revenue",
+    "2026-12-04-nvda-filing"
   ]
 }
