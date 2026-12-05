@@ -25,7 +25,9 @@ export function settleClose(account,session,quotes,proof){
  const v=valuation(a),prior=a.performance||{unit:1,units:a.contributions,peak:1,mdd:0,curve:[]};
  if(!finite(prior.units)||prior.units<=0)throw Error('invalid performance units');
  const unit=v.equity/prior.units,peak=Math.max(prior.peak,unit),drawdown=unit/peak-1;
- a.performance={unit,units:prior.units,peak,mdd:Math.min(prior.mdd,drawdown),curve:[...prior.curve,{session,equity:v.equity,return:100*(unit-1),drawdown:100*drawdown,exposure:v.exposure,realized:v.realized,unrealized:v.unrealized}]};
+ const benchmarkBase=prior.benchmarkBase||(finite(proof.previousTaiex)&&proof.previousTaiex>0?proof.previousTaiex:null);
+ const benchmarkReturn=benchmarkBase&&finite(proof.taiex)&&proof.taiex>0?100*(proof.taiex/benchmarkBase-1):null;
+ a.performance={unit,units:prior.units,peak,benchmarkBase,mdd:Math.min(prior.mdd,drawdown),curve:[...prior.curve,{session,equity:v.equity,return:100*(unit-1),benchmarkReturn,taiex:proof.taiex??null,drawdown:100*drawdown,exposure:v.exposure,realized:v.realized,unrealized:v.unrealized}]};
  a.last_close=session;a.revision++;return a;
 }
 export function performanceFlow(account,amount){
