@@ -40,8 +40,8 @@ export async function handle(req,env){
   if(action==='performance'&&m==='GET')return json({asOf:state.last_close||null,valuation:valuation(state),performance:state.performance||null,contributions:state.contributions});
   if(action==='ledger'&&m==='GET'){const r=await db.prepare('SELECT id,kind,payload,revision,created_at FROM ledger WHERE account_id=? ORDER BY revision DESC LIMIT 100').bind(id).all();return json(r.results.map(x=>({...x,payload:JSON.parse(x.payload)})))}
   if(action==='plan'&&m==='GET'){
-   const s=await db.prepare('SELECT * FROM signals WHERE execution_session=?').bind(today()).first();
-   if(!s)throw fail('no verified market signal for today',409);
+   const s=await db.prepare('SELECT * FROM signals WHERE execution_session>=? AND session<=? ORDER BY execution_session LIMIT 1').bind(today(),today()).first();
+   if(!s)throw fail('尚無已驗證的下一個交易日計畫，請勿依舊訊號交易',409);
    const p=plan(state,JSON.parse(s.payload));return json({...p,execution_session:s.execution_session,revision:a.revision});
   }
   if(['fill','flow'].includes(action)&&m==='POST'){
