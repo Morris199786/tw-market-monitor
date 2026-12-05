@@ -25,3 +25,5 @@ CREATE TABLE IF NOT EXISTS deliveries (
  status TEXT NOT NULL CHECK(status IN ('claimed','sent','uncertain','failed')),
  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY(account_id,execution_session)
 );
+
+CREATE TABLE IF NOT EXISTS close_evidence (session TEXT PRIMARY KEY, payload TEXT NOT NULL CHECK(json_valid(payload)), received_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
