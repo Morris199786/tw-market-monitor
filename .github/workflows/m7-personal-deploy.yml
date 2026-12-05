@@ -38,6 +38,7 @@ jobs:
           export M7_END=$(python -c "import json;print(json.load(open('data/stock_trend.json'))['as_of_date'])")
           node research/export_j1_fz14_signals.cjs
           python personal/export_signal.py
+          python personal/export_close.py
       - name: Import verified market signal
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
