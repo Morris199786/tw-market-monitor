@@ -20,7 +20,7 @@ jobs:
           import sqlite3
           c=sqlite3.connect(':memory:')
           c.executescript(open('personal/schema.sql').read())
-          assert len(c.execute("select name from sqlite_master where type='table'").fetchall())==5
+          assert len(c.execute("select name from sqlite_master where type='table'").fetchall())==6
           print('SCHEMA_OK')
           PY
       - name: Rebuild and validate production market signal (read-only)
@@ -28,6 +28,7 @@ jobs:
           export M7_END=$(python -c "import json;print(json.load(open('data/stock_trend.json'))['as_of_date'])")
           node research/export_j1_fz14_signals.cjs
           python personal/export_signal.py
+          python personal/export_close.py
       - name: Compare latest empty-account reference plans
         run: |
           node --input-type=module - <<'JS'
