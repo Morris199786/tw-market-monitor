@@ -1,3 +1,4 @@
+import {costs,normalizeFill} from './costs.mjs';
 import {receiveDividend} from './corporate.mjs';
 import {taipeiClock,confirmClose,processPending} from './settlement.mjs';
 import {remainingOrders,validatePlannedFill} from './progress.mjs';
@@ -53,15 +54,27 @@ export async function handle(req,env){
    if(m==='GET'){const r=await db.prepare('SELECT * FROM accounts WHERE owner=? ORDER BY created_at').bind(owner).all();return json(r.results.map(unpack))}
    if(m==='POST'){
     const b=await body(req);if(typeof b.label!=='string'||!b.label.trim()||b.label.length>60||!['manual','paper'].includes(b.tracking))throw fail('invalid account settings');
-    const state=initial(b.mode,b.capital),id=crypto.randomUUID();
+    const state=initial(b.mode,b.capital),id=crypto.randomUUID();state.costs=costs(b.costs);
     await db.prepare('INSERT INTO accounts(id,owner,label,mode,tracking,state) VALUES(?,?,?,?,?,?)').bind(id,owner,b.label.trim(),b.mode,b.tracking,JSON.stringify(state)).run();
     return json({id,state,revision:0},201)
    }
   }
-  const match=path.match(/^\/api\/accounts\/([a-zA-Z0-9_-]+)(?:\/(plan|fill|flow|ledger|performance|reconcile|dividend|cancelclose|notifications|names))?$/);
+  const match=path.match(/^\/api\/accounts\/([a-zA-Z0-9_-]+)(?:\/(plan|fill|flow|ledger|performance|reconcile|dividend|cancelclose|notifications|names|costs))?$/);
   if(!match)throw fail('not found',404);
   const [,id,action]=match,a=await own(db,id,owner),state=JSON.parse(a.state);
   if(!action&&m==='GET')return json(unpack(a));
+  if(action==='costs'&&m==='POST'){
+   const b=await body(req);if(!validId(b.requestId)||b.revision!==a.revision)throw fail('帳戶已變更，請重新整理',409);
+   if(state.pending_close)throw fail('請先完成待結算帳務',409);
+   let c;try{c=costs(b.costs)}catch(e){throw fail(e.message)}
+   // Do not retroactively change interest on open financing without accrual replay.
+   if(state.positions.some(p=>p.principal>0)&&c.interestRate!==costs(state.costs).interestRate)throw fail('有未清償融資時暫不支援變更利率，避免追溯修改既有利息',409);
+   const next={...state,costs:c,revision:a.revision+1};
+   const r=await db.batch([
+    db.prepare("INSERT INTO ledger(id,account_id,kind,payload,revision) SELECT ?,id,'reconcile',?,? FROM accounts WHERE id=? AND owner=? AND revision=?").bind(b.requestId,JSON.stringify({session:today(),phase:'cost_settings',before:costs(state.costs),after:c}),next.revision,id,owner,a.revision),
+    db.prepare('UPDATE accounts SET state=?,revision=? WHERE id=? AND owner=? AND revision=? AND EXISTS(SELECT 1 FROM ledger WHERE id=? AND account_id=?)').bind(JSON.stringify(next),next.revision,id,owner,a.revision,b.requestId,id)
+   ]);if(r.some(x=>x.meta.changes!==1))throw fail('帳戶已變更，請重新整理',409);return json(unpack(await own(db,id,owner)));
+  }
   if(action==='names'&&m==='GET'){
    const sig=await db.prepare('SELECT payload FROM signals ORDER BY session DESC LIMIT 1').first();const stocks=sig?JSON.parse(sig.payload).stocks:{};return json(Object.fromEntries(Object.entries(stocks).map(([k,v])=>[k,v.name||k])));
   }
@@ -108,7 +121,7 @@ export async function handle(req,env){
     const frozen=await db.prepare('SELECT id,payload FROM plans WHERE account_id=? AND execution_session=? ORDER BY revision LIMIT 1').bind(id,today()).first();
     if(!frozen)throw fail('請先取得並鎖定當日交易計畫，再回報實際成交',409);
     try{validatePlannedFill(JSON.parse(frozen.payload),await fillsFor(db,id,today()),b.fill)}catch(e){throw fail(e.message,409)}
-    planId=frozen.id;
+    b.fill=normalizeFill(state,b.fill);planId=frozen.id;
    }
    const next=action==='dividend'?receiveDividend(state,b.claimId,b.amount,today()):['reconcile','cancelclose'].includes(action)?confirmedState:action==='fill'?applyFill(state,b.fill):performanceFlow(state,b.amount);
    const kind=action==='dividend'?'corporate_action':['reconcile','cancelclose'].includes(action)?'reconcile':action==='fill'?b.fill.side:b.amount>0?'deposit':'withdraw';
