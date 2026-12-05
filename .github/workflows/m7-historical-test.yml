@@ -52,6 +52,7 @@ jobs:
            ("2024-10-21","5469",.92,.8,"2024-10-25")]:
            m.append(dict(date=d,ticker=k,ratio=ratio,cash_per_old_share=cash,cash_pay=pay))
           m.append(dict(date="2023-11-20",ticker="3563",kind="cash",cash_per_old_share=1,cash_pay="2023-12-14"))
+          m.append(dict(date="2023-07-13",ticker="6643",stock_first_tradable="2023-08-16",source="https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=f2bb0418-8079-4dd2-8028-98c64f734cf5"))
           p.write_text(json.dumps(m))
           PY
       - name: Frozen whole-lot test, no publication
