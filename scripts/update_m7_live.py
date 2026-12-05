@@ -46,7 +46,14 @@ def run():
  def equity():return a["cash"]+mv()+recv()-debt()-accrued()
  def ratio():return mv()/debt() if debt()>0 else float("inf")
  def sell(k,f=1,reason="exit"):
-  p=pos[k];q=p["shares"]*f;g=q*p["mark"];cost=fee(g);tax=g*.003;pr=p["principal"]*f;it=p["accrued"]*f
+  p=pos[k]
+  if f<1-1e-10:
+   lots=math.ceil(p["shares"]*f/1000-1e-9) if reason=="opening_cap" else math.floor(p["shares"]*f/1000+1e-9)
+   q=min(p["shares"],lots*1000)
+   if q<=0:return
+   f=q/p["shares"]
+  else:q=p["shares"]
+  g=q*p["mark"];cost=fee(g);tax=g*.003;pr=p["principal"]*f;it=p["accrued"]*f
   a["cash"]+=g-cost-tax-pr-it
   basis=p.get("cost_basis")
   realized=None if basis is None else g-cost-tax-it-basis*f
@@ -122,6 +129,11 @@ def run():
    f=min(1,max(0,(mv()-2.5*equity())/(mv()*(1-2.5*.003399))))
    for k in list(pos):
     if can_sell(k) and f>1e-10:sell(k,f,"opening_cap");excluded.add(k)
+  for k in sorted(list(pos),key=lambda k:(rank.get(k,9999),k),reverse=True):
+   if mv()<=2.5*equity()+1e-8:break
+   if not can_sell(k):continue
+   need=max(0,(mv()-2.5*equity())/(pos[k]["mark"]*(1-2.5*.003399)))
+   sell(k,min(1,math.ceil(need/1000-1e-9)*1000/pos[k]["shares"]),"opening_cap");excluded.add(k)
   eq=equity();assert eq>0 and a["cash"]>=-.01
   candidates=[k for k in sorted(wanted) if k not in pos and k not in excluded and can_buy(k)][:max(0,5-len(pos))]
   unit=eq*goal/5;room=min(max(0,eq*goal-mv()),max(0,(2.5*eq-mv())/(1+2.5*.000399)))
@@ -132,7 +144,11 @@ def run():
    else:hi=mid
   for k in candidates:
    if lo<.01:continue
-   g=lo;b=bars[k];q=g/b["open"];cost=fee(g);name=t["stocks"].get(k,{}).get("name",k)
+   b=bars[k];px=b["open"];lot_value=px*1000
+   lots=min(math.floor(lo/lot_value+1e-9),math.floor(max(0,(2.5*equity()-mv())/(1+2.5*.000399))/lot_value+1e-9))
+   while lots>0 and (lots*lot_value*.4+fee(lots*lot_value)>a["cash"]+1e-8 or mv()+lots*lot_value>2.5*(equity()-fee(lots*lot_value))+1e-8):lots-=1
+   if lots<=0:continue
+   q=lots*1000;g=q*px;cost=fee(g);name=t["stocks"].get(k,{}).get("name",k)
    a["cash"]-=g*.4+cost
    pos[k]=dict(ticker=k,name=name,shares=q,cost_basis=g+cost,mark=b["open"],principal=g*.6,accrued=0,entry_adjusted=b["open"],entry_date=d)
    a["journal"].append(dict(settlement=-(g*.4+cost),realized_pnl=None,date=d,ticker=k,name=name,kind="buy",shares=q,price=b["open"],gross=g,fee=cost,tax=0,principal=g*.6,interest=0))
@@ -149,7 +165,8 @@ def run():
   w,active,good=target(s["score"],active,good,w)
  chosen,stopped,ranked=select(t,universe,pos)
  a["positions"]=list(pos.values());a["equity"]=equity();a["stock_value"]=mv();a["debt"]=debt();a["accrued"]=accrued();a["receivables"]=recv();a["exposure"]=100*mv()/equity();a["maintenance"]=ratio()*100 if debt()>0 else None
- a["next_decision"]=dict(signal_date=d,score=signals[d]["score"],target=w,defensive=active,confirmation=good,desired=chosen,stopped=sorted(stopped),ranked=ranked,candidates=[dict(ticker=k,name=t["stocks"][k]["name"],score=(t["stocks"][k].get("strength") or {}).get("score"),held=k in pos) for k in chosen])
+ a["next_decision"]=dict(signal_date=d,score=signals[d]["score"],target=w,defensive=active,confirmation=good,desired=chosen,stopped=sorted(stopped),ranked=ranked,candidates=[dict(ticker=k,name=t["stocks"][k]["name"],score=(t["stocks"][k].get("strength") or {}).get("score"),reference_price=(t["stocks"][k].get("strength") or {}).get("close"),held=k in pos) for k in chosen])
+ a["rules"]["lot_size"]=1000;a["rules"]["rounding"]="floor"
  if a["status"]=="awaiting_first_open":a["initial_candidates"]=a["next_decision"]["candidates"]
  assert len(chosen)<=5 and all(k in universe for k in chosen) and a["cash"]>=-.01 and a["equity"]>0
  assert abs(a["equity"]-(a["cash"]+a["stock_value"]+a["receivables"]-a["debt"]-a["accrued"]))<.01
