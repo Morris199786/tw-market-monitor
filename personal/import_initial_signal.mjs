@@ -1,10 +1,11 @@
 import fs from 'node:fs';
 import {validateSignal} from './ingest.mjs';
-// Explicit one-time bootstrap for the confirmed 2026-12-07 trading session.
-// Never infer a trading day from weekdays or overwrite an existing signal.
+import {nextTradingDay} from './calendar.mjs';
+// Import only a validated completed snapshot, never overwrite an existing signal.
 const signal=JSON.parse(fs.readFileSync('personal/shared_signal.json','utf8'));
-const execution='2026-12-07';
-if(signal.date!=='2026-12-04')throw Error('Unexpected bootstrap snapshot date');
+const execution=nextTradingDay(signal.date);
+const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+if(!execution||signal.date>today||execution<today)throw Error('Snapshot stale or calendar unavailable');
 validateSignal(signal,execution);
 const {CLOUDFLARE_ACCOUNT_ID:account,CLOUDFLARE_API_TOKEN:token}=process.env;
 if(!account||!token)throw Error('Missing dedicated deployment credentials');
