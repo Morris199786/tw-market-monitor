@@ -20,7 +20,7 @@ jobs:
           import sqlite3
           c=sqlite3.connect(':memory:')
           c.executescript(open('personal/schema.sql').read())
-          assert len(c.execute("select name from sqlite_master where type='table'").fetchall())==6
+          assert len(c.execute("select name from sqlite_master where type='table'").fetchall())==7
           print('SCHEMA_OK')
           PY
       - name: Rebuild and validate production market signal (read-only)
