@@ -19,7 +19,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test personal/*.test.mjs # includes exchange calendar validation
+      - run: node --test personal/*.test.mjs # includes exchange calendar and partial fill validation
       - name: Deploy isolated Worker with push disabled
         working-directory: personal
         env:
