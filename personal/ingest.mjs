@@ -1,3 +1,4 @@
+import {isTradingDay,nextTradingDay} from './calendar.mjs';
 // Server-only import; never accepts financial data from the public client.
 const response=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{'content-type':'application/json','cache-control':'no-store'}});
 const iso=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s+'T00:00:00Z'))&&new Date(s+'T00:00:00Z').toISOString().slice(0,10)===s;
@@ -7,7 +8,7 @@ async function same(a,b){
  const xx=new Uint8Array(x),yy=new Uint8Array(y);let diff=0;for(let i=0;i<xx.length;i++)diff|=xx[i]^yy[i];return diff===0;
 }
 export function validateSignal(s,execution){
- if(!s||s.schema!==1||!iso(s.date)||!iso(execution)||execution<=s.date||Date.parse(execution)-Date.parse(s.date)>10*86400000)throw Error('invalid signal dates');
+ if(!s||!isTradingDay(s.date)||nextTradingDay(s.date)!==execution||s.schema!==1||!iso(s.date)||!iso(execution)||execution<=s.date||Date.parse(execution)-Date.parse(s.date)>10*86400000)throw Error('invalid signal dates');
  if(!Array.isArray(s.scores)||s.scores.length<60||!s.scores.every(Number.isFinite)||!Array.isArray(s.score_dates)||s.score_dates.length!==s.scores.length||s.score_dates.at(-1)!==s.date||!s.score_dates.every((d,i)=>iso(d)&&(!i||d>s.score_dates[i-1])))throw Error('invalid risk history');
  if(!s.stocks||Object.keys(s.stocks).length<100)throw Error('incomplete stock coverage');
  for(const [k,v] of Object.entries(s.stocks))if(!/^\d{4,6}$/.test(k)||!Number.isFinite(v.close)||v.close<=0||typeof v.eligible!=='boolean'||(v.eligible&&!Number.isFinite(v.score)))throw Error('invalid quote');
