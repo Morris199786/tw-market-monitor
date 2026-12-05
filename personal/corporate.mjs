@@ -22,8 +22,42 @@ export function cashEntitlement(account,event,shares){
  a.receivables=(a.receivables||0)+amount;
  const p=a.positions.find(p=>p.ticker===event.ticker);
  if(p&&p.entry_date<event.session){
-  if(p.entry_adjusted<=event.cashPerShare)throw Error('invalid adjusted entry');
-  p.entry_adjusted-=event.cashPerShare;
+  if(!(event.reference>0&&event.previousClose>=event.reference))throw Error('invalid adjusted entry');
+  p.entry_adjusted*=event.reference/event.previousClose;
  }
  return a;
+}
+
+// Only broker-confirmed terms may resolve a detected cash-dividend anomaly.
+// No inference of dividend amount from the price difference alone.
+export function prepareCorporateClose(account,fills,evidence,terms=[]){
+ const session=evidence.session,opening=openingShares(account.positions,fills,session),quotes={};
+ let a=structuredClone(account);
+ if(!Array.isArray(terms)||terms.length>20)throw Error('invalid corporate action terms');
+ const used=new Set();
+ for(const [ticker,shares] of Object.entries(opening)){
+  const q=evidence.quotes[ticker];
+  if(!q||typeof q.corporateAction!=='boolean')throw Error('缺少期初持股官方參考價 '+ticker);
+  if(!q.corporateAction)continue;
+  const e=terms.find(x=>x.ticker===ticker);
+  if(!e||e.brokerConfirmed!==true||e.kind!=='cash'||a.mode!=='cash')throw Error('需核對公司行動 '+ticker+'，請確認券商現金股利條款；其他類型暫停結算');
+  if(!Number.isFinite(e.cashPerShare)||Math.abs(q.previousClose-e.cashPerShare-q.reference)>Math.max(.011,q.previousClose*.00001))throw Error('股利與交易所參考價不符 '+ticker);
+  a=cashEntitlement(a,{...e,session,verified:true,reference:q.reference,previousClose:q.previousClose},shares);
+  used.add(ticker);
+ }
+ if(terms.some(e=>!used.has(e.ticker))||used.size!==terms.length)throw Error('多餘或重複的公司行動條款');
+ for(const p of a.positions){
+  const q=evidence.quotes[p.ticker];
+  if(!q||typeof q.corporateAction!=='boolean')throw Error('缺少官方收盤價 '+p.ticker);
+  if(q.corporateAction&&opening[p.ticker]&&!used.has(p.ticker))throw Error('未核對公司行動 '+p.ticker);
+  quotes[p.ticker]={...q,corporateAction:false};
+ }
+ return {account:a,quotes,opening};
+}
+export function receiveDividend(account,claimId,amount,day){
+ const a=structuredClone(account),c=(a.claims||[]).find(c=>c.id===claimId);
+ if(!c||c.status!=='receivable'||day<c.payDate||!Number.isFinite(amount)||amount<0||amount>c.amount+.01)throw Error('invalid or already settled dividend receipt');
+ a.receivables-=c.amount;a.cash+=amount;
+ c.status='paid';c.received=amount;c.receivedDate=day;
+ a.revision++;return a;
 }
