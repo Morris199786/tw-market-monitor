@@ -20,7 +20,21 @@ jobs:
         with:
           node-version: '22'
       - run: node --test personal/*.test.mjs # includes notification preferences and self-test delivery
-      - name: Deploy isolated Worker with push disabled
+      - name: Verify browser module syntax and referenced DOM IDs
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          html=Path('personal/public/index.html').read_text()
+          script=re.search(r'<script type="module">(.*?)</script>',html,re.S).group(1)
+          Path('/tmp/personal-ui.mjs').write_text(script)
+          ids=re.findall(r'\bid="([^"]+)"',html)
+          assert len(ids)==len(set(ids))
+          refs=re.findall(r"\$\('([^']+)'\)",script)
+          assert set(refs)<=set(ids),set(refs)-set(ids)
+          PY
+          node --check /tmp/personal-ui.mjs
+      - name: Deploy isolated Worker with configured push setting
         working-directory: personal
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
