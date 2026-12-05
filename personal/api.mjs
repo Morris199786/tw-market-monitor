@@ -1,3 +1,4 @@
+import {prepareCorporateClose,receiveDividend} from './corporate.mjs';
 import {remainingOrders,validatePlannedFill} from './progress.mjs';
 import {isTradingDay,nextTradingDay} from './calendar.mjs';
 import {plan} from './engine.mjs';
@@ -43,7 +44,7 @@ export async function handle(req,env){
     return json({id,state,revision:0},201)
    }
   }
-  const match=path.match(/^\/api\/accounts\/([a-zA-Z0-9_-]+)(?:\/(plan|fill|flow|ledger|performance|reconcile))?$/);
+  const match=path.match(/^\/api\/accounts\/([a-zA-Z0-9_-]+)(?:\/(plan|fill|flow|ledger|performance|reconcile|dividend))?$/);
   if(!match)throw fail('not found',404);
   const [,id,action]=match,a=await own(db,id,owner),state=JSON.parse(a.state);
   if(!action&&m==='GET')return json(unpack(a));
@@ -65,7 +66,7 @@ export async function handle(req,env){
    }
    return json({...p,execution_session:s.execution_session,revision:a.revision,locked:false,account_changed:false,progress:remainingOrders(p,[])});
   }
-  if(['fill','flow','reconcile'].includes(action)&&m==='POST'){
+  if(['fill','flow','reconcile','dividend'].includes(action)&&m==='POST'){
    const b=await body(req);if(!validId(b.requestId)||!Number.isInteger(b.revision))throw fail('missing request or revision');
    const existing=await db.prepare('SELECT id FROM ledger WHERE id=? AND account_id=?').bind(b.requestId,id).first();
    if(existing)return json(unpack(a));
@@ -80,9 +81,9 @@ export async function handle(req,env){
     if(state.last_close&&nextTradingDay(state.last_close)!==session)throw fail('有未結算交易日，需先核對歷史資料',409);
     const evidence=await db.prepare('SELECT payload FROM close_evidence WHERE session=?').bind(session).first();
     if(!evidence)throw fail('正式收盤核對資料尚未匯入',409);
-    const data=JSON.parse(evidence.payload),quotes={};
-    for(const p of state.positions){const q=data.quotes[p.ticker];if(!q||q.corporateAction!==false)throw fail('持股除權息狀態尚未驗證，暫停正式結算：'+p.ticker,409);quotes[p.ticker]=q;}
-    settled=settleClose(state,session,quotes,{session,previousSession:state.last_close,complete:true,fillsReconciled:true,taiex:data.taiex,previousTaiex:data.previousTaiex});
+    const data=JSON.parse(evidence.payload);let prepared;
+    try{prepared=prepareCorporateClose(state,await fillsFor(db,id,session),data,b.terms||[])}catch(e){throw fail(e.message,409)}
+    settled=settleClose(prepared.account,session,prepared.quotes,{session,previousSession:state.last_close,complete:true,fillsReconciled:true,taiex:data.taiex,previousTaiex:data.previousTaiex});
    }
    if(action==='fill'){
     if(state.last_close&&state.last_close>=today())throw fail('今日已結算，不可再新增成交',409);
@@ -92,11 +93,11 @@ export async function handle(req,env){
     try{validatePlannedFill(JSON.parse(frozen.payload),await fillsFor(db,id,today()),b.fill)}catch(e){throw fail(e.message,409)}
     planId=frozen.id;
    }
-   const next=action==='reconcile'?settled:action==='fill'?applyFill(state,b.fill):performanceFlow(state,b.amount);
-   const kind=action==='reconcile'?'reconcile':action==='fill'?b.fill.side:b.amount>0?'deposit':'withdraw';
+   const next=action==='dividend'?receiveDividend(state,b.claimId,b.amount,today()):action==='reconcile'?settled:action==='fill'?applyFill(state,b.fill):performanceFlow(state,b.amount);
+   const kind=action==='dividend'?'corporate_action':action==='reconcile'?'reconcile':action==='fill'?b.fill.side:b.amount>0?'deposit':'withdraw';
    // D1 batch is transactional. Conditional INSERT plus conditional UPDATE prevent stale writes.
    const r=await db.batch([
-    db.prepare('INSERT INTO ledger(id,account_id,plan_id,kind,payload,revision) SELECT ?,id,?,?,?,? FROM accounts WHERE id=? AND owner=? AND revision=?').bind(b.requestId,planId,kind,JSON.stringify(action==='reconcile'?{session:today(),confirmed:true,valuation:valuation(next)}:action==='fill'?b.fill:{amount:b.amount}),next.revision,id,owner,a.revision),
+    db.prepare('INSERT INTO ledger(id,account_id,plan_id,kind,payload,revision) SELECT ?,id,?,?,?,? FROM accounts WHERE id=? AND owner=? AND revision=?').bind(b.requestId,planId,kind,JSON.stringify(action==='dividend'?{claimId:b.claimId,amount:b.amount,session:today()}:action==='reconcile'?{session:today(),confirmed:true,terms:b.terms||[],valuation:valuation(next)}:action==='fill'?b.fill:{amount:b.amount}),next.revision,id,owner,a.revision),
     db.prepare('UPDATE accounts SET state=?,revision=? WHERE id=? AND owner=? AND revision=? AND EXISTS(SELECT 1 FROM ledger WHERE id=? AND account_id=?)').bind(JSON.stringify(next),next.revision,id,owner,a.revision,b.requestId,id)
    ]);
    if(r[0].meta.changes!==1||r[1].meta.changes!==1)throw fail('account changed; refresh',409);
