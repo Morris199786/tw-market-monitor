@@ -19,7 +19,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test personal/*.test.mjs # includes LINE Flex and planned-fill prefill UI
+      - run: node --test personal/*.test.mjs # includes streamlined strategy retrieval and daily reconciliation UI
       - name: Verify browser module syntax and referenced DOM IDs
         run: |
           python - <<'PY'
