@@ -1,4 +1,4 @@
-name: M7 whole lot comparison (research only)
+name: M7 initial capital sensitivity (research only)
 on:
   push:
     branches: ['research/m7-whole-lot-20261205']
@@ -33,7 +33,7 @@ jobs:
           run-id: 47292790466
       - run: pip install 'pandas>=2.2,<3' numpy
       - run: node research/export_j1_fz14_signals.cjs
-      - name: Run baseline and two lot variants without publishing
+      - name: Run three initial capitals without publishing
         env:
           M7_END: '2026-12-02'
         run: |
@@ -87,8 +87,16 @@ jobs:
           # Verify all actual buys use integer board lots. Corporate action odd-share
           # residues are allowed only on exit, not as new financed purchases.
           results={}
-          for rounding in ("floor","nearest"):
-           exec(compile(fn,'lot_variant','exec'))
+          rounding="floor"
+          for capital in (20000000,6000000,2000000):
+           # Original simulator normalizes cash to 1; replace every currency conversion and board-lot conversion.
+           import re
+           variant=re.sub(r"\b20000000\b",str(capital),fn)
+           variant=re.sub(r"\b20000\b",str(capital//1000),variant)
+           variant=variant.replace(" journal=[];", " skipped_lots=[];journal=[];")
+           variant=variant.replace("   if lots<=0:continue", "   if lots<=0:\n    skipped_lots.append(dict(date=d,ticker=ks[k],price=float(px),target_gross=float(g*"+str(capital)+"),cash=float(cash*"+str(capital)+"),equity=float(equity()*"+str(capital)+")))\n    continue")
+           variant=variant.replace(" return rec,rows,snapshots,journal,decisions"," rec[\"skipped_lots\"]=len(skipped_lots);rec[\"skipped_unique\"]=len(set(x[\"ticker\"] for x in skipped_lots));rec[\"skipped_details\"]=skipped_lots\n return rec,rows,snapshots,journal,decisions")
+           exec(compile(variant,'lot_variant','exec'))
            res=simulate(*args)
            m,rows,snap,journal,decisions=res
            assert len(rows)==464 and rows[-1][0]=="2026-12-02" and not m["insolvent"],m
@@ -98,14 +106,16 @@ jobs:
            m["non_lot_exit_count"]=sum(abs(t["shares"]/1000-round(t["shares"]/1000))>1e-7 for t in journal if t["kind"]!="buy")
            m["final_equity"]=snap[-1]["equity"]
            m["year2025_final_equity"]=next(x["equity"] for x in snap if x["date"]=="2025-12-31")
-           m["year2025_mdd"]=min(x["equity"]/max([20000000]+[y["equity"] for y in snap[:i+1]])-1 for i,x in enumerate(snap) if x["date"]<="2025-12-31")*100
+           m["year2025_mdd"]=min(x["equity"]/max([capital]+[y["equity"] for y in snap[:i+1]])-1 for i,x in enumerate(snap) if x["date"]<="2025-12-31")*100
            s26=[x for x in snap if x["date"]>="2026-01-01"]
            m["year2026_mdd"]=min(x["equity"]/max([m["year2025_final_equity"]]+[y["equity"] for y in s26[:i+1]])-1 for i,x in enumerate(s26))*100
-           results[rounding]=dict(metrics=m,snapshots=snap,journal=journal)
-           print("LOT_RESULT",rounding,json.dumps(m),flush=True)
-          pathlib.Path('m7_lot_comparison.json').write_text(json.dumps(dict(baseline=base[0],variants=results),ensure_ascii=False))
+           if capital==20000000:assert abs(m["final_equity"]-391529694.97722)<.1,m
+           results[str(capital)]=dict(metrics=m,snapshots=snap,journal=journal,decisions=decisions)
+           print("CAPITAL_RESULT",capital,json.dumps({k:v for k,v in m.items() if k!="skipped_details"}),flush=True)
+           print("SKIPPED",capital,json.dumps(m["skipped_details"]),flush=True)
+          pathlib.Path('m7_capital_comparison.json').write_text(json.dumps(dict(baseline=base[0],variants=results),ensure_ascii=False))
           PY
       - uses: actions/upload-artifact@v4
         with:
-          name: m7-whole-lot-comparison
-          path: m7_lot_comparison.json
+          name: m7-capital-comparison
+          path: m7_capital_comparison.json
