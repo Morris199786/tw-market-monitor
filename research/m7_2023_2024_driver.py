@@ -1,5 +1,6 @@
 import pathlib
 src=pathlib.Path('scripts/rebuild_ai_m7.py').read_text()
+src=src.replace('idx=pd.Series({r["date"]:r["index"] for r in read(P/"market_monitor.json")["raw"] if r.get("index")}).sort_index()','idx=pd.Series(read(pathlib.Path("m7_historical_index.json"))).sort_index()').replace('2024-11-01','2022-11-01').replace('2025-01-02','2023-01-03').replace('2025-12-31','2023-12-29').replace('2026-01-01','2024-01-01').replace('year2025','year2023').replace('year2026','year2024')
 marker='metrics,rows,snapshots,journal,decisions=simulate(p,'
 assert marker in src
 exec(compile(src[:src.index(marker)],'baseline','exec'))
