@@ -1,0 +1,28 @@
+name: M7 personal Cloudflare deployment
+on:
+  push:
+    branches: ['feature/m7-personal']
+    paths: ['.github/workflows/m7-personal-deploy.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: m7-personal-cloudflare
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/feature/m7-personal'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test personal/*.test.mjs
+      - name: Deploy isolated Worker with push disabled
+        working-directory: personal
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: node deploy.mjs
