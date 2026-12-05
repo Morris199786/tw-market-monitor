@@ -1,3 +1,4 @@
+import {remainingOrders,validatePlannedFill} from './progress.mjs';
 import {isTradingDay,nextTradingDay} from './calendar.mjs';
 import {plan} from './engine.mjs';
 import {initial,applyFill} from './ledger.mjs';
@@ -19,6 +20,14 @@ async function body(req){const t=await req.text();if(t.length>32000)throw fail('
 async function own(db,id,owner){const a=await db.prepare('SELECT * FROM accounts WHERE id=? AND owner=?').bind(id,owner).first();if(!a)throw fail('account not found',404);return a}
 const unpack=a=>({id:a.id,label:a.label,mode:a.mode,tracking:a.tracking,enabled:!!a.enabled,revision:a.revision,state:JSON.parse(a.state)});
 function today(){return new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
+async function fillsFor(db,account,session){
+ const rows=await db.prepare("SELECT payload FROM ledger WHERE account_id=? AND kind IN ('buy','sell') AND json_extract(payload,'$.session')=? ORDER BY revision").bind(account,session).all();
+ return rows.results.map(x=>JSON.parse(x.payload));
+}
+async function lockedResult(db,a,saved,session){
+ const p=JSON.parse(saved.payload);
+ return {...p,execution_session:session,revision:saved.revision,locked:true,account_changed:a.revision!==saved.revision,progress:remainingOrders(p,await fillsFor(db,a.id,session))};
+}
 export async function handle(req,env){
  try{
   const u=new URL(req.url),path=u.pathname,m=req.method;
@@ -45,31 +54,34 @@ export async function handle(req,env){
    if(!s||!isTradingDay(s.execution_session)||nextTradingDay(s.session)!==s.execution_session)throw fail('尚無已驗證的下一個交易日計畫，請勿依舊訊號交易',409);
    const saved=await db.prepare('SELECT * FROM plans WHERE account_id=? AND execution_session=? ORDER BY revision LIMIT 1').bind(id,s.execution_session).first();
    // Preview before the execution session. Freeze on the first trading-day request.
-   if(saved)return json({...JSON.parse(saved.payload),execution_session:s.execution_session,revision:saved.revision,locked:true,account_changed:a.revision!==saved.revision});
+   if(saved)return json(await lockedResult(db,a,saved,s.execution_session));
    const p=plan(state,JSON.parse(s.payload));
    if(today()===s.execution_session){
     await db.prepare('INSERT INTO plans(id,account_id,session,execution_session,revision,payload) SELECT ?,id,?,?,revision,? FROM accounts WHERE id=? AND owner=? AND revision=? AND NOT EXISTS(SELECT 1 FROM plans WHERE account_id=? AND execution_session=?)').bind(crypto.randomUUID(),s.session,s.execution_session,JSON.stringify(p),id,owner,a.revision,id,s.execution_session).run();
     const frozen=await db.prepare('SELECT * FROM plans WHERE account_id=? AND execution_session=? ORDER BY revision LIMIT 1').bind(id,s.execution_session).first();
     if(!frozen)throw fail('帳戶已變更，請重新整理',409);
-    return json({...JSON.parse(frozen.payload),execution_session:s.execution_session,revision:frozen.revision,locked:true,account_changed:a.revision!==frozen.revision});
+    return json(await lockedResult(db,a,frozen,s.execution_session));
    }
-   return json({...p,execution_session:s.execution_session,revision:a.revision,locked:false,account_changed:false});
+   return json({...p,execution_session:s.execution_session,revision:a.revision,locked:false,account_changed:false,progress:remainingOrders(p,[])});
   }
   if(['fill','flow'].includes(action)&&m==='POST'){
    const b=await body(req);if(!validId(b.requestId)||!Number.isInteger(b.revision))throw fail('missing request or revision');
    const existing=await db.prepare('SELECT id FROM ledger WHERE id=? AND account_id=?').bind(b.requestId,id).first();
    if(existing)return json(unpack(a));
    if(b.revision!==a.revision)throw fail('account changed; refresh',409);
+   let planId=null;
    if(action==='fill'){
     if(b.fill?.session!==today()||!isTradingDay(today()))throw fail('僅能回報當日交易日實際成交');
-    const frozen=await db.prepare('SELECT id FROM plans WHERE account_id=? AND execution_session=? LIMIT 1').bind(id,today()).first();
+    const frozen=await db.prepare('SELECT id,payload FROM plans WHERE account_id=? AND execution_session=? ORDER BY revision LIMIT 1').bind(id,today()).first();
     if(!frozen)throw fail('請先取得並鎖定當日交易計畫，再回報實際成交',409);
+    try{validatePlannedFill(JSON.parse(frozen.payload),await fillsFor(db,id,today()),b.fill)}catch(e){throw fail(e.message,409)}
+    planId=frozen.id;
    }
    const next=action==='fill'?applyFill(state,b.fill):performanceFlow(state,b.amount);
    const kind=action==='fill'?b.fill.side:b.amount>0?'deposit':'withdraw';
    // D1 batch is transactional. Conditional INSERT plus conditional UPDATE prevent stale writes.
    const r=await db.batch([
-    db.prepare('INSERT INTO ledger(id,account_id,kind,payload,revision) SELECT ?,id,?,?,? FROM accounts WHERE id=? AND owner=? AND revision=?').bind(b.requestId,kind,JSON.stringify(action==='fill'?b.fill:{amount:b.amount}),next.revision,id,owner,a.revision),
+    db.prepare('INSERT INTO ledger(id,account_id,plan_id,kind,payload,revision) SELECT ?,id,?,?,?,? FROM accounts WHERE id=? AND owner=? AND revision=?').bind(b.requestId,planId,kind,JSON.stringify(action==='fill'?b.fill:{amount:b.amount}),next.revision,id,owner,a.revision),
     db.prepare('UPDATE accounts SET state=?,revision=? WHERE id=? AND owner=? AND revision=? AND EXISTS(SELECT 1 FROM ledger WHERE id=? AND account_id=?)').bind(JSON.stringify(next),next.revision,id,owner,a.revision,b.requestId,id)
    ]);
    if(r[0].meta.changes!==1||r[1].meta.changes!==1)throw fail('account changed; refresh',409);
