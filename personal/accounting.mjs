@@ -13,7 +13,7 @@ export function settleClose(account,session,quotes,proof){
  const a=structuredClone(account);
  if(a.last_close===session)return a;
  if(a.last_close&&(!iso(a.last_close)||session<a.last_close||proof.previousSession!==a.last_close))throw Error('missing or out of order session');
- if(a.positions.length&&!a.last_close)throw Error('opening holdings require baseline reconciliation');
+ if(!a.last_close&&a.positions.some(p=>p.entry_date!==session))throw Error('opening holdings require baseline reconciliation');
  for(const p of a.positions){
   const q=quotes[p.ticker];
   if(!q||q.session!==session||!finite(q.close)||q.close<=0||q.corporateAction!==false)throw Error('missing quote or unresolved corporate action '+p.ticker);
@@ -29,6 +29,7 @@ export function settleClose(account,session,quotes,proof){
  a.last_close=session;a.revision++;return a;
 }
 export function performanceFlow(account,amount){
+ if(account.positions.length)throw Error('capital flow requires reconciled valuation');
  if(!finite(amount)||!amount||account.cash+amount<0)throw Error('invalid cash flow');
  const a=structuredClone(account),v=valuation(a),p=a.performance||{unit:1,units:a.contributions,peak:1,mdd:0,curve:[]};
  // Flows at the current reconciled valuation change units, not unit price.
