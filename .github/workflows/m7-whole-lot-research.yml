@@ -91,7 +91,7 @@ jobs:
            exec(compile(fn,'lot_variant','exec'))
            res=simulate(*args)
            m,rows,snap,journal,decisions=res
-           assert len(rows)==464 and rows[-1][0]==END and not m["insolvent"],m
+           assert len(rows)==464 and rows[-1][0]=="2026-12-02" and not m["insolvent"],m
            assert all(abs(t["shares"]/1000-round(t["shares"]/1000))<1e-7 for t in journal if t["kind"]=="buy")
            assert min(x["cash"] for x in snap)>=-.01
            assert all(abs(x["equity"]-(x["cash"]+x["stock_value"]+x["receivables"]-x["debt"]-x["accrued"]))<.01 for x in snap)
