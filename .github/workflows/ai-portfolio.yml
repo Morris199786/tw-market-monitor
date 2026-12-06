@@ -7,6 +7,8 @@ on:
   push:
     paths:
       - '.github/workflows/ai-portfolio.yml'
+      - 'scripts/update_m7_live.py'
+      - 'scripts/strategy/**'
 permissions:
   contents: write
 concurrency:
@@ -31,7 +33,7 @@ jobs:
         run: |
           export M7_END=$(python -c "import json;print(json.load(open('data/stock_trend.json'))['as_of_date'])")
           node research/export_j1_fz14_signals.cjs
-      - name: Advance independent M7 account
+      - name: Advance independent N7 account
         run: python scripts/update_m7_live.py
       - name: Refresh compact benchmark history
         run: |
@@ -53,13 +55,13 @@ jobs:
           (root/'ai_m7_benchmarks.json').write_text(json.dumps(old,ensure_ascii=False,separators=(',',':')))
           print('M7 benchmark sessions',len(rows),'missing OTC',sum(not r.get('otc') for r in rows.values()))
           PY
-      - name: Publish M7 ledger and shared ranking
+      - name: Publish N7 ledger and shared ranking
         run: |
           set -euo pipefail
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add data/ai_m7_live.json data/stock_trend.json data/stock_trend_status.json data/ai_m7_benchmarks.json
           git diff --cached --quiet && exit 0
-          git commit -m 'data: publish M7 live portfolio and heatmap strength'
+          git commit -m 'data: publish N7 live portfolio and heatmap strength'
           git pull --rebase origin main
           git push origin HEAD:main
