@@ -17,11 +17,11 @@ export function applyFill(account,fill){
  if(side==='buy'){
   if(a.mode==='margin'&&shares%1000)throw Error('margin whole lots');
   if(p&&p.entry_date!==session)throw Error('existing position requires reconciliation');
-  if(!p&&a.positions.length>=5)throw Error('five slots');
+  if(!p&&a.positions.length>=(a.mode==='cash'?10:6))throw Error('持股檔數已達上限');
   const principal=a.mode==='margin'?fill.principal:0;
   if(!nonnegative(principal)||principal>gross||gross-principal+commission>a.cash+1e-8)throw Error('cash or principal invalid');
   a.cash-=gross-principal+commission;
-  if(!p){p={ticker,shares:0,entry_date:session,entry_adjusted:price,mark:price,principal:0,interest:0,cost_basis:0};a.positions.push(p)}
+  if(!p){p={ticker,shares:0,entry_date:session,entry_adjusted:price,mark:price,principal:0,interest:0,cost_basis:0,tactical:fill.tactical===true};a.positions.push(p)}
   p.interest_through=session;
   p.entry_adjusted=(p.entry_adjusted*p.shares+price*shares)/(p.shares+shares);
   p.shares+=shares;p.cost_basis+=gross+commission;p.principal+=principal;p.mark=price;
