@@ -84,7 +84,9 @@ def run():
   quotes={}
   for market in ("twse","tpex"):quotes.update(fetch_official_market(d,market))
   for k in relevant:
-   candle=read(P/"daily_k"/(k+".json"))
+   candle_path=P/"daily_k"/(k+".json")
+   if not candle_path.exists() and k not in pos:continue
+   candle=read(candle_path)
    old=next((b for b in reversed(candle["bars"]) if b["time"]==a["date"]),None)
    if old:prev[k]=old["close"]
    if k in pos and k not in prev:raise RuntimeError("missing held prior close "+k)
@@ -120,9 +122,11 @@ def run():
    execution_stocks={}
    for k,v in plan["stocks"].items():
     b=bars.get(k); held=k in pos
-    if not b and not held:continue
+    if not b and not held:
+     execution_stocks[k]={**v,"buyable":False,"sellable":False}
+     continue
     execution_stocks[k]={**v,"close":b["open"] if b else pos[k]["mark"],"buyable":can_buy(k),"sellable":can_sell(k)}
-   account=dict(mode="margin",cash=a["cash"],receivables=recv(),last_close=a["date"],positions=[{**p,"shares":p["shares"],"interest":p["accrued"]} for p in pos.values()])
+   account=dict(mode="margin",cash=a["cash"],receivables=recv(),last_close=a["date"],prior_maintenance=prior if math.isfinite(prior) else None,positions=[{**p,"shares":p["shares"],"interest":p["accrued"]} for p in pos.values()])
    execution=shared_plan(account,dict(date=plan["signal_date"],scores=plan["scores"],stocks=execution_stocks))
    for k in execution["core"]:
     if k in pos:pos[k]["tactical"]=False
@@ -134,6 +138,8 @@ def run():
      a["cash"]-=g*.4+cost
      pos[k]=dict(ticker=k,name=name,shares=q,cost_basis=g+cost,mark=px,principal=g*.6,accrued=0,entry_adjusted=px,entry_date=d,tactical=o.get("tactical",False))
      a["journal"].append(dict(settlement=-(g*.4+cost),realized_pnl=None,date=d,ticker=k,name=name,kind="buy",shares=q,price=px,gross=g,fee=cost,tax=0,principal=g*.6,interest=0,reason=o["reason"],tactical=o.get("tactical",False),model_version="N7"))
+   assert abs(a["cash"]-execution["projected"]["cash"])<.01,"planner cash mismatch"
+   assert abs(equity()-execution["projected"]["equity"])<.01,"planner equity mismatch"
   else:
    for k in sorted(set(pos)-wanted):
     if can_sell(k):sell(k,reason="stop" if k in plan["stopped"] else "rank")
@@ -198,6 +204,7 @@ def run():
  account=dict(mode="margin",cash=a["cash"],receivables=recv(),last_close=d,positions=[{**p,"shares":p["shares"],"interest":p["accrued"]} for p in pos.values()])
  scores=[v["score"] for day,v in sorted(signals.items()) if day<=d]
  preview=shared_plan(account,dict(date=d,scores=scores,stocks=stock_inputs))
+ assert len(preview["core"])<=5 and len(preview["tactical"])<=1
  a["model_version"]="N7"
  a.setdefault("model_upgrade_date",d)
  a["next_decision"].update(model_version="N7",scores=scores,stocks=stock_inputs,preview=preview,desired=preview["desired"],core=preview["core"],tactical=preview["tactical"],candidates=[dict(ticker=k,name=stock_inputs[k]["name"],score=stock_inputs[k]["score"],reference_price=stock_inputs[k]["close"],held=k in pos) for k in preview["desired"]])
