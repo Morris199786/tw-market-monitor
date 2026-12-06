@@ -1,15 +1,6 @@
 name: Daily close update
 
 on:
-  schedule:
-    # Taiwan time: extra runs update ONLY the stock trend data.
-    - cron: "20 0 * * 1-5"
-    - cron: "45 6 * * 1-5"
-    - cron: "15 8 * * 1-5"
-    - cron: "40 10 * * 1-5"
-    # Existing full daily update schedules stay unchanged.
-    - cron: "0 10 * * *"
-    - cron: "20 10 * * *"
   workflow_dispatch:
   push:
     paths:
