@@ -200,7 +200,8 @@ export async function handle(req,env){
     const frozen=await db.prepare('SELECT id,payload FROM plans WHERE account_id=? AND execution_session=? ORDER BY revision LIMIT 1').bind(id,today()).first();
     if(!frozen)throw fail('請先取得並鎖定當日交易計畫，再回報實際成交',409);
     try{validatePlannedFill(JSON.parse(frozen.payload),await fillsFor(db,id,today()),b.fill)}catch(e){throw fail(e.message,409)}
-    b.fill=normalizeFill(state,b.fill);planId=frozen.id;
+    const planned=JSON.parse(frozen.payload).orders.find(o=>o.ticker===b.fill.ticker&&o.side===b.fill.side);
+    b.fill=normalizeFill(state,{...b.fill,tactical:b.fill.side==='buy'&&planned?.tactical===true});planId=frozen.id;
    }
    let next=action==='dividend'?receiveDividend(state,b.claimId,b.amount,today()):['reconcile','cancelclose'].includes(action)?confirmedState:action==='fill'?applyFill(state,b.fill):performanceFlow(state,b.amount);
    if(action==='fill')next=appendEvent(state,next,today(),{kind:'fill',id:b.requestId,fill:b.fill});
