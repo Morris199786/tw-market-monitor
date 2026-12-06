@@ -17,7 +17,7 @@ function compare(a, historical=false){
  if(!base)return '<p class="m7-muted">同期指數資料尚未載入。</p>';
  const byDate=new Map(rows.map(r=>[r.date,r]));
  const points=[{date:base.date,m7:0,taiex:0,otc:0},...(a.curve||[]).filter(p=>p.date>base.date&&p.date<=end).map(p=>{const b=byDate.get(p.date);return {date:p.date,m7:(p.equity/a.initial-1)*100,taiex:b?.taiex>0?(b.taiex/base.taiex-1)*100:null,otc:b?.otc>0?(b.otc/base.otc-1)*100:null}})];
- const keys=['m7','taiex','otc'],names=[(a.model_version||'M7')+'策略','加權指數','櫃買指數'],colors=['#397cda','#d09032','#15968a'];
+ const keys=['m7','taiex','otc'],names=['N7 融資策略','加權指數','櫃買指數'],colors=['#397cda','#d09032','#15968a'];
  const last=points.at(-1),summary='<div class="m7-compare-kpis">'+keys.map((k,i)=>'<div><span style="color:'+colors[i]+'">●</span> '+names[i]+'<strong>'+pct(last[k])+'</strong></div>').join('')+'</div>';
  if(points.length<2)return '<div class="m7-compare"><h3>'+(historical?'歷史同期績效':'正式帳戶同期績效')+'</h3>'+summary+'<p class="m7-muted">基準 '+esc(base.date)+' 收盤 · 等待首個交易日結算</p></div>';
  const W=640,H=265,L=62,R=12,T=12,B=34;
@@ -48,7 +48,7 @@ function tradeLedger(a){
  let h='<div class="m7-trades"><div class="m7-trade-heading"><h3>交易明細</h3><span class="m7-muted">'+list.length+'筆</span></div><div class="m7-trade-filters"><select aria-label="交易期間" data-m7-trade-period>'+options([['all','全部期間'],['3','近3個有交易日'],['10','近10個有交易日'],['20','近20個有交易日']],tradePeriod)+'</select><select aria-label="交易類型" data-m7-trade-side>'+options([['all','全部交易'],['buy','融資買進'],['sell','融資賣出／減碼']],tradeSide)+'</select></div><div class="m7-trade-summary"><div><small>總應收付</small><strong class="'+tone(sum)+'">'+signedMoney(sum)+'</strong></div><div><small>已實現損益</small><strong class="'+tone(net)+'">'+(sales.length?signedMoney(net):'—')+'</strong></div><div class="m7-trade-interest"><button data-m7-interest="with" aria-pressed="'+(tradeInterest==='with')+'">含息</button><button data-m7-interest="without" aria-pressed="'+(tradeInterest==='without')+'">不含息</button></div></div><div class="m7-trade-labels m7-trade-grid"><span>日期</span><span>股票</span><span>價格／股數</span><span>應收付／損益</span><span></span></div>';
  if(!list.length)h+='<p class="m7-empty">尚無符合條件的成交紀錄。</p>';
  for(const t of list){
-  const buy=t.kind==='buy',p=pnl(t),sett=settlement(t),parts=String(t.date).split('-'),action=buy?'融資買進':t.kind==='trim'?'融資減碼':'融資賣出';
+  const buy=t.kind==='buy',p=pnl(t),sett=settlement(t),parts=String(t.date).split('-'),action=(t.principal>0?'資':'現')+(buy?'買':'賣')+(t.kind==='trim'?'（減碼）':'');
   const reason=({stop:'停損',rank:'換股',maintenance:'維持率調整',market_trim:'風險水位減碼',opening_cap:'曝險上限',exit:'出場'})[t.reason]||'—';
   h+='<details class="m7-trade-row"><summary class="m7-trade-grid"><span class="m7-trade-date">'+esc(parts[0])+'/<br>'+esc(parts.slice(1).join('/'))+'</span><span class="m7-trade-stock"><strong>'+esc(t.name||t.ticker)+'</strong><small>'+esc(t.ticker)+'</small><span class="'+(buy?'m7-up':'m7-down')+'">'+action+'</span></span><span class="m7-trade-numbers"><strong>'+price(t.price)+'</strong><small>'+shareText(t.shares)+'股</small></span><span class="m7-trade-numbers"><strong>'+signedMoney(sett)+'</strong><small class="'+tone(p)+'">'+(buy?'—':signedMoney(p))+'</small></span><span class="m7-trade-chevron" aria-hidden="true">⌄</span></summary><div class="m7-trade-details">'+table(['項目','金額／說明'],[['成交總額',money(t.gross)],['手續費',money(t.fee)],['證交稅',money(t.tax)],[buy?'新增融資本金':'償還融資本金',money(t.principal)],['支付融資利息',money(t.interest)],['交割應收付',signedMoney(sett)],['已實現損益',buy?'—':signedMoney(p)],['交易原因',buy?'新建倉':reason]])+'</div></details>';
  }
@@ -69,7 +69,7 @@ function inventory(a){
  if(!items.length)h+='<p class="m7-empty">尚未建倉，等待下一交易日開盤模擬成交。</p>';
  for(const x of items){
   const p=x.p,avg=x.basis!==null&&p.shares>0?x.basis/p.shares:null;
-  h+='<details class="m7-trade-row"><summary class="m7-inv-grid"><span class="m7-trade-stock"><strong>'+esc(p.name||p.ticker)+'</strong><small>'+esc(p.ticker)+'</small><span class="m7-up">資買</span></span><span class="m7-trade-numbers"><strong>'+price(p.mark)+'</strong><small>'+price(avg)+'</small></span><span class="m7-trade-numbers"><strong>'+shareText(p.shares)+'</strong></span><span class="m7-trade-numbers"><strong class="'+tone(x.pnl)+'">'+signedMoney(x.pnl)+'</strong><small class="'+tone(x.rate)+'">'+pct(x.rate)+'</small></span><span class="m7-trade-chevron">⌄</span></summary><div class="m7-trade-details">'+table(['項目','數值'],[['建倉日期',esc(p.entry_date)],['股票市值',money(x.value)],['買入總成本（含手續費）',amount(x.basis)],['自備成本',amount(x.own)],['融資本金',money(p.principal)],['未支付融資利息',money(p.accrued)],['預估賣出費稅',money(x.exitFee+x.exitTax)],['個股維持率',p.principal>0?pct(x.value/p.principal*100):'—']])+'</div></details>';
+  h+='<details class="m7-trade-row"><summary class="m7-inv-grid"><span class="m7-trade-stock"><strong>'+esc(p.name||p.ticker)+'</strong><small>'+esc(p.ticker)+'</small><span class="m7-up">'+(p.principal>0?'資買':'現買')+'</span></span><span class="m7-trade-numbers"><strong>'+price(p.mark)+'</strong><small>'+price(avg)+'</small></span><span class="m7-trade-numbers"><strong>'+shareText(p.shares)+'</strong></span><span class="m7-trade-numbers"><strong class="'+tone(x.pnl)+'">'+signedMoney(x.pnl)+'</strong><small class="'+tone(x.rate)+'">'+pct(x.rate)+'</small></span><span class="m7-trade-chevron">⌄</span></summary><div class="m7-trade-details">'+table(['項目','數值'],[['建倉日期',esc(p.entry_date)],['股票市值',money(x.value)],['買入總成本（含手續費）',amount(x.basis)],['自備成本',amount(x.own)],['融資本金',money(p.principal)],['未支付融資利息',money(p.accrued)],['預估賣出費稅',money(x.exitFee+x.exitTax)],['個股維持率',p.principal>0?pct(x.value/p.principal*100):'—']])+'</div></details>';
  }
  return h+'<p class="m7-muted m7-trade-note">均價含買進手續費；未實現損益預扣賣出費稅，報酬率以自備成本計算。含息另扣未支付融資利息，不含另列股利。</p></div>';
 }
@@ -92,12 +92,12 @@ function draw(){
     const buy=o.side==='buy';
     state.set(o.ticker,(state.get(o.ticker)||0)+(buy?1:-1)*o.gross);
     if(buy){total+=o.gross;principal+=o.principal;down+=o.gross-o.principal}else sales+=o.gross;
-    const label=(buy?'買入':'賣出')+' '+shareText(o.shares/1000)+' 張（'+(reason[o.reason]||esc(o.reason))+'）';
+    const label=(o.principal>0?'資':'現')+(buy?'買':'賣')+' '+shareText(o.shares/1000)+' 張'+(o.reason==='entry'||o.reason==='tactical_entry'?'':'（'+(reason[o.reason]||esc(o.reason))+'）');
     actions.set(o.ticker,[...(actions.get(o.ticker)||[]),label]);
    }
    const names=new Map([...positions,...candidates].map(x=>[x.ticker,x.name]));
    const rows=[...new Set([...positions.map(x=>x.ticker),...p.desired,...actions.keys()])].map(k=>[esc(k+' '+(names.get(k)||n.stocks?.[k]?.name||'')),p.core.includes(k)?'核心':p.tactical.includes(k)?'戰術':'—',actions.get(k)?.join('／')||(state.get(k)>0?'續抱':'未建倉'),pct(p.projected.stock>0?Math.max(0,state.get(k)||0)/p.projected.stock*100:0)]);
-   body='<h3>下一交易日交易計畫 · N7</h3><p class="m7-muted">訊號日 '+esc(n.signal_date)+' · 收盤價預估，實際依開盤重算</p><div class="m7-metrics">'+metric('預計買入',money(total))+metric('預計賣出／減碼',money(sales))+metric('新增自備款',money(down))+metric('新增融資',money(principal))+metric('交易前現金',money(cash))+metric('預估交易後現金',money(p.projected.cash))+'</div>'+table(['股票','角色','操作','持股占比'],rows)+'<p class="m7-muted">直接使用正式交易引擎的預估計畫；實際成交受開盤價格、漲跌停及現金限制影響。</p>';
+   body='<h3>下一交易日交易計畫 · N7 融資版</h3><p class="m7-muted">訊號日 '+esc(n.signal_date)+' · 收盤價預估，實際依開盤重算</p><div class="m7-metrics">'+metric('預計買入',money(total))+metric('預計賣出／減碼',money(sales))+metric('新增自備款',money(down))+metric('新增融資',money(principal))+metric('交易前現金',money(cash))+metric('預估交易後現金',money(p.projected.cash))+'</div>'+table(['股票','角色','操作','持股占比'],rows)+'<p class="m7-muted">直接使用正式交易引擎的預估計畫；實際成交受開盤價格、漲跌停及現金限制影響。</p>';
   }
  }
  if(tab==='trades')body=tradeLedger(a);
@@ -107,14 +107,14 @@ function draw(){
   body='<h3>N7／C6 歷史回測</h3><p class="m7-muted">回測與正式模擬帳戶獨立，未套用成交量限制。'+esc(h?.start||'')+' ～ '+esc(h?.end||'')+'</p>';
   if(!rs.length)body+='<p>新版績效資料尚未載入。</p>';
   else{
-   const labels=rs.map(r=>r.model+' '+money(r.capital/10000)+'萬');
+   const labels=rs.map(r=>r.model+(r.model==='N7'?' 融資版':' 現金版')+' '+money(r.capital/10000)+'萬');
    body+=table(['模型／本金','累積淨報酬','最大回撤','夏普比率'],rs.map((r,i)=>[labels[i],pct(r.metrics.ret),pct(r.metrics.dd),r.metrics.sharpe.toFixed(3)]));
    body+='<h3>逐年績效</h3>'+table(['年度',...labels],Object.keys(rs[0].metrics.annual).map(y=>[y,...rs.map(r=>pct(r.metrics.annual[y]?.ret))]));
    body+='<h3>交易成本與風險</h3>'+table(['模型／本金','交易費稅','融資利息','正報酬年數'],rs.map((r,i)=>[labels[i],money(r.metrics.fees),money(r.metrics.interest),String(r.metrics.positive_years)]));
    body+='<p class="m7-muted">加權指數同期價格報酬 '+pct(rs[0].metrics.benchmark_total)+'。歷史股票池可能有存續偏差；部分歷史行情及公司行為仍待核實。長期複利未計成交量容量限制，不代表可實現報酬。</p>';
   }
  }
- root.innerHTML='<div class="m7-head"><div><p>訊號 '+esc(a.date)+' · '+(a.status==='awaiting_first_open'?'等待首次開盤':'正式模擬運作')+'</p></div><a href="./strategy-guide.html" target="_blank" rel="noopener">策略說明 ↗</a></div><div class="m7-metrics">'+kpis+'</div><div class="m7-forward-summary">'+(tab==='performance'?'':compare(a))+'</div><div class="m7-tabs" role="tablist">'+[['hold','持倉與帳務'],['plan','下次名單'],['trades','交易紀錄'],['performance','同期績效'],['history','歷史回測']].map(([id,label])=>'<button role="tab" aria-selected="'+(id===tab)+'" data-m7-tab="'+id+'">'+label+'</button>').join('')+'</div><div class="m7-panel">'+body+'</div><details class="m7-rules"><summary>N7 融資策略規則</summary><p>股票池僅市場熱力圖；5、10、20日正報酬且勝過加權指數、距21日高點不超過12.5%，價格動能85%＋量能15%。核心5檔、戰術最多1檔；解除防禦後20個交易日內，若目標與實際曝險差距達20個百分點，可使用剩餘額度增持戰術股，單檔上限為核心配置的1.25倍。目標下降或核心換股資金不足時優先退出較弱戰術股。跌出前五仍可依15日相對強度與距高點22.5%條件續抱；原始進場價下跌超過15%停損。</p><p>一般目標100%，低風險最高200%，風險≥70進入25%防禦；連續3日低於50才解除，每日目標上調最多25個百分點。分數≥55且曝險超過目標40個百分點時主動減碼。新建倉60%融資，限整張買入、不足一張不買；一般減碼捨去、強制曝險減碼進位。手續費0.0399%最低20元、賣出稅0.3%、年息6.25%，零滑價。歷史績效不代表未來。</p></details>';
+ root.innerHTML='<div class="m7-model-status"><strong>目前使用：N7 融資版</strong><span>核心5檔＋戰術最多1檔 · 網站正式模擬帳戶</span></div><div class="m7-head"><div><p>訊號 '+esc(a.date)+' · '+(a.status==='awaiting_first_open'?'等待首次開盤':'正式模擬運作')+'</p></div><a href="./strategy-guide.html" target="_blank" rel="noopener">完整策略說明 ↗</a></div><div class="m7-metrics">'+kpis+'</div><div class="m7-forward-summary">'+(tab==='performance'?'':compare(a))+'</div><div class="m7-tabs" role="tablist">'+[['hold','持倉與帳務'],['plan','下次名單'],['trades','交易紀錄'],['performance','同期績效'],['history','歷史回測']].map(([id,label])=>'<button role="tab" aria-selected="'+(id===tab)+'" data-m7-tab="'+id+'">'+label+'</button>').join('')+'</div><div class="m7-panel">'+body+'</div><details class="m7-rules"><summary>N7 融資策略規則</summary><p>股票池僅市場熱力圖；5、10、20日正報酬且勝過加權指數、距21日高點不超過12.5%，價格動能85%＋量能15%。核心5檔、戰術最多1檔；解除防禦後20個交易日內，若目標與實際曝險差距達20個百分點，可使用剩餘額度增持戰術股，單檔上限為核心配置的1.25倍。目標下降或核心換股資金不足時優先退出較弱戰術股。跌出前五仍可依15日相對強度與距高點22.5%條件續抱；原始進場價下跌超過15%停損。</p><p>一般目標100%，低風險最高200%，風險≥70進入25%防禦；連續3日低於50才解除，每日目標上調最多25個百分點。分數≥55且曝險超過目標40個百分點時主動減碼。新建倉60%融資，限整張買入、不足一張不買；一般減碼捨去、強制曝險減碼進位。手續費0.0399%最低20元、賣出稅0.3%、年息6.25%，零滑價。歷史績效不代表未來。</p></details><details class="m7-rules"><summary>C6 現金策略規則</summary><p>沿用相同 J1 強勢股排名與核心5檔續抱、15%停損規則，最多另持有5檔戰術股。全額現金交易、不融資，可買賣零股；正常目標水位80–100%，40分以下為100%，70分觸發25%防禦。連續3日低於50解除，每日目標上調最多50個百分點。</p><p>解除防禦後20個交易日內，目標與原持股曝險差距至少20個百分點且核心配置符合條件時，剩餘額度均分至合格戰術股。核心換股資金不足時按較早建倉順序退出戰術股，核心預留估算為配置額75%。分數達40且曝險超過目標40個百分點時減碼；預設手續費0.0399%最低20元、賣出稅0.3%，無融資利息。</p><p>網站正式模擬帳戶目前採 N7 融資版；C6 現金版可在<a href="https://liff.line.me/2013012923-nYuE7evg">個人策略 Tool</a>使用，兩版歷史績效均可於歷史回測查看。</p></details>';
  const period=root.querySelector('[data-m7-trade-period]');if(period)period.onchange=()=>{tradePeriod=period.value;draw()};
  const side=root.querySelector('[data-m7-trade-side]');if(side)side.onchange=()=>{tradeSide=side.value;draw()};
  root.querySelectorAll('[data-m7-inv-interest]').forEach(b=>b.onclick=()=>{inventoryInterest=b.dataset.m7InvInterest;draw()});
