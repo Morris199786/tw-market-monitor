@@ -1,0 +1,98 @@
+name: M7 2021-2022 raw data foundation
+on:
+  push:
+    branches: ['research/m7-whole-lot-20261205']
+    paths: ['.github/workflows/m7-2021-2022-raw.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  market:
+    strategy:
+      fail-fast: false
+      matrix:
+        market: [twse, tpex]
+        year: ['2020','2021','2022']
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/cache@v4
+        with:
+          path: research_market_cache
+          key: m7-2021-2022-raw-v1-${{ matrix.market }}-${{ matrix.year }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: m7-2021-2022-raw-v1-${{ matrix.market }}-${{ matrix.year }}-
+      - run: pip install requests
+      - run: python -m py_compile research/m7_2021_2022_fetch.py
+      - run: python research/m7_2021_2022_fetch.py ${{ matrix.market }}
+        env:
+          M7_YEAR: ${{ matrix.year }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m7-early-raw-${{ matrix.market }}-${{ matrix.year }}
+          path: research_market_cache/
+          retention-days: 90
+  risk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sed -i "s/d>='2024-11-01'/d>='2020-11-01'/" research/export_j1_fz14_signals.cjs
+          sed -i "s@const breadth=b.series.all;@const history=read('data/history/monitor-breadth-2008-2023.json');const breadth=history.all.concat(b.series.all);@" research/export_j1_fz14_signals.cjs
+          M7_END=2022-12-30 node research/export_j1_fz14_signals.cjs
+          python - <<'PY'
+          import json,pathlib
+          p=pathlib.Path('data')
+          old=json.loads((p/'history/monitor-funds-2008-2023.json').read_text())
+          cur=json.loads((p/'market_monitor.json').read_text())
+          rows={r['date']:r['index'] for r in (old if isinstance(old,list) else old['rows'])+cur['raw'] if r.get('index') and '2020-11-01'<=r['date']<='2022-12-30'}
+          sig=json.loads(pathlib.Path('fz14_research_signals.json').read_text())
+          ds=sorted(rows); assert ds[0]=='2020-11-02' and ds[-1]=='2022-12-30'
+          need=[ds[i-1] for i,d in enumerate(ds) if i and d>='2021-01-04']
+          missing=[d for d in need if d not in sig or not sig[d].get('ready')]
+          print('RISK_COVERAGE',len(need),'missing or not ready',missing,flush=True)
+          print('BENCHMARK',rows['2020-12-31'],rows['2021-12-30'],rows['2022-12-30'],flush=True)
+          pathlib.Path('m7_historical_index.json').write_text(json.dumps(rows))
+          pathlib.Path('m7_risk_missing.json').write_text(json.dumps(missing))
+          assert not missing,missing
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m7-early-risk
+          path: |
+            fz14_research_signals.json
+            m7_historical_index.json
+            m7_risk_missing.json
+          retention-days: 90
+  corporate:
+    needs: market
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: m7-early-raw-*
+          merge-multiple: true
+          path: research_market_cache
+      - run: pip install requests beautifulsoup4 'pandas>=2.2,<3' numpy
+      - run: python -m py_compile research/m7_2021_2022_corporate_audit.py research/m7_2021_2022_reconcile.py
+      - run: python research/m7_2021_2022_corporate_audit.py
+      - run: python research/m7_2021_2022_reconcile.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m7-early-corporate-evidence
+          path: |
+            foundation_audit/
+            foundation_reconcile/
+          retention-days: 90
