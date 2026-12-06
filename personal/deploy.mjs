@@ -39,3 +39,15 @@ console.log('D1_SCHEMA_OK');
 wr('deploy');
 console.log('PERSONAL_DEPLOY_OK push='+cfg.vars.ENABLE_PUSH);
 
+ // Only future, unexecuted and never-delivered legacy plans may be discarded.
+ const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+ const predicate="execution_session > ? AND COALESCE(json_extract(payload,'$.model_version'),'') NOT IN ('N7','C6')";
+ const safe=" AND NOT EXISTS(SELECT 1 FROM deliveries WHERE plan_id=plans.id) AND NOT EXISTS(SELECT 1 FROM delivery_slots WHERE plan_id=plans.id) AND NOT EXISTS(SELECT 1 FROM ledger WHERE plan_id=plans.id)";
+ const query=async(sql,params=[today])=>(await cf('/d1/database/'+db.uuid+'/query','POST',{sql,params})).result[0];
+ const before=await query("SELECT COUNT(*) AS n FROM plans WHERE "+predicate);
+ const removed=await query("DELETE FROM plans WHERE "+predicate+safe);
+ const remaining=await query("SELECT COUNT(*) AS n FROM plans WHERE "+predicate);
+ console.log('LEGACY_FUTURE_PLAN_AUDIT',JSON.stringify({date:today,before:before.results[0].n,removed:removed.meta.changes,protected:remaining.results[0].n}));
+ if(remaining.results[0].n!==0)throw Error('Protected legacy future plan exists; manual reconciliation required');
+
+
