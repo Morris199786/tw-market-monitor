@@ -64,7 +64,7 @@ export async function handle(req,env){
     return json({id,state,revision:0},201)
    }
   }
-  const match=path.match(/^\/api\/accounts\/([a-zA-Z0-9_-]+)(?:\/(plan|fill|flow|ledger|performance|reconcile|dividend|cancelclose|notifications|names|costs|edit|profile))?$/);
+  const match=path.match(/^\/api\/accounts\/([a-zA-Z0-9_-]+)(?:\/(plan|fill|flow|ledger|performance|reconcile|dividend|cancelclose|notifications|names|costs|edit|profile|opening))?$/);
   if(!match)throw fail('not found',404);
   const [,id,action]=match,a=await own(db,id,owner),state=JSON.parse(a.state);
   if(!action&&m==='GET')return json(unpack(a));
@@ -103,6 +103,21 @@ export async function handle(req,env){
     db.prepare("INSERT INTO ledger(id,account_id,kind,payload,revision) SELECT ?,id,'reconcile',?,? FROM accounts WHERE id=? AND owner=? AND revision=?").bind(b.requestId,JSON.stringify({session:today(),phase:'cost_settings',before:costs(state.costs),after:c}),next.revision,id,owner,a.revision),
     db.prepare('UPDATE accounts SET state=?,revision=? WHERE id=? AND owner=? AND revision=? AND EXISTS(SELECT 1 FROM ledger WHERE id=? AND account_id=?)').bind(JSON.stringify(next),next.revision,id,owner,a.revision,b.requestId,id)
    ]);if(r.some(x=>x.meta.changes!==1))throw fail('帳戶已變更，請重新整理',409);return json(unpack(await own(db,id,owner)));
+  }
+  if(action==='opening'&&m==='GET'){
+   const clock=taipeiClock(),session=clock.session,ticker=u.searchParams.get('ticker');
+   if(!/^\d{4,6}$/.test(ticker||'')||!isTradingDay(session)||clock.minute<540)return json({price:null,session});
+   const frozen=await db.prepare('SELECT payload FROM plans WHERE account_id=? AND execution_session=? ORDER BY revision LIMIT 1').bind(id,session).first();
+   if(!frozen||!JSON.parse(frozen.payload).orders.some(o=>o.ticker===ticker))return json({price:null,session});
+   try{
+    const url=new URL('https://mis.twse.com.tw/stock/api/getStockInfo.jsp');
+    url.search=new URLSearchParams({ex_ch:'tse_'+ticker+'.tw|otc_'+ticker+'.tw',json:'1',delay:'0'});
+    const r=await fetch(url,{headers:{accept:'application/json',referer:'https://mis.twse.com.tw/stock/index.jsp'},signal:AbortSignal.timeout(5000)});
+    if(!r.ok)return json({price:null,session});
+    const data=await r.json(),rows=(data.msgArray||[]).filter(q=>q.c===ticker&&['tse','otc'].includes(q.ex)&&q.d===session.replaceAll('-','')&&Number(q.o)>0&&Number.isFinite(Number(q.o)));
+    if(rows.length!==1)return json({price:null,session});
+    return json({price:Number(rows[0].o),session,source:'TWSE MIS'});
+   }catch{return json({price:null,session})}
   }
   if(action==='names'&&m==='GET'){
    const sig=await db.prepare('SELECT payload FROM signals ORDER BY session DESC LIMIT 1').first();const stocks=sig?JSON.parse(sig.payload).stocks:{};return json(Object.fromEntries(Object.entries(stocks).map(([k,v])=>[k,v.name||k])));
