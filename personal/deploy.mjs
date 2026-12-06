@@ -27,8 +27,11 @@ const columns=await cf('/d1/database/'+db.uuid+'/query','POST',{sql:'PRAGMA tabl
 if(!columns.result[0].results.some(column=>column.name==='push_slot')){
  wr('d1','execute',name,'--remote','--command',"ALTER TABLE accounts ADD COLUMN push_slot TEXT NOT NULL DEFAULT 'morning' CHECK(push_slot IN ('morning','evening'))");
 }
-const audit=await cf('/d1/database/'+db.uuid+'/query','POST',{sql:"SELECT name FROM sqlite_master WHERE type='table' AND name IN ('accounts','signals','plans','ledger','deliveries','close_evidence','notification_tests') ORDER BY name"});
-if(audit.result[0].results.length!==7)throw Error('D1_SCHEMA_INCOMPLETE');
+if(!columns.result[0].results.some(column=>column.name==='push_both')){
+ wr('d1','execute',name,'--remote','--command',"ALTER TABLE accounts ADD COLUMN push_both INTEGER NOT NULL DEFAULT 0 CHECK(push_both IN (0,1))");
+}
+const audit=await cf('/d1/database/'+db.uuid+'/query','POST',{sql:"SELECT name FROM sqlite_master WHERE type='table' AND name IN ('accounts','signals','plans','ledger','deliveries','close_evidence','notification_tests','delivery_slots') ORDER BY name"});
+if(audit.result[0].results.length!==8)throw Error('D1_SCHEMA_INCOMPLETE');
 console.log('D1_SCHEMA_OK');
 wr('deploy');
 console.log('PERSONAL_DEPLOY_OK push='+cfg.vars.ENABLE_PUSH);
