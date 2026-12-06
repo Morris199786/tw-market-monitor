@@ -2085,11 +2085,8 @@ const pageUpdateConfig = {
   },
 
   ai: {
-    label:
-      "每日 18:00",
-
-    file:
-      "./data/ai_picks.json"
+    label: "交易日收盤後及開盤前",
+    file: "./data/ai_m7_live.json"
   },
 
   reports: {
@@ -2229,7 +2226,7 @@ async function setupPageUpdateMeta(
 
     <span>
       <b>
-        最後更新
+        ${id === "ai" ? "最新訊號日" : "最後更新"}
       </b>
 
       ${
