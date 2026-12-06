@@ -12,23 +12,34 @@ def save(a):
     tmp.write_text(json.dumps(a,ensure_ascii=False,separators=(',',':'),allow_nan=False)+'\n',encoding='utf-8')
     tmp.replace(DEST)
 def live(data):
-    a=load(); day=data['as_of_date']; m=data['strength_model']
-    if m['as_of_date']!=day or m['model']!='G1_V30' or not m['valid']: raise ValueError('Invalid strength snapshot')
+    a=load(); day=data['as_of_date']; m=data['strength_model']; model=m['model']
+    if data.get('price_mode')!='completed_close' or m['as_of_date']!=day or model not in ('G1_V30','M7') or not m['valid']:
+        raise ValueError('Invalid strength snapshot')
     heat=read(ROOT/'data/sectors.json')
     ids=sorted({str(s['ticker']) for g in heat['sectors'] for s in g['stocks']})
     picks=[]
     for k in ids:
-        s=data['stocks'].get(k,{})
-        x=s.get('strength') or {}
+        stock=data['stocks'].get(k,{})
+        x=stock.get('strength') or {}
         if x.get('eligible') is not True: continue
-        v=s['returns_by_period']
-        if not all(len(v[str(p)])==p and all(isinstance(z,(int,float)) and math.isfinite(z) for z in v[str(p)]) for p in (5,10,20)): continue
-        picks.append({'ticker':k,'name':s['name'],'score':x['score'],'returns_pct':[v[str(p)][-1] for p in (5,10,20)],'gap_pct':(100+v['20'][-1])/(100+max(0,*v['20']))*100-100,'volume_ratio':x['volume_ratio']})
+        v=stock['returns_by_period']
+        if not all(len(v[str(p)])==p and all(isinstance(z,(int,float)) and math.isfinite(z) for z in v[str(p)]) for p in (5,10,20)):
+            raise ValueError('Invalid eligible return series: '+k)
+        if not all(isinstance(x.get(key),(int,float)) and math.isfinite(x[key]) for key in ('score','volume_ratio')):
+            raise ValueError('Invalid eligible score: '+k)
+        gap=(x['near_high']-1)*100 if model=='M7' else (100+v['20'][-1])/(100+max(0,*v['20']))*100-100
+        picks.append({'ticker':k,'name':stock['name'],'score':x['score'],'returns_pct':[v[str(p)][-1] for p in (5,10,20)],'gap_pct':gap,'volume_ratio':x['volume_ratio']})
     picks.sort(key=lambda x:(-x['score'],x['ticker']))
-    if day not in a['live']:
-        a['live'][day]={'model':m['model'],'recorded_at':data['updated_at'],'universe':ids,'ranking_universe':sorted(data['stocks']),'valid':m['valid'],'picks':picks}
+    if model=='M7':
+        if len(ids)!=m['universe'] or sum(data['stocks'].get(k,{}).get('strength') is not None for k in ids)!=m['valid'] or len(picks)!=m['eligible']:
+            raise ValueError('M7 archive coverage mismatch')
+        target=a.setdefault('models',{}).setdefault('M7',{'parameters':{'returns_days':[5,10,20],'momentum_weights':[.25,.35,.40],'momentum_rank_weight':.85,'volume_rank_weight':.15,'max_distance_from_high':.125},'live':{}})['live']
+    else:
+        target=a['live']
+    if day not in target:
+        target[day]={'model':model,'recorded_at':data['updated_at'],'universe':ids,'ranking_universe':ids if model=='M7' else sorted(data['stocks']),'valid':m['valid'],'picks':picks}
         save(a)
-    print('STRENGTH_LIVE',day,len(picks),'archived days',len(a['live']),flush=True)
+    print('STRENGTH_LIVE',model,day,len(picks),'archived days',len(target),flush=True)
 def backfill():
     import pandas as pd
     heat=read(ROOT/'data/heatmap.json')
