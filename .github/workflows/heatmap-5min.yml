@@ -1,10 +1,6 @@
 name: Heatmap 5min
 
 on:
-  schedule:
-    # 台灣時間週一至週五 09:00～13:55，每 5 分鐘
-    # GitHub Actions cron 使用 UTC
-    - cron: "*/5 1-5 * * 1-5"
   repository_dispatch:
     types: [heatmap]
   workflow_dispatch:
