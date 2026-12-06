@@ -42,12 +42,13 @@ def get(day,market):
     rows={k:{x:b[x] for x in ("open","high","low","close","volume")} for k,b in rows.items() if len(k)==4 and k.isdigit() and not k.startswith("0") and b["time"]==day and valid_bar(b)}
     if len(rows)<minimum:raise ValueError(f"coverage {len(rows)} < {minimum}")
     tmp=path.with_suffix(".tmp");tmp.write_text(json.dumps({"date":day,"market":market,"stocks":rows},separators=(",",":")));tmp.replace(path)
+    time.sleep(1.5)
     return len(rows)
    except Exception as e:
     errs.append(str(e)[:200]);print("RETRY",day,market,url,str(e)[:150],flush=True)
-  time.sleep(5*(attempt+1))
+  time.sleep(15*(attempt+1))
  raise RuntimeError(f"{day} {market}: {errs[-3:]}")
-def market_run(market,workers=2):
+def market_run(market,workers=1):
  errors=[];counts=[]
  with ThreadPoolExecutor(max_workers=workers) as pool:
   jobs={pool.submit(get,d,market):d for d in dates}
