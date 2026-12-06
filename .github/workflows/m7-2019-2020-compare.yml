@@ -1,0 +1,51 @@
+name: M7 and Cash A 2019-2020 six scenarios (provisional)
+on:
+  push:
+    branches: ['research/m7-whole-lot-20261205']
+    paths: ['.github/workflows/m7-2019-2020-compare.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: m7-2019-2020-repaired-ohlcv
+          path: research_market_cache
+          github-token: ${{ github.token }}
+          run-id: 47612328516
+      - uses: actions/download-artifact@v4
+        with:
+          name: m7-2019-2020-risk
+          github-token: ${{ github.token }}
+          run-id: 47609822655
+      - uses: actions/download-artifact@v4
+        with:
+          name: m7-2019-2020-corporate-evidence
+          path: historical
+          github-token: ${{ github.token }}
+          run-id: 47612328516
+      - run: pip install 'pandas>=2.2,<3' numpy
+      # Retry with normalized corporate-action ratio fields.
+      - name: Prepare verified source evidence
+        run: |
+          cp -r historical/foundation_reconcile evidence
+          python -m py_compile research/m7_2019_2020_compare_driver.py
+      - name: Six research scenarios, no publication
+        env:
+          M7_END: '2020-12-31'
+        run: python research/m7_2019_2020_compare_driver.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m7-cash-a-2019-2020-provisional
+          path: m7_2019_2020_comparison.json
+          retention-days: 90
