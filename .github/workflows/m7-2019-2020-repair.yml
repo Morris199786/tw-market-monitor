@@ -1,0 +1,79 @@
+name: M7 2019-2020 missing-day repair and corporate evidence
+on:
+  push:
+    branches: ['research/m7-whole-lot-20261205']
+    paths: ['.github/workflows/m7-2019-2020-repair.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: m7-2019-2020-raw-*
+          merge-multiple: true
+          path: research_market_cache
+          github-token: ${{ github.token }}
+          run-id: 47609822655
+      - run: pip install requests
+      - run: python research/m7_2019_2020_fetch.py twse
+        env:
+          M7_ONLY_DATES: '2020-11-23,2020-11-24,2020-11-25,2020-11-26,2020-11-27,2020-11-30,2020-12-01,2020-12-02'
+      - name: Verify every official daily file and preserve repaired cache
+        run: |
+          python - <<'PY'
+          import json,pathlib
+          p=pathlib.Path("data")
+          old=json.loads((p/"history/monitor-funds-2008-2023.json").read_text())
+          cur=json.loads((p/"market_monitor.json").read_text())
+          dates=sorted({r["date"] for r in (old if isinstance(old,list) else old["rows"])+cur["raw"] if r.get("index") and "2018-11-01"<=r["date"]<="2020-12-31"})
+          missing=[];bad=[];counts={}
+          for d in dates:
+           for m,n in [("twse",700),("tpex",500)]:
+            f=pathlib.Path("research_market_cache")/(d+"_"+m+".json")
+            if not f.exists():missing.append(str(f));continue
+            j=json.loads(f.read_text())
+            if j["date"]!=d or j["market"]!=m or len(j["stocks"])<n:bad.append(str(f));continue
+            counts[(d[:4],m)]=counts.get((d[:4],m),0)+1
+          print("DAILY_FILE_COUNTS",counts,"missing",missing,"bad",bad,flush=True)
+          assert not missing and not bad
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m7-2019-2020-repaired-ohlcv
+          path: research_market_cache/
+          retention-days: 90
+  corporate:
+    needs: repair
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: m7-2019-2020-repaired-ohlcv
+          path: research_market_cache
+      - run: pip install requests beautifulsoup4 'pandas>=2.2,<3' numpy
+      - run: python -m py_compile research/m7_2019_2020_corporate_audit.py research/m7_2019_2020_reconcile.py
+      - run: python research/m7_2019_2020_corporate_audit.py
+      - run: python research/m7_2019_2020_reconcile.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m7-2019-2020-corporate-evidence
+          path: |
+            foundation_audit/
+            foundation_reconcile/
+          retention-days: 90
