@@ -1,5 +1,5 @@
 """M7 forward paper ledger. Historical backtest is independent."""
-import json,math,sys
+import json,math,sys,subprocess
 from pathlib import Path
 from datetime import date
 from decimal import Decimal,ROUND_FLOOR
@@ -32,6 +32,9 @@ def select(trend,universe,positions):
  keep.sort(key=lambda k:(rank.get(k,9999),k))
  chosen=(keep+[k for k in ranked if k not in keep and k not in stop])[:5]
  return chosen,stop,ranked
+def shared_plan(account,signal):
+ result=subprocess.run(["node",str(Path(__file__).parent/"strategy"/"plan_cli.mjs")],input=json.dumps({"account":account,"signal":signal},allow_nan=False),text=True,capture_output=True,check=True)
+ return json.loads(result.stdout)
 def run():
  a=read(P/"ai_m7_live.json");t=read(P/"stock_trend.json");m=read(P/"market_monitor.json");signals=read("fz14_research_signals.json")
  universe={str(s["ticker"]) for g in read(P/"heatmap.json")["sectors"] for s in g["stocks"]}
@@ -72,7 +75,7 @@ def run():
   # Official dated quotes, not adjusted Yahoo prices; only current positions and candidates.
   now=datetime.now(TZ);bars={}
   for market in ("twse","tpex"):bars.update(fetch_dated(market,d,now))
-  wanted=set(plan["desired"]);rank={k:i for i,k in enumerate(plan["ranked"])}
+  wanted=set(plan.get("stocks",{})) if plan.get("model_version")=="N7" else set(plan["desired"]);rank={k:i for i,k in enumerate(plan["ranked"])}
   relevant=set(pos)|wanted|{c["ticker"] for c in claims}
   prev={}
   # Check exact official ex-rights references against preceding raw closes.
@@ -113,45 +116,64 @@ def run():
    return bool(b and ref>0 and b["open"]<upper(ref)-1e-7)
   for k,p in pos.items():
    if k in bars:p["mark"]=bars[k]["open"]
-  for k in sorted(set(pos)-wanted):
-   if can_sell(k):sell(k,reason="stop" if k in plan["stopped"] else "rank")
-  excluded=set()
-  if prior<1.2 or a["cash"]<0:
-   for k in sorted(pos,key=lambda k:(rank.get(k,9999),k),reverse=True):
-    if ratio()>=1.2 and a["cash"]>=0:break
-    if pos[k]["principal"]>0 and can_sell(k):sell(k,reason="maintenance");excluded.add(k)
-  goal=plan["target"]/100;eq=equity();assert eq>0
-  if plan["score"]>=55 and mv()>eq*(goal+.4):
-   f=max(0,1-eq*goal/mv())
-   for k in list(pos):
-    if can_sell(k) and f>1e-10:sell(k,f,"market_trim");excluded.add(k)
-  if equity()>0 and mv()>2.5*equity():
-   f=min(1,max(0,(mv()-2.5*equity())/(mv()*(1-2.5*.003399))))
-   for k in list(pos):
-    if can_sell(k) and f>1e-10:sell(k,f,"opening_cap");excluded.add(k)
-  for k in sorted(list(pos),key=lambda k:(rank.get(k,9999),k),reverse=True):
-   if mv()<=2.5*equity()+1e-8:break
-   if not can_sell(k):continue
-   need=max(0,(mv()-2.5*equity())/(pos[k]["mark"]*(1-2.5*.003399)))
-   sell(k,min(1,math.ceil(need/1000-1e-9)*1000/pos[k]["shares"]),"opening_cap");excluded.add(k)
-  eq=equity();assert eq>0 and a["cash"]>=-.01
-  candidates=[k for k in sorted(wanted) if k not in pos and k not in excluded and can_buy(k)][:max(0,5-len(pos))]
-  unit=eq*goal/5;room=min(max(0,eq*goal-mv()),max(0,(2.5*eq-mv())/(1+2.5*.000399)))
-  lo=0;hi=min(unit,room/len(candidates)) if candidates and ratio()>=1.2 else 0
-  for _ in range(40):
-   mid=(lo+hi)/2
-   if len(candidates)*(mid*.4+fee(mid))<=a["cash"]:lo=mid
-   else:hi=mid
-  for k in candidates:
-   if lo<.01:continue
-   b=bars[k];px=b["open"];lot_value=px*1000
-   lots=min(math.floor(lo/lot_value+1e-9),math.floor(max(0,(2.5*equity()-mv())/(1+2.5*.000399))/lot_value+1e-9))
-   while lots>0 and (lots*lot_value*.4+fee(lots*lot_value)>a["cash"]+1e-8 or mv()+lots*lot_value>2.5*(equity()-fee(lots*lot_value))+1e-8):lots-=1
-   if lots<=0:continue
-   q=lots*1000;g=q*px;cost=fee(g);name=t["stocks"].get(k,{}).get("name",k)
-   a["cash"]-=g*.4+cost
-   pos[k]=dict(ticker=k,name=name,shares=q,cost_basis=g+cost,mark=b["open"],principal=g*.6,accrued=0,entry_adjusted=b["open"],entry_date=d)
-   a["journal"].append(dict(settlement=-(g*.4+cost),realized_pnl=None,date=d,ticker=k,name=name,kind="buy",shares=q,price=b["open"],gross=g,fee=cost,tax=0,principal=g*.6,interest=0))
+  if plan.get("model_version")=="N7":
+   execution_stocks={}
+   for k,v in plan["stocks"].items():
+    b=bars.get(k); held=k in pos
+    if not b and not held:continue
+    execution_stocks[k]={**v,"close":b["open"] if b else pos[k]["mark"],"buyable":can_buy(k),"sellable":can_sell(k)}
+   account=dict(mode="margin",cash=a["cash"],receivables=recv(),last_close=a["date"],positions=[{**p,"shares":p["shares"],"interest":p["accrued"]} for p in pos.values()])
+   execution=shared_plan(account,dict(date=plan["signal_date"],scores=plan["scores"],stocks=execution_stocks))
+   for k in execution["core"]:
+    if k in pos:pos[k]["tactical"]=False
+   for o in execution["orders"]:
+    k=o["ticker"];q=o["shares"];px=o["price"]
+    if o["side"]=="sell":sell(k,q/pos[k]["shares"],o["reason"])
+    else:
+     g=q*px;cost=fee(g);name=t["stocks"].get(k,{}).get("name",k)
+     a["cash"]-=g*.4+cost
+     pos[k]=dict(ticker=k,name=name,shares=q,cost_basis=g+cost,mark=px,principal=g*.6,accrued=0,entry_adjusted=px,entry_date=d,tactical=o.get("tactical",False))
+     a["journal"].append(dict(settlement=-(g*.4+cost),realized_pnl=None,date=d,ticker=k,name=name,kind="buy",shares=q,price=px,gross=g,fee=cost,tax=0,principal=g*.6,interest=0,reason=o["reason"],tactical=o.get("tactical",False),model_version="N7"))
+  else:
+   for k in sorted(set(pos)-wanted):
+    if can_sell(k):sell(k,reason="stop" if k in plan["stopped"] else "rank")
+   excluded=set()
+   if prior<1.2 or a["cash"]<0:
+    for k in sorted(pos,key=lambda k:(rank.get(k,9999),k),reverse=True):
+     if ratio()>=1.2 and a["cash"]>=0:break
+     if pos[k]["principal"]>0 and can_sell(k):sell(k,reason="maintenance");excluded.add(k)
+   goal=plan["target"]/100;eq=equity();assert eq>0
+   if plan["score"]>=55 and mv()>eq*(goal+.4):
+    f=max(0,1-eq*goal/mv())
+    for k in list(pos):
+     if can_sell(k) and f>1e-10:sell(k,f,"market_trim");excluded.add(k)
+   if equity()>0 and mv()>2.5*equity():
+    f=min(1,max(0,(mv()-2.5*equity())/(mv()*(1-2.5*.003399))))
+    for k in list(pos):
+     if can_sell(k) and f>1e-10:sell(k,f,"opening_cap");excluded.add(k)
+   for k in sorted(list(pos),key=lambda k:(rank.get(k,9999),k),reverse=True):
+    if mv()<=2.5*equity()+1e-8:break
+    if not can_sell(k):continue
+    need=max(0,(mv()-2.5*equity())/(pos[k]["mark"]*(1-2.5*.003399)))
+    sell(k,min(1,math.ceil(need/1000-1e-9)*1000/pos[k]["shares"]),"opening_cap");excluded.add(k)
+   eq=equity();assert eq>0 and a["cash"]>=-.01
+   candidates=[k for k in sorted(wanted) if k not in pos and k not in excluded and can_buy(k)][:max(0,5-len(pos))]
+   unit=eq*goal/5;room=min(max(0,eq*goal-mv()),max(0,(2.5*eq-mv())/(1+2.5*.000399)))
+   lo=0;hi=min(unit,room/len(candidates)) if candidates and ratio()>=1.2 else 0
+   for _ in range(40):
+    mid=(lo+hi)/2
+    if len(candidates)*(mid*.4+fee(mid))<=a["cash"]:lo=mid
+    else:hi=mid
+   for k in candidates:
+    if lo<.01:continue
+    b=bars[k];px=b["open"];lot_value=px*1000
+    lots=min(math.floor(lo/lot_value+1e-9),math.floor(max(0,(2.5*equity()-mv())/(1+2.5*.000399))/lot_value+1e-9))
+    while lots>0 and (lots*lot_value*.4+fee(lots*lot_value)>a["cash"]+1e-8 or mv()+lots*lot_value>2.5*(equity()-fee(lots*lot_value))+1e-8):lots-=1
+    if lots<=0:continue
+    q=lots*1000;g=q*px;cost=fee(g);name=t["stocks"].get(k,{}).get("name",k)
+    a["cash"]-=g*.4+cost
+    pos[k]=dict(ticker=k,name=name,shares=q,cost_basis=g+cost,mark=b["open"],principal=g*.6,accrued=0,entry_adjusted=b["open"],entry_date=d)
+    a["journal"].append(dict(settlement=-(g*.4+cost),realized_pnl=None,date=d,ticker=k,name=name,kind="buy",shares=q,price=b["open"],gross=g,fee=cost,tax=0,principal=g*.6,interest=0))
   for k,p in pos.items():
    if k in bars:p["mark"]=bars[k]["close"]
   for c in claims:
@@ -166,6 +188,19 @@ def run():
  chosen,stopped,ranked=select(t,universe,pos)
  a["positions"]=list(pos.values());a["equity"]=equity();a["stock_value"]=mv();a["debt"]=debt();a["accrued"]=accrued();a["receivables"]=recv();a["exposure"]=100*mv()/equity();a["maintenance"]=ratio()*100 if debt()>0 else None
  a["next_decision"]=dict(signal_date=d,score=signals[d]["score"],target=w,defensive=active,confirmation=good,desired=chosen,stopped=sorted(stopped),ranked=ranked,candidates=[dict(ticker=k,name=t["stocks"][k]["name"],score=(t["stocks"][k].get("strength") or {}).get("score"),reference_price=(t["stocks"][k].get("strength") or {}).get("close"),held=k in pos) for k in chosen])
+ stock_inputs={}
+ for k in universe:
+  x=t["stocks"].get(k,{});v=x.get("strength") or {}
+  if not isinstance(v.get("close"),(int,float)) or not math.isfinite(v["close"]) or v["close"]<=0:continue
+  stock_inputs[k]=dict(name=x.get("name",k),close=v["close"],signal_close=v["close"],eligible=bool(v.get("eligible")),score=v.get("score"),valid=bool(v),near_high=v.get("near_high"),relative15=bool(v.get("relative15")))
+ for k,p in pos.items():
+  if k not in stock_inputs:raise RuntimeError("missing held signal "+k)
+ account=dict(mode="margin",cash=a["cash"],receivables=recv(),last_close=d,positions=[{**p,"shares":p["shares"],"interest":p["accrued"]} for p in pos.values()])
+ scores=[v["score"] for day,v in sorted(signals.items()) if day<=d]
+ preview=shared_plan(account,dict(date=d,scores=scores,stocks=stock_inputs))
+ a["model_version"]="N7"
+ a.setdefault("model_upgrade_date",d)
+ a["next_decision"].update(model_version="N7",scores=scores,stocks=stock_inputs,preview=preview,desired=preview["desired"],core=preview["core"],tactical=preview["tactical"],candidates=[dict(ticker=k,name=stock_inputs[k]["name"],score=stock_inputs[k]["score"],reference_price=stock_inputs[k]["close"],held=k in pos) for k in preview["desired"]])
  a["rules"]["lot_size"]=1000;a["rules"]["rounding"]="floor"
  if a["status"]=="awaiting_first_open":a["initial_candidates"]=a["next_decision"]["candidates"]
  assert len(chosen)<=5 and all(k in universe for k in chosen) and a["cash"]>=-.01 and a["equity"]>0
