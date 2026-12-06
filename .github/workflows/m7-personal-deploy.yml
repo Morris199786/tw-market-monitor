@@ -47,7 +47,16 @@ jobs:
           node deploy.mjs
       - name: Read latest official completed market snapshot from main
         run: |
-          git fetch origin main --depth=1
+          for attempt in 1 2 3; do
+            if timeout 90 git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 fetch origin main --depth=1; then
+              break
+            fi
+            if [ "$attempt" = 3 ]; then
+              echo '::error::GitHub main fetch failed after 3 attempts'
+              exit 1
+            fi
+            sleep $((attempt * 10))
+          done
           git checkout FETCH_HEAD -- data research/export_j1_fz14_signals.cjs
           export M7_END=$(python -c "import json;print(json.load(open('data/stock_trend.json'))['as_of_date'])")
           node research/export_j1_fz14_signals.cjs
