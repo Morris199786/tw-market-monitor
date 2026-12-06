@@ -23,7 +23,7 @@ export async function daily(env,slot='morning',scheduledTime=Date.now()){
  const sig=JSON.parse(s.payload);
  const hours=(Date.now()-Date.parse(sig.date+'T13:30:00+08:00'))/3600000;
  if(sig.date!==s.session||hours<0||hours>24*10||sig.schema!==1)throw Error('invalid or stale market signal');
- const list=await db.prepare("SELECT * FROM accounts WHERE enabled=1 AND tracking='manual' AND push_slot=?").bind(slot).all();
+ const list=await db.prepare("SELECT * FROM accounts WHERE enabled=1 AND tracking='manual' AND (push_slot=? OR push_both=1)").bind(slot).all();
  let sent=0,skipped=0,errors=0;
  for(const a of list.results){
   try{
@@ -34,14 +34,17 @@ export async function daily(env,slot='morning',scheduledTime=Date.now()){
    if(!saved){const p=plan(state,sig);await db.prepare('INSERT INTO plans(id,account_id,session,execution_session,revision,payload) SELECT ?,id,?,?,revision,? FROM accounts WHERE id=? AND revision=? AND NOT EXISTS(SELECT 1 FROM plans WHERE account_id=? AND execution_session=?)').bind(id,s.session,session,JSON.stringify(p),a.id,a.revision,a.id,session).run();saved=await db.prepare('SELECT * FROM plans WHERE account_id=? AND execution_session=? ORDER BY revision LIMIT 1').bind(a.id,session).first()}
    if(!saved||saved.revision!==a.revision){skipped++;continue}
    const p=JSON.parse(saved.payload);
-   const claim=await db.prepare("INSERT OR IGNORE INTO deliveries(account_id,execution_session,retry_key,plan_id,status) SELECT id,?,?,?,'claimed' FROM accounts WHERE id=? AND revision=? AND enabled=1 AND push_slot=?").bind(session,retry,saved.id,a.id,a.revision,slot).run();
+   const [claim]=await db.batch([
+    db.prepare("INSERT OR IGNORE INTO delivery_slots(account_id,execution_session,slot,retry_key,plan_id,status) SELECT id,?,?,?,?,'claimed' FROM accounts WHERE id=? AND revision=? AND enabled=1 AND (push_slot=? OR push_both=1) AND (NOT EXISTS(SELECT 1 FROM deliveries WHERE account_id=? AND execution_session=?) OR EXISTS(SELECT 1 FROM delivery_slots WHERE account_id=? AND execution_session=?))").bind(session,slot,retry,saved.id,a.id,a.revision,slot,a.id,session,a.id,session),
+    db.prepare("INSERT OR IGNORE INTO deliveries(account_id,execution_session,retry_key,plan_id,status) SELECT account_id,execution_session,retry_key,plan_id,status FROM delivery_slots WHERE retry_key=?").bind(retry)
+   ]);
    if(claim.meta.changes!==1){skipped++;continue}
    let status='uncertain';
    try{
     const r=await fetch('https://api.line.me/v2/bot/message/push',{method:'POST',headers:{authorization:'Bearer '+env.LINE_CHANNEL_ACCESS_TOKEN,'content-type':'application/json','X-Line-Retry-Key':retry},body:JSON.stringify({to:a.owner,messages:[flexMessage(a,p,session,env.APP_URL)]})});
     status=r.ok||(r.status===409&&r.headers.has('x-line-accepted-request-id'))?'sent':r.status>=400&&r.status<500&&r.status!==429?'failed':'uncertain';
    }catch{}
-   await db.prepare('UPDATE deliveries SET status=?,updated_at=CURRENT_TIMESTAMP WHERE account_id=? AND execution_session=? AND retry_key=?').bind(status,a.id,session,retry).run();
+   await db.batch([db.prepare('UPDATE deliveries SET status=?,updated_at=CURRENT_TIMESTAMP WHERE account_id=? AND execution_session=? AND retry_key=?').bind(status,a.id,session,retry),db.prepare('UPDATE delivery_slots SET status=?,updated_at=CURRENT_TIMESTAMP WHERE account_id=? AND execution_session=? AND retry_key=?').bind(status,a.id,session,retry)]);
    if(status==='sent')sent++;else errors++;
   }catch{errors++}
  }
