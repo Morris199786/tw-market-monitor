@@ -109,6 +109,22 @@ results={}
 fixed_weights={"A_equal":[.2]*5,"B_light":[.25,.225,.2,.175,.15],"C_medium":[.3,.25,.2,.15,.1],"D_heavy":[.4,.25,.15,.12,.08],"E_top3":[.3,.3,.2,.1,.1],"F_reverse":[.1,.15,.2,.25,.3]}
 j1_scores=sc.to_numpy()
 daily_vol=C.pct_change(fill_method=None).rolling(20,min_periods=15).std().to_numpy()
+def allocation_weights(core, ranking, sig, n):
+ ordered=sorted(core,key=lambda k:(ranking[k],ks[k]))
+ m=len(ordered)
+ if not m:return {}
+ if weight_case in fixed_weights:
+  w=np.array(fixed_weights[weight_case][:m],dtype=float)
+ else:
+  strength=np.array([j1_scores[sig,k] for k in ordered],dtype=float)
+  strength=np.where(np.isfinite(strength),np.maximum(strength,.01),.5)
+  volat=np.array([daily_vol[sig,k] for k in ordered],dtype=float)
+  volat=np.where(np.isfinite(volat),np.maximum(volat,.005),.04)
+  raw=strength if weight_case=="G_score" else 1/volat if weight_case=="H_inverse_vol" else strength/volat
+  w=(.5*raw/raw.sum()+.5/m)*(m/n)
+  assert abs(float(w.sum())-m/n)<1e-10
+ assert np.all(np.isfinite(w)) and np.all(w>0) and w.sum()<=1+1e-10
+ return dict(zip(ordered,map(float,w)))
 adv20=V.shift(1).rolling(20,min_periods=10).mean().to_numpy()
 rounding="floor"
 import re
@@ -283,36 +299,11 @@ for model in ("M7","Cash A"):
   variant=patch(variant,'interest=0))','interest=0,phase=phase,role="tactical" if k in extras else "core"))')
   variant=patch(variant,'entry_date=str(dates[opened[k]]))','entry_date=str(dates[opened[k]]),role="tactical" if k in extras else "core")')
   variant=patch(variant,'score=signals[dates[sig]]["score"],benchmark=','score=signals[dates[sig]]["score"],defensive=red_active,recovery_until=recovery_until,benchmark=')
-  # Weight only new core entries; retained core positions never rebalance.
+  # Shared weights for entries and reserves.
   variant=patch(variant,'  target=eq*e/n','''  target=eq*e/n
-  core_order=sorted(core,key=lambda k:(ranks[sig,k],ks[k]))
-  if weight_case in fixed_weights:
-   weights=np.array(fixed_weights[weight_case][:len(core_order)],dtype=float)
-  else:
-   strength=np.array([j1_scores[sig,k] for k in core_order],dtype=float)
-   strength=np.where(np.isfinite(strength),strength,.5)
-   volat=np.array([daily_vol[sig,k] for k in core_order],dtype=float)
-   volat=np.where(np.isfinite(volat),np.maximum(volat,.005),.04)
-   weights=(strength if weight_case=="G_score" else 1/volat if weight_case=="H_inverse_vol" else strength/volat)
-   # Blend with equal weights to avoid excessive concentration.
-   weights=.5*weights/weights.sum()+.5/len(weights) if len(weights) else weights
-   weights=weights*n/len(core_order) if len(core_order) else weights
-  if weight_case in fixed_weights:
-   core_weights=dict(zip(core_order,weights))
-  else:
-   core_weights=dict(zip(core_order,weights/ n))
-  ''')
+  core_weights=allocation_weights(core,ranks[sig],sig,n)''')
   variant=patch(variant,'    requests[k]=target;slots-=1','    requests[k]=target if weight_case=="A_equal" else eq*e*core_weights.get(k,1/n);slots-=1')
-  # Reserve expected new core gross using same rank weights, rather than equal allocation.
-  variant=patch(variant,'    need=len(pending)*max(0,e*eq/n)*reserve_frac if use_core else 0.','''    ranked_core=sorted(core,key=lambda k:(ranks[sig,k],ks[k]))
-    if weight_case in fixed_weights:
-     rw=np.array(fixed_weights[weight_case][:len(ranked_core)])
-    else:
-     ss=np.array([j1_scores[sig,j] for j in ranked_core]);ss=np.where(np.isfinite(ss),ss,.5)
-     vv=np.array([daily_vol[sig,j] for j in ranked_core]);vv=np.where(np.isfinite(vv),np.maximum(vv,.005),.04)
-     rw=ss if weight_case=="G_score" else 1/vv if weight_case=="H_inverse_vol" else ss/vv
-     rw=.5*rw/rw.sum()+.5/len(rw) if len(rw) else rw
-    reserve_weights=dict(zip(ranked_core,rw))
+  variant=patch(variant,'    need=len(pending)*max(0,e*eq/n)*reserve_frac if use_core else 0.','''    reserve_weights=allocation_weights(core,ranks[sig],sig,n)
     need=(len(pending)*max(0,e*eq/n) if weight_case=="A_equal" else sum(reserve_weights.get(j,1/n) for j in pending)*max(0,e*eq))*reserve_frac if use_core else 0.''')
   exec(compile(variant,'model_variant','exec'))
   prof=p if model=="M7" else risk_profile(70,50,.25,40,.8,.5)
@@ -367,10 +358,15 @@ for model in ("M7","Cash A"):
       results[case+":"+weight_case+":"+str(year)]=m
       print("WEIGHT_YEAR",case,weight_case,year,round(m["ret"],5),round(m["dd"],5),flush=True)
 assert len(results)==144
+expected={"N7":[120.8408,46.1639,51.5535,-10.5638,87.2715,164.6720,181.4804,243.7708],"C6":[54.4692,-.9972,62.8829,-12.3351,106.2896,76.4957,136.3751,113.7887]}
+for model,vals in expected.items():
+ for year,val in zip(range(2019,2027),vals):
+  assert abs(results[model+":A_equal:"+str(year)]["ret"]-val)<.0002,(model,year)
+print("BASELINE_PARITY_OK",flush=True)
 pathlib.Path("annual_reset.json").write_text(json.dumps(results,ensure_ascii=False))
 for model in ("N7","C6"):
  for w in list(fixed_weights)+["G_score","H_inverse_vol","I_combined"]:
   a=[results[model+":"+w+":"+str(y)] for y in range(2019,2027)]
   base=[results[model+":A_equal:"+str(y)] for y in range(2019,2027)]
   down=[m for x in a for m in x["monthly"] if m["benchmark"]<0]
-  print("WEIGHT_SUMMARY",json.dumps(dict(model=model,weight=w,avg=float(np.mean([x["ret"] for x in a])),median=float(np.median([x["ret"] for x in a])),worst=min(x["ret"] for x in a),mdd=min(x["dd"] for x in a),avg_mdd=float(np.mean([x["dd"] for x in a])),down_avg=float(np.mean([x["ret"] for x in down])),down_win=sum(x["ret"]>x["benchmark"] for x in down),down_count=len(down),win_equal=sum(x["ret"]>b["ret"]+1e-7 for x,b in zip(a,base)),fees=sum(x["fees"] for x in a),interest=sum(x["interest"] for x in a),annual=[round(x["ret"],4) for x in a])),flush=True)
+  print("WEIGHT_SUMMARY",json.dumps(dict(model=model,weight=w,avg=float(np.mean([x["ret"] for x in a])),median=float(np.median([x["ret"] for x in a])),worst=min(x["ret"] for x in a),mdd=min(x["dd"] for x in a),avg_mdd=float(np.mean([x["dd"] for x in a])),down_avg=float(np.mean([x["ret"] for x in down])),down_win=int(sum(x["ret"]>x["benchmark"] for x in down)),down_count=len(down),win_equal=int(sum(x["ret"]>b["ret"]+1e-7 for x,b in zip(a,base))),fees=sum(x["fees"] for x in a),interest=sum(x["interest"] for x in a),annual=[round(x["ret"],4) for x in a])),flush=True)
