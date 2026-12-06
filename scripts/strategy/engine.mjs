@@ -17,7 +17,7 @@ export function plan(account,signal){
  if(!["cash","margin"].includes(mode))throw Error("invalid mode");
  const lot=mode==="cash"?1:1000,finance=mode==="cash"?0:.6;
  let cash=Number(account.cash),positions=new Map(),orders=[],excluded=new Set();
- if(!Number.isFinite(cash)||cash<0)throw Error("invalid cash");
+ if(!Number.isFinite(cash))throw Error("invalid cash");
  if(!signal.date||!Array.isArray(signal.scores)||!signal.scores.length||!signal.stocks)throw Error("missing market signal");
  const {target,defensive,confirmation,previousTarget,recoveryAge}=risk(signal.scores,mode),score=signal.scores.at(-1);
  const stocks=signal.stocks;
@@ -32,7 +32,7 @@ export function plan(account,signal){
  const stopped=new Set(),keep=[],extras=new Set(),tacticalExit=new Set();
  for(const [k,p] of positions){
   const s=stocks[k];
-  if(s.close<p.entry_adjusted*.85){stopped.add(k);continue}
+  if((s.signal_close??s.close)<(p.signal_entry_adjusted??p.entry_adjusted)*.85){stopped.add(k);continue}
   if(p.tactical===true){extras.add(k);continue}
   if(ranked.slice(0,5).includes(k)||(s.valid===true&&s.near_high>=.775&&s.relative15===true))keep.push(k);
  }
@@ -57,7 +57,7 @@ export function plan(account,signal){
  };
  if(eq()<=0)throw Error("nonpositive equity");
  const before={equity:eq(),cash,stock:mv(),debt:debt()};
- const prior=ratio();
+ const prior=account.prior_maintenance??ratio();
  for(const k of [...positions.keys()].sort())if(!desired.has(k))sell(k,positions.get(k).shares,stopped.has(k)?"stop":"exit");
  const weak=()=>[...positions.keys()].sort((a,b)=>(rank.get(b)??999999)-(rank.get(a)??999999)||b.localeCompare(a));
  if(mode==="margin"&&(prior<1.2||cash<0)){
@@ -99,7 +99,7 @@ export function plan(account,signal){
  const remaining=Math.max(0,room-[...requests.values()].reduce((a,b)=>a+b,0));
  const maxExtra=mode==='cash'?5:1;
  if(trigger&&remaining>0&&new Set([...positions.keys()].filter(k=>core.has(k)).concat(candidates)).size===5){
-  const newNames=ranked.filter(k=>!desired.has(k)&&!positions.has(k)&&!stopped.has(k)&&!excluded.has(k)&&!tacticalExit.has(k)&&stocks[k].buyable!==false).slice(0,Math.max(0,maxExtra-extras.size));
+  const newNames=ranked.filter(k=>!desired.has(k)&&!positions.has(k)&&!stopped.has(k)&&!excluded.has(k)&&!tacticalExit.has(k)&&stocks[k].buyable!==false).slice(0,Math.max(0,Math.min(maxExtra-extras.size,5+maxExtra-positions.size-candidates.length)));
   for(const k of newNames)requests.set(k,Math.min(remaining/newNames.length,mode==='cash'?Infinity:unit*1.25));
  }
  const total=[...requests.values()].reduce((a,b)=>a+b,0);
