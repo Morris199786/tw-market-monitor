@@ -35,6 +35,7 @@ jobs:
           github-token: ${{ github.token }}
           run-id: 47607241487
       - run: pip install 'pandas>=2.2,<3' numpy
+      # Retry with normalized corporate-action ratio fields.
       - name: Prepare verified source evidence
         run: |
           cp -r historical/foundation_reconcile evidence
