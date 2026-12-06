@@ -5,7 +5,14 @@ src=src.replace('idx=pd.Series({r["date"]:r["index"] for r in read(P/"market_mon
 import json
 ev=json.loads(pathlib.Path("evidence/event_evidence.json").read_text())
 manual=json.loads(pathlib.Path("research/strength_foundation_manual_evidence.json").read_text())
-known={(x["date"],x["ticker"]) for x in manual if x.get("ratio",0)>0}
+import math
+def valid_ratio(x):
+ try:
+  n=float(str(x).replace(",",""))
+  return math.isfinite(n) and n>0
+ except (ValueError,TypeError):
+  return False
+known={(x["date"],x["ticker"]) for x in manual if valid_ratio(x.get("ratio"))}
 unverified=sorted({x["event"]["ticker"] for x in ev if ("reduction" in x["event"]["source"] or "par" in x["event"]["source"]) and (x["event"]["date"],x["event"]["ticker"]) not in known})
 print("PROVISIONAL_EXCLUDED_RESTRUCTURES",unverified,flush=True)
 src=src.replace('ids=read(pathlib.Path("research/m7_universe.json"))','ids=[k for k in read(pathlib.Path("research/m7_universe.json")) if k not in '+repr(unverified)+']')
