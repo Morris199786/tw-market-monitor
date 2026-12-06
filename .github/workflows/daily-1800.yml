@@ -2,10 +2,6 @@ name: Daily close update
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - 'scripts/update_stock_trend.py'
-      - '.github/workflows/daily-1800.yml'
 
 permissions:
   contents: write
