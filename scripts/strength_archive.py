@@ -33,7 +33,15 @@ def live(data):
     if model=='M7':
         if len(ids)!=m['universe'] or sum(data['stocks'].get(k,{}).get('strength') is not None for k in ids)!=m['valid'] or len(picks)!=m['eligible']:
             raise ValueError('M7 archive coverage mismatch')
-        target=a.setdefault('models',{}).setdefault('M7',{'parameters':{'returns_days':[5,10,20],'momentum_weights':[.25,.35,.40],'momentum_rank_weight':.85,'volume_rank_weight':.15,'max_distance_from_high':.125},'live':{}})['live']
+        dest=ROOT/'data/history/strength_m7'/f'{day}.json'
+        dest.parent.mkdir(parents=True,exist_ok=True)
+        if not dest.exists():
+            payload={'schema':1,'model':'M7','as_of_date':day,'recorded_at':data['updated_at'],'parameters':{'returns_days':[5,10,20],'momentum_weights':[.25,.35,.40],'momentum_rank_weight':.85,'volume_rank_weight':.15,'max_distance_from_high':.125},'universe':ids,'ranking_universe':ids,'valid':m['valid'],'picks':picks}
+            tmp=dest.with_suffix('.tmp')
+            tmp.write_text(json.dumps(payload,ensure_ascii=False,allow_nan=False,indent=2)+'\n',encoding='utf-8')
+            tmp.replace(dest)
+        print('STRENGTH_LIVE',model,day,len(picks),flush=True)
+        return
     else:
         target=a['live']
     if day not in target:
