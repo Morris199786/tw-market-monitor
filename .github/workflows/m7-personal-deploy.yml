@@ -2,7 +2,7 @@ name: M7 personal Cloudflare deployment
 on:
   push:
     branches: ['feature/m7-personal']
-    paths: ['.github/workflows/m7-personal-deploy.yml', 'personal/wrangler.jsonc']
+    paths: ['.github/workflows/m7-personal-deploy.yml', 'personal/**']
   workflow_dispatch:
 permissions:
   contents: read
