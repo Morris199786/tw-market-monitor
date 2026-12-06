@@ -2,14 +2,15 @@ import {costs,commission} from './costs.mjs';
 // Deterministic personal M7 planning; no orders or external side effects.
 export const fee=g=>g>0?Math.max(20,g*.000399):0;
 export function risk(scores,mode){
- let active=false,good=0,w=100;
+ let active=false,good=0,w=100,previousTarget=100,releaseIndex=-Infinity,index=-1;
  for(const s of scores){
+  index++;previousTarget=w;
   if(!Number.isFinite(s))throw Error("invalid score");
-  if(s>=70){active=true;good=0}else if(active){good=s<50?good+1:0;if(good>=3)active=false}
+  if(s>=70){active=true;good=0;releaseIndex=-Infinity}else if(active){good=s<50?good+1:0;if(good>=3){active=false;releaseIndex=index}}
   const g=active?25:mode==="cash"?100-20*Math.max(0,Math.min(1,(s-40)/30)):100+100*Math.max(0,Math.min(1,(55-s)/20));
   w=Math.min(g,w+(mode==="cash"?50:25));
  }
- return {target:w,defensive:active,confirmation:good};
+ return {target:w,defensive:active,confirmation:good,previousTarget,recoveryAge:index-releaseIndex};
 }
 export function plan(account,signal){
  const mode=account.mode,cost=costs(account.costs),fee=g=>commission(g,cost),rate=.001425*cost.discount/10;
@@ -18,7 +19,7 @@ export function plan(account,signal){
  let cash=Number(account.cash),positions=new Map(),orders=[],excluded=new Set();
  if(!Number.isFinite(cash)||cash<0)throw Error("invalid cash");
  if(!signal.date||!Array.isArray(signal.scores)||!signal.scores.length||!signal.stocks)throw Error("missing market signal");
- const {target,defensive,confirmation}=risk(signal.scores,mode),score=signal.scores.at(-1);
+ const {target,defensive,confirmation,previousTarget,recoveryAge}=risk(signal.scores,mode),score=signal.scores.at(-1);
  const stocks=signal.stocks;
  for(const p of account.positions||[]){
   if(positions.has(p.ticker)||!Number.isInteger(p.shares)||p.shares<=0||!(p.entry_adjusted>0)||!(stocks[p.ticker]?.close>0))throw Error("position data missing");
@@ -28,14 +29,18 @@ export function plan(account,signal){
  }
  const ranked=Object.keys(stocks).filter(k=>stocks[k].eligible&&Number.isFinite(stocks[k].score)).sort((a,b)=>stocks[b].score-stocks[a].score||a.localeCompare(b));
  const rank=new Map(ranked.map((k,i)=>[k,i]));
- const stopped=new Set(),keep=[];
+ const stopped=new Set(),keep=[],extras=new Set(),tacticalExit=new Set();
  for(const [k,p] of positions){
   const s=stocks[k];
   if(s.close<p.entry_adjusted*.85){stopped.add(k);continue}
+  if(p.tactical===true){extras.add(k);continue}
   if(ranked.slice(0,5).includes(k)||(s.valid===true&&s.near_high>=.775&&s.relative15===true))keep.push(k);
  }
  keep.sort((a,b)=>(rank.get(a)??999999)-(rank.get(b)??999999)||a.localeCompare(b));
  const desired=new Set([...keep,...ranked.filter(k=>!keep.includes(k)&&!stopped.has(k))].slice(0,5));
+ const core=new Set(desired);
+ for(const k of core)extras.delete(k);
+ for(const k of [...extras]){const s=stocks[k];if(defensive||stopped.has(k)||!(ranked.slice(0,5).includes(k)||(s.valid===true&&s.near_high>=.775&&s.relative15===true))){extras.delete(k);tacticalExit.add(k)}else desired.add(k)}
  const mv=()=>[...positions.values()].reduce((s,p)=>s+p.shares*p.mark,0);
  const debt=()=>[...positions.values()].reduce((s,p)=>s+p.principal,0);
  const interest=()=>[...positions.values()].reduce((s,p)=>s+p.interest,0);
@@ -59,6 +64,18 @@ export function plan(account,signal){
   for(const k of weak()){if(ratio()>=1.2&&cash>=0)break;if(positions.get(k).principal>0){sell(k,positions.get(k).shares,"maintenance");excluded.add(k)}}
  }
  const e=target/100;
+ const trigger=!defensive&&recoveryAge<20&&e-before.stock/before.equity>=.2-1e-10&&(positions.size>0||account.last_close);
+ const tacticalOrder=[...extras].filter(k=>positions.has(k)).sort((a,b)=>mode==='cash'?String(positions.get(a).entry_date||'').localeCompare(String(positions.get(b).entry_date||''))||a.localeCompare(b):(rank.get(b)??999999)-(rank.get(a)??999999)||b.localeCompare(a));
+ for(const k of tacticalOrder){
+  const pending=[...core].filter(j=>!positions.has(j)&&!excluded.has(j)&&stocks[j].buyable!==false);
+  const need=pending.length*e*eq()/5*(mode==='cash'?.75:1);
+  const trim=mode==='margin'&&target<previousTarget-1e-10;
+  const grossGap=(pending.length||trim)?Math.max(0,mv()+need-e*eq()):0;
+  const cashGap=pending.length?Math.max(0,need*(1-finance)+fee(need)-cash):0;
+  if(grossGap<=1e-8&&cashGap<=1e-8)break;
+  sell(k,positions.get(k).shares,trim?'tactical_trim':'core_reserve');
+  if(!positions.has(k)){extras.delete(k);desired.delete(k);excluded.add(k);tacticalExit.add(k)}
+ }
  if(eq()>0&&score>=(mode==="cash"?40:55)&&mv()>eq()*(e+.4)){
   let f=1-eq()*e/mv();
   for(const [k,p] of [...positions]){sell(k,Math.floor(p.shares*f/lot+1e-9)*lot,"market_trim");excluded.add(k)}
@@ -74,20 +91,29 @@ export function plan(account,signal){
    sell(k,Math.ceil(Math.max(0,(mv()-2.5*eq())/(p.mark*(1-2.5*(cost.taxRate+rate))))/lot-1e-9)*lot,"opening_cap");excluded.add(k)
   }
  }
- const candidates=[...desired].sort().filter(k=>!positions.has(k)&&!excluded.has(k)&&stocks[k].buyable!==false&&stocks[k].close>0).slice(0,Math.max(0,5-positions.size));
+ const candidates=[...core].sort().filter(k=>!positions.has(k)&&!excluded.has(k)&&stocks[k].buyable!==false&&stocks[k].close>0).slice(0,Math.max(0,5-[...positions.keys()].filter(k=>!extras.has(k)).length));
  if(eq()<=0||cash<-.01)throw Error("cash or equity risk unresolved");
+ const unit=eq()*e/5, requests=new Map(candidates.map(k=>[k,unit]));
  let room=Math.max(0,eq()*e-mv());
  if(mode==="margin")room=Math.min(room,Math.max(0,(2.5*eq()-mv())/(1+2.5*rate)));
- let lo=0,hi=candidates.length&&ratio()>=1.2?Math.min(eq()*e/5,room/candidates.length):0;
- const budget=cash;
- for(let i=0;i<40;i++){const mid=(lo+hi)/2;if(candidates.length*(mid*(1-finance)+fee(mid))<=budget)lo=mid;else hi=mid}
- for(const k of candidates){
-  const p=stocks[k].close;let q=Math.floor(lo/p/lot+1e-9)*lot;
+ const remaining=Math.max(0,room-[...requests.values()].reduce((a,b)=>a+b,0));
+ const maxExtra=mode==='cash'?5:1;
+ if(trigger&&remaining>0&&new Set([...positions.keys()].filter(k=>core.has(k)).concat(candidates)).size===5){
+  const newNames=ranked.filter(k=>!desired.has(k)&&!positions.has(k)&&!stopped.has(k)&&!excluded.has(k)&&!tacticalExit.has(k)&&stocks[k].buyable!==false).slice(0,Math.max(0,maxExtra-extras.size));
+  for(const k of newNames)requests.set(k,Math.min(remaining/newNames.length,mode==='cash'?Infinity:unit*1.25));
+ }
+ const total=[...requests.values()].reduce((a,b)=>a+b,0);
+ let lo=0,hi=total>0&&ratio()>=1.2?Math.min(1,(mode==='cash'?Math.min(room,cash):room)/total):0;
+ const budget=mode==='cash'?Math.min(room,cash):cash;
+ for(let i=0;i<40;i++){const mid=(lo+hi)/2;if([...requests.values()].reduce((s,g)=>s+g*mid*(1-finance)+fee(g*mid),0)<=budget)lo=mid;else hi=mid}
+ for(const [k,v] of requests){
+  const p=stocks[k].close;let q=Math.floor(v*lo/p/lot+1e-9)*lot;
   while(q>0&&(q*p*(1-finance)+fee(q*p)>cash+1e-8||(mode==="margin"&&mv()+q*p>2.5*(eq()-fee(q*p))+1e-8)))q-=lot;
   if(q<=0)continue;
-  const g=q*p,c=fee(g);cash-=g*(1-finance)+c;
-  positions.set(k,{ticker:k,shares:q,mark:p,entry_adjusted:p,principal:g*finance,interest:0});
-  orders.push({ticker:k,name:stocks[k].name,side:"buy",shares:q,price:p,gross:g,fee:c,tax:0,principal:g*finance,interest:0,reason:"entry"});
+  const tactical=!core.has(k),g=q*p,c=fee(g);cash-=g*(1-finance)+c;
+  positions.set(k,{ticker:k,shares:q,mark:p,entry_adjusted:p,entry_date:signal.date,principal:g*finance,interest:0,tactical});
+  orders.push({ticker:k,name:stocks[k].name,side:"buy",shares:q,price:p,gross:g,fee:c,tax:0,principal:g*finance,interest:0,reason:tactical?"tactical_entry":"entry",tactical});
+  desired.add(k);if(tactical)extras.add(k);
  }
- return {signal_date:signal.date,mode,score,target,defensive,confirmation,before,orders,projected:{cash,equity:eq(),stock:mv(),debt:debt(),exposure:mv()/eq()*100},desired:[...desired],price_basis:"prior close estimate; recalculate at execution"};
+ return {model_version:mode==='cash'?'C6':'N7',core:[...core],tactical:[...extras].filter(k=>positions.has(k)),signal_date:signal.date,mode,score,target,defensive,confirmation,before,orders,projected:{cash,equity:eq(),stock:mv(),debt:debt(),exposure:mv()/eq()*100},desired:[...desired],price_basis:"prior close estimate; recalculate at execution"};
 }
