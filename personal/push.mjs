@@ -7,7 +7,7 @@ export function pushSession(slot,time){
  const date=taipeiDay(time+(slot==='evening'?86400000:0));
  return isTradingDay(date)?date:null;
 }
-export function eligible(a,state,session){return a.tracking==='manual'&&!!a.enabled&&!state.pending_close&&(!state.positions.length||state.last_close===session)&&(!state.last_close||state.last_close===session)}
+export function eligible(a,state,session){return !a.archived&&a.tracking==='manual'&&!!a.enabled&&!state.pending_close&&(!state.positions.length||state.last_close===session)&&(!state.last_close||state.last_close===session)}
 const n=x=>Math.round(x).toLocaleString('zh-TW');
 export function message(a,p,session,url){
  const rows=p.orders.map(x=>(x.side==='buy'?'買入':'賣出')+' '+x.ticker+' '+(x.name||'')+' '+(x.shares/1000).toLocaleString('zh-TW',{maximumFractionDigits:3})+'張 @ '+x.price+'元');
@@ -23,7 +23,7 @@ export async function daily(env,slot='morning',scheduledTime=Date.now()){
  const sig=JSON.parse(s.payload);
  const hours=(Date.now()-Date.parse(sig.date+'T13:30:00+08:00'))/3600000;
  if(sig.date!==s.session||hours<0||hours>24*10||sig.schema!==1)throw Error('invalid or stale market signal');
- const list=await db.prepare("SELECT * FROM accounts WHERE enabled=1 AND tracking='manual' AND (push_slot=? OR push_both=1)").bind(slot).all();
+ const list=await db.prepare("SELECT * FROM accounts WHERE archived=0 AND enabled=1 AND tracking='manual' AND (push_slot=? OR push_both=1)").bind(slot).all();
  let sent=0,skipped=0,errors=0;
  for(const a of list.results){
   try{
@@ -35,7 +35,7 @@ export async function daily(env,slot='morning',scheduledTime=Date.now()){
    if(!saved||saved.revision!==a.revision){skipped++;continue}
    const p=JSON.parse(saved.payload);
    const [claim]=await db.batch([
-    db.prepare("INSERT OR IGNORE INTO delivery_slots(account_id,execution_session,slot,retry_key,plan_id,status) SELECT id,?,?,?,?,'claimed' FROM accounts WHERE id=? AND revision=? AND enabled=1 AND (push_slot=? OR push_both=1) AND (NOT EXISTS(SELECT 1 FROM deliveries WHERE account_id=? AND execution_session=?) OR EXISTS(SELECT 1 FROM delivery_slots WHERE account_id=? AND execution_session=?))").bind(session,slot,retry,saved.id,a.id,a.revision,slot,a.id,session,a.id,session),
+    db.prepare("INSERT OR IGNORE INTO delivery_slots(account_id,execution_session,slot,retry_key,plan_id,status) SELECT id,?,?,?,?,'claimed' FROM accounts WHERE id=? AND revision=? AND archived=0 AND enabled=1 AND (push_slot=? OR push_both=1) AND (NOT EXISTS(SELECT 1 FROM deliveries WHERE account_id=? AND execution_session=?) OR EXISTS(SELECT 1 FROM delivery_slots WHERE account_id=? AND execution_session=?))").bind(session,slot,retry,saved.id,a.id,a.revision,slot,a.id,session,a.id,session),
     db.prepare("INSERT OR IGNORE INTO deliveries(account_id,execution_session,retry_key,plan_id,status) SELECT account_id,execution_session,retry_key,plan_id,status FROM delivery_slots WHERE retry_key=?").bind(retry)
    ]);
    if(claim.meta.changes!==1){skipped++;continue}
