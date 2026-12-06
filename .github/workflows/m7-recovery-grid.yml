@@ -1,0 +1,188 @@
+name: M7 Cash A recovery allocation grid 2019-2026
+on:
+  push:
+    branches: ['research/m7-whole-lot-20261205']
+    paths: ['.github/workflows/m7-recovery-grid.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  p2019_2020:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: m7-2019-2020-repaired-ohlcv
+          path: research_market_cache
+          github-token: ${{ github.token }}
+          run-id: 47612328516
+      - uses: actions/download-artifact@v4
+        with:
+          name: m7-2019-2020-risk
+          github-token: ${{ github.token }}
+          run-id: 47609822655
+      - uses: actions/download-artifact@v4
+        with:
+          name: m7-2019-2020-corporate-evidence
+          path: historical
+          github-token: ${{ github.token }}
+          run-id: 47612328516
+      - run: pip install 'pandas>=2.2,<3' numpy
+      # Retry with normalized corporate-action ratio fields.
+      - name: Prepare verified source evidence
+        run: |
+          cp -r historical/foundation_reconcile evidence
+          python -m py_compile research/m7_2019_2020_compare_driver.py
+      - name: Six research scenarios, no publication
+        env:
+          M7_END: '2020-12-31'
+          M7_PERIOD: '2019-2020'
+        run: python research/m7_recovery_grid.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m7-recovery-grid-2019-2020
+          path: m7_recovery_grid.json
+          retention-days: 90
+
+  p2021_2022:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: m7-early-raw-*
+          merge-multiple: true
+          path: research_market_cache
+          github-token: ${{ github.token }}
+          run-id: 47607241487
+      - uses: actions/download-artifact@v4
+        with:
+          name: m7-early-risk
+          github-token: ${{ github.token }}
+          run-id: 47607241487
+      - uses: actions/download-artifact@v4
+        with:
+          name: m7-early-corporate-evidence
+          path: historical
+          github-token: ${{ github.token }}
+          run-id: 47607241487
+      - run: pip install 'pandas>=2.2,<3' numpy
+      # Retry with normalized corporate-action ratio fields.
+      - name: Prepare verified source evidence
+        run: |
+          cp -r historical/foundation_reconcile evidence
+          python -m py_compile research/m7_2021_2022_compare_driver.py
+      - name: Six research scenarios, no publication
+        env:
+          M7_END: '2022-12-30'
+          M7_PERIOD: '2021-2022'
+        run: python research/m7_recovery_grid.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m7-recovery-grid-2021-2022
+          path: m7_recovery_grid.json
+          retention-days: 90
+
+  p2023_2024:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: m7-historical-repaired-ohlcv
+          path: research_market_cache
+          github-token: ${{ github.token }}
+          run-id: 47483981181
+      - uses: actions/download-artifact@v4
+        with:
+          name: m7-historical-repaired-risk
+          github-token: ${{ github.token }}
+          run-id: 47483981181
+      - uses: actions/download-artifact@v4
+        with:
+          name: m7-historical-corporate-evidence
+          path: historical
+          github-token: ${{ github.token }}
+          run-id: 47483981181
+      - run: pip install 'pandas>=2.2,<3' numpy
+      - name: Prepare historical corporate terms
+        run: |
+          cp -r historical/foundation_reconcile evidence
+          python - <<'PY'
+          import json,pathlib
+          p=pathlib.Path("research/strength_foundation_manual_evidence.json")
+          m=json.loads(p.read_text())
+          # Exact published share ratios and cash terms. Pre-start events affect only warmup.
+          for d,k,ratio,cash,pay in [
+           ("2022-11-21","6207",.95,.5,None),
+           ("2022-12-12","6271",.9,1,None),
+           ("2022-12-30","4903",.6886,0,None),
+           ("2023-08-28","3481",.95,.5,"2023-09-01"),
+           ("2023-10-23","3149",.6433818874,0,None),
+           ("2024-08-26","3481",.88,1.2,"2024-08-30"),
+           ("2024-10-21","5469",.92,.8,"2024-10-25")]:
+           m.append(dict(date=d,ticker=k,ratio=ratio,cash_per_old_share=cash,cash_pay=pay))
+          m.append(dict(date="2023-11-20",ticker="3563",kind="cash",cash_per_old_share=1,cash_pay="2023-12-14"))
+          m.append(dict(date="2023-07-13",ticker="6643",stock_first_tradable="2023-08-16",source="https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=f2bb0418-8079-4dd2-8028-98c64f734cf5"))
+          p.write_text(json.dumps(m))
+          PY
+      - name: Frozen whole-lot test, no publication
+        env:
+          M7_END: '2024-12-31'
+          M7_PERIOD: '2023-2024'
+        run: python research/m7_recovery_grid.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: m7-recovery-grid-2023-2024
+          path: m7_recovery_grid.json
+          retention-days: 90
+
+  p2025_2026:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: market-ohlcv-*
+          merge-multiple: true
+          path: research_market_cache
+          github-token: ${{ github.token }}
+          run-id: 47089969997
+      - uses: actions/download-artifact@v4
+        with:
+          name: foundation-reconciled-evidence
+          path: evidence
+          github-token: ${{ github.token }}
+          run-id: 47292790466
+      - run: pip install 'pandas>=2.2,<3' numpy
+      - run: M7_END=2026-12-02 node research/export_j1_fz14_signals.cjs
+      - run: python research/m7_recovery_grid.py
+        env:
+          M7_END: '2026-12-02'
+          M7_PERIOD: '2025-2026'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: m7-recovery-grid-2025-2026
+          path: m7_recovery_grid.json
+          retention-days: 90
