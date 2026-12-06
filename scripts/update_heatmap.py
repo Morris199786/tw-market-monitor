@@ -62,10 +62,13 @@ def fetch_heatmap_quotes(tickers, master):
         else:
             channels.extend((f'tse_{ticker}.tw', f'otc_{ticker}.tw'))
     out, quality = {}, {}
+    today = now_tpe().strftime('%Y%m%d')
     for i in range(0, len(channels), 120):
         data = get_mis_batch_with_retry(channels[i:i + 120])
         for row in data.get('msgArray', []):
             ticker = str(row.get('c', '')).strip()
+            if str(row.get('d') or '').replace('-', '').replace('/', '') != today:
+                continue
             if ticker not in tickers or not ordinary_ticker(ticker):
                 continue
             previous, traded = n(row.get('y')), n(row.get('z'))
@@ -165,6 +168,14 @@ def main():
         save_json(ROOT / 'data/master.json', {
             'updated_at': now_tpe().isoformat(timespec='minutes'), 'stocks': master
         })
+    previous = load_json(ROOT / 'data/heatmap.json', {})
+    now = now_tpe()
+    old_rows = [r for sector in previous.get('sectors', []) for r in sector.get('stocks', [])]
+    valid_old = sum(NumberLike(r.get('price')) > 0 and r.get('change_pct') is not None for r in old_rows)
+    old_indices = previous.get('indices') or previous.get('index_quotes') or {}
+    if now.weekday() >= 5 and valid_old and all(k in old_indices for k in INDEX_CHANNELS):
+        print('heatmap: weekend, retaining last valid snapshot', previous.get('updated_at'))
+        return
     tdcc_totals = latest_tdcc_totals()
     tickers = sorted({str(s['ticker']) for sector in cfg.get('sectors', []) for s in sector.get('stocks', [])})
     quotes = fetch_heatmap_quotes(tickers, master)
@@ -228,6 +239,15 @@ def main():
             'complete': len(missing) == 0, 'missing': missing, 'stocks': members
         })
 
+    valid_new = sum(NumberLike(r.get('price')) > 0 and r.get('change_pct') is not None for sector in sectors for r in sector['stocks'])
+    total_new = sum(len(sector['stocks']) for sector in sectors)
+    # Reject incomplete or empty publication, including holidays and upstream failures.
+    if not total_new or valid_new < total_new * 0.95 or not all(k in indices for k in INDEX_CHANNELS):
+        print('WARNING: heatmap publication skipped; keeping last snapshot', valid_new, total_new, list(indices))
+        return
+    if valid_old and valid_new < valid_old:
+        print('WARNING: heatmap coverage regressed; keeping last snapshot', valid_new, valid_old)
+        return
     save_json(ROOT / 'data/heatmap.json', {
         'updated_at': now_tpe().strftime('%Y/%m/%d %H:%M'),
         'method': 'market_cap_weighted',
