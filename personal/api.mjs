@@ -24,7 +24,7 @@ async function auth(req,env){
 }
 async function body(req){const t=await req.text();if(t.length>32000)throw fail('request too large',413);try{return JSON.parse(t)}catch{throw fail('invalid JSON')}}
 async function own(db,id,owner){const a=await db.prepare('SELECT * FROM accounts WHERE id=? AND owner=?').bind(id,owner).first();if(!a)throw fail('account not found',404);return a}
-const unpack=a=>({id:a.id,label:a.label,mode:a.mode,tracking:a.tracking,enabled:!!a.enabled,pushSlot:a.push_both?'both':a.push_slot,revision:a.revision,state:JSON.parse(a.state)});
+const unpack=a=>({id:a.id,label:a.label,mode:a.mode,tracking:a.tracking,enabled:!!a.enabled,archived:!!a.archived,pushSlot:a.push_both?'both':a.push_slot,revision:a.revision,state:JSON.parse(a.state)});
 function today(){return new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
 async function fillsFor(db,account,session){return effectiveFills(db,account,session)}
 async function lockedResult(db,a,saved,session){
@@ -44,7 +44,7 @@ export async function handle(req,env){
    const bot=await info.json();
    if(bot.basicId!=='@809vajpm')throw fail('LINE Bot 身分不符，停止發送',409);
    const b=await body(req);if(!validId(b.accountId))throw fail('請先選擇帳戶');
-   const a=await own(db,b.accountId,owner),state=JSON.parse(a.state);
+   const a=await own(db,b.accountId,owner),state=JSON.parse(a.state);if(a.archived)throw fail('封存帳戶無法推播',409);
    const sig=await db.prepare('SELECT * FROM signals WHERE execution_session>=? AND session<=? ORDER BY session DESC LIMIT 1').bind(today(),today()).first();
    if(!sig||!isTradingDay(sig.execution_session)||nextTradingDay(sig.session)!==sig.execution_session)throw fail('沒有已驗證的交易計畫可供測試',409);
    const saved=await db.prepare('SELECT payload FROM plans WHERE account_id=? AND execution_session=? ORDER BY revision LIMIT 1').bind(a.id,sig.execution_session).first();
@@ -64,10 +64,31 @@ export async function handle(req,env){
     return json({id,state,revision:0},201)
    }
   }
-  const match=path.match(/^\/api\/accounts\/([a-zA-Z0-9_-]+)(?:\/(plan|fill|flow|ledger|performance|reconcile|dividend|cancelclose|notifications|names|costs|edit|profile|opening))?$/);
+  const match=path.match(/^\/api\/accounts\/([a-zA-Z0-9_-]+)(?:\/(plan|fill|flow|ledger|performance|reconcile|dividend|cancelclose|notifications|names|costs|edit|profile|opening|lifecycle))?$/);
   if(!match)throw fail('not found',404);
   const [,id,action]=match,a=await own(db,id,owner),state=JSON.parse(a.state);
   if(!action&&m==='GET')return json(unpack(a));
+  if(action==='lifecycle'&&m==='POST'){
+   const b=await body(req);
+   if(b.revision!==a.revision||!['archive','restore','delete'].includes(b.operation))throw fail('帳戶已變更或操作無效，請重新整理',409);
+   const active=state.positions.length||state.pending_close||state.receivables||(state.claims||[]).some(c=>c.status==='receivable');
+   if(b.operation!=='restore'&&active)throw fail('請先清空持股、完成結算及股利入帳，再封存或刪除帳戶',409);
+   if(b.operation==='delete'){
+    if(b.confirmation!==a.label)throw fail('請輸入正確帳戶名稱以確認刪除');
+    const activity=await db.prepare("SELECT id FROM ledger WHERE account_id=? AND (kind<>'reconcile' OR COALESCE(json_extract(payload,'$.phase'),'') NOT IN ('cost_settings','profile_settings')) LIMIT 1").bind(id).first();
+    if(!capitalEditable(state,!!activity))throw fail('已有交易或帳務紀錄的帳戶僅可封存，不可永久刪除',409);
+    const gate="SELECT id FROM accounts WHERE id=? AND owner=? AND revision=? AND NOT EXISTS(SELECT 1 FROM ledger WHERE account_id=accounts.id AND (kind<>'reconcile' OR COALESCE(json_extract(payload,'$.phase'),'') NOT IN ('cost_settings','profile_settings')))";
+    const result=await db.batch([...['delivery_slots','deliveries','ledger','plans'].map(t=>db.prepare('DELETE FROM '+t+' WHERE account_id IN ('+gate+')').bind(id,owner,a.revision)),db.prepare('DELETE FROM accounts WHERE id IN ('+gate+')').bind(id,owner,a.revision)]);
+    if(result.at(-1).meta.changes!==1)throw fail('帳戶已變更，請重新整理',409);
+    return json({deleted:true});
+   }
+   const archived=b.operation==='archive'?1:0;
+   const next={...state,revision:a.revision+1};
+   const result=await db.prepare('UPDATE accounts SET archived=?,enabled=0,revision=?,state=? WHERE id=? AND owner=? AND revision=? AND archived<>?').bind(archived,next.revision,JSON.stringify(next),id,owner,a.revision,archived).run();
+   if(result.meta.changes!==1)throw fail('帳戶狀態已變更，請重新整理',409);
+   return json(unpack(await own(db,id,owner)));
+  }
+  if(a.archived&&!(m==='GET'&&['performance','ledger','names'].includes(action)))throw fail('此帳戶已封存，請先還原',409);
   if(action==='profile'&&['GET','POST'].includes(m)){
    // Audit history includes deleted trades; a locked strategy alone is not a trade.
    const activity=await db.prepare("SELECT id FROM ledger WHERE account_id=? AND (kind<>'reconcile' OR COALESCE(json_extract(payload,'$.phase'),'') NOT IN ('cost_settings','profile_settings')) LIMIT 1").bind(id).first();
