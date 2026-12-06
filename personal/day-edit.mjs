@@ -20,7 +20,7 @@ export function revise(state,session,target,fill,plan){
  if(fill===null)e.deleted=true;
  else{
   if(fill.session!==session)throw Error('不可修改成交日期');
-  e.fill=normalizeFill({...state,costs:costs(before.costs)},fill);
+  e.fill=normalizeFill({...state,costs:costs(before.costs)},{...fill,tactical:fill.side==='buy'&&plan.orders.some(o=>o.ticker===fill.ticker&&o.side==='buy'&&o.tactical===true)});
  }
  let a=structuredClone(d.baseline);const fills=[];
  for(const x of d.events){
