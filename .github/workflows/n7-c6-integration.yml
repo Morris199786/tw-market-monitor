@@ -1,0 +1,45 @@
+name: N7 C6 website integration
+on:
+  push:
+    branches: ['feature/n7-c6-website']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install requests pandas numpy
+      - run: python -m py_compile scripts/update_m7_live.py
+      - run: node --check assets/ai_portfolio.js
+      - run: node --test scripts/strategy/*.test.mjs
+      - name: Validate historical metrics and migrate a disposable copy of the forward ledger
+        run: |
+          cp data/ai_m7_live.json /tmp/ledger-before.json
+          export M7_END=$(python -c "import json;print(json.load(open('data/stock_trend.json'))['as_of_date'])")
+          node research/export_j1_fz14_signals.cjs
+          python scripts/update_m7_live.py
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          before=json.loads(Path('/tmp/ledger-before.json').read_text())
+          after=json.loads(Path('data/ai_m7_live.json').read_text())
+          h=json.loads(Path('data/ai_n7_c6_history.json').read_text())
+          assert before['date']==after['date'], 'migration must use same completed session'
+          for k in ('initial','cash','journal','curve','positions','claims'):
+              assert before.get(k)==after.get(k), ('migration changed ledger',k)
+          assert after['model_version']=='N7'
+          assert after['next_decision']['preview']['model_version']=='N7'
+          assert len(after['next_decision']['core'])<=5
+          assert len(after['next_decision']['tactical'])<=1
+          assert h['volume_limit'] is None and len(h['rows'])==4
+          assert {r['model'] for r in h['rows']}=={'N7','C6'}
+          print('N7_C6_MIGRATION_OK',after['date'])
+          PY
