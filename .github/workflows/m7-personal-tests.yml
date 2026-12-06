@@ -20,7 +20,18 @@ jobs:
           import sqlite3
           c=sqlite3.connect(':memory:')
           c.executescript(open('personal/schema.sql').read())
-          assert len(c.execute("select name from sqlite_master where type='table'").fetchall())==7
+          assert {x[0] for x in c.execute("select name from sqlite_master where type='table'")}=={'accounts','signals','plans','ledger','deliveries','close_evidence','notification_tests','delivery_slots'}
+          c.execute("ALTER TABLE accounts ADD COLUMN push_both INTEGER NOT NULL DEFAULT 0 CHECK(push_both IN (0,1))")
+          c.execute("INSERT INTO accounts(id,owner,label,mode,tracking,state,enabled,push_both) VALUES ('a','u','test','cash','manual','{}',1,1)")
+          c.execute("INSERT INTO signals(session,execution_session,payload) VALUES ('2026-12-04','2026-12-07','{}')")
+          c.execute("INSERT INTO plans(id,account_id,session,execution_session,revision,payload) VALUES ('p','a','2026-12-04','2026-12-07',0,'{}')")
+          claim="INSERT OR IGNORE INTO delivery_slots(account_id,execution_session,slot,retry_key,plan_id,status) SELECT id,?,?,?,?,'claimed' FROM accounts WHERE id=? AND revision=? AND enabled=1 AND (push_slot=? OR push_both=1) AND (NOT EXISTS(SELECT 1 FROM deliveries WHERE account_id=? AND execution_session=?) OR EXISTS(SELECT 1 FROM delivery_slots WHERE account_id=? AND execution_session=?))"
+          for slot,key,expected in [('evening','e',1),('morning','m',1),('evening','e2',0),('morning','m2',0)]:
+              assert c.execute(claim,('2026-12-07',slot,key,'p','a',0,slot,'a','2026-12-07','a','2026-12-07')).rowcount==expected
+              c.execute("INSERT OR IGNORE INTO deliveries(account_id,execution_session,retry_key,plan_id,status) SELECT account_id,execution_session,retry_key,plan_id,status FROM delivery_slots WHERE retry_key=?",(key,))
+          assert c.execute("SELECT count(*) FROM delivery_slots").fetchone()[0]==2
+          assert c.execute("SELECT count(*) FROM deliveries").fetchone()[0]==1
+          print('DUAL_SLOT_DEDUP_OK')
           print('SCHEMA_OK')
           PY
       - name: Rebuild and validate production market signal (read-only)
