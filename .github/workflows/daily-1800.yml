@@ -47,7 +47,29 @@ jobs:
             python scripts/update_stock_trend.py
             python scripts/strength_archive.py
           else
-            # Keep the existing full daily pipeline exactly as before.
+            # Fail closed: only run the full pipeline on an official completed TWSE session.
+            # Weekends and exchange closures leave the last valid snapshot untouched.
+            calendar_result=0
+            python - <<'PY' || calendar_result=$?
+          import sys
+          sys.path.insert(0, 'scripts')
+          from sources import now_tpe
+          from stock_trend_history import completed_sessions
+          now = now_tpe()
+          if now.weekday() >= 5:
+              print('SKIP: Taiwan weekend', now.date())
+              sys.exit(10)
+          if (now.hour, now.minute) < (14, 30):
+              print('SKIP: before official close publication window', now)
+              sys.exit(10)
+          latest = completed_sessions(1, now=now)[-1]
+          if latest != now.date().isoformat():
+              print('SKIP: no verified completed session today; latest:', latest)
+              sys.exit(10)
+          print('Verified completed TWSE session:', latest)
+          PY
+            if [[ "$calendar_result" == 10 ]]; then exit 0; fi
+            if [[ "$calendar_result" != 0 ]]; then exit "$calendar_result"; fi
             result=0
             python scripts/update_all.py || result=$?
             if python scripts/update_stock_trend.py; then
