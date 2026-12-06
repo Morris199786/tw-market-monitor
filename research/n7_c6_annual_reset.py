@@ -110,7 +110,7 @@ adv20=V.shift(1).rolling(20,min_periods=10).mean().to_numpy()
 rounding="floor"
 import re
 for model in ("M7","Cash A"):
- for capital in ((2000000,6000000,20000000) if model=="M7" else (2000000,6000000,20000000)):
+ for capital in (6000000,):
   initial_capital=capital
   variant=re.sub(r"\b20000000\b",str(capital),margin_fn if model=="M7" else cash_fn)
   if model=="M7":variant=re.sub(r"\b20000\b",str(capital//1000),variant)
@@ -268,6 +268,18 @@ for model in ("M7","Cash A"):
   # Hard trim ceiling can round above a capped fraction: cap again at whole-lot capacity in sell.
   if model=="M7":
    variant=patch(variant,'   q=min(hold[k],count/'+str(capital//1000)+')','   q=min(hold[k],count/'+str(capital//1000)+',np.floor(capacity(k)*'+str(capital//1000)+'+1e-9)/'+str(capital//1000)+' if participation>0 else float("inf"))')
+  # Instrument only: record execution phase and actual position roles without changing trades.
+  variant=patch(variant,'  sig=i-1; daily_used={}','  sig=i-1; daily_used={}; phase="signal_exit"')
+  variant=patch(variant,'  # Conservative broker-risk approximation:', '  phase="maintenance"\n  # Conservative broker-risk approximation:')
+  variant=patch(variant,'  if exit_case=="tune":','  phase="tactical_reserve"\n  if exit_case=="tune":')
+  variant=patch(variant,'  # optional active trimming only above target, never forced to rebalance daily otherwise','  phase="market_trim"\n  # optional active trimming only above target, never forced to rebalance daily otherwise')
+  if model=="M7":
+   variant=patch(variant,'  if hard_cap and financing and equity()>0 and mv()>2.5*equity():','  phase="exposure_cap"\n  if hard_cap and financing and equity()>0 and mv()>2.5*equity():')
+  variant=patch(variant,'  for k,v in requests.items():','  phase="entry"\n  for k,v in requests.items():')
+  variant=patch(variant,'forced=forced))','forced=forced,phase=phase,role="tactical" if k in extras or k in tactical_exit else "core",reason=("stop" if k in stopped else "tactical_exit" if k in tactical_exit else phase)))')
+  variant=patch(variant,'interest=0))','interest=0,phase=phase,role="tactical" if k in extras else "core"))')
+  variant=patch(variant,'entry_date=str(dates[opened[k]]))','entry_date=str(dates[opened[k]]),role="tactical" if k in extras else "core")')
+  variant=patch(variant,'score=signals[dates[sig]]["score"],benchmark=','score=signals[dates[sig]]["score"],defensive=red_active,recovery_until=recovery_until,benchmark=')
   exec(compile(variant,'model_variant','exec'))
   prof=p if model=="M7" else risk_profile(70,50,.25,40,.8,.5)
   cases=[("baseline","never",0.,20,2,"capped",1.,1.,"S1",False,False,"weak","full",1.)]
@@ -308,9 +320,9 @@ for model in ("M7","Cash A"):
      if model=="Cash A":assert max(abs(x["debt"])+abs(x["accrued"]) for x in snap)<.01
      m.update(year=year,model=case,capital=capital,start=ds[0],end=ds[-1],days=len(rows),final_equity=snap[-1]["equity"],benchmark=snap[-1]["benchmark"],held_missing=[(x["date"],v["ticker"]) for x in snap for v in x["positions"] if not np.isfinite(cs[dates.get_loc(x["date"]),ki[v["ticker"]]])],held_uncertain_events=[(d,k,reason) for d,k,reason in uncertain if any(x["date"]==d and any(v["ticker"]==k for v in x["positions"]) for x in snap)])
      assert abs(m["ret"]-(m["final_equity"]/capital-1)*100)<1e-6
-     results[case+":"+str(capital)+":"+str(year)]=m
+     results[case+":"+str(capital)+":"+str(year)]=dict(metrics=m,snapshots=snap,journal=journal,decisions=decisions)
      print("ANNUAL_RESET",json.dumps(m,ensure_ascii=False),flush=True)
-assert len(results)==48
+assert len(results)==16
 pathlib.Path("annual_reset.json").write_text(json.dumps(results,ensure_ascii=False))
 for year in range(2019,2027):
- print("YEAR_TABLE",year,*[round(results[c+":"+str(p)+":"+str(year)]["ret"],4) for c in ("N7","C6") for p in (2000000,6000000,20000000)],round(results["N7:2000000:"+str(year)]["benchmark"],4),flush=True)
+ print("YEAR_TABLE",year,*[round(results[c+":6000000:"+str(year)]["metrics"]["ret"],4) for c in ("N7","C6")],flush=True)
