@@ -31,3 +31,5 @@ CREATE TABLE IF NOT EXISTS close_evidence (session TEXT PRIMARY KEY, payload TEX
 
 CREATE TABLE IF NOT EXISTS notification_tests (id TEXT PRIMARY KEY, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
 
+
+CREATE TABLE IF NOT EXISTS delivery_slots (account_id TEXT NOT NULL REFERENCES accounts(id), execution_session TEXT NOT NULL, slot TEXT NOT NULL CHECK(slot IN ('morning','evening')), retry_key TEXT NOT NULL UNIQUE, plan_id TEXT NOT NULL REFERENCES plans(id), status TEXT NOT NULL CHECK(status IN ('claimed','sent','uncertain','failed')), updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY(account_id,execution_session,slot));
