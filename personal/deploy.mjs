@@ -23,8 +23,13 @@ cfg.d1_databases[0].database_id=db.uuid;
 fs.writeFileSync('wrangler.generated.json',JSON.stringify(cfg));
 function wr(...args){const r=spawnSync('npx',['--yes','wrangler@4',...args,'--config','wrangler.generated.json'],{stdio:'inherit',env:{...process.env,CI:'true',WRANGLER_SEND_METRICS:'false'}});if(r.status!==0)throw Error('WRANGLER_FAILED '+args.slice(0,2).join(' '))}
 wr('d1','execute',name,'--remote','--file','schema.sql');
+const columns=await cf('/d1/database/'+db.uuid+'/query','POST',{sql:'PRAGMA table_info(accounts)'});
+if(!columns.result[0].results.some(column=>column.name==='push_slot')){
+ wr('d1','execute',name,'--remote','--command',"ALTER TABLE accounts ADD COLUMN push_slot TEXT NOT NULL DEFAULT 'morning' CHECK(push_slot IN ('morning','evening'))");
+}
 const audit=await cf('/d1/database/'+db.uuid+'/query','POST',{sql:"SELECT name FROM sqlite_master WHERE type='table' AND name IN ('accounts','signals','plans','ledger','deliveries','close_evidence','notification_tests') ORDER BY name"});
 if(audit.result[0].results.length!==7)throw Error('D1_SCHEMA_INCOMPLETE');
 console.log('D1_SCHEMA_OK');
 wr('deploy');
 console.log('PERSONAL_DEPLOY_OK push='+cfg.vars.ENABLE_PUSH);
+

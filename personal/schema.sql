@@ -2,6 +2,7 @@ PRAGMA foreign_keys=ON;
 CREATE TABLE IF NOT EXISTS accounts (
  id TEXT PRIMARY KEY, owner TEXT NOT NULL, label TEXT NOT NULL, mode TEXT NOT NULL CHECK(mode IN ('cash','margin')),
  tracking TEXT NOT NULL CHECK(tracking IN ('manual','paper')), state TEXT NOT NULL CHECK(json_valid(state)), revision INTEGER NOT NULL DEFAULT 0,
+ push_slot TEXT NOT NULL DEFAULT 'morning' CHECK(push_slot IN ('morning','evening')),
  enabled INTEGER NOT NULL DEFAULT 0 CHECK(enabled IN (0,1)), created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE INDEX IF NOT EXISTS account_owner ON accounts(owner);
@@ -29,3 +30,4 @@ CREATE TABLE IF NOT EXISTS deliveries (
 CREATE TABLE IF NOT EXISTS close_evidence (session TEXT PRIMARY KEY, payload TEXT NOT NULL CHECK(json_valid(payload)), received_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
 
 CREATE TABLE IF NOT EXISTS notification_tests (id TEXT PRIMARY KEY, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+

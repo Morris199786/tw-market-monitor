@@ -24,7 +24,7 @@ async function auth(req,env){
 }
 async function body(req){const t=await req.text();if(t.length>32000)throw fail('request too large',413);try{return JSON.parse(t)}catch{throw fail('invalid JSON')}}
 async function own(db,id,owner){const a=await db.prepare('SELECT * FROM accounts WHERE id=? AND owner=?').bind(id,owner).first();if(!a)throw fail('account not found',404);return a}
-const unpack=a=>({id:a.id,label:a.label,mode:a.mode,tracking:a.tracking,enabled:!!a.enabled,revision:a.revision,state:JSON.parse(a.state)});
+const unpack=a=>({id:a.id,label:a.label,mode:a.mode,tracking:a.tracking,enabled:!!a.enabled,pushSlot:a.push_slot,revision:a.revision,state:JSON.parse(a.state)});
 function today(){return new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
 async function fillsFor(db,account,session){return effectiveFills(db,account,session)}
 async function lockedResult(db,a,saved,session){
@@ -110,7 +110,8 @@ export async function handle(req,env){
   if(action==='notifications'&&m==='POST'){
    const b=await body(req);if(typeof b.enabled!=='boolean'||a.tracking!=='manual')throw fail('invalid notification setting');
    if(b.enabled&&(env.ENABLE_PUSH!=='true'||!env.LINE_CHANNEL_ACCESS_TOKEN))throw fail('LINE推播尚未正式啟用',409);
-   await db.prepare('UPDATE accounts SET enabled=? WHERE id=? AND owner=?').bind(b.enabled?1:0,id,owner).run();return json(unpack(await own(db,id,owner)));
+   if(b.pushSlot!==undefined&&!['morning','evening'].includes(b.pushSlot))throw fail('invalid notification time');
+   await db.prepare('UPDATE accounts SET enabled=?,push_slot=COALESCE(?,push_slot) WHERE id=? AND owner=?').bind(b.enabled?1:0,b.pushSlot??null,id,owner).run();return json(unpack(await own(db,id,owner)));
   }
   if(action==='performance'&&m==='GET')return json({asOf:state.last_close||null,valuation:valuation(state),performance:state.performance||null,contributions:state.contributions});
   if(action==='ledger'&&m==='GET')return json((await effectiveLedger(db,id)).slice(0,100));
@@ -186,3 +187,4 @@ export async function handle(req,env){
  }catch(e){return json({error:e.status?e.message:'operation rejected; review inputs or reconcile account'},e.status||400)}
 }
 export default {fetch:handle};
+
