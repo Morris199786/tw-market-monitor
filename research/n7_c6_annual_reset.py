@@ -309,8 +309,8 @@ for model in ("M7","Cash A"):
     case_alloc="none" if case=="baseline" else "new"
     # hybrid_add already implements the same trim and selection as hybrid, plus add-on-rise requests.
     args=(prof,"hybrid",.6,rate,1.2,.4,55,True,True) if model=="M7" else (prof,"hybrid",0.,0.,1.2,.4,40,False,True)
-    for year in range(2019,2027):
-     ds=[d for d in dates if d.startswith(str(year)) and START<=d<=END_DATE]
+    for year in (2025,):
+     ds=[d for d in dates if "2025-05-27"<=d<=END_DATE]
      assert ds
      m,rows,snap,journal,decisions=simulate(*args,start=ds[0],end=ds[-1])
      assert len(rows)==len(ds) and not m["insolvent"],(year,capital,case,m)
@@ -322,7 +322,6 @@ for model in ("M7","Cash A"):
      assert abs(m["ret"]-(m["final_equity"]/capital-1)*100)<1e-6
      results[case+":"+str(capital)+":"+str(year)]=dict(metrics=m,snapshots=snap,journal=journal,decisions=decisions)
      print("ANNUAL_RESET",json.dumps(m,ensure_ascii=False),flush=True)
-assert len(results)==16
+assert len(results)==2
 pathlib.Path("annual_reset.json").write_text(json.dumps(results,ensure_ascii=False))
-for year in range(2019,2027):
- print("YEAR_TABLE",year,*[round(results[c+":6000000:"+str(year)]["metrics"]["ret"],4) for c in ("N7","C6")],flush=True)
+print("ETF_COMPARE",json.dumps({k:v["metrics"] for k,v in results.items()},ensure_ascii=False),flush=True)
