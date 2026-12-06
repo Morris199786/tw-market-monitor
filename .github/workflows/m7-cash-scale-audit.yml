@@ -1,0 +1,37 @@
+name: Cash A capital scale audit
+on:
+  push:
+    branches: ['research/m7-whole-lot-20261205']
+    paths: ['.github/workflows/m7-cash-scale-audit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        period: ['2019-2020','2021-2022','2023-2024','2025-2026']
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: m7-add-${{ matrix.period }}
+          github-token: ${{ github.token }}
+          run-id: 47615579462
+      - name: Compare actual stock and trade identities across capital sizes
+        run: |
+          python - <<'PY'
+          import json,collections
+          j=json.load(open("m7_add_comparison.json"))["variants"]
+          for case in ["baseline","add_on_target_rise"]:
+           a=j["Cash A:2000000:"+case];b=j["Cash A:20000000:"+case]
+           def holdings(v):return {x["date"]:set(h["ticker"] for h in x["positions"]) for x in v["snapshots"]}
+           def desired(v):return {x["date"]:tuple(x["desired"]) for x in v["decisions"]}
+           def trades(v):return collections.Counter((x["date"],x["ticker"],x["kind"]) for x in v["journal"])
+           h1,h2=holdings(a),holdings(b);d1,d2=desired(a),desired(b);t1,t2=trades(a),trades(b)
+           hd=[(d,sorted(h1[d]-h2[d]),sorted(h2[d]-h1[d])) for d in h1 if h1[d]!=h2[d]]
+           dd=[d for d in d1 if d1[d]!=d2[d]]
+           diff1=list((t1-t2).elements());diff2=list((t2-t1).elements())
+           print("AUDIT",case,json.dumps(dict(days=len(h1),hold_diff_days=len(hd),desired_diff_days=len(dd),trade_count_2m=sum(t1.values()),trade_count_20m=sum(t2.values()),only_2m=len(diff1),only_20m=len(diff2),hold_examples=hd[:8],trade_examples_2m=diff1[:8],trade_examples_20m=diff2[:8],ret2=a["metrics"]["ret"],ret20=b["metrics"]["ret"]),ensure_ascii=False))
+          PY
