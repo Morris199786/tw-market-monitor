@@ -9,6 +9,7 @@ on:
       - '.github/workflows/ai-portfolio.yml'
       - 'scripts/update_m7_live.py'
       - 'scripts/strategy/**'
+      - 'data/sectors.json'
 permissions:
   contents: write
 concurrency:
@@ -27,8 +28,37 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install requests pandas numpy
+      - name: Synchronize configured universe before ranking
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          def ids(path):
+              return {str(s['ticker']) for g in json.loads(Path(path).read_text())['sectors'] for s in g['stocks']}
+          configured=ids('data/sectors.json')
+          heatmap=ids('data/heatmap.json')
+          print('UNIVERSE',len(configured),'heatmap',len(heatmap),'added',sorted(configured-heatmap),'removed',sorted(heatmap-configured))
+          PY
       - name: Refresh heatmap-only strength ranking
         run: python scripts/update_stock_trend.py
+      - name: Validate configured ranking universe and raw close coverage
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          t=json.loads(Path('data/stock_trend.json').read_text())
+          u={str(s['ticker']) for g in json.loads(Path('data/sectors.json').read_text())['sectors'] for s in g['stocks']}
+          ranked={k for k,v in t['stocks'].items() if v.get('sectors')}
+          assert ranked==u and t['strength_model']['universe']==len(u),(sorted(u-ranked),sorted(ranked-u))
+          d=t['as_of_date']
+          missing=[]
+          for k in u:
+              if not (t['stocks'][k].get('strength') or {}).get('eligible'):continue
+              p=Path('data/daily_k')/(k+'.json')
+              if not p.exists() or not any(b.get('time')==d and b.get('close',0)>0 for b in json.loads(p.read_text()).get('bars',[])):missing.append(k)
+          assert not missing,('missing dated raw candles',missing)
+          print('UNIVERSE_SYNC_OK',d,len(u))
+          PY
       - name: Read FZ14 risk signals
         run: |
           export M7_END=$(python -c "import json;print(json.load(open('data/stock_trend.json'))['as_of_date'])")
