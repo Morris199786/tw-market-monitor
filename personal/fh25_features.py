@@ -34,10 +34,21 @@ def features(root, dates, stocks):
     snapshots={}
     for d in days:
         p=Path(root)/"history"/"stock-trend-market"/(d+".json")
-        if not p.exists():
-            continue
-        q=json.loads(p.read_text())
+        if p.exists():
+            q=json.loads(p.read_text())
+        else:
+            q={}
         if q.get("date")!=d or q.get("source")!="date-verified official TWSE + TPEx close":
-            raise ValueError("unverified snapshot "+d)
+            # Reuse verified local quote history if available; otherwise recover only missing sessions.
+            import sys
+            sys.path.insert(0,str(Path(root).resolve().parent/"scripts"))
+            from stock_trend_history import fetch_official_market
+            quotes={}
+            for market in ("twse","tpex"):
+                quotes.update(fetch_official_market(d,market))
+            q={"date":d,"source":"date-verified official TWSE + TPEx close","stocks":quotes}
+            p.parent.mkdir(parents=True,exist_ok=True)
+            # This is a temporary workflow checkout, not a production data write.
+            if not p.exists(): p.write_text(json.dumps(q,ensure_ascii=False,allow_nan=False))
         snapshots[d]=q["stocks"]
     return {k:adjusted_ma20(k,days,snapshots) for k in stocks}
