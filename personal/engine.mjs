@@ -13,6 +13,7 @@ export function risk(scores,mode){
  return {target:w,defensive:active,confirmation:good,previousTarget,recoveryAge:index-releaseIndex};
 }
 export function plan(account,signal){
+ const fh25=account.mode==="cash"&&signal.cash_model==="F-H2.5";
  const mode=account.mode,cost=costs(account.costs),fee=g=>commission(g,cost),rate=.001425*cost.discount/10;
  if(!["cash","margin"].includes(mode))throw Error("invalid mode");
  const lot=mode==="cash"?1:1000,finance=mode==="cash"?0:.6;
@@ -29,10 +30,11 @@ export function plan(account,signal){
  }
  const ranked=Object.keys(stocks).filter(k=>stocks[k].eligible&&Number.isFinite(stocks[k].score)).sort((a,b)=>stocks[b].score-stocks[a].score||a.localeCompare(b));
  const rank=new Map(ranked.map((k,i)=>[k,i]));
- const stopped=new Set(),keep=[],extras=new Set(),tacticalExit=new Set();
+ const earlyStopped=new Set(),stopped=new Set(),keep=[],extras=new Set(),tacticalExit=new Set();
  for(const [k,p] of positions){
   const s=stocks[k];
   if((s.signal_close??s.close)<(p.signal_entry_adjusted??p.entry_adjusted)*.85){stopped.add(k);continue}
+  if(fh25){const dates=signal.score_dates||[],age=dates.indexOf(signal.date)-dates.indexOf(p.entry_date)+1;const close=s.signal_close??s.close,entry=p.signal_entry_adjusted??p.entry_adjusted;if(dates.includes(p.entry_date)&&age>=1&&age<=5&&close<entry*.90){if(!Number.isFinite(s.ma20))throw Error("F-H2.5 missing adjusted MA20");if(close<s.ma20){stopped.add(k);earlyStopped.add(k);continue}}}
   if(p.tactical===true){extras.add(k);continue}
   if(ranked.slice(0,5).includes(k)||(s.valid===true&&s.near_high>=.775&&s.relative15===true))keep.push(k);
  }
@@ -58,7 +60,7 @@ export function plan(account,signal){
  if(eq()<=0)throw Error("nonpositive equity");
  const before={equity:eq(),cash,stock:mv(),debt:debt()};
  const prior=account.prior_maintenance??ratio();
- for(const k of [...positions.keys()].sort())if(!desired.has(k))sell(k,positions.get(k).shares,stopped.has(k)?"stop":"exit");
+ for(const k of [...positions.keys()].sort())if(!desired.has(k))sell(k,positions.get(k).shares,earlyStopped.has(k)?"early_exit":stopped.has(k)?"stop":"exit");
  const weak=()=>[...positions.keys()].sort((a,b)=>(rank.get(b)??999999)-(rank.get(a)??999999)||b.localeCompare(a));
  if(mode==="margin"&&(prior<1.2||cash<0)){
   for(const k of weak()){if(ratio()>=1.2&&cash>=0)break;if(positions.get(k).principal>0){sell(k,positions.get(k).shares,"maintenance");excluded.add(k)}}
@@ -107,17 +109,19 @@ export function plan(account,signal){
  const budget=mode==='cash'?Math.min(room,cash):cash;
  for(let i=0;i<40;i++){const mid=(lo+hi)/2;if([...requests.values()].reduce((s,g)=>s+g*mid*(1-finance)+fee(g*mid),0)<=budget)lo=mid;else hi=mid}
  for(const [k,v] of requests){
-  const p=stocks[k].close;let q=Math.floor(v*lo/p/lot+1e-9)*lot;
+  const ref=stocks[k].close;const p=fh25?fh25Limit(ref):ref;let q=Math.floor(v*lo/p/lot+1e-9)*lot;
   while(q>0&&(q*p*(1-finance)+fee(q*p)>cash+1e-8||(mode==="margin"&&mv()+q*p>2.5*(eq()-fee(q*p))+1e-8)))q-=lot;
   if(q<=0)continue;
   const tactical=!core.has(k),g=q*p,c=fee(g);cash-=g*(1-finance)+c;
   positions.set(k,{ticker:k,shares:q,mark:p,entry_adjusted:p,entry_date:signal.date,principal:g*finance,interest:0,tactical});
-  orders.push({ticker:k,name:stocks[k].name,side:"buy",shares:q,price:p,gross:g,fee:c,tax:0,principal:g*finance,interest:0,reason:tactical?"tactical_entry":"entry",tactical});
+  orders.push({ticker:k,name:stocks[k].name,side:"buy",shares:q,price:p,gross:g,fee:c,tax:0,principal:g*finance,interest:0,reason:tactical?"tactical_entry":"entry",...(fh25?{limit_price:p,order_type:"day_limit",reference_price:ref}:{}),tactical});
   desired.add(k);if(tactical)extras.add(k);
  }
  const traded=new Set(orders.map(o=>o.ticker));
  const holds=[...positions].filter(([k])=>desired.has(k)&&!traded.has(k)).map(([k,p])=>({ticker:k,name:stocks[k].name,shares:p.shares,price:p.mark}));
  const unresolved=[...positions].filter(([k])=>!desired.has(k)).map(([k])=>k);
  const unallocated=[...requests].filter(([k])=>!positions.has(k)).map(([k,v])=>({ticker:k,name:stocks[k].name,price:stocks[k].close,budget:v*lo,reason:v*lo<stocks[k].close*lot?(mode==='margin'?'整張配置預算不足':'配置預算不足'):'資金或曝險限制'}));
- return {holds,unresolved,unallocated,model_version:mode==='cash'?'C6':'N7',core:[...core],tactical:[...extras].filter(k=>positions.has(k)),signal_date:signal.date,mode,score,target,defensive,confirmation,before,orders,projected:{cash,equity:eq(),stock:mv(),debt:debt(),exposure:mv()/eq()*100},desired:[...desired],price_basis:"prior close estimate; recalculate at execution"};
+ return {holds,unresolved,unallocated,model_version:fh25?'F-H2.5':mode==='cash'?'C6':'N7',core:[...core],tactical:[...extras].filter(k=>positions.has(k)),signal_date:signal.date,mode,score,target,defensive,confirmation,before,orders,projected:{cash,equity:eq(),stock:mv(),debt:debt(),exposure:mv()/eq()*100},desired:[...desired],price_basis:"prior close estimate; recalculate at execution"};
 }
+
+export function fh25Limit(ref){if(!Number.isFinite(ref)||ref<=0)throw Error("invalid limit reference");const cents=Math.floor(ref*102.5+1e-7);const tick=cents<1000?1:cents<5000?5:cents<10000?10:cents<50000?50:cents<100000?100:500;return Math.floor(cents/tick)*tick/100}
