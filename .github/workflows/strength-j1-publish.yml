@@ -1,9 +1,12 @@
-name: Publish J1 strength ranking
+name: Publish M7 strength ranking
 on:
   workflow_dispatch:
+  repository_dispatch:
+    types: [strength_preview, strength_close]
   schedule:
     - cron: '20,23,26 5 * * 1-5'
     - cron: '35 6 * * 1-5'
+    - cron: '5,35 7 * * 1-5'
   push:
     paths:
       - '.github/workflows/strength-j1-publish.yml'
@@ -11,7 +14,7 @@ permissions:
   contents: write
 jobs:
   preview:
-    if: github.event_name == 'schedule' && github.event.schedule == '20,23,26 5 * * 1-5'
+    if: (github.event_name == 'schedule' && github.event.schedule == '20,23,26 5 * * 1-5') || (github.event_name == 'repository_dispatch' && github.event.action == 'strength_preview')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -29,11 +32,11 @@ jobs:
           if [ ! -f data/strength_preview.json ]; then exit 0; fi
           git add data/strength_preview.json
           if git diff --cached --quiet; then exit 0; fi
-          git commit -m 'Publish pre-close J1 strength preview'
+          git commit -m 'Publish pre-close M7 strength preview'
           git pull --rebase origin main
           git push origin HEAD:main
   refresh:
-    if: github.event_name != 'schedule' || github.event.schedule == '35 6 * * 1-5'
+    if: (github.event_name == 'schedule' && github.event.schedule != '20,23,26 5 * * 1-5') || (github.event_name == 'repository_dispatch' && github.event.action == 'strength_close') || github.event_name == 'push' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -48,17 +51,25 @@ jobs:
           python -c "from pathlib import Path; s=Path('index.html').read_text().split('<script id=\"heat-momentum-script\">',1)[1].split('</script>',1)[0]; Path('/tmp/strength-ui.js').write_text(s)"
           node --check /tmp/strength-ui.js
       - run: python scripts/update_stock_trend.py
-      - name: Validate J1 output
+      - name: Validate M7 output
         run: |
           python - <<'PY'
           import json
           from pathlib import Path
           t=json.loads(Path('data/stock_trend.json').read_text())
           m=t['strength_model']
-          assert m['model']=='J1' and m['as_of_date']==t['as_of_date']
+          from datetime import datetime, time
+          from zoneinfo import ZoneInfo
+          h=json.loads(Path('data/heatmap.json').read_text())
+          now=datetime.now(ZoneInfo('Asia/Taipei'))
+          today=now.date().isoformat()
+          ix=(h.get('indices') or {}).get('twse') or {}
+          if now.time()>=time(14,30) and str(ix.get('date','')).replace('/','').replace('-','')==today.replace('-',''):
+              assert t['as_of_date']==today, ('Stale completed close despite same-day market data',t['as_of_date'],today)
+          assert m['model']=='M7' and m['as_of_date']==t['as_of_date']
           r=sorted(((k,s['strength']['score']) for k,s in t['stocks'].items() if s.get('strength') and s['strength']['eligible']),key=lambda x:(-x[1],x[0]))
           assert len(r)==m['eligible'] and all(0<=v<=100 for k,v in r)
-          print('J1_PUBLISHED',t['as_of_date'],m,'TOP30',r[:30])
+          print('M7_PUBLISHED',t['as_of_date'],m,'TOP30',r[:30])
           PY
       - name: Commit trend only
         run: |
@@ -67,6 +78,6 @@ jobs:
           git add data/stock_trend.json data/stock_trend_status.json
           git add data/history/stock-trend-market/ || true
           if git diff --cached --quiet; then exit 0; fi
-          git commit -m "Publish J1 strength rankings from completed session"
+          git commit -m "Publish M7 strength rankings from completed session"
           git pull --rebase origin main
           git push origin HEAD:main
