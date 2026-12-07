@@ -1,6 +1,176 @@
 {
   "reports": [
     {
+      "date": "2026-12-07",
+      "session": "pre",
+      "updated_at": "2026-12-07T21:03:40+08:00",
+      "events": [
+        {
+          "dedup_key": "2026-12-04-spcx-lease",
+          "tickers": [
+            "SPCX",
+            "NVDA",
+            "APO"
+          ],
+          "sector": "AI晶片／資料中心融資",
+          "kind": "正式合約／融資",
+          "impact": "利多／信用風險",
+          "title": "SpaceX簽署最高513億美元GPU設備租賃正式合約",
+          "analysis": "12/4盤後公開的SEC 8-K確認，SpaceX於12/1與Apollo關聯管理實體簽署正式設備租賃合約，設備採購上限513億美元；若全數執行，初始租金77億美元、融資本金部分436億美元，每批設備租期約五年，加權平均利率約8.28%。10/26官方公告曾確認此融資計畫用於NVIDIA Vera Rubin地面算力建設。\n\n基本面：正式合約較先前承諾書更具確定性，支持GPU及相關伺服器、互連、供電需求，但513億美元是設備採購上限，不等於NVIDIA新增營收，也不能確認全部設備已下單或交付。高融資利率及分批交付使算力利用率與現金流回收仍是重要風險。",
+          "sources": [
+            {
+              "title": "SEC 8-K｜12/4",
+              "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026077444/spcx-20261201.htm"
+            },
+            {
+              "title": "SpaceX官方融資公告｜10/26",
+              "url": "https://ir.spacex.com/updates/releases-details/2026/SPACEX-SECURES-40-BILLION-IN-THE-LARGEST-GPU-FINANCING-EVER-2026-EnDqGhTAB3/"
+            }
+          ],
+          "charts": [
+            {
+              "type": "donut",
+              "title": "設備採購上限的資金組成（全數執行情境）",
+              "unit": "億美元",
+              "points": [
+                {
+                  "label": "初始租金",
+                  "value": 77
+                },
+                {
+                  "label": "融資本金",
+                  "value": 436
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-04-nvda-sec-detail",
+          "tickers": [
+            "NVDA",
+            "SMCI"
+          ],
+          "sector": "AI晶片／出口合規",
+          "kind": "SEC原始文件補充",
+          "impact": "利空",
+          "title": "NVIDIA正式披露內控缺失及台灣受管制產品出貨複查",
+          "analysis": "前場已報導延遲申報，本場補充12/4美東16:45提交的SEC原始文件：董事會自11/8展開獨立調查，涵蓋利益衝突、公司政策與出口管制問題；公司亦重新檢視部分台灣受管制產品出貨的合規性。公司撤回對FY2026年末財報內控有效性的既有結論，以及其後兩季揭露控制有效性的結論；公司表示既有歷史合併財報未因此發生錯報，擬在延展期限內提交10-Q。\n\n基本面：新增的台灣出貨複查值得供應鏈留意，可能增加合規成本及交付不確定性；尚未確認違法、財報重編或砍單，亦不能推定SMCI已遭處分。",
+          "sources": [
+            {
+              "title": "SEC NT 10-Q｜12/4",
+              "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000095/q3fy27nt10-q.htm"
+            },
+            {
+              "title": "Nasdaq／RTTNews｜12/5",
+              "url": "https://www.nasdaq.com/articles/nvidia-delays-quarterly-filing-following-internal-review"
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-07-tsla-spcx-merger-end",
+          "tickers": [
+            "TSLA",
+            "SPCX"
+          ],
+          "sector": "EV／機器人／太空",
+          "kind": "併購終止",
+          "impact": "利空／觀察",
+          "title": "Tesla與SpaceX正式終止合併談判",
+          "analysis": "12/7 Tesla正式申報，雙方特別委員會未能就估值等交易條件達成共識，終止合併談判並解散Tesla特別委員會。Reuters另指出治理安排亦存在分歧。\n\n基本面：原先市場預期的汽車、機器人、能源與太空算力整合不再是近期可確認的交易催化；Tesla須以自身業務現金流與成長能力接受評估。終止合併不代表既有合作或設備採購取消，也沒有新增營收財測。",
+          "sources": [
+            {
+              "title": "Tesla官方SEC文件｜12/7",
+              "url": "https://ir.tesla.com/_flysystem/s3/sec/000162828026077532/tsla-20261207-gen.pdf#page=3"
+            },
+            {
+              "title": "Reuters｜12/7",
+              "url": "https://www.reuters.com/business/media-telecom/tesla-spacex-end-merger-talks-2026-12-07/"
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-06-nsa-crypto-restrictions",
+          "tickers": [
+            "GOOGL",
+            "NET",
+            "CRWD",
+            "PANW"
+          ],
+          "sector": "資安／AI監管",
+          "kind": "政策研議",
+          "impact": "觀察",
+          "title": "NSA據報研議限制AI密碼學研究，Google亦暫停相關工作",
+          "analysis": "12/6 Reuters引述知情人士報導，NSA正研議對敏感AI密碼學研究增設安全許可、限制商用AI使用者探索加密弱點，並要求重大研究成果優先向政府揭露。據報Google、OpenAI及Anthropic已應要求暫停相關研究。這是研議中的限制，並非已生效規則。\n\n基本面：企業加密遷移、憑證與金鑰管理需求可能受到推動，但AI安全研究工具也可能面臨額外限制。NET的網路加密服務及CRWD、PANW的企業安全平台具有相關性，實際新增合約及ARR影響尚未披露，不能將政策研議直接視為營收利多。",
+          "sources": [
+            {
+              "title": "Reuters／MarketScreener｜12/6",
+              "url": "https://ca.marketscreener.com/news/us-nsa-weighing-restrictions-on-ai-powered-cryptography-work-ce7851d2d088f323"
+            },
+            {
+              "title": "Reuters／Japan Times｜12/7（同源）",
+              "url": "https://www.japantimes.co.jp/business/2026/12/07/tech/us-nsa-restrictions-ai-cryptography/"
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-07-lly-retatrutide",
+          "tickers": [
+            "LLY"
+          ],
+          "sector": "醫療生技",
+          "kind": "臨床試驗",
+          "impact": "利多",
+          "title": "Lilly新一代減重藥retatrutide直接比較試驗優於Zepbound",
+          "analysis": "12/7 Reuters報導，863人直接比較試驗中，80週平均減重25.7%，對照Zepbound為20.3%；因不良事件停藥比例分別為7.9%及3.9%。Lilly計畫2027年第一季申請監管核准。\n\n基本面：三重受體促效劑的療效有望強化Lilly減重產品組合，但較高停藥率、監管審查、定價及既有產品替代效應均須考量。尚未核准上市，不能直接換算新增營收。",
+          "sources": [
+            {
+              "title": "Reuters｜12/7",
+              "url": "https://www.reuters.com/legal/litigation/lillys-next-generation-obesity-drug-tops-its-current-best-seller-head-to-head-2026-12-07/"
+            }
+          ],
+          "charts": [
+            {
+              "type": "bar",
+              "orientation": "horizontal",
+              "title": "80週平均減重幅度",
+              "unit": "%",
+              "points": [
+                {
+                  "label": "Retatrutide",
+                  "value": 25.7
+                },
+                {
+                  "label": "Zepbound",
+                  "value": 20.3
+                }
+              ]
+            },
+            {
+              "type": "bar",
+              "orientation": "horizontal",
+              "title": "因不良事件停藥比例",
+              "unit": "%",
+              "points": [
+                {
+                  "label": "Retatrutide",
+                  "value": 7.9
+                },
+                {
+                  "label": "Zepbound",
+                  "value": 3.9
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "coverage": {
+        "status": "partial",
+        "limitations": "已讀最新16族群設定及前場報告，進行跨族群搜尋、重點SEC及異動反查；未完成全標的行情、逐檔IR會議逐字稿及券商查核。總經利率方向來源互相矛盾，未收錄。"
+      }
+    },
+    {
       "date": "2026-12-05",
       "session": "post",
       "updated_at": "2026-12-05T09:04:00+08:00",
@@ -1593,6 +1763,11 @@
     "2026-12-04-trendforce-ai-servers",
     "2026-12-04-trendforce-csp-capex",
     "2026-12-04-openai-revenue",
-    "2026-12-04-nvda-filing"
+    "2026-12-04-nvda-filing",
+    "2026-12-04-spcx-lease",
+    "2026-12-04-nvda-sec-detail",
+    "2026-12-07-tsla-spcx-merger-end",
+    "2026-12-06-nsa-crypto-restrictions",
+    "2026-12-07-lly-retatrutide"
   ]
 }
