@@ -34,6 +34,8 @@ def features(root, dates, stocks):
     snapshots={}
     for d in days:
         p=Path(root)/"history"/"stock-trend-market"/(d+".json")
+        if not p.exists():
+            continue
         q=json.loads(p.read_text())
         if q.get("date")!=d or q.get("source")!="date-verified official TWSE + TPEx close":
             raise ValueError("unverified snapshot "+d)
