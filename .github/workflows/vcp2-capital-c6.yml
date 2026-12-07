@@ -1,0 +1,64 @@
+name: VC-P2 capital and C6 validation
+on:
+  push:
+    branches: [research/vcp2-capital-c6-20261207]
+    paths: ['.github/workflows/vcp2-capital-c6.yml','research/vcp2_capital_c6.py']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  annual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: continuous-input-*
+          path: inputs
+          github-token: ${{ github.token }}
+          run-id: 47622395575
+      - run: pip install 'pandas>=2.2,<3' numpy
+      - run: |
+          python - <<'PY'
+          import json,pathlib,shutil
+          root=pathlib.Path("inputs")
+          cache=pathlib.Path("research_market_cache");cache.mkdir(exist_ok=True)
+          evidence=pathlib.Path("evidence");evidence.mkdir(exist_ok=True)
+          idx={};sig={};manual={};events={};missing={}
+          def load(p):return json.loads(p.read_text())
+          for period,lo,hi in [('p2019_2020','2018-11-01','2020-12-31'),('p2021_2022','2021-01-01','2022-12-31'),('p2023_2024','2023-01-01','2024-12-31'),('p2025_2026','2025-01-01','2026-12-02')]:
+           p=root/('continuous-input-'+period)
+           for f in (p/'research_market_cache').rglob('*.json'):
+            if lo<=f.name[:10]<=hi:shutil.copy2(f,cache/f.name)
+           for filename,dest in [('m7_historical_index.json',idx),('fz14_research_signals.json',sig)]:
+            for d,v in load(p/filename).items():
+             if lo<=d<=hi:dest[d]=v
+           for x in load(p/'manual.json'):manual[(x['date'],x['ticker'])]=x
+           for x in load(p/'evidence/event_evidence.json'):
+            e=x['event'];d=e['date']
+            if lo<=d<=hi:events[(d,e['ticker'],e['source'])]=x
+           for x in load(p/'evidence/missing_recheck.json'):
+            if lo<=x['date']<=hi:missing[(x['date'],x['ticker'])]=x
+          for name,obj in [('m7_historical_index.json',idx),('fz14_research_signals.json',sig),('research/strength_foundation_manual_evidence.json',list(manual.values())),('evidence/event_evidence.json',list(events.values())),('evidence/missing_recheck.json',list(missing.values()))]:
+           pathlib.Path(name).write_text(json.dumps(obj))
+          days=sorted(d for d in idx if d>='2018-11-01')
+          gaps=[(d,m) for d in days for m in ('twse','tpex') if not (cache/(d+'_'+m+'.json')).exists()]
+          assert not gaps,gaps[:30]
+          assert all(d in sig for d in days if d>='2018-12-28' and d<'2026-12-02')
+          print('MERGED',len(days),len(sig),len(events),len(manual))
+          PY
+      - run: python -m py_compile research/vcp2_capital_c6.py
+      - run: python research/vcp2_capital_c6.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vcp2-capital-c6
+          path: |
+            annual_reset.json
+            entry_features.csv
+            preopen_orders.csv
+            lot_allocation_audit.csv
+            cycle_comparison.csv
