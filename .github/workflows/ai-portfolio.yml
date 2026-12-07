@@ -4,6 +4,10 @@ on:
     - cron: '30 14 * * 1-5'
     - cron: '30 23 * * 0-4'
   workflow_dispatch:
+  workflow_run:
+    workflows: ['Market monitor | complete Taiwan market data', 'Publish M7 strength ranking']
+    types: [completed]
+    branches: [main]
   push:
     paths:
       - '.github/workflows/ai-portfolio.yml'
@@ -17,6 +21,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   portfolio:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.head_branch == 'main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -28,7 +33,31 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install requests pandas numpy
+      - name: Verify completed market inputs before strategy
+        id: ready
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          def read(p): return json.loads(Path(p).read_text())
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+          today=datetime.now(ZoneInfo('Asia/Taipei')).date().isoformat()
+          paths=sorted(p.stem for p in Path('data/history/stock-trend-market').glob('*.json') if len(p.stem)==10 and p.stem<=today)
+          assert paths, 'Missing official close history'
+          d=paths[-1]
+          close=read('data/history/stock-trend-market/'+d+'.json')
+          assert close['date']==d and close['source']=='date-verified official TWSE + TPEx close'
+          m=read('data/market_monitor.json')
+          latest=max((x['date'] for x in m['raw'] if x.get('index')),default='')
+          current=read('data/ai_m7_live.json').get('next_decision',{}).get('signal_date')
+          print('STRATEGY_INPUT_DATES',d,latest,current)
+          ready=latest==d
+          if not ready: print('::notice::Waiting for matching FZ14 market data; existing strategy preserved')
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f: f.write('ready='+str(ready).lower()+'\n')
+          PY
       - name: Synchronize configured universe before ranking
+        if: steps.ready.outputs.ready == 'true'
         run: |
           python - <<'PY'
           import json
@@ -40,8 +69,10 @@ jobs:
           print('UNIVERSE',len(configured),'heatmap',len(heatmap),'added',sorted(configured-heatmap),'removed',sorted(heatmap-configured))
           PY
       - name: Refresh heatmap-only strength ranking
+        if: steps.ready.outputs.ready == 'true'
         run: python scripts/update_stock_trend.py
       - name: Validate configured ranking universe and raw close coverage
+        if: steps.ready.outputs.ready == 'true'
         run: |
           python - <<'PY'
           import json
@@ -51,6 +82,8 @@ jobs:
           ranked={k for k,v in t['stocks'].items() if v.get('sectors')}
           assert ranked==u and t['strength_model']['universe']==len(u),(sorted(u-ranked),sorted(ranked-u))
           d=t['as_of_date']
+          m=json.loads(Path('data/market_monitor.json').read_text())
+          assert d==max(x['date'] for x in m['raw'] if x.get('index')), 'Ranking and market dates differ'
           missing=[]
           for k in u:
               if not (t['stocks'][k].get('strength') or {}).get('eligible'):continue
@@ -60,12 +93,15 @@ jobs:
           print('UNIVERSE_SYNC_OK',d,len(u))
           PY
       - name: Read FZ14 risk signals
+        if: steps.ready.outputs.ready == 'true'
         run: |
           export M7_END=$(python -c "import json;print(json.load(open('data/stock_trend.json'))['as_of_date'])")
           node research/export_j1_fz14_signals.cjs
       - name: Advance independent N7 account
+        if: steps.ready.outputs.ready == 'true'
         run: python scripts/update_m7_live.py
       - name: Refresh compact benchmark history
+        if: steps.ready.outputs.ready == 'true'
         run: |
           python - <<'PY'
           import json
@@ -86,6 +122,7 @@ jobs:
           print('M7 benchmark sessions',len(rows),'missing OTC',sum(not r.get('otc') for r in rows.values()))
           PY
       - name: Publish N7 ledger and shared ranking
+        if: steps.ready.outputs.ready == 'true'
         run: |
           set -euo pipefail
           git config user.name 'github-actions[bot]'
