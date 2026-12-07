@@ -5,10 +5,14 @@ on:
     types: [completed]
     branches: [main]
   schedule:
+    - cron: '0 9,11,13,15 * * 1-5'
     - cron: '0 16 * * 1-5'
     - cron: '0 22 * * 0-4'
     - cron: '0 0 * * 1-5'
   workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/m7-personal-market-sync.yml'
 permissions:
   contents: read
 concurrency:
@@ -16,7 +20,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   sync:
-    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.head_branch == 'main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -33,15 +37,82 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Validate shared completed snapshot without personal records
+      - name: Prepare isolated scripts
+        run: cp -r isolated-personal/personal ./personal
+      - name: Export independent official close evidence
         run: |
-          cp -r isolated-personal/personal ./personal
+          PYTHONPATH=scripts python - <<'PY'
+          import json, math
+          from pathlib import Path
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+          from update_stock_detail import fetch_taiex
+          def read(p): return json.loads(Path(p).read_text())
+          def valid(x): return isinstance(x,(int,float)) and not isinstance(x,bool) and math.isfinite(x)
+          today=datetime.now(ZoneInfo('Asia/Taipei')).date().isoformat()
+          paths=sorted(p for p in Path('data/history/stock-trend-market').glob('*.json') if p.stem<=today and len(p.stem)==10)
+          assert len(paths)>=2
+          prev,d=paths[-2].stem,paths[-1].stem
+          def snapshot(day):
+              q=read('data/history/stock-trend-market/'+day+'.json')
+              assert q['date']==day and q['source']=='date-verified official TWSE + TPEx close'
+              for market,n in [('twse',500),('tpex',300)]:
+                  assert sum(v.get('market')==market and valid(v.get('price')) and v['price']>0 for v in q['stocks'].values())>=n
+              return q['stocks']
+          a,b=snapshot(prev),snapshot(d)
+          ix=fetch_taiex([prev,d])
+          assert all(valid(ix.get(k)) and ix[k]>0 for k in (prev,d)), 'Missing official dated benchmark'
+          quotes={}
+          for k,q in b.items():
+              p=a.get(k,{}).get('price'); c=q.get('price'); change=q.get('change')
+              if not all(valid(v) for v in (p,c,change)) or min(p,c)<=0: continue
+              ref=c-change
+              if ref<=0: continue
+              quotes[k]={'session':d,'close':c,'previousClose':p,'reference':ref,'corporateAction':abs(ref-p)>max(.011,p*.00001)}
+          assert len(quotes)>=800
+          result={'schema':1,'session':d,'previousSession':prev,'source':'date-verified official TWSE + TPEx close; reference-price comparison','quotes':quotes,'taiex':ix[d]}
+          if d>'2026-12-04': result['previousTaiex']=ix[prev]
+          Path('personal/close_evidence.json').write_text(json.dumps(result,ensure_ascii=False,allow_nan=False,separators=(',',':')))
+          print('INDEPENDENT_CLOSE',d,len(quotes),ix[d])
+          PY
+          node --test personal/*.test.mjs
+      - name: Import independent close evidence to isolated D1
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.M7_PERSONAL_CF_TOKEN }}
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const original=fs.readFileSync('personal/import_initial_signal.mjs','utf8');
+          const start=original.indexOf('const {CLOUDFLARE_ACCOUNT_ID:');
+          const end=original.indexOf('const payload=JSON.stringify(signal);');
+          if(start<0||end<=start)throw Error('Importer contract changed');
+          const {nextTradingDay}=await import('./personal/calendar.mjs');
+          const close=JSON.parse(fs.readFileSync('personal/close_evidence.json','utf8'));
+          if(close.schema!==1||nextTradingDay(close.previousSession)!==close.session||Object.keys(close.quotes).length<800||!Number.isFinite(close.taiex))throw Error('invalid close evidence');
+          const run=new Function('close','return (async()=>{'+original.slice(start,end)+`
+            const value=JSON.stringify(close);
+            await query('INSERT INTO close_evidence(session,payload) VALUES(?,?) ON CONFLICT DO NOTHING',[close.session,value]);
+            const stored=(await query('SELECT payload FROM close_evidence WHERE session=?',[close.session])).results;
+            if(stored.length!==1)throw Error('close evidence missing');
+            const actual=JSON.parse(stored[0].payload);
+            if(actual.session!==close.session||actual.previousSession!==close.previousSession||actual.taiex!==close.taiex||actual.previousTaiex!==close.previousTaiex)throw Error('immutable benchmark conflict');
+            for(const [k,q] of Object.entries(actual.quotes)){const v=close.quotes[k];if(!v||Object.keys(q).some(f=>q[f]!==v[f]))throw Error('immutable quote conflict '+k);}
+            console.log('CLOSE_EVIDENCE_VERIFIED',close.session,Object.keys(actual.quotes).length);
+          })();`);
+          await run(close);
+          JS
+          rm personal/close_evidence.json
+      - name: Validate shared completed snapshot without personal records
+        id: signal_validation
+        if: ${{ !cancelled() }}
+        run: |
           export M7_END=$(python -c "import json;print(json.load(open('data/stock_trend.json'))['as_of_date'])")
           node research/export_j1_fz14_signals.cjs
           python personal/export_signal.py
-          python personal/export_close.py
           node --test personal/*.test.mjs
       - name: Import validated snapshot to isolated D1
+        if: ${{ steps.signal_validation.outcome == 'success' }}
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.M7_PERSONAL_CF_TOKEN }}
