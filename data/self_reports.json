@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-07T18:33+08:00",
+  "updated_at": "2026-12-07T19:06+08:00",
   "monitor_start_date": "2026-09-26",
   "filter_version": "2026-11-23-v42-mops-blocks-and-corrections",
   "source_mode": "MOPS daily broad primary + direct self-report keyword + official feed ticker company-rescue additive fallback; Telegram only",
@@ -2886,28 +2886,28 @@
   "source_status": {
     "mops": {
       "ok": true,
-      "rows": 16,
+      "rows": 17,
       "self_reports": 14,
       "debug": [
         {
           "mode": "daily_broad",
           "base": "https://mopsov.twse.com.tw",
           "payload": 1,
-          "rows": 162,
-          "hits": 16
+          "rows": 170,
+          "hits": 17
         },
         {
           "mode": "direct_self_report_keyword",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自行結算",
-          "rows": 162,
+          "rows": 170,
           "hits": 5
         },
         {
           "mode": "direct_self_report_keyword",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自行結算損益",
-          "rows": 162,
+          "rows": 170,
           "hits": 5
         },
         {
@@ -2930,7 +2930,7 @@
           "mode": "company_rescue",
           "ticker": "2324",
           "base": "https://mopsov.twse.com.tw",
-          "rows": 4,
+          "rows": 5,
           "hits": 0,
           "error": ""
         },
@@ -2967,6 +2967,11 @@
           "keyword": "daily_broad",
           "reason": "candidate_row_rejected",
           "text": "4532 瑞智 115/12/07 16:01:10 本公司115年11月自結合併營收情形"
+        },
+        {
+          "keyword": "daily_broad",
+          "reason": "candidate_row_rejected",
+          "text": "5262 立達 115/12/07 18:37:20 公告本公司2026年11月份自結合併營收"
         }
       ],
       "error": ""
