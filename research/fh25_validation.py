@@ -430,11 +430,12 @@ for model in ("M7","Cash A"):
   # to the plan, never increased using actual open, proceeds, or intraday fill information.
   # A failed/insufficient actual sale can block the planned order, never create a replacement.
   import copy
-  strict_start=variant.index('  for k in set(hold)|')
-  strict_end=variant.index('  for k,v in requests.items():',strict_start)
+  strict_start=variant.index('\n  for k in set(hold)|')+1
+  strict_end=variant.index('\n  for k,v in requests.items():',strict_start)+1
   # The pre-open plan includes all policy decisions and budget calculations, but no purchases.
   plan_source=variant[strict_start:strict_end]
-  plan_source=plan_source.replace('os[i,k]','plan_mark(k)').replace('sellok[i,k]','plan_sellok(k)').replace('buyok[i,k]','plan_buyok(k)')
+  plan_source=re.sub(r'\b(os|sellok|buyok)\[i,([a-zA-Z_][a-zA-Z_0-9]*)\]',lambda m:{'os':'plan_mark','sellok':'plan_sellok','buyok':'plan_buyok'}[m[1]]+'('+m[2]+')',plan_source)
+  assert not re.search(r'\b(os|sellok|buyok)\[i,',plan_source)
   # A dry run must not mutate real journal/portfolio state or diagnostics.
   # Nested function is not used: inline state snapshot restores local variables and collections.
   plan_source=plan_source.replace('  if eq<=0:insolvent=True;break','  if eq<=0:plan_invalid=True').replace('  if eq<=0 or cash<-1e-9:insolvent=True;break','  if eq<=0 or cash<-1e-9:plan_invalid=True')
@@ -452,7 +453,7 @@ for model in ("M7","Cash A"):
    def plan_sellok(k):return np.isfinite(plan_mark(k)) and plan_mark(k)>0
    def plan_buyok(k):return preopen_limit(i,k,"H2.5") is not None
 '''
-  start_code+='   saved_plan=copy.deepcopy(('+save_expr+'))\n'
+  start_code+='   saved_plan=('+','.join('copy.copy('+name+')' for name in saved_names)+')\n'
   start_code+='\n'.join(' '+line if line.strip() else line for line in plan_source.splitlines())+'\n'
   start_code+='''   fixed_plan={}
    if not plan_invalid:
@@ -469,8 +470,8 @@ for model in ("M7","Cash A"):
   variant=patch(variant,'and buyok[i,k] and slots>0:', 'and (buyok[i,k] or price_mode!="OPEN") and slots>0:')
   variant=patch(variant,'and (exit_case=="S1" or k not in tactical_exit) and buyok[i,k]]','and (exit_case=="S1" or k not in tactical_exit) and (buyok[i,k] or price_mode!="OPEN")]')
   # At most original gross budget per name, separate actual fills and lot rounding.
-  begin=variant.index('  for k,v in requests.items():')
-  finish=variant.index('  for k in set(hold)|',begin)
+  begin=variant.index('\n  for k,v in requests.items():')+1
+  finish=variant.index('\n  for k in set(hold)|',begin)+1
   block=variant[begin:finish]
   lines=block.splitlines()
   assert lines[0]=='  for k,v in requests.items():'
@@ -508,7 +509,13 @@ for model in ("M7","Cash A"):
   if price_mode!="OPEN":planned.sort(key=lambda z:0 if z[3]==os[i,z[0]] else 1)
   for k,v,portion0,fill_px,leg,qty,audit in planned:
 '''+body+"\n"+variant[finish:]
-  exec(compile(variant,'model_variant','exec'))
+  try:compiled=compile(variant,'model_variant','exec')
+  except SyntaxError as err:
+   print('GENERATED_SOURCE_ERROR',err,flush=True)
+   for line_no,line in enumerate(variant.splitlines(),1):
+    if abs(line_no-(err.lineno or 0))<=12:print(line_no,repr(line),flush=True)
+   raise
+  exec(compiled)
   prof=p if model=="M7" else risk_profile(70,50,.25,40,.8,.5)
   cases=[("baseline","never",0.,20,2,"capped",1.,1.,"S1",False,False,"weak","full",1.)]
   if model=="M7":
