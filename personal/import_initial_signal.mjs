@@ -24,7 +24,14 @@ const query=async(sql,params=[])=>{
 const payload=JSON.stringify(signal);
 await query('INSERT INTO signals(session,execution_session,payload) VALUES(?,?,?) ON CONFLICT DO NOTHING',[signal.date,execution,payload]);
 const rows=(await query('SELECT session,execution_session,payload FROM signals WHERE session=? OR execution_session=?',[signal.date,execution])).results;
-if(rows.length!==1||rows[0].session!==signal.date||rows[0].execution_session!==execution||rows[0].payload!==payload)throw Error('Immutable signal conflict');
+if(rows.length!==1||rows[0].session!==signal.date||rows[0].execution_session!==execution)throw Error('Immutable signal conflict');
+if(rows[0].payload!==payload){
+ const stored=JSON.parse(rows[0].payload),legacy=structuredClone(signal);
+ delete legacy.cash_model;
+ for(const v of Object.values(legacy.stocks))delete v.ma20;
+ if(stored.cash_model||JSON.stringify(stored)!==JSON.stringify(legacy))throw Error('Immutable signal conflict');
+ console.log('LEGACY_SIGNAL_PRESERVED',signal.date,execution,'F-H2.5 starts with next new signal');
+}
 console.log('SIGNAL_IMPORT_VERIFIED',signal.date,execution,Object.keys(signal.stocks).length);
 
 if(fs.existsSync('personal/close_evidence.json')){

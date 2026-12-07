@@ -1,7 +1,7 @@
 name: M7 personal isolated tests
 on:
   push:
-    branches: ['feature/m7-personal']
+    branches: ['feature/m7-personal', 'feature/fh25-cash-validation']
     paths: ['personal/**', '.github/workflows/m7-personal-tests.yml']
   workflow_dispatch:
 permissions:
@@ -15,6 +15,10 @@ jobs:
         with:
           node-version: '22'
       - run: node --test personal/*.test.mjs
+      - name: Obtain current shared market data without changing production
+        run: |
+          git fetch origin main --depth=1
+          git checkout FETCH_HEAD -- data research/export_j1_fz14_signals.cjs
       - run: |
           python - <<'PY'
           import sqlite3
@@ -33,6 +37,17 @@ jobs:
           assert c.execute("SELECT count(*) FROM deliveries").fetchone()[0]==1
           print('DUAL_SLOT_DEDUP_OK')
           print('SCHEMA_OK')
+          PY
+      - name: Verify adjusted MA20 across corporate reference change
+        run: |
+          PYTHONPATH=personal python - <<'PY'
+          from fh25_features import adjusted_ma20
+          days=[str(i) for i in range(20)]
+          snapshots={d:{'1234':{'price':100 if i<10 else 50,'change':0}} for i,d in enumerate(days)}
+          assert adjusted_ma20('1234',days,snapshots)==50
+          del snapshots['3']['1234']
+          assert adjusted_ma20('1234',days,snapshots) is None
+          print('FH25_MA20_OK')
           PY
       - name: Rebuild and validate production market signal (read-only)
         run: |
