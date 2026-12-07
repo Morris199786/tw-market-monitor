@@ -634,7 +634,7 @@ print("ROOT_BASELINE_PARITY_OK",flush=True)
 pathlib.Path("annual_reset.json").write_text(json.dumps(results,ensure_ascii=False))
 al=pd.DataFrame(allocation_audit)
 al.to_csv("lot_allocation_audit.csv",index=False)
-for (capital,config,period),g in al.groupby(["capital","config","period"]):
+for (capital,config,period),g in (al.groupby(["capital","config","period"]) if not al.empty else []):
  sums=g[["requests","zero_before","zero_after","gross_budget","floor_reserved","allocated","rounding_residual","residual_after","extra_lots"]].sum().to_dict()
  print("LOT_SUMMARY",json.dumps(dict(capital=int(capital),config=config,period=period,days=len(g),**sums)),flush=True)
 
@@ -655,3 +655,9 @@ for model in ("N7",):
    print("VALIDATION_SUMMARY",json.dumps(dict(model=model,capital=capital,config=w,avg=float(np.mean([x["ret"] for x in a])),pre2026=float(np.mean([x["ret"] for x in a[:-1]])),worst=min(x["ret"] for x in a),mdd=min(x["dd"] for x in a),down_avg=float(np.mean([x["ret"] for x in down])),avg_exposure=float(np.mean([x["avg_exposure"] for x in a])),annual=[round(x["ret"],4) for x in a],trade_stats={k:sum(x["trade_stats"][k] for x in a) for k in a[0]["trade_stats"]},continuous_ret=cont["ret"],continuous_dd=cont["dd"],continuous_final=cont["final_equity"],continuous_cagr=((cont["final_equity"]/capital)**(365.25/(date.fromisoformat(cont["end"])-date.fromisoformat(cont["start"])).days)-1)*100,early_cont_ret=early["ret"],late_cont_ret=late["ret"],early_cont_dd=early["dd"],late_cont_dd=late["dd"])),flush=True)
 
 pd.DataFrame(cycle_rows).to_csv("cycle_comparison.csv",index=False)
+
+cycles=pd.DataFrame(cycle_rows)
+base_big=cycles[(cycles.config=="BASE")&(cycles.ret>=50)]
+for config,g in cycles.groupby("config"):
+ matched=base_big.merge(g,on=["year","ticker","entry"],suffixes=("_base","_new"))
+ print("BIGWIN_MATCH",json.dumps(dict(config=config,original=len(base_big),same_entry=len(matched),still_big=int((matched.ret_new>=50).sum()),matched_net=float(matched.net_new.sum()),original_matched_net=float(matched.net_base.sum()))),flush=True)
