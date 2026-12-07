@@ -436,8 +436,8 @@ for model in ("M7","Cash A"):
   body="\n".join(lines[1:])
   body=body.replace('   g=min(v*lo,capacity(k)*os[i,k])','   g=min(v*lo*portion0,capacity(k)*fill_px)').replace('   px=os[i,k]','   px=fill_px').replace('os[i,k]*adjmult[i,k]','fill_px*adjmult[i,k]').replace('marks[k]=os[i,k]','marks[k]=fill_px').replace('price=os[i,k]','price=fill_px')
   # Fixed quantity at limit; baseline retains original gross sizing.
-  body=body.replace('   if g<1e-12:continue','   if price_mode!="OPEN":g=min(g,qty*fill_px/initial_capital)\\n   if g<1e-12:continue')
-  body=body.replace('   journal.append(dict(date=d,ticker=ks[k],kind="buy",','   audit["executed"]=int(round(q*initial_capital));audit["price"]=float(fill_px)\\n   journal.append(dict(date=d,ticker=ks[k],kind="buy",')
+  body=body.replace('   if g<1e-12:continue','   if price_mode!="OPEN":g=min(g,qty*fill_px/initial_capital)\n   if g<1e-12:continue')
+  body=body.replace('   journal.append(dict(date=d,ticker=ks[k],kind="buy",','   audit["executed"]=int(round(q*initial_capital));audit["price"]=float(fill_px)\n   journal.append(dict(date=d,ticker=ks[k],kind="buy",')
   # No intraday capital redistribution.
   body=body.replace('   if g<1e-12:continue','   if g<1e-12:continue')
   variant=variant[:begin]+'''  planned=[]
