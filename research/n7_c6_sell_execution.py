@@ -461,7 +461,7 @@ for model in ("M7","Cash A"):
   variant=patch(variant,'reason=("stop" if k in stopped else "tactical_exit" if k in tactical_exit else phase)','reason=("early_exit" if k in early_exit else "stop" if k in stopped else "tactical_exit" if k in tactical_exit else phase)')
   # Persist pending ordinary exits. An unfilled sale never releases its capital before execution.
   variant=patch(variant,'red_active=False;red_good=0;recovery_until=-1;extras=set();','red_active=False;red_good=0;recovery_until=-1;extras=set();pending_exit=set();')
-  variant=patch(variant,'  eq=equity();opening_equity=eq\\n  for k in sorted(set(hold)-desired,key=lambda k:(0 if exit_case=="S7" and red_active and k in tactical_exit else 1,ks[k])):', '''  eq=equity();opening_equity=eq
+  variant=patch(variant,'  eq=equity();opening_equity=eq\n  for k in sorted(set(hold)-desired,key=lambda k:(0 if exit_case=="S7" and red_active and k in tactical_exit else 1,ks[k])):', '''  eq=equity();opening_equity=eq
   sell_code=weight_case.split("#")[1] if "#" in weight_case else "S0"
   deferred={}
   pending_exit.intersection_update(hold)
@@ -470,7 +470,7 @@ for model in ("M7","Cash A"):
   core-=pending_exit
   extras-=pending_exit
   for k in sorted(set(hold)-desired,key=lambda k:(0 if exit_case=="S7" and red_active and k in tactical_exit else 1,ks[k])):''')
-  variant=patch(variant,'   if sellok[i,k]:sell(k)\\n   else:blocked+=1', '''   # Stop, market-red, tactical and margin-risk exits retain opening execution.
+  variant=patch(variant,'   if sellok[i,k]:sell(k)\n   else:blocked+=1', '''   # Stop, market-red, tactical and margin-risk exits retain opening execution.
    ordinary=k not in stopped and k not in tactical_exit and not red_active and score_today<trim_trigger and (not financing or prior_ratio>=max(guard,1.3 if d<"2026-11-24" else 1.2))
    if not ordinary or sell_code=="S0" or k in pending_exit:
     if sellok[i,k]:
@@ -495,7 +495,7 @@ for model in ("M7","Cash A"):
     pending_exit.add(k)''')
   # Execute delayed sells only after all opening buys: no fictional reuse of later proceeds.
   # For H2.5 intraday entries, also reserve their original budget; delayed sells cannot fund them.
-  finish_sell=variant.index('\\n  for k in set(hold)|',variant.index('\\n  for k,v in requests.items():'))+1
+  finish_sell=variant.index('\n  for k in set(hold)|',variant.index('\n  for k,v in requests.items():'))+1
   variant=variant[:finish_sell]+'''  phase="signal_exit"
   for k,(lim,fallback) in deferred.items():
    if k not in hold:
@@ -634,7 +634,7 @@ ed=pd.DataFrame(exit_audit)
 ed.to_csv("sell_execution_audit.csv",index=False)
 for (model,config),g in ed.groupby(["model","config"]):
  filled=g[g.price.notna()]
- day0=g[~g.status.isin(["retry_open"])]
+ day0=g[~g.status.isin(["retry_open","open_half"])]
  complete=day0[day0.status.isin(["open","limit","close"])]
  improved=(filled.price/filled.open-1)*100
  print("SELL_SUMMARY",json.dumps(dict(model=model,config=config,events=len(g),initial_events=len(day0),filled=len(filled),same_day_rate=len(complete)/max(1,len(day0)),status_counts=g.status.value_counts().to_dict(),mean_vs_open=float(improved.mean()),worse_vs_open=float((improved<0).mean()),weighted_vs_open=float(((filled.price*filled.shares).sum()/max(1,(filled.open*filled.shares).sum())-1)*100))),flush=True)
