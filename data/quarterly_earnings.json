@@ -5578,7 +5578,7 @@
   "universe_scope": "上市上櫃科技普通股＋熱力圖成分股",
   "universe_count": 985,
   "version": "2026-11-09-official-ytd-margin-recovery",
-  "updated_at": "2026-12-07T17:13+08:00",
+  "updated_at": "2026-12-07T17:39+08:00",
   "upcoming": [],
   "reports": [
     {
@@ -5588,7 +5588,7 @@
       "publish_date": "2026-11-24",
       "publish_time": "16:42:51",
       "subject": "更補正115年第3季合併財務報告附註十三、附註揭露事項之 -附表二 為他人背書保證及iXBRL相關申報",
-      "source_url": "https://mopsov.twse.com.tw/mops/web/t05st01?co_id=3664&year=115",
+      "source_url": "https://mopsov.twse.com.tw/mops/web/ajax_t05sr01_1?firstin=true&TYPEK=all&step=1&COMPANY_ID=3664&SPOKE_DATE=20261124&SPOKE_TIME=164251&SEQ_NO=1&skey=3664202611241",
       "retention_status": "reporting_quarter",
       "release_type": "financial_report",
       "source_label": "公開資訊觀測站",
@@ -28107,34 +28107,24 @@
     "source_errors": [
       "planned_date/4583/2026-10-27:unavailable",
       "planned_date/8131/2026-10-27:unavailable",
-      "detail/8345/2026-11-04",
-      "planned_date/8345/2026-11-04:unavailable",
-      "detail/6994/2026-11-05",
       "planned_date/6994/2026-11-05:unavailable",
       "planned_date/3149/2026-11-05:unavailable",
-      "detail/5880/2026-11-23",
-      "detail/3664/2026-11-24",
-      "announcement_scan/2026-11-01~2026-11-30:ValueError:announcement schema unavailable",
-      "announcement_scan:time_budget"
+      "detail/4117/2026-11-27"
     ],
-    "historical_errors": [],
+    "historical_errors": [
+      "tpex/2026-Q1: ValueError"
+    ],
     "coverage": {
       "2026-10-24~2026-10-31": "ok",
-      "2026-11-01~2026-11-30": "failed"
+      "2026-11-01~2026-11-30": "ok",
+      "2026-12-01~2026-12-07": "ok"
     },
     "calendar_errors": [],
     "missing_field_backup": {
-      "attempted": 1,
+      "attempted": 0,
       "fields_filled": 0,
       "targets": 12,
-      "errors": [
-        {
-          "key": "3664|2026-Q2",
-          "notes": [
-            "ReadTimeout:financial_news_company_page"
-          ]
-        }
-      ]
+      "errors": []
     }
   },
   "retention_note": "依季度保留：1–3月前一年Q4；4–6月Q1；7–9月Q2；10–12月Q3"
