@@ -871,6 +871,10 @@ def main():
 
     inbox_items = inbox.get("items", []) or []
     items = list(reports.get("items", []) or [])
+    # Internal backtest PDF accidentally uploaded to broker inbox; never publish it.
+    excluded_source_ids = {"1H_32vVaz74AqVANXi7D1zw5mczESt8R6"}
+    items = [x for x in items if x.get("source_file_id") not in excluded_source_ids and x.get("id") not in excluded_source_ids]
+    inbox_items = [x for x in inbox_items if x.get("drive_file_id") not in excluded_source_ids]
 
     backfill_dates(items, inbox_items)
 
