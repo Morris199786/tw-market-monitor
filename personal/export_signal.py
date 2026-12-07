@@ -26,7 +26,10 @@ def build():
   stocks[k]={'name':x.get('name',k),'close':raw,'eligible':bool(s.get('eligible')),'score':s.get('score'),'valid':bool(s),'near_high':s.get('near_high'),'relative15':bool(s.get('relative15'))}
  ranked=sorted((k for k,v in stocks.items() if v['eligible']),key=lambda k:(-stocks[k]['score'],k))
  assert ranked==a['next_decision']['ranked'],'ranking coverage mismatch'
- return {'date':d,'scores':[r[k]['score'] for k in days],'score_dates':days,'stocks':stocks,'source':'M7/FZ14 completed close','schema':1}
+ from fh25_features import features
+ ma20=features('data',days,stocks)
+ for k,v in stocks.items():v['ma20']=ma20[k]
+ return {'cash_model':'F-H2.5','date':d,'scores':[r[k]['score'] for k in days],'score_dates':days,'stocks':stocks,'source':'M7/FZ14 completed close','schema':1}
 if __name__=='__main__':
  p=build();Path('personal/shared_signal.json').write_text(json.dumps(p,ensure_ascii=False,allow_nan=False,separators=(',',':')))
  print('PERSONAL_SIGNAL',p['date'],len(p['stocks']),len(p['scores']))
