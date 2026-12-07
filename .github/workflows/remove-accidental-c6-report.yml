@@ -1,0 +1,47 @@
+name: Remove accidental internal C6 report
+on:
+  push:
+    paths:
+      - '.github/workflows/remove-accidental-c6-report.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: research-report-processing
+  cancel-in-progress: false
+jobs:
+  remove:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Remove only exact report ID and verify remaining records
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = Path('data/reports.json')
+          d = json.loads(p.read_text(encoding='utf-8'))
+          target = '1H_32vVaz74AqVANXi7D1zw5mczESt8R6'
+          original = d['items']
+          matches = [x for x in original if x.get('id') == target or x.get('source_file_id') == target]
+          assert len(matches) <= 1
+          if matches:
+              assert matches[0]['title'] == 'C6 現金版｜八年績效研究'
+              d['items'] = [x for x in original if x not in matches]
+              assert len(d['items']) == len(original)-1
+              p.write_text(json.dumps(d, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
+              assert json.loads(p.read_text(encoding='utf-8')) == d
+          print(f'Report count: {len(original)} -> {len(d["items"])}')
+          PY
+      - name: Commit exact deletion
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- data/reports.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'Remove accidentally imported internal C6 backtest report'
+          git pull --rebase origin main
+          git push origin HEAD:main
