@@ -39,7 +39,7 @@
       "ticker": "3664",
       "period": "2026-Q2",
       "metrics": {},
-      "checked_at": "2026-12-07T15:07:28+08:00"
+      "checked_at": "2026-12-07T17:13:53+08:00"
     },
     "3712|2026-Q2": {
       "ticker": "3712",
@@ -210,13 +210,15 @@
       "notes": []
     },
     "3664|2026-Q2": {
-      "at": "2026-12-07T15:07:28+08:00",
+      "at": "2026-12-07T17:13:53+08:00",
       "version": "quarter-missing-fields-v1",
       "status": "pending",
       "missing": [
         "gross_margin"
       ],
-      "notes": []
+      "notes": [
+        "ReadTimeout:financial_news_company_page"
+      ]
     },
     "3712|2026-Q2": {
       "at": "2026-12-07T14:34:33+08:00",
@@ -475,11 +477,18 @@
     }
   },
   "version": "quarter-missing-fields-v1",
-  "updated_at": "2026-12-07T16:48:09+08:00",
+  "updated_at": "2026-12-07T17:13:53+08:00",
   "last_run": {
-    "attempted": 0,
+    "attempted": 1,
     "fields_filled": 0,
     "targets": 12,
-    "errors": []
+    "errors": [
+      {
+        "key": "3664|2026-Q2",
+        "notes": [
+          "ReadTimeout:financial_news_company_page"
+        ]
+      }
+    ]
   }
 }
