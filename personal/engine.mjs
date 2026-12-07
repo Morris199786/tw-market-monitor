@@ -115,5 +115,9 @@ export function plan(account,signal){
   orders.push({ticker:k,name:stocks[k].name,side:"buy",shares:q,price:p,gross:g,fee:c,tax:0,principal:g*finance,interest:0,reason:tactical?"tactical_entry":"entry",tactical});
   desired.add(k);if(tactical)extras.add(k);
  }
- return {model_version:mode==='cash'?'C6':'N7',core:[...core],tactical:[...extras].filter(k=>positions.has(k)),signal_date:signal.date,mode,score,target,defensive,confirmation,before,orders,projected:{cash,equity:eq(),stock:mv(),debt:debt(),exposure:mv()/eq()*100},desired:[...desired],price_basis:"prior close estimate; recalculate at execution"};
+ const traded=new Set(orders.map(o=>o.ticker));
+ const holds=[...positions].filter(([k])=>desired.has(k)&&!traded.has(k)).map(([k,p])=>({ticker:k,name:stocks[k].name,shares:p.shares,price:p.mark}));
+ const unresolved=[...positions].filter(([k])=>!desired.has(k)).map(([k])=>k);
+ const unallocated=[...requests].filter(([k])=>!positions.has(k)).map(([k,v])=>({ticker:k,name:stocks[k].name,price:stocks[k].close,budget:v*lo,reason:v*lo<stocks[k].close*lot?(mode==='margin'?'整張配置預算不足':'配置預算不足'):'資金或曝險限制'}));
+ return {holds,unresolved,unallocated,model_version:mode==='cash'?'C6':'N7',core:[...core],tactical:[...extras].filter(k=>positions.has(k)),signal_date:signal.date,mode,score,target,defensive,confirmation,before,orders,projected:{cash,equity:eq(),stock:mv(),debt:debt(),exposure:mv()/eq()*100},desired:[...desired],price_basis:"prior close estimate; recalculate at execution"};
 }
