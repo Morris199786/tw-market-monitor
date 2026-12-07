@@ -614,7 +614,7 @@ assert len(fd[fd.model=="N7"])==607
 assert len(fd[(fd.model=="N7")&(fd.group=="G1")])==166
 
 fd.to_csv("entry_features.csv",index=False)
-for model in ("N7",)
+for model in ("N7",):
  for period,mask in (("all",fd.year>=2019),("early",fd.year<=2022),("late",fd.year>=2023)):
   sub=fd[(fd.model==model)&mask]
   print("FEATURE_AUDIT",model,period,sub.groupby("group")[list(features)+["rank","ret"]].median().to_json(),flush=True)
@@ -643,7 +643,7 @@ ad.to_csv("preopen_orders.csv",index=False)
 for (model,capital,config,period),g in ad.groupby(["model","capital","config","period"]):
  filled=g[g.executed>0]
  print("VALIDATION_ORDERS",json.dumps(dict(model=model,capital=int(capital),config=config,period=period,orders=len(g),filled=len(filled),fill_rate=len(filled)/len(g),share_fill=float(g.executed.sum()/max(1,g.requested.sum())),discount=float((1-filled.price/filled.open).mean()*100))),flush=True)
-for model in ("N7",)
+for model in ("N7",):
  for capital in (2000000,6000000,20000000):
   for w in research_cases:
    a=[results[f"{model}:{capital}:{w}:annual:{y}"] for y in range(2019,2027)]
