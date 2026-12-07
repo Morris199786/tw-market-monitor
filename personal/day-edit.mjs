@@ -29,9 +29,9 @@ export function revise(state,session,target,fill,plan){
   else if(x.kind==='costs')a.costs=costs(x.costs);
   else if(x.kind==='dividend')a=receiveDividend(a,x.claimId,x.amount,session);
  }
- remainingOrders(plan,fills);
+ const progress=remainingOrders(plan,fills);
  a.revision=state.revision+1;a.editDay=d;
- return {next:a,before,after:e.deleted?null:e.fill,preview:{cashBefore:state.cash,cashAfter:a.cash,equityBefore:valuation(state).equity,equityAfter:valuation(a).equity,realizedBefore:state.realized,realizedAfter:a.realized}};
+ return {next:a,before,after:e.deleted?null:e.fill,preview:{excess:fill?progress.find(o=>o.ticker===fill.ticker&&o.side===fill.side)?.excess||0:0,cashBefore:state.cash,cashAfter:a.cash,equityBefore:valuation(state).equity,equityAfter:valuation(a).equity,realizedBefore:state.realized,realizedAfter:a.realized}};
 }
 export async function effectiveLedger(db,account){
  const r=await db.prepare("SELECT id,kind,payload,revision,created_at FROM ledger WHERE account_id=? ORDER BY revision DESC LIMIT 1000").bind(account).all();
