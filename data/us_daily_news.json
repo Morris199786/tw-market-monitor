@@ -1,6 +1,200 @@
 {
   "reports": [
     {
+      "date": "2026-12-08",
+      "session": "post",
+      "updated_at": "2026-12-08T08:00:00+08:00",
+      "events": [
+        {
+          "dedup_key": "2026-12-07-gev-nlh",
+          "tickers": [
+            "GEV"
+          ],
+          "sector": "電力／能源",
+          "kind": "正式訂單",
+          "impact": "利多",
+          "title": "GE Vernova取得加拿大公用事業三套燃氣發電設備訂單",
+          "analysis": "12/7 GE Vernova宣布與Newfoundland and Labrador Hydro簽約，為加拿大Avalon半島新電廠供應三套LM6000VELOX航改型燃氣輪機機組。合約金額未披露。這是正式設備訂單，支持燃氣發電設備需求；客戶為公用事業，不能直接視為AI資料中心訂單。營收認列與交付進度仍待披露。",
+          "sources": [
+            {
+              "title": "12/7 GE Vernova官方公告",
+              "url": "https://www.gevernova.com/news/media-hub?page=0&type%5Bpress_release%5D=press_release"
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-07-newstreet-wfe",
+          "tickers": [
+            "ASML",
+            "AMAT",
+            "LRCX",
+            "KLAC"
+          ],
+          "sector": "半導體設備",
+          "kind": "券商升評",
+          "impact": "利多",
+          "title": "New Street同步升評四大半導體設備商",
+          "analysis": "12/7 New Street將ASML、AMAT、LRCX、KLAC由Neutral升至Buy，理由為估值回落及設備支出成長潛力。AMAT新目標463美元、LRCX 270美元、KLAC 171美元；ASML新目標未取得，原目標及EPS修正未披露。該行預估全球記憶體與處理器晶圓設備支出由2026年1600億美元增至2029年3490億美元，但仍偏好部分下游晶片商，升評信心有限。這是券商預測而非新增設備訂單。",
+          "sources": [
+            {
+              "title": "12/7 Barron's",
+              "url": "https://www.barrons.com/articles/chip-equipment-makers-stock-839c6bd9"
+            },
+            {
+              "title": "12/7 Quantisnow",
+              "url": "https://www.quantisnow.com/articles/new-street-upgrades-four-chip-equipment-makers-to-buy-as-bernstein-cuts-micron"
+            }
+          ],
+          "charts": [
+            {
+              "type": "bar",
+              "orientation": "horizontal",
+              "title": "New Street晶圓設備支出預測",
+              "unit": "億美元",
+              "points": [
+                {
+                  "label": "2026E",
+                  "value": 1600
+                },
+                {
+                  "label": "2029E",
+                  "value": 3490
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-07-mu-bernstein",
+          "tickers": [
+            "MU"
+          ],
+          "sector": "記憶體",
+          "kind": "券商降評",
+          "impact": "利空",
+          "title": "Bernstein下調Micron評等及目標價",
+          "analysis": "12/7 Bernstein將Micron由Outperform降至Market Perform，目標價由1300美元降至760美元，降幅41.5%。理由涉及記憶體價格週期正常化及價格可能見頂。EPS修正未取得。這是券商對週期的判斷，並非Micron正式下修財測或確認客戶砍單；需區分HBM、一般DRAM及NAND供需。",
+          "sources": [
+            {
+              "title": "12/7 Yahoo Finance",
+              "url": "https://finance.yahoo.com/markets/stocks/articles/intel-falls-4-nvidia-down-152758067.html"
+            },
+            {
+              "title": "12/7 Quantisnow",
+              "url": "https://www.quantisnow.com/articles/new-street-upgrades-four-chip-equipment-makers-to-buy-as-bernstein-cuts-micron"
+            }
+          ],
+          "charts": [
+            {
+              "type": "bar",
+              "orientation": "horizontal",
+              "title": "Bernstein Micron目標價",
+              "unit": "美元",
+              "points": [
+                {
+                  "label": "原目標",
+                  "value": 1300
+                },
+                {
+                  "label": "新目標",
+                  "value": 760
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-07-asml-match",
+          "tickers": [
+            "ASML"
+          ],
+          "sector": "半導體設備",
+          "kind": "出口政策",
+          "impact": "利空",
+          "title": "荷蘭赴美遊說反對MATCH晶片設備限制法案",
+          "analysis": "12/7 Reuters報導荷蘭貿易部長赴華府，反對可能擴大對中國設備出口限制的MATCH法案。ASML約20%銷售來自中國；若限制擴及較成熟設備，可能影響中國訂單及服務需求。法案尚未確定通過，不能把中國營收占比視為確定損失。",
+          "sources": [
+            {
+              "title": "12/7 Reuters",
+              "url": "https://www.reuters.com/business/retail-consumer/dutch-trade-minister-travels-us-lobby-against-match-bill-targeting-asml-2026-12-07/"
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-07-otex-securonix",
+          "tickers": [
+            "OTEX"
+          ],
+          "sector": "資安／企業軟體",
+          "kind": "正式併購協議",
+          "impact": "中性",
+          "title": "OpenText以8億美元出售非核心資安業務",
+          "analysis": "12/7 OpenText與Securonix雙方公告正式協議，涵蓋Webroot、Carbonite、Zix及BrightCloud相關業務。交易對價4億美元現金及約4億美元賣方票據，預計2027上半年交割，須監管批准。SEC文件顯示票據初始年息11.5%、以本金累積方式支付且無擔保。OpenText擬以多數所得降債，Securonix擴大客戶與產品覆蓋；對CRWD、PANW等競爭者尚無直接訂單影響。",
+          "sources": [
+            {
+              "title": "12/7 OpenText",
+              "url": "https://www.opentext.com/about/press-releases/opentext-to-divest-non-core-cybersecurity-smb-c-business-for-us-800-million"
+            },
+            {
+              "title": "12/7 Securonix",
+              "url": "https://www.securonix.com/press_release/securonix-to-acquire-opentexts-cybersecurity-smb-and-brightcloud-businesses/"
+            },
+            {
+              "title": "SEC 8-K",
+              "url": "https://www.sec.gov/Archives/edgar/data/1002638/000100263826000105/otex-20261204.htm"
+            }
+          ],
+          "charts": [
+            {
+              "type": "donut",
+              "title": "OpenText出售資安業務對價",
+              "unit": "億美元",
+              "points": [
+                {
+                  "label": "現金",
+                  "value": 4
+                },
+                {
+                  "label": "賣方票據（約）",
+                  "value": 4
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-07-bkv-sm",
+          "tickers": [
+            "BKV",
+            "SM"
+          ],
+          "sector": "能源",
+          "kind": "正式資產收購",
+          "impact": "中性",
+          "title": "BKV以20億美元收購SM Energy南德州資產",
+          "analysis": "12/7雙方SEC申報確認BKV以20億美元現金收購約9.5萬淨英畝Eagle Ford油氣資產，預計2027Q1交割。BKV預估2027年合併後日產約13億立方英尺天然氣當量；取得最高14.75億美元有條件過橋融資承諾。SM擬以全部淨所得降債，預估每年節省約1.2億美元利息。BKV可擴大上游現金流支持電力業務，但新增融資、稀釋及商品價格風險需留意，並非新增資料中心供電合約。",
+          "sources": [
+            {
+              "title": "12/7 BKV SEC公告",
+              "url": "https://www.sec.gov/Archives/edgar/data/1838406/000110465926135008/tm2630122d2_ex99-1.htm"
+            },
+            {
+              "title": "12/7 SM SEC公告",
+              "url": "https://www.sec.gov/Archives/edgar/data/893538/000089353826000159/exhibit99112072026.htm"
+            },
+            {
+              "title": "12/7 BKV 8-K",
+              "url": "https://www.sec.gov/Archives/edgar/data/1838406/000110465926135008/tm2630122d2_8k.htm"
+            }
+          ]
+        }
+      ],
+      "coverage": {
+        "status": "partial",
+        "note": "已讀16族群config及前場；批次搜尋市場、設備、資安、能源、光通訊、太空等，未完成逐公司IR與完整行情反查。"
+      }
+    },
+    {
       "date": "2026-12-07",
       "session": "pre",
       "updated_at": "2026-12-07T21:03:40+08:00",
@@ -1768,6 +1962,12 @@
     "2026-12-04-nvda-sec-detail",
     "2026-12-07-tsla-spcx-merger-end",
     "2026-12-06-nsa-crypto-restrictions",
-    "2026-12-07-lly-retatrutide"
+    "2026-12-07-lly-retatrutide",
+    "2026-12-07-gev-nlh",
+    "2026-12-07-newstreet-wfe",
+    "2026-12-07-mu-bernstein",
+    "2026-12-07-asml-match",
+    "2026-12-07-otex-securonix",
+    "2026-12-07-bkv-sm"
   ]
 }
