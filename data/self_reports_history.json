@@ -1,11 +1,24 @@
 {
-  "updated_at": "2026-12-07T08:05+08:00",
+  "updated_at": "2026-12-07T08:33+08:00",
   "version": "2026-11-23-v42-mops-blocks-and-corrections",
   "monitor_start_date": "2026-09-26",
-  "candidate_count": 451,
+  "candidate_count": 452,
   "parsed_count": 211,
-  "parse_failed_count": 215,
+  "parse_failed_count": 216,
   "parse_failed": [
+    {
+      "ticker": "1909",
+      "name": "榮成",
+      "publish_date": "2026-12-07",
+      "publish_time": "08:30:10",
+      "subject": "1909 榮成 115/12/07 08:30:10 公告本公司115年11月份及1-11月累計合併自結損益",
+      "source": "mops_ajax",
+      "source_error": "",
+      "eps_parse_status": "failed",
+      "eps_parse_reason": "eps_values_not_parsed",
+      "monthly_eps": null,
+      "quarter_eps": null
+    },
     {
       "ticker": "4994",
       "name": "傳奇",
@@ -2803,6 +2816,32 @@
     }
   ],
   "items": [
+    {
+      "market": "",
+      "ticker": "1909",
+      "name": "榮成",
+      "publish_date": "2026-12-07",
+      "publish_time": "08:30:10",
+      "subject": "1909 榮成 115/12/07 08:30:10 公告本公司115年11月份及1-11月累計合併自結損益",
+      "detail": "公開資訊觀測站 本資料由 (上市公司) 1909 榮成 公司提供 序號 1 發言日期 115/12/07 發言時間 08:30:10 發言人 林器暉 發言人職稱 經理 發言人電話 02-5581-1777 主旨 公告本公司115年11月份及1-11月累計合併自結損益 符合條款 第 51 款 事實發生日 115/12/07 說明 1.事實發生日:115/12/07 2.公司名稱:榮成紙業股份有限公司 3.與公司關係(請輸入本公司或子公司):本公司 4.相互持股比例:不適用 5.傳播媒體名稱:不適用 6.報導內容:不適用 7.發生緣由:公告本公司115年11月份及1-11月累計合併自結損益 單位:新台幣/仟元; EPS:新台幣/元 (自結) 11月 1月-11月 -------------------------------------------------------------------- 合併營業損益： -63,294 216,185 合併稅前損益： 28,278 665,027 合併稅前淨利歸屬於母公司業主： 24,637 607,197 合併稅前EPS： 0.02 0.47 8.因應措施:無。 9.其他應敘明事項: (1)本公司以加權平均流通在外股數12.95億股為稅前EPS計算基礎。 (2)1-11月累計自結合併營業損益及1-11月累計自結合併稅前損益，為會計師第三季 核閱數加上10-11月自結數。 以上資料均由各公司依發言當時所屬市場別之規定申報後，由本系統對外公佈，資料如有虛偽不實，均由該公司負責. try { if(!document.querySelector('#table01')){ var table01 = document.createElement(\"div\"); table01.id = \"table01\"; document.body.appendChild(table01); if(document.querySelector(\"#div01\")){ table01.appendChild(div01); }; }; if (document.autoForm!=null && document.autoForm!=undefined && document.autoForm.run.value==''){ ajax1(document.autoForm,'div01'); document.querySelector('form[name=autoForm]').remove(); }; if (document.autoForm1!=null && document.autoForm1!=undefined && document.autoForm1.run.value==''){ ajax1(document.autoForm1,'div01'); document.querySelector('form[name=autoForm1]').remove(); }; if (document.autoRunScript!=null && document.autoRunScript!=undefined && document.autoRunScript.run!=null && document.autoRunScript.run.value!=''){ let s = document.autoRunScript.run.value; let script = document.createElement(\"script\"); script.innerText = s; document.body.appendChild(script); document.querySelector('form[name=autoRunScript] > input[name=run]').remove(); }; if (document.autoRunScript1!=null && document.autoRunScript1!=undefined){ if (document.autoRunScript1.count!=null && document.autoRunScript1.count!=undefined && document.autoRunScript1.count.value!=''){ var count = parseInt(document.autoRunScript1.count.value); for (var i=0;i input[name=run]').remove(); }; }; } catch (error) { console.error(\"Script Error:\", error); };",
+      "source": "mops_ajax",
+      "source_url": "https://mopsov.twse.com.tw/mops/web/ajax_t05sr01_1?firstin=true&TYPEK=all&step=1&COMPANY_ID=1909&SPOKE_DATE=20261207&SPOKE_TIME=83010&SEQ_NO=1&skey=1909202612071",
+      "source_error": "",
+      "match_reason": "direct_self_report",
+      "eps": null,
+      "monthly_eps": null,
+      "monthly_eps_yoy": null,
+      "monthly_period": "2026-11",
+      "quarter_eps": null,
+      "quarter_eps_yoy": null,
+      "quarter_period": null,
+      "monthly_eps_yoy_text": null,
+      "quarter_eps_yoy_text": null,
+      "eps_parse_status": "failed",
+      "eps_parse_reason": "eps_values_not_parsed",
+      "_eps_parse_revision": "2026-11-23-mops-blocks-v3",
+      "_eps_parse_fingerprint": "057bd804f1af7c4dd8eadaf4b13b1c5a7564b2074f89e59720d725f258ff5337"
+    },
     {
       "market": "",
       "ticker": "4994",
