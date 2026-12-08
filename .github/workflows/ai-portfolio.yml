@@ -21,6 +21,7 @@ permissions:
 concurrency:
   group: tw-market-data-writer
   cancel-in-progress: false
+  queue: max
 jobs:
   portfolio:
     if: github.event_name != 'workflow_run' || (github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.conclusion == 'success')
