@@ -69,6 +69,7 @@ jobs:
             result=0
             python scripts/update_all.py || result=$?
             if python scripts/update_stock_trend.py; then
+              PYTHONPATH=scripts python -c 'from stock_trend_history import completed_sessions, ensure_close_history; days=completed_sessions(2); ensure_close_history(2, dates=days)' || result=1
               python scripts/strength_archive.py || result=1
             else
               result=1

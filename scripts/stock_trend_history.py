@@ -131,16 +131,10 @@ def ensure_close_history(count=21, dates=None):
     for day in dates:
         path = ROOT / f'data/history/stock-trend-market/{day}.json'
         snapshot = load_json(path, {})
-        if not complete_snapshot(snapshot, day):
-            # Reuse existing prices without modifying the shared snapshots.
-            for candidate_path in (ROOT / f'data/history/market/{day}.json',
-                                   ROOT / 'data/market_latest.json'):
-                candidate = load_json(candidate_path, {})
-                if complete_snapshot(candidate, day):
-                    snapshot = candidate
-                    break
-        if not complete_snapshot(snapshot, day):
-            quotes = dict(snapshot.get('stocks', {})) if snapshot.get('date') == day else {}
+        # Persist only independently date-verified exchange snapshots. A shared
+        # market snapshot can satisfy trend coverage but is not close evidence.
+        if not complete_snapshot(snapshot, day) or snapshot.get('source') != 'date-verified official TWSE + TPEx close':
+            quotes = {}
             for market in ('twse', 'tpex'):
                 try:
                     quotes.update(fetch_official_market(day, market))

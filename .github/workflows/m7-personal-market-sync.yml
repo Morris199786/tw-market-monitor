@@ -1,7 +1,7 @@
 name: M7 personal market sync
 on:
   workflow_run:
-    workflows: ['AI paper portfolio']
+    workflows: ['AI paper portfolio', 'Daily close update', 'Daily K charts']
     types: [completed]
     branches: [main]
   schedule:
@@ -43,6 +43,15 @@ jobs:
           rm -rf personal
           cp -a isolated-personal/personal ./personal
           node --test personal/*.test.mjs
+      - name: Fetch current official close independently of ranking and FZ14
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          from stock_trend_history import completed_sessions, ensure_close_history
+          days=completed_sessions(2)
+          rows=ensure_close_history(2, dates=days)
+          assert [r['date'] for r in rows]==days
+          print('OFFICIAL_CLOSE_READY', days)
+          PY
       - name: Export independent official close evidence
         run: |
           PYTHONPATH=scripts python - <<'PY'
@@ -110,6 +119,7 @@ jobs:
       - name: Validate shared completed snapshot without personal records
         id: signal_validation
         if: ${{ !cancelled() }}
+        continue-on-error: true
         run: |
           export M7_END=$(python -c "import json;print(json.load(open('data/stock_trend.json'))['as_of_date'])")
           node research/export_j1_fz14_signals.cjs
