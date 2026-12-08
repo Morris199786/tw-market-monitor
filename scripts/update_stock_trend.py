@@ -177,14 +177,38 @@ def build_trends(rows, benchmark_prices=None):
     }
 
 
+def input_fingerprint(rows):
+    """A cache is reusable only with identical dated quote inputs, config and code."""
+    import hashlib, json
+    h = hashlib.sha256()
+    def feed(value):
+        h.update(json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(',', ':')).encode())
+    feed(rows)
+    for rel in ('data/sectors.json','scripts/update_stock_trend.py','scripts/update_stock_detail.py'):
+        h.update((ROOT / rel).read_bytes())
+    sectors = load_json(ROOT / 'data/sectors.json', {}).get('sectors', [])
+    for ticker in sorted(detail.all_tracked_tickers(sectors)):
+        path = ROOT / 'data/daily_k' / (ticker+'.json')
+        if path.exists():
+            h.update(path.read_bytes())
+    return h.hexdigest()
+
+
 def main():
     expected, errors = None, []
     try:
         dates = completed_sessions(30)
         expected = dates[-1]
         rows = ensure_close_history(30, dates=dates)
-        data = build_trends(rows)
-        save_json(ROOT / 'data/stock_trend.json', data)
+        fingerprint = input_fingerprint(rows)
+        old = load_json(ROOT / 'data/stock_trend.json', {})
+        if old.get('as_of_date') == expected and old.get('price_mode') == 'completed_close' and old.get('input_fingerprint') == fingerprint:
+            data = old
+            print('STRENGTH_REUSED', expected, flush=True)
+        else:
+            data = build_trends(rows)
+            data['input_fingerprint'] = fingerprint
+            save_json(ROOT / 'data/stock_trend.json', data)
         print('Trend only:', data['as_of_date'], len(data['stocks']), 'stocks', flush=True)
     except Exception as exc:
         errors.append(str(exc))

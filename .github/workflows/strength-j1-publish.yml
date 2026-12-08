@@ -8,6 +8,9 @@ on:
       - '.github/workflows/strength-j1-publish.yml'
 permissions:
   contents: write
+concurrency:
+  group: tw-market-data-writer
+  cancel-in-progress: false
 jobs:
   preview:
     if: github.event_name == 'repository_dispatch' && github.event.action == 'strength_preview'

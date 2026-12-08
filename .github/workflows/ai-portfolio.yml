@@ -5,7 +5,7 @@ on:
     - cron: '30 23 * * 0-4'
   workflow_dispatch:
   workflow_run:
-    workflows: ['Market monitor | complete Taiwan market data', 'Publish M7 strength ranking']
+    workflows: ['Market monitor | complete Taiwan market data']
     types: [completed]
     branches: [main]
   push:
@@ -22,7 +22,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   portfolio:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.head_branch == 'main'
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

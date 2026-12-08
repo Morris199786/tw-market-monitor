@@ -46,3 +46,21 @@ jobs:
           assert Path('personal/shared_signal.json').read_bytes()==Path('/tmp/legacy-signal.json').read_bytes()
           print('SIGNAL_INDEPENDENT_OF_PAPER_ACCOUNT')
           PY
+      - name: Verify cached ranking and account idempotence
+        run: |
+          mv /tmp/isolated-paper-account.json data/ai_m7_live.json
+          cp data/ai_m7_live.json /tmp/ledger-before.json
+          python scripts/update_stock_trend.py
+          cp data/stock_trend.json /tmp/trend-first.json
+          python scripts/update_stock_trend.py | tee /tmp/ranking-reuse.log
+          grep STRENGTH_REUSED /tmp/ranking-reuse.log
+          cmp /tmp/trend-first.json data/stock_trend.json
+          python scripts/update_m7_live.py
+          python - <<'PY'
+          import json
+          a=json.load(open('/tmp/ledger-before.json'))
+          b=json.load(open('data/ai_m7_live.json'))
+          for k in ('date','equity','curve','journal','positions','cash','next_decision'):
+              assert a[k]==b[k], k
+          print('ACCOUNT_IDEMPOTENCE_OK',b['date'])
+          PY
