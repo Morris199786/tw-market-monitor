@@ -1,0 +1,243 @@
+import {capitalEditable,profileChange} from './profile.mjs';
+import {flexMessage} from './flex.mjs';
+import {appendEvent,revise,effectiveLedger,effectiveFills} from './day-edit.mjs';
+import {costs,normalizeFill} from './costs.mjs';
+import {receiveDividend} from './corporate.mjs';
+import {taipeiClock,confirmClose,processPending} from './settlement.mjs';
+import {remainingOrders,validatePlannedFill} from './progress.mjs';
+import {isTradingDay,nextTradingDay} from './calendar.mjs';
+import {plan} from './engine.mjs';
+import {initial,applyFill} from './ledger.mjs';
+import {valuation,performanceFlow} from './accounting.mjs';
+const json=(x,status=200)=>new Response(JSON.stringify(x),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'}});
+const fail=(msg,status=400)=>Object.assign(new Error(msg),{status});
+const validId=x=>typeof x==='string'&&/^[a-zA-Z0-9_-]{1,100}$/.test(x);
+async function auth(req,env){
+ if(!env.LINE_LOGIN_CHANNEL_ID)throw fail('LINE login not configured',503);
+ const token=req.headers.get('authorization')?.match(/^Bearer (.+)$/i)?.[1];
+ if(!token||token.length>8192)throw fail('authentication required',401);
+ const r=await fetch('https://api.line.me/oauth2/v2.1/verify',{method:'POST',body:new URLSearchParams({id_token:token,client_id:env.LINE_LOGIN_CHANNEL_ID})});
+ if(!r.ok)throw fail('invalid LINE session',401);
+ const p=await r.json();
+ if(p.iss!=='https://access.line.me'||String(p.aud)!==String(env.LINE_LOGIN_CHANNEL_ID)||!p.sub||p.exp<=Date.now()/1000)throw fail('invalid LINE identity',401);
+ return p.sub;
+}
+async function body(req){const t=await req.text();if(t.length>32000)throw fail('request too large',413);try{return JSON.parse(t)}catch{throw fail('invalid JSON')}}
+async function own(db,id,owner){const a=await db.prepare('SELECT * FROM accounts WHERE id=? AND owner=?').bind(id,owner).first();if(!a)throw fail('account not found',404);return a}
+const unpack=a=>({id:a.id,label:a.label,mode:a.mode,tracking:a.tracking,enabled:!!a.enabled,archived:!!a.archived,pushSlot:a.push_both?'both':a.push_slot,revision:a.revision,state:JSON.parse(a.state)});
+function today(){return new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
+async function fillsFor(db,account,session){return effectiveFills(db,account,session)}
+async function lockedResult(db,a,saved,session){
+ const p=JSON.parse(saved.payload);
+ if(a.mode==='cash'&&p.model_version!=='F-H2.5')throw fail('舊版現金計畫已鎖定，請核對既有委託及成交，禁止沿用 C6',409);
+ return {...p,execution_session:session,revision:saved.revision,locked:true,account_changed:a.revision!==saved.revision,progress:remainingOrders(p,await fillsFor(db,a.id,session))};
+}
+export async function handle(req,env){
+ try{
+  const u=new URL(req.url),path=u.pathname,m=req.method;
+  if(path==='/api/config'&&m==='GET')return json({liffId:env.LIFF_ID||null,ready:!!(env.DB&&env.LIFF_ID&&env.LINE_LOGIN_CHANNEL_ID),pushEnabled:env.ENABLE_PUSH==='true'});
+  if(!env.DB)throw fail('private database not configured',503);
+  const owner=await auth(req,env),db=env.DB;
+  if(path==='/api/notifications/test'&&m==='POST'){
+   if(!env.LINE_CHANNEL_ACCESS_TOKEN)throw fail('尚未設定LINE Token',503);
+   const info=await fetch('https://api.line.me/v2/bot/info',{headers:{authorization:'Bearer '+env.LINE_CHANNEL_ACCESS_TOKEN}});
+   if(!info.ok)throw fail('LINE Token 驗證失敗（HTTP '+info.status+'）',409);
+   const bot=await info.json();
+   if(bot.basicId!=='@809vajpm')throw fail('LINE Bot 身分不符，停止發送',409);
+   const b=await body(req);if(!validId(b.accountId))throw fail('請先選擇帳戶');
+   const a=await own(db,b.accountId,owner),state=JSON.parse(a.state);if(a.archived)throw fail('封存帳戶無法推播',409);
+   const sig=await db.prepare('SELECT * FROM signals WHERE execution_session>=? AND session<=? ORDER BY session DESC LIMIT 1').bind(today(),today()).first();
+   if(!sig||!isTradingDay(sig.execution_session)||nextTradingDay(sig.session)!==sig.execution_session)throw fail('沒有已驗證的交易計畫可供測試',409);
+   const saved=await db.prepare('SELECT payload FROM plans WHERE account_id=? AND execution_session=? ORDER BY revision LIMIT 1').bind(a.id,sig.execution_session).first();
+   if(!saved&&(state.pending_close||state.positions.length&&state.last_close!==sig.session))throw fail('請先完成帳務結算',409);
+   const p=saved?JSON.parse(saved.payload):plan(state,JSON.parse(sig.payload));
+   if(a.mode==='cash'&&p.model_version!=='F-H2.5')throw fail('舊版現金計畫已鎖定，請核對既有委託及成交，禁止沿用 C6',409);
+   const msg=flexMessage(a,p,sig.execution_session,env.APP_URL,{test:true});
+   const result=await fetch('https://api.line.me/v2/bot/message/push',{method:'POST',headers:{authorization:'Bearer '+env.LINE_CHANNEL_ACCESS_TOKEN,'content-type':'application/json','X-Line-Retry-Key':crypto.randomUUID()},body:JSON.stringify({to:owner,messages:[msg]})});
+   if(!result.ok)throw fail('LINE卡片發送失敗（HTTP '+result.status+'）',409);
+   return json({accepted:true});
+  }
+  if(path==='/api/accounts'){
+   if(m==='GET'){const r=await db.prepare('SELECT * FROM accounts WHERE owner=? ORDER BY created_at').bind(owner).all();return json(r.results.map(unpack))}
+   if(m==='POST'){
+    const b=await body(req);if(typeof b.label!=='string'||!b.label.trim()||b.label.length>60||!['manual','paper'].includes(b.tracking))throw fail('invalid account settings');
+    const state=initial(b.mode,b.capital),id=crypto.randomUUID();state.costs=costs(b.costs);
+    await db.prepare('INSERT INTO accounts(id,owner,label,mode,tracking,state) VALUES(?,?,?,?,?,?)').bind(id,owner,b.label.trim(),b.mode,b.tracking,JSON.stringify(state)).run();
+    return json({id,state,revision:0},201)
+   }
+  }
+  const match=path.match(/^\/api\/accounts\/([a-zA-Z0-9_-]+)(?:\/(plan|fill|flow|ledger|performance|reconcile|dividend|cancelclose|notifications|intraday-notifications|names|costs|edit|profile|opening|lifecycle))?$/);
+  if(!match)throw fail('not found',404);
+  const [,id,action]=match,a=await own(db,id,owner),state=JSON.parse(a.state);
+  if(!action&&m==='GET')return json(unpack(a));
+  if(action==='lifecycle'&&m==='POST'){
+   const b=await body(req);
+   if(b.revision!==a.revision||!['archive','restore','delete'].includes(b.operation))throw fail('帳戶已變更或操作無效，請重新整理',409);
+   const active=state.positions.length||state.pending_close||state.receivables||(state.claims||[]).some(c=>c.status==='receivable');
+   if(b.operation!=='restore'&&active)throw fail('請先清空持股、完成結算及股利入帳，再封存或刪除帳戶',409);
+   if(b.operation==='delete'){
+    if(b.confirmation!==a.label)throw fail('請輸入正確帳戶名稱以確認刪除');
+    const activity=await db.prepare("SELECT id FROM ledger WHERE account_id=? AND (kind<>'reconcile' OR COALESCE(json_extract(payload,'$.phase'),'') NOT IN ('cost_settings','profile_settings')) LIMIT 1").bind(id).first();
+    if(!capitalEditable(state,!!activity))throw fail('已有交易或帳務紀錄的帳戶僅可封存，不可永久刪除',409);
+    const gate="SELECT id FROM accounts WHERE id=? AND owner=? AND revision=? AND NOT EXISTS(SELECT 1 FROM ledger WHERE account_id=accounts.id AND (kind<>'reconcile' OR COALESCE(json_extract(payload,'$.phase'),'') NOT IN ('cost_settings','profile_settings')))";
+    const result=await db.batch([...['delivery_slots','deliveries','ledger','plans'].map(t=>db.prepare('DELETE FROM '+t+' WHERE account_id IN ('+gate+')').bind(id,owner,a.revision)),db.prepare('DELETE FROM accounts WHERE id IN ('+gate+')').bind(id,owner,a.revision)]);
+    if(result.at(-1).meta.changes!==1)throw fail('帳戶已變更，請重新整理',409);
+    return json({deleted:true});
+   }
+   const archived=b.operation==='archive'?1:0;
+   const next={...state,revision:a.revision+1};
+   const result=await db.prepare('UPDATE accounts SET archived=?,enabled=0,revision=?,state=? WHERE id=? AND owner=? AND revision=? AND archived<>?').bind(archived,next.revision,JSON.stringify(next),id,owner,a.revision,archived).run();
+   if(result.meta.changes!==1)throw fail('帳戶狀態已變更，請重新整理',409);
+   return json(unpack(await own(db,id,owner)));
+  }
+  if(a.archived&&!(m==='GET'&&['performance','ledger','names'].includes(action)))throw fail('此帳戶已封存，請先還原',409);
+  if(action==='profile'&&['GET','POST'].includes(m)){
+   // Audit history includes deleted trades; a locked strategy alone is not a trade.
+   const activity=await db.prepare("SELECT id FROM ledger WHERE account_id=? AND (kind<>'reconcile' OR COALESCE(json_extract(payload,'$.phase'),'') NOT IN ('cost_settings','profile_settings')) LIMIT 1").bind(id).first();
+   const can=capitalEditable(state,!!activity);
+   if(m==='GET')return json({label:a.label,initialCapital:state.initialCapital??(can?state.contributions:null),capitalEditable:can});
+   const b=await body(req);if(!validId(b.requestId)||b.revision!==a.revision)throw fail('帳戶已變更，請重新整理',409);
+   let result;try{result=profileChange(state,b,!!activity)}catch(e){throw fail(e.message,409)}
+   const next=result.next;
+   const statements=[
+    db.prepare("INSERT INTO ledger(id,account_id,kind,payload,revision) SELECT ?,id,'reconcile',?,? FROM accounts WHERE id=? AND owner=? AND revision=?").bind(b.requestId,JSON.stringify({session:today(),phase:'profile_settings',before:{label:a.label,capital:state.initialCapital??state.contributions},after:{label:result.label,capital:next.initialCapital??next.contributions}}),next.revision,id,owner,a.revision),
+    db.prepare('UPDATE accounts SET state=?,label=?,revision=? WHERE id=? AND owner=? AND revision=? AND EXISTS(SELECT 1 FROM ledger WHERE id=? AND account_id=?)').bind(JSON.stringify(next),result.label,next.revision,id,owner,a.revision,b.requestId,id)
+   ];
+   if(b.capital!==undefined){
+    // Rebuild only unsent/unexecuted frozen plans. Never delete any plan referenced by a delivery.
+    const delivered=await db.prepare('SELECT execution_session FROM deliveries WHERE account_id=? AND execution_session=? LIMIT 1').bind(id,today()).first();
+    if(delivered)throw fail('今日策略已發送，為避免與既有通知不一致，請於下一交易日前更正本金',409);
+    statements.push(db.prepare('DELETE FROM plans WHERE account_id=? AND execution_session>=? AND NOT EXISTS(SELECT 1 FROM deliveries WHERE plan_id=plans.id) AND NOT EXISTS(SELECT 1 FROM ledger WHERE plan_id=plans.id) AND EXISTS(SELECT 1 FROM accounts WHERE id=? AND revision=?) AND EXISTS(SELECT 1 FROM ledger WHERE id=? AND account_id=?)').bind(id,today(),id,next.revision,b.requestId,id));
+   }else{
+    // A rename does not invalidate the already locked strategy or suppress its scheduled delivery.
+    statements.push(db.prepare('UPDATE plans SET revision=? WHERE account_id=? AND execution_session=? AND revision=? AND EXISTS(SELECT 1 FROM accounts WHERE id=? AND revision=?) AND EXISTS(SELECT 1 FROM ledger WHERE id=? AND account_id=?)').bind(next.revision,id,today(),a.revision,id,next.revision,b.requestId,id));
+   }
+   const r=await db.batch(statements);if(r[0].meta.changes!==1||r[1].meta.changes!==1)throw fail('帳戶已變更，請重新整理',409);
+   return json(unpack(await own(db,id,owner)));
+  }
+  if(action==='costs'&&m==='POST'){
+   const b=await body(req);if(!validId(b.requestId)||b.revision!==a.revision)throw fail('帳戶已變更，請重新整理',409);
+   if(state.pending_close)throw fail('請先完成待結算帳務',409);
+   let c;try{c=costs(b.costs)}catch(e){throw fail(e.message)}
+   // Do not retroactively change interest on open financing without accrual replay.
+   if(state.positions.some(p=>p.principal>0)&&c.interestRate!==costs(state.costs).interestRate)throw fail('有未清償融資時暫不支援變更利率，避免追溯修改既有利息',409);
+   const next=appendEvent(state,{...state,costs:c,revision:a.revision+1},today(),{kind:'costs',costs:c});
+   const r=await db.batch([
+    db.prepare("INSERT INTO ledger(id,account_id,kind,payload,revision) SELECT ?,id,'reconcile',?,? FROM accounts WHERE id=? AND owner=? AND revision=?").bind(b.requestId,JSON.stringify({session:today(),phase:'cost_settings',before:costs(state.costs),after:c}),next.revision,id,owner,a.revision),
+    db.prepare('UPDATE accounts SET state=?,revision=? WHERE id=? AND owner=? AND revision=? AND EXISTS(SELECT 1 FROM ledger WHERE id=? AND account_id=?)').bind(JSON.stringify(next),next.revision,id,owner,a.revision,b.requestId,id)
+   ]);if(r.some(x=>x.meta.changes!==1))throw fail('帳戶已變更，請重新整理',409);return json(unpack(await own(db,id,owner)));
+  }
+  if(action==='opening'&&m==='GET'){
+   const clock=taipeiClock(),session=clock.session,ticker=u.searchParams.get('ticker');
+   if(!/^\d{4,6}$/.test(ticker||'')||!isTradingDay(session)||clock.minute<540)return json({price:null,session});
+   const frozen=await db.prepare('SELECT payload FROM plans WHERE account_id=? AND execution_session=? ORDER BY revision LIMIT 1').bind(id,session).first();
+   if(!frozen||!JSON.parse(frozen.payload).orders.some(o=>o.ticker===ticker))return json({price:null,session});
+   try{
+    const url=new URL('https://mis.twse.com.tw/stock/api/getStockInfo.jsp');
+    url.search=new URLSearchParams({ex_ch:'tse_'+ticker+'.tw|otc_'+ticker+'.tw',json:'1',delay:'0'});
+    const r=await fetch(url,{headers:{accept:'application/json',referer:'https://mis.twse.com.tw/stock/index.jsp'},signal:AbortSignal.timeout(5000)});
+    if(!r.ok)return json({price:null,session});
+    const data=await r.json(),rows=(data.msgArray||[]).filter(q=>q.c===ticker&&['tse','otc'].includes(q.ex)&&q.d===session.replaceAll('-','')&&Number(q.o)>0&&Number.isFinite(Number(q.o)));
+    if(rows.length!==1)return json({price:null,session});
+    return json({price:Number(rows[0].o),session,source:'TWSE MIS'});
+   }catch{return json({price:null,session})}
+  }
+  if(action==='names'&&m==='GET'){
+   const sig=await db.prepare('SELECT payload FROM signals ORDER BY session DESC LIMIT 1').first();const stocks=sig?JSON.parse(sig.payload).stocks:{};return json(Object.fromEntries(Object.entries(stocks).map(([k,v])=>[k,v.name||k])));
+  }
+  if(action==='intraday-notifications'&&m==='GET'){
+   const row=await db.prepare('SELECT enabled FROM intraday_preferences WHERE account_id=?').bind(id).first();
+   return json({enabled:!!row?.enabled,ready:env.ENABLE_INTRADAY_PUSH==='true'});
+  }
+  if(action==='intraday-notifications'&&m==='POST'){
+   const b=await body(req);if(typeof b.enabled!=='boolean'||a.archived||a.tracking!=='manual')throw fail('invalid preview notification setting');
+   await db.prepare('INSERT INTO intraday_preferences(account_id,enabled) VALUES(?,?) ON CONFLICT(account_id) DO UPDATE SET enabled=excluded.enabled').bind(id,b.enabled?1:0).run();
+   return json({enabled:b.enabled,ready:env.ENABLE_INTRADAY_PUSH==='true'});
+  }
+  if(action==='notifications'&&m==='POST'){
+   const b=await body(req);if(typeof b.enabled!=='boolean'||a.tracking!=='manual')throw fail('invalid notification setting');
+   if(b.enabled&&(env.ENABLE_PUSH!=='true'||!env.LINE_CHANNEL_ACCESS_TOKEN))throw fail('LINE推播尚未正式啟用',409);
+   if(b.pushSlot!==undefined&&!['morning','evening','both'].includes(b.pushSlot))throw fail('invalid notification time');
+   await db.prepare('UPDATE accounts SET enabled=?,push_slot=COALESCE(?,push_slot),push_both=COALESCE(?,push_both) WHERE id=? AND owner=?').bind(b.enabled?1:0,b.pushSlot==='both'?null:b.pushSlot??null,b.pushSlot===undefined?null:b.pushSlot==='both'?1:0,id,owner).run();return json(unpack(await own(db,id,owner)));
+  }
+  if(action==='performance'&&m==='GET')return json({asOf:state.last_close||null,valuation:valuation(state),performance:state.performance||null,contributions:state.contributions});
+  if(action==='ledger'&&m==='GET')return json((await effectiveLedger(db,id)).slice(0,100));
+  if(action==='edit'&&m==='POST'){
+   const b=await body(req);if(!validId(b.requestId)||!validId(b.targetId)||b.revision!==a.revision)throw fail('帳戶已變更，請重新整理',409);
+   const session=today();if(!isTradingDay(session))throw fail('僅能修改當日交易',409);
+   const frozen=await db.prepare('SELECT payload FROM plans WHERE account_id=? AND execution_session=? ORDER BY revision LIMIT 1').bind(id,session).first();
+   if(!frozen&&!state.editDay?.events.some(e=>e.id===b.targetId&&e.fill?.source==='manual_sell'))throw fail('找不到原始交易計畫',409);
+   let result;try{result=revise(state,session,b.targetId,b.fill,frozen?JSON.parse(frozen.payload):{orders:[]})}catch(e){throw fail(e.message,409)}
+   if(b.preview===true)return json(result.preview);
+   const next=result.next;
+   const r=await db.batch([
+    db.prepare("INSERT INTO ledger(id,account_id,kind,payload,revision) SELECT ?,id,'reconcile',?,? FROM accounts WHERE id=? AND owner=? AND revision=?").bind(b.requestId,JSON.stringify({session,phase:'day_edit',targetId:b.targetId,before:result.before,after:result.after}),next.revision,id,owner,a.revision),
+    db.prepare('UPDATE accounts SET state=?,revision=? WHERE id=? AND owner=? AND revision=? AND EXISTS(SELECT 1 FROM ledger WHERE id=? AND account_id=?)').bind(JSON.stringify(next),next.revision,id,owner,a.revision,b.requestId,id)
+   ]);if(r.some(x=>x.meta.changes!==1))throw fail('帳戶已變更，請重新整理',409);return json(unpack(await own(db,id,owner)));
+  }
+  if(action==='plan'&&m==='GET'){
+   const s=await db.prepare('SELECT * FROM signals WHERE execution_session>=? AND session<=? ORDER BY session DESC LIMIT 1').bind(today(),today()).first();
+   if(!s||!isTradingDay(s.execution_session)||nextTradingDay(s.session)!==s.execution_session)throw fail('尚無已驗證的下一個交易日計畫，請勿依舊訊號交易',409);
+   const saved=await db.prepare('SELECT * FROM plans WHERE account_id=? AND execution_session=? ORDER BY revision LIMIT 1').bind(id,s.execution_session).first();
+   // Preview before the execution session. Freeze on the first trading-day request.
+   if(saved)return json(await lockedResult(db,a,saved,s.execution_session));
+   if(state.pending_close||state.positions.length&&state.last_close!==s.session)throw fail('請先完成最近交易日帳務結算，避免使用過時持股產生新計畫',409);
+   const p=plan(state,JSON.parse(s.payload));
+   if(today()===s.execution_session){
+    await db.prepare('INSERT INTO plans(id,account_id,session,execution_session,revision,payload) SELECT ?,id,?,?,revision,? FROM accounts WHERE id=? AND owner=? AND revision=? AND NOT EXISTS(SELECT 1 FROM plans WHERE account_id=? AND execution_session=?)').bind(crypto.randomUUID(),s.session,s.execution_session,JSON.stringify(p),id,owner,a.revision,id,s.execution_session).run();
+    const frozen=await db.prepare('SELECT * FROM plans WHERE account_id=? AND execution_session=? ORDER BY revision LIMIT 1').bind(id,s.execution_session).first();
+    if(!frozen)throw fail('帳戶已變更，請重新整理',409);
+    return json(await lockedResult(db,a,frozen,s.execution_session));
+   }
+   return json({...p,execution_session:s.execution_session,revision:a.revision,locked:false,account_changed:false,progress:remainingOrders(p,[])});
+  }
+  if(['fill','flow','reconcile','dividend','cancelclose'].includes(action)&&m==='POST'){
+   const b=await body(req);if(!validId(b.requestId)||!Number.isInteger(b.revision))throw fail('missing request or revision');
+   const existing=await db.prepare('SELECT id FROM ledger WHERE id=? AND account_id=?').bind(b.requestId,id).first();
+   if(existing)return json(unpack(a));
+   if(b.revision!==a.revision)throw fail('account changed; refresh',409);
+   let planId=null,confirmedState=null;
+   if(action==='reconcile'){
+    if(b.confirmed!==true)throw fail('請先確認所有實際成交均已登錄');
+    if(state.last_close===today())return json({...unpack(a),settlement:'settled'});
+    try{confirmedState=confirmClose(state,today(),b.terms||[],taipeiClock())}catch(e){throw fail(e.message,409)}
+   }else if(action==='cancelclose'){
+    if(!state.pending_close||state.pending_close.session!==today())throw fail('僅能取消當日尚未完成的結算確認',409);
+    confirmedState={...state,revision:state.revision+1};delete confirmedState.pending_close;
+   }else if(state.pending_close)throw fail('已確認成交，等待結算期間不可變更帳戶；如需更正請先取消確認',409);
+   if(action==='fill'){
+    if(state.last_close&&state.last_close>=today())throw fail('今日已結算，不可再新增成交',409);
+    if(b.fill?.session!==today()||!isTradingDay(today()))throw fail('僅能回報當日交易日實際成交');
+    const frozen=await db.prepare('SELECT id,payload FROM plans WHERE account_id=? AND execution_session=? ORDER BY revision LIMIT 1').bind(id,today()).first();
+    if(b.fill.source==='manual_sell'){
+     if(b.fill.side!=='sell'||a.tracking!=='manual'||!state.positions.some(p=>p.ticker===b.fill.ticker&&p.shares>=b.fill.shares)||!Number.isSafeInteger(b.fill.shares)||b.fill.shares<=0)throw fail('自主賣出須為實際持股且不得超賣',409);
+     b.fill=normalizeFill(state,{...b.fill,tactical:false});planId=null;
+    }else{
+    if(!frozen)throw fail('請先取得並鎖定當日交易計畫，再回報實際成交',409);
+    try{validatePlannedFill(JSON.parse(frozen.payload),await fillsFor(db,id,today()),b.fill)}catch(e){throw fail(e.message,409)}
+    const planned=JSON.parse(frozen.payload).orders.find(o=>o.ticker===b.fill.ticker&&o.side===b.fill.side);
+    b.fill=normalizeFill(state,{...b.fill,tactical:b.fill.side==='buy'&&planned?.tactical===true});planId=frozen.id;
+    }
+   }
+   let next=action==='dividend'?receiveDividend(state,b.claimId,b.amount,today()):['reconcile','cancelclose'].includes(action)?confirmedState:action==='fill'?applyFill(state,b.fill):performanceFlow(state,b.amount);
+   if(action==='fill')next=appendEvent(state,next,today(),{kind:'fill',id:b.requestId,fill:b.fill});
+   if(action==='flow')next=appendEvent(state,next,today(),{kind:'flow',amount:b.amount});
+   if(action==='dividend')next=appendEvent(state,next,today(),{kind:'dividend',claimId:b.claimId,amount:b.amount});
+   const kind=action==='dividend'?'corporate_action':['reconcile','cancelclose'].includes(action)?'reconcile':action==='fill'?b.fill.side:b.amount>0?'deposit':'withdraw';
+   // D1 batch is transactional. Conditional INSERT plus conditional UPDATE prevent stale writes.
+   const r=await db.batch([
+    db.prepare('INSERT INTO ledger(id,account_id,plan_id,kind,payload,revision) SELECT ?,id,?,?,?,? FROM accounts WHERE id=? AND owner=? AND revision=?').bind(b.requestId,planId,kind,JSON.stringify(action==='cancelclose'?{session:today(),phase:'cancel_confirmation'}:action==='dividend'?{claimId:b.claimId,amount:b.amount,session:today()}:action==='reconcile'?{session:today(),confirmed:true,terms:b.terms||[],phase:'confirmation'}:action==='fill'?b.fill:{amount:b.amount}),next.revision,id,owner,a.revision),
+    db.prepare('UPDATE accounts SET state=?,revision=? WHERE id=? AND owner=? AND revision=? AND EXISTS(SELECT 1 FROM ledger WHERE id=? AND account_id=?)').bind(JSON.stringify(next),next.revision,id,owner,a.revision,b.requestId,id)
+   ]);
+   if(r[0].meta.changes!==1||r[1].meta.changes!==1)throw fail('account changed; refresh',409);
+   if(action==='reconcile'){
+    const result=await processPending(db,{...a,state:JSON.stringify(next),revision:next.revision});
+    return json({...unpack(await own(db,id,owner)),settlement:result.status,reason:result.reason||null});
+   }
+   return json({...unpack(a),state:next,revision:next.revision});
+  }
+  throw fail('not found',404);
+ }catch(e){return json({error:e.status?e.message:'operation rejected; review inputs or reconcile account'},e.status||400)}
+}
+export default {fetch:handle};
+
