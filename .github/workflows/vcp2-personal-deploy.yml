@@ -46,6 +46,7 @@ jobs:
           node --test personal/*.test.mjs
           node --check personal/api.mjs
           node --check personal/intraday-push.mjs
+          node --check personal/dual-stop-alert.mjs
           node --check personal/worker.mjs
           node --input-type=module <<'JS'
           import fs from 'node:fs';
@@ -54,7 +55,7 @@ jobs:
             if(match[1].trim())new Function(match[1]);
           }
           const cfg=JSON.parse(fs.readFileSync('personal/wrangler.jsonc','utf8'));
-          if(cfg.name!=='m7-personal'||cfg.vars.ENABLE_PUSH!=='true'||cfg.triggers.crons.join('|')!=='30 0 * * MON-FRI|0 15 * * *|*/15 6-16 * * MON-FRI')throw Error('production schedule changed');
+          if(cfg.vars.ENABLE_INTRADAY_PUSH!=='true'||cfg.name!=='m7-personal'||cfg.vars.ENABLE_PUSH!=='true'||cfg.triggers.crons.join('|')!=='30 0 * * MON-FRI|0 15 * * *|*/15 6-16 * * MON-FRI|20 5 * * MON-FRI')throw Error('production schedule changed');
           if(!html.includes('id="manualsell"')||!html.includes('id="intradaynotify"'))throw Error('missing UI');
           console.log('PERSONAL_VC_P2_TESTS_AND_SCHEDULE_OK');
           JS
