@@ -58,3 +58,38 @@ jobs:
               print('MIGRATION_BLOCKED: reconcile differences before changing production consumers')
           else: print('MATCHED_OVERLAP: verify downstream output parity before migration')
           PY
+      - name: Diagnose source differences by market and reference price
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          import json, math
+          from pathlib import Path
+          from collections import Counter
+          from stock_trend_history import fetch_official_market
+          from sources import fetch_twse_quotes_by_date, fetch_tpex_quotes_by_date
+          root=Path('data/history')
+          def read(store,d): return json.loads((root/store/(d+'.json')).read_text())['stocks']
+          failures=[]
+          for d in ('2026-11-11','2026-11-12','2026-11-13','2026-11-17','2026-11-30','2026-12-08'):
+              a,b=read('market',d),read('stock-trend-market',d)
+              for m in ('twse','tpex'):
+                  try:
+                      official=fetch_official_market(d,m)
+                      legacy=(fetch_twse_quotes_by_date if m=='twse' else fetch_tpex_quotes_by_date)(d)
+                      count=Counter(); examples=[]
+                      for t in a.keys() & b.keys() & official.keys():
+                          if b[t].get('market')!=m: continue
+                          for k in ('price','change','volume','turnover'):
+                              x,y,z=a[t].get(k),b[t].get(k),official[t].get(k)
+                              if not all(type(v) in (float,int) for v in (x,y,z)):continue
+                              same=lambda p,q:math.isclose(p,q,rel_tol=1e-9,abs_tol=1e-7)
+                              if not same(x,y):
+                                  count[k+'_different']+=1
+                                  count[k+'_official_matches_shared' if same(z,y) else k+'_official_matches_legacy' if same(z,x) else k+'_neither']+=1
+                                  if k=='change' and (x==0 or y==0):count['zero_'+('legacy' if x==0 else 'shared')]+=1
+                                  if len(examples)<6:examples.append([t,k,x,y,z,legacy.get(t,{}).get(k)])
+                      print('SOURCE_DIAG',d,m,json.dumps(dict(count),ensure_ascii=False),json.dumps(examples,ensure_ascii=False))
+                  except Exception as e:
+                      failures.append((d,m,repr(e)))
+                      print('SOURCE_DIAG_ERROR',d,m,repr(e))
+          if failures: raise RuntimeError(f'Official source diagnosis incomplete: {failures}')
+          PY
