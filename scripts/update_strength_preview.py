@@ -33,7 +33,7 @@ def main():
             stamp=str(row.get("t",""))
             if price<=0 or lots<=0 or not ("09:00:00"<=stamp<"13:30:00"):continue
             # MIS v is cumulative lots; official history is in shares.
-            quotes[k]={"price":price,"volume":lots*1000,"quote_time":stamp}
+            quotes[k]={"price":price,"volume":lots*1000,"quote_time":stamp,"high":n(row.get("h")),"low":n(row.get("l"))}
     index=fetch_index_quotes().get("twse",{})
     if index.get("date")!=compact or not index.get("live") or not ("13:20:00"<=str(index.get("time",""))<"13:30:00"):
         print("PREVIEW_SKIP no fresh intraday index (holiday or unavailable)",today)
@@ -43,9 +43,9 @@ def main():
     if now_tpe().date().isoformat()!=today or now_tpe().time()>=time(13,30):
         raise RuntimeError("Preview collection exceeded pre-close window")
     captured=now_tpe().isoformat(timespec="seconds")
-    dates=completed_sessions(20,now=now)
+    dates=completed_sessions(29,now=now)
     if dates[-1]>=today:raise RuntimeError("Preview history contains current session")
-    rows=ensure_close_history(20,dates=dates)
+    rows=ensure_close_history(29,dates=dates)
     benchmark=detail.fetch_taiex(dates)
     benchmark[today]=index["price"]
     data=build_trends(rows+[{"date":today,"stocks":quotes}],benchmark_prices=benchmark)
