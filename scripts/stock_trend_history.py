@@ -172,7 +172,7 @@ def complete_snapshot(snapshot, day):
                for market, minimum in [('twse', 500), ('tpex', 300)])
 
 
-def ensure_close_history(count=21, dates=None):
+def ensure_close_history(count=21, dates=None, force_refresh=False):
     dates = dates or completed_sessions(count)
     rows, failures = [], []
     recent = set(sorted(dates)[-3:])
@@ -184,7 +184,7 @@ def ensure_close_history(count=21, dates=None):
         valid_cached = complete_snapshot(snapshot, day) and snapshot.get('source') == 'date-verified official TWSE + TPEx close'
         # Recheck recent sessions once per Taipei calendar day for exchange revisions.
         refreshed_today = str(snapshot.get('verified_on', '')) == now_tpe().date().isoformat()
-        if not valid_cached or (day in recent and not refreshed_today):
+        if force_refresh or not valid_cached or (day in recent and not refreshed_today):
             quotes = {}
             fetch_errors = []
             for market in ('twse', 'tpex'):
