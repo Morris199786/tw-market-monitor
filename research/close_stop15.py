@@ -680,7 +680,8 @@ for model in ("M7","Cash A"):
   # Only change 15% hard-stop timing. No new same-day purchase with the proceeds.
   # Preserve exclusion for next morning, so a close-stopped name cannot be immediately repurchased.
   variant=patch(variant,';cash=1.;hold=', ';prior_close_stops=set();cash=1.;hold=')
-  variant=patch(variant,'  stopped|=early_exit','  stopped|=early_exit|prior_close_stops')
+  assert variant.count('stopped|=early_exit') in (1,2)
+  variant=variant.replace('stopped|=early_exit','stopped|=early_exit|prior_close_stops')
   variant=patch(variant,'  nav=equity()', '''  prior_close_stops=set()
   if STOP_MODE!="next_open":
    phase="close_stop15"
