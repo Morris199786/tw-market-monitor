@@ -29,7 +29,7 @@ test('FH25 early exit on trading days, not applied to old position or margin',()
 });
 
 test('VC-P2 new-entry gates preserve held stocks and F-H2.5 unchanged',()=>{
- const x={...signal,margin_model:'VC-P2',stocks:Object.fromEntries(Object.entries(stocks).map(([k,v],i)=>[k,{...v,vc_eligible:i>=2}]))};
+ const x={...signal,margin_model:'VC-P2',stocks:Object.fromEntries(Object.entries(stocks).map(([k,v],i)=>[k,{...v,vc_eligible:!['7717','6870'].includes(k)}]))};
  const a={mode:'margin',cash:20000000,positions:[{ticker:'7717',shares:1000,entry_adjusted:665}]};
  const p=plan(a,x);assert.equal(p.model_version,'VC-P2');assert.ok(p.core.includes('7717'));assert.ok(!p.core.includes('6870'));assert.ok(!p.orders.some(o=>o.ticker==='6870'&&o.side==='buy'));
  const c={mode:'cash',cash:6000000,positions:[]};assert.deepEqual(plan(c,x),plan(c,signal));
