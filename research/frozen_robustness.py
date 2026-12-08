@@ -378,8 +378,7 @@ adv20=V.shift(1).rolling(20,min_periods=10).mean().to_numpy()
 rounding="floor"
 import re
 for model in ("M7","Cash A"):
- for capital in (2000000,6000000,20000000):
-  if model!="M7" and capital!=6000000:continue
+ for capital in (6000000,):
   initial_capital=capital
   variant=re.sub(r"\b20000000\b",str(capital),margin_fn if model=="M7" else cash_fn)
   if model=="M7":variant=re.sub(r"\b20000\b",str(capital//1000),variant)
