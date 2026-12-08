@@ -3,6 +3,8 @@ on:
   push:
     paths:
       - '.github/workflows/vcp2-production-validation.yml'
+      - 'scripts/update_stock_trend.py'
+      - 'scripts/update_m7_live.py'
 permissions:
   contents: read
 jobs:
@@ -37,3 +39,5 @@ jobs:
           assert a['model_version']=='VC-P2'
           print('VC_PLAN_OK',a['next_decision']['desired'])
           PY
+
+# Rerun after correcting zero-range candle handling.
