@@ -1,4 +1,4 @@
-name: VC-P2 staged position research
+name: VC-P2 B1 robustness and capital research
 on:
   push:
     branches: [research/vcp2-downstreak-20261208]
@@ -11,11 +11,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        weak_rule: [BASE, A1, A2, A3, B1, B2, C1]
+        weak_rule: [BASE, B1, T1, T2, T3, T4, T5, T6, B1A, B1B]
+        capital: [2000000, 6000000, 20000000]
     env:
       STOP_MODE: next_open
       BIAS_CAP: 999
       WEAK_RULE: ${{ matrix.weak_rule }}
+      CAPITAL: ${{ matrix.capital }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -63,7 +65,7 @@ jobs:
       - run: python research/vcp2_downstreak.py
       - uses: actions/upload-artifact@v4
         with:
-          name: vcp2-staged-${{ matrix.weak_rule }}
+          name: vcp2-robust-${{ matrix.weak_rule }}-${{ matrix.capital }}
           path: |
             annual_reset.json
             rank_annual.json

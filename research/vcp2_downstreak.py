@@ -23,7 +23,13 @@ import random
 STOP_MODE=os.environ.get("STOP_MODE","next_open")
 assert STOP_MODE in ("next_open","close_ideal","close_conservative")
 WEAK_RULE=os.environ.get("WEAK_RULE","BASE")
-assert WEAK_RULE in ("BASE","A1","A2","A3","B1","B2","C1")
+assert WEAK_RULE in ("BASE","B1","T1","T2","T3","T4","T5","T6","B1A","B1B")
+CAPITAL=int(os.environ.get("CAPITAL","6000000"))
+assert CAPITAL in (2000000,6000000,20000000)
+B1_RULE=WEAK_RULE in ("B1","T1","T2","T3","T4","T5","T6","B1A","B1B")
+B1_DAY={"T1":4,"T2":6}.get(WEAK_RULE,5)
+B1_RANK={"T3":8,"T4":12}.get(WEAK_RULE,10)
+B1_TRIM={"T5":1/3,"T6":2/3}.get(WEAK_RULE,.5)
 BIAS_CAP=float(os.environ.get("BIAS_CAP","999"))
 assert BIAS_CAP in (5,10,15,999)
 DROP=0.
@@ -412,7 +418,7 @@ def forward_returns(i,k,px):
    out["f"+str(h)]=float((scs[j,k]/px-1)*100)
  return out
 for model in ("M7",):
- for capital in (6000000,):
+ for capital in (CAPITAL,):
   initial_capital=capital
   variant=re.sub(r"\b20000000\b",str(capital),margin_fn if model=="M7" else cash_fn)
   if model=="M7":variant=re.sub(r"\b20000\b",str(capital//1000),variant)
@@ -590,13 +596,13 @@ for model in ("M7",):
    cut=float(re.search(r"_E3_(\d+)",weight_case).group(1))/100
    early_exit|={k for k in hold if sig-opened[k]==3 and np.isfinite(scs[sig,k]) and scs[sig,k]<=entry[k]*(1-cut)}
   weak_trim=set()
-  if WEAK_RULE in ("B1","B2","C1"):
+  if B1_RULE:
    for k in hold:
     age=sig-opened[k]+1
     if not np.isfinite(scs[sig,k]) or entry[k]<=0:continue
-    if WEAK_RULE=="B1" and age==5:
+    if B1_RULE and age==B1_DAY:
      rr=base_ranks[sig-2:sig+1,k]
-     if scs[sig,k]<=entry[k] and rr[-1]>10 and rr[0]<rr[1]<rr[2]:weak_trim.add(k)
+     if scs[sig,k]<=entry[k] and rr[-1]>B1_RANK and rr[0]<rr[1]<rr[2]:weak_trim.add(k)
     if WEAK_RULE in ("B2","C1") and age==10:
      seq=scs[opened[k]:sig+1,k]
      if np.all(np.isfinite(seq)) and np.max(seq)<entry[k]*1.05 and scs[sig,k]<entry[k] and base_ranks[sig,k]>10:weak_trim.add(k)
@@ -640,12 +646,12 @@ for model in ("M7",):
   variant=patch(variant,' cooldown={};entry_pause=', ' stage_budget={};stage_done=set();stage_adds=0;stage_trims=0;stage_add_gross=0.;stage_trim_gross=0.;cooldown={};entry_pause=')
   variant=patch(variant,'  room=max(0,eq*e-mv())', '''  released=0.
   stage_candidates=set()
-  if WEAK_RULE in ("B1","B2","C1"):
+  if B1_RULE:
    phase="weak_partial"
    for k in sorted(weak_trim & set(hold) & core - excluded,key=lambda k:ks[k]):
     if not sellok[i,k] or k in stopped:continue
     before=hold[k]
-    sell(k,.5)
+    sell(k,B1_TRIM)
     if k in hold and hold[k]<before-1e-12:
      released+=(before-hold[k])*marks[k]
      stage_trims+=1;stage_trim_gross+=(before-hold[k])*marks[k]
@@ -665,13 +671,17 @@ for model in ("M7",):
      if not confirmed or os[i,k]*adjmult[i,k]<=entry[k]:continue
      wanted=min(stage_budget[key]*(1-fraction),max(0,target-hold[k]*marks[k]))
      if wanted>1e-12:requests[k]=wanted;stage_candidates.add(k)
-  if WEAK_RULE=="C1" and released>0 and not red_active:
+  if WEAK_RULE=="B1A" and released>0 and not red_active:
    for k in sorted((set(hold)&core)-excluded,key=lambda k:(base_ranks[sig,k],ks[k])):
     key=(k,opened[k])
     if key in stage_done or k in stopped or not buyok[i,k] or base_ranks[sig,k]>10:continue
     if not np.isfinite(scs[sig,k]) or scs[sig,k]<entry[k]*1.05 or os[i,k]*adjmult[i,k]<=entry[k]:continue
     wanted=min(released,.5*target,max(0,1.5*target-hold[k]*marks[k]))
     if wanted>1e-12:requests[k]=wanted;stage_candidates.add(k);break
+  if WEAK_RULE=="B1B" and released>0 and not red_active:
+   candidates=[k for k in order if k not in desired and k not in hold and k not in requests and k not in stopped and k not in excluded and buyok[i,k]]
+   if candidates and len(extras)<case_slots:
+    k=candidates[0];requests[k]=min(released,target)
   room=max(0,eq*e-mv())''')
   variant=patch(variant,'   if k in hold:\n    adds+=1;', '''   if k in hold:
     if k in stage_candidates:
@@ -937,12 +947,12 @@ assert json.loads(json.dumps({"i":np.int64(2),"f":np.float64(1.5),"b":np.bool_(T
 assert len(results)==11,len(results)
 pathlib.Path("annual_reset.json").write_text(json.dumps(results,ensure_ascii=False,default=native_json))
 for model,config in [("N7","VC_PERSIST_top10days10_2")]:
- a=[results[f"{model}:6000000:{config}:annual:{y}"] for y in range(2019,2027)]
- cont=results[f"{model}:6000000:{config}:continuous:0"]
- if STOP_MODE=="next_open" and BIAS_CAP==999 and WEAK_RULE=="BASE":
+ a=[results[f"{model}:{CAPITAL}:{config}:annual:{y}"] for y in range(2019,2027)]
+ cont=results[f"{model}:{CAPITAL}:{config}:continuous:0"]
+ if STOP_MODE=="next_open" and BIAS_CAP==999 and WEAK_RULE=="BASE" and CAPITAL==6000000:
   expected=[185.8854,46.0041,53.0725,-10.3248,91.7817,280.8151,377.0946,224.3834] if model=="N7" else [53.7175,15.8871,79.4768,-10.6981,113.4176,94.4005,130.4509,157.6324]
   assert max(abs(x["ret"]-v) for x,v in zip(a,expected))<.0002
- print("ROBUST_SUMMARY",json.dumps(dict(weak_rule=WEAK_RULE,bias_cap=BIAS_CAP,stop_mode=STOP_MODE,model=model,close_stops=cont["close_stop_count"],hard_stops=cont["hard_stop_count"],annual=[x["ret"] for x in a],annual_avg=float(np.mean([x["ret"] for x in a])),positive=int(sum(x["ret"]>0 for x in a)),cagr=((cont["final_equity"]/6000000)**(365.25/(date.fromisoformat(cont["end"])-date.fromisoformat(cont["start"])).days)-1)*100,dd=cont["dd"],missing=len(cont["held_missing"]),uncertain=len(cont["held_uncertain_events"])),default=native_json),flush=True)
+ print("ROBUST_SUMMARY",json.dumps(dict(weak_rule=WEAK_RULE,bias_cap=BIAS_CAP,stop_mode=STOP_MODE,model=model,close_stops=cont["close_stop_count"],hard_stops=cont["hard_stop_count"],annual=[x["ret"] for x in a],annual_avg=float(np.mean([x["ret"] for x in a])),positive=int(sum(x["ret"]>0 for x in a)),cagr=((cont["final_equity"]/CAPITAL)**(365.25/(date.fromisoformat(cont["end"])-date.fromisoformat(cont["start"])).days)-1)*100,dd=cont["dd"],missing=len(cont["held_missing"]),uncertain=len(cont["held_uncertain_events"])),default=native_json),flush=True)
 assert len(json.loads(pathlib.Path("annual_reset.json").read_text()))==11
 
 
@@ -955,7 +965,7 @@ def rank_stats(rows):
  return dict(n=n,closed=sum(x["closed"] for x in rows),open=n-sum(x["closed"] for x in rows),avg=float(a.mean()),median=float(np.median(a)),weighted=100*net/g,net=net,gross=g,capital=sum(x["capital"] for x in rows),leveraged_avg=float(np.mean([x["leveraged_ret"] for x in rows])),neg=int(sum(a<0)),flat=int(sum(a==0)),pos=int(sum(a>0)),loss5=int(sum(a<=-5)),loss10=int(sum(a<=-10)),loss15=int(sum(a<=-15)),win10=int(sum(a>10)),win20=int(sum(a>20)),win30=int(sum(a>30)),win50=int(sum(a>50)),win100=int(sum(a>100)),min=float(a.min()),max=float(a.max()),days=float(np.mean([x["days"] for x in rows])))
 allrows=[];out={}
 for year in range(2019,2027):
- m=results[f"N7:6000000:VC_PERSIST_top10days10_2:annual:{year}"]
+ m=results[f"N7:{CAPITAL}:VC_PERSIST_top10days10_2:annual:{year}"]
  rows=m["rank_episodes"]
  for x in rows:x["year"]=year
  allrows+=rows
@@ -1002,4 +1012,4 @@ for key,m in results.items():
  print("CAP_RESULT",json.dumps(dict(cap=BIAS_CAP,key=key,ret=m["ret"],dd=m["dd"],buys=m["buys"],sells=m["sells"],exposure=m["exposure"],fees=m["fees"],interest=m["interest"],quality=quality(z),monthly=m["monthly"]),default=native_json),flush=True)
 
 for key,m in results.items():
- print("WEAK_RESULT",json.dumps(dict(rule=WEAK_RULE,key=key,ret=m["ret"],dd=m["dd"],early_sells=m["early_sells"],hard_stops=m["hard_stop_count"],quality=quality(m.get("rank_episodes",[])),exposure=m["exposure"],monthly=m["monthly"]),default=native_json),flush=True)
+ print("WEAK_RESULT",json.dumps(dict(rule=WEAK_RULE,key=key,ret=m["ret"],dd=m["dd"],early_sells=m["early_sells"],hard_stops=m["hard_stop_count"],quality=quality(m.get("rank_episodes",[])),exposure=m["exposure"],stage_adds=m.get("stage_adds"),stage_trims=m.get("stage_trims"),stage_add_gross=m.get("stage_add_gross"),stage_trim_gross=m.get("stage_trim_gross"),monthly=m["monthly"]),default=native_json),flush=True)
