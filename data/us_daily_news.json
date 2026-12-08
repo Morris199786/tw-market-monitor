@@ -2,6 +2,95 @@
   "reports": [
     {
       "date": "2026-12-08",
+      "session": "pre",
+      "updated_at": "2026-12-08T12:59:13Z",
+      "events": [
+        {
+          "dedup_key": "2026-12-08-aixtron-renesas-gan",
+          "tickers": [],
+          "sector": "類比／電源／功率／RF",
+          "kind": "正式訂單",
+          "impact": "利多",
+          "title": "Renesas追加GaN設備訂單，首次採購AIXTRON G10-GaN",
+          "analysis": "12/8 AIXTRON宣布取得Renesas多套GaN設備追加訂單，包含Renesas首套G10-GaN集群設備。GaN應用正由650V伺服器電源延伸至靠近GPU的低電壓、大電流轉換環節。這是實際設備訂單，支持資料中心電源半導體擴產需求；對NVTS、ON、STM等同業而言也意味競爭增加，並非這些公司取得訂單。金額、設備數量及交付日期未披露。",
+          "sources": [
+            {
+              "title": "12/8 AIXTRON官方公告",
+              "url": "https://www.eqs-news.com/news/media/aixtron-supports-renesas-gan-expansion-with-g10-gan-cluster-to-address-growing-ai-data-center-demand/abb92ce1-eb95-4e47-a26c-f8d8c2369e19_en"
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-07-qubt-pacsci",
+          "tickers": [
+            "QUBT"
+          ],
+          "sector": "量子／國防",
+          "kind": "追加訂單",
+          "impact": "利多",
+          "title": "QUBT取得PacSci最高3100萬美元追加訂單",
+          "analysis": "12/7 Quantum Computing Inc.宣布與Pacific Scientific EMC達成尚待最終定案的協議，初始一年訂單上限3100萬美元，可能延伸為多年合作，支援美國國防計畫。這是公司拓展國防供應鏈的實質進展，但仍受資金撥付及合約條件約束，不能將上限直接視為確定營收，也不能據此認定通用量子運算已大規模商業化。",
+          "sources": [
+            {
+              "title": "12/7 QCi官方公告",
+              "url": "https://www.qci-us.com/news/press-releases/2026/quantum-computing-inc.-announces-agreement-to-support-critical-u.s.-defense-technology-program"
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-07-tol-q4",
+          "tickers": [
+            "TOL"
+          ],
+          "sector": "消費／住宅",
+          "kind": "財報",
+          "impact": "利空",
+          "title": "Toll Brothers住宅訂單與毛利率同步下滑",
+          "analysis": "12/7盤後公布FY2026 Q4財報：住宅銷售收入35.5億美元，去年同期34.1億；EPS由4.58降至4.11美元，住宅毛利率由25.5%降至23.0%。新簽約金額由25.3億降至21.1億美元，約減16.6%；期末在手訂單由54.9億降至48.1億美元。CEO指出房貸利率快速上升及消費信心疲弱壓抑需求。營收仍增長但新訂單與毛利下滑，顯示後續交屋及獲利承壓，對住宅建材與相關耐久財需求亦有潛在負面影響。",
+          "charts": [
+            {
+              "type": "bar",
+              "orientation": "horizontal",
+              "title": "住宅新簽約與在手訂單金額",
+              "unit": "億美元",
+              "points": [
+                {
+                  "label": "FY25 Q4 新簽約",
+                  "value": 25.3
+                },
+                {
+                  "label": "FY26 Q4 新簽約",
+                  "value": 21.1
+                },
+                {
+                  "label": "FY25 Q4 在手訂單",
+                  "value": 54.9
+                },
+                {
+                  "label": "FY26 Q4 在手訂單",
+                  "value": 48.1
+                }
+              ]
+            }
+          ],
+          "sources": [
+            {
+              "title": "12/7 Toll Brothers官方財報",
+              "url": "https://investors.tollbrothers.com/news-and-events/press-releases/2026/12-07-2026-213031019"
+            },
+            {
+              "title": "12/7 SEC財報附件",
+              "url": "https://www.sec.gov/Archives/edgar/data/794170/000079417026000118/tol-10312026x8kexh991.htm"
+            }
+          ]
+        }
+      ],
+      "coverage": {
+        "limitations": "已讀最新config及前場；未完成全標的行情、逐檔會議及全部族群查核。"
+      }
+    },
+    {
+      "date": "2026-12-08",
       "session": "post",
       "updated_at": "2026-12-08T08:00:00+08:00",
       "events": [
@@ -1968,6 +2057,9 @@
     "2026-12-07-mu-bernstein",
     "2026-12-07-asml-match",
     "2026-12-07-otex-securonix",
-    "2026-12-07-bkv-sm"
+    "2026-12-07-bkv-sm",
+    "2026-12-08-aixtron-renesas-gan",
+    "2026-12-07-qubt-pacsci",
+    "2026-12-07-tol-q4"
   ]
 }
