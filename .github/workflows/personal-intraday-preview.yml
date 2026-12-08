@@ -1,0 +1,27 @@
+name: Personal intraday preview shadow test
+on:
+  push:
+    branches: [research/personal-intraday-alert-20261208]
+    paths: ['personal/intraday-preview*','.github/workflows/personal-intraday-preview.yml']
+permissions:
+  contents: read
+jobs:
+  shadow:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: ec3174c6a1c9eb12fd0c3de1908c2065ccf8c3d2
+          path: isolated-personal
+          sparse-checkout: personal
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          cp -a personal/. isolated-personal/personal/
+          rm -rf personal
+          cp -a isolated-personal/personal ./personal
+          node --test personal/intraday-preview.test.mjs
+          node --test personal/*.test.mjs
