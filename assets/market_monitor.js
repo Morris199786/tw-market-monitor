@@ -124,7 +124,10 @@ function twDailySignal(date){
     if(breadth5!==null&&breadth5>=15)tags.push({name:'廣度改善',kind:'positive'});
     else if(breadth5!==null&&breadth5<=-15)tags.push({name:'廣度惡化',kind:'negative'});
     if(deleverage)tags.push({name:'去槓桿加速',kind:'positive'});
-    else if(margin5!==null&&margin5>=3)tags.push({name:'槓桿加速',kind:'negative'});
+    else if(margin5!==null&&margin5>=3&&marginChange!==null){
+      if(marginChange>0)tags.push({name:'槓桿加速',kind:'negative'});
+      else if(marginChange<0)tags.push({name:'去槓桿不足',kind:'warning'});
+    }
   }
   return {state,trial,breadth5,margin5,marginChange,marginChangePct,deleverage,tags};
 }
@@ -1238,7 +1241,7 @@ function joinTwBreadth(current,history){
   const factors = details.querySelector('[data-factors]');
   details.replaceChildren(details.querySelector('summary'), factors);
   details.querySelector('summary').textContent = 'FZ14 燈號與每日狀態｜判斷規則';
-  details.insertAdjacentHTML('beforeend', `<p><b>綜合風險評分</b>　20MA 廣度變化速度 35%、外資現貨警戒持續性 25%、20MA 廣度水準 20%、距近120日高點回撤 20%。過去10日基礎分數≥42每次加2分（最多12分）；外資先惡化且廣度5日下降≥12pp加4分；現貨5日累計 Z≤−2加3分。</p><p><b>期貨預警（+10分，上限10）</b>：大台 TX 外資未平倉淨部位＝多單−空單；任一成立即加10分：①3日變化Z≤−1.5且20MA廣度5日下降≥8pp；②5日變化減前5日變化（加速度）Z≤−2；③指數5日上漲且期貨5日變化Z≤−1.5；④外資現貨3日累計買超且期貨3日變化Z≤−1。所有 Z 使用之前60個交易日同指標、排除當日、母體標準差。</p><p><b>警戒延續與解除</b>：①觸發後加10分共5個交易日（含當日，重新觸發重計）；與其餘預警取最大值、不累加。前一日為紅燈且3日期貨變化Z≥1.5、20MA廣度5日持平或改善時扣5分。黃38／橘52／紅65分；紅燈須低於60才解除。分數不是機率，不封頂。</p><p><b>歷史適用</b>：期貨資料來源 FinMind TX，僅大台，不含小微台。2018/09/12 前及資料不足時，期貨不納入評分。</p><p><b>每日狀態</b>：廣度5日改善≥15pp／惡化≤−15pp；融資5日相對大盤≤−3pp且當日上市櫃融資餘額下降為去槓桿加速，≥3pp為槓桿加速。試單機會：前15日曾紅燈、當日廣度5日改善≥15pp、近10日曾有融資5日相對指數≤−3pp；僅首次觸發顯示，後續10日觀察去重。融資單獨提示不納入FZ14分數。</p><p>歷史燈號僅供風險觀察，不保證未來表現。</p>`);
+  details.insertAdjacentHTML('beforeend', `<p><b>綜合風險評分</b>　20MA 廣度變化速度 35%、外資現貨警戒持續性 25%、20MA 廣度水準 20%、距近120日高點回撤 20%。過去10日基礎分數≥42每次加2分（最多12分）；外資先惡化且廣度5日下降≥12pp加4分；現貨5日累計 Z≤−2加3分。</p><p><b>期貨預警（+10分，上限10）</b>：大台 TX 外資未平倉淨部位＝多單−空單；任一成立即加10分：①3日變化Z≤−1.5且20MA廣度5日下降≥8pp；②5日變化減前5日變化（加速度）Z≤−2；③指數5日上漲且期貨5日變化Z≤−1.5；④外資現貨3日累計買超且期貨3日變化Z≤−1。所有 Z 使用之前60個交易日同指標、排除當日、母體標準差。</p><p><b>警戒延續與解除</b>：①觸發後加10分共5個交易日（含當日，重新觸發重計）；與其餘預警取最大值、不累加。前一日為紅燈且3日期貨變化Z≥1.5、20MA廣度5日持平或改善時扣5分。黃38／橘52／紅65分；紅燈須低於60才解除。分數不是機率，不封頂。</p><p><b>歷史適用</b>：期貨資料來源 FinMind TX，僅大台，不含小微台。2018/09/12 前及資料不足時，期貨不納入評分。</p><p><b>每日狀態</b>：廣度5日改善≥15pp／惡化≤−15pp；融資5日相對大盤≤−3pp且當日上市櫃融資餘額下降為去槓桿加速；≥3pp且當日融資增加為槓桿加速、當日融資減少為去槓桿不足。當日融資持平或資料不足不顯示融資標籤。試單機會：前15日曾紅燈、當日廣度5日改善≥15pp、近10日曾有融資5日相對指數≤−3pp；僅首次觸發顯示，後續10日觀察去重。融資單獨提示不納入FZ14分數。</p><p>歷史燈號僅供風險觀察，不保證未來表現。</p>`);
   riskCard.classList.add('mm-risk-card');
   riskCard.setAttribute('aria-live', 'polite');
   const composite = document.createElement('section');

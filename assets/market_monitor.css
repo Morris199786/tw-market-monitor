@@ -959,3 +959,7 @@ html[data-theme="dark"] #marketMonitor .mm-futures-cell .is-up{color:#72dcae!imp
 html[data-theme="dark"] #marketMonitor .mm-futures-cell :is(.is-down,.is-alert){color:#f098a2!important}
 html[data-theme="dark"] #marketMonitor .mm-futures-cell .is-hold{color:#f0c65f!important}
 @media(max-width:720px){#marketMonitor .mm-composite-table :is([data-futures-col],tbody td.mm-futures-cell){width:122px!important;min-width:122px!important;padding:8px!important}#marketMonitor .mm-futures-daily{gap:4px}}
+
+/* Daily financing status: insufficient deleveraging is a warning, not acceleration. */
+#marketMonitor .mm-daily-signal.mm-daily-warning{color:#946200!important;background:#fbf0d9!important;border-color:#e7c887!important}
+html[data-theme="dark"] #marketMonitor .mm-daily-signal.mm-daily-warning{color:#f0c65f!important;background:#493719!important;border-color:#8c682c!important}
