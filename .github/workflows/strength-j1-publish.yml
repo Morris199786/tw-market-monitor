@@ -4,6 +4,7 @@ on:
   repository_dispatch:
     types: [strength_preview, strength_close]
   push:
+    branches: [main]
     paths:
       - '.github/workflows/strength-j1-publish.yml'
 permissions:

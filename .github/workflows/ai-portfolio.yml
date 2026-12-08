@@ -9,6 +9,7 @@ on:
     types: [completed]
     branches: [main]
   push:
+    branches: [main]
     paths:
       - '.github/workflows/ai-portfolio.yml'
       - 'scripts/update_m7_live.py'
