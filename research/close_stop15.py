@@ -773,6 +773,15 @@ for model in ("M7","Cash A"):
          if key in seen or not np.isfinite(scs[ii,k]) or not entry0>0 or scs[ii,k]>=entry0*.85:continue
          seen.add(key)
          row=dict(ticker=position["ticker"],date=snapshot["date"],entry_date=position["entry_date"],loss=(scs[ii,k]/entry0-1)*100)
+         prev=scs[ii-1,k]
+         row["day_return"]=(scs[ii,k]/prev-1)*100 if np.isfinite(prev) and prev>0 else None
+         row["vol_ratio"]=float(V.iloc[ii,k]/adv20[ii,k]) if np.isfinite(V.iloc[ii,k]) and np.isfinite(adv20[ii,k]) and adv20[ii,k]>0 else None
+         row["risk"]=signals.get(snapshot["date"],{}).get("score")
+         lim=limits.get((dates[ii],ks[k]))
+         row["near_down"]=bool(cs[ii,k]<=lim[1]*1.01) if lim and np.isfinite(cs[ii,k]) else (bool(row["day_return"]<=-9) if row["day_return"] is not None else None)
+         row["near_down_source"]="official" if lim else "return_proxy"
+         row["close_location"]=float((cs[ii,k]-ls[ii,k])/(hs[ii,k]-ls[ii,k])) if np.isfinite(hs[ii,k]) and np.isfinite(ls[ii,k]) and hs[ii,k]>ls[ii,k] else None
+         row["market_return"]=float((idx.loc[dates[ii]]/idx.loc[dates[ii-1]]-1)*100)
          if ii+1<len(dates) and dates[ii+1]<=END_DATE:
           row["next_date"]=str(dates[ii+1])
           for name,px in [("open",os[ii+1,k]*adjmult[ii+1,k]),("close",scs[ii+1,k])]:
@@ -809,3 +818,49 @@ for model,config in [("N7","VC_PERSIST_top10days10_2"),("C6","F_BASE@H2.5")]:
   assert max(abs(x["ret"]-v) for x,v in zip(a,expected))<.0002
  print("ROBUST_SUMMARY",json.dumps(dict(stop_mode=STOP_MODE,model=model,close_stops=cont["close_stop_count"],hard_stops=cont["hard_stop_count"],annual=[x["ret"] for x in a],annual_avg=float(np.mean([x["ret"] for x in a])),positive=int(sum(x["ret"]>0 for x in a)),cagr=((cont["final_equity"]/6000000)**(365.25/(date.fromisoformat(cont["end"])-date.fromisoformat(cont["start"])).days)-1)*100,dd=cont["dd"],missing=len(cont["held_missing"]),uncertain=len(cont["held_uncertain_events"])),default=native_json),flush=True)
 assert len(json.loads(pathlib.Path("annual_reset.json").read_text()))==22
+
+# Fixed, transparent univariate groups; overlapping model events deduplicated by stock/date.
+if STOP_MODE=="next_open":
+ groups={}
+ for model,config in [("VC-P2","VC_PERSIST_top10days10_2"),("F-H2.5","F_BASE@H2.5")]:
+  key=("N7" if model=="VC-P2" else "C6")+":6000000:"+config+":continuous:0"
+  groups[model]=results[key]["event15"]
+ groups["unique"] = list({(x["ticker"],x["date"]):x for v in groups.values() for x in v}.values())
+ conditions=[
+ ("day >= -3",lambda x:x["day_return"] is not None and x["day_return"]>=-3),
+ ("day -5 to -3",lambda x:x["day_return"] is not None and -5<=x["day_return"]<-3),
+ ("day -8 to -5",lambda x:x["day_return"] is not None and -8<=x["day_return"]<-5),
+ ("day < -8",lambda x:x["day_return"] is not None and x["day_return"]<-8),
+ ("volume < 1",lambda x:x["vol_ratio"] is not None and x["vol_ratio"]<1),
+ ("volume 1-1.5",lambda x:x["vol_ratio"] is not None and 1<=x["vol_ratio"]<1.5),
+ ("volume 1.5-2",lambda x:x["vol_ratio"] is not None and 1.5<=x["vol_ratio"]<2),
+ ("volume >= 2",lambda x:x["vol_ratio"] is not None and x["vol_ratio"]>=2),
+ ("risk < 40",lambda x:x["risk"] is not None and x["risk"]<40),
+ ("risk 40-70",lambda x:x["risk"] is not None and 40<=x["risk"]<70),
+ ("risk >= 70",lambda x:x["risk"] is not None and x["risk"]>=70),
+ ("near down",lambda x:x["near_down"] is True),
+ ("not near down",lambda x:x["near_down"] is False),
+ ("close bottom 25%",lambda x:x["close_location"] is not None and x["close_location"]<=.25),
+ ("close above bottom 25%",lambda x:x["close_location"] is not None and x["close_location"]>.25),
+ ("market <= -2",lambda x:x["market_return"]<=-2),
+ ("market -2 to 0",lambda x:-2<x["market_return"]<0),
+ ("market >= 0",lambda x:x["market_return"]>=0),
+ ("day < -5 and volume >= 1.5",lambda x:x["day_return"] is not None and x["day_return"]<-5 and x["vol_ratio"] is not None and x["vol_ratio"]>=1.5),
+ ("day < -5 and risk >= 40",lambda x:x["day_return"] is not None and x["day_return"]<-5 and x["risk"] is not None and x["risk"]>=40),
+ ("day < -5 and close bottom 25%",lambda x:x["day_return"] is not None and x["day_return"]<-5 and x["close_location"] is not None and x["close_location"]<=.25)]
+ def calc(rows,key):
+  a=np.array([x[key] for x in rows if x.get(key) is not None],dtype=float)
+  if not len(a):return dict(n=0)
+  n=len(a);down=int(sum(a< -1e-8));p=down/n;z=1.96;den=1+z*z/n;center=(p+z*z/(2*n))/den;half=z*np.sqrt(p*(1-p)/n+z*z/(4*n*n))/den
+  return dict(n=n,mean=round(float(a.mean()),4),median=round(float(np.median(a)),4),up=int(sum(a>1e-8)),down=down,flat=int(sum(abs(a)<=1e-8)),down3=int(sum(a<=-3)),down5=int(sum(a<=-5)),down_ci=[round((center-half)*100,2),round((center+half)*100,2)])
+ out={}
+ for name,rows in groups.items():
+  table=[]
+  for label,pred in [("all",lambda x:True)]+conditions:
+   subset=[x for x in rows if pred(x)]
+   rec=dict(group=label,open=calc(subset,"open"),close=calc(subset,"close"),early_open=calc([x for x in subset if x["date"]<"2023-01-01"],"open"),late_open=calc([x for x in subset if x["date"]>="2023-01-01"],"open"))
+   table.append(rec)
+   print("STOP_GROUP",name,json.dumps(rec,ensure_ascii=False),flush=True)
+  out[name]=table
+ pathlib.Path("stop15_groups.json").write_text(json.dumps(out,ensure_ascii=False))
+ pathlib.Path("stop15_events.json").write_text(json.dumps(groups,ensure_ascii=False,default=native_json))
