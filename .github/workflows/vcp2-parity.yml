@@ -1,0 +1,48 @@
+name: VC-P2 website and Tool parity
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/vcp2-parity.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: ec3174c6a1c9eb12fd0c3de1908c2065ccf8c3d2
+          path: isolated-personal
+          sparse-checkout: personal
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          cp -a personal/. isolated-personal/personal/
+          node --test scripts/strategy/engine.test.mjs isolated-personal/personal/*.test.mjs
+          node --check assets/ai_portfolio.js
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          import {plan as web} from './scripts/strategy/engine.mjs';
+          import {plan as tool} from './isolated-personal/personal/engine.mjs';
+          const trend=JSON.parse(fs.readFileSync('data/stock_trend.json'));
+          const ledger=JSON.parse(fs.readFileSync('data/ai_m7_live.json'));
+          const stocks=Object.fromEntries(Object.entries(trend.stocks).filter(([k,v])=>v.strength?.close>0).map(([k,v])=>[k,{name:v.name,close:v.strength.close,eligible:!!v.strength.eligible,score:v.strength.score,valid:true,near_high:v.strength.near_high,relative15:!!v.strength.relative15,vc_eligible:v.strength.vc_p2?.eligible}]));
+          const signals=[[75,60],[35],[75,49,49,49,35,35,35,35,35],[55]];
+          let count=0;
+          for(const cash of [2000000,6000000,20000000])for(const scores of signals)for(const positions of [[],Object.entries(stocks).filter(([k,v])=>v.eligible).slice(0,2).map(([ticker,v])=>({ticker,shares:1000,entry_adjusted:v.close,principal:0,interest:0}))]){
+            const a={mode:'margin',cash,positions,last_close:trend.as_of_date};
+            const s={date:trend.as_of_date,scores,stocks,margin_model:'VC-P2',cash_model:'F-H2.5'};
+            const x=web(a,s),y=tool(a,s);
+            for(const k of Object.keys(x))assert.deepEqual(x[k],y[k],k);
+            count++;
+          }
+          const h=JSON.parse(fs.readFileSync('data/ai_n7_c6_history.json'));
+          assert.deepEqual(h.rows.map(r=>r.model),['VC-P2','VC-P2','VC-P2','F-H2.5']);
+          for(const r of h.rows)assert.equal(Object.keys(r.metrics.annual_reset).length,8);
+          for(const p of ['vcp2-strategy-guide.html','c6-strategy-guide.html']){const html=fs.readFileSync(p,'utf8');for(let i=1;i<=10;i++)assert.ok(html.includes('id="s'+i+'"'),p);}
+          const index=fs.readFileSync('index.html','utf8');assert.ok(!index.includes('VC-P2研究'));assert.ok(index.includes('20261208-vcp2-v6'));
+          console.log('VC_P2_PARITY_OK',count,'cases',trend.as_of_date);
+          JS
