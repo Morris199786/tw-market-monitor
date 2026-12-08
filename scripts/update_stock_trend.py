@@ -97,21 +97,28 @@ def add_strategy_filters(stocks, history, benchmark, universe):
         if not all(finite(v) and v>0 for v in vols[-20:]):
             vols = [by_date.get(d, {}).get('volume') for d in days]
         if not all(finite(v) and v>0 for v in vols[-20:]):
+            print('VC_P2_MISSING_VOLUME',ticker,flush=True)
             continue
         up = sum(v for a,b,v in zip(prices,prices[1:],vols[1:]) if b>a)
         down = sum(v for a,b,v in zip(prices,prices[1:],vols[1:]) if b<a)
         positions = []
+        candle_coverage = 0
         for d,q in zip(days[-3:],quotes[-3:]):
             b = by_date.get(d,{})
             high,low,close = q.get('high',b.get('high')),q.get('low',b.get('low')),q.get('price')
-            if all(finite(x) for x in (high,low,close)) and high>low:
-                positions.append(max(0.,min(1.,(close-low)/(high-low))))
+            if all(finite(x) for x in (high,low,close)) and high>=low>0:
+                candle_coverage += 1
+                if high>low:
+                    positions.append(max(0.,min(1.,(close-low)/(high-low))))
         # Do not silently substitute old data when a current candle is absent.
-        if len(positions)<2 or up+down<=0:
+        if candle_coverage < 3:
+            print('VC_P2_MISSING_CANDLE',ticker,days[-3:],flush=True)
             continue
-        vr=up/(up+down)
-        clv=mean(positions)
-        strength['vc_p2']={'eligible': not (vr<.60 and clv<.60) and rank_counts[ticker]>=2,
+        # Backtest uses NaN for zero-range candles and min_periods=2. A
+        # missing comparison from a known zero range is False, not a veto.
+        vr=up/(up+down) if up+down>0 else None
+        clv=mean(positions) if len(positions)>=2 else None
+        strength['vc_p2']={'eligible': not (vr is not None and clv is not None and vr<.60 and clv<.60) and rank_counts[ticker]>=2,
                             'up_volume_ratio':vr,'close_location3':clv,'top10_days10':rank_counts[ticker]}
 
 
