@@ -329,24 +329,41 @@ function paintTwRisk(date){
  document.dispatchEvent(new Event('tw-market-risk-updated'));
 }
 
+// Current official data and the optional historical archive must not share
+// one timeout: a slow archive must never erase recent breadth or signals.
+let twBreadthArchiveRequest;
+let twLastBreadth;
 function getTwBreadth() {
-  twBreadthRequest ||= fetch('./data/market_breadth.json?v='+Date.now(),{cache:'no-store'}).then(async r=>{
-          if(!r.ok)throw new Error('HTTP '+r.status);
-          const j=await r.json();
-          if(j.schema!==1||!Array.isArray(j.series?.twse))throw Error('資料格式不正確');
-          try {
-            const history = await loadTaiwanMonitorArchive('breadth');
-            if (history) {
-              const joined = {};
-              for (const market of ['twse','tpex','all']) joined[market] = history[market].concat(j.series[market]);
-              j.series = joined;
-            }
-          } catch {
-            j.archiveWarning = '｜歷史資料載入失敗，請重新整理';
-          }
-          return j;
-        }).catch(err => { twBreadthRequest = null; throw err; });
+  if(!twBreadthRequest) {
+    twBreadthRequest = (async()=>{
+      const controller=new AbortController();
+      const timer=setTimeout(()=>controller.abort(),15000);
+      try {
+        const r=await fetch('./data/market_breadth.json?v='+Date.now(),{cache:'no-store',signal:controller.signal});
+        if(!r.ok)throw Error('HTTP '+r.status);
+        const j=await r.json();
+        if(j.schema!==1||!['twse','tpex','all'].every(k=>Array.isArray(j.series?.[k])))throw Error('資料格式不正確');
+        twLastBreadth=j;
+        return j;
+      } finally {clearTimeout(timer);}
+    })().catch(err=>{twBreadthRequest=null;throw err;});
+  }
   return twBreadthRequest;
+}
+function getTwBreadthArchive(){
+  if(!twBreadthArchiveRequest){
+    twBreadthArchiveRequest=loadTaiwanMonitorArchive('breadth').catch(err=>{twBreadthArchiveRequest=null;throw err;});
+  }
+  return twBreadthArchiveRequest;
+}
+function joinTwBreadth(current,history){
+  if(!current)return null;
+  const series={};
+  for(const k of ['twse','tpex','all']){
+    const old=Array.isArray(history?.[k])?history[k]:[];
+    series[k]=[...new Map([...old,...current.series[k]].map(r=>[r.date,r])).values()].sort((a,b)=>a.date.localeCompare(b.date));
+  }
+  return {...current,series};
 }
 
 (() => {
@@ -475,9 +492,7 @@ function getTwBreadth() {
         // Publish verified recent rows right away; large history requests must not blank the dashboard.
         dataset={...next,rows:next.rows};
         twCompositeFunds=next.rows;
-        twCompositeBreadth=[];
-        twRiskByDate=new Map();twV12ByDate=new Map();
-        twRecoveryByDate=new Map();twRecoveryEvents=[];
+        // Keep the previous verified breadth and signals visible during refresh.
         document.dispatchEvent(new Event('tw-composite-data-updated'));
         const otcPromise = fetch('./data/market_margin_tpex.json?v=' + Date.now(), {cache:'no-store'})
           .then(async r => {
@@ -491,7 +506,13 @@ function getTwBreadth() {
           new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+'讀取逾時')),20000))
         ]);
         const historicalFundsPromise = bounded(loadTaiwanMonitorArchive('funds'),'歷史資金資料');
-        const breadthPromise = bounded(getTwBreadth(),'市場廣度資料');
+        twBreadthRequest=null;
+        const breadthPromise = getTwBreadth().then(j=>{
+          twCompositeBreadth=joinTwBreadth(j,{all:twCompositeBreadth}).series.all;
+          document.dispatchEvent(new Event('tw-composite-data-updated'));
+          return j;
+        });
+        const breadthArchivePromise=bounded(getTwBreadthArchive(),'歷史市場廣度');
         const futuresPromise=bounded(fetch('./data/history/foreign-futures-tx.json?v='+Date.now(),{cache:'no-store'}).then(async r=>{
           if(!r.ok)throw Error('期貨 HTTP '+r.status);
           const j=await r.json();
@@ -499,7 +520,7 @@ function getTwBreadth() {
           return j.rows;
         }),'外資期貨資料');
         // A failed optional historical source must not wipe the latest official records.
-        const [otcRes, fundRes, breadthRes, futuresRes] = await Promise.allSettled([otcPromise,historicalFundsPromise,breadthPromise,futuresPromise]);
+        const [otcRes, fundRes, breadthRes, futuresRes, breadthArchiveRes] = await Promise.allSettled([bounded(otcPromise,'上櫃融資'),historicalFundsPromise,breadthPromise,futuresPromise,breadthArchivePromise]);
         const warnings = [];
         twFuturesArchive=futuresRes.status==='fulfilled'?futuresRes.value:{};
         if(futuresRes.status!=='fulfilled')warnings.push('外資期貨資料讀取失敗，暫未納入評分');
@@ -513,12 +534,17 @@ function getTwBreadth() {
         dataset = {...next,rows:applyCombinedMargin(allRows,otc)};
         const latest = dataset.as_of_date || dataset.rows.at(-1)?.date || '';
         twCompositeFunds = dataset.rows;
-        const breadth = breadthRes.status==='fulfilled' ? breadthRes.value : null;
-        if(!breadth)warnings.push('市場廣度讀取失敗');
-        twCompositeBreadth = breadth?.series?.all || [];
+        const currentBreadth=breadthRes.status==='fulfilled'?breadthRes.value:twLastBreadth;
+        if(breadthRes.status!=='fulfilled')warnings.push('市場廣度讀取失敗，保留最近成功資料');
+        const historyBreadth=breadthArchiveRes.status==='fulfilled'?breadthArchiveRes.value:{all:twCompositeBreadth};
+        if(breadthArchiveRes.status!=='fulfilled')warnings.push('早期市場廣度讀取逾時，今日資料仍獨立顯示');
+        const breadth=joinTwBreadth(currentBreadth,historyBreadth);
+        if(breadth)twCompositeBreadth=breadth.series.all;
         try {
-          twV12ByDate = breadth ? buildTwRisk(dataset.rows,twCompositeBreadth) : new Map();
-          twRiskByDate = breadth ? buildTwFz14(dataset.rows,twCompositeBreadth,twFuturesArchive,twV12ByDate) : new Map();
+          if(breadth){
+            twV12ByDate = buildTwRisk(dataset.rows,twCompositeBreadth);
+            twRiskByDate = buildTwFz14(dataset.rows,twCompositeBreadth,twFuturesArchive,twV12ByDate);
+          }
           if(latest>=TW_FZ14_START&&twRiskByDate.get(latest)&&!twRiskByDate.get(latest).futuresReady)warnings.push('最新期貨資料不足，暫未納入評分');
           const recovered = breadth ? buildTwRecovery(dataset.rows,twCompositeBreadth,twRiskByDate) : null;
           twRecoveryByDate = recovered?.states || new Map();
@@ -1333,7 +1359,10 @@ function getTwBreadth() {
     if(!data){
       content.textContent='正在讀取市場廣度歷史資料…';
       try{
-        loading ||= getTwBreadth();
+        loading ||= Promise.allSettled([getTwBreadth(),getTwBreadthArchive()]).then(([recent,archive])=>{
+      if(recent.status!=='fulfilled')throw recent.reason;
+      return joinTwBreadth(recent.value,archive.status==='fulfilled'?archive.value:null);
+    }).catch(err=>{loading=null;throw err;});
         data=await loading;
       }catch(err){loading=null;content.textContent='資料讀取失敗，請重新點選此分頁。';return;}
     }
