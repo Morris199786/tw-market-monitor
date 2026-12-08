@@ -23,7 +23,7 @@ import random
 STOP_MODE=os.environ.get("STOP_MODE","next_open")
 assert STOP_MODE in ("next_open","close_ideal","close_conservative")
 WEAK_RULE=os.environ.get("WEAK_RULE","BASE")
-assert WEAK_RULE in ("BASE","S3","S4","S5","S4LOSS")
+assert WEAK_RULE in ("BASE","D5R","D10P")
 BIAS_CAP=float(os.environ.get("BIAS_CAP","999"))
 assert BIAS_CAP in (5,10,15,999)
 DROP=0.
@@ -590,12 +590,15 @@ for model in ("M7",):
    cut=float(re.search(r"_E3_(\d+)",weight_case).group(1))/100
    early_exit|={k for k in hold if sig-opened[k]==3 and np.isfinite(scs[sig,k]) and scs[sig,k]<=entry[k]*(1-cut)}
   if WEAK_RULE!="BASE":
-   ndown=int(WEAK_RULE[1])
    for k in hold:
-    if sig-opened[k]<ndown-1:continue
-    seq=scs[sig-ndown:sig+1,k]
-    if len(seq)==ndown+1 and np.all(np.isfinite(seq)) and np.all(np.diff(seq)<0):
-     if WEAK_RULE!="S4LOSS" or scs[sig,k]<entry[k]:early_exit.add(k)
+    age=sig-opened[k]+1
+    if not np.isfinite(scs[sig,k]) or entry[k]<=0:continue
+    if WEAK_RULE=="D5R" and age==5:
+     rr=base_ranks[sig-2:sig+1,k]
+     if scs[sig,k]<=entry[k] and rr[-1]>10 and rr[0]<rr[1]<rr[2]:early_exit.add(k)
+    if WEAK_RULE=="D10P" and age==10:
+     seq=scs[opened[k]:sig+1,k]
+     if np.all(np.isfinite(seq)) and np.max(seq)<entry[k]*1.05 and scs[sig,k]<entry[k] and base_ranks[sig,k]>10:early_exit.add(k)
   stopped|=early_exit
   if "_C5" in weight_case or "_C10" in weight_case:
    for k in early_exit:cooldown[k]=i+(10 if "_C10" in weight_case else 5)
