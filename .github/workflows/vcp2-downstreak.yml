@@ -1,4 +1,4 @@
-name: VC-P2 early loss pattern screening
+name: VC-P2 multi-session trend diagnostics
 on:
   push:
     branches: [research/vcp2-downstreak-20261208]
@@ -12,7 +12,7 @@ jobs:
       fail-fast: false
       matrix:
         weak_rule: [BASE]
-        opt: [BASE, L1, L2, L3, L4, L5, L6]
+        opt: [BASE]
         capital: [6000000]
     env:
       STOP_MODE: next_open
@@ -68,7 +68,7 @@ jobs:
       - run: python research/vcp2_downstreak.py
       - uses: actions/upload-artifact@v4
         with:
-          name: vcp2-loss-early-${{ matrix.opt }}-${{ matrix.capital }}
+          name: vcp2-trend-early-${{ matrix.opt }}-${{ matrix.capital }}
           path: |
             annual_reset.json
             rank_annual.json

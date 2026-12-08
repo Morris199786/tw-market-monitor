@@ -24,7 +24,7 @@ STOP_MODE=os.environ.get("STOP_MODE","next_open")
 assert STOP_MODE in ("next_open","close_ideal","close_conservative")
 WEAK_RULE=os.environ.get("WEAK_RULE","BASE")
 OPT=os.environ.get("OPT","BASE")
-assert OPT in ("BASE","L1","L2","L3","L4","L5","L6")
+assert OPT=="BASE"
 STAGE=os.environ.get("STAGE","early")
 assert STAGE in ("early","late")
 YEARS=range(2019,2023) if STAGE=="early" else range(2023,2027)
@@ -272,6 +272,28 @@ factor_ranks.append(sum(factor_ranks)/4)
 # Round, interpretable thresholds fixed using early-period exploratory results only.
 loss_gates={"L1":extra_features["gain_conc5"]>.5,"L2":concentration>.25,"L3":extra_features["bias10"]<.10,"L4":extra_features["bias20"]<.15,"L5":features["up10"]<.7,"L6":(clv>.7)&(clv.rolling(3,min_periods=3).mean()<.6)}
 loss_gates={k:v.fillna(False).to_numpy() for k,v in loss_gates.items()}
+# Multi-session trend diagnostics only, all computed as of signal close.
+trend_features={}
+for win in (5,10,20,60):
+ delta=C.pct_change(win,fill_method=None)
+ g=gain.rolling(win,min_periods=win).sum()
+ trend_features[f"ret{win}"]=delta
+ trend_features[f"upfrac{win}"]=pos.rolling(win,min_periods=win).mean()
+ trend_features[f"conc{win}"]=gain.rolling(win,min_periods=win).max()/g.replace(0,np.nan)
+ trend_features[f"eff{win}"]=delta.abs()/daily.abs().rolling(win,min_periods=win).sum().replace(0,np.nan)
+ trend_features[f"dd{win}"]=C/C.rolling(win,min_periods=win).max()-1
+ trend_features[f"downup{win}"]=-daily.clip(upper=0).rolling(win,min_periods=win).sum()/g.replace(0,np.nan)
+trend_features["accel5"]=C/C.shift(5)-C.shift(5)/C.shift(10)
+trend_features["accel10"]=C/C.shift(10)-C.shift(10)/C.shift(20)
+trend_features["rank_trend5"]=rankdf.shift(5).clip(upper=50)-rankdf.clip(upper=50)
+trend_features["rank_trend10"]=rankdf.shift(10).clip(upper=50)-rankdf.clip(upper=50)
+trend_features["rank_mean_change"]=rankdf.shift(5).clip(upper=50).rolling(5,min_periods=5).mean()-rankdf.clip(upper=50).rolling(5,min_periods=5).mean()
+for win in (20,60):
+ highs=C.ge(C.rolling(win,min_periods=win).max()).where(C.notna())
+ trend_features[f"highfreq{win}"]=highs.astype(float).rolling(20,min_periods=20).mean()
+trend_arrays={k:v.to_numpy() for k,v in trend_features.items()}
+quality_arrays.update(trend_arrays)
+
 for j,factor in enumerate(factor_ranks,1):
  build_order("F"+str(j),.9*sc+.1*factor)
 
@@ -1048,6 +1070,19 @@ for year in list(range(2019,2027))+[0]:
 pathlib.Path("rank_annual.json").write_text(json.dumps(out,default=native_json))
 pathlib.Path("rank_episodes.json").write_text(json.dumps(allrows,default=native_json))
 if OPT=="BASE":
+ # Fit cutoffs on 2019-2020 only, then inspect 2021-2022 separately.
+ # No later period labels or returns used in this study.
+ z=[x for x in allrows if x["closed"]]
+ for name in sorted(trend_arrays):
+  train=[x for x in z if x["year"]<=2020 and x["features"].get(name) is not None]
+  if len(train)<30:continue
+  vals=[x["features"][name] for x in train]
+  cuts=sorted(set(float(v) for v in np.quantile(vals,[.25,.5,.75])))
+  for cut in cuts:
+   for yy in [0,2019,2020,2021,2022]:
+    rows=[x for x in z if (yy==0 or x["year"]==yy) and x["features"].get(name) is not None]
+    for side,sub in [("low",[x for x in rows if x["features"][name]<=cut]),("high",[x for x in rows if x["features"][name]>cut])]:
+     print("TREND_AUDIT",json.dumps(dict(feature=name,cut=cut,year=yy,side=side,stats=rank_stats(sub)),default=native_json),flush=True)
  for name,mask in loss_gates.items():
   for yy in [0]+list(YEARS):
    z=[x for x in allrows if x["closed"] and (yy==0 or x["year"]==yy)]
