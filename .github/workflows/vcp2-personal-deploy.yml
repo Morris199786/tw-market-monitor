@@ -2,6 +2,7 @@ name: Deploy VC-P2 personal worker
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     paths:
       - '.github/workflows/vcp2-personal-deploy.yml'
 permissions:
@@ -11,12 +12,13 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deploy:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.sha }}
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
