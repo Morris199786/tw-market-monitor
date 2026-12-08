@@ -1,47 +1,11 @@
 {
-  "updated_at": "2026-12-07T22:02:28+08:00",
-  "prediction_date": "2026-12-08",
-  "asof": "2026-12-07",
+  "updated_at": "2026-12-08T22:06:35+08:00",
+  "prediction_date": "2026-12-09",
+  "asof": "2026-12-08",
   "picks": [
     {
-      "ticker": "8996",
-      "name": "高力",
-      "market": "twse",
-      "probability": null,
-      "reasons": [
-        "A規則：前一交易日有效注意至少1次；排除純第10～13款；近30日有自結即排除；依近5/3日注意次數排序",
-        "近3日注意3次、近5日注意4次",
-        "近30日未公布自結",
-        "預測月份2026-11尚未公告EPS／自結"
-      ]
-    },
-    {
-      "ticker": "1623",
-      "name": "大東電",
-      "market": "twse",
-      "probability": null,
-      "reasons": [
-        "A規則：前一交易日有效注意至少1次；排除純第10～13款；近30日有自結即排除；依近5/3日注意次數排序",
-        "近3日注意2次、近5日注意2次",
-        "近30日未公布自結",
-        "預測月份2026-11尚未公告EPS／自結"
-      ]
-    },
-    {
-      "ticker": "7765",
-      "name": "中華資安",
-      "market": "twse",
-      "probability": null,
-      "reasons": [
-        "A規則：前一交易日有效注意至少1次；排除純第10～13款；近30日有自結即排除；依近5/3日注意次數排序",
-        "近3日注意2次、近5日注意2次",
-        "近30日未公布自結",
-        "預測月份2026-11尚未公告EPS／自結"
-      ]
-    },
-    {
-      "ticker": "5203",
-      "name": "訊連",
+      "ticker": "2033",
+      "name": "佳大",
       "market": "twse",
       "probability": null,
       "reasons": [
@@ -52,8 +16,8 @@
       ]
     },
     {
-      "ticker": "6614",
-      "name": "資拓宏宇",
+      "ticker": "3051",
+      "name": "力特",
       "market": "twse",
       "probability": null,
       "reasons": [
@@ -64,10 +28,34 @@
       ]
     },
     {
-      "ticker": "8099",
-      "name": "大世科",
+      "ticker": "6690",
+      "name": "安碁資訊",
       "market": "tpex",
-      "probability": 0.2985201427486723,
+      "probability": 0.2919789042288791,
+      "reasons": [
+        "最近注意交易距今0交易日",
+        "近3日注意3次、近5日注意3次、近20日注意5次",
+        "保留原有前日注意、近5日注意3次及舊模型評分",
+        "預測月份2026-11尚未公告EPS／自結"
+      ]
+    },
+    {
+      "ticker": "3491",
+      "name": "昇達科",
+      "market": "tpex",
+      "probability": 0.271055690344747,
+      "reasons": [
+        "最近注意交易距今0交易日",
+        "近3日注意1次、近5日注意3次、近20日注意11次",
+        "保留原有前日注意、近5日注意3次及舊模型評分",
+        "預測月份2026-11尚未公告EPS／自結"
+      ]
+    },
+    {
+      "ticker": "3529",
+      "name": "力旺",
+      "market": "tpex",
+      "probability": 0.27071073408920115,
       "reasons": [
         "最近注意交易距今0交易日",
         "近3日注意3次、近5日注意3次、近20日注意4次",
@@ -76,28 +64,28 @@
       ]
     }
   ],
-  "announcement_asof": "2026-12-07",
+  "announcement_asof": "2026-12-08",
   "model_version": "2026-10-21-listed-rule-A-otc-original",
   "backtest": {
     "start": "2026-10-21",
-    "end": "2026-12-07",
+    "end": "2026-12-08",
     "twse": {
-      "predictions": 130,
-      "hits": 65,
-      "actual": 80,
-      "precision": 0.5,
-      "recall": 0.8125,
-      "f1": 0.6190476190476191,
-      "settled_days": 31
+      "predictions": 135,
+      "hits": 67,
+      "actual": 82,
+      "precision": 0.4962962962962963,
+      "recall": 0.8170731707317073,
+      "f1": 0.6175115207373272,
+      "settled_days": 32
     },
     "tpex": {
-      "predictions": 63,
-      "hits": 43,
-      "actual": 58,
-      "precision": 0.6825396825396826,
-      "recall": 0.7413793103448276,
-      "f1": 0.7107438016528925,
-      "settled_days": 31
+      "predictions": 64,
+      "hits": 44,
+      "actual": 59,
+      "precision": 0.6875,
+      "recall": 0.7457627118644068,
+      "f1": 0.7154471544715447,
+      "settled_days": 32
     }
   },
   "backtest_detail": {
@@ -105,22 +93,22 @@
     "start": "2026-10-21",
     "forward": {
       "twse": {
-        "predictions": 130,
-        "hits": 65,
-        "actual": 80,
-        "precision": 0.5,
-        "recall": 0.8125,
-        "f1": 0.6190476190476191,
-        "settled_days": 31
+        "predictions": 135,
+        "hits": 67,
+        "actual": 82,
+        "precision": 0.4962962962962963,
+        "recall": 0.8170731707317073,
+        "f1": 0.6175115207373272,
+        "settled_days": 32
       },
       "tpex": {
-        "predictions": 63,
-        "hits": 43,
-        "actual": 58,
-        "precision": 0.6825396825396826,
-        "recall": 0.7413793103448276,
-        "f1": 0.7107438016528925,
-        "settled_days": 31
+        "predictions": 64,
+        "hits": 44,
+        "actual": 59,
+        "precision": 0.6875,
+        "recall": 0.7457627118644068,
+        "f1": 0.7154471544715447,
+        "settled_days": 32
       }
     },
     "includes_provisional": true,
@@ -1041,7 +1029,7 @@
       },
       {
         "date": "2026-12-07",
-        "provisional": true,
+        "provisional": false,
         "twse": {
           "predictions": 9,
           "hits": 4,
@@ -1070,11 +1058,40 @@
           ],
           "missed_tickers": []
         }
+      },
+      {
+        "date": "2026-12-08",
+        "provisional": true,
+        "twse": {
+          "predictions": 5,
+          "hits": 2,
+          "actual": 2,
+          "precision": 0.4,
+          "recall": 1.0,
+          "f1": 0.5714285714285714,
+          "hit_tickers": [
+            "1623",
+            "7765"
+          ],
+          "missed_tickers": []
+        },
+        "tpex": {
+          "predictions": 1,
+          "hits": 1,
+          "actual": 1,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hit_tickers": [
+            "8099"
+          ],
+          "missed_tickers": []
+        }
       }
     ]
   },
   "pending_dates": [
-    "2026-12-08"
+    "2026-12-09"
   ],
   "evaluation_policy": "每個注意交易截止日只計一次；公告觀察窗為截止日之後至下一交易日（含休市公告）；保留原始預測，不以公告後名單回算績效。",
   "forward_forecasts": {
@@ -3837,6 +3854,72 @@
           ]
         }
       ]
+    },
+    "2026-12-09": {
+      "asof": "2026-12-08",
+      "model_version": "2026-10-21-listed-rule-A-otc-original",
+      "picks": [
+        {
+          "ticker": "2033",
+          "name": "佳大",
+          "market": "twse",
+          "probability": null,
+          "reasons": [
+            "A規則：前一交易日有效注意至少1次；排除純第10～13款；近30日有自結即排除；依近5/3日注意次數排序",
+            "近3日注意1次、近5日注意1次",
+            "近30日未公布自結",
+            "預測月份2026-11尚未公告EPS／自結"
+          ]
+        },
+        {
+          "ticker": "3051",
+          "name": "力特",
+          "market": "twse",
+          "probability": null,
+          "reasons": [
+            "A規則：前一交易日有效注意至少1次；排除純第10～13款；近30日有自結即排除；依近5/3日注意次數排序",
+            "近3日注意1次、近5日注意1次",
+            "近30日未公布自結",
+            "預測月份2026-11尚未公告EPS／自結"
+          ]
+        },
+        {
+          "ticker": "6690",
+          "name": "安碁資訊",
+          "market": "tpex",
+          "probability": 0.2919789042288791,
+          "reasons": [
+            "最近注意交易距今0交易日",
+            "近3日注意3次、近5日注意3次、近20日注意5次",
+            "保留原有前日注意、近5日注意3次及舊模型評分",
+            "預測月份2026-11尚未公告EPS／自結"
+          ]
+        },
+        {
+          "ticker": "3491",
+          "name": "昇達科",
+          "market": "tpex",
+          "probability": 0.271055690344747,
+          "reasons": [
+            "最近注意交易距今0交易日",
+            "近3日注意1次、近5日注意3次、近20日注意11次",
+            "保留原有前日注意、近5日注意3次及舊模型評分",
+            "預測月份2026-11尚未公告EPS／自結"
+          ]
+        },
+        {
+          "ticker": "3529",
+          "name": "力旺",
+          "market": "tpex",
+          "probability": 0.27071073408920115,
+          "reasons": [
+            "最近注意交易距今0交易日",
+            "近3日注意3次、近5日注意3次、近20日注意4次",
+            "保留原有前日注意、近5日注意3次及舊模型評分",
+            "預測月份2026-11尚未公告EPS／自結"
+          ]
+        }
+      ]
     }
   },
   "forward_settlements": {
@@ -3887,7 +3970,7 @@
       },
       "provisional": false,
       "source": "site_history_signal_window_v1",
-      "verified_at": "2026-12-07T22:01:00+08:00"
+      "verified_at": "2026-12-08T22:05:00+08:00"
     },
     "2026-10-22": {
       "actuals": {
@@ -3931,7 +4014,7 @@
       },
       "provisional": false,
       "source": "site_history_signal_window_v1",
-      "verified_at": "2026-12-07T22:01:00+08:00"
+      "verified_at": "2026-12-08T22:05:00+08:00"
     },
     "2026-10-27": {
       "actuals": {
@@ -3976,7 +4059,7 @@
       },
       "provisional": false,
       "source": "site_history_signal_window_v1",
-      "verified_at": "2026-12-07T22:01:00+08:00"
+      "verified_at": "2026-12-08T22:05:00+08:00"
     },
     "2026-10-28": {
       "actuals": {
@@ -4017,7 +4100,7 @@
       },
       "provisional": false,
       "source": "site_history_signal_window_v1",
-      "verified_at": "2026-12-07T22:01:00+08:00"
+      "verified_at": "2026-12-08T22:05:00+08:00"
     },
     "2026-10-29": {
       "actuals": {
@@ -4057,7 +4140,7 @@
       },
       "provisional": false,
       "source": "site_history_signal_window_v1",
-      "verified_at": "2026-12-07T22:01:00+08:00"
+      "verified_at": "2026-12-08T22:05:00+08:00"
     },
     "2026-10-30": {
       "actuals": {
@@ -4092,7 +4175,7 @@
       },
       "provisional": false,
       "source": "site_history_signal_window_v1",
-      "verified_at": "2026-12-07T22:01:00+08:00"
+      "verified_at": "2026-12-08T22:05:00+08:00"
     },
     "2026-11-02": {
       "actuals": {
@@ -4131,7 +4214,7 @@
       },
       "provisional": false,
       "source": "site_history_signal_window_v1",
-      "verified_at": "2026-12-07T22:01:00+08:00"
+      "verified_at": "2026-12-08T22:05:00+08:00"
     },
     "2026-11-03": {
       "actuals": {
@@ -4177,7 +4260,7 @@
       },
       "provisional": false,
       "source": "site_history_signal_window_v1",
-      "verified_at": "2026-12-07T22:01:00+08:00"
+      "verified_at": "2026-12-08T22:05:00+08:00"
     },
     "2026-11-04": {
       "actuals": {
@@ -4208,7 +4291,7 @@
       },
       "provisional": false,
       "source": "site_history_signal_window_v1",
-      "verified_at": "2026-12-07T22:01:00+08:00"
+      "verified_at": "2026-12-08T22:05:00+08:00"
     },
     "2026-11-05": {
       "actuals": {
@@ -4253,7 +4336,7 @@
       },
       "provisional": false,
       "source": "site_history_signal_window_v1",
-      "verified_at": "2026-12-07T22:01:00+08:00"
+      "verified_at": "2026-12-08T22:05:00+08:00"
     },
     "2026-11-06": {
       "actuals": {
@@ -4302,7 +4385,7 @@
       },
       "provisional": false,
       "source": "site_history_signal_window_v1",
-      "verified_at": "2026-12-07T22:01:00+08:00"
+      "verified_at": "2026-12-08T22:05:00+08:00"
     },
     "2026-11-09": {
       "actuals": {
@@ -4362,7 +4445,7 @@
       },
       "provisional": false,
       "source": "site_history_signal_window_v1",
-      "verified_at": "2026-12-07T22:01:00+08:00"
+      "verified_at": "2026-12-08T22:05:00+08:00"
     },
     "2026-11-10": {
       "actuals": {
@@ -4400,7 +4483,7 @@
       },
       "provisional": false,
       "source": "site_history_signal_window_v1",
-      "verified_at": "2026-12-07T22:01:00+08:00"
+      "verified_at": "2026-12-08T22:05:00+08:00"
     },
     "2026-11-11": {
       "actuals": {
@@ -4431,7 +4514,7 @@
       },
       "provisional": false,
       "source": "site_history_signal_window_v1",
-      "verified_at": "2026-12-07T22:01:00+08:00"
+      "verified_at": "2026-12-08T22:05:00+08:00"
     },
     "2026-11-12": {
       "actuals": {
@@ -4473,7 +4556,7 @@
       },
       "provisional": false,
       "source": "site_history_signal_window_v1",
-      "verified_at": "2026-12-07T22:01:00+08:00"
+      "verified_at": "2026-12-08T22:05:00+08:00"
     },
     "2026-11-13": {
       "actuals": {
@@ -4514,7 +4597,7 @@
       },
       "provisional": false,
       "source": "site_history_signal_window_v1",
-      "verified_at": "2026-12-07T22:01:00+08:00"
+      "verified_at": "2026-12-08T22:05:00+08:00"
     },
     "2026-11-16": {
       "actuals": {
@@ -4557,7 +4640,7 @@
       },
       "provisional": false,
       "source": "site_history_signal_window_v1",
-      "verified_at": "2026-12-07T22:01:00+08:00"
+      "verified_at": "2026-12-08T22:05:00+08:00"
     },
     "2026-11-17": {
       "actuals": {
@@ -4594,7 +4677,7 @@
       },
       "provisional": false,
       "source": "site_history_signal_window_v1",
-      "verified_at": "2026-12-07T22:01:00+08:00"
+      "verified_at": "2026-12-08T22:05:00+08:00"
     },
     "2026-11-18": {
       "actuals": {
@@ -4636,7 +4719,7 @@
       },
       "provisional": false,
       "source": "site_history_signal_window_v1",
-      "verified_at": "2026-12-07T22:01:00+08:00"
+      "verified_at": "2026-12-08T22:05:00+08:00"
     },
     "2026-11-19": {
       "actuals": {
@@ -4675,7 +4758,7 @@
       },
       "provisional": false,
       "source": "site_history_signal_window_v1",
-      "verified_at": "2026-12-07T22:01:00+08:00"
+      "verified_at": "2026-12-08T22:05:00+08:00"
     },
     "2026-11-20": {
       "actuals": {
@@ -4736,7 +4819,7 @@
       },
       "provisional": false,
       "source": "site_history_signal_window_v1",
-      "verified_at": "2026-12-07T22:01:00+08:00"
+      "verified_at": "2026-12-08T22:05:00+08:00"
     },
     "2026-11-23": {
       "actuals": {
@@ -4792,7 +4875,7 @@
       },
       "provisional": false,
       "source": "site_history_signal_window_v1",
-      "verified_at": "2026-12-07T22:01:00+08:00"
+      "verified_at": "2026-12-08T22:05:00+08:00"
     },
     "2026-11-24": {
       "actuals": {
@@ -4863,7 +4946,7 @@
       },
       "provisional": false,
       "source": "site_history_signal_window_v1",
-      "verified_at": "2026-12-07T22:01:00+08:00"
+      "verified_at": "2026-12-08T22:05:00+08:00"
     },
     "2026-11-25": {
       "actuals": {
@@ -4907,7 +4990,7 @@
       },
       "provisional": false,
       "source": "site_history_signal_window_v1",
-      "verified_at": "2026-12-07T22:01:00+08:00"
+      "verified_at": "2026-12-08T22:05:00+08:00"
     },
     "2026-11-26": {
       "actuals": {
@@ -4942,7 +5025,7 @@
       },
       "provisional": false,
       "source": "site_history_signal_window_v1",
-      "verified_at": "2026-12-07T22:01:00+08:00"
+      "verified_at": "2026-12-08T22:05:00+08:00"
     },
     "2026-11-27": {
       "actuals": {
@@ -4984,7 +5067,7 @@
       },
       "provisional": false,
       "source": "site_history_signal_window_v1",
-      "verified_at": "2026-12-07T22:01:00+08:00"
+      "verified_at": "2026-12-08T22:05:00+08:00"
     },
     "2026-11-30": {
       "actuals": {
@@ -5019,7 +5102,7 @@
       },
       "provisional": false,
       "source": "site_history_signal_window_v1",
-      "verified_at": "2026-12-07T22:01:00+08:00"
+      "verified_at": "2026-12-08T22:05:00+08:00"
     },
     "2026-12-02": {
       "actuals": {
@@ -5054,7 +5137,7 @@
       },
       "provisional": false,
       "source": "site_history_signal_window_v1",
-      "verified_at": "2026-12-07T22:01:00+08:00"
+      "verified_at": "2026-12-08T22:05:00+08:00"
     },
     "2026-12-03": {
       "actuals": {
@@ -5102,7 +5185,7 @@
       },
       "provisional": false,
       "source": "site_history_signal_window_v1",
-      "verified_at": "2026-12-07T22:01:00+08:00"
+      "verified_at": "2026-12-08T22:05:00+08:00"
     },
     "2026-12-04": {
       "actuals": {
@@ -5141,7 +5224,7 @@
       },
       "provisional": false,
       "source": "site_history_signal_window_v1",
-      "verified_at": "2026-12-07T22:01:00+08:00"
+      "verified_at": "2026-12-08T22:05:00+08:00"
     },
     "2026-12-07": {
       "actuals": {
@@ -5186,22 +5269,63 @@
           "missed_tickers": []
         }
       },
+      "provisional": false,
+      "source": "site_history_signal_window_v1",
+      "verified_at": "2026-12-08T22:05:00+08:00"
+    },
+    "2026-12-08": {
+      "actuals": {
+        "twse": [
+          "1623",
+          "7765"
+        ],
+        "tpex": [
+          "8099"
+        ]
+      },
+      "metrics": {
+        "twse": {
+          "predictions": 5,
+          "hits": 2,
+          "actual": 2,
+          "precision": 0.4,
+          "recall": 1.0,
+          "f1": 0.5714285714285714,
+          "hit_tickers": [
+            "1623",
+            "7765"
+          ],
+          "missed_tickers": []
+        },
+        "tpex": {
+          "predictions": 1,
+          "hits": 1,
+          "actual": 1,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hit_tickers": [
+            "8099"
+          ],
+          "missed_tickers": []
+        }
+      },
       "provisional": true,
       "source": "site_history_signal_window_v1",
-      "verified_at": "2026-12-07T22:01:00+08:00"
+      "verified_at": "2026-12-08T22:05:00+08:00"
     }
   },
   "source_status": {
     "twse": {
       "ok": true,
-      "rows": 1918,
-      "source": "https://www.twse.com.tw/rwd/zh/announcement/notice?response=json&startDate=20260701&endDate=20261207",
+      "rows": 1932,
+      "source": "https://www.twse.com.tw/rwd/zh/announcement/notice?response=json&startDate=20260701&endDate=20261208",
       "offline": false
     },
     "tpex": {
       "ok": true,
-      "rows": 1909,
-      "source": "https://www.tpex.org.tw/www/zh-tw/bulletin/attention?startDate=2026/07/01&endDate=2026/12/07&response=json",
+      "rows": 1927,
+      "source": "https://www.tpex.org.tw/www/zh-tw/bulletin/attention?startDate=2026/07/01&endDate=2026/12/08&response=json",
       "offline": false
     }
   }
