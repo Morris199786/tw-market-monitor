@@ -1,13 +1,26 @@
 {
-  "updated_at": "2026-12-08T13:37+08:00",
+  "updated_at": "2026-12-08T14:12+08:00",
   "monitor_start_date": "2026-09-26",
   "filter_version": "2026-11-23-v42-mops-blocks-and-corrections",
   "source_mode": "MOPS daily broad primary + direct self-report keyword + official feed ticker company-rescue additive fallback; Telegram only",
   "diagnostics": {
-    "candidate_count": 467,
+    "candidate_count": 468,
     "parsed_count": 217,
-    "parse_failed_count": 223,
+    "parse_failed_count": 224,
     "parse_failed": [
+      {
+        "ticker": "6024",
+        "name": "群益期",
+        "publish_date": "2026-12-08",
+        "publish_time": "13:52:21",
+        "subject": "6024 群益期 115/12/08 13:52:21 公告本公司自行結算115年11月份獲利情形",
+        "source": "mops_ajax",
+        "source_error": "",
+        "eps_parse_status": "failed",
+        "eps_parse_reason": "eps_values_not_parsed",
+        "monthly_eps": null,
+        "quarter_eps": null
+      },
       {
         "ticker": "6639",
         "name": "源大環能",
@@ -2912,28 +2925,28 @@
   "source_status": {
     "mops": {
       "ok": true,
-      "rows": 1,
-      "self_reports": 0,
+      "rows": 3,
+      "self_reports": 1,
       "debug": [
         {
           "mode": "daily_broad",
           "base": "https://mopsov.twse.com.tw",
           "payload": 1,
-          "rows": 19,
-          "hits": 1
+          "rows": 31,
+          "hits": 3
         },
         {
           "mode": "direct_self_report_keyword",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自行結算",
-          "rows": 19,
+          "rows": 31,
           "hits": 0
         },
         {
           "mode": "direct_self_report_keyword",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自行結算",
-          "rows": 19,
+          "rows": 31,
           "hits": 0
         },
         {
@@ -2947,8 +2960,7 @@
           "mode": "direct_self_report_keyword",
           "base": "https://mops.twse.com.tw",
           "keyword": "自行結算",
-          "rows": 0,
-          "hits": 0
+          "error": "ConnectionError(ProtocolError('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer')))"
         },
         {
           "mode": "direct_self_report_keyword",
@@ -2968,14 +2980,14 @@
           "mode": "direct_self_report_keyword",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自行結算損益",
-          "rows": 19,
+          "rows": 31,
           "hits": 0
         },
         {
           "mode": "direct_self_report_keyword",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自行結算損益",
-          "rows": 19,
+          "rows": 31,
           "hits": 0
         },
         {
@@ -3016,7 +3028,7 @@
             },
             {
               "market": "tpex",
-              "rows": 4,
+              "rows": 52,
               "ticker_pool": 0
             }
           ],
@@ -3081,10 +3093,9 @@
         {
           "mode": "company_rescue",
           "ticker": "1733",
-          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
-          "error": ""
+          "error": "https://mopsov.twse.com.tw:ConnectTimeout;https://mops.twse.com.tw:ConnectTimeout"
         },
         {
           "mode": "company_rescue",
@@ -3105,7 +3116,7 @@
         {
           "mode": "company_rescue",
           "ticker": "2007",
-          "base": "https://mopsov.twse.com.tw",
+          "base": "https://mops.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3153,7 +3164,7 @@
         {
           "mode": "company_rescue",
           "ticker": "2323",
-          "base": "https://mops.twse.com.tw",
+          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3209,10 +3220,9 @@
         {
           "mode": "company_rescue",
           "ticker": "2438",
-          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
-          "error": ""
+          "error": "https://mopsov.twse.com.tw:ConnectTimeout;https://mops.twse.com.tw:ConnectTimeout"
         },
         {
           "mode": "company_rescue",
@@ -3370,7 +3380,7 @@
           "mode": "company_rescue",
           "ticker": "3711",
           "base": "https://mopsov.twse.com.tw",
-          "rows": 0,
+          "rows": 3,
           "hits": 0,
           "error": ""
         },
@@ -3497,7 +3507,7 @@
         {
           "mode": "company_rescue",
           "ticker": "6691",
-          "base": "https://mopsov.twse.com.tw",
+          "base": "https://mops.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3650,6 +3660,11 @@
           "keyword": "daily_broad",
           "reason": "candidate_row_rejected",
           "text": "4912 聯德控股-KY 115/12/08 06:37:46 公告本公司115年11月份自結合併營收情形"
+        },
+        {
+          "keyword": "daily_broad",
+          "reason": "candidate_row_rejected",
+          "text": "2428 興勤 115/12/08 14:02:11 本公司115年11月份自結合併營業收入公告"
         }
       ],
       "error": ""
@@ -3662,7 +3677,7 @@
     },
     "tpex": {
       "ok": true,
-      "rows": 4,
+      "rows": 52,
       "self_reports": 0,
       "error": ""
     }
