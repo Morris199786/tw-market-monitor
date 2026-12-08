@@ -28,9 +28,12 @@ def build():
  assert ranked==a['next_decision']['ranked'],'ranking coverage mismatch'
  from fh25_features import features
  ma20=features('data',days,stocks)
- for k,v in stocks.items():v['ma20']=ma20[k];v['vc_eligible']=(t['stocks'].get(k,{}).get('strength') or {}).get('vc_p2',{}).get('eligible')
- assert all(isinstance(v['vc_eligible'],bool) for v in stocks.values() if v['eligible']), 'VC-P2 incomplete'
- return {'margin_model':'VC-P2','cash_model':'F-H2.5','date':d,'scores':[r[k]['score'] for k in days],'score_dates':days,'stocks':stocks,'source':'M7/FZ14 completed close','schema':1}
+ for k,v in stocks.items():v['ma20']=ma20[k]
+ if d>='2026-12-08':
+  assert a['next_decision']['model_version']=='VC-P2', 'Website cutover not ready'
+  for k,v in stocks.items():v['vc_eligible']=(t['stocks'].get(k,{}).get('strength') or {}).get('vc_p2',{}).get('eligible')
+  assert all(isinstance(v['vc_eligible'],bool) for v in stocks.values() if v['eligible']), 'VC-P2 incomplete'
+ return {**({'margin_model':'VC-P2'} if d>='2026-12-08' else {}),'cash_model':'F-H2.5','date':d,'scores':[r[k]['score'] for k in days],'score_dates':days,'stocks':stocks,'source':'M7/FZ14 completed close','schema':1}
 if __name__=='__main__':
  p=build();Path('personal/shared_signal.json').write_text(json.dumps(p,ensure_ascii=False,allow_nan=False,separators=(',',':')))
  print('PERSONAL_SIGNAL',p['date'],len(p['stocks']),len(p['scores']))
