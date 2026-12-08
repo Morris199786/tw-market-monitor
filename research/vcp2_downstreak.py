@@ -23,6 +23,8 @@ import random
 STOP_MODE=os.environ.get("STOP_MODE","next_open")
 assert STOP_MODE in ("next_open","close_ideal","close_conservative")
 WEAK_RULE=os.environ.get("WEAK_RULE","BASE")
+OPT=os.environ.get("OPT","BASE")
+assert OPT in ("BASE","Q1","Q2","R1","R2")
 assert WEAK_RULE in ("BASE","B1","T1","T2","T3","T4","T5","T6","B1A","B1B")
 CAPITAL=int(os.environ.get("CAPITAL","6000000"))
 assert CAPITAL in (2000000,6000000,20000000)
@@ -254,7 +256,14 @@ for win in (5,10,20):
  extra_features[f"peerret{win}"]=ps/pn.replace(0,np.nan)
  extra_features[f"peerbreadth{win}"]=bs/bn.replace(0,np.nan)
  extra_features[f"peerexcess{win}"]=ret-extra_features[f"peerret{win}"]
+extra_features["up5"]=pos.rolling(5,min_periods=5).sum()
+extra_features["gain_conc5"]=gain.rolling(5,min_periods=5).max()/gain.rolling(5,min_periods=5).sum().replace(0,np.nan)
+extra_features["ret5"]=C/C.shift(5)-1
+extra_features["ret20"]=C/C.shift(20)-1
 quality_arrays.update({k:v.to_numpy() for k,v in extra_features.items()})
+for label,bad in [("Q1",(extra_features["up5"]<=2)&(extra_features["gain_conc5"]>.5)),("Q2",(extra_features["gain_conc5"]>.5)&(clv.rolling(3,min_periods=3).mean()<.5))]:
+ gate_masks[label]=bad.fillna(False).to_numpy()
+
 features.update(extra_features)
 research_cases=["BASE","Q_volumequality_10","G20_60_VC","GC35_2"]
 entry_policies={}
@@ -642,6 +651,22 @@ for model in ("M7",):
    order=new_order
   else:desired=set((retained+[k for k in order if k not in retained and k not in stopped])[:n])''')
   variant=patch(variant,'reason=("stop" if k in stopped else "tactical_exit" if k in tactical_exit else phase)','reason=("early_exit" if k in early_exit else "stop" if k in stopped else "tactical_exit" if k in tactical_exit else phase)')
+  # Incremental entry quality; keep original selected holdings and use already filtered order.
+  variant=patch(variant,'  core=set(desired)', '''  if OPT in ("Q1","Q2"):
+   bad=[k for k in desired if k not in hold and gate_masks[OPT][sig,k]]
+   desired-=set(bad)
+   replacements=[k for k in order if k not in desired and k not in hold and k not in stopped and not gate_masks[OPT][sig,k] and not gate_masks["G20_60_VC"][sig,k] and not gate_masks["PERSIST_top10days10_2"][sig,k]]
+   desired|=set(replacements[:len(bad)])
+   order=[k for k in order if k in hold or not gate_masks[OPT][sig,k]]
+  if OPT in ("R1","R2") and score_today<55 and not red_active:
+   outgoing=sorted((set(hold)-desired)-extras-stopped,key=lambda k:(base_ranks[sig,k],ks[k]))
+   incoming=sorted(desired-set(hold),key=lambda k:(base_ranks[sig,k],ks[k]),reverse=True)
+   for old,new in zip(outgoing,incoming):
+    if base_ranks[sig,old]>20 or not valid[sig,old]:continue
+    gap=base_ranks[sig,old]-base_ranks[sig,new]
+    keep=(gap<5) if OPT=="R1" else (sig>0 and base_ranks[sig-1,old]<=base_ranks[sig-1,new])
+    if keep:desired.remove(new);desired.add(old)
+  core=set(desired)''')
   # Fixed staging policies. Core positions only; normal stops, tactical slots and market caps remain unchanged.
   variant=patch(variant,' cooldown={};entry_pause=', ' stage_audit=[];stage_budget={};stage_done=set();stage_adds=0;stage_trims=0;stage_add_gross=0.;stage_trim_gross=0.;cooldown={};entry_pause=')
   variant=patch(variant,'  room=max(0,eq*e-mv())', '''  released=0.
@@ -947,6 +972,7 @@ for model in ("M7",):
         z=scs[i0:i1+(0 if x["closed"] else 1),k0]/px-1;z=z[np.isfinite(z)]
         x["peak"]=float(max(0,z.max())*100) if len(z) else None;x["trough"]=float(min(0,z.min())*100) if len(z) else None
         x.update(forward_returns(i0,k0,px))
+        x["features"]={name:float(v[i0-1,k0]) if np.isfinite(v[i0-1,k0]) else None for name,v in quality_arrays.items()}
         x["held_closes"]=[float(v/px*100-100) if np.isfinite(v) else None for v in scs[i0:i1+(0 if x["closed"] else 1),k0]][:11]
         if i0>=5:
          prev5=scs[i0-5:i0,k0];prev4=scs[i0-4:i0,k0]
@@ -977,10 +1003,10 @@ pathlib.Path("annual_reset.json").write_text(json.dumps(results,ensure_ascii=Fal
 for model,config in [("N7","VC_PERSIST_top10days10_2")]:
  a=[results[f"{model}:{CAPITAL}:{config}:annual:{y}"] for y in range(2019,2027)]
  cont=results[f"{model}:{CAPITAL}:{config}:continuous:0"]
- if STOP_MODE=="next_open" and BIAS_CAP==999 and WEAK_RULE=="BASE" and CAPITAL==6000000:
+ if STOP_MODE=="next_open" and BIAS_CAP==999 and WEAK_RULE=="BASE" and CAPITAL==6000000 and OPT=="BASE":
   expected=[185.8854,46.0041,53.0725,-10.3248,91.7817,280.8151,377.0946,224.3834] if model=="N7" else [53.7175,15.8871,79.4768,-10.6981,113.4176,94.4005,130.4509,157.6324]
   assert max(abs(x["ret"]-v) for x,v in zip(a,expected))<.0002
- print("ROBUST_SUMMARY",json.dumps(dict(weak_rule=WEAK_RULE,bias_cap=BIAS_CAP,stop_mode=STOP_MODE,model=model,close_stops=cont["close_stop_count"],hard_stops=cont["hard_stop_count"],annual=[x["ret"] for x in a],annual_avg=float(np.mean([x["ret"] for x in a])),positive=int(sum(x["ret"]>0 for x in a)),cagr=((cont["final_equity"]/CAPITAL)**(365.25/(date.fromisoformat(cont["end"])-date.fromisoformat(cont["start"])).days)-1)*100,dd=cont["dd"],missing=len(cont["held_missing"]),uncertain=len(cont["held_uncertain_events"])),default=native_json),flush=True)
+ print("ROBUST_SUMMARY",json.dumps(dict(opt=OPT,weak_rule=WEAK_RULE,bias_cap=BIAS_CAP,stop_mode=STOP_MODE,model=model,close_stops=cont["close_stop_count"],hard_stops=cont["hard_stop_count"],annual=[x["ret"] for x in a],annual_avg=float(np.mean([x["ret"] for x in a])),positive=int(sum(x["ret"]>0 for x in a)),cagr=((cont["final_equity"]/CAPITAL)**(365.25/(date.fromisoformat(cont["end"])-date.fromisoformat(cont["start"])).days)-1)*100,dd=cont["dd"],missing=len(cont["held_missing"]),uncertain=len(cont["held_uncertain_events"])),default=native_json),flush=True)
 assert len(json.loads(pathlib.Path("annual_reset.json").read_text()))==11
 
 
@@ -1006,6 +1032,16 @@ for year in list(range(2019,2027))+[0]:
   print("RANK_STATS",json.dumps(rec,default=native_json),flush=True)
 pathlib.Path("rank_annual.json").write_text(json.dumps(out,default=native_json))
 pathlib.Path("rank_episodes.json").write_text(json.dumps(allrows,default=native_json))
+if OPT=="BASE":
+ for period in ("early","late"):
+  z=[x for x in allrows if x["closed"] and (x["year"]<2023)==(period=="early")]
+  for name in sorted(quality_arrays):
+   rows=[x for x in z if x["features"].get(name) is not None]
+   if len(rows)<10:continue
+   med=float(np.median([x["features"][name] for x in rows]))
+   for group,sub in [("low",[x for x in rows if x["features"][name]<=med]),("high",[x for x in rows if x["features"][name]>med])]:
+    print("FEATURE_AUDIT",json.dumps(dict(period=period,feature=name,group=group,cut=med,stats=rank_stats(sub)),default=native_json),flush=True)
+
 
 
 def bias_stats(z,key):

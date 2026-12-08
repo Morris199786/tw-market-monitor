@@ -1,4 +1,4 @@
-name: VC-P2 B1 day attribution audit
+name: VC-P2 entry and replacement quality research
 on:
   push:
     branches: [research/vcp2-downstreak-20261208]
@@ -11,12 +11,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        weak_rule: [BASE, T1, B1, T2]
+        weak_rule: [BASE]
+        opt: [BASE, Q1, Q2, R1, R2]
         capital: [6000000]
     env:
       STOP_MODE: next_open
       BIAS_CAP: 999
       WEAK_RULE: ${{ matrix.weak_rule }}
+      OPT: ${{ matrix.opt }}
       CAPITAL: ${{ matrix.capital }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
@@ -65,7 +67,7 @@ jobs:
       - run: python research/vcp2_downstreak.py
       - uses: actions/upload-artifact@v4
         with:
-          name: vcp2-day-audit-${{ matrix.weak_rule }}-${{ matrix.capital }}
+          name: vcp2-quality-${{ matrix.opt }}-${{ matrix.capital }}
           path: |
             annual_reset.json
             rank_annual.json
