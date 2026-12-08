@@ -38,7 +38,7 @@ def shared_plan(account,signal):
  return json.loads(result.stdout)
 def run():
  a=read(P/"ai_m7_live.json");t=read(P/"stock_trend.json");m=read(P/"market_monitor.json");signals=read("fz14_research_signals.json")
- universe={str(s["ticker"]) for g in read(P/"heatmap.json")["sectors"] for s in g["stocks"]}
+ universe={str(s["ticker"]) for g in read(P/"sectors.json")["sectors"] for s in g["stocks"]}
  d=t["as_of_date"];assert t["price_mode"]=="completed_close" and t["strength_model"]["model"]=="M7" and t["strength_model"]["universe"]==len(universe),"refresh heatmap-only ranking"
  dates=sorted(r["date"] for r in m["raw"] if r.get("index"));assert d==dates[-1],"ranking and market date mismatch"
  assert d>=a["date"] and signals[d].get("ready"),"risk data pending"

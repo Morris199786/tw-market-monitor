@@ -10,7 +10,7 @@ def build():
  assert r[d]['ready'] and abs(r[d]['score']-a['next_decision']['score'])<1e-8
  days=sorted(k for k in r if k<=d)
  assert days[-1]==d and all(math.isfinite(r[k]['score']) for k in days)
- universe={str(s['ticker']) for g in read('data/heatmap.json')['sectors'] for s in g['stocks']}
+ universe={str(s['ticker']) for g in read('data/sectors.json')['sectors'] for s in g['stocks']}
  assert t['strength_model']['universe']==len(universe)
  stocks={}
  for k in sorted(universe):
