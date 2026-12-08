@@ -64,7 +64,60 @@ def add_strength(stocks, rows, benchmark_prices, universe):
     return {'model':'M7','as_of_date':days[-1], 'eligible':len(momentum),
             'valid':sum(s['strength'] is not None for s in stocks.values()),'universe':len(universe)}
 
+def add_strategy_filters(stocks, history, benchmark, universe):
+    """VC-P2 new-entry gates; rank history uses the same global strength universe."""
+    import math
+    from statistics import mean
+    if len(history) < 30:
+        return
+    rank_counts = {ticker: 0 for ticker in universe}
+    for end in range(len(history)-9, len(history)+1):
+        window = history[end-21:end]
+        tmp = {ticker: {} for ticker in universe}
+        add_strength(tmp, window, benchmark, universe)
+        ranked = sorted((k for k in tmp if (tmp[k].get('strength') or {}).get('eligible')),
+                        key=lambda k: (-tmp[k]['strength']['score'], k))
+        for k in ranked[:10]:
+            rank_counts[k] += 1
+    days = [r['date'] for r in history[-21:]]
+    for ticker in universe:
+        stock = stocks.get(ticker, {})
+        strength = stock.get('strength')
+        if not strength or not strength.get('eligible'):
+            continue
+        quotes = [r.get('stocks', {}).get(ticker, {}) for r in history[-21:]]
+        candle = load_json(ROOT / 'data/daily_k' / (ticker+'.json'), {})
+        by_date = {b.get('time'): b for b in candle.get('bars', [])}
+        prices = [q.get('price') for q in quotes]
+        vols = [q.get('volume') for q in quotes]
+        def finite(x):
+            return isinstance(x, (int,float)) and math.isfinite(x)
+        if not all(finite(x) and x>0 for x in prices):
+            continue
+        if not all(finite(v) and v>0 for v in vols[-20:]):
+            vols = [by_date.get(d, {}).get('volume') for d in days]
+        if not all(finite(v) and v>0 for v in vols[-20:]):
+            continue
+        up = sum(v for a,b,v in zip(prices,prices[1:],vols[1:]) if b>a)
+        down = sum(v for a,b,v in zip(prices,prices[1:],vols[1:]) if b<a)
+        positions = []
+        for d,q in zip(days[-3:],quotes[-3:]):
+            b = by_date.get(d,{})
+            high,low,close = q.get('high',b.get('high')),q.get('low',b.get('low')),q.get('price')
+            if all(finite(x) for x in (high,low,close)) and high>low:
+                positions.append(max(0.,min(1.,(close-low)/(high-low))))
+        # Do not silently substitute old data when a current candle is absent.
+        if len(positions)<2 or up+down<=0:
+            continue
+        vr=up/(up+down)
+        clv=mean(positions)
+        strength['vc_p2']={'eligible': not (vr<.60 and clv<.60) and rank_counts[ticker]>=2,
+                            'up_volume_ratio':vr,'close_location3':clv,'top10_days10':rank_counts[ticker]}
+
+
 def build_trends(rows, benchmark_prices=None):
+    history = rows
+    rows = rows[-21:]
     dates = [row['date'] for row in rows]
     sectors = load_json(ROOT / 'data/sectors.json', {}).get('sectors', [])
     names, shares, _ = detail.display_names_and_shares()
@@ -91,12 +144,13 @@ def build_trends(rows, benchmark_prices=None):
             'returns_by_period': periods,
         }
     if benchmark_prices is None:
-        benchmark_prices = detail.fetch_taiex(dates)
+        benchmark_prices = detail.fetch_taiex([r['date'] for r in history])
     # A missing latest benchmark must not masquerade as a complete comparison.
     if any(day not in benchmark_prices for day in dates):
         raise RuntimeError('Incomplete official benchmark history for the trend window')
     benchmark_periods = detail.build_period_block([benchmark_prices[day] for day in dates])
     strength_model = add_strength(stocks, rows, benchmark_prices, set(ticker_sectors))
+    add_strategy_filters(stocks, history, benchmark_prices, set(ticker_sectors))
     print('Strength model:', strength_model, flush=True)
     windows = {str(days): dates[-days:] for days in (5, 10, 20)}
     return {
@@ -119,9 +173,9 @@ def build_trends(rows, benchmark_prices=None):
 def main():
     expected, errors = None, []
     try:
-        dates = completed_sessions(21)
+        dates = completed_sessions(30)
         expected = dates[-1]
-        rows = ensure_close_history(21, dates=dates)
+        rows = ensure_close_history(30, dates=dates)
         data = build_trends(rows)
         save_json(ROOT / 'data/stock_trend.json', data)
         print('Trend only:', data['as_of_date'], len(data['stocks']), 'stocks', flush=True)
