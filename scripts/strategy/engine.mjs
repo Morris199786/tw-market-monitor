@@ -29,6 +29,9 @@ export function plan(account,signal){
  }
  const ranked=Object.keys(stocks).filter(k=>stocks[k].eligible&&Number.isFinite(stocks[k].score)).sort((a,b)=>stocks[b].score-stocks[a].score||a.localeCompare(b));
  const rank=new Map(ranked.map((k,i)=>[k,i]));
+ const vc=mode==="margin"&&signal.margin_model==="VC-P2";
+ if(vc&&ranked.some(k=>typeof stocks[k].vc_eligible!=="boolean"))throw Error("VC-P2 eligibility incomplete");
+ const entryOK=k=>!vc||stocks[k].vc_eligible===true;
  const stopped=new Set(),keep=[],extras=new Set(),tacticalExit=new Set();
  for(const [k,p] of positions){
   const s=stocks[k];
@@ -37,7 +40,7 @@ export function plan(account,signal){
   if(ranked.slice(0,5).includes(k)||(s.valid===true&&s.near_high>=.775&&s.relative15===true))keep.push(k);
  }
  keep.sort((a,b)=>(rank.get(a)??999999)-(rank.get(b)??999999)||a.localeCompare(b));
- const desired=new Set([...keep,...ranked.filter(k=>!keep.includes(k)&&!stopped.has(k))].slice(0,5));
+ const desired=new Set([...keep,...ranked.filter(k=>!keep.includes(k)&&!stopped.has(k)&&(positions.has(k)||entryOK(k)))].slice(0,5));
  const core=new Set(desired);
  for(const k of core)extras.delete(k);
  for(const k of [...extras]){const s=stocks[k];if(defensive||stopped.has(k)||!(ranked.slice(0,5).includes(k)||(s.valid===true&&s.near_high>=.775&&s.relative15===true))){extras.delete(k);tacticalExit.add(k)}else desired.add(k)}
@@ -99,7 +102,7 @@ export function plan(account,signal){
  const remaining=Math.max(0,room-[...requests.values()].reduce((a,b)=>a+b,0));
  const maxExtra=mode==='cash'?5:1;
  if(trigger&&remaining>0&&new Set([...positions.keys()].filter(k=>core.has(k)).concat(candidates)).size===5){
-  const newNames=ranked.filter(k=>!desired.has(k)&&!positions.has(k)&&!stopped.has(k)&&!excluded.has(k)&&!tacticalExit.has(k)&&stocks[k].buyable!==false).slice(0,Math.max(0,Math.min(maxExtra-extras.size,5+maxExtra-positions.size-candidates.length)));
+  const newNames=ranked.filter(k=>!desired.has(k)&&!positions.has(k)&&entryOK(k)&&!stopped.has(k)&&!excluded.has(k)&&!tacticalExit.has(k)&&stocks[k].buyable!==false).slice(0,Math.max(0,Math.min(maxExtra-extras.size,5+maxExtra-positions.size-candidates.length)));
   for(const k of newNames)requests.set(k,Math.min(remaining/newNames.length,mode==='cash'?Infinity:unit*1.25));
  }
  const total=[...requests.values()].reduce((a,b)=>a+b,0);
@@ -115,5 +118,5 @@ export function plan(account,signal){
   orders.push({ticker:k,name:stocks[k].name,side:"buy",shares:q,price:p,gross:g,fee:c,tax:0,principal:g*finance,interest:0,reason:tactical?"tactical_entry":"entry",tactical});
   desired.add(k);if(tactical)extras.add(k);
  }
- return {model_version:mode==='cash'?'C6':'N7',core:[...core],tactical:[...extras].filter(k=>positions.has(k)),signal_date:signal.date,mode,score,target,defensive,confirmation,before,orders,projected:{cash,equity:eq(),stock:mv(),debt:debt(),exposure:mv()/eq()*100},desired:[...desired],price_basis:"prior close estimate; recalculate at execution"};
+ return {model_version:mode==='cash'?'C6':vc?'VC-P2':'N7',core:[...core],tactical:[...extras].filter(k=>positions.has(k)),signal_date:signal.date,mode,score,target,defensive,confirmation,before,orders,projected:{cash,equity:eq(),stock:mv(),debt:debt(),exposure:mv()/eq()*100},desired:[...desired],price_basis:"prior close estimate; recalculate at execution"};
 }
