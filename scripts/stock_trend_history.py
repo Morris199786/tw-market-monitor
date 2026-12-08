@@ -175,23 +175,32 @@ def complete_snapshot(snapshot, day):
 def ensure_close_history(count=21, dates=None):
     dates = dates or completed_sessions(count)
     rows, failures = [], []
+    recent = set(sorted(dates)[-3:])
     for day in dates:
         path = ROOT / f'data/history/stock-trend-market/{day}.json'
         snapshot = load_json(path, {})
         # Persist only independently date-verified exchange snapshots. A shared
         # market snapshot can satisfy trend coverage but is not close evidence.
-        if not complete_snapshot(snapshot, day) or snapshot.get('source') != 'date-verified official TWSE + TPEx close':
+        valid_cached = complete_snapshot(snapshot, day) and snapshot.get('source') == 'date-verified official TWSE + TPEx close'
+        # Recheck recent sessions once per Taipei calendar day for exchange revisions.
+        refreshed_today = str(snapshot.get('verified_on', '')) == now_tpe().date().isoformat()
+        if not valid_cached or (day in recent and not refreshed_today):
             quotes = {}
+            fetch_errors = []
             for market in ('twse', 'tpex'):
                 try:
                     quotes.update(fetch_official_market(day, market))
                 except Exception as exc:
-                    failures.append(f'{day} {market}: {exc}')
-            snapshot = {'date': day, 'updated_at': now_tpe().isoformat(timespec='minutes'),
-                        'source': 'date-verified official TWSE + TPEx close', 'stocks': quotes}
-            if complete_snapshot(snapshot, day):
-                # Repair valid dates individually; never delete any later snapshot.
+                    fetch_errors.append(f'{day} {market}: {exc}')
+            candidate = {'date': day, 'updated_at': now_tpe().isoformat(timespec='minutes'),
+                         'verified_on': now_tpe().date().isoformat(),
+                         'source': 'date-verified official TWSE + TPEx close', 'stocks': quotes}
+            if not fetch_errors and complete_snapshot(candidate, day):
+                snapshot = candidate
                 save_json(path, snapshot)
+            else:
+                # Preserve previous valid evidence on partial upstream failure.
+                failures.extend(fetch_errors or [f'{day}: incomplete refreshed close'])
         if not complete_snapshot(snapshot, day):
             failures.append(f'{day}: incomplete snapshot')
         rows.append(snapshot)
