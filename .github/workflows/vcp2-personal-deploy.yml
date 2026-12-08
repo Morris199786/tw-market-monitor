@@ -50,3 +50,5 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.M7_PERSONAL_CF_TOKEN }}
         run: node deploy.mjs
+
+# Revalidate explicit blocked-ticker fixture.
