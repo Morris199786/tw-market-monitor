@@ -461,12 +461,8 @@ def main():
         fetch_latest_official_close()
     )
 
-    quotes = (
-        repair_twse_changes_from_previous(
-            quotes,
-            trade_date,
-        )
-    )
+    # Official reference-price change is authoritative, including genuine zero.
+    # Never infer it from the previous close across corporate actions.
 
     filtered = {
         t: q
