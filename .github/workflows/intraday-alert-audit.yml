@@ -1,0 +1,24 @@
+name: Read only intraday alert audit
+on:
+  push:
+    branches: [audit/intraday-20261208]
+    paths: ['.github/workflows/intraday-alert-audit.yml']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Aggregate production delivery status without personal data
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.M7_PERSONAL_CF_TOKEN }}
+        run: |
+          node --input-type=module <<'JS'
+          const base='https://api.cloudflare.com/client/v4/accounts/'+process.env.CLOUDFLARE_ACCOUNT_ID;
+          const headers={Authorization:'Bearer '+process.env.CLOUDFLARE_API_TOKEN,'Content-Type':'application/json'};
+          async function cf(path,body){const r=await fetch(base+path,{headers,method:body?'POST':'GET',...(body?{body:JSON.stringify(body)}:{})});const j=await r.json();if(!r.ok||!j.success)throw Error('Cloudflare HTTP '+r.status+' '+JSON.stringify(j.errors));return j.result;}
+          const db=(await cf('/d1/database?name=m7-personal')).find(x=>x.name==='m7-personal');if(!db)throw Error('D1 not found');
+          async function query(sql,params=[]){return (await cf('/d1/database/'+db.uuid+'/query',{sql,params}))[0].results;}
+          console.log('ALERT_AUDIT',JSON.stringify({date:'2026-12-08',deliveries:await query('SELECT status,COUNT(*) AS n FROM intraday_deliveries WHERE session=? GROUP BY status',['2026-12-08']),enabled:await query("SELECT COUNT(*) AS n FROM accounts a JOIN intraday_preferences p ON p.account_id=a.id WHERE p.enabled=1 AND a.archived=0 AND a.tracking='manual'"),schedules:await cf('/workers/scripts/m7-personal/schedules')}));
+          JS
