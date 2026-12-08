@@ -13,6 +13,7 @@ permissions:
 concurrency:
   group: tw-market-monitor-update
   cancel-in-progress: false
+  queue: max
 
 jobs:
   market:
