@@ -24,7 +24,7 @@ STOP_MODE=os.environ.get("STOP_MODE","next_open")
 assert STOP_MODE in ("next_open","close_ideal","close_conservative")
 WEAK_RULE=os.environ.get("WEAK_RULE","BASE")
 OPT=os.environ.get("OPT","BASE")
-assert OPT in ("BASE","F1","F2","F3","F4","F5")
+assert OPT in ("BASE","L1","L2","L3","L4","L5","L6")
 STAGE=os.environ.get("STAGE","early")
 assert STAGE in ("early","late")
 YEARS=range(2019,2023) if STAGE=="early" else range(2023,2027)
@@ -269,6 +269,9 @@ quality_arrays.update({k:v.to_numpy() for k,v in extra_features.items()})
 factor_inputs=[extra_features["peerret10"],-extra_features["gain_conc5"],features["up10"],features["eff20"]]
 factor_ranks=[rank(x.where(uu)).fillna(.5) for x in factor_inputs]
 factor_ranks.append(sum(factor_ranks)/4)
+# Round, interpretable thresholds fixed using early-period exploratory results only.
+loss_gates={"L1":extra_features["gain_conc5"]>.5,"L2":concentration>.25,"L3":extra_features["bias10"]<.10,"L4":extra_features["bias20"]<.15,"L5":features["up10"]<.7,"L6":(clv>.7)&(clv.rolling(3,min_periods=3).mean()<.6)}
+loss_gates={k:v.fillna(False).to_numpy() for k,v in loss_gates.items()}
 for j,factor in enumerate(factor_ranks,1):
  build_order("F"+str(j),.9*sc+.1*factor)
 
@@ -650,8 +653,8 @@ for model in ("M7",):
    # Retention evaluated on original ranks and original held positions.
    baseline_desired=set((retained+[k for k in order if k not in retained and k not in stopped])[:n])
    kept=retained+[k for k in order if k in hold and k in baseline_desired and k not in retained and k not in stopped]
-   entry_order=selection[OPT][0][sig] if OPT!="BASE" else order
-   allowed=[k for k in entry_order if k in order and k not in hold and k not in stopped and not gate_masks[selection_code][sig,k]]
+   entry_order=order
+   allowed=[k for k in entry_order if k not in hold and k not in stopped and not gate_masks[selection_code][sig,k] and (OPT=="BASE" or not loss_gates[OPT][sig,k])]
    desired=set((kept+allowed)[:n])
    order=[k for k in order if k in hold or not gate_masks[selection_code][sig,k]]
   elif selection_code!="BASE":
@@ -1045,6 +1048,12 @@ for year in list(range(2019,2027))+[0]:
 pathlib.Path("rank_annual.json").write_text(json.dumps(out,default=native_json))
 pathlib.Path("rank_episodes.json").write_text(json.dumps(allrows,default=native_json))
 if OPT=="BASE":
+ for name,mask in loss_gates.items():
+  for yy in [0]+list(YEARS):
+   z=[x for x in allrows if x["closed"] and (yy==0 or x["year"]==yy)]
+   bad=[x for x in z if mask[dates.get_loc(x["signal_date"]),ki[x["ticker"]]]]
+   good=[x for x in z if not mask[dates.get_loc(x["signal_date"]),ki[x["ticker"]]]]
+   print("LOSS_GATE_AUDIT",json.dumps(dict(rule=name,year=yy,rejected=rank_stats(bad),kept=rank_stats(good)),default=native_json),flush=True)
  for period in (STAGE,):
   z=[x for x in allrows if x["closed"] and (x["year"]<2023)==(period=="early")]
   for name in sorted(quality_arrays):
