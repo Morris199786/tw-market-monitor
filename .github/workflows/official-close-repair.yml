@@ -1,0 +1,63 @@
+name: Official close history repair
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/official-close-repair.yml']
+permissions:
+  contents: write
+concurrency:
+  group: tw-market-data-writer
+  cancel-in-progress: false
+  queue: max
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - name: Refresh verified official sessions
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          from stock_trend_history import completed_sessions, ensure_close_history
+          dates=completed_sessions(30)
+          rows=ensure_close_history(dates=dates,force_refresh=True)
+          assert len(rows)==30
+          print('OFFICIAL_REPAIR_READY',dates[0],dates[-1])
+          PY
+      - name: Generate and verify compatibility views
+        run: |
+          python scripts/update_close.py
+          PYTHONPATH=scripts python - <<'PY'
+          from sources import ROOT,load_json,ordinary_ticker
+          from stock_trend_history import completed_sessions
+          master=load_json(ROOT/'data/master.json',{})['stocks']
+          dates=completed_sessions(30)
+          for d in dates:
+              a=load_json(ROOT/f'data/history/market/{d}.json',{})
+              b=load_json(ROOT/f'data/history/stock-trend-market/{d}.json',{})
+              assert a['date']==b['date']==d
+              assert a['stocks']=={t:q for t,q in b['stocks'].items() if t in master and ordinary_ticker(t)},d
+          for name in ('market_latest','turnover','volume','screener'):
+              assert load_json(ROOT/f'data/{name}.json',{})['date']==dates[-1],name
+          print('CANONICAL_CLOSE_AND_LEGACY_VIEW_OK',len(dates))
+          PY
+          python scripts/update_stock_detail.py
+          python scripts/update_stock_trend.py
+      - name: Publish verified data only
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/history/stock-trend-market/ data/history/official-taiex-close.json data/history/market/ data/market_latest.json data/turnover.json data/volume.json data/screener.json data/stock_detail.json data/stock_trend.json data/stock_trend_status.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m 'data: repair 30 verified official close sessions and derived views'
+          git pull --rebase origin main
+          git push origin HEAD:main
