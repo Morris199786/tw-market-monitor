@@ -5578,7 +5578,7 @@
   "universe_scope": "上市上櫃科技普通股＋熱力圖成分股",
   "universe_count": 985,
   "version": "2026-11-09-official-ytd-margin-recovery",
-  "updated_at": "2026-12-08T19:46+08:00",
+  "updated_at": "2026-12-08T20:19+08:00",
   "upcoming": [],
   "reports": [
     {
@@ -28107,30 +28107,51 @@
     "source_errors": [
       "planned_date/4583/2026-10-27:unavailable",
       "planned_date/8131/2026-10-27:unavailable",
-      "detail/4565/2026-11-02",
-      "planned_date/4565/2026-11-02:unavailable",
-      "detail/6994/2026-11-05",
       "planned_date/6994/2026-11-05:unavailable",
       "planned_date/3149/2026-11-05:unavailable",
-      "detail/7926/2026-11-24",
-      "detail/1343/2026-11-26",
-      "detail/4609/2026-11-26",
-      "detail/3117/2026-11-27",
-      "announcement_scan/2026-11-01~2026-11-30:ValueError:announcement schema unavailable",
-      "announcement_scan:time_budget",
-      "daily_mops:ConnectTimeout"
+      "detail/6734/2026-11-30"
     ],
     "historical_errors": [],
     "coverage": {
       "2026-10-24~2026-10-31": "ok",
-      "2026-11-01~2026-11-30": "failed"
+      "2026-11-01~2026-11-30": "ok",
+      "2026-12-01~2026-12-08": "ok"
     },
     "calendar_errors": [],
     "missing_field_backup": {
-      "attempted": 1,
+      "attempted": 8,
       "fields_filled": 0,
       "targets": 12,
-      "errors": []
+      "errors": [
+        {
+          "key": "6405|2026-Q2",
+          "notes": [
+            "ConnectTimeout:HTTPSConnectionPool(host='www.onano-nm.com', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError("
+          ]
+        },
+        {
+          "key": "6405|2026-Q3",
+          "notes": [
+            "ConnectTimeout:HTTPSConnectionPool(host='www.onano-nm.com', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError("
+          ]
+        },
+        {
+          "key": "8291|2026-Q2",
+          "notes": [
+            "ConnectTimeout:HTTPSConnectionPool(host='www.shinemore.com.tw', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutEr"
+          ]
+        },
+        {
+          "key": "8291|2026-Q3",
+          "notes": [
+            "ConnectTimeout:HTTPSConnectionPool(host='www.shinemore.com.tw', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutEr",
+            "TimeoutError:financial_news_company_page",
+            "TimeoutError:financial_news_discovery",
+            "TimeoutError:financial_news_discovery",
+            "TimeoutError:news_discovery"
+          ]
+        }
+      ]
     }
   },
   "retention_note": "依季度保留：1–3月前一年Q4；4–6月Q1；7–9月Q2；10–12月Q3"
