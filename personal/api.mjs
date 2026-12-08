@@ -128,8 +128,8 @@ export async function handle(req,env){
    ]);if(r.some(x=>x.meta.changes!==1))throw fail('帳戶已變更，請重新整理',409);return json(unpack(await own(db,id,owner)));
   }
   if(action==='opening'&&m==='GET'){
-   const clock=taipeiClock(),session=clock.session,ticker=u.searchParams.get('ticker');
-   if(!/^\d{4,6}$/.test(ticker||'')||!isTradingDay(session)||clock.minute<540)return json({price:null,session});
+   const clock=taipeiClock(),session=reportingSession(clock),ticker=u.searchParams.get('ticker');
+   if(!/^\d{4,6}$/.test(ticker||'')||!isTradingDay(session)||(u.searchParams.has('session')&&u.searchParams.get('session')!==session)||(session===clock.session&&clock.minute<540))return json({price:null,session});
    const frozen=await db.prepare('SELECT payload FROM plans WHERE account_id=? AND execution_session=? ORDER BY revision LIMIT 1').bind(id,session).first();
    if(!frozen||!JSON.parse(frozen.payload).orders.some(o=>o.ticker===ticker))return json({price:null,session});
    try{
