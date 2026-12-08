@@ -5578,7 +5578,7 @@
   "universe_scope": "上市上櫃科技普通股＋熱力圖成分股",
   "universe_count": 985,
   "version": "2026-11-09-official-ytd-margin-recovery",
-  "updated_at": "2026-12-08T15:11+08:00",
+  "updated_at": "2026-12-08T16:02+08:00",
   "upcoming": [],
   "reports": [
     {
@@ -28105,19 +28105,21 @@
   ],
   "diagnostics": {
     "source_errors": [
-      "planned_date/4583/2026-10-27:unavailable",
-      "planned_date/8131/2026-10-27:unavailable",
+      "announcement_scan/2026-10-24~2026-10-31:ConnectionError:('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))",
       "announcement_scan/2026-11-01~2026-11-30:ValueError:announcement schema unavailable",
-      "announcement_scan:time_budget"
+      "announcement_scan/2026-12-01~2026-12-08:ValueError:announcement schema unavailable",
+      "mops_board_schedule:2026-Q3/sii:TimeoutError:The read operation timed out",
+      "mops_board_schedule:2026-Q2/sii:URLError:<urlopen error timed out>"
     ],
     "historical_errors": [],
     "coverage": {
-      "2026-10-24~2026-10-31": "ok",
-      "2026-11-01~2026-11-30": "failed"
+      "2026-10-24~2026-10-31": "failed",
+      "2026-11-01~2026-11-30": "failed",
+      "2026-12-01~2026-12-08": "failed"
     },
     "calendar_errors": [],
     "missing_field_backup": {
-      "attempted": 1,
+      "attempted": 0,
       "fields_filled": 0,
       "targets": 12,
       "errors": []
