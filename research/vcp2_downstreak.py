@@ -24,7 +24,11 @@ STOP_MODE=os.environ.get("STOP_MODE","next_open")
 assert STOP_MODE in ("next_open","close_ideal","close_conservative")
 WEAK_RULE=os.environ.get("WEAK_RULE","BASE")
 OPT=os.environ.get("OPT","BASE")
-assert OPT in ("BASE","Q1","Q2","R1","R2")
+assert OPT in ("BASE","F1","F2","F3","F4","F5")
+STAGE=os.environ.get("STAGE","early")
+assert STAGE in ("early","late")
+YEARS=range(2019,2023) if STAGE=="early" else range(2023,2027)
+END_DATE="2022-12-30" if STAGE=="early" else "2026-12-02"
 assert WEAK_RULE in ("BASE","B1","T1","T2","T3","T4","T5","T6","B1A","B1B")
 CAPITAL=int(os.environ.get("CAPITAL","6000000"))
 assert CAPITAL in (2000000,6000000,20000000)
@@ -261,6 +265,13 @@ extra_features["gain_conc5"]=gain.rolling(5,min_periods=5).max()/gain.rolling(5,
 extra_features["ret5"]=C/C.shift(5)-1
 extra_features["ret20"]=C/C.shift(20)-1
 quality_arrays.update({k:v.to_numpy() for k,v in extra_features.items()})
+# Sector factor is retrospective and exploratory only. Missing peers get neutral rank.
+factor_inputs=[extra_features["peerret10"],-extra_features["gain_conc5"],features["up10"],features["eff20"]]
+factor_ranks=[rank(x.where(uu)).fillna(.5) for x in factor_inputs]
+factor_ranks.append(sum(factor_ranks)/4)
+for j,factor in enumerate(factor_ranks,1):
+ build_order("F"+str(j),.9*sc+.1*factor)
+
 for label,bad in [("Q1",(extra_features["up5"]<=2)&(extra_features["gain_conc5"]>.5)),("Q2",(extra_features["gain_conc5"]>.5)&(clv.rolling(3,min_periods=3).mean()<.5))]:
  gate_masks[label]=bad.fillna(False).to_numpy()
 
@@ -639,7 +650,8 @@ for model in ("M7",):
    # Retention evaluated on original ranks and original held positions.
    baseline_desired=set((retained+[k for k in order if k not in retained and k not in stopped])[:n])
    kept=retained+[k for k in order if k in hold and k in baseline_desired and k not in retained and k not in stopped]
-   allowed=[k for k in order if k not in hold and k not in stopped and not gate_masks[selection_code][sig,k]]
+   entry_order=selection[OPT][0][sig] if OPT!="BASE" else order
+   allowed=[k for k in entry_order if k in order and k not in hold and k not in stopped and not gate_masks[selection_code][sig,k]]
    desired=set((kept+allowed)[:n])
    order=[k for k in order if k in hold or not gate_masks[selection_code][sig,k]]
   elif selection_code!="BASE":
@@ -874,7 +886,7 @@ for model in ("M7",):
     # hybrid_add already implements the same trim and selection as hybrid, plus add-on-rise requests.
     args=(prof,"hybrid",.6,rate,1.2,.4,55,True,True) if model=="M7" else (prof,"hybrid",0.,0.,1.2,.4,40,False,True)
     for weight_case in (["VC_PERSIST_top10days10_2"] if model=="M7" else ["F_BASE@H2.5"]):
-     for run_period,year in [("annual",y) for y in range(2019,2027)]+[("continuous",0),("early",0),("late",0)]:
+     for run_period,year in [("annual",y) for y in YEARS]+[(STAGE,0)]:
       ds=[d for d in dates if START<=d<=END_DATE and (run_period=="continuous" or (run_period=="annual" and d.startswith(str(year))) or (run_period=="early" and d<"2023-01-01") or (run_period=="late" and d>="2023-01-01"))]
       assert ds
       variants["J1"]=(*selection["BASE"],*base_tail)
@@ -998,16 +1010,16 @@ def native_json(x):
  if isinstance(x,np.ndarray):return x.tolist()
  raise TypeError(type(x).__name__)
 assert json.loads(json.dumps({"i":np.int64(2),"f":np.float64(1.5),"b":np.bool_(True),"a":np.array([1,2])},default=native_json))=={"i":2,"f":1.5,"b":True,"a":[1,2]}
-assert len(results)==11,len(results)
+assert len(results)==5,len(results)
 pathlib.Path("annual_reset.json").write_text(json.dumps(results,ensure_ascii=False,default=native_json))
 for model,config in [("N7","VC_PERSIST_top10days10_2")]:
- a=[results[f"{model}:{CAPITAL}:{config}:annual:{y}"] for y in range(2019,2027)]
- cont=results[f"{model}:{CAPITAL}:{config}:continuous:0"]
+ a=[results[f"{model}:{CAPITAL}:{config}:annual:{y}"] for y in YEARS]
+ cont=results[f"{model}:{CAPITAL}:{config}:{STAGE}:0"]
  if STOP_MODE=="next_open" and BIAS_CAP==999 and WEAK_RULE=="BASE" and CAPITAL==6000000 and OPT=="BASE":
   expected=[185.8854,46.0041,53.0725,-10.3248,91.7817,280.8151,377.0946,224.3834] if model=="N7" else [53.7175,15.8871,79.4768,-10.6981,113.4176,94.4005,130.4509,157.6324]
-  assert max(abs(x["ret"]-v) for x,v in zip(a,expected))<.0002
+  assert max(abs(x["ret"]-v) for x,v in zip(a,expected[:4] if STAGE=="early" else expected[4:]))<.0002
  print("ROBUST_SUMMARY",json.dumps(dict(opt=OPT,weak_rule=WEAK_RULE,bias_cap=BIAS_CAP,stop_mode=STOP_MODE,model=model,close_stops=cont["close_stop_count"],hard_stops=cont["hard_stop_count"],annual=[x["ret"] for x in a],annual_avg=float(np.mean([x["ret"] for x in a])),positive=int(sum(x["ret"]>0 for x in a)),cagr=((cont["final_equity"]/CAPITAL)**(365.25/(date.fromisoformat(cont["end"])-date.fromisoformat(cont["start"])).days)-1)*100,dd=cont["dd"],missing=len(cont["held_missing"]),uncertain=len(cont["held_uncertain_events"])),default=native_json),flush=True)
-assert len(json.loads(pathlib.Path("annual_reset.json").read_text()))==11
+assert len(json.loads(pathlib.Path("annual_reset.json").read_text()))==5
 
 
 # Episode returns on gross purchase notional, net of fees/tax/interest.
@@ -1018,7 +1030,7 @@ def rank_stats(rows):
  a=np.array([x["ret"] for x in rows]);g=sum(x["gross"] for x in rows);net=sum(x["net"] for x in rows)
  return dict(n=n,closed=sum(x["closed"] for x in rows),open=n-sum(x["closed"] for x in rows),avg=float(a.mean()),median=float(np.median(a)),weighted=100*net/g,net=net,gross=g,capital=sum(x["capital"] for x in rows),leveraged_avg=float(np.mean([x["leveraged_ret"] for x in rows])),neg=int(sum(a<0)),flat=int(sum(a==0)),pos=int(sum(a>0)),loss5=int(sum(a<=-5)),loss10=int(sum(a<=-10)),loss15=int(sum(a<=-15)),win10=int(sum(a>10)),win20=int(sum(a>20)),win30=int(sum(a>30)),win50=int(sum(a>50)),win100=int(sum(a>100)),min=float(a.min()),max=float(a.max()),days=float(np.mean([x["days"] for x in rows])))
 allrows=[];out={}
-for year in range(2019,2027):
+for year in YEARS:
  m=results[f"N7:{CAPITAL}:VC_PERSIST_top10days10_2:annual:{year}"]
  rows=m["rank_episodes"]
  for x in rows:x["year"]=year
@@ -1033,7 +1045,7 @@ for year in list(range(2019,2027))+[0]:
 pathlib.Path("rank_annual.json").write_text(json.dumps(out,default=native_json))
 pathlib.Path("rank_episodes.json").write_text(json.dumps(allrows,default=native_json))
 if OPT=="BASE":
- for period in ("early","late"):
+ for period in (STAGE,):
   z=[x for x in allrows if x["closed"] and (x["year"]<2023)==(period=="early")]
   for name in sorted(quality_arrays):
    rows=[x for x in z if x["features"].get(name) is not None]
