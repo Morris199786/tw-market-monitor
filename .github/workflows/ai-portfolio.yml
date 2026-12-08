@@ -33,6 +33,24 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install requests pandas numpy
+      - name: Fetch and persist verified current exchange close
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          from stock_trend_history import completed_sessions, ensure_close_history
+          days=completed_sessions(2)
+          rows=ensure_close_history(2,dates=days)
+          assert [r['date'] for r in rows]==days
+          assert all(r.get('source')=='date-verified official TWSE + TPEx close' for r in rows)
+          print('AI_OFFICIAL_CLOSE_READY',days)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/history/stock-trend-market/
+          if ! git diff --cached --quiet; then
+            git commit -m 'data: persist verified close before AI portfolio'
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
       - name: Verify completed market inputs before strategy
         id: ready
         run: |
@@ -53,7 +71,7 @@ jobs:
           current=read('data/ai_m7_live.json').get('next_decision',{}).get('signal_date')
           print('STRATEGY_INPUT_DATES',d,latest,current)
           ready=latest==d
-          if not ready: print('::notice::Waiting for matching FZ14 market data; existing strategy preserved')
+          if not ready: raise SystemExit('Waiting for matching FZ14 market data; existing strategy preserved')
           with open(os.environ['GITHUB_OUTPUT'],'a') as f: f.write('ready='+str(ready).lower()+'\n')
           PY
       - name: Synchronize configured universe before ranking
@@ -127,7 +145,7 @@ jobs:
           set -euo pipefail
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/ai_m7_live.json data/stock_trend.json data/stock_trend_status.json data/ai_m7_benchmarks.json
+          git add data/ai_m7_live.json data/stock_trend.json data/stock_trend_status.json data/ai_m7_benchmarks.json data/history/stock-trend-market/
           git diff --cached --quiet && exit 0
           git commit -m 'data: publish N7 live portfolio and heatmap strength'
           git pull --rebase origin main
