@@ -24,7 +24,7 @@ STOP_MODE=os.environ.get("STOP_MODE","next_open")
 assert STOP_MODE in ("next_open","close_ideal","close_conservative")
 WEAK_RULE=os.environ.get("WEAK_RULE","BASE")
 OPT=os.environ.get("OPT","BASE")
-assert OPT=="BASE"
+assert OPT in ("BASE","TRET","TCONC","TACC","TRET_CASH","TCONC_CASH","TACC_CASH")
 STAGE=os.environ.get("STAGE","early")
 assert STAGE in ("early","late")
 YEARS=range(2019,2023) if STAGE=="early" else range(2023,2027)
@@ -293,6 +293,9 @@ for win in (20,60):
  trend_features[f"highfreq{win}"]=highs.astype(float).rolling(20,min_periods=20).mean()
 trend_arrays={k:v.to_numpy() for k,v in trend_features.items()}
 quality_arrays.update(trend_arrays)
+# Rounded thresholds chosen from early-only study, fixed across all replays.
+trend_gates={"TRET":trend_features["ret10"]<.25,"TCONC":trend_features["conc10"]>.32,"TACC":trend_features["accel10"]<.20}
+trend_gates={k:v.fillna(False).to_numpy() for k,v in trend_gates.items()}
 
 for j,factor in enumerate(factor_ranks,1):
  build_order("F"+str(j),.9*sc+.1*factor)
@@ -676,7 +679,13 @@ for model in ("M7",):
    baseline_desired=set((retained+[k for k in order if k not in retained and k not in stopped])[:n])
    kept=retained+[k for k in order if k in hold and k in baseline_desired and k not in retained and k not in stopped]
    entry_order=order
-   allowed=[k for k in entry_order if k not in hold and k not in stopped and not gate_masks[selection_code][sig,k] and (OPT=="BASE" or not loss_gates[OPT][sig,k])]
+   original_allowed=[k for k in entry_order if k not in hold and k not in stopped and not gate_masks[selection_code][sig,k]]
+   if OPT=="BASE":allowed=original_allowed
+   else:
+    bad=trend_gates[OPT.removesuffix("_CASH")][sig]
+    if OPT.endswith("_CASH"):
+     allowed=[k for k in original_allowed[:max(0,n-len(kept))] if not bad[k]]
+    else:allowed=[k for k in original_allowed if not bad[k]]
    desired=set((kept+allowed)[:n])
    order=[k for k in order if k in hold or not gate_masks[selection_code][sig,k]]
   elif selection_code!="BASE":
