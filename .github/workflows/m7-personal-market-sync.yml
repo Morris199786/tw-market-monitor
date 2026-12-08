@@ -38,7 +38,11 @@ jobs:
         with:
           node-version: '22'
       - name: Prepare isolated scripts
-        run: cp -r isolated-personal/personal ./personal
+        run: |
+          cp -a personal/. isolated-personal/personal/
+          rm -rf personal
+          cp -a isolated-personal/personal ./personal
+          node --test personal/*.test.mjs
       - name: Export independent official close evidence
         run: |
           PYTHONPATH=scripts python - <<'PY'
