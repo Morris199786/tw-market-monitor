@@ -453,7 +453,9 @@ def fetch_twse_quotes_by_date(date):
     iclose = _idx(fields, "收盤價")
     ivol = _idx(fields, "成交股數")
     ival = _idx(fields, "成交金額")
-    ichg = _idx(fields, ["漲跌價差", "漲跌"])
+    ichg = _idx(fields, "漲跌價差")
+    if ichg is None:
+        raise RuntimeError("TWSE numeric change column missing")
     isign = _idx(fields, "漲跌(+/-)")
 
     out = {}

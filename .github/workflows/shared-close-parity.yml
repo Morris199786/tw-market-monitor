@@ -1,0 +1,163 @@
+name: Shared close data shadow parity
+on:
+  push:
+    branches: ['research/shared-close-parity-20261208']
+    paths: ['.github/workflows/shared-close-parity.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare existing official close stores and daily candles without writes
+        run: |
+          python - <<'PY'
+          import json, math
+          from pathlib import Path
+          from collections import Counter
+          root=Path('data')
+          def read(p): return json.loads(p.read_text())
+          a=root/'history/market'
+          b=root/'history/stock-trend-market'
+          dates=sorted({p.stem for p in a.glob('*.json')} & {p.stem for p in b.glob('*.json')})[-30:]
+          assert dates,'No common sessions'
+          fields=('price','volume','turnover','change','change_pct')
+          counts=Counter(); examples={}; days=[]
+          for d in dates:
+              x,y=read(a/(d+'.json')),read(b/(d+'.json'))
+              assert x['date']==y['date']==d
+              u,v=x['stocks'],y['stocks']
+              c=Counter()
+              c['legacy_only']=len(u.keys()-v.keys())
+              c['shared_only']=len(v.keys()-u.keys())
+              for t in u.keys() & v.keys():
+                  c['overlap']+=1
+                  if u[t].get('market')!=v[t].get('market'): c['market']+=1
+                  for k in fields:
+                      q,r=u[t].get(k),v[t].get(k)
+                      if type(q) not in (int,float) or type(r) not in (int,float) or not math.isclose(q,r,rel_tol=1e-9,abs_tol=1e-7):
+                          c[k]+=1
+                          if len(examples.setdefault(k,[]))<8: examples[k].append([d,t,q,r])
+              counts.update(c);days.append(dict(date=d,**c))
+          latest=dates[-1]; v=read(b/(latest+'.json'))['stocks']
+          candle=Counter()
+          for p in (root/'daily_k').glob('*.json'):
+              if p.stem not in v:continue
+              bar=next((r for r in reversed(read(p).get('bars',[])) if r.get('time')==latest),None)
+              if not bar:candle['missing']+=1;continue
+              candle['compared']+=1
+              for k,s in [('close','price'),('volume','volume')]:
+                  q,r=bar.get(k),v[p.stem].get(s)
+                  if type(q) not in (int,float) or type(r) not in (int,float) or not math.isclose(q,r,rel_tol=1e-8,abs_tol=.0001):candle[k]+=1
+          print('SHADOW_CLOSE_AUDIT',json.dumps(dict(dates=dates,totals=counts,days=days,examples=examples,candles=candle),ensure_ascii=False))
+          assert counts['overlap']>0 and candle['compared']>0,'No useful comparisons'
+          if any(counts[k] for k in fields+('market','legacy_only')) or candle['close'] or candle['volume']:
+              print('MIGRATION_BLOCKED: reconcile differences before changing production consumers')
+          else: print('MATCHED_OVERLAP: verify downstream output parity before migration')
+          PY
+      - name: Diagnose source differences by market and reference price
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          import json, math
+          from pathlib import Path
+          from collections import Counter
+          from stock_trend_history import fetch_official_market
+          from sources import fetch_twse_quotes_by_date, fetch_tpex_quotes_by_date
+          root=Path('data/history')
+          def read(store,d): return json.loads((root/store/(d+'.json')).read_text())['stocks']
+          failures=[]
+          for d in ('2026-11-11','2026-11-12','2026-11-13','2026-11-17','2026-11-30','2026-12-08'):
+              a,b=read('market',d),read('stock-trend-market',d)
+              for m in ('twse','tpex'):
+                  try:
+                      official=fetch_official_market(d,m)
+                      legacy=(fetch_twse_quotes_by_date if m=='twse' else fetch_tpex_quotes_by_date)(d)
+                      count=Counter(); examples=[]
+                      for t in a.keys() & b.keys() & official.keys():
+                          if b[t].get('market')!=m: continue
+                          for k in ('price','change','volume','turnover'):
+                              x,y,z=a[t].get(k),b[t].get(k),official[t].get(k)
+                              if not all(type(v) in (float,int) for v in (x,y,z)):continue
+                              same=lambda p,q:math.isclose(p,q,rel_tol=1e-9,abs_tol=1e-7)
+                              if not same(x,y):
+                                  count[k+'_different']+=1
+                                  count[k+'_official_matches_shared' if same(z,y) else k+'_official_matches_legacy' if same(z,x) else k+'_neither']+=1
+                                  if k=='change' and (x==0 or y==0):count['zero_'+('legacy' if x==0 else 'shared')]+=1
+                                  if len(examples)<6:examples.append([t,k,x,y,z,legacy.get(t,{}).get(k)])
+                      print('SOURCE_DIAG',d,m,json.dumps(dict(count),ensure_ascii=False),json.dumps(examples,ensure_ascii=False))
+                  except Exception as e:
+                      failures.append((d,m,repr(e)))
+                      print('SOURCE_DIAG_ERROR',d,m,repr(e))
+          if failures: raise RuntimeError(f'Official source diagnosis incomplete: {failures}')
+          PY
+      - name: Regression tests for official change and revised close cache
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          import tempfile
+          from pathlib import Path
+          from unittest.mock import patch
+          import sources
+          import stock_trend_history as h
+          fields=['證券代號','證券名稱','收盤價','漲跌(+/-)','漲跌價差','成交股數','成交金額']
+          rows=[['2330','台積電','100','<span>+</span>','2','1000','100000'],['2317','鴻海','50','-','3','2000','100000'],['2454','聯發科','200','X','0','3000','600000']]
+          payload={'date':'20261208','tables':[{'fields':fields,'data':rows}]}
+          with patch.object(sources,'get_json',return_value=payload):
+              q=sources.fetch_twse_quotes_by_date('2026-12-08')
+              assert [q[t]['change'] for t in ('2330','2317','2454')]==[2,-3,0],q
+              assert q['2454']['change_pct']==0
+          day='2026-12-08'
+          def quotes(m,vol):
+              return {str(i):{'market':m,'price':100,'volume':vol,'turnover':vol*100} for i in (range(1000,1500) if m=='twse' else range(2000,2300))}
+          with tempfile.TemporaryDirectory() as tmp, patch.object(h,'ROOT',Path(tmp)):
+              p=Path(tmp)/'data/history/stock-trend-market'/f'{day}.json'
+              p.parent.mkdir(parents=True)
+              old={'date':day,'source':'date-verified official TWSE + TPEx close','stocks':{**quotes('twse',100),**quotes('tpex',100)}}
+              h.save_json(p,old)
+              with patch.object(h,'fetch_official_market',side_effect=lambda d,m:quotes(m,120)) as fetch:
+                  new=h.ensure_close_history(dates=[day])[0]
+                  assert new['stocks']['1000']['volume']==120 and fetch.call_count==2
+                  h.ensure_close_history(dates=[day])
+                  assert fetch.call_count==2
+              h.save_json(p,old)
+              with patch.object(h,'fetch_official_market',side_effect=RuntimeError('upstream unavailable')):
+                  try: h.ensure_close_history(dates=[day])
+                  except RuntimeError: pass
+                  else: raise AssertionError('Refresh failure must be reported')
+              assert h.load_json(p,{})==old
+          print('CLOSE_PARSER_AND_CACHE_REGRESSION_OK')
+          PY
+      - name: Compile modified production modules
+        run: python -m py_compile scripts/sources.py scripts/update_close.py scripts/stock_trend_history.py
+      - name: Install existing data dependencies
+        run: pip install -r requirements.txt
+      - name: Rebuild recent official close and legacy views in isolated checkout
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          from stock_trend_history import completed_sessions, ensure_close_history
+          from sources import load_json, ROOT
+          dates=completed_sessions(30)
+          rows=ensure_close_history(dates=dates,force_refresh=True)
+          assert len(rows)==30
+          print('OFFICIAL_REPAIR_READY',dates[0],dates[-1])
+          PY
+          python scripts/update_close.py
+          PYTHONPATH=scripts python - <<'PY'
+          from sources import ROOT,load_json,ordinary_ticker
+          from stock_trend_history import completed_sessions
+          master=load_json(ROOT/'data/master.json',{})['stocks']
+          dates=completed_sessions(30)
+          for d in dates:
+              a=load_json(ROOT/f'data/history/market/{d}.json',{})
+              b=load_json(ROOT/f'data/history/stock-trend-market/{d}.json',{})
+              expected={t:q for t,q in b['stocks'].items() if t in master and ordinary_ticker(t)}
+              assert a['date']==b['date']==d and a['stocks']==expected,d
+          for name in ('market_latest','turnover','volume','screener'):
+              assert load_json(ROOT/f'data/{name}.json',{})['date']==dates[-1],name
+          print('CANONICAL_CLOSE_AND_LEGACY_VIEW_OK',len(dates))
+          PY
+          python scripts/update_stock_detail.py
+          python scripts/update_stock_trend.py
+          git diff --stat -- data/market_latest.json data/turnover.json data/volume.json data/screener.json data/stock_detail.json data/stock_trend.json
