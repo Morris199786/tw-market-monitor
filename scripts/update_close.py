@@ -195,142 +195,24 @@ def remove_bad_future_snapshots(
             )
 
 
-def backfill_market(
-    master,
-    target=21,
-    as_of_date=None
-):
-    # A sufficient COUNT of old files does not mean the recent calendar is complete.
-    trend = load_json(ROOT / "data/stock_trend.json", {})
-    known = set(trend.get("dates_by_period", {}).get("20", []))
-    known.update(p.stem for p in (ROOT / "data/history/stock-trend-market").glob("*.json"))
-    if as_of_date:
-        known = {day for day in known if day <= as_of_date}
-    failures = []
-    for day in sorted(known)[-target:]:
+def backfill_market(master, target=30, as_of_date=None):
+    from stock_trend_history import completed_sessions, ensure_close_history
+    dates = completed_sessions(target)
+    if as_of_date and dates[-1] != as_of_date:
+        raise RuntimeError("Calendar advanced during publication; retry")
+    rows = ensure_close_history(dates=dates)
+    # Compatibility materialization, not an independently fetched data source.
+    # Preserve all older files and the existing consumer schema.
+    for row in rows:
+        day = row["date"]
         path = ROOT / f"data/history/market/{day}.json"
-        cached = load_json(path, {})
-        if cached.get("date") == day and len(cached.get("stocks", {})) >= MIN_TWSE_ROWS + MIN_TPEX_ROWS:
-            continue
-        try:
-            tw = fetch_twse_quotes_by_date(day)
-            ot = fetch_tpex_quotes_by_date(day)
-            if len(tw) < MIN_TWSE_ROWS or len(ot) < MIN_TPEX_ROWS:
-                raise RuntimeError("dated market source incomplete")
-            quotes = {t:q for t,q in {**tw, **ot}.items() if t in master and ordinary_ticker(t)}
-            save_json(path, {"date":day,"updated_at":now_tpe().isoformat(timespec="minutes"),"stocks":quotes})
-            print("Repaired missing market session", day, len(quotes))
-        except Exception as exc:
-            failures.append(day)
-            print("Missing market session remains", day, type(exc).__name__)
-    if failures:
-        raise RuntimeError("Missing recent market history: " + ", ".join(failures))
-    existing = {
-        p.stem
-        for p in history_files()
-    }
-
-    have = sum(
-        1
-        for p in history_files()
-        if load_json(
-            p,
-            {}
-        ).get("stocks")
-    )
-
-    if have >= target:
-        return
-
-    if as_of_date:
-        d = (
-            datetime.strptime(
-                as_of_date,
-                "%Y-%m-%d"
-            ).date()
-            - timedelta(days=1)
-        )
-    else:
-        d = (
-            now_tpe().date()
-            - timedelta(days=1)
-        )
-
-    tries = 0
-
-    while (
-        have < target
-        and tries < 50
-    ):
-        ds = d.isoformat()
-        tries += 1
-
-        if ds not in existing:
-            try:
-                tw = (
-                    fetch_twse_quotes_by_date(
-                        ds
-                    )
-                )
-
-                ot = (
-                    fetch_tpex_quotes_by_date(
-                        ds
-                    )
-                )
-
-                q = {
-                    **tw,
-                    **ot
-                }
-
-                q = {
-                    t: x
-                    for t, x
-                    in q.items()
-                    if (
-                        t in master
-                        and ordinary_ticker(t)
-                    )
-                }
-
-                if len(q) > 200:
-                    save_json(
-                        ROOT
-                        / (
-                            "data/history/market/"
-                            f"{ds}.json"
-                        ),
-                        {
-                            "date": ds,
-                            "updated_at": (
-                                now_tpe()
-                                .isoformat(
-                                    timespec="minutes"
-                                )
-                            ),
-                            "stocks": q,
-                        },
-                    )
-
-                    have += 1
-                    existing.add(ds)
-
-                    print(
-                        "backfill market",
-                        ds,
-                        len(q),
-                        have
-                    )
-
-            except Exception as e:
-                print(
-                    "skip market",
-                    ds,
-                    e
-                )
-
-        d -= timedelta(days=1)
+        quotes = {t:q for t,q in row["stocks"].items() if t in master and ordinary_ticker(t)}
+        if len(quotes) < 800:
+            raise RuntimeError(f"Incomplete compatibility view {day}")
+        old = load_json(path, {})
+        if old.get("stocks") != quotes or old.get("date") != day:
+            save_json(path, {"date":day,"updated_at":now_tpe().isoformat(timespec="minutes"),
+                             "source":"official same-date TWSE + TPEx close","stocks":quotes})
 
 
 def main():
@@ -419,7 +301,7 @@ def main():
 
     backfill_market(
         master,
-        21,
+        30,
         trade_date
     )
 
