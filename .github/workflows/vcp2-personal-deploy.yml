@@ -1,0 +1,52 @@
+name: Deploy VC-P2 personal worker
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/vcp2-personal-deploy.yml'
+permissions:
+  contents: read
+concurrency:
+  group: m7-personal-cloudflare
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ec3174c6a1c9eb12fd0c3de1908c2065ccf8c3d2
+          path: isolated-personal
+          sparse-checkout: personal
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Assemble complete production worker and test
+        run: |
+          cp -a personal/. isolated-personal/personal/
+          rm -rf personal
+          cp -a isolated-personal/personal ./personal
+          node --test personal/*.test.mjs
+          node --check personal/worker.mjs
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const html=fs.readFileSync('personal/public/index.html','utf8');
+          for(const match of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)){
+            if(match[1].trim())new Function(match[1]);
+          }
+          const cfg=JSON.parse(fs.readFileSync('personal/wrangler.jsonc','utf8'));
+          if(cfg.name!=='m7-personal'||cfg.vars.ENABLE_PUSH!=='true'||cfg.triggers.crons.join('|')!=='30 0 * * MON-FRI|0 15 * * *|*/15 6-16 * * MON-FRI')throw Error('production schedule changed');
+          console.log('PERSONAL_VC_P2_TESTS_AND_SCHEDULE_OK');
+          JS
+      - name: Deploy existing Worker without resetting accounts
+        working-directory: personal
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.M7_PERSONAL_CF_TOKEN }}
+        run: node deploy.mjs
