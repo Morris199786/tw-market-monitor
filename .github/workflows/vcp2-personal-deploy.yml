@@ -32,7 +32,18 @@ jobs:
           cp -a personal/. isolated-personal/personal/
           rm -rf personal
           cp -a isolated-personal/personal ./personal
+          cat personal/intraday-schema.sql >> personal/schema.sql
+          python - <<'PY'
+          import pathlib
+          p=pathlib.Path('personal/deploy.mjs')
+          s=p.read_text()
+          marker='// Only future, unexecuted'
+          if marker in s:s=s[:s.index(marker)]
+          p.write_text(s)
+          PY
           node --test personal/*.test.mjs
+          node --check personal/api.mjs
+          node --check personal/intraday-push.mjs
           node --check personal/worker.mjs
           node --input-type=module <<'JS'
           import fs from 'node:fs';
@@ -42,6 +53,7 @@ jobs:
           }
           const cfg=JSON.parse(fs.readFileSync('personal/wrangler.jsonc','utf8'));
           if(cfg.name!=='m7-personal'||cfg.vars.ENABLE_PUSH!=='true'||cfg.triggers.crons.join('|')!=='30 0 * * MON-FRI|0 15 * * *|*/15 6-16 * * MON-FRI')throw Error('production schedule changed');
+          if(!html.includes('id="manualsell"')||!html.includes('id="intradaynotify"'))throw Error('missing UI');
           console.log('PERSONAL_VC_P2_TESTS_AND_SCHEDULE_OK');
           JS
       - name: Deploy existing Worker without resetting accounts
