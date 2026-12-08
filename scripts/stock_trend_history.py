@@ -35,6 +35,9 @@ def completed_sessions(count=21, now=None):
     """Use published exchange sessions, including holidays/typhoon closures."""
     cutoff = close_cutoff(now)
     sessions = set()
+    # The calendar API already contains the authoritative price index.
+    # Save the same dated evidence for all consumers, not a new price source.
+    index_values = {}
     month = cutoff.replace(day=1)
     for _ in range(4):
         data = get_json(f'{TWSE_WEB}/rwd/zh/afterTrading/FMTQIK',
@@ -44,16 +47,60 @@ def completed_sessions(count=21, now=None):
             raise RuntimeError(f'Official calendar response month mismatch for {month}')
         fields = data.get('fields', [])
         idx = _idx(fields, '日期')
+        index_col = _idx(fields, '發行量加權股價指數')
         if idx is None or not str(data.get('stat', '')).upper().startswith('OK'):
             raise RuntimeError(f'Official session calendar unavailable for {month:%Y-%m}')
         for row in data.get('data', []):
             ds = parse_date(row[idx])
             if ds and ds <= cutoff.isoformat():
                 sessions.add(ds)
+                if index_col is not None:
+                    value = n(row[index_col])
+                    if math.isfinite(value) and value > 0:
+                        index_values[ds] = value
         if len(sessions) >= count:
-            return sorted(sessions)[-count:]
+            selected = sorted(sessions)[-count:]
+            if all(d in index_values for d in selected):
+                save_verified_index(index_values)
+            return selected
         month = (month - timedelta(days=1)).replace(day=1)
     raise RuntimeError(f'Only {len(sessions)} official completed sessions; need {count}')
+
+
+INDEX_SOURCE = 'TWSE FMTQIK date-verified closing price index'
+INDEX_PATH = ROOT / 'data/history/official-taiex-close.json'
+
+
+def verified_index_values():
+    payload = load_json(INDEX_PATH, {})
+    if payload.get('source') != INDEX_SOURCE:
+        return {}
+    return {d: v for d, v in payload.get('rows', {}).items()
+            if parse_date(d) == d and type(v) in (int, float)
+            and math.isfinite(v) and v > 0}
+
+
+def save_verified_index(values):
+    old = verified_index_values()
+    # A dated correction must invalidate the ranking fingerprint.
+    merged = dict(sorted({**old, **values}.items()))
+    if old != merged:
+        INDEX_PATH.parent.mkdir(parents=True, exist_ok=True)
+        save_json(INDEX_PATH, {'schema': 1, 'source': INDEX_SOURCE, 'rows': merged})
+
+
+def shared_taiex(dates):
+    """Use official dated FMTQIK evidence already collected by calendar validation."""
+    dates = sorted(set(dates))
+    values = verified_index_values()
+    if not all(d in values for d in dates):
+        # Same official endpoint, only recover missing dated values.
+        from update_stock_detail import fetch_taiex
+        recovered = fetch_taiex([d for d in dates if d not in values])
+        assert all(d in recovered for d in dates if d not in values), 'Incomplete official TAIEX index'
+        save_verified_index(recovered)
+        values.update(recovered)
+    return {d: values[d] for d in dates}
 
 
 def dated_quote_table(data, day, market):

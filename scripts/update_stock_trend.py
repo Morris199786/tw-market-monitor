@@ -5,7 +5,7 @@ import sys
 
 from sources import ROOT, load_json, save_json, now_tpe
 import update_stock_detail as detail
-from stock_trend_history import completed_sessions, ensure_close_history
+from stock_trend_history import completed_sessions, ensure_close_history, shared_taiex
 
 
 
@@ -177,14 +177,15 @@ def build_trends(rows, benchmark_prices=None):
     }
 
 
-def input_fingerprint(rows):
+def input_fingerprint(rows, benchmark):
     """A cache is reusable only with identical dated quote inputs, config and code."""
     import hashlib, json
     h = hashlib.sha256()
     def feed(value):
         h.update(json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(',', ':')).encode())
     feed(rows)
-    for rel in ('data/sectors.json','scripts/update_stock_trend.py','scripts/update_stock_detail.py'):
+    feed(benchmark)
+    for rel in ('data/sectors.json','scripts/update_stock_trend.py','scripts/update_stock_detail.py','scripts/stock_trend_history.py'):
         h.update((ROOT / rel).read_bytes())
     sectors = load_json(ROOT / 'data/sectors.json', {}).get('sectors', [])
     for ticker in sorted(detail.all_tracked_tickers(sectors)):
@@ -200,13 +201,14 @@ def main():
         dates = completed_sessions(30)
         expected = dates[-1]
         rows = ensure_close_history(30, dates=dates)
-        fingerprint = input_fingerprint(rows)
+        benchmark = shared_taiex(dates)
+        fingerprint = input_fingerprint(rows, benchmark)
         old = load_json(ROOT / 'data/stock_trend.json', {})
         if old.get('as_of_date') == expected and old.get('price_mode') == 'completed_close' and old.get('input_fingerprint') == fingerprint:
             data = old
             print('STRENGTH_REUSED', expected, flush=True)
         else:
-            data = build_trends(rows)
+            data = build_trends(rows, benchmark_prices=benchmark)
             data['input_fingerprint'] = fingerprint
             save_json(ROOT / 'data/stock_trend.json', data)
         print('Trend only:', data['as_of_date'], len(data['stocks']), 'stocks', flush=True)

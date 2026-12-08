@@ -60,7 +60,7 @@ jobs:
           from pathlib import Path
           from datetime import datetime
           from zoneinfo import ZoneInfo
-          from update_stock_detail import fetch_taiex
+          from stock_trend_history import shared_taiex
           def read(p): return json.loads(Path(p).read_text())
           def valid(x): return isinstance(x,(int,float)) and not isinstance(x,bool) and math.isfinite(x)
           today=datetime.now(ZoneInfo('Asia/Taipei')).date().isoformat()
@@ -74,7 +74,7 @@ jobs:
                   assert sum(v.get('market')==market and valid(v.get('price')) and v['price']>0 for v in q['stocks'].values())>=n
               return q['stocks']
           a,b=snapshot(prev),snapshot(d)
-          ix=fetch_taiex([prev,d])
+          ix=shared_taiex([prev,d])
           assert all(valid(ix.get(k)) and ix[k]>0 for k in (prev,d)), 'Missing official dated benchmark'
           quotes={}
           for k,q in b.items():

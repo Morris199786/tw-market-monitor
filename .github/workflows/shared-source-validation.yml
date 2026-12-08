@@ -64,3 +64,21 @@ jobs:
               assert a[k]==b[k], k
           print('ACCOUNT_IDEMPOTENCE_OK',b['date'])
           PY
+      - name: Verify shared official index and ranking fingerprint
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          import copy
+          from stock_trend_history import completed_sessions, ensure_close_history, shared_taiex
+          from update_stock_detail import fetch_taiex
+          from update_stock_trend import input_fingerprint
+          dates=completed_sessions(30)
+          rows=ensure_close_history(30,dates=dates)
+          ix=shared_taiex(dates)
+          old=fetch_taiex(dates)
+          assert ix==old, ('official index parity',ix,old)
+          f=input_fingerprint(rows,ix)
+          changed=dict(ix); changed[dates[-1]]+=0.01
+          assert f!=input_fingerprint(rows,changed)
+          print('OFFICIAL_INDEX_PARITY',len(ix),dates[-1],ix[dates[-1]])
+          print('INDEX_CORRECTION_INVALIDATES_RANKING')
+          PY

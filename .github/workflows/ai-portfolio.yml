@@ -47,7 +47,7 @@ jobs:
           PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/history/stock-trend-market/
+          git add data/history/stock-trend-market/ data/history/official-taiex-close.json
           if ! git diff --cached --quiet; then
             git commit -m 'data: persist verified close before AI portfolio'
             git pull --rebase origin main
@@ -147,7 +147,7 @@ jobs:
           set -euo pipefail
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/ai_m7_live.json data/stock_trend.json data/stock_trend_status.json data/ai_m7_benchmarks.json data/history/stock-trend-market/
+          git add data/ai_m7_live.json data/stock_trend.json data/stock_trend_status.json data/ai_m7_benchmarks.json data/history/stock-trend-market/ data/history/official-taiex-close.json
           git diff --cached --quiet && exit 0
           git commit -m 'data: publish N7 live portfolio and heatmap strength'
           git pull --rebase origin main
