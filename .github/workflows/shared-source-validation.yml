@@ -1,0 +1,48 @@
+name: Shared source compatibility validation
+on:
+  push:
+    branches: [research/shared-source-validation-20261208]
+permissions:
+  contents: read
+jobs:
+  parity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Restore exact prior code for comparison
+        run: |
+          git show 944c77298294689f0a42070a6dfa740db8206fdb:research/export_j1_fz14_signals.cjs > /tmp/legacy-fz14.cjs
+          git show 944c77298294689f0a42070a6dfa740db8206fdb:personal/export_signal.py > /tmp/legacy-export.py
+      - name: FZ14 and frontend compatibility
+        run: |
+          node --check assets/market_monitor.js
+          node scripts/check_shared_fz14.cjs
+          node --test scripts/strategy/*.test.mjs
+      - name: Compare independent market payload with prior exporter
+        run: |
+          git show ec3174c6a1c9eb12fd0c3de1908c2065ccf8c3d2:personal/fh25_features.py > personal/fh25_features.py
+          pip install requests pandas numpy
+          export M7_END=$(python -c "import json;print(json.load(open('data/stock_trend.json'))['as_of_date'])")
+          node research/export_j1_fz14_signals.cjs
+          PYTHONPATH=personal python /tmp/legacy-export.py
+          cp personal/shared_signal.json /tmp/legacy-signal.json
+          python personal/export_signal.py
+          cmp /tmp/legacy-signal.json personal/shared_signal.json
+          echo SHARED_SIGNAL_EXACT_PARITY
+          python - <<'PY'
+          from pathlib import Path
+          import subprocess
+          p=Path('data/ai_m7_live.json')
+          p.rename('/tmp/isolated-paper-account.json')
+          subprocess.run(['python','personal/export_signal.py'],check=True)
+          assert Path('personal/shared_signal.json').read_bytes()==Path('/tmp/legacy-signal.json').read_bytes()
+          print('SIGNAL_INDEPENDENT_OF_PAPER_ACCOUNT')
+          PY
