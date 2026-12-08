@@ -2,7 +2,7 @@ name: Annual market capitalization pools frozen models
 on:
   push:
     branches: [research/vcp2-annual-marketcap-20261208]
-    paths: ['.github/workflows/annual-marketcap-fixed.yml','research/annual_marketcap_fixed.py']
+    paths: ['.github/workflows/annual-marketcap-fixed.yml','research/annual_marketcap_fixed.py','research/fetch_annual_marketcap.py']
 permissions:
   contents: read
   actions: read
@@ -12,7 +12,7 @@ jobs:
       fail-fast: false
       matrix:
         pool: [300]
-        mode: [heat, cap, union]
+        mode: [union]
     env:
       POOL_SIZE: ${{ matrix.pool }}
       POOL_MODE: ${{ matrix.mode }}
@@ -70,8 +70,6 @@ jobs:
            assert min(counts)>500,(market,min(counts))
           PY
       - name: Fetch and validate annual point-in-time market caps
-        env:
-          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
         run: |
           python research/fetch_annual_marketcap.py
       - uses: actions/upload-artifact@v4
