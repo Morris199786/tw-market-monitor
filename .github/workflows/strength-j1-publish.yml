@@ -12,6 +12,7 @@ permissions:
 concurrency:
   group: tw-market-data-writer
   cancel-in-progress: false
+  queue: max
 jobs:
   preview:
     if: github.event_name == 'repository_dispatch' && github.event.action == 'strength_preview'
