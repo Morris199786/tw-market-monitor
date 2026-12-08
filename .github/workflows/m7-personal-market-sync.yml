@@ -19,6 +19,7 @@ permissions:
 concurrency:
   group: m7-personal-cloudflare
   cancel-in-progress: false
+  queue: max
 jobs:
   sync:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.head_branch == 'main'
