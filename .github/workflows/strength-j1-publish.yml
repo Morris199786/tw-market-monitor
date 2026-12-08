@@ -4,10 +4,14 @@ on:
   repository_dispatch:
     types: [strength_preview, strength_close]
   push:
+    branches: [main]
     paths:
       - '.github/workflows/strength-j1-publish.yml'
 permissions:
   contents: write
+concurrency:
+  group: tw-market-data-writer
+  cancel-in-progress: false
 jobs:
   preview:
     if: github.event_name == 'repository_dispatch' && github.event.action == 'strength_preview'
@@ -72,7 +76,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/stock_trend.json data/stock_trend_status.json
-          git add data/history/stock-trend-market/ || true
+          git add data/history/stock-trend-market/ data/history/official-taiex-close.json
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Publish M7 strength rankings from completed session"
           git pull --rebase origin main

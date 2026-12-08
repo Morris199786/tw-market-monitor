@@ -1,6 +1,7 @@
 name: VC-P2 production validation
 on:
   push:
+    branches: [main]
     paths:
       - '.github/workflows/vcp2-production-validation.yml'
       - 'scripts/update_stock_trend.py'
