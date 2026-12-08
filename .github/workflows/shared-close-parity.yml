@@ -1,0 +1,60 @@
+name: Shared close data shadow parity
+on:
+  push:
+    branches: ['research/shared-close-parity-20261208']
+    paths: ['.github/workflows/shared-close-parity.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare existing official close stores and daily candles without writes
+        run: |
+          python - <<'PY'
+          import json, math
+          from pathlib import Path
+          from collections import Counter
+          root=Path('data')
+          def read(p): return json.loads(p.read_text())
+          a=root/'history/market'
+          b=root/'history/stock-trend-market'
+          dates=sorted({p.stem for p in a.glob('*.json')} & {p.stem for p in b.glob('*.json')})[-30:]
+          assert dates,'No common sessions'
+          fields=('price','volume','turnover','change','change_pct')
+          counts=Counter(); examples={}; days=[]
+          for d in dates:
+              x,y=read(a/(d+'.json')),read(b/(d+'.json'))
+              assert x['date']==y['date']==d
+              u,v=x['stocks'],y['stocks']
+              c=Counter()
+              c['legacy_only']=len(u.keys()-v.keys())
+              c['shared_only']=len(v.keys()-u.keys())
+              for t in u.keys() & v.keys():
+                  c['overlap']+=1
+                  if u[t].get('market')!=v[t].get('market'): c['market']+=1
+                  for k in fields:
+                      q,r=u[t].get(k),v[t].get(k)
+                      if type(q) not in (int,float) or type(r) not in (int,float) or not math.isclose(q,r,rel_tol=1e-9,abs_tol=1e-7):
+                          c[k]+=1
+                          if len(examples.setdefault(k,[]))<8: examples[k].append([d,t,q,r])
+              counts.update(c);days.append(dict(date=d,**c))
+          latest=dates[-1]; v=read(b/(latest+'.json'))['stocks']
+          candle=Counter()
+          for p in (root/'daily_k').glob('*.json'):
+              if p.stem not in v:continue
+              bar=next((r for r in reversed(read(p).get('bars',[])) if r.get('time')==latest),None)
+              if not bar:candle['missing']+=1;continue
+              candle['compared']+=1
+              for k,s in [('close','price'),('volume','volume')]:
+                  q,r=bar.get(k),v[p.stem].get(s)
+                  if type(q) not in (int,float) or type(r) not in (int,float) or not math.isclose(q,r,rel_tol=1e-8,abs_tol=.0001):candle[k]+=1
+          print('SHADOW_CLOSE_AUDIT',json.dumps(dict(dates=dates,totals=counts,days=days,examples=examples,candles=candle),ensure_ascii=False))
+          assert counts['overlap']>0 and candle['compared']>0,'No useful comparisons'
+          if any(counts[k] for k in fields+('market','legacy_only')) or candle['close'] or candle['volume']:
+              print('MIGRATION_BLOCKED: reconcile differences before changing production consumers')
+          else: print('MATCHED_OVERLAP: verify downstream output parity before migration')
+          PY
