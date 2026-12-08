@@ -677,8 +677,8 @@ for model in ("M7",):
     if k in stage_candidates:
      stage_done.add((k,opened[k]));stage_adds+=1;stage_add_gross+=g
     adds+=1;''')
-  variant=patch(variant,'     buys+=1;opened[k]=i;entry[k]=os[i,k]*adjmult[i,k]', '''     buys+=1;opened[k]=i;entry[k]=os[i,k]*adjmult[i,k]
-     if WEAK_RULE in ("A1","A2","A3") and k in core:stage_budget[(k,i)]=target''')
+  variant=patch(variant,'    buys+=1;opened[k]=i;entry[k]=os[i,k]*adjmult[i,k]', '''    buys+=1;opened[k]=i;entry[k]=os[i,k]*adjmult[i,k]
+    if WEAK_RULE in ("A1","A2","A3") and k in core:stage_budget[(k,i)]=target''')
   variant=patch(variant,' rec["extra_buys"]=extra_buys;', ' rec["stage_adds"]=stage_adds;rec["stage_trims"]=stage_trims;rec["stage_add_gross"]=stage_add_gross*initial_capital;rec["stage_trim_gross"]=stage_trim_gross*initial_capital;rec["extra_buys"]=extra_buys;')
   # Two-phase replay: run the same morning decision engine using only previous-close marks,
   # with all sales assumed executable and conservatively priced at the prior reference less 3%.
