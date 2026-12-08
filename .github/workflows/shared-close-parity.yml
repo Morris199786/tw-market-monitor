@@ -93,3 +93,41 @@ jobs:
                       print('SOURCE_DIAG_ERROR',d,m,repr(e))
           if failures: raise RuntimeError(f'Official source diagnosis incomplete: {failures}')
           PY
+      - name: Regression tests for official change and revised close cache
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          import tempfile
+          from pathlib import Path
+          from unittest.mock import patch
+          import sources
+          import stock_trend_history as h
+          fields=['證券代號','證券名稱','收盤價','漲跌(+/-)','漲跌價差','成交股數','成交金額']
+          rows=[['2330','台積電','100','<span>+</span>','2','1000','100000'],['2317','鴻海','50','-','3','2000','100000'],['2454','聯發科','200','X','0','3000','600000']]
+          payload={'date':'20261208','tables':[{'fields':fields,'data':rows}]}
+          with patch.object(sources,'get_json',return_value=payload):
+              q=sources.fetch_twse_quotes_by_date('2026-12-08')
+              assert [q[t]['change'] for t in ('2330','2317','2454')]==[2,-3,0],q
+              assert q['2454']['change_pct']==0
+          day='2026-12-08'
+          def quotes(m,vol):
+              return {str(i):{'market':m,'price':100,'volume':vol,'turnover':vol*100} for i in (range(1000,1500) if m=='twse' else range(2000,2300))}
+          with tempfile.TemporaryDirectory() as tmp, patch.object(h,'ROOT',Path(tmp)):
+              p=Path(tmp)/'data/history/stock-trend-market'/f'{day}.json'
+              p.parent.mkdir(parents=True)
+              old={'date':day,'source':'date-verified official TWSE + TPEx close','stocks':{**quotes('twse',100),**quotes('tpex',100)}}
+              h.save_json(p,old)
+              with patch.object(h,'fetch_official_market',side_effect=lambda d,m:quotes(m,120)) as fetch:
+                  new=h.ensure_close_history(dates=[day])[0]
+                  assert new['stocks']['1000']['volume']==120 and fetch.call_count==2
+                  h.ensure_close_history(dates=[day])
+                  assert fetch.call_count==2
+              h.save_json(p,old)
+              with patch.object(h,'fetch_official_market',side_effect=RuntimeError('upstream unavailable')):
+                  try: h.ensure_close_history(dates=[day])
+                  except RuntimeError: pass
+                  else: raise AssertionError('Refresh failure must be reported')
+              assert h.load_json(p,{})==old
+          print('CLOSE_PARSER_AND_CACHE_REGRESSION_OK')
+          PY
+      - name: Compile modified production modules
+        run: python -m py_compile scripts/sources.py scripts/update_close.py scripts/stock_trend_history.py
