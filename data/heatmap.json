@@ -1,47 +1,47 @@
 {
-  "updated_at": "2026/12/08 13:05",
+  "updated_at": "2026/12/08 13:09",
   "method": "market_cap_weighted",
   "source": "TWSE MIS + retry + correct-market quotes + TDCC share fallback",
   "indices": {
     "twse": {
-      "price": 39104.26,
-      "value": 39104.26,
+      "price": 39001.94,
+      "value": 39001.94,
       "prev_close": 38886.28,
-      "change_pct": 0.5606,
+      "change_pct": 0.2974,
       "date": "20261208",
-      "time": "13:04:00",
+      "time": "13:08:00",
       "source": "twse_mis",
       "live": true
     },
     "tpex": {
-      "price": 304.32,
-      "value": 304.32,
+      "price": 303.87,
+      "value": 303.87,
       "prev_close": 300.13,
-      "change_pct": 1.3961,
+      "change_pct": 1.2461,
       "date": "20261208",
-      "time": "13:04:00",
+      "time": "13:08:00",
       "source": "twse_mis",
       "live": true
     }
   },
   "index_quotes": {
     "twse": {
-      "price": 39104.26,
-      "value": 39104.26,
+      "price": 39001.94,
+      "value": 39001.94,
       "prev_close": 38886.28,
-      "change_pct": 0.5606,
+      "change_pct": 0.2974,
       "date": "20261208",
-      "time": "13:04:00",
+      "time": "13:08:00",
       "source": "twse_mis",
       "live": true
     },
     "tpex": {
-      "price": 304.32,
-      "value": 304.32,
+      "price": 303.87,
+      "value": 303.87,
       "prev_close": 300.13,
-      "change_pct": 1.3961,
+      "change_pct": 1.2461,
       "date": "20261208",
-      "time": "13:04:00",
+      "time": "13:08:00",
       "source": "twse_mis",
       "live": true
     }
@@ -49,16 +49,16 @@
   "sectors": [
     {
       "name": "晶圓代工（台積電）",
-      "change_pct": -0.12,
+      "change_pct": -0.35,
       "complete": true,
       "missing": [],
       "stocks": [
         {
           "ticker": "2330",
           "name": "台積電",
-          "price": 2137.5,
-          "change_pct": -0.12,
-          "market_cap": 55430430123375.0,
+          "price": 2132.5,
+          "change_pct": -0.35,
+          "market_cap": 55300768298525.0,
           "weight": 1.0,
           "shares_source": "master",
           "quote_source": "mis_book",
@@ -68,28 +68,28 @@
     },
     {
       "name": "IC 封裝／測試",
-      "change_pct": -0.37,
+      "change_pct": -0.58,
       "complete": true,
       "missing": [],
       "stocks": [
         {
           "ticker": "2441",
           "name": "超豐",
-          "price": 95.80000000000001,
-          "change_pct": 4.13,
-          "market_cap": 54495439231.8,
-          "weight": 0.01648632237020245,
+          "price": 95.5,
+          "change_pct": 3.8,
+          "market_cap": 54324785455.5,
+          "weight": 0.01646943898848409,
           "shares_source": "master",
-          "quote_source": "mis_book",
+          "quote_source": "mis_trade",
           "tags": []
         },
         {
           "ticker": "2449",
           "name": "京元電子",
-          "price": 178.25,
-          "change_pct": -1.52,
-          "market_cap": 228852023183.5,
-          "weight": 0.06923383465592088,
+          "price": 177.75,
+          "change_pct": -1.8,
+          "market_cap": 228210082024.5,
+          "weight": 0.06918558427696342,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -97,10 +97,10 @@
         {
           "ticker": "3264",
           "name": "欣銓",
-          "price": 158.25,
-          "change_pct": 0.8,
-          "market_cap": 77569414527.0,
-          "weight": 0.02346681469104927,
+          "price": 157.25,
+          "change_pct": 0.16,
+          "market_cap": 77079244451.0,
+          "weight": 0.023367821945731625,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -108,10 +108,10 @@
         {
           "ticker": "3711",
           "name": "日月光投控",
-          "price": 537.5,
-          "change_pct": -0.83,
-          "market_cap": 2412347968112.5,
-          "weight": 0.729799536108664,
+          "price": 536.5,
+          "change_pct": -1.01,
+          "market_cap": 2407859878869.5,
+          "weight": 0.729981739188719,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": [
@@ -121,10 +121,10 @@
         {
           "ticker": "6147",
           "name": "頎邦",
-          "price": 128.25,
-          "change_pct": 0.59,
-          "market_cap": 95492069376.75,
-          "weight": 0.028888895322898338,
+          "price": 127.75,
+          "change_pct": 0.2,
+          "market_cap": 95119780607.25,
+          "weight": 0.028837102809956734,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": [
@@ -137,7 +137,7 @@
           "price": 205.75,
           "change_pct": 3.13,
           "market_cap": 156194419945.5,
-          "weight": 0.04725297375244656,
+          "weight": 0.0473528693774829,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": [
@@ -150,7 +150,7 @@
           "price": 151.75,
           "change_pct": 4.3,
           "market_cap": 73433695318.75,
-          "weight": 0.022215649436470294,
+          "weight": 0.022262614653890702,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": [
@@ -160,21 +160,21 @@
         {
           "ticker": "6271",
           "name": "同欣電",
-          "price": 204.25,
-          "change_pct": 3.16,
-          "market_cap": 42700101402.0,
-          "weight": 0.01291791839605755,
+          "price": 204.0,
+          "change_pct": 3.03,
+          "market_cap": 42647836896.0,
+          "weight": 0.012929382819649608,
           "shares_source": "master",
-          "quote_source": "mis_book",
+          "quote_source": "mis_trade",
           "tags": []
         },
         {
           "ticker": "8150",
           "name": "南茂",
-          "price": 69.9,
-          "change_pct": 0.72,
-          "market_cap": 49246166507.4,
-          "weight": 0.014898277506934891,
+          "price": 69.65,
+          "change_pct": 0.36,
+          "market_cap": 49070035725.9,
+          "weight": 0.014876376460104814,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": [
@@ -184,21 +184,21 @@
         {
           "ticker": "3374",
           "name": "精材",
-          "price": 317.25,
-          "change_pct": -2.68,
-          "market_cap": 86090329251.0,
-          "weight": 0.026044618430392182,
+          "price": 315.5,
+          "change_pct": -3.22,
+          "market_cap": 85615441698.0,
+          "weight": 0.025955708461515355,
           "shares_source": "master",
-          "quote_source": "mis_book",
+          "quote_source": "mis_trade",
           "tags": []
         },
         {
           "ticker": "6525",
           "name": "捷敏-KY",
-          "price": 96.19999999999999,
-          "change_pct": 2.23,
-          "market_cap": 12414358340.8,
-          "weight": 0.003755674172201367,
+          "price": 95.9,
+          "change_pct": 1.91,
+          "market_cap": 12375644125.6,
+          "weight": 0.0037518770513455457,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -206,10 +206,10 @@
         {
           "ticker": "3265",
           "name": "台星科",
-          "price": 122.25,
-          "change_pct": 0.62,
-          "market_cap": 16657987812.75,
-          "weight": 0.005039485156762337,
+          "price": 121.75,
+          "change_pct": 0.21,
+          "market_cap": 16589856983.25,
+          "weight": 0.005029483966156196,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": [
@@ -220,17 +220,17 @@
     },
     {
       "name": "光通訊元件／模組",
-      "change_pct": 7.71,
+      "change_pct": 7.63,
       "complete": true,
       "missing": [],
       "stocks": [
         {
           "ticker": "2455",
           "name": "全新",
-          "price": 332.25,
-          "change_pct": 5.98,
-          "market_cap": 62125248936.75,
-          "weight": 0.09545402404030828,
+          "price": 332.75,
+          "change_pct": 6.14,
+          "market_cap": 62218740658.25,
+          "weight": 0.09568228005621776,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -241,9 +241,9 @@
           "price": 1655.0,
           "change_pct": 9.97,
           "market_cap": 168593201620.0,
-          "weight": 0.2590395981648665,
+          "weight": 0.2592688595480317,
           "shares_source": "master",
-          "quote_source": "mis_book",
+          "quote_source": "mis_trade",
           "tags": []
         },
         {
@@ -252,7 +252,7 @@
           "price": 578.0,
           "change_pct": 9.89,
           "market_cap": 245037541952.0,
-          "weight": 0.37649457862257485,
+          "weight": 0.37682779280473344,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -263,7 +263,7 @@
           "price": 128.75,
           "change_pct": 3.0,
           "market_cap": 16384685345.0,
-          "weight": 0.025174694276184167,
+          "weight": 0.0251969749825758,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -271,10 +271,10 @@
         {
           "ticker": "3450",
           "name": "聯鈞",
-          "price": 291.75,
-          "change_pct": 3.83,
-          "market_cap": 42502543198.5,
-          "weight": 0.06530418549106097,
+          "price": 290.25,
+          "change_pct": 3.29,
+          "market_cap": 42284021125.5,
+          "weight": 0.06502593122955881,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -282,10 +282,10 @@
         {
           "ticker": "4908",
           "name": "前鼎",
-          "price": 139.75,
-          "change_pct": 7.5,
-          "market_cap": 10930812753.25,
-          "weight": 0.016794943781893158,
+          "price": 138.75,
+          "change_pct": 6.73,
+          "market_cap": 10852595846.25,
+          "weight": 0.016689523190472188,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -293,10 +293,10 @@
         {
           "ticker": "4971",
           "name": "IET-KY",
-          "price": 309.5,
-          "change_pct": 5.09,
-          "market_cap": 14642365458.5,
-          "weight": 0.022497659621543174,
+          "price": 308.25,
+          "change_pct": 4.67,
+          "market_cap": 14583228279.75,
+          "weight": 0.022426627694878853,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -304,10 +304,10 @@
         {
           "ticker": "4977",
           "name": "眾達-KY",
-          "price": 127.25,
-          "change_pct": 3.46,
-          "market_cap": 11578457267.25,
-          "weight": 0.01779003476449621,
+          "price": 126.75,
+          "change_pct": 3.05,
+          "market_cap": 11532962346.75,
+          "weight": 0.017735815952958017,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -315,10 +315,10 @@
         {
           "ticker": "4979",
           "name": "華星光",
-          "price": 317.75,
-          "change_pct": 1.36,
-          "market_cap": 45375344079.25,
-          "weight": 0.06971817833659973,
+          "price": 316.75,
+          "change_pct": 1.04,
+          "market_cap": 45232542052.25,
+          "weight": 0.06956027573862762,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -326,10 +326,10 @@
         {
           "ticker": "4991",
           "name": "環宇-KY",
-          "price": 260.0,
-          "change_pct": 2.16,
-          "market_cap": 31578483300.0,
-          "weight": 0.04851961731603747,
+          "price": 259.0,
+          "change_pct": 1.77,
+          "market_cap": 31457027595.0,
+          "weight": 0.04837578022694775,
           "shares_source": "master",
           "quote_source": "mis_trade",
           "tags": []
@@ -337,10 +337,10 @@
         {
           "ticker": "6530",
           "name": "創威",
-          "price": 61.95,
-          "change_pct": 3.94,
-          "market_cap": 2090812500.0,
-          "weight": 0.0032124855844355127,
+          "price": 61.85,
+          "change_pct": 3.78,
+          "market_cap": 2087437500.0,
+          "weight": 0.003210138574998101,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -349,17 +349,17 @@
     },
     {
       "name": "光纖連接／精密光學",
-      "change_pct": 2.52,
+      "change_pct": 2.28,
       "complete": true,
       "missing": [],
       "stocks": [
         {
           "ticker": "3008",
           "name": "大立光",
-          "price": 4247.5,
-          "change_pct": 3.47,
-          "market_cap": 555565341757.5,
-          "weight": 0.5822463204834967,
+          "price": 4237.5,
+          "change_pct": 3.23,
+          "market_cap": 554257359787.5,
+          "weight": 0.5822723258524723,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -367,10 +367,10 @@
         {
           "ticker": "3163",
           "name": "波若威",
-          "price": 399.25,
-          "change_pct": 6.75,
-          "market_cap": 37783171472.5,
-          "weight": 0.03959770509885872,
+          "price": 397.75,
+          "change_pct": 6.35,
+          "market_cap": 37641218417.5,
+          "weight": 0.03954379569137647,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -378,10 +378,10 @@
         {
           "ticker": "3363",
           "name": "上詮",
-          "price": 275.25,
-          "change_pct": 0.82,
-          "market_cap": 31279566066.75,
-          "weight": 0.032781764591491035,
+          "price": 274.5,
+          "change_pct": 0.55,
+          "market_cap": 31194335641.5,
+          "weight": 0.03277105490193712,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -389,21 +389,21 @@
         {
           "ticker": "3406",
           "name": "玉晶光",
-          "price": 689.5,
-          "change_pct": -1.78,
-          "market_cap": 81552338318.5,
-          "weight": 0.08546888249465011,
+          "price": 688.0,
+          "change_pct": -1.99,
+          "market_cap": 81374922064.0,
+          "weight": 0.08548802158339432,
           "shares_source": "master",
-          "quote_source": "mis_book",
+          "quote_source": "mis_trade",
           "tags": []
         },
         {
           "ticker": "6426",
           "name": "統新",
-          "price": 260.0,
-          "change_pct": 5.26,
-          "market_cap": 10012340000.0,
-          "weight": 0.010493181784860745,
+          "price": 258.5,
+          "change_pct": 4.66,
+          "market_cap": 9954576500.0,
+          "weight": 0.010457731068746893,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -411,10 +411,10 @@
         {
           "ticker": "6442",
           "name": "光聖",
-          "price": 989.5,
-          "change_pct": -1.54,
-          "market_cap": 81002995204.0,
-          "weight": 0.08489315722336387,
+          "price": 987.5,
+          "change_pct": -1.74,
+          "market_cap": 80839270100.0,
+          "weight": 0.0849252950639931,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -422,10 +422,10 @@
         {
           "ticker": "6456",
           "name": "GIS-KY",
-          "price": 63.3,
-          "change_pct": 2.26,
-          "market_cap": 21391589340.0,
-          "weight": 0.022418918615599276,
+          "price": 63.25,
+          "change_pct": 2.18,
+          "market_cap": 21374692350.0,
+          "weight": 0.02245507724748527,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -433,10 +433,10 @@
         {
           "ticker": "6588",
           "name": "東典光電",
-          "price": 79.25,
-          "change_pct": 8.27,
-          "market_cap": 2750040381.25,
-          "weight": 0.0028821108388412697,
+          "price": 78.80000000000001,
+          "change_pct": 7.65,
+          "market_cap": 2734425010.0000005,
+          "weight": 0.0028726366593531667,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -447,7 +447,7 @@
           "price": 277.75,
           "change_pct": 1.0,
           "market_cap": 20629610721.5,
-          "weight": 0.021620346038150093,
+          "weight": 0.021672335430682012,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -455,10 +455,10 @@
         {
           "ticker": "6789",
           "name": "采鈺",
-          "price": 330.75,
-          "change_pct": 2.56,
-          "market_cap": 105310277084.25,
-          "weight": 0.11036779426778255,
+          "price": 329.75,
+          "change_pct": 2.25,
+          "market_cap": 104991878665.25,
+          "weight": 0.11029869844123343,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -466,10 +466,10 @@
         {
           "ticker": "7772",
           "name": "耀穎",
-          "price": 79.85,
-          "change_pct": 3.43,
-          "market_cap": 2115913209.9999998,
-          "weight": 0.002217529763623511,
+          "price": 79.69999999999999,
+          "change_pct": 3.24,
+          "market_cap": 2111938419.9999998,
+          "weight": 0.0022186864534231286,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -480,16 +480,16 @@
           "price": 45.4,
           "change_pct": 9.93,
           "market_cap": 4782604615.599999,
-          "weight": 0.005012288799282169,
+          "weight": 0.005024341605902813,
           "shares_source": "master",
-          "quote_source": "mis_book",
+          "quote_source": "mis_trade",
           "tags": []
         }
       ]
     },
     {
       "name": "光通封裝／設備／檢測",
-      "change_pct": 3.63,
+      "change_pct": 3.41,
       "complete": true,
       "missing": [],
       "stocks": [
@@ -499,7 +499,7 @@
           "price": 124.5,
           "change_pct": 9.69,
           "market_cap": 14314377291.0,
-          "weight": 0.06775124124915428,
+          "weight": 0.06789686838762443,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -507,10 +507,10 @@
         {
           "ticker": "6187",
           "name": "萬潤",
-          "price": 748.5,
-          "change_pct": 2.25,
-          "market_cap": 73549660141.5,
-          "weight": 0.34811718782717344,
+          "price": 749.0,
+          "change_pct": 2.32,
+          "market_cap": 73598791511.0,
+          "weight": 0.3490984874244207,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -518,10 +518,10 @@
         {
           "ticker": "6278",
           "name": "台表科",
-          "price": 179.25,
-          "change_pct": 4.52,
-          "market_cap": 52412404775.25,
-          "weight": 0.24807264809269367,
+          "price": 178.5,
+          "change_pct": 4.08,
+          "market_cap": 52193106010.5,
+          "weight": 0.24756567313370584,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -529,10 +529,10 @@
         {
           "ticker": "6451",
           "name": "訊芯-KY",
-          "price": 223.75,
-          "change_pct": 2.17,
-          "market_cap": 26369743223.75,
-          "weight": 0.12481037760223289,
+          "price": 222.75,
+          "change_pct": 1.71,
+          "market_cap": 26251889622.75,
+          "weight": 0.12451963912974244,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -540,10 +540,10 @@
         {
           "ticker": "6830",
           "name": "汎銓",
-          "price": 362.0,
-          "change_pct": 1.69,
-          "market_cap": 19697728630.0,
-          "weight": 0.09323112960775341,
+          "price": 360.25,
+          "change_pct": 1.19,
+          "market_cap": 19602504803.75,
+          "weight": 0.09297985247076085,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -551,10 +551,10 @@
         {
           "ticker": "3498",
           "name": "陽程",
-          "price": 166.25,
-          "change_pct": 5.56,
-          "market_cap": 10186637580.0,
-          "weight": 0.04821427619028944,
+          "price": 165.75,
+          "change_pct": 5.24,
+          "market_cap": 10156001076.0,
+          "weight": 0.048172592798381625,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -565,7 +565,7 @@
           "price": 487.0,
           "change_pct": 3.51,
           "market_cap": 6814406427.0,
-          "weight": 0.03225320140861058,
+          "weight": 0.0323225276872298,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -573,29 +573,29 @@
         {
           "ticker": "6706",
           "name": "惠特",
-          "price": 101.0,
-          "change_pct": 6.99,
-          "market_cap": 7933492733.0,
-          "weight": 0.03754993802209229,
+          "price": 100.5,
+          "change_pct": 6.46,
+          "market_cap": 7894218016.5,
+          "weight": 0.03744435896813431,
           "shares_source": "master",
-          "quote_source": "mis_book",
+          "quote_source": "mis_trade",
           "tags": []
         }
       ]
     },
     {
       "name": "IP",
-      "change_pct": 1.26,
+      "change_pct": 1.04,
       "complete": true,
       "missing": [],
       "stocks": [
         {
           "ticker": "8227",
           "name": "巨有科技",
-          "price": 188.5,
-          "change_pct": -8.27,
-          "market_cap": 7453855500.0,
-          "weight": 0.0009808534848116221,
+          "price": 187.25,
+          "change_pct": -8.88,
+          "market_cap": 7404426750.0,
+          "weight": 0.0009764550023845766,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -603,10 +603,10 @@
         {
           "ticker": "6643",
           "name": "M31",
-          "price": 339.5,
-          "change_pct": -1.59,
-          "market_cap": 14467167820.0,
-          "weight": 0.0019037358547669134,
+          "price": 338.25,
+          "change_pct": -1.96,
+          "market_cap": 14413901370.0,
+          "weight": 0.0019008258939983977,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -614,10 +614,10 @@
         {
           "ticker": "6533",
           "name": "晶心科",
-          "price": 230.25,
-          "change_pct": -2.02,
-          "market_cap": 13228072257.75,
-          "weight": 0.0017406831634117445,
+          "price": 229.25,
+          "change_pct": -2.45,
+          "market_cap": 13170621346.75,
+          "weight": 0.0017368689748395614,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -625,10 +625,10 @@
         {
           "ticker": "6695",
           "name": "芯鼎",
-          "price": 46.575,
-          "change_pct": 1.03,
-          "market_cap": 5217222048.75,
-          "weight": 0.0006865346970507368,
+          "price": 46.375,
+          "change_pct": 0.6,
+          "market_cap": 5194818518.75,
+          "weight": 0.0006850640434944506,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -636,10 +636,10 @@
         {
           "ticker": "3661",
           "name": "世芯-KY",
-          "price": 4120.0,
-          "change_pct": 0.86,
-          "market_cap": 356007815680.0,
-          "weight": 0.046847099012035,
+          "price": 4117.5,
+          "change_pct": 0.8,
+          "market_cap": 355791791520.0,
+          "weight": 0.046919861100263346,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -647,10 +647,10 @@
         {
           "ticker": "3443",
           "name": "創意",
-          "price": 6435.0,
-          "change_pct": -0.39,
-          "market_cap": 862366647285.0,
-          "weight": 0.11347890111027874,
+          "price": 6430.0,
+          "change_pct": -0.46,
+          "market_cap": 861696587730.0,
+          "weight": 0.11363579815637702,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -658,10 +658,10 @@
         {
           "ticker": "3228",
           "name": "金麗科",
-          "price": 104.5,
-          "change_pct": 1.46,
-          "market_cap": 7517468227.5,
-          "weight": 0.0009892242890815394,
+          "price": 104.25,
+          "change_pct": 1.21,
+          "market_cap": 7499483853.75,
+          "weight": 0.0009889906094751426,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -672,7 +672,7 @@
           "price": 178.25,
           "change_pct": -0.14,
           "market_cap": 46443093292.25,
-          "weight": 0.006111450631305461,
+          "weight": 0.006124659248122224,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -680,10 +680,10 @@
         {
           "ticker": "3529",
           "name": "力旺",
-          "price": 2892.5,
-          "change_pct": 1.49,
-          "market_cap": 216030678110.0,
-          "weight": 0.028427495468675415,
+          "price": 2902.5,
+          "change_pct": 1.84,
+          "market_cap": 216777543030.0,
+          "weight": 0.028587427959400273,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -691,10 +691,10 @@
         {
           "ticker": "2454",
           "name": "聯發科",
-          "price": 3782.5,
-          "change_pct": 1.54,
-          "market_cap": 6070624678227.5,
-          "weight": 0.7988340222885828,
+          "price": 3772.5,
+          "change_pct": 1.28,
+          "market_cap": 6054575439157.5,
+          "weight": 0.798444049011645,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -703,17 +703,17 @@
     },
     {
       "name": "IC 設計",
-      "change_pct": 3.43,
+      "change_pct": 2.95,
       "complete": true,
       "missing": [],
       "stocks": [
         {
           "ticker": "2379",
           "name": "瑞昱",
-          "price": 727.5,
-          "change_pct": 5.13,
-          "market_cap": 375035446327.5,
-          "weight": 0.3471272618478152,
+          "price": 727.0,
+          "change_pct": 5.06,
+          "market_cap": 374777690007.0,
+          "weight": 0.348543142370594,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -721,10 +721,10 @@
         {
           "ticker": "6531",
           "name": "愛普*",
-          "price": 500.5,
-          "change_pct": -0.69,
-          "market_cap": 89084689193.5,
-          "weight": 0.08245547063649857,
+          "price": 498.25,
+          "change_pct": -1.14,
+          "market_cap": 88684208572.75,
+          "weight": 0.08247628810033521,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -735,7 +735,7 @@
           "price": 1147.5,
           "change_pct": 3.38,
           "market_cap": 85093435102.5,
-          "weight": 0.07876122488582396,
+          "weight": 0.07913686982055841,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -746,18 +746,18 @@
           "price": 383.0,
           "change_pct": 3.93,
           "market_cap": 30240832804.0,
-          "weight": 0.02799046754125537,
+          "weight": 0.02812396568539881,
           "shares_source": "master",
-          "quote_source": "mis_book",
+          "quote_source": "mis_trade",
           "tags": []
         },
         {
           "ticker": "5274",
           "name": "信驊",
-          "price": 11285.0,
-          "change_pct": 3.01,
-          "market_cap": 469263624605.0,
-          "weight": 0.4343434699014216,
+          "price": 11177.5,
+          "change_pct": 2.03,
+          "market_cap": 464793457157.5,
+          "weight": 0.4322577795597739,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -768,7 +768,7 @@
           "price": 104.25,
           "change_pct": 0.72,
           "market_cap": 31679530866.0,
-          "weight": 0.02932210518718526,
+          "weight": 0.029461954463339667,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -777,28 +777,28 @@
     },
     {
       "name": "記憶體",
-      "change_pct": -1.7,
+      "change_pct": -2.12,
       "complete": true,
       "missing": [],
       "stocks": [
         {
           "ticker": "2337",
           "name": "旺宏",
-          "price": 67.85,
-          "change_pct": 1.42,
-          "market_cap": 134767807153.74998,
-          "weight": 0.0476529856324022,
+          "price": 67.7,
+          "change_pct": 1.2,
+          "market_cap": 134469868007.5,
+          "weight": 0.047753125906467506,
           "shares_source": "master",
-          "quote_source": "mis_book",
+          "quote_source": "mis_trade",
           "tags": []
         },
         {
           "ticker": "2344",
           "name": "華邦電",
-          "price": 110.25,
-          "change_pct": -4.96,
-          "market_cap": 520434110920.5,
-          "weight": 0.18402198369239045,
+          "price": 109.75,
+          "change_pct": -5.39,
+          "market_cap": 518073865519.5,
+          "weight": 0.18397910919064153,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -806,10 +806,10 @@
         {
           "ticker": "2408",
           "name": "南亞科",
-          "price": 329.75,
-          "change_pct": -1.27,
-          "market_cap": 1137705393546.5,
-          "weight": 0.4022849367188008,
+          "price": 327.75,
+          "change_pct": -1.87,
+          "market_cap": 1130804981758.5,
+          "weight": 0.40157303245484366,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -817,10 +817,10 @@
         {
           "ticker": "2451",
           "name": "創見",
-          "price": 225.75,
-          "change_pct": -0.99,
-          "market_cap": 97364772881.25,
-          "weight": 0.034427525543389445,
+          "price": 224.25,
+          "change_pct": -1.64,
+          "market_cap": 96717830868.75,
+          "weight": 0.03434657015219386,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -828,10 +828,10 @@
         {
           "ticker": "3006",
           "name": "晶豪科",
-          "price": 201.25,
-          "change_pct": 0.63,
-          "market_cap": 59998228001.25,
-          "weight": 0.02121496785691079,
+          "price": 200.75,
+          "change_pct": 0.37,
+          "market_cap": 59849164080.75,
+          "weight": 0.021253718101258822,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -839,10 +839,10 @@
         {
           "ticker": "3260",
           "name": "威剛",
-          "price": 272.75,
-          "change_pct": 1.39,
-          "market_cap": 97225397259.5,
-          "weight": 0.034378243265662814,
+          "price": 271.75,
+          "change_pct": 1.02,
+          "market_cap": 96868933841.5,
+          "weight": 0.03440023004931052,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -850,21 +850,21 @@
         {
           "ticker": "4967",
           "name": "十銓",
-          "price": 225.25,
-          "change_pct": 0.33,
-          "market_cap": 22202080248.5,
-          "weight": 0.007850505498573529,
+          "price": 225.0,
+          "change_pct": 0.22,
+          "market_cap": 22177438650.0,
+          "weight": 0.0078756827520448,
           "shares_source": "master",
-          "quote_source": "mis_book",
+          "quote_source": "mis_trade",
           "tags": []
         },
         {
           "ticker": "5289",
           "name": "宜鼎",
-          "price": 804.5,
-          "change_pct": 0.06,
-          "market_cap": 79114796289.5,
-          "weight": 0.027974457183182467,
+          "price": 801.5,
+          "change_pct": -0.31,
+          "market_cap": 78819775296.5,
+          "weight": 0.02799058785008484,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -872,10 +872,10 @@
         {
           "ticker": "5351",
           "name": "鈺創",
-          "price": 91.05,
-          "change_pct": -0.49,
-          "market_cap": 29957342110.05,
-          "weight": 0.010592713670309561,
+          "price": 90.95,
+          "change_pct": -0.6,
+          "market_cap": 29924440031.95,
+          "weight": 0.010626808620400696,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -886,7 +886,7 @@
           "price": 50.95,
           "change_pct": 2.83,
           "market_cap": 240436468948.80002,
-          "weight": 0.08501671016470104,
+          "weight": 0.08538413210592377,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -894,10 +894,10 @@
         {
           "ticker": "8088",
           "name": "品安",
-          "price": 30.45,
-          "change_pct": 2.87,
-          "market_cap": 1855067257.05,
-          "weight": 0.0006559392425706887,
+          "price": 30.424999999999997,
+          "change_pct": 2.79,
+          "market_cap": 1853544213.3249998,
+          "weight": 0.0006582331901090007,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -905,10 +905,10 @@
         {
           "ticker": "8096",
           "name": "擎亞",
-          "price": 56.650000000000006,
-          "change_pct": 0.8,
-          "market_cap": 8460284688.900001,
-          "weight": 0.0029914994778110554,
+          "price": 56.45,
+          "change_pct": 0.44,
+          "market_cap": 8430416075.700001,
+          "weight": 0.0029938210416355594,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -916,10 +916,10 @@
         {
           "ticker": "8271",
           "name": "宇瞻",
-          "price": 144.0,
-          "change_pct": 0.7,
-          "market_cap": 18664454304.0,
-          "weight": 0.006599624877552895,
+          "price": 144.25,
+          "change_pct": 0.87,
+          "market_cap": 18696857870.5,
+          "weight": 0.006639654081429729,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -927,10 +927,10 @@
         {
           "ticker": "8299",
           "name": "群聯",
-          "price": 1667.5,
-          "change_pct": -4.71,
-          "market_cap": 369249944372.5,
-          "weight": 0.130564284346289,
+          "price": 1662.5,
+          "change_pct": -5.0,
+          "market_cap": 368142748137.5,
+          "weight": 0.13073536297650323,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -941,7 +941,7 @@
           "price": 104.25,
           "change_pct": -0.24,
           "market_cap": 10672214280.0,
-          "weight": 0.0037736228294533514,
+          "weight": 0.0037899315271523576,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -950,28 +950,28 @@
     },
     {
       "name": "半導體設備",
-      "change_pct": -0.65,
+      "change_pct": -0.71,
       "complete": true,
       "missing": [],
       "stocks": [
         {
           "ticker": "2360",
           "name": "致茂",
-          "price": 1135.0,
-          "change_pct": -2.16,
-          "market_cap": 482653917170.0,
-          "weight": 0.32982642406304274,
+          "price": 1137.5,
+          "change_pct": -1.94,
+          "market_cap": 483717031525.0,
+          "weight": 0.3307407164355209,
           "shares_source": "master",
-          "quote_source": "mis_trade",
+          "quote_source": "mis_book",
           "tags": []
         },
         {
           "ticker": "2467",
           "name": "志聖",
-          "price": 256.25,
-          "change_pct": 2.91,
-          "market_cap": 41466330412.5,
-          "weight": 0.02833643526434755,
+          "price": 255.5,
+          "change_pct": 2.61,
+          "market_cap": 41344965543.0,
+          "weight": 0.028269551480506444,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -982,7 +982,7 @@
           "price": 1457.5,
           "change_pct": -0.51,
           "market_cap": 43479590522.5,
-          "weight": 0.029712216873421668,
+          "weight": 0.02972909776279297,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -990,10 +990,10 @@
         {
           "ticker": "3413",
           "name": "京鼎",
-          "price": 242.25,
-          "change_pct": 3.09,
-          "market_cap": 26871438322.5,
-          "weight": 0.018362868498628792,
+          "price": 241.5,
+          "change_pct": 2.77,
+          "market_cap": 26788245015.0,
+          "weight": 0.018316418010709348,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1001,10 +1001,10 @@
         {
           "ticker": "3455",
           "name": "由田",
-          "price": 140.25,
-          "change_pct": 2.0,
-          "market_cap": 8394067687.5,
-          "weight": 0.005736170846689949,
+          "price": 139.75,
+          "change_pct": 1.64,
+          "market_cap": 8364142312.5,
+          "weight": 0.005718968406143314,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1012,10 +1012,10 @@
         {
           "ticker": "3563",
           "name": "牧德",
-          "price": 568.0,
-          "change_pct": 5.58,
-          "market_cap": 36329767344.0,
-          "weight": 0.024826313065834608,
+          "price": 566.5,
+          "change_pct": 5.3,
+          "market_cap": 36233826057.0,
+          "weight": 0.024774818350949163,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1023,10 +1023,10 @@
         {
           "ticker": "3580",
           "name": "友威科",
-          "price": 76.9,
-          "change_pct": 4.63,
-          "market_cap": 3035293523.3,
-          "weight": 0.0020741984539185644,
+          "price": 76.69999999999999,
+          "change_pct": 4.35,
+          "market_cap": 3027399391.8999996,
+          "weight": 0.0020699793030994748,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1034,10 +1034,10 @@
         {
           "ticker": "3583",
           "name": "辛耘",
-          "price": 419.0,
-          "change_pct": -0.36,
-          "market_cap": 35136771836.0,
-          "weight": 0.024011067548644863,
+          "price": 416.5,
+          "change_pct": -0.95,
+          "market_cap": 34927125226.0,
+          "weight": 0.023881363829305977,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1045,10 +1045,10 @@
         {
           "ticker": "5443",
           "name": "均豪",
-          "price": 75.80000000000001,
-          "change_pct": 3.55,
-          "market_cap": 12487795615.200003,
-          "weight": 0.008533661129991077,
+          "price": 75.65,
+          "change_pct": 3.35,
+          "market_cap": 12463083618.6,
+          "weight": 0.008521612712325032,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1056,10 +1056,10 @@
         {
           "ticker": "6187",
           "name": "萬潤",
-          "price": 748.5,
-          "change_pct": 2.25,
-          "market_cap": 73549660141.5,
-          "weight": 0.05026090234129126,
+          "price": 749.0,
+          "change_pct": 2.32,
+          "market_cap": 73598791511.0,
+          "weight": 0.050323051384802434,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1067,10 +1067,10 @@
         {
           "ticker": "6640",
           "name": "均華",
-          "price": 706.0,
-          "change_pct": 0.14,
-          "market_cap": 20411519000.0,
-          "weight": 0.01394841745186463,
+          "price": 705.5,
+          "change_pct": 0.07,
+          "market_cap": 20397063250.0,
+          "weight": 0.013946458100136118,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1081,7 +1081,7 @@
           "price": 187.25,
           "change_pct": 5.49,
           "market_cap": 12668447996.75,
-          "weight": 0.008657111757626035,
+          "weight": 0.008662030264598372,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1089,10 +1089,10 @@
         {
           "ticker": "7734",
           "name": "印能科技",
-          "price": 1537.5,
-          "change_pct": -3.0,
-          "market_cap": 43050000000.0,
-          "weight": 0.029418651855492594,
+          "price": 1535.0,
+          "change_pct": -3.15,
+          "market_cap": 42980000000.0,
+          "weight": 0.029387503573282805,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1100,10 +1100,10 @@
         {
           "ticker": "7769",
           "name": "鴻勁",
-          "price": 3005.0,
-          "change_pct": -1.15,
-          "market_cap": 540689650000.0,
-          "weight": 0.3694857276473436,
+          "price": 3000.0,
+          "change_pct": -1.32,
+          "market_cap": 539790000000.0,
+          "weight": 0.36908051544491216,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1111,10 +1111,10 @@
         {
           "ticker": "7822",
           "name": "倍利科",
-          "price": 502.5,
-          "change_pct": 2.03,
-          "market_cap": 22894283407.5,
-          "weight": 0.01564503955972644,
+          "price": 500.5,
+          "change_pct": 1.62,
+          "market_cap": 22803161881.5,
+          "weight": 0.015591624040826604,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1122,10 +1122,10 @@
         {
           "ticker": "3030",
           "name": "德律",
-          "price": 214.75,
-          "change_pct": 2.75,
-          "market_cap": 50727386000.0,
-          "weight": 0.03466507104002762,
+          "price": 213.5,
+          "change_pct": 2.15,
+          "market_cap": 50432116000.0,
+          "weight": 0.03448287550391375,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1136,7 +1136,7 @@
           "price": 160.75,
           "change_pct": -2.58,
           "market_cap": 9511416750.0,
-          "weight": 0.006499722602108034,
+          "weight": 0.006503415396175126,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1145,17 +1145,17 @@
     },
     {
       "name": "散熱",
-      "change_pct": 0.67,
+      "change_pct": 0.3,
       "complete": true,
       "missing": [],
       "stocks": [
         {
           "ticker": "2308",
           "name": "台達電",
-          "price": 1077.5,
-          "change_pct": -0.23,
-          "market_cap": 2798852936997.5,
-          "weight": 0.5671781319249963,
+          "price": 1072.5,
+          "change_pct": -0.69,
+          "market_cap": 2785865220352.5,
+          "weight": 0.5666577339189859,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1166,7 +1166,7 @@
           "price": 122.25,
           "change_pct": 2.3,
           "market_cap": 35078863535.25,
-          "weight": 0.007108613684904281,
+          "weight": 0.007135201363698045,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1174,21 +1174,21 @@
         {
           "ticker": "3017",
           "name": "奇鋐",
-          "price": 2610.0,
-          "change_pct": 1.56,
-          "market_cap": 1029589164270.0,
-          "weight": 0.20864278044823845,
+          "price": 2597.5,
+          "change_pct": 1.07,
+          "market_cap": 1024658181682.5,
+          "weight": 0.20842016298271812,
           "shares_source": "master",
-          "quote_source": "mis_trade",
+          "quote_source": "mis_book",
           "tags": []
         },
         {
           "ticker": "3324",
           "name": "雙鴻",
-          "price": 857.5,
-          "change_pct": -0.75,
-          "market_cap": 80314653072.5,
-          "weight": 0.016275494254704176,
+          "price": 853.5,
+          "change_pct": -1.22,
+          "market_cap": 79940007460.5,
+          "weight": 0.016260163322367065,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1199,7 +1199,7 @@
           "price": 43.525000000000006,
           "change_pct": 2.9,
           "market_cap": 3826201837.0250006,
-          "weight": 0.0007753669303610744,
+          "weight": 0.0007782669623230764,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1207,10 +1207,10 @@
         {
           "ticker": "3483",
           "name": "力致",
-          "price": 50.650000000000006,
-          "change_pct": 2.12,
-          "market_cap": 5016844867.05,
-          "weight": 0.001016646734895406,
+          "price": 50.4,
+          "change_pct": 1.61,
+          "market_cap": 4992082552.8,
+          "weight": 0.001015412434973513,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1218,10 +1218,10 @@
         {
           "ticker": "3653",
           "name": "健策",
-          "price": 4780.0,
-          "change_pct": 4.14,
-          "market_cap": 703633007240.0,
-          "weight": 0.14258886179109992,
+          "price": 4785.0,
+          "change_pct": 4.25,
+          "market_cap": 704369025030.0,
+          "weight": 0.14327188287871367,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1232,7 +1232,7 @@
           "price": 82.65,
           "change_pct": 0.79,
           "market_cap": 7136281679.400001,
-          "weight": 0.0014461434748174779,
+          "weight": 0.0014515523491637932,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1240,10 +1240,10 @@
         {
           "ticker": "6805",
           "name": "富世達",
-          "price": 1597.5,
-          "change_pct": -6.58,
-          "market_cap": 109514848860.0,
-          "weight": 0.02219281569723954,
+          "price": 1587.5,
+          "change_pct": -7.16,
+          "market_cap": 108829309900.0,
+          "weight": 0.022136379635802332,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1254,7 +1254,7 @@
           "price": 240.25,
           "change_pct": -0.93,
           "market_cap": 16216875000.0,
-          "weight": 0.0032862951627706015,
+          "weight": 0.003298586583303805,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1265,7 +1265,7 @@
           "price": 1200.0,
           "change_pct": 0.84,
           "market_cap": 112352727600.0,
-          "weight": 0.02276790227685439,
+          "weight": 0.022853058919116483,
           "shares_source": "master",
           "quote_source": "mis_trade",
           "tags": []
@@ -1273,10 +1273,10 @@
         {
           "ticker": "2486",
           "name": "一詮",
-          "price": 137.75,
-          "change_pct": 0.55,
-          "market_cap": 33165848477.5,
-          "weight": 0.006720947619118416,
+          "price": 137.25,
+          "change_pct": 0.18,
+          "market_cap": 33045464272.5,
+          "weight": 0.006721598648834238,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1285,17 +1285,17 @@
     },
     {
       "name": "成熟晶圓製程",
-      "change_pct": 1.98,
+      "change_pct": 1.82,
       "complete": true,
       "missing": [],
       "stocks": [
         {
           "ticker": "2303",
           "name": "聯電",
-          "price": 88.75,
-          "change_pct": 1.89,
-          "market_cap": 1115544942600.0,
-          "weight": 0.7073057276548192,
+          "price": 88.55,
+          "change_pct": 1.66,
+          "market_cap": 1113031038504.0,
+          "weight": 0.706838449133002,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1306,7 +1306,7 @@
           "price": 117.75,
           "change_pct": 1.51,
           "market_cap": 221193633108.0,
-          "weight": 0.1402467239494857,
+          "weight": 0.14047062406660019,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1317,7 +1317,7 @@
           "price": 50.95,
           "change_pct": 2.83,
           "market_cap": 240436468948.80002,
-          "weight": 0.15244754839569505,
+          "weight": 0.15269092680039778,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1326,28 +1326,28 @@
     },
     {
       "name": "連接線材",
-      "change_pct": -1.99,
+      "change_pct": -2.27,
       "complete": true,
       "missing": [],
       "stocks": [
         {
           "ticker": "3605",
           "name": "宏致",
-          "price": 111.75,
-          "change_pct": -0.67,
-          "market_cap": 19586460383.25,
-          "weight": 0.03577987769382942,
+          "price": 111.0,
+          "change_pct": -1.33,
+          "market_cap": 19455007629.0,
+          "weight": 0.03563958414547693,
           "shares_source": "master",
-          "quote_source": "mis_book",
+          "quote_source": "mis_trade",
           "tags": []
         },
         {
           "ticker": "3665",
           "name": "貿聯-KY",
-          "price": 1427.5,
-          "change_pct": -4.83,
-          "market_cap": 284898173137.5,
-          "weight": 0.5204422642272105,
+          "price": 1422.5,
+          "change_pct": -5.17,
+          "market_cap": 283900281112.5,
+          "weight": 0.5200762780761539,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1355,10 +1355,10 @@
         {
           "ticker": "8103",
           "name": "瀚荃",
-          "price": 75.45,
-          "change_pct": 0.2,
-          "market_cap": 5918046826.95,
-          "weight": 0.010810886066770319,
+          "price": 75.4,
+          "change_pct": 0.13,
+          "market_cap": 5914124993.400001,
+          "weight": 0.010834072099512284,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1369,7 +1369,7 @@
           "price": 100.25,
           "change_pct": 2.51,
           "market_cap": 9032946350.75,
-          "weight": 0.016501078261243713,
+          "weight": 0.016547433837510186,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1380,7 +1380,7 @@
           "price": 1537.5,
           "change_pct": 0.16,
           "market_cap": 173022087412.5,
-          "weight": 0.3160708471472721,
+          "weight": 0.3169587676836505,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1388,10 +1388,10 @@
         {
           "ticker": "6197",
           "name": "佳必琪",
-          "price": 207.25,
-          "change_pct": 6.28,
-          "market_cap": 26145164691.25,
-          "weight": 0.04776109499284264,
+          "price": 204.75,
+          "change_pct": 5.0,
+          "market_cap": 25829782728.75,
+          "weight": 0.047317520125176635,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1399,10 +1399,10 @@
         {
           "ticker": "6290",
           "name": "良維",
-          "price": 169.75,
-          "change_pct": 2.88,
-          "market_cap": 28812642034.75,
-          "weight": 0.052633951610831224,
+          "price": 169.25,
+          "change_pct": 2.58,
+          "market_cap": 28727774164.25,
+          "weight": 0.052626344032519534,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1411,17 +1411,17 @@
     },
     {
       "name": "功率元件／導線架",
-      "change_pct": 1.62,
+      "change_pct": 1.44,
       "complete": true,
       "missing": [],
       "stocks": [
         {
           "ticker": "2351",
           "name": "順德",
-          "price": 117.25,
-          "change_pct": 1.96,
-          "market_cap": 22715318652.25,
-          "weight": 0.1703191393173146,
+          "price": 116.75,
+          "change_pct": 1.52,
+          "market_cap": 22618451621.75,
+          "weight": 0.16989311598328585,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1429,10 +1429,10 @@
         {
           "ticker": "2481",
           "name": "強茂",
-          "price": 92.65,
-          "change_pct": -0.7,
-          "market_cap": 35402947986.55,
-          "weight": 0.26545080536510934,
+          "price": 92.5,
+          "change_pct": -0.86,
+          "market_cap": 35345630747.5,
+          "weight": 0.26549029281531356,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1440,10 +1440,10 @@
         {
           "ticker": "3317",
           "name": "尼克森",
-          "price": 40.95,
-          "change_pct": 6.09,
-          "market_cap": 3685500000.0000005,
-          "weight": 0.027633827091031668,
+          "price": 40.925,
+          "change_pct": 6.02,
+          "market_cap": 3683249999.9999995,
+          "weight": 0.027665855731862084,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1451,10 +1451,10 @@
         {
           "ticker": "3675",
           "name": "德微",
-          "price": 198.75,
-          "change_pct": 3.25,
-          "market_cap": 10545262196.25,
-          "weight": 0.07906822742118175,
+          "price": 198.25,
+          "change_pct": 2.99,
+          "market_cap": 10518733234.75,
+          "weight": 0.07900896114967394,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1462,10 +1462,10 @@
         {
           "ticker": "5285",
           "name": "界霖",
-          "price": 65.44999999999999,
-          "change_pct": 2.75,
-          "market_cap": 6678578606.699999,
-          "weight": 0.05007588832761116,
+          "price": 65.4,
+          "change_pct": 2.67,
+          "market_cap": 6673476560.400001,
+          "weight": 0.05012623084232394,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1476,7 +1476,7 @@
           "price": 71.35,
           "change_pct": 1.35,
           "market_cap": 3654816774.35,
-          "weight": 0.02740376469727038,
+          "weight": 0.02745228632472861,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1484,10 +1484,10 @@
         {
           "ticker": "5425",
           "name": "台半",
-          "price": 67.1,
-          "change_pct": 1.98,
-          "market_cap": 17679876110.6,
-          "weight": 0.13256346206245606,
+          "price": 66.95,
+          "change_pct": 1.75,
+          "market_cap": 17640353287.7,
+          "weight": 0.13250131517452993,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1498,7 +1498,7 @@
           "price": 171.5,
           "change_pct": 3.63,
           "market_cap": 6424612950.0,
-          "weight": 0.04817165741069132,
+          "weight": 0.04825695106434613,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1506,10 +1506,10 @@
         {
           "ticker": "7712",
           "name": "博盛半導體",
-          "price": 115.0,
-          "change_pct": 3.14,
-          "market_cap": 3744615395.0,
-          "weight": 0.028077073490122166,
+          "price": 114.75,
+          "change_pct": 2.91,
+          "market_cap": 3736474926.75,
+          "weight": 0.02806564210118386,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1520,7 +1520,7 @@
           "price": 104.75,
           "change_pct": 1.7,
           "market_cap": 10682304544.75,
-          "weight": 0.08009576902004158,
+          "weight": 0.08023758811345096,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1531,7 +1531,7 @@
           "price": 102.25,
           "change_pct": 2.35,
           "market_cap": 12155315684.25,
-          "weight": 0.09114038579716992,
+          "weight": 0.09130176069930117,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1540,17 +1540,17 @@
     },
     {
       "name": "矽晶圓",
-      "change_pct": 1.47,
+      "change_pct": 1.18,
       "complete": true,
       "missing": [],
       "stocks": [
         {
           "ticker": "3016",
           "name": "嘉晶",
-          "price": 87.95,
-          "change_pct": 0.86,
-          "market_cap": 25992901661.8,
-          "weight": 0.05043485568897064,
+          "price": 87.69999999999999,
+          "change_pct": 0.57,
+          "market_cap": 25919016210.799995,
+          "weight": 0.05043818231568341,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1558,10 +1558,10 @@
         {
           "ticker": "3532",
           "name": "台勝科",
-          "price": 184.5,
-          "change_pct": 0.0,
-          "market_cap": 71558011350.0,
-          "weight": 0.13884629052903708,
+          "price": 183.75,
+          "change_pct": -0.41,
+          "market_cap": 71267125125.0,
+          "weight": 0.13868521169686882,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1569,10 +1569,10 @@
         {
           "ticker": "5483",
           "name": "中美晶",
-          "price": 143.75,
-          "change_pct": 2.68,
-          "market_cap": 92175612331.25,
-          "weight": 0.1788512789551778,
+          "price": 143.0,
+          "change_pct": 2.14,
+          "market_cap": 91694696093.0,
+          "weight": 0.1784370888657725,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1580,10 +1580,10 @@
         {
           "ticker": "6182",
           "name": "合晶",
-          "price": 63.45,
-          "change_pct": 0.87,
-          "market_cap": 39675644253.9,
-          "weight": 0.07698391731513259,
+          "price": 63.25,
+          "change_pct": 0.56,
+          "market_cap": 39550583121.5,
+          "weight": 0.07696509412045452,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1591,10 +1591,10 @@
         {
           "ticker": "6488",
           "name": "環球晶",
-          "price": 541.5,
-          "change_pct": 1.59,
-          "market_cap": 285973582087.5,
-          "weight": 0.554883657511682,
+          "price": 540.5,
+          "change_pct": 1.41,
+          "market_cap": 285445468362.5,
+          "weight": 0.5554744230012207,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1603,17 +1603,17 @@
     },
     {
       "name": "被動元件",
-      "change_pct": -0.11,
+      "change_pct": -0.39,
       "complete": true,
       "missing": [],
       "stocks": [
         {
           "ticker": "2327",
           "name": "國巨",
-          "price": 360.75,
-          "change_pct": 0.07,
-          "market_cap": 744273592666.5,
-          "weight": 0.6795433596303356,
+          "price": 360.25,
+          "change_pct": -0.07,
+          "market_cap": 743242028435.5,
+          "weight": 0.680497992804351,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1621,10 +1621,10 @@
         {
           "ticker": "2375",
           "name": "凱美",
-          "price": 84.75,
-          "change_pct": 1.62,
-          "market_cap": 9210234556.5,
-          "weight": 0.008409211068586032,
+          "price": 84.2,
+          "change_pct": 0.96,
+          "market_cap": 9150463122.800001,
+          "weight": 0.008377986645081137,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1632,10 +1632,10 @@
         {
           "ticker": "2472",
           "name": "立隆電",
-          "price": 142.75,
-          "change_pct": 1.96,
-          "market_cap": 23515940806.75,
-          "weight": 0.021470735463601877,
+          "price": 141.75,
+          "change_pct": 1.25,
+          "market_cap": 23351205669.75,
+          "weight": 0.021379911226596438,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1643,10 +1643,10 @@
         {
           "ticker": "2478",
           "name": "大毅",
-          "price": 86.1,
-          "change_pct": 3.24,
-          "market_cap": 12461368287.9,
-          "weight": 0.011377590385293861,
+          "price": 85.69999999999999,
+          "change_pct": 2.76,
+          "market_cap": 12403475752.3,
+          "weight": 0.011356381946005726,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1654,21 +1654,21 @@
         {
           "ticker": "2492",
           "name": "華新科",
-          "price": 232.75,
-          "change_pct": -0.96,
-          "market_cap": 112931411148.5,
-          "weight": 0.1031096512032686,
+          "price": 231.5,
+          "change_pct": -1.49,
+          "market_cap": 112324905181.0,
+          "weight": 0.10284250566199363,
           "shares_source": "master",
-          "quote_source": "mis_book",
+          "quote_source": "mis_trade",
           "tags": []
         },
         {
           "ticker": "3026",
           "name": "禾伸堂",
-          "price": 395.25,
-          "change_pct": -5.78,
-          "market_cap": 65568148189.5,
-          "weight": 0.059865619503979534,
+          "price": 393.25,
+          "change_pct": -6.26,
+          "market_cap": 65236367553.5,
+          "weight": 0.05972915346492164,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1676,21 +1676,21 @@
         {
           "ticker": "3090",
           "name": "日電貿",
-          "price": 119.5,
-          "change_pct": 3.91,
-          "market_cap": 34364274425.0,
-          "weight": 0.03137557844872655,
+          "price": 118.25,
+          "change_pct": 2.83,
+          "market_cap": 34004815487.5,
+          "weight": 0.031134149845690823,
           "shares_source": "master",
-          "quote_source": "mis_trade",
+          "quote_source": "mis_book",
           "tags": []
         },
         {
           "ticker": "3357",
           "name": "臺慶科",
-          "price": 159.75,
-          "change_pct": 5.45,
-          "market_cap": 19047801793.5,
-          "weight": 0.01739119505497179,
+          "price": 159.0,
+          "change_pct": 4.95,
+          "market_cap": 18958375494.0,
+          "weight": 0.01735792107673817,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1698,10 +1698,10 @@
         {
           "ticker": "3624",
           "name": "光頡",
-          "price": 93.55,
-          "change_pct": 2.24,
-          "market_cap": 10977235769.1,
-          "weight": 0.010022534384517685,
+          "price": 93.35,
+          "change_pct": 2.02,
+          "market_cap": 10953767600.699999,
+          "weight": 0.01002905726632836,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1709,10 +1709,10 @@
         {
           "ticker": "6173",
           "name": "信昌電",
-          "price": 160.75,
-          "change_pct": -1.68,
-          "market_cap": 25869176000.0,
-          "weight": 0.023619307393303535,
+          "price": 159.75,
+          "change_pct": -2.29,
+          "market_cap": 25708248000.0,
+          "weight": 0.0235379734907371,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1720,10 +1720,10 @@
         {
           "ticker": "6449",
           "name": "鈺邦",
-          "price": 125.25,
-          "change_pct": -0.6,
-          "market_cap": 11507721253.5,
-          "weight": 0.010506883005584283,
+          "price": 125.0,
+          "change_pct": -0.79,
+          "market_cap": 11484751750.0,
+          "weight": 0.010515216059810708,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1731,10 +1731,10 @@
         {
           "ticker": "6834",
           "name": "天二科技",
-          "price": 98.35,
-          "change_pct": 0.25,
-          "market_cap": 9684630914.699999,
-          "weight": 0.008842348691933198,
+          "price": 97.55,
+          "change_pct": -0.56,
+          "market_cap": 9605854049.1,
+          "weight": 0.008794933749028929,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1742,10 +1742,10 @@
         {
           "ticker": "8042",
           "name": "金山電",
-          "price": 81.05,
-          "change_pct": -1.04,
-          "market_cap": 10656450271.699999,
-          "weight": 0.009729647928822133,
+          "price": 80.65,
+          "change_pct": -1.53,
+          "market_cap": 10603858290.1,
+          "weight": 0.009708687084857228,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1753,10 +1753,10 @@
         {
           "ticker": "6862",
           "name": "三集瑞-KY",
-          "price": 103.75,
-          "change_pct": 1.72,
-          "market_cap": 5187500000.0,
-          "weight": 0.004736337837075371,
+          "price": 103.5,
+          "change_pct": 1.47,
+          "market_cap": 5175000000.0,
+          "weight": 0.004738129677859203,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1765,17 +1765,17 @@
     },
     {
       "name": "PCB",
-      "change_pct": 1.34,
+      "change_pct": 1.04,
       "complete": true,
       "missing": [],
       "stocks": [
         {
           "ticker": "2313",
           "name": "華通",
-          "price": 222.0,
-          "change_pct": 2.3,
-          "market_cap": 273908170758.0,
-          "weight": 0.1794611853258437,
+          "price": 221.5,
+          "change_pct": 2.07,
+          "market_cap": 273291260463.5,
+          "weight": 0.17959030935318002,
           "shares_source": "master",
           "quote_source": "mis_trade",
           "tags": []
@@ -1786,7 +1786,7 @@
           "price": 122.25,
           "change_pct": 3.16,
           "market_cap": 22340030526.0,
-          "weight": 0.014636906768121289,
+          "weight": 0.014680502356055631,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1794,10 +1794,10 @@
         {
           "ticker": "2368",
           "name": "金像電",
-          "price": 784.5,
-          "change_pct": 0.32,
-          "market_cap": 416251755534.0,
-          "weight": 0.272722910146751,
+          "price": 781.5,
+          "change_pct": -0.06,
+          "market_cap": 414659970618.0,
+          "weight": 0.2724891834205324,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1805,10 +1805,10 @@
         {
           "ticker": "3044",
           "name": "健鼎",
-          "price": 488.25,
-          "change_pct": 2.36,
-          "market_cap": 256627079698.5,
-          "weight": 0.1681388320105725,
+          "price": 485.75,
+          "change_pct": 1.83,
+          "market_cap": 255313064953.5,
+          "weight": 0.16777613831903504,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1816,10 +1816,10 @@
         {
           "ticker": "3715",
           "name": "定穎投控",
-          "price": 145.25,
-          "change_pct": -0.17,
-          "market_cap": 41189312615.5,
-          "weight": 0.02698671910472194,
+          "price": 144.75,
+          "change_pct": -0.52,
+          "market_cap": 41047524964.5,
+          "weight": 0.02697392406202277,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1827,10 +1827,10 @@
         {
           "ticker": "5439",
           "name": "高技",
-          "price": 125.25,
-          "change_pct": 1.42,
-          "market_cap": 11645338062.75,
-          "weight": 0.007629878898748553,
+          "price": 124.75,
+          "change_pct": 1.01,
+          "market_cap": 11598849687.25,
+          "weight": 0.007622054945853154,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1838,10 +1838,10 @@
         {
           "ticker": "5469",
           "name": "瀚宇博",
-          "price": 70.35,
-          "change_pct": 6.43,
-          "market_cap": 34201778099.999996,
-          "weight": 0.022408574454320887,
+          "price": 70.19999999999999,
+          "change_pct": 6.2,
+          "market_cap": 34128853199.999996,
+          "weight": 0.022427395935245675,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1849,10 +1849,10 @@
         {
           "ticker": "6191",
           "name": "精成科",
-          "price": 73.55,
-          "change_pct": 7.53,
-          "market_cap": 38936796310.0,
-          "weight": 0.02551089877766799,
+          "price": 73.19999999999999,
+          "change_pct": 7.02,
+          "market_cap": 38751509039.99999,
+          "weight": 0.025465122758016726,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1860,10 +1860,10 @@
         {
           "ticker": "8155",
           "name": "博智",
-          "price": 176.25,
-          "change_pct": -9.85,
-          "market_cap": 11083512798.75,
-          "weight": 0.007261778058439829,
+          "price": 176.5,
+          "change_pct": -9.72,
+          "market_cap": 11099234093.5,
+          "weight": 0.007293738120474031,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1871,21 +1871,21 @@
         {
           "ticker": "6141",
           "name": "柏承",
-          "price": 27.924999999999997,
-          "change_pct": -1.5,
-          "market_cap": 2513249999.9999995,
-          "weight": 0.0016466497613854165,
+          "price": 27.8,
+          "change_pct": -1.94,
+          "market_cap": 2502000000.0,
+          "weight": 0.0016441614460688846,
           "shares_source": "master",
-          "quote_source": "mis_book",
+          "quote_source": "mis_trade",
           "tags": []
         },
         {
           "ticker": "4958",
           "name": "臻鼎-KY",
-          "price": 367.75,
-          "change_pct": 0.48,
-          "market_cap": 417583827139.25,
-          "weight": 0.2735956666934269,
+          "price": 367.25,
+          "change_pct": 0.34,
+          "market_cap": 417016072105.75,
+          "weight": 0.2740374692835157,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1894,17 +1894,17 @@
     },
     {
       "name": "PCB 設備",
-      "change_pct": 0.22,
+      "change_pct": -0.14,
       "complete": true,
       "missing": [],
       "stocks": [
         {
           "ticker": "2493",
           "name": "揚博",
-          "price": 130.75,
-          "change_pct": 1.36,
-          "market_cap": 16578659241.75,
-          "weight": 0.13861549547562582,
+          "price": 130.5,
+          "change_pct": 1.16,
+          "market_cap": 16546960084.5,
+          "weight": 0.13886113766851052,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1915,7 +1915,7 @@
           "price": 284.5,
           "change_pct": -0.35,
           "market_cap": 7648548356.5,
-          "weight": 0.06395012435237304,
+          "weight": 0.06418617805762958,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1923,10 +1923,10 @@
         {
           "ticker": "7795",
           "name": "長廣",
-          "price": 273.5,
-          "change_pct": -2.15,
-          "market_cap": 21559594750.0,
-          "weight": 0.1802614955134028,
+          "price": 274.0,
+          "change_pct": -1.97,
+          "market_cap": 21599009000.0,
+          "weight": 0.18125764170192757,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1937,7 +1937,7 @@
           "price": 147.5,
           "change_pct": 9.67,
           "market_cap": 5659575000.0,
-          "weight": 0.047320159089273534,
+          "weight": 0.04749482800508054,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1945,10 +1945,10 @@
         {
           "ticker": "3167",
           "name": "大量",
-          "price": 636.5,
-          "change_pct": -0.55,
-          "market_cap": 56975337021.5,
-          "weight": 0.47637534832957534,
+          "price": 631.5,
+          "change_pct": -1.33,
+          "market_cap": 56527769566.5,
+          "weight": 0.47437779216138026,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1959,7 +1959,7 @@
           "price": 136.0,
           "change_pct": 2.64,
           "market_cap": 11180060200.0,
-          "weight": 0.09347737723974951,
+          "weight": 0.0938224224054715,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1968,17 +1968,17 @@
     },
     {
       "name": "PCB 鑽孔耗材",
-      "change_pct": -0.22,
+      "change_pct": -0.41,
       "complete": true,
       "missing": [],
       "stocks": [
         {
           "ticker": "8021",
           "name": "尖點",
-          "price": 270.25,
-          "change_pct": -1.01,
-          "market_cap": 40896821697.5,
-          "weight": 0.7276824690382464,
+          "price": 269.75,
+          "change_pct": -1.19,
+          "market_cap": 40821156902.5,
+          "weight": 0.7276812926519723,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1986,10 +1986,10 @@
         {
           "ticker": "5498",
           "name": "凱崴",
-          "price": 39.325,
-          "change_pct": 2.14,
-          "market_cap": 7611296532.125001,
-          "weight": 0.13542878940681924,
+          "price": 39.225,
+          "change_pct": 1.88,
+          "market_cap": 7591941677.625,
+          "weight": 0.13533457532591897,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -1997,10 +1997,10 @@
         {
           "ticker": "6234",
           "name": "高僑",
-          "price": 41.375,
-          "change_pct": -0.06,
-          "market_cap": 4153487217.25,
-          "weight": 0.07390353841486988,
+          "price": 41.2,
+          "change_pct": -0.48,
+          "market_cap": 4135919597.6000004,
+          "weight": 0.07372724213266664,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2008,10 +2008,10 @@
         {
           "ticker": "8074",
           "name": "鉅橡",
-          "price": 40.7,
-          "change_pct": 3.56,
-          "market_cap": 3539860766.2000003,
-          "weight": 0.0629852031400645,
+          "price": 40.8,
+          "change_pct": 3.82,
+          "market_cap": 3548558212.7999997,
+          "weight": 0.06325688988944198,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2020,17 +2020,17 @@
     },
     {
       "name": "ABF",
-      "change_pct": -2.88,
+      "change_pct": -3.05,
       "complete": true,
       "missing": [],
       "stocks": [
         {
           "ticker": "3037",
           "name": "欣興",
-          "price": 678.5,
-          "change_pct": -4.44,
-          "market_cap": 1115367977056.0,
-          "weight": 0.5010811063492411,
+          "price": 677.5,
+          "change_pct": -4.58,
+          "market_cap": 1113724103840.0,
+          "weight": 0.501193676833657,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2038,10 +2038,10 @@
         {
           "ticker": "3189",
           "name": "景碩",
-          "price": 501.5,
-          "change_pct": -3.56,
-          "market_cap": 264240430240.0,
-          "weight": 0.11871049720859152,
+          "price": 499.75,
+          "change_pct": -3.89,
+          "market_cap": 263318354960.0,
+          "weight": 0.11849747531292724,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2049,10 +2049,10 @@
         {
           "ticker": "8046",
           "name": "南電",
-          "price": 663.5,
-          "change_pct": -1.7,
-          "market_cap": 428730800624.5,
-          "weight": 0.1926080973473513,
+          "price": 662.5,
+          "change_pct": -1.85,
+          "market_cap": 428084635137.5,
+          "weight": 0.19264493920963152,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2060,10 +2060,10 @@
         {
           "ticker": "4958",
           "name": "臻鼎-KY",
-          "price": 367.75,
-          "change_pct": 0.48,
-          "market_cap": 417583827139.25,
-          "weight": 0.18760029909481613,
+          "price": 367.25,
+          "change_pct": 0.34,
+          "market_cap": 417016072105.75,
+          "weight": 0.18766390864378427,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2072,17 +2072,17 @@
     },
     {
       "name": "銅箔／CCL",
-      "change_pct": -0.98,
+      "change_pct": -1.16,
       "complete": true,
       "missing": [],
       "stocks": [
         {
           "ticker": "4989",
           "name": "榮科",
-          "price": 45.400000000000006,
-          "change_pct": 3.3,
-          "market_cap": 7844053100.000001,
-          "weight": 0.0020571929749260494,
+          "price": 45.175,
+          "change_pct": 2.79,
+          "market_cap": 7805178387.499999,
+          "weight": 0.002050581140739142,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2090,10 +2090,10 @@
         {
           "ticker": "8358",
           "name": "金居",
-          "price": 293.75,
-          "change_pct": 2.0,
-          "market_cap": 74197725000.0,
-          "weight": 0.01945920516849827,
+          "price": 293.25,
+          "change_pct": 1.82,
+          "market_cap": 74071431000.0,
+          "weight": 0.01946009071610865,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2101,10 +2101,10 @@
         {
           "ticker": "1303",
           "name": "南亞",
-          "price": 235.75,
-          "change_pct": -0.53,
-          "market_cap": 1869691189606.75,
-          "weight": 0.49034797846283495,
+          "price": 235.25,
+          "change_pct": -0.74,
+          "market_cap": 1865725778812.25,
+          "weight": 0.4901645940533922,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2112,10 +2112,10 @@
         {
           "ticker": "2383",
           "name": "台光電",
-          "price": 3995.0,
-          "change_pct": -0.75,
-          "market_cap": 1431492850430.0,
-          "weight": 0.37542543351235874,
+          "price": 3987.5,
+          "change_pct": -0.93,
+          "market_cap": 1428805442075.0,
+          "weight": 0.3753766214999846,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2123,10 +2123,10 @@
         {
           "ticker": "6213",
           "name": "聯茂",
-          "price": 522.0,
-          "change_pct": -1.14,
-          "market_cap": 189808187796.0,
-          "weight": 0.049779376240756894,
+          "price": 524.0,
+          "change_pct": -0.76,
+          "market_cap": 190535422232.0,
+          "weight": 0.05005758024665117,
           "shares_source": "master",
           "quote_source": "mis_trade",
           "tags": []
@@ -2134,10 +2134,10 @@
         {
           "ticker": "6274",
           "name": "台燿",
-          "price": 691.0,
-          "change_pct": -7.37,
-          "market_cap": 206926924263.0,
-          "weight": 0.0542689614017144,
+          "price": 689.5,
+          "change_pct": -7.57,
+          "market_cap": 206477734123.5,
+          "weight": 0.054245953975155047,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2145,10 +2145,10 @@
         {
           "ticker": "6672",
           "name": "騰輝電子-KY",
-          "price": 401.25,
-          "change_pct": -3.89,
-          "market_cap": 33027542741.25,
-          "weight": 0.008661852238910688,
+          "price": 399.75,
+          "change_pct": -4.25,
+          "market_cap": 32904075291.75,
+          "weight": 0.008644578367969214,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2157,17 +2157,17 @@
     },
     {
       "name": "PTFE材料",
-      "change_pct": 0.68,
+      "change_pct": 0.43,
       "complete": true,
       "missing": [],
       "stocks": [
         {
           "ticker": "8039",
           "name": "台虹",
-          "price": 149.25,
-          "change_pct": 0.51,
-          "market_cap": 39391253104.5,
-          "weight": 0.626783119815634,
+          "price": 148.75,
+          "change_pct": 0.17,
+          "market_cap": 39259289107.5,
+          "weight": 0.6262084741327366,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2175,10 +2175,10 @@
         {
           "ticker": "6269",
           "name": "台郡",
-          "price": 58.650000000000006,
-          "change_pct": 0.95,
-          "market_cap": 18989766265.65,
-          "weight": 0.30216009917171355,
+          "price": 58.6,
+          "change_pct": 0.86,
+          "market_cap": 18973577206.600002,
+          "weight": 0.3026395816503682,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2186,10 +2186,10 @@
         {
           "ticker": "4939",
           "name": "亞電",
-          "price": 45.474999999999994,
-          "change_pct": 1.06,
-          "market_cap": 4465684472.299999,
-          "weight": 0.07105678101265256,
+          "price": 45.425,
+          "change_pct": 0.94,
+          "market_cap": 4460774428.9,
+          "weight": 0.07115194421689512,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2198,7 +2198,7 @@
     },
     {
       "name": "玻纖布／玻纖紗",
-      "change_pct": -1.38,
+      "change_pct": -1.41,
       "complete": true,
       "missing": [],
       "stocks": [
@@ -2208,7 +2208,7 @@
           "price": 58.349999999999994,
           "change_pct": -2.1,
           "market_cap": 169685347679.99997,
-          "weight": 0.6236319421749792,
+          "weight": 0.6238223565672397,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2219,7 +2219,7 @@
           "price": 113.75,
           "change_pct": 0.66,
           "market_cap": 69913873802.5,
-          "weight": 0.25694926227014747,
+          "weight": 0.2570277169391728,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2227,10 +2227,10 @@
         {
           "ticker": "5340",
           "name": "建榮",
-          "price": 71.65,
-          "change_pct": 1.92,
-          "market_cap": 13964152520.6,
-          "weight": 0.051321411520293805,
+          "price": 71.55,
+          "change_pct": 1.78,
+          "market_cap": 13944663124.199999,
+          "weight": 0.0512654317571348,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2238,10 +2238,10 @@
         {
           "ticker": "5475",
           "name": "德宏",
-          "price": 145.75,
-          "change_pct": -5.05,
-          "market_cap": 18528762727.75,
-          "weight": 0.06809738403457948,
+          "price": 145.25,
+          "change_pct": -5.37,
+          "market_cap": 18465199219.25,
+          "weight": 0.06788449473645261,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2250,17 +2250,17 @@
     },
     {
       "name": "TGV／Glass",
-      "change_pct": 3.14,
+      "change_pct": 2.88,
       "complete": true,
       "missing": [],
       "stocks": [
         {
           "ticker": "2409",
           "name": "友達",
-          "price": 24.95,
-          "change_pct": 1.63,
-          "market_cap": 188300119351.4,
-          "weight": 0.3393448209972229,
+          "price": 24.9,
+          "change_pct": 1.43,
+          "market_cap": 187922764402.8,
+          "weight": 0.3395043700962381,
           "shares_source": "master",
           "quote_source": "mis_trade",
           "tags": []
@@ -2271,7 +2271,7 @@
           "price": 124.5,
           "change_pct": 9.69,
           "market_cap": 14314377291.0,
-          "weight": 0.025796636859460344,
+          "weight": 0.025860590444935154,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2279,10 +2279,10 @@
         {
           "ticker": "3481",
           "name": "群創",
-          "price": 34.275,
-          "change_pct": 4.18,
-          "market_cap": 273829738725.675,
-          "weight": 0.4934819159523258,
+          "price": 34.175,
+          "change_pct": 3.88,
+          "market_cap": 273030818991.97498,
+          "weight": 0.4932619872494241,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2290,10 +2290,10 @@
         {
           "ticker": "6664",
           "name": "群翊",
-          "price": 264.75,
-          "change_pct": 1.83,
-          "market_cap": 16189808528.25,
-          "weight": 0.029176442882363273,
+          "price": 264.25,
+          "change_pct": 1.63,
+          "market_cap": 16159232874.75,
+          "weight": 0.029193537014074913,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2304,7 +2304,7 @@
           "price": 117.25,
           "change_pct": 6.59,
           "market_cap": 13087769782.5,
-          "weight": 0.023586107695487794,
+          "weight": 0.02364458106016472,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2312,10 +2312,10 @@
         {
           "ticker": "6861",
           "name": "睿生光電",
-          "price": 145.0,
-          "change_pct": -0.68,
-          "market_cap": 6031891250.0,
-          "weight": 0.010870365157263223,
+          "price": 144.5,
+          "change_pct": -1.03,
+          "market_cap": 6011091625.0,
+          "weight": 0.010859737415112173,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2323,10 +2323,10 @@
         {
           "ticker": "6207",
           "name": "雷科",
-          "price": 80.05,
-          "change_pct": 2.5,
-          "market_cap": 7493739381.7,
-          "weight": 0.01350483291164159,
+          "price": 79.85,
+          "change_pct": 2.24,
+          "market_cap": 7475016734.9,
+          "weight": 0.013504488698354047,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2334,10 +2334,10 @@
         {
           "ticker": "3535",
           "name": "晶彩科",
-          "price": 55.1,
-          "change_pct": 0.18,
-          "market_cap": 4355784815.6,
-          "weight": 0.007849772074726058,
+          "price": 55.05,
+          "change_pct": 0.09,
+          "market_cap": 4351832197.8,
+          "weight": 0.00786209192789313,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2345,10 +2345,10 @@
         {
           "ticker": "8064",
           "name": "東捷",
-          "price": 76.30000000000001,
-          "change_pct": 1.73,
-          "market_cap": 14101600886.800003,
-          "weight": 0.025413182132801703,
+          "price": 75.94999999999999,
+          "change_pct": 1.27,
+          "market_cap": 14036914644.199997,
+          "weight": 0.02535932184436711,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2356,10 +2356,10 @@
         {
           "ticker": "3149",
           "name": "正達",
-          "price": 60.05,
-          "change_pct": -0.25,
-          "market_cap": 17188327920.2,
-          "weight": 0.030975923336707494,
+          "price": 59.849999999999994,
+          "change_pct": -0.58,
+          "market_cap": 17131081199.399998,
+          "weight": 0.03094929424943658,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2368,17 +2368,17 @@
     },
     {
       "name": "探針卡／測試介面",
-      "change_pct": -3.52,
+      "change_pct": -3.31,
       "complete": true,
       "missing": [],
       "stocks": [
         {
           "ticker": "6223",
           "name": "旺矽",
-          "price": 4215.0,
-          "change_pct": -5.49,
-          "market_cap": 412991217435.0,
-          "weight": 0.5550836541280967,
+          "price": 4242.5,
+          "change_pct": -4.88,
+          "market_cap": 415685703432.5,
+          "weight": 0.5573789768604659,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2386,10 +2386,10 @@
         {
           "ticker": "6510",
           "name": "精測",
-          "price": 2322.5,
-          "change_pct": -2.21,
-          "market_cap": 76477923005.0,
-          "weight": 0.10279067246369233,
+          "price": 2312.5,
+          "change_pct": -2.63,
+          "market_cap": 76148631625.0,
+          "weight": 0.10210513865160897,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2397,10 +2397,10 @@
         {
           "ticker": "6515",
           "name": "穎崴",
-          "price": 3492.5,
-          "change_pct": -0.64,
-          "market_cap": 127401695602.5,
-          "weight": 0.17123511530431382,
+          "price": 3487.5,
+          "change_pct": -0.78,
+          "market_cap": 127219302337.5,
+          "weight": 0.17058408309029674,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2411,7 +2411,7 @@
           "price": 1272.5,
           "change_pct": 1.39,
           "market_cap": 51576856747.5,
-          "weight": 0.0693222250333922,
+          "weight": 0.06915767226588901,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2422,7 +2422,7 @@
           "price": 754.5,
           "change_pct": 0.87,
           "market_cap": 20788482724.5,
-          "weight": 0.027940901567260156,
+          "weight": 0.02787457720047573,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2430,10 +2430,10 @@
         {
           "ticker": "7856",
           "name": "漢測",
-          "price": 1660.0,
-          "change_pct": -3.49,
-          "market_cap": 54780000000.0,
-          "weight": 0.07362743150324479,
+          "price": 1647.5,
+          "change_pct": -4.22,
+          "market_cap": 54367500000.0,
+          "weight": 0.07289955193126361,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2442,28 +2442,28 @@
     },
     {
       "name": "AI ODM／OEM",
-      "change_pct": 2.39,
+      "change_pct": 2.14,
       "complete": true,
       "missing": [],
       "stocks": [
         {
           "ticker": "2317",
           "name": "鴻海",
-          "price": 216.5,
-          "change_pct": 1.17,
-          "market_cap": 3047399116600.5,
-          "weight": 0.4359937560209198,
+          "price": 215.75,
+          "change_pct": 0.82,
+          "market_cap": 3036842306727.75,
+          "weight": 0.4355500155619293,
           "shares_source": "master",
-          "quote_source": "mis_trade",
+          "quote_source": "mis_book",
           "tags": []
         },
         {
           "ticker": "2324",
           "name": "仁寶",
-          "price": 25.475,
-          "change_pct": 3.35,
-          "market_cap": 112272060271.875,
-          "weight": 0.016062850772480215,
+          "price": 25.424999999999997,
+          "change_pct": 3.14,
+          "market_cap": 112051702940.62498,
+          "weight": 0.016070680012396553,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2471,10 +2471,10 @@
         {
           "ticker": "2356",
           "name": "英業達",
-          "price": 41.325,
-          "change_pct": 4.75,
-          "market_cap": 148252407102.45,
-          "weight": 0.021210586909877777,
+          "price": 41.225,
+          "change_pct": 4.5,
+          "market_cap": 147893659595.85,
+          "weight": 0.021211205335153378,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2482,10 +2482,10 @@
         {
           "ticker": "2357",
           "name": "華碩",
-          "price": 773.5,
-          "change_pct": 3.13,
-          "market_cap": 574525076580.0,
-          "weight": 0.08219774846747085,
+          "price": 770.5,
+          "change_pct": 2.73,
+          "market_cap": 572296795740.0,
+          "weight": 0.0820799544771837,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2493,10 +2493,10 @@
         {
           "ticker": "2376",
           "name": "技嘉",
-          "price": 248.75,
-          "change_pct": 3.65,
-          "market_cap": 179072360392.5,
-          "weight": 0.025620021539598373,
+          "price": 247.75,
+          "change_pct": 3.23,
+          "market_cap": 178352471506.5,
+          "weight": 0.025579669240009928,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2507,7 +2507,7 @@
           "price": 130.25,
           "change_pct": 6.33,
           "market_cap": 110042519919.75,
-          "weight": 0.015743868704451148,
+          "weight": 0.015782518953104736,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2515,10 +2515,10 @@
         {
           "ticker": "2382",
           "name": "廣達",
-          "price": 268.25,
-          "change_pct": 2.39,
-          "market_cap": 1101871058634.0,
-          "weight": 0.15764554727590158,
+          "price": 267.75,
+          "change_pct": 2.19,
+          "market_cap": 1099817244918.0,
+          "weight": 0.1577379955087201,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2526,10 +2526,10 @@
         {
           "ticker": "3231",
           "name": "緯創",
-          "price": 159.25,
-          "change_pct": 1.43,
-          "market_cap": 546202378312.5,
-          "weight": 0.07814559805139086,
+          "price": 158.75,
+          "change_pct": 1.11,
+          "market_cap": 544487457187.5,
+          "weight": 0.07809148335621871,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2537,10 +2537,10 @@
         {
           "ticker": "3706",
           "name": "神達",
-          "price": 60.95,
-          "change_pct": 7.31,
-          "market_cap": 88982959929.25,
-          "weight": 0.012730861116968252,
+          "price": 60.7,
+          "change_pct": 6.87,
+          "market_cap": 88617976500.5,
+          "weight": 0.012709767958102835,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2548,10 +2548,10 @@
         {
           "ticker": "4938",
           "name": "和碩",
-          "price": 84.4,
-          "change_pct": 3.94,
-          "market_cap": 225807467438.80002,
-          "weight": 0.03230644956543787,
+          "price": 84.30000000000001,
+          "change_pct": 3.82,
+          "market_cap": 225539923046.10004,
+          "weight": 0.03234738819824133,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2559,21 +2559,21 @@
         {
           "ticker": "6669",
           "name": "緯穎",
-          "price": 1507.5,
-          "change_pct": 4.69,
-          "market_cap": 844501156290.0,
-          "weight": 0.12082343565998871,
+          "price": 1510.0,
+          "change_pct": 4.86,
+          "market_cap": 845901655720.0,
+          "weight": 0.12132091234914996,
           "shares_source": "master",
-          "quote_source": "mis_book",
+          "quote_source": "mis_trade",
           "tags": []
         },
         {
           "ticker": "6933",
           "name": "AMAX-KY",
-          "price": 248.5,
-          "change_pct": -1.0,
-          "market_cap": 10619051348.5,
-          "weight": 0.001519275915514574,
+          "price": 247.75,
+          "change_pct": -1.29,
+          "market_cap": 10587001897.75,
+          "weight": 0.0015184090497895497,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2582,17 +2582,17 @@
     },
     {
       "name": "800V HVDC",
-      "change_pct": 0.32,
+      "change_pct": -0.11,
       "complete": true,
       "missing": [],
       "stocks": [
         {
           "ticker": "2301",
           "name": "光寶科",
-          "price": 211.75,
-          "change_pct": 2.79,
-          "market_cap": 481965818815.25,
-          "weight": 0.14039443943441746,
+          "price": 211.25,
+          "change_pct": 2.55,
+          "market_cap": 480827764933.75,
+          "weight": 0.14065997104710642,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2600,10 +2600,10 @@
         {
           "ticker": "2308",
           "name": "台達電",
-          "price": 1077.5,
-          "change_pct": -0.23,
-          "market_cap": 2798852936997.5,
-          "weight": 0.8152930639667673,
+          "price": 1072.5,
+          "change_pct": -0.69,
+          "market_cap": 2785865220352.5,
+          "weight": 0.8149689968296965,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2611,10 +2611,10 @@
         {
           "ticker": "3211",
           "name": "順達",
-          "price": 186.75,
-          "change_pct": 2.89,
-          "market_cap": 29035856945.25,
-          "weight": 0.00845801237387942,
+          "price": 186.25,
+          "change_pct": 2.62,
+          "market_cap": 28958117033.75,
+          "weight": 0.008471324246650397,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2622,10 +2622,10 @@
         {
           "ticker": "4931",
           "name": "新盛力",
-          "price": 148.75,
-          "change_pct": 5.5,
-          "market_cap": 9774365326.25,
-          "weight": 0.0028472279303526733,
+          "price": 147.75,
+          "change_pct": 4.79,
+          "market_cap": 9708655307.25,
+          "weight": 0.0028401420924856124,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2633,10 +2633,10 @@
         {
           "ticker": "6781",
           "name": "AES-KY",
-          "price": 669.0,
-          "change_pct": 1.67,
-          "market_cap": 57145163820.0,
-          "weight": 0.01664612494848359,
+          "price": 667.5,
+          "change_pct": 1.44,
+          "market_cap": 57017035650.0,
+          "weight": 0.016679599575173988,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2644,10 +2644,10 @@
         {
           "ticker": "7788",
           "name": "松川精密",
-          "price": 196.75,
-          "change_pct": 1.16,
-          "market_cap": 15690024122.75,
-          "weight": 0.004570432290905595,
+          "price": 195.25,
+          "change_pct": 0.39,
+          "market_cap": 15570405133.25,
+          "weight": 0.004554921522754464,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2655,10 +2655,10 @@
         {
           "ticker": "6282",
           "name": "康舒",
-          "price": 34.325,
-          "change_pct": 1.55,
-          "market_cap": 29385656699.125004,
-          "weight": 0.008559907442870615,
+          "price": 34.275,
+          "change_pct": 1.41,
+          "market_cap": 29342851663.875,
+          "weight": 0.008583873408493533,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2666,10 +2666,10 @@
         {
           "ticker": "5309",
           "name": "系統電",
-          "price": 47.825,
-          "change_pct": 8.57,
-          "market_cap": 11091116793.0,
-          "weight": 0.0032307916123233997,
+          "price": 47.775,
+          "change_pct": 8.46,
+          "market_cap": 11079521271.0,
+          "weight": 0.0032411712776390673,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2678,17 +2678,17 @@
     },
     {
       "name": "廠務工程",
-      "change_pct": 4.45,
+      "change_pct": 4.25,
       "complete": true,
       "missing": [],
       "stocks": [
         {
           "ticker": "2404",
           "name": "漢唐",
-          "price": 974.5,
-          "change_pct": 3.12,
-          "market_cap": 185726737201.0,
-          "weight": 0.27583461965065564,
+          "price": 972.5,
+          "change_pct": 2.91,
+          "market_cap": 185345563805.0,
+          "weight": 0.27581467405885535,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2699,7 +2699,7 @@
           "price": 107.75,
           "change_pct": 5.64,
           "market_cap": 7870888813.0,
-          "weight": 0.01168955883663026,
+          "weight": 0.01171275205051615,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2707,21 +2707,21 @@
         {
           "ticker": "5536",
           "name": "聖暉*",
-          "price": 681.5,
-          "change_pct": 4.69,
-          "market_cap": 84561153795.0,
-          "weight": 0.12558716125520153,
+          "price": 680.0,
+          "change_pct": 4.45,
+          "market_cap": 84375032400.0,
+          "weight": 0.12555936911765223,
           "shares_source": "master",
-          "quote_source": "mis_book",
+          "quote_source": "mis_trade",
           "tags": []
         },
         {
           "ticker": "6139",
           "name": "亞翔",
-          "price": 580.0,
-          "change_pct": 3.94,
-          "market_cap": 136633919920.0,
-          "weight": 0.2029237464701901,
+          "price": 578.5,
+          "change_pct": 3.67,
+          "market_cap": 136280556334.0,
+          "weight": 0.20280052273259577,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2729,10 +2729,10 @@
         {
           "ticker": "6196",
           "name": "帆宣",
-          "price": 349.5,
-          "change_pct": 4.02,
-          "market_cap": 77005170385.5,
-          "weight": 0.11436528851218068,
+          "price": 348.5,
+          "change_pct": 3.72,
+          "market_cap": 76784840856.5,
+          "weight": 0.11426432561276821,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2740,10 +2740,10 @@
         {
           "ticker": "6613",
           "name": "朋億*",
-          "price": 223.25,
-          "change_pct": 3.6,
-          "market_cap": 17369181526.25,
-          "weight": 0.02579607897139415,
+          "price": 223.0,
+          "change_pct": 3.48,
+          "market_cap": 17349731155.0,
+          "weight": 0.025818316582746293,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2751,10 +2751,10 @@
         {
           "ticker": "6667",
           "name": "信紘科",
-          "price": 260.5,
-          "change_pct": 1.36,
-          "market_cap": 13931247719.0,
-          "weight": 0.020690184266095743,
+          "price": 260.0,
+          "change_pct": 1.17,
+          "market_cap": 13904508280.0,
+          "weight": 0.020691444351113183,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2765,18 +2765,18 @@
           "price": 588.0,
           "change_pct": 9.91,
           "market_cap": 78525594840.0,
-          "weight": 0.11662336781425063,
+          "weight": 0.1168547598412391,
           "shares_source": "master",
-          "quote_source": "mis_book",
+          "quote_source": "mis_trade",
           "tags": []
         },
         {
           "ticker": "6944",
           "name": "兆聯實業",
-          "price": 571.5,
-          "change_pct": 3.72,
-          "market_cap": 56975284449.0,
-          "weight": 0.08461762777036076,
+          "price": 570.5,
+          "change_pct": 3.54,
+          "market_cap": 56875590163.0,
+          "weight": 0.08463716120671294,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2784,40 +2784,40 @@
         {
           "ticker": "7703",
           "name": "銳澤",
-          "price": 141.5,
-          "change_pct": 5.99,
-          "market_cap": 4916417500.0,
-          "weight": 0.007301685107883464,
+          "price": 141.0,
+          "change_pct": 5.62,
+          "market_cap": 4899045000.0,
+          "weight": 0.007290320157305073,
           "shares_source": "master",
-          "quote_source": "mis_book",
+          "quote_source": "mis_trade",
           "tags": []
         },
         {
           "ticker": "6788",
           "name": "華景電",
-          "price": 253.25,
-          "change_pct": 2.95,
-          "market_cap": 9810824719.75,
-          "weight": 0.014570681345157025,
+          "price": 252.5,
+          "change_pct": 2.64,
+          "market_cap": 9781769957.5,
+          "weight": 0.014556354288495704,
           "shares_source": "master",
-          "quote_source": "mis_book",
+          "quote_source": "mis_trade",
           "tags": []
         }
       ]
     },
     {
       "name": "低軌衛星",
-      "change_pct": 5.47,
+      "change_pct": 5.37,
       "complete": true,
       "missing": [],
       "stocks": [
         {
           "ticker": "2313",
           "name": "華通",
-          "price": 222.0,
-          "change_pct": 2.3,
-          "market_cap": 273908170758.0,
-          "weight": 0.33574981399517545,
+          "price": 221.5,
+          "change_pct": 2.07,
+          "market_cap": 273291260463.5,
+          "weight": 0.3353436752040075,
           "shares_source": "master",
           "quote_source": "mis_trade",
           "tags": []
@@ -2825,10 +2825,10 @@
         {
           "ticker": "2367",
           "name": "燿華",
-          "price": 39.575,
-          "change_pct": -0.94,
-          "market_cap": 27949969400.625004,
-          "weight": 0.034260376393523875,
+          "price": 39.475,
+          "change_pct": -1.19,
+          "market_cap": 27879344083.125,
+          "weight": 0.034209515852267385,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2836,10 +2836,10 @@
         {
           "ticker": "3138",
           "name": "耀登",
-          "price": 77.1,
-          "change_pct": 2.8,
-          "market_cap": 4347847409.4,
-          "weight": 0.00532948307071566,
+          "price": 76.95,
+          "change_pct": 2.6,
+          "market_cap": 4339388562.3,
+          "weight": 0.005324672681270269,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2850,7 +2850,7 @@
           "price": 1615.0,
           "change_pct": 9.86,
           "market_cap": 111233326875.0,
-          "weight": 0.13634704180234836,
+          "weight": 0.1364895188238669,
           "shares_source": "master",
           "quote_source": "mis_trade",
           "tags": []
@@ -2861,7 +2861,7 @@
           "price": 201.25,
           "change_pct": 1.64,
           "market_cap": 97282446598.75,
-          "weight": 0.1192464002082783,
+          "weight": 0.11937100776634407,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2872,7 +2872,7 @@
           "price": 693.0,
           "change_pct": 5.0,
           "market_cap": 17208241974.0,
-          "weight": 0.021093434438139057,
+          "weight": 0.021115476205034883,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2883,7 +2883,7 @@
           "price": 578.0,
           "change_pct": 9.89,
           "market_cap": 245037541952.0,
-          "weight": 0.3003609162316897,
+          "weight": 0.3006747809709578,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2891,21 +2891,21 @@
         {
           "ticker": "2485",
           "name": "兆赫",
-          "price": 36.7,
-          "change_pct": -1.61,
-          "market_cap": 11659187657.900002,
-          "weight": 0.014291541857410758,
+          "price": 36.725,
+          "change_pct": -1.54,
+          "market_cap": 11667129883.825,
+          "weight": 0.014316221483587918,
           "shares_source": "master",
-          "quote_source": "mis_trade",
+          "quote_source": "mis_book",
           "tags": []
         },
         {
           "ticker": "4916",
           "name": "事欣科",
-          "price": 109.75,
-          "change_pct": 6.55,
-          "market_cap": 13618058655.25,
-          "weight": 0.016692677140015672,
+          "price": 108.75,
+          "change_pct": 5.58,
+          "market_cap": 13493976116.25,
+          "weight": 0.01655786407609158,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2913,10 +2913,10 @@
         {
           "ticker": "6190",
           "name": "萬泰科",
-          "price": 68.75,
-          "change_pct": 0.81,
-          "market_cap": 13565551243.75,
-          "weight": 0.016628314862703147,
+          "price": 68.55,
+          "change_pct": 0.51,
+          "market_cap": 13526087821.949999,
+          "weight": 0.016597266936571802,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2925,17 +2925,17 @@
     },
     {
       "name": "工具機／自動化系統",
-      "change_pct": 3.29,
+      "change_pct": 3.1,
       "complete": true,
       "missing": [],
       "stocks": [
         {
           "ticker": "1590",
           "name": "亞德客-KY",
-          "price": 980.5,
-          "change_pct": 3.87,
-          "market_cap": 196099998039.0,
-          "weight": 0.3804361115088518,
+          "price": 977.5,
+          "change_pct": 3.55,
+          "market_cap": 195499998045.0,
+          "weight": 0.37998568740997074,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2943,10 +2943,10 @@
         {
           "ticker": "2049",
           "name": "上銀",
-          "price": 310.75,
-          "change_pct": 2.73,
-          "market_cap": 109940938580.0,
-          "weight": 0.21328660676830058,
+          "price": 310.5,
+          "change_pct": 2.64,
+          "market_cap": 109852490520.0,
+          "weight": 0.21351598230876337,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2957,7 +2957,7 @@
           "price": 166.75,
           "change_pct": -0.74,
           "market_cap": 38229419490.5,
-          "weight": 0.07416548618890896,
+          "weight": 0.07430502501098772,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2965,10 +2965,10 @@
         {
           "ticker": "4540",
           "name": "全球傳動",
-          "price": 53.3,
-          "change_pct": 3.5,
-          "market_cap": 6139452389.2,
-          "weight": 0.011910603860773441,
+          "price": 53.25,
+          "change_pct": 3.4,
+          "market_cap": 6133693053.0,
+          "weight": 0.011921818897253826,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2976,10 +2976,10 @@
         {
           "ticker": "4576",
           "name": "大銀微系統",
-          "price": 229.75,
-          "change_pct": 2.34,
-          "market_cap": 27524474578.0,
-          "weight": 0.0533977775853728,
+          "price": 230.25,
+          "change_pct": 2.56,
+          "market_cap": 27584375502.0,
+          "weight": 0.05361467003436781,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2990,7 +2990,7 @@
           "price": 365.25,
           "change_pct": 3.62,
           "market_cap": 29282585952.75,
-          "weight": 0.05680853261697842,
+          "weight": 0.05691541515942147,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -2998,10 +2998,10 @@
         {
           "ticker": "2233",
           "name": "宇隆",
-          "price": 93.35,
-          "change_pct": 2.7,
-          "market_cap": 5627967788.15,
-          "weight": 0.01091831821739766,
+          "price": 92.85,
+          "change_pct": 2.15,
+          "market_cap": 5597823343.65,
+          "weight": 0.010880269936098995,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3009,10 +3009,10 @@
         {
           "ticker": "6188",
           "name": "廣明",
-          "price": 49.900000000000006,
-          "change_pct": 9.07,
-          "market_cap": 13890109609.000002,
-          "weight": 0.026946962472833718,
+          "price": 50.1,
+          "change_pct": 9.51,
+          "market_cap": 13945781391.0,
+          "weight": 0.027105868958160036,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3020,10 +3020,10 @@
         {
           "ticker": "7750",
           "name": "新代",
-          "price": 1235.0,
-          "change_pct": 3.78,
-          "market_cap": 88726105000.0,
-          "weight": 0.17212960078058256,
+          "price": 1230.0,
+          "change_pct": 3.36,
+          "market_cap": 88366890000.0,
+          "weight": 0.17175526228497598,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3032,17 +3032,17 @@
     },
     {
       "name": "半導體材料／耗材",
-      "change_pct": 2.79,
+      "change_pct": 2.54,
       "complete": true,
       "missing": [],
       "stocks": [
         {
           "ticker": "1560",
           "name": "中砂",
-          "price": 699.5,
-          "change_pct": -2.17,
-          "market_cap": 106313451540.0,
-          "weight": 0.21781696250182875,
+          "price": 697.5,
+          "change_pct": -2.45,
+          "market_cap": 106009481700.0,
+          "weight": 0.21772313874968435,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3050,10 +3050,10 @@
         {
           "ticker": "1727",
           "name": "中華化",
-          "price": 69.95,
-          "change_pct": 2.72,
-          "market_cap": 8954968152.050001,
-          "weight": 0.018347104095724532,
+          "price": 69.65,
+          "change_pct": 2.28,
+          "market_cap": 8916562284.35,
+          "weight": 0.018312908395303827,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3061,10 +3061,10 @@
         {
           "ticker": "1785",
           "name": "光洋科",
-          "price": 82.65,
-          "change_pct": 7.48,
-          "market_cap": 49255328908.950005,
-          "weight": 0.10091522732604909,
+          "price": 82.55,
+          "change_pct": 7.35,
+          "market_cap": 49195733834.65,
+          "weight": 0.10103859967814599,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3072,10 +3072,10 @@
         {
           "ticker": "3305",
           "name": "昇貿",
-          "price": 103.25,
-          "change_pct": 2.74,
-          "market_cap": 14848388901.5,
-          "weight": 0.030421653344155884,
+          "price": 102.75,
+          "change_pct": 2.24,
+          "market_cap": 14776483870.5,
+          "weight": 0.030348063176780387,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3083,10 +3083,10 @@
         {
           "ticker": "3680",
           "name": "家登",
-          "price": 372.0,
-          "change_pct": 3.05,
-          "market_cap": 35790748680.0,
-          "weight": 0.07332874674105361,
+          "price": 371.0,
+          "change_pct": 2.77,
+          "market_cap": 35694536990.0,
+          "weight": 0.07330973140376659,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3094,10 +3094,10 @@
         {
           "ticker": "4722",
           "name": "國精化",
-          "price": 98.55,
-          "change_pct": 7.24,
-          "market_cap": 10271142847.35,
-          "weight": 0.021043707113491777,
+          "price": 98.3,
+          "change_pct": 6.96,
+          "market_cap": 10245087183.1,
+          "weight": 0.02104144367558675,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3105,10 +3105,10 @@
         {
           "ticker": "4749",
           "name": "新應材",
-          "price": 635.0,
-          "change_pct": 2.25,
-          "market_cap": 60155369275.0,
-          "weight": 0.12324743128790658,
+          "price": 634.5,
+          "change_pct": 2.17,
+          "market_cap": 60108002842.5,
+          "weight": 0.12345030683084689,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3119,7 +3119,7 @@
           "price": 93.2,
           "change_pct": 0.54,
           "market_cap": 8531720178.400001,
-          "weight": 0.01747994583239968,
+          "weight": 0.017522516537077502,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3127,10 +3127,10 @@
         {
           "ticker": "4770",
           "name": "上品",
-          "price": 244.0,
-          "change_pct": 1.88,
-          "market_cap": 19514144000.0,
-          "weight": 0.03998093853912784,
+          "price": 243.25,
+          "change_pct": 1.57,
+          "market_cap": 19454162000.0,
+          "weight": 0.03995511669768721,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3138,21 +3138,21 @@
         {
           "ticker": "4772",
           "name": "台特化",
-          "price": 183.0,
-          "change_pct": 3.1,
-          "market_cap": 27025724016.0,
-          "weight": 0.05537080237078948,
+          "price": 182.5,
+          "change_pct": 2.82,
+          "market_cap": 26951883240.0,
+          "weight": 0.05535399777572737,
           "shares_source": "master",
-          "quote_source": "mis_book",
+          "quote_source": "mis_trade",
           "tags": []
         },
         {
           "ticker": "5234",
           "name": "達興材料",
-          "price": 215.25,
-          "change_pct": 1.06,
-          "market_cap": 22109599842.75,
-          "weight": 0.045298556392619545,
+          "price": 215.0,
+          "change_pct": 0.94,
+          "market_cap": 22083920865.0,
+          "weight": 0.04535613691833986,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3160,10 +3160,10 @@
         {
           "ticker": "8028",
           "name": "昇陽半導體",
-          "price": 154.25,
-          "change_pct": -0.48,
-          "market_cap": 28312627605.0,
-          "weight": 0.058007434205503416,
+          "price": 153.75,
+          "change_pct": -0.81,
+          "market_cap": 28220852475.0,
+          "weight": 0.05796021714771574,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3174,7 +3174,7 @@
           "price": 244.5,
           "change_pct": 3.38,
           "market_cap": 11784970416.0,
-          "weight": 0.024145264987669245,
+          "weight": 0.024204068427623425,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3182,10 +3182,10 @@
         {
           "ticker": "5434",
           "name": "崇越",
-          "price": 439.25,
-          "change_pct": 7.79,
-          "market_cap": 85218006532.75,
-          "weight": 0.1745962252616806,
+          "price": 437.75,
+          "change_pct": 7.42,
+          "market_cap": 84926994558.25,
+          "weight": 0.17442375458571413,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3194,17 +3194,17 @@
     },
     {
       "name": "網通／交換器",
-      "change_pct": 4.15,
+      "change_pct": 3.82,
       "complete": true,
       "missing": [],
       "stocks": [
         {
           "ticker": "2345",
           "name": "智邦",
-          "price": 1517.5,
-          "change_pct": 4.3,
-          "market_cap": 851496408697.5,
-          "weight": 0.9082579394305538,
+          "price": 1512.5,
+          "change_pct": 3.95,
+          "market_cap": 848690819212.5,
+          "weight": 0.9081215502776468,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3212,10 +3212,10 @@
         {
           "ticker": "3558",
           "name": "神準",
-          "price": 92.5,
-          "change_pct": -2.53,
-          "market_cap": 5463131492.5,
-          "weight": 0.005827308843035857,
+          "price": 92.4,
+          "change_pct": -2.63,
+          "market_cap": 5457225404.400001,
+          "weight": 0.005839375049510721,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3226,7 +3226,7 @@
           "price": 137.75,
           "change_pct": 2.42,
           "market_cap": 30353807717.75,
-          "weight": 0.03237722034995566,
+          "weight": 0.03247937446413081,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3234,10 +3234,10 @@
         {
           "ticker": "5388",
           "name": "中磊",
-          "price": 68.55,
-          "change_pct": 2.16,
-          "market_cap": 20862681254.1,
-          "weight": 0.02225340670059944,
+          "price": 68.5,
+          "change_pct": 2.09,
+          "market_cap": 20847464127.0,
+          "weight": 0.022307336209829505,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3245,21 +3245,21 @@
         {
           "ticker": "3380",
           "name": "明泰",
-          "price": 28.25,
-          "change_pct": 4.44,
-          "market_cap": 15303546495.0,
-          "weight": 0.01632369492525516,
+          "price": 28.15,
+          "change_pct": 4.07,
+          "market_cap": 15249374649.0,
+          "weight": 0.016317232888019628,
           "shares_source": "master",
-          "quote_source": "mis_book",
+          "quote_source": "mis_trade",
           "tags": []
         },
         {
           "ticker": "4906",
           "name": "正文",
-          "price": 31.05,
-          "change_pct": 4.37,
-          "market_cap": 14025478503.6,
-          "weight": 0.01496042975060015,
+          "price": 30.9,
+          "change_pct": 3.87,
+          "market_cap": 13957722568.8,
+          "weight": 0.014935131110862457,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3268,17 +3268,17 @@
     },
     {
       "name": "AI 伺服器機構／機殼",
-      "change_pct": -0.63,
+      "change_pct": -0.89,
       "complete": true,
       "missing": [],
       "stocks": [
         {
           "ticker": "2059",
           "name": "川湖",
-          "price": 6502.5,
-          "change_pct": -0.8,
-          "market_cap": 619669210680.0,
-          "weight": 0.8321623870634047,
+          "price": 6487.5,
+          "change_pct": -1.03,
+          "market_cap": 618239754600.0,
+          "weight": 0.8324267376519945,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3286,10 +3286,10 @@
         {
           "ticker": "3013",
           "name": "晟銘電",
-          "price": 61.1,
-          "change_pct": 3.91,
-          "market_cap": 13035348216.800001,
-          "weight": 0.017505350114767438,
+          "price": 60.9,
+          "change_pct": 3.57,
+          "market_cap": 12992679319.199999,
+          "weight": 0.017493947256817497,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3297,10 +3297,10 @@
         {
           "ticker": "3693",
           "name": "營邦",
-          "price": 481.25,
-          "change_pct": -1.18,
-          "market_cap": 20689271487.5,
-          "weight": 0.027783909948902865,
+          "price": 479.25,
+          "change_pct": -1.59,
+          "market_cap": 20603290099.5,
+          "weight": 0.02774122730674431,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3308,10 +3308,10 @@
         {
           "ticker": "5284",
           "name": "jpp-KY",
-          "price": 171.75,
-          "change_pct": -4.58,
-          "market_cap": 9470755805.25,
-          "weight": 0.012718409471309571,
+          "price": 171.5,
+          "change_pct": -4.72,
+          "market_cap": 9456970134.5,
+          "weight": 0.012733304092079132,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3319,10 +3319,10 @@
         {
           "ticker": "6117",
           "name": "迎廣",
-          "price": 61.25,
-          "change_pct": 1.74,
-          "market_cap": 5670938376.25,
-          "weight": 0.007615581885843695,
+          "price": 60.95,
+          "change_pct": 1.25,
+          "market_cap": 5643162351.55,
+          "weight": 0.00759821605030982,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3330,10 +3330,10 @@
         {
           "ticker": "6584",
           "name": "南俊國際",
-          "price": 284.5,
-          "change_pct": 3.45,
-          "market_cap": 20307555945.0,
-          "weight": 0.027271298846799814,
+          "price": 283.5,
+          "change_pct": 3.09,
+          "market_cap": 20236176135.0,
+          "weight": 0.02724692800369651,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3341,10 +3341,10 @@
         {
           "ticker": "8210",
           "name": "勤誠",
-          "price": 444.25,
-          "change_pct": -0.62,
-          "market_cap": 55806305610.5,
-          "weight": 0.07494306266897184,
+          "price": 442.0,
+          "change_pct": -1.12,
+          "market_cap": 55523662532.0,
+          "weight": 0.07475963963835826,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3353,28 +3353,28 @@
     },
     {
       "name": "半導體測試／驗證／量測",
-      "change_pct": 2.45,
+      "change_pct": 1.95,
       "complete": true,
       "missing": [],
       "stocks": [
         {
           "ticker": "3289",
           "name": "宜特",
-          "price": 102.0,
-          "change_pct": 3.45,
-          "market_cap": 8848129842.0,
-          "weight": 0.21944728489022786,
+          "price": 101.25,
+          "change_pct": 2.69,
+          "market_cap": 8783070063.75,
+          "weight": 0.21889847367250342,
           "shares_source": "master",
-          "quote_source": "mis_trade",
+          "quote_source": "mis_book",
           "tags": []
         },
         {
           "ticker": "3587",
           "name": "閎康",
-          "price": 164.25,
-          "change_pct": 2.98,
-          "market_cap": 11774211318.0,
-          "weight": 0.29201862445486604,
+          "price": 163.75,
+          "change_pct": 2.66,
+          "market_cap": 11738368970.0,
+          "weight": 0.29255272157542184,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3382,10 +3382,10 @@
         {
           "ticker": "6830",
           "name": "汎銓",
-          "price": 362.0,
-          "change_pct": 1.69,
-          "market_cap": 19697728630.0,
-          "weight": 0.4885340906549061,
+          "price": 360.25,
+          "change_pct": 1.19,
+          "market_cap": 19602504803.75,
+          "weight": 0.48854880475207474,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3394,7 +3394,7 @@
     },
     {
       "name": "重電",
-      "change_pct": 2.09,
+      "change_pct": 1.69,
       "complete": true,
       "missing": [],
       "stocks": [
@@ -3404,7 +3404,7 @@
           "price": 161.75,
           "change_pct": 2.37,
           "market_cap": 84267257070.25,
-          "weight": 0.1540424215846383,
+          "weight": 0.15463897060569584,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3412,10 +3412,10 @@
         {
           "ticker": "1504",
           "name": "東元",
-          "price": 59.150000000000006,
-          "change_pct": 3.77,
-          "market_cap": 140566466458.6,
-          "weight": 0.2569586294808105,
+          "price": 58.650000000000006,
+          "change_pct": 2.89,
+          "market_cap": 139378246116.6,
+          "weight": 0.2557732297650353,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3423,10 +3423,10 @@
         {
           "ticker": "1513",
           "name": "中興電",
-          "price": 138.25,
-          "change_pct": 2.41,
-          "market_cap": 69555305198.75,
-          "weight": 0.12714864609799556,
+          "price": 137.75,
+          "change_pct": 2.04,
+          "market_cap": 69303748941.25,
+          "weight": 0.12717941425880433,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3434,10 +3434,10 @@
         {
           "ticker": "1514",
           "name": "亞力",
-          "price": 75.4,
-          "change_pct": 1.89,
-          "market_cap": 21004226406.800003,
-          "weight": 0.0383961933935757,
+          "price": 75.25,
+          "change_pct": 1.69,
+          "market_cap": 20962440810.5,
+          "weight": 0.03846820676287299,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3445,10 +3445,10 @@
         {
           "ticker": "1519",
           "name": "華城",
-          "price": 513.0,
-          "change_pct": 0.2,
-          "market_cap": 178251560577.0,
-          "weight": 0.32584782034178605,
+          "price": 511.5,
+          "change_pct": -0.1,
+          "market_cap": 177730357183.5,
+          "weight": 0.3261532466557777,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3456,10 +3456,10 @@
         {
           "ticker": "2371",
           "name": "大同",
-          "price": 24.825000000000003,
-          "change_pct": 3.22,
-          "market_cap": 53394475176.075005,
-          "weight": 0.09760628910119393,
+          "price": 24.775,
+          "change_pct": 3.01,
+          "market_cap": 53286933433.524994,
+          "weight": 0.09778693195181386,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3468,17 +3468,17 @@
     },
     {
       "name": "MCU",
-      "change_pct": -1.88,
+      "change_pct": -2.22,
       "complete": true,
       "missing": [],
       "stocks": [
         {
           "ticker": "4919",
           "name": "新唐",
-          "price": 103.25,
-          "change_pct": -3.95,
-          "market_cap": 46710069442.75,
-          "weight": 0.6503066746835163,
+          "price": 102.75,
+          "change_pct": -4.42,
+          "market_cap": 46483870559.25,
+          "weight": 0.6494484928994073,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3486,10 +3486,10 @@
         {
           "ticker": "6202",
           "name": "盛群",
-          "price": 42.150000000000006,
-          "change_pct": 2.18,
-          "market_cap": 9710862630.000002,
-          "weight": 0.13519651887830583,
+          "price": 42.075,
+          "change_pct": 2.0,
+          "market_cap": 9693583515.0,
+          "weight": 0.13543371343371335,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3497,10 +3497,10 @@
         {
           "ticker": "5471",
           "name": "松翰",
-          "price": 39.1,
-          "change_pct": 3.58,
-          "market_cap": 6563993124.2,
-          "weight": 0.09138518936427122,
+          "price": 39.05,
+          "change_pct": 3.44,
+          "market_cap": 6555599271.099999,
+          "weight": 0.09159142763814292,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3511,7 +3511,7 @@
           "price": 39.75,
           "change_pct": 1.92,
           "market_cap": 4325428686.0,
-          "weight": 0.060219459721011885,
+          "weight": 0.06043264270960246,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3522,7 +3522,7 @@
           "price": 17.825000000000003,
           "change_pct": 3.33,
           "market_cap": 726759438.3500001,
-          "weight": 0.010118086298876285,
+          "weight": 0.010153905349495552,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3530,12 +3530,12 @@
         {
           "ticker": "6716",
           "name": "應廣",
-          "price": 65.6,
-          "change_pct": -2.38,
-          "market_cap": 1979402198.3999999,
-          "weight": 0.027557622518211405,
+          "price": 65.55,
+          "change_pct": -2.46,
+          "market_cap": 1977893507.6999998,
+          "weight": 0.02763410065119183,
           "shares_source": "master",
-          "quote_source": "mis_trade",
+          "quote_source": "mis_book",
           "tags": []
         },
         {
@@ -3544,7 +3544,7 @@
           "price": 36.15,
           "change_pct": -0.69,
           "market_cap": 1140882793.5,
-          "weight": 0.015883592221029804,
+          "weight": 0.015939821746749905,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3555,7 +3555,7 @@
           "price": 27.674999999999997,
           "change_pct": -0.81,
           "market_cap": 670358130.3,
-          "weight": 0.00933285631477723,
+          "weight": 0.009365895571696642,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3564,17 +3564,17 @@
     },
     {
       "name": "電源管理／馬達驅動 IC",
-      "change_pct": 1.82,
+      "change_pct": 1.5,
       "complete": true,
       "missing": [],
       "stocks": [
         {
           "ticker": "6138",
           "name": "茂達",
-          "price": 192.75,
-          "change_pct": 2.25,
-          "market_cap": 14578357125.0,
-          "weight": 0.08142548644250129,
+          "price": 192.5,
+          "change_pct": 2.12,
+          "market_cap": 14559448750.0,
+          "weight": 0.08157923452986059,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3582,10 +3582,10 @@
         {
           "ticker": "8081",
           "name": "致新",
-          "price": 220.75,
-          "change_pct": 2.91,
-          "market_cap": 19022484894.0,
-          "weight": 0.10624757457634874,
+          "price": 220.0,
+          "change_pct": 2.56,
+          "market_cap": 18957855840.0,
+          "weight": 0.10622430796046775,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3596,7 +3596,7 @@
           "price": 165.0,
           "change_pct": 0.3,
           "market_cap": 17410963185.0,
-          "weight": 0.09724663311615139,
+          "weight": 0.09755678758509889,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3604,21 +3604,21 @@
         {
           "ticker": "6415",
           "name": "矽力*-KY",
-          "price": 316.75,
-          "change_pct": 2.01,
-          "market_cap": 123647457760.75,
-          "weight": 0.690616528955947,
+          "price": 315.5,
+          "change_pct": 1.61,
+          "market_cap": 123159504099.5,
+          "weight": 0.6900850603642832,
           "shares_source": "master",
-          "quote_source": "mis_book",
+          "quote_source": "mis_trade",
           "tags": []
         },
         {
           "ticker": "6693",
           "name": "廣閎科",
-          "price": 95.80000000000001,
-          "change_pct": -3.72,
-          "market_cap": 4379976000.000001,
-          "weight": 0.02446377690905148,
+          "price": 95.85,
+          "change_pct": -3.67,
+          "market_cap": 4382262000.0,
+          "weight": 0.024554609560289563,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3627,7 +3627,7 @@
     },
     {
       "name": "石英元件",
-      "change_pct": 3.29,
+      "change_pct": 3.11,
       "complete": true,
       "missing": [],
       "stocks": [
@@ -3637,7 +3637,7 @@
           "price": 125.75,
           "change_pct": 2.24,
           "market_cap": 43131366103.25,
-          "weight": 0.7718071054563432,
+          "weight": 0.7730594239138542,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3645,10 +3645,10 @@
         {
           "ticker": "2484",
           "name": "希華",
-          "price": 60.150000000000006,
-          "change_pct": 7.03,
-          "market_cap": 9589174473.300001,
-          "weight": 0.17159189848604994,
+          "price": 59.75,
+          "change_pct": 6.32,
+          "market_cap": 9525406064.5,
+          "weight": 0.1707273752271213,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3656,10 +3656,10 @@
         {
           "ticker": "8182",
           "name": "加高",
-          "price": 29.55,
-          "change_pct": 6.29,
-          "market_cap": 3163067903.25,
-          "weight": 0.05660099605760677,
+          "price": 29.299999999999997,
+          "change_pct": 5.4,
+          "market_cap": 3136307599.4999995,
+          "weight": 0.05621320085902449,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3668,17 +3668,17 @@
     },
     {
       "name": "太陽能",
-      "change_pct": 0.99,
+      "change_pct": 0.87,
       "complete": true,
       "missing": [],
       "stocks": [
         {
           "ticker": "6443",
           "name": "元晶",
-          "price": 25.075000000000003,
-          "change_pct": -0.1,
-          "market_cap": 12858378004.750002,
-          "weight": 0.1908550296165399,
+          "price": 25.025,
+          "change_pct": -0.3,
+          "market_cap": 12832738168.25,
+          "weight": 0.19072485952795865,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3686,10 +3686,10 @@
         {
           "ticker": "6538",
           "name": "倉和",
-          "price": 198.25,
-          "change_pct": -4.69,
-          "market_cap": 7388875237.25,
-          "weight": 0.10967199764366274,
+          "price": 197.25,
+          "change_pct": -5.17,
+          "market_cap": 7351604744.25,
+          "weight": 0.10926224503054476,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3700,7 +3700,7 @@
           "price": 14.775,
           "change_pct": 1.9,
           "market_cap": 24050676665.625,
-          "weight": 0.3569806864924974,
+          "weight": 0.35744997431278674,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3708,10 +3708,10 @@
         {
           "ticker": "6244",
           "name": "茂迪",
-          "price": 17.674999999999997,
-          "change_pct": 3.36,
-          "market_cap": 6840965140.624999,
-          "weight": 0.10153944797993873,
+          "price": 17.625,
+          "change_pct": 3.07,
+          "market_cap": 6821613046.875,
+          "weight": 0.10138531411311016,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3719,12 +3719,12 @@
         {
           "ticker": "6477",
           "name": "安集",
-          "price": 24.35,
-          "change_pct": 1.88,
-          "market_cap": 3014218222.6000004,
-          "weight": 0.044739601521476824,
+          "price": 24.3,
+          "change_pct": 1.67,
+          "market_cap": 3008028862.8,
+          "weight": 0.044706427793641444,
           "shares_source": "master",
-          "quote_source": "mis_book",
+          "quote_source": "mis_trade",
           "tags": []
         },
         {
@@ -3733,7 +3733,7 @@
           "price": 129.75,
           "change_pct": 2.17,
           "market_cap": 13219373745.0,
-          "weight": 0.19621323674588442,
+          "weight": 0.1964711792219582,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3742,39 +3742,39 @@
     },
     {
       "name": "AI 軟體／資訊服務／資安",
-      "change_pct": -1.81,
+      "change_pct": -1.99,
       "complete": true,
       "missing": [],
       "stocks": [
         {
           "ticker": "6870",
           "name": "騰雲",
-          "price": 649.5,
-          "change_pct": -0.38,
-          "market_cap": 18392248725.0,
-          "weight": 0.17614063000641908,
+          "price": 651.0,
+          "change_pct": -0.15,
+          "market_cap": 18434725050.0,
+          "weight": 0.17686120098217556,
           "shares_source": "master",
-          "quote_source": "mis_book",
+          "quote_source": "mis_trade",
           "tags": []
         },
         {
           "ticker": "6925",
           "name": "意藍",
-          "price": 116.75,
-          "change_pct": -4.3,
-          "market_cap": 2335035025.0,
-          "weight": 0.02236238464041077,
+          "price": 116.5,
+          "change_pct": -4.51,
+          "market_cap": 2330034950.0,
+          "weight": 0.022354159254870113,
           "shares_source": "master",
-          "quote_source": "mis_book",
+          "quote_source": "mis_trade",
           "tags": []
         },
         {
           "ticker": "2471",
           "name": "資通",
-          "price": 74.19999999999999,
-          "change_pct": -9.07,
-          "market_cap": 3506238637.9999995,
-          "weight": 0.03357887835709272,
+          "price": 74.0,
+          "change_pct": -9.31,
+          "market_cap": 3496787860.0,
+          "weight": 0.03354788849967098,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3782,12 +3782,12 @@
         {
           "ticker": "3029",
           "name": "零壹",
-          "price": 149.75,
-          "change_pct": -1.48,
-          "market_cap": 25009030497.0,
-          "weight": 0.23950885253109952,
+          "price": 149.0,
+          "change_pct": -1.97,
+          "market_cap": 24883776588.0,
+          "weight": 0.23873285879714398,
           "shares_source": "master",
-          "quote_source": "mis_book",
+          "quote_source": "mis_trade",
           "tags": []
         },
         {
@@ -3796,7 +3796,7 @@
           "price": 41.5,
           "change_pct": 9.93,
           "market_cap": 2278257040.0,
-          "weight": 0.021818627854716527,
+          "weight": 0.02185740634306322,
           "shares_source": "master",
           "quote_source": "mis_trade",
           "tags": []
@@ -3804,21 +3804,21 @@
         {
           "ticker": "3147",
           "name": "大綜",
-          "price": 290.0,
-          "change_pct": -1.36,
-          "market_cap": 12669180990.0,
-          "weight": 0.12133141273859911,
+          "price": 289.5,
+          "change_pct": -1.53,
+          "market_cap": 12647337574.5,
+          "weight": 0.12133749250863199,
           "shares_source": "master",
-          "quote_source": "mis_trade",
+          "quote_source": "mis_book",
           "tags": []
         },
         {
           "ticker": "2453",
           "name": "凌群",
-          "price": 62.25,
-          "change_pct": 1.38,
-          "market_cap": 6225000000.0,
-          "weight": 0.0596161697345662,
+          "price": 61.9,
+          "change_pct": 0.81,
+          "market_cap": 6190000000.0,
+          "weight": 0.059386339156692045,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3829,7 +3829,7 @@
           "price": 68.05,
           "change_pct": -6.14,
           "market_cap": 4760862994.45,
-          "weight": 0.04559428375263395,
+          "weight": 0.0456753189768905,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3840,7 +3840,7 @@
           "price": 289.5,
           "change_pct": -4.3,
           "market_cap": 8684918940.0,
-          "weight": 0.08317455448321105,
+          "weight": 0.08332238153783819,
           "shares_source": "master",
           "quote_source": "mis_trade",
           "tags": []
@@ -3848,10 +3848,10 @@
         {
           "ticker": "7765",
           "name": "中華資安",
-          "price": 366.25,
-          "change_pct": -4.75,
-          "market_cap": 14899416250.0,
-          "weight": 0.1426901410611974,
+          "price": 365.25,
+          "change_pct": -5.01,
+          "market_cap": 14858735250.0,
+          "weight": 0.14255345573440958,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3862,7 +3862,7 @@
           "price": 128.0,
           "change_pct": 9.87,
           "market_cap": 3672525184.0,
-          "weight": 0.03517138710422699,
+          "weight": 0.035233897599114196,
           "shares_source": "master",
           "quote_source": "mis_book",
           "tags": []
@@ -3870,12 +3870,12 @@
         {
           "ticker": "8272",
           "name": "全景軟體",
-          "price": 104.5,
-          "change_pct": -8.33,
-          "market_cap": 1985265397.5,
-          "weight": 0.019012677735826673,
+          "price": 105.0,
+          "change_pct": -7.89,
+          "market_cap": 1994764275.0,
+          "weight": 0.019137600609499664,
           "shares_source": "master",
-          "quote_source": "mis_book",
+          "quote_source": "mis_trade",
           "tags": []
         }
       ]
