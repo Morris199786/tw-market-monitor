@@ -1,0 +1,37 @@
+{
+  "name": "m7-personal",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-05",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api/*",
+      "/internal/*"
+    ]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "m7-personal",
+      "database_id": "REPLACE_WITH_NEW_D1_DATABASE_ID"
+    }
+  ],
+  "triggers": {
+    "crons": [
+      "30 0 * * MON-FRI",
+      "0 15 * * *",
+      "*/15 6-16 * * MON-FRI",
+      "20 5 * * MON-FRI"
+    ]
+  },
+  "vars": {
+    "ENABLE_PUSH": "true",
+    "PUSH_SLOT_VERSION": "2",
+    "FILL_UI_VERSION": "6",
+    "APP_URL": "https://liff.line.me/2013012923-nYuE7evg",
+    "LINE_LOGIN_CHANNEL_ID": "2013012923",
+    "LIFF_ID": "2013012923-nYuE7evg",
+    "ENABLE_INTRADAY_PUSH": "true"
+  }
+}
