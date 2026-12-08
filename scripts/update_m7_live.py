@@ -33,7 +33,8 @@ def select(trend,universe,positions):
  chosen=(keep+[k for k in ranked if k not in keep and k not in stop])[:5]
  return chosen,stop,ranked
 def shared_plan(account,signal):
- result=subprocess.run(["node",str(Path(__file__).parent/"strategy"/"plan_cli.mjs")],input=json.dumps({"account":account,"signal":signal},allow_nan=False),text=True,capture_output=True,check=True)
+ result=subprocess.run(["node",str(Path(__file__).parent/"strategy"/"plan_cli.mjs")],input=json.dumps({"account":account,"signal":signal},allow_nan=False),text=True,capture_output=True,check=False)
+ if result.returncode:raise RuntimeError('Strategy engine failed: '+result.stderr.strip())
  return json.loads(result.stdout)
 def run():
  a=read(P/"ai_m7_live.json");t=read(P/"stock_trend.json");m=read(P/"market_monitor.json");signals=read("fz14_research_signals.json")
@@ -203,6 +204,8 @@ def run():
   if k not in stock_inputs:raise RuntimeError("missing held signal "+k)
  account=dict(mode="margin",cash=a["cash"],receivables=recv(),last_close=d,positions=[{**p,"shares":p["shares"],"interest":p["accrued"]} for p in pos.values()])
  scores=[v["score"] for day,v in sorted(signals.items()) if day<=d]
+ missing_vc=[k for k,v in stock_inputs.items() if v["eligible"] and not isinstance(v["vc_eligible"],bool)]
+ if missing_vc:raise RuntimeError("VC-P2 missing dated input: "+",".join(sorted(missing_vc)))
  preview=shared_plan(account,dict(date=d,scores=scores,stocks=stock_inputs,margin_model="VC-P2"))
  assert len(preview["core"])<=5 and len(preview["tactical"])<=1
  a["model_version"]="VC-P2"
