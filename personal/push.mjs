@@ -34,6 +34,7 @@ export async function daily(env,slot='morning',scheduledTime=Date.now()){
    if(!saved){const p=plan(state,sig);await db.prepare('INSERT INTO plans(id,account_id,session,execution_session,revision,payload) SELECT ?,id,?,?,revision,? FROM accounts WHERE id=? AND revision=? AND NOT EXISTS(SELECT 1 FROM plans WHERE account_id=? AND execution_session=?)').bind(id,s.session,session,JSON.stringify(p),a.id,a.revision,a.id,session).run();saved=await db.prepare('SELECT * FROM plans WHERE account_id=? AND execution_session=? ORDER BY revision LIMIT 1').bind(a.id,session).first()}
    if(!saved||saved.revision!==a.revision){skipped++;continue}
    const p=JSON.parse(saved.payload);
+   if(a.mode==='cash'&&p.model_version!=='F-H2.5'){errors++;continue}
    const [claim]=await db.batch([
     db.prepare("INSERT OR IGNORE INTO delivery_slots(account_id,execution_session,slot,retry_key,plan_id,status) SELECT id,?,?,?,?,'claimed' FROM accounts WHERE id=? AND revision=? AND archived=0 AND enabled=1 AND (push_slot=? OR push_both=1) AND (NOT EXISTS(SELECT 1 FROM deliveries WHERE account_id=? AND execution_session=?) OR EXISTS(SELECT 1 FROM delivery_slots WHERE account_id=? AND execution_session=?))").bind(session,slot,retry,saved.id,a.id,a.revision,slot,a.id,session,a.id,session),
     db.prepare("INSERT OR IGNORE INTO deliveries(account_id,execution_session,retry_key,plan_id,status) SELECT account_id,execution_session,retry_key,plan_id,status FROM delivery_slots WHERE retry_key=?").bind(retry)

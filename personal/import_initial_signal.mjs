@@ -30,8 +30,18 @@ if(rows[0].payload!==payload){
  delete legacy.cash_model;
  for(const v of Object.values(legacy.stocks))delete v.ma20;
  if(stored.cash_model||JSON.stringify(stored)!==JSON.stringify(legacy))throw Error('Immutable signal conflict');
- console.log('LEGACY_SIGNAL_PRESERVED',signal.date,execution,'F-H2.5 starts with next new signal');
+ if(signal.cash_model!=='F-H2.5')throw Error('Missing F-H2.5 signal');
+ await query('UPDATE signals SET payload=? WHERE session=? AND execution_session=? AND payload=?',[payload,signal.date,execution,rows[0].payload]);
+ const verified=(await query('SELECT payload FROM signals WHERE session=? AND execution_session=?',[signal.date,execution])).results;
+ if(verified.length!==1||verified[0].payload!==payload)throw Error('F-H2.5 signal upgrade failed');
+ console.log('FH25_SIGNAL_UPGRADED',signal.date,execution);
 }
+if(signal.cash_model!=='F-H2.5')throw Error('Missing F-H2.5 signal');
+const oldPlan="execution_session=? AND account_id IN (SELECT id FROM accounts WHERE mode='cash') AND COALESCE(json_extract(payload,'$.model_version'),'')!='F-H2.5'";
+const safe=" AND NOT EXISTS(SELECT 1 FROM deliveries WHERE plan_id=plans.id) AND NOT EXISTS(SELECT 1 FROM delivery_slots WHERE plan_id=plans.id) AND NOT EXISTS(SELECT 1 FROM ledger WHERE plan_id=plans.id)";
+const removed=await query('DELETE FROM plans WHERE '+oldPlan+safe,[execution]);
+const protectedPlans=await query('SELECT COUNT(*) AS n FROM plans WHERE '+oldPlan,[execution]);
+console.log('FH25_PLAN_AUDIT',JSON.stringify({execution,removed:removed.meta.changes,protected:protectedPlans.results[0].n}));
 console.log('SIGNAL_IMPORT_VERIFIED',signal.date,execution,Object.keys(signal.stocks).length);
 
 if(fs.existsSync('personal/close_evidence.json')){

@@ -29,6 +29,7 @@ function today(){return new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei',
 async function fillsFor(db,account,session){return effectiveFills(db,account,session)}
 async function lockedResult(db,a,saved,session){
  const p=JSON.parse(saved.payload);
+ if(a.mode==='cash'&&p.model_version!=='F-H2.5')throw fail('舊版現金計畫已鎖定，請核對既有委託及成交，禁止沿用 C6',409);
  return {...p,execution_session:session,revision:saved.revision,locked:true,account_changed:a.revision!==saved.revision,progress:remainingOrders(p,await fillsFor(db,a.id,session))};
 }
 export async function handle(req,env){
@@ -50,6 +51,7 @@ export async function handle(req,env){
    const saved=await db.prepare('SELECT payload FROM plans WHERE account_id=? AND execution_session=? ORDER BY revision LIMIT 1').bind(a.id,sig.execution_session).first();
    if(!saved&&(state.pending_close||state.positions.length&&state.last_close!==sig.session))throw fail('請先完成帳務結算',409);
    const p=saved?JSON.parse(saved.payload):plan(state,JSON.parse(sig.payload));
+   if(a.mode==='cash'&&p.model_version!=='F-H2.5')throw fail('舊版現金計畫已鎖定，請核對既有委託及成交，禁止沿用 C6',409);
    const msg=flexMessage(a,p,sig.execution_session,env.APP_URL,{test:true});
    const result=await fetch('https://api.line.me/v2/bot/message/push',{method:'POST',headers:{authorization:'Bearer '+env.LINE_CHANNEL_ACCESS_TOKEN,'content-type':'application/json','X-Line-Retry-Key':crypto.randomUUID()},body:JSON.stringify({to:owner,messages:[msg]})});
    if(!result.ok)throw fail('LINE卡片發送失敗（HTTP '+result.status+'）',409);
