@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-08T22:22+08:00",
+  "updated_at": "2026-12-08T22:52+08:00",
   "monitor_start_date": "2026-09-26",
   "filter_version": "2026-11-23-v42-mops-blocks-and-corrections",
   "source_mode": "MOPS daily broad primary + direct self-report keyword + official feed ticker company-rescue additive fallback; Telegram only",
@@ -42,8 +42,8 @@
         "subject": "2834 臺企銀 115/12/08 16:29:32 公告本公司115年11月份自結合併盈餘",
         "source": "mops_ajax",
         "source_error": "https://mopsov.twse.com.tw:ConnectTimeout;https://mops.twse.com.tw:detail_validation_failed",
-        "eps_parse_status": "unrecognized_layout",
-        "eps_parse_reason": "eps_label_not_found",
+        "eps_parse_status": "failed",
+        "eps_parse_reason": "eps_values_not_parsed",
         "monthly_eps": null,
         "quarter_eps": null
       },
@@ -68,8 +68,8 @@
         "subject": "6024 群益期 115/12/08 13:52:21 公告本公司自行結算115年11月份獲利情形",
         "source": "mops_ajax",
         "source_error": "https://mopsov.twse.com.tw:ConnectTimeout;https://mops.twse.com.tw:detail_validation_failed",
-        "eps_parse_status": "unrecognized_layout",
-        "eps_parse_reason": "eps_label_not_found",
+        "eps_parse_status": "failed",
+        "eps_parse_reason": "eps_values_not_parsed",
         "monthly_eps": null,
         "quarter_eps": null
       },
@@ -3228,7 +3228,7 @@
         {
           "mode": "company_rescue",
           "ticker": "2476",
-          "base": "https://mops.twse.com.tw",
+          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3420,7 +3420,7 @@
         {
           "mode": "company_rescue",
           "ticker": "6005",
-          "base": "https://mopsov.twse.com.tw",
+          "base": "https://mops.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3749,7 +3749,7 @@
       "monthly_eps_yoy_text": "-34.78%",
       "quarter_eps_yoy_text": null,
       "eps_parse_status": "parsed",
-      "eps_parse_reason": "eps_label_not_found",
+      "eps_parse_reason": "",
       "_eps_parse_revision": "2026-11-23-mops-blocks-v3",
       "_eps_parse_fingerprint": "e9dfd8dc41f4545c969e9d15838147d1b598a155cb75005751e9670a042e6d44"
     },
