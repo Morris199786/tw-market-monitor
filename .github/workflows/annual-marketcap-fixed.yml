@@ -12,8 +12,10 @@ jobs:
       fail-fast: false
       matrix:
         pool: [300]
+        mode: [heat, cap, union]
     env:
       POOL_SIZE: ${{ matrix.pool }}
+      POOL_MODE: ${{ matrix.mode }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
@@ -74,14 +76,14 @@ jobs:
           python research/fetch_annual_marketcap.py
       - uses: actions/upload-artifact@v4
         with:
-          name: annual-marketcap-membership
+          name: annual-marketcap-membership-${{ matrix.mode }}
           path: annual_marketcap_pools.json
       - run: python -m py_compile research/annual_marketcap_fixed.py
       - run: python research/annual_marketcap_fixed.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: annual-marketcap-fixed-${{ matrix.pool }}
+          name: annual-marketcap-fixed-${{ matrix.pool }}-${{ matrix.mode }}
           path: |
             annual_reset.json
             preopen_orders.csv
