@@ -643,9 +643,15 @@ for model in ("M7",):
   else:desired=set((retained+[k for k in order if k not in retained and k not in stopped])[:n])''')
   variant=patch(variant,'reason=("stop" if k in stopped else "tactical_exit" if k in tactical_exit else phase)','reason=("early_exit" if k in early_exit else "stop" if k in stopped else "tactical_exit" if k in tactical_exit else phase)')
   # Fixed staging policies. Core positions only; normal stops, tactical slots and market caps remain unchanged.
-  variant=patch(variant,' cooldown={};entry_pause=', ' stage_budget={};stage_done=set();stage_adds=0;stage_trims=0;stage_add_gross=0.;stage_trim_gross=0.;cooldown={};entry_pause=')
+  variant=patch(variant,' cooldown={};entry_pause=', ' stage_audit=[];stage_budget={};stage_done=set();stage_adds=0;stage_trims=0;stage_add_gross=0.;stage_trim_gross=0.;cooldown={};entry_pause=')
   variant=patch(variant,'  room=max(0,eq*e-mv())', '''  released=0.
   stage_candidates=set()
+  for k in sorted((set(hold)&core)-excluded,key=lambda k:ks[k]):
+   age=sig-opened[k]+1
+   if age not in (4,5,6) or k in stopped or not sellok[i,k] or not np.isfinite(scs[sig,k]) or entry[k]<=0:continue
+   rr=base_ranks[sig-2:sig+1,k]
+   if scs[sig,k]>entry[k] or rr[-1]<=10 or not rr[0]<rr[1]<rr[2]:continue
+   stage_audit.append(dict(ticker=ks[k],entry_date=str(dates[opened[k]]),signal_date=str(dates[sig]),date=d,age=int(age),ranks=[int(v) for v in rr],cost_adjusted=float(entry[k]),signal_loss=float((scs[sig,k]/entry[k]-1)*100),open_adjusted=float(os[i,k]*adjmult[i,k]),gross_before=float(hold[k]*marks[k]*initial_capital),shares_before=float(hold[k]*initial_capital),risk=float(score_today),actual_trim=False,trim_shares=0.))
   if B1_RULE:
    phase="weak_partial"
    for k in sorted(weak_trim & set(hold) & core - excluded,key=lambda k:ks[k]):
@@ -655,6 +661,10 @@ for model in ("M7",):
     if k in hold and hold[k]<before-1e-12:
      released+=(before-hold[k])*marks[k]
      stage_trims+=1;stage_trim_gross+=(before-hold[k])*marks[k]
+     for ar in reversed(stage_audit):
+      if ar["date"]!=d:break
+      if ar["ticker"]==ks[k]:
+       ar["actual_trim"]=True;ar["trim_shares"]=float((before-hold[k])*initial_capital);break
      excluded.add(k)
    eq=equity();target=eq*e/n
   if WEAK_RULE in ("A1","A2","A3"):
@@ -689,7 +699,7 @@ for model in ("M7",):
     adds+=1;''')
   variant=patch(variant,'    buys+=1;opened[k]=i;entry[k]=os[i,k]*adjmult[i,k]', '''    buys+=1;opened[k]=i;entry[k]=os[i,k]*adjmult[i,k]
     if WEAK_RULE in ("A1","A2","A3") and k in core:stage_budget[(k,i)]=target''')
-  variant=patch(variant,' rec["extra_buys"]=extra_buys;', ' rec["stage_adds"]=stage_adds;rec["stage_trims"]=stage_trims;rec["stage_add_gross"]=stage_add_gross*initial_capital;rec["stage_trim_gross"]=stage_trim_gross*initial_capital;rec["extra_buys"]=extra_buys;')
+  variant=patch(variant,' rec["extra_buys"]=extra_buys;', ' rec["stage_audit"]=stage_audit;rec["stage_adds"]=stage_adds;rec["stage_trims"]=stage_trims;rec["stage_add_gross"]=stage_add_gross*initial_capital;rec["stage_trim_gross"]=stage_trim_gross*initial_capital;rec["extra_buys"]=extra_buys;')
   # Two-phase replay: run the same morning decision engine using only previous-close marks,
   # with all sales assumed executable and conservatively priced at the prior reference less 3%.
   # Restore actual opening marks and rerun the actual sell engine; buy quantities are frozen
@@ -890,6 +900,24 @@ for model in ("M7",):
        m["event15"]=events15
        print("EVENT15_SUMMARY",json.dumps(dict(model=case,events=len(events15),open=stats("open"),close=stats("close"))),flush=True)
       m["monthly"]=monthly
+      # Audit only; fixed forward horizons from executable next open.
+      if run_period in ("annual","continuous"):
+       for ar in m["stage_audit"]:
+        ii=dates.get_loc(ar["date"]);k=ki[ar["ticker"]];px=ar["open_adjusted"]
+        for h in (1,3,5,10,20):
+         jj=ii+h-1
+         ar["f"+str(h)]=float((scs[jj,k]/px-1)*100) if jj<len(dates) and dates[jj]<=ds[-1] and np.isfinite(scs[jj,k]) and px>0 else None
+        sales=[t for t in journal if t["ticker"]==ar["ticker"] and t["date"]>=ar["date"] and t["kind"]=="sell"]
+        if sales:
+         t=sales[0];jj=dates.get_loc(t["date"]);endpx=t["price"]*adjmult[jj,k];ar["exit_date"]=t["date"];ar["exit_return_from_trim"]=float((endpx/px-1)*100) if px>0 else None
+        else:
+         ar["exit_date"]=None;ar["exit_return_from_trim"]=None
+        ar["gross_avoided_pnl"]=-ar["trim_shares"]*os[ii,k]*ar["exit_return_from_trim"]/100 if ar["exit_return_from_trim"] is not None and ar["actual_trim"] else None
+        print("TRIM_AUDIT",json.dumps(dict(period=run_period,year=year,rule=WEAK_RULE,**ar)),flush=True)
+       if run_period=="continuous":
+        for yy in range(2019,2027):
+         mm=[x["ret"] for x in monthly if x["month"].startswith(str(yy))]
+         print("CONT_YEAR",json.dumps(dict(rule=WEAK_RULE,year=yy,ret=float((np.prod([1+v/100 for v in mm])-1)*100))),flush=True)
       # First entry rank is unfiltered signal-day rank; hold cycle includes adds and trims.
       if run_period=="annual":
        snapmap={x["date"]:x for x in snap}
