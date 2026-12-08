@@ -206,6 +206,10 @@ def run():
  scores=[v["score"] for day,v in sorted(signals.items()) if day<=d]
  missing_vc=[k for k,v in stock_inputs.items() if v["eligible"] and not isinstance(v["vc_eligible"],bool)]
  if missing_vc:raise RuntimeError("VC-P2 missing dated input: "+",".join(sorted(missing_vc)))
+ # Preserve the already-issued Dec 8 plan; new rules start with Dec 8 close.
+ if d<"2026-12-08":
+  print("VC_P2_CUTOVER_PENDING",d,flush=True)
+  return
  preview=shared_plan(account,dict(date=d,scores=scores,stocks=stock_inputs,margin_model="VC-P2"))
  assert len(preview["core"])<=5 and len(preview["tactical"])<=1
  a["model_version"]="VC-P2"
