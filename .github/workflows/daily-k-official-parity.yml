@@ -76,3 +76,24 @@ jobs:
           assert not failed,failed
           assert total['compared']>0
           PY
+      - name: Verify endpoint scope and prepare safe repair preview
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          from collections import Counter
+          from datetime import datetime
+          from sources import ROOT,load_json,get_json
+          from stock_trend_history import dated_quote_table
+          from update_daily_k import fetch_dated,TZ,valid_bar
+          import json,math
+          now=datetime.now(TZ)
+          for d in ('2026-10-28','2026-11-17','2026-12-08'):
+              urls=[('otc_EW','https://www.tpex.org.tw/www/zh-tw/afterTrading/otc',{'type':'EW'}),('dailyQuotes','https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes',{'id':''})]
+              for label,url,extra in urls:
+                  p=get_json(url,params={'date':d.replace('-','/'),'response':'json',**extra},timeout=45,tries=3)
+                  print('ENDPOINT_SCHEMA',d,label,json.dumps({k:p.get(k) for k in ('date','reportDate','title','stat')},ensure_ascii=False))
+                  for tab in p.get('tables',[]):
+                      print('ENDPOINT_TABLE',label,json.dumps({k:tab.get(k) for k in ('title','fields','notes')},ensure_ascii=False),len(tab.get('data',[])))
+                      for row in tab.get('data',[]):
+                          if str(row[0]).strip() in ('1259','1565','1569','1595'):
+                              print('ENDPOINT_ROW',d,label,json.dumps(row,ensure_ascii=False))
+          PY
