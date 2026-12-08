@@ -73,108 +73,11 @@ def saved_tpex_quotes_by_date(
 
 
 def fetch_latest_official_close():
-    """
-    逐日查官方指定日期收盤資料。
-    TWSE 與 TPEx 必須是同一交易日。
-
-    TPEx 指定日期端點若發生 520：
-    - 優先使用官方指定日期 API
-    - 失敗時，只允許使用 repo 已存在的同日期 TPEx snapshot
-    - 不會拿 latest TPEx 資料冒充舊日期
-    """
-    today = now_tpe().date()
-
-    for offset in range(
-        LOOKBACK_CALENDAR_DAYS
-    ):
-        d = today - timedelta(
-            days=offset
-        )
-
-        if d.weekday() >= 5:
-            continue
-
-        ds = d.isoformat()
-
-        try:
-            twse = (
-                fetch_twse_quotes_by_date(
-                    ds
-                )
-            )
-        except Exception as e:
-            print(
-                "TWSE official close fetch failed",
-                ds,
-                repr(e)
-            )
-            continue
-
-        twse = {
-            str(t): q
-            for t, q in (
-                twse or {}
-            ).items()
-            if ordinary_ticker(t)
-        }
-
-        if len(twse) < MIN_TWSE_ROWS:
-            print(
-                "TWSE official close incomplete",
-                ds,
-                len(twse),
-            )
-            continue
-
-        tpex = {}
-
-        try:
-            tpex = (
-                fetch_tpex_quotes_by_date(
-                    ds
-                )
-            )
-        except Exception as e:
-            print(
-                "TPEx date-specific close failed",
-                ds,
-                repr(e),
-            )
-
-            tpex = (
-                saved_tpex_quotes_by_date(
-                    ds
-                )
-            )
-
-        tpex = {
-            str(t): q
-            for t, q in (
-                tpex or {}
-            ).items()
-            if ordinary_ticker(t)
-        }
-
-        print(
-            "official close candidate",
-            ds,
-            "twse",
-            len(twse),
-            "tpex",
-            len(tpex),
-        )
-
-        if len(tpex) < MIN_TPEX_ROWS:
-            continue
-
-        return ds, {
-            **twse,
-            **tpex
-        }
-
-    raise RuntimeError(
-        "no complete same-date official close data found"
-    )
+    # One date-verified source, with the legacy output schema preserved.
+    from stock_trend_history import completed_sessions, ensure_close_history
+    day = completed_sessions(1)[-1]
+    row = ensure_close_history(dates=[day])[0]
+    return day, row["stocks"]
 
 
 def repair_twse_changes_from_previous(
