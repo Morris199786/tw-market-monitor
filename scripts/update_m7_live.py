@@ -75,7 +75,7 @@ def run():
   # Official dated quotes, not adjusted Yahoo prices; only current positions and candidates.
   now=datetime.now(TZ);bars={}
   for market in ("twse","tpex"):bars.update(fetch_dated(market,d,now))
-  wanted=set(plan.get("stocks",{})) if plan.get("model_version")=="N7" else set(plan["desired"]);rank={k:i for i,k in enumerate(plan["ranked"])}
+  wanted=set(plan.get("stocks",{})) if plan.get("model_version") in ("N7","VC-P2") else set(plan["desired"]);rank={k:i for i,k in enumerate(plan["ranked"])}
   relevant=set(pos)|wanted|{c["ticker"] for c in claims}
   prev={}
   # Check exact official ex-rights references against preceding raw closes.
@@ -118,7 +118,7 @@ def run():
    return bool(b and ref>0 and b["open"]<upper(ref)-1e-7)
   for k,p in pos.items():
    if k in bars:p["mark"]=bars[k]["open"]
-  if plan.get("model_version")=="N7":
+  if plan.get("model_version") in ("N7","VC-P2"):
    execution_stocks={}
    for k,v in plan["stocks"].items():
     b=bars.get(k); held=k in pos
@@ -127,7 +127,7 @@ def run():
      continue
     execution_stocks[k]={**v,"close":b["open"] if b else pos[k]["mark"],"buyable":can_buy(k),"sellable":can_sell(k)}
    account=dict(mode="margin",cash=a["cash"],receivables=recv(),last_close=a["date"],prior_maintenance=prior if math.isfinite(prior) else None,positions=[{**p,"shares":p["shares"],"interest":p["accrued"]} for p in pos.values()])
-   execution=shared_plan(account,dict(date=plan["signal_date"],scores=plan["scores"],stocks=execution_stocks))
+   execution=shared_plan(account,dict(date=plan["signal_date"],scores=plan["scores"],stocks=execution_stocks,margin_model=plan.get("model_version")))
    for k in execution["core"]:
     if k in pos:pos[k]["tactical"]=False
    for o in execution["orders"]:
@@ -137,7 +137,7 @@ def run():
      g=q*px;cost=fee(g);name=t["stocks"].get(k,{}).get("name",k)
      a["cash"]-=g*.4+cost
      pos[k]=dict(ticker=k,name=name,shares=q,cost_basis=g+cost,mark=px,principal=g*.6,accrued=0,entry_adjusted=px,entry_date=d,tactical=o.get("tactical",False))
-     a["journal"].append(dict(settlement=-(g*.4+cost),realized_pnl=None,date=d,ticker=k,name=name,kind="buy",shares=q,price=px,gross=g,fee=cost,tax=0,principal=g*.6,interest=0,reason=o["reason"],tactical=o.get("tactical",False),model_version="N7"))
+     a["journal"].append(dict(settlement=-(g*.4+cost),realized_pnl=None,date=d,ticker=k,name=name,kind="buy",shares=q,price=px,gross=g,fee=cost,tax=0,principal=g*.6,interest=0,reason=o["reason"],tactical=o.get("tactical",False),model_version=plan["model_version"]))
    assert abs(a["cash"]-execution["projected"]["cash"])<.01,"planner cash mismatch"
    assert abs(equity()-execution["projected"]["equity"])<.01,"planner equity mismatch"
   else:
@@ -198,16 +198,16 @@ def run():
  for k in universe:
   x=t["stocks"].get(k,{});v=x.get("strength") or {}
   if not isinstance(v.get("close"),(int,float)) or not math.isfinite(v["close"]) or v["close"]<=0:continue
-  stock_inputs[k]=dict(name=x.get("name",k),close=v["close"],signal_close=v["close"],eligible=bool(v.get("eligible")),score=v.get("score"),valid=bool(v),near_high=v.get("near_high"),relative15=bool(v.get("relative15")))
+  stock_inputs[k]=dict(name=x.get("name",k),close=v["close"],signal_close=v["close"],eligible=bool(v.get("eligible")),score=v.get("score"),valid=bool(v),near_high=v.get("near_high"),relative15=bool(v.get("relative15")),vc_eligible=(v.get("vc_p2") or {}).get("eligible"))
  for k,p in pos.items():
   if k not in stock_inputs:raise RuntimeError("missing held signal "+k)
  account=dict(mode="margin",cash=a["cash"],receivables=recv(),last_close=d,positions=[{**p,"shares":p["shares"],"interest":p["accrued"]} for p in pos.values()])
  scores=[v["score"] for day,v in sorted(signals.items()) if day<=d]
- preview=shared_plan(account,dict(date=d,scores=scores,stocks=stock_inputs))
+ preview=shared_plan(account,dict(date=d,scores=scores,stocks=stock_inputs,margin_model="VC-P2"))
  assert len(preview["core"])<=5 and len(preview["tactical"])<=1
- a["model_version"]="N7"
+ a["model_version"]="VC-P2"
  a.setdefault("model_upgrade_date",d)
- a["next_decision"].update(model_version="N7",scores=scores,stocks=stock_inputs,preview=preview,desired=preview["desired"],core=preview["core"],tactical=preview["tactical"],candidates=[dict(ticker=k,name=stock_inputs[k]["name"],score=stock_inputs[k]["score"],reference_price=stock_inputs[k]["close"],held=k in pos) for k in preview["desired"]])
+ a["next_decision"].update(model_version="VC-P2",scores=scores,stocks=stock_inputs,preview=preview,desired=preview["desired"],core=preview["core"],tactical=preview["tactical"],candidates=[dict(ticker=k,name=stock_inputs[k]["name"],score=stock_inputs[k]["score"],reference_price=stock_inputs[k]["close"],held=k in pos) for k in preview["desired"]])
  a["rules"]["lot_size"]=1000;a["rules"]["rounding"]="floor"
  if a["status"]=="awaiting_first_open":a["initial_candidates"]=a["next_decision"]["candidates"]
  assert len(chosen)<=5 and all(k in universe for k in chosen) and a["cash"]>=-.01 and a["equity"]>0
