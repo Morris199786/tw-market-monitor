@@ -23,5 +23,13 @@ jobs:
           cp -a personal/. isolated-personal/personal/
           rm -rf personal
           cp -a isolated-personal/personal ./personal
+          node --check personal/intraday-push.mjs
+          node --check personal/intraday-api-candidate.mjs
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const h=fs.readFileSync('personal/intraday-ui-candidate.html','utf8');
+          for(const m of h.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))if(m[1].trim())new Function(m[1]);
+          if(!h.includes('id="intradaynotify"'))throw Error('missing control');
+          JS
           node --test personal/intraday-preview.test.mjs
           node --test personal/*.test.mjs
