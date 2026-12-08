@@ -1,0 +1,39 @@
+name: VC-P2 production validation
+on:
+  push:
+    paths:
+      - '.github/workflows/vcp2-production-validation.yml'
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install requests pandas numpy
+      - name: Validate website and isolated personal patches
+        run: |
+          node --test scripts/strategy/*.test.mjs
+          python -m py_compile scripts/update_m7_live.py scripts/update_stock_trend.py personal/export_signal.py
+          node --check assets/ai_portfolio.js
+          for f in personal/*.mjs; do node --check "$f"; done
+      - name: Check official ranking and dry-run website ledger
+        run: |
+          python scripts/update_stock_trend.py
+          export M7_END=$(python -c "import json;print(json.load(open('data/stock_trend.json'))['as_of_date'])")
+          node research/export_j1_fz14_signals.cjs
+          python scripts/update_m7_live.py
+          python - <<'PY'
+          import json
+          t=json.load(open('data/stock_trend.json'))
+          a=json.load(open('data/ai_m7_live.json'))
+          print('VC_COVERAGE',[(k,v['strength'].get('vc_p2')) for k,v in t['stocks'].items() if (v.get('strength') or {}).get('eligible')])
+          assert a['model_version']=='VC-P2'
+          print('VC_PLAN_OK',a['next_decision']['desired'])
+          PY
