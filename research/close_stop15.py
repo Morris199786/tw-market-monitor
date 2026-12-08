@@ -761,6 +761,28 @@ for model in ("M7","Cash A"):
        bn=100+z[-1]["benchmark"]
        monthly.append(dict(month=month,ret=(z[-1]["equity"]/prevnav-1)*100,benchmark=(bn/prevbench-1)*100))
        prevnav=z[-1]["equity"];prevbench=bn
+      # First hard-stop breach per holding episode, independent of actual sale or reason classification.
+      # Use adjusted prices to remove ex-dividend and split effects.
+      if STOP_MODE=="next_open" and run_period=="continuous":
+       seen=set();events15=[]
+       for snapshot in snap:
+        ii=dates.get_loc(snapshot["date"])
+        for position in snapshot["positions"]:
+         k=ki[position["ticker"]];key=(position["ticker"],position["entry_date"])
+         entry0=position["entry_adjusted"]
+         if key in seen or not np.isfinite(scs[ii,k]) or not entry0>0 or scs[ii,k]>=entry0*.85:continue
+         seen.add(key)
+         row=dict(ticker=position["ticker"],date=snapshot["date"],entry_date=position["entry_date"],loss=(scs[ii,k]/entry0-1)*100)
+         if ii+1<len(dates) and dates[ii+1]<=END_DATE:
+          row["next_date"]=str(dates[ii+1])
+          for name,px in [("open",os[ii+1,k]*adjmult[ii+1,k]),("close",scs[ii+1,k])]:
+           row[name]=(px/scs[ii,k]-1)*100 if np.isfinite(px) and px>0 else None
+         events15.append(row)
+       def stats(key):
+        a=np.array([x[key] for x in events15 if x.get(key) is not None],dtype=float)
+        return dict(n=len(a),mean=float(a.mean()),median=float(np.median(a)),up=int(sum(a>1e-8)),down=int(sum(a< -1e-8)),flat=int(sum(abs(a)<=1e-8))) if len(a) else dict(n=0)
+       m["event15"]=events15
+       print("EVENT15_SUMMARY",json.dumps(dict(model=case,events=len(events15),open=stats("open"),close=stats("close"))),flush=True)
       m["monthly"]=monthly
       m["trade_stats"]=trade_stats(snap,journal)
       m["close_stop_count"]=sum(t.get("phase")=="close_stop15" for t in journal if t["kind"]=="sell")
