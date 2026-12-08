@@ -23,7 +23,7 @@ import random
 STOP_MODE=os.environ.get("STOP_MODE","next_open")
 assert STOP_MODE in ("next_open","close_ideal","close_conservative")
 WEAK_RULE=os.environ.get("WEAK_RULE","BASE")
-assert WEAK_RULE in ("BASE","D5R","D10P")
+assert WEAK_RULE in ("BASE","A1","A2","A3","B1","B2","C1")
 BIAS_CAP=float(os.environ.get("BIAS_CAP","999"))
 assert BIAS_CAP in (5,10,15,999)
 DROP=0.
@@ -589,16 +589,17 @@ for model in ("M7",):
   if "_E3_" in weight_case:
    cut=float(re.search(r"_E3_(\d+)",weight_case).group(1))/100
    early_exit|={k for k in hold if sig-opened[k]==3 and np.isfinite(scs[sig,k]) and scs[sig,k]<=entry[k]*(1-cut)}
-  if WEAK_RULE!="BASE":
+  weak_trim=set()
+  if WEAK_RULE in ("B1","B2","C1"):
    for k in hold:
     age=sig-opened[k]+1
     if not np.isfinite(scs[sig,k]) or entry[k]<=0:continue
-    if WEAK_RULE=="D5R" and age==5:
+    if WEAK_RULE=="B1" and age==5:
      rr=base_ranks[sig-2:sig+1,k]
-     if scs[sig,k]<=entry[k] and rr[-1]>10 and rr[0]<rr[1]<rr[2]:early_exit.add(k)
-    if WEAK_RULE=="D10P" and age==10:
+     if scs[sig,k]<=entry[k] and rr[-1]>10 and rr[0]<rr[1]<rr[2]:weak_trim.add(k)
+    if WEAK_RULE in ("B2","C1") and age==10:
      seq=scs[opened[k]:sig+1,k]
-     if np.all(np.isfinite(seq)) and np.max(seq)<entry[k]*1.05 and scs[sig,k]<entry[k] and base_ranks[sig,k]>10:early_exit.add(k)
+     if np.all(np.isfinite(seq)) and np.max(seq)<entry[k]*1.05 and scs[sig,k]<entry[k] and base_ranks[sig,k]>10:weak_trim.add(k)
   stopped|=early_exit
   if "_C5" in weight_case or "_C10" in weight_case:
    for k in early_exit:cooldown[k]=i+(10 if "_C10" in weight_case else 5)
@@ -635,6 +636,50 @@ for model in ("M7",):
    order=new_order
   else:desired=set((retained+[k for k in order if k not in retained and k not in stopped])[:n])''')
   variant=patch(variant,'reason=("stop" if k in stopped else "tactical_exit" if k in tactical_exit else phase)','reason=("early_exit" if k in early_exit else "stop" if k in stopped else "tactical_exit" if k in tactical_exit else phase)')
+  # Fixed staging policies. Core positions only; normal stops, tactical slots and market caps remain unchanged.
+  variant=patch(variant,' cooldown={};entry_pause=', ' stage_budget={};stage_done=set();stage_adds=0;stage_trims=0;stage_add_gross=0.;stage_trim_gross=0.;cooldown={};entry_pause=')
+  variant=patch(variant,'  room=max(0,eq*e-mv())', '''  released=0.
+  stage_candidates=set()
+  if WEAK_RULE in ("B1","B2","C1"):
+   phase="weak_partial"
+   for k in sorted(weak_trim & set(hold) & core - excluded,key=lambda k:ks[k]):
+    if not sellok[i,k] or k in stopped:continue
+    before=hold[k]
+    sell(k,.5)
+    if k in hold and hold[k]<before-1e-12:
+     released+=(before-hold[k])*marks[k]
+     stage_trims+=1;stage_trim_gross+=(before-hold[k])*marks[k]
+     excluded.add(k)
+   eq=equity();target=eq*e/n
+  if WEAK_RULE in ("A1","A2","A3"):
+   fraction=.5 if WEAK_RULE=="A1" else 2/3
+   for k in requests:
+    if k not in hold and k in core:requests[k]*=fraction
+   if not red_active:
+    for k in sorted((set(hold)&core)-excluded,key=lambda k:(base_ranks[sig,k],ks[k])):
+     key=(k,opened[k])
+     if key not in stage_budget or key in stage_done or k in stopped or not buyok[i,k]:continue
+     if not np.isfinite(scs[sig,k]) or scs[sig,k]<=entry[k] or base_ranks[sig,k]>10:continue
+     age=sig-opened[k]+1
+     confirmed=(age==5) if WEAK_RULE=="A3" else (scs[sig,k]>=entry[k]*1.05)
+     if not confirmed or os[i,k]*adjmult[i,k]<=entry[k]:continue
+     wanted=min(stage_budget[key]*(1-fraction),max(0,target-hold[k]*marks[k]))
+     if wanted>1e-12:requests[k]=wanted;stage_candidates.add(k)
+  if WEAK_RULE=="C1" and released>0 and not red_active:
+   for k in sorted((set(hold)&core)-excluded,key=lambda k:(base_ranks[sig,k],ks[k])):
+    key=(k,opened[k])
+    if key in stage_done or k in stopped or not buyok[i,k] or base_ranks[sig,k]>10:continue
+    if not np.isfinite(scs[sig,k]) or scs[sig,k]<entry[k]*1.05 or os[i,k]*adjmult[i,k]<=entry[k]:continue
+    wanted=min(released,.5*target,max(0,1.5*target-hold[k]*marks[k]))
+    if wanted>1e-12:requests[k]=wanted;stage_candidates.add(k);break
+  room=max(0,eq*e-mv())''')
+  variant=patch(variant,'   if k in hold:\n    adds+=1;', '''   if k in hold:
+    if k in stage_candidates:
+     stage_done.add((k,opened[k]));stage_adds+=1;stage_add_gross+=g
+    adds+=1;''')
+  variant=patch(variant,'    buys+=1;opened[k]=i;entry[k]=os[i,k]*adjmult[i,k]', '''    buys+=1;opened[k]=i;entry[k]=os[i,k]*adjmult[i,k]
+    if WEAK_RULE in ("A1","A2","A3") and k in core:stage_budget[(k,i)]=target''')
+  variant=patch(variant,' rec["extra_buys"]=extra_buys;', ' rec["stage_adds"]=stage_adds;rec["stage_trims"]=stage_trims;rec["stage_add_gross"]=stage_add_gross*initial_capital;rec["stage_trim_gross"]=stage_trim_gross*initial_capital;rec["extra_buys"]=extra_buys;')
   # Two-phase replay: run the same morning decision engine using only previous-close marks,
   # with all sales assumed executable and conservatively priced at the prior reference less 3%.
   # Restore actual opening marks and rerun the actual sell engine; buy quantities are frozen

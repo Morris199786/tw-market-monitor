@@ -1,4 +1,4 @@
-name: VC-P2 weak entry exit research
+name: VC-P2 staged position research
 on:
   push:
     branches: [research/vcp2-downstreak-20261208]
@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        weak_rule: [BASE, D5R, D10P]
+        weak_rule: [BASE, A1, A2, A3, B1, B2, C1]
     env:
       STOP_MODE: next_open
       BIAS_CAP: 999
@@ -63,7 +63,7 @@ jobs:
       - run: python research/vcp2_downstreak.py
       - uses: actions/upload-artifact@v4
         with:
-          name: vcp2-weak-entry-${{ matrix.weak_rule }}
+          name: vcp2-staged-${{ matrix.weak_rule }}
           path: |
             annual_reset.json
             rank_annual.json
