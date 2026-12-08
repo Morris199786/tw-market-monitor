@@ -1,0 +1,36 @@
+name: Personal intraday preview shadow test
+on:
+  push:
+    branches: [research/personal-intraday-alert-20261208]
+    paths: ['personal/**','.github/workflows/personal-intraday-preview.yml']
+permissions:
+  contents: read
+jobs:
+  shadow:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: ec3174c6a1c9eb12fd0c3de1908c2065ccf8c3d2
+          path: isolated-personal
+          sparse-checkout: personal
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          cp -a personal/. isolated-personal/personal/
+          rm -rf personal
+          cp -a isolated-personal/personal ./personal
+          node --check personal/api.mjs
+          node --check personal/intraday-push.mjs
+          node --check personal/intraday-api-candidate.mjs
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const h=fs.readFileSync('personal/public/index.html','utf8');
+          for(const m of h.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))if(m[1].trim())new Function(m[1]);
+          if(!h.includes('id="intradaynotify"'))throw Error('missing control');
+          JS
+          node --test personal/intraday-preview.test.mjs
+          node --test personal/*.test.mjs
