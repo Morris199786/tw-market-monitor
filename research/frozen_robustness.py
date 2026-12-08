@@ -738,12 +738,18 @@ for model in ("M7","Cash A"):
       m["weight_case"]=weight_case
       results[f"{case}:{capital}:{weight_case}:{run_period}:{year}"]=m
       print("WEIGHT_YEAR",case,weight_case,year,round(m["ret"],5),round(m["dd"],5),flush=True)
+def native_json(x):
+ if isinstance(x,np.generic):return x.item()
+ if isinstance(x,np.ndarray):return x.tolist()
+ raise TypeError(type(x).__name__)
+assert json.loads(json.dumps({"i":np.int64(2),"f":np.float64(1.5),"b":np.bool_(True),"a":np.array([1,2])},default=native_json))=={"i":2,"f":1.5,"b":True,"a":[1,2]}
 assert len(results)==22,len(results)
+pathlib.Path("annual_reset.json").write_text(json.dumps(results,ensure_ascii=False,default=native_json))
 for model,config in [("N7","VC_PERSIST_top10days10_2"),("C6","F_BASE@H2.5")]:
  a=[results[f"{model}:6000000:{config}:annual:{y}"] for y in range(2019,2027)]
  cont=results[f"{model}:6000000:{config}:continuous:0"]
  if DROP==0:
   expected=[185.8854,46.0041,53.0725,-10.3248,91.7817,280.8151,377.0946,224.3834] if model=="N7" else [53.7175,15.8871,79.4768,-10.6981,113.4176,94.4005,130.4509,157.6324]
   assert max(abs(x["ret"]-v) for x,v in zip(a,expected))<.0002
- print("ROBUST_SUMMARY",json.dumps(dict(drop=DROP,seed=SEED,model=model,annual=[x["ret"] for x in a],annual_avg=float(np.mean([x["ret"] for x in a])),positive=sum(x["ret"]>0 for x in a),cagr=((cont["final_equity"]/6000000)**(365.25/(date.fromisoformat(cont["end"])-date.fromisoformat(cont["start"])).days)-1)*100,dd=cont["dd"],missing=len(cont["held_missing"]),uncertain=len(cont["held_uncertain_events"]))),flush=True)
-pathlib.Path("annual_reset.json").write_text(json.dumps(results,ensure_ascii=False))
+ print("ROBUST_SUMMARY",json.dumps(dict(drop=DROP,seed=SEED,model=model,annual=[x["ret"] for x in a],annual_avg=float(np.mean([x["ret"] for x in a])),positive=int(sum(x["ret"]>0 for x in a)),cagr=((cont["final_equity"]/6000000)**(365.25/(date.fromisoformat(cont["end"])-date.fromisoformat(cont["start"])).days)-1)*100,dd=cont["dd"],missing=len(cont["held_missing"]),uncertain=len(cont["held_uncertain_events"])),default=native_json),flush=True)
+assert len(json.loads(pathlib.Path("annual_reset.json").read_text()))==22
