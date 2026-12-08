@@ -9,7 +9,7 @@ permissions:
 jobs:
   compare:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - name: Compare existing official close stores and daily candles without writes
@@ -131,3 +131,33 @@ jobs:
           PY
       - name: Compile modified production modules
         run: python -m py_compile scripts/sources.py scripts/update_close.py scripts/stock_trend_history.py
+      - name: Install existing data dependencies
+        run: pip install -r requirements.txt
+      - name: Rebuild recent official close and legacy views in isolated checkout
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          from stock_trend_history import completed_sessions, ensure_close_history
+          from sources import load_json, ROOT
+          dates=completed_sessions(30)
+          rows=ensure_close_history(dates=dates,force_refresh=True)
+          assert len(rows)==30
+          print('OFFICIAL_REPAIR_READY',dates[0],dates[-1])
+          PY
+          python scripts/update_close.py
+          PYTHONPATH=scripts python - <<'PY'
+          from sources import ROOT,load_json,ordinary_ticker
+          from stock_trend_history import completed_sessions
+          master=load_json(ROOT/'data/master.json',{})['stocks']
+          dates=completed_sessions(30)
+          for d in dates:
+              a=load_json(ROOT/f'data/history/market/{d}.json',{})
+              b=load_json(ROOT/f'data/history/stock-trend-market/{d}.json',{})
+              expected={t:q for t,q in b['stocks'].items() if t in master and ordinary_ticker(t)}
+              assert a['date']==b['date']==d and a['stocks']==expected,d
+          for name in ('market_latest','turnover','volume','screener'):
+              assert load_json(ROOT/f'data/{name}.json',{})['date']==dates[-1],name
+          print('CANONICAL_CLOSE_AND_LEGACY_VIEW_OK',len(dates))
+          PY
+          python scripts/update_stock_detail.py
+          python scripts/update_stock_trend.py
+          git diff --stat -- data/market_latest.json data/turnover.json data/volume.json data/screener.json data/stock_detail.json data/stock_trend.json
