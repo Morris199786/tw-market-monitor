@@ -64,7 +64,7 @@ def add_strength(stocks, rows, benchmark_prices, universe):
     return {'model':'M7','as_of_date':days[-1], 'eligible':len(momentum),
             'valid':sum(s['strength'] is not None for s in stocks.values()),'universe':len(universe)}
 
-def add_strategy_filters(stocks, history, benchmark, universe):
+def add_strategy_filters(stocks, history, benchmark, universe, universe_for_day=None):
     """VC-P2 new-entry gates; rank history uses the same global strength universe."""
     import math
     from statistics import mean
@@ -73,12 +73,13 @@ def add_strategy_filters(stocks, history, benchmark, universe):
     rank_counts = {ticker: 0 for ticker in universe}
     for end in range(len(history)-9, len(history)+1):
         window = history[end-21:end]
-        tmp = {ticker: {} for ticker in universe}
-        add_strength(tmp, window, benchmark, universe)
+        prior_universe = universe_for_day(window[-1]['date']) if universe_for_day else universe
+        tmp = {ticker: {} for ticker in prior_universe}
+        add_strength(tmp, window, benchmark, prior_universe)
         ranked = sorted((k for k in tmp if (tmp[k].get('strength') or {}).get('eligible')),
                         key=lambda k: (-tmp[k]['strength']['score'], k))
         for k in ranked[:10]:
-            rank_counts[k] += 1
+            if k in rank_counts: rank_counts[k] += 1
     days = [r['date'] for r in history[-21:]]
     for ticker in universe:
         stock = stocks.get(ticker, {})
@@ -122,7 +123,7 @@ def add_strategy_filters(stocks, history, benchmark, universe):
                             'up_volume_ratio':vr,'close_location3':clv,'top10_days10':rank_counts[ticker]}
 
 
-def build_trends(rows, benchmark_prices=None):
+def build_trends(rows, benchmark_prices=None, margin_preview=False):
     history = rows
     rows = rows[-21:]
     dates = [row['date'] for row in rows]
@@ -159,10 +160,36 @@ def build_trends(rows, benchmark_prices=None):
     strength_model = add_strength(stocks, rows, benchmark_prices, set(ticker_sectors))
     add_strategy_filters(stocks, history, benchmark_prices, set(ticker_sectors))
     print('Strength model:', strength_model, flush=True)
+    margin_stocks, margin_model = {}, {'model':'VC-P2','pool':'D500+heatmap','as_of_date':dates[-1],'ready':False}
+    try:
+        import math
+        from vcp2_d500_pool import pool_for_day, read_pool, signal_year
+        cfg=read_pool(); heat=set(ticker_sectors); universe=pool_for_day(dates[-1],heat,cfg)
+        master=load_json(ROOT/'data/master.json',{}).get('stocks',{})
+        for k in sorted(universe):
+            raw=[r.get('stocks',{}).get(k,{}).get('price') for r in rows]
+            prices=[float(v) if isinstance(v,(int,float)) and math.isfinite(v) and v>0 else None for v in raw]
+            periods=detail.build_period_block(prices)
+            sector_names=ticker_sectors.get(k) or ['D500補充科技股']
+            margin_stocks[k]={'name':names.get(k) or master.get(k,{}).get('name') or rows[-1].get('stocks',{}).get(k,{}).get('name') or k,
+                'sectors':sector_names,'primary_sector':sector_names[0],'returns':periods['5'],'returns_by_period':periods,
+                'raw_close':prices[-1]}
+        m=add_strength(margin_stocks,rows,benchmark_prices,universe)
+        add_strategy_filters(margin_stocks,history,benchmark_prices,universe,lambda day:pool_for_day(day,heat,cfg))
+        missing=[k for k,v in margin_stocks.items() if (v.get('strength') or {}).get('eligible') and not isinstance((v['strength'].get('vc_p2') or {}).get('eligible'),bool)]
+        if missing:raise RuntimeError('D500 VC-P2 missing filters '+','.join(missing))
+        if sum(v['raw_close'] is not None for v in margin_stocks.values())<.95*len(universe):raise RuntimeError('D500 close coverage insufficient')
+        margin_model={**m,'model':'VC-P2','pool':'D500+heatmap','pool_year':signal_year(dates[-1]),'cap_as_of':cfg['years'][str(signal_year(dates[-1]))]['date'],'heatmap_count':len(heat),'extra_count':len(universe-heat),'ready':True}
+        print('VC_P2_D500_RANKING',margin_model,flush=True)
+    except Exception as exc:
+        margin_stocks={};margin_model['error']=str(exc)
+        print('VC_P2_D500_RANKING_UNAVAILABLE',str(exc),flush=True)
     windows = {str(days): dates[-days:] for days in (5, 10, 20)}
     return {
         'schema': 1,
         'strength_model': strength_model,
+        'margin_strength_model': margin_model,
+        'margin_stocks': margin_stocks,
         'price_mode': 'completed_close',
         'updated_at': now_tpe().isoformat(timespec='minutes'),
         'as_of_date': dates[-1],
@@ -185,8 +212,9 @@ def input_fingerprint(rows, benchmark):
         h.update(json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(',', ':')).encode())
     feed(rows)
     feed(benchmark)
-    for rel in ('data/sectors.json','scripts/update_stock_trend.py','scripts/update_stock_detail.py','scripts/stock_trend_history.py'):
-        h.update((ROOT / rel).read_bytes())
+    for rel in ('data/sectors.json','scripts/update_stock_trend.py','scripts/update_stock_detail.py','scripts/stock_trend_history.py','scripts/vcp2_d500_pool.py','data/vcp2_d500_pool.json'):
+        path=ROOT/rel
+        if path.exists(): h.update(path.read_bytes())
     sectors = load_json(ROOT / 'data/sectors.json', {}).get('sectors', [])
     for ticker in sorted(detail.all_tracked_tickers(sectors)):
         path = ROOT / 'data/daily_k' / (ticker+'.json')
@@ -202,9 +230,13 @@ def main():
         expected = dates[-1]
         rows = ensure_close_history(30, dates=dates)
         benchmark = shared_taiex(dates)
+        try:
+            from vcp2_d500_pool import refresh_if_needed
+            refresh_if_needed(expected)
+        except Exception as exc: print('D500_MEMBERSHIP_UNAVAILABLE',str(exc),flush=True)
         fingerprint = input_fingerprint(rows, benchmark)
         old = load_json(ROOT / 'data/stock_trend.json', {})
-        if old.get('as_of_date') == expected and old.get('price_mode') == 'completed_close' and old.get('input_fingerprint') == fingerprint:
+        if old.get('as_of_date') == expected and old.get('price_mode') == 'completed_close' and old.get('input_fingerprint') == fingerprint and old.get('margin_strength_model',{}).get('ready'):
             data = old
             print('STRENGTH_REUSED', expected, flush=True)
         else:
