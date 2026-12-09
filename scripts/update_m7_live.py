@@ -74,16 +74,18 @@ def run():
   for p in pos.values():
    inc=p["principal"]*.0625*days/365;p["accrued"]+=inc;a["interest_total"]=a.get("interest_total",0)+inc
   # Official dated quotes, not adjusted Yahoo prices; only current positions and candidates.
-  now=datetime.now(TZ);bars={}
-  for market in ("twse","tpex"):bars.update(fetch_dated(market,d,now))
+  from stock_trend_history import ensure_close_history
+  from update_daily_k import valid_bar
+  snapshot=ensure_close_history(dates=[d])[0]
+  assert snapshot['date']==d and snapshot['quote_schema']==2
+  quotes=snapshot['stocks']
+  bars={}
+  for k,q in quotes.items():
+   bar={'time':d,'open':q['open'],'high':q['high'],'low':q['low'],'close':q['price'],'volume':q['volume']}
+   if valid_bar(bar):bars[k]=bar
   wanted=set(plan.get("stocks",{})) if plan.get("model_version") in ("N7","VC-P2") else set(plan["desired"]);rank={k:i for i,k in enumerate(plan["ranked"])}
   relevant=set(pos)|wanted|{c["ticker"] for c in claims}
   prev={}
-  # Check exact official ex-rights references against preceding raw closes.
-  # The exchange reports price-change against its adjusted reference; resolve affected held shares separately.
-  from stock_trend_history import fetch_official_market
-  quotes={}
-  for market in ("twse","tpex"):quotes.update(fetch_official_market(d,market))
   for k in relevant:
    candle_path=P/"daily_k"/(k+".json")
    if not candle_path.exists() and k not in pos:continue
