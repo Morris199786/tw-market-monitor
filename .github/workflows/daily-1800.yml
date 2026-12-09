@@ -39,6 +39,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          export OFFICIAL_SESSION_MANIFEST="$RUNNER_TEMP/daily-official-sessions.json"
           if [[ "$TRIGGER_KIND" == "push" || ( "$TRIGGER_KIND" == "schedule" && "$TRIGGER_SCHEDULE" != "0 10 * * *" && "$TRIGGER_SCHEDULE" != "20 10 * * *" ) ]]; then
             # Extra runs write only stock_trend.json, its status and private cache.
             python scripts/update_stock_trend.py
@@ -59,7 +60,7 @@ jobs:
           if (now.hour, now.minute) < (14, 30):
               print('SKIP: before official close publication window', now)
               sys.exit(10)
-          latest = completed_sessions(1, now=now)[-1]
+          latest = completed_sessions(30, now=now)[-1]
           if latest != now.date().isoformat():
               print('SKIP: no verified completed session today; latest:', latest)
               sys.exit(10)
