@@ -3203,7 +3203,8 @@ function renderHeat(
     return;
   }
 
-  if(!heatYesterdayLoading)void heatLoadYesterday(sectors);
+  // Do not fan out hundreds of daily-K requests while the bulk detail is loading.
+  if(heatDetailData && !heatYesterdayLoading)void heatLoadYesterday(sectors);
   renderHeatTable(box, sectors, d);
   return;
 
@@ -3272,25 +3273,48 @@ function renderHeat(
 
 /* -------------------- 熱力圖資料載入 -------------------- */
 
-async function heat(
-  force = false
-) {
-  const [d] =
-    await Promise.all([
-      J(
-        "./data/heatmap.json",
-        { force }
-      ),
-
-      loadHeatDetail(force)
-    ]);
-
-  if (
-    Array.isArray(d?.sectors) &&
-    d.sectors.length
-  ) {
-    renderHeat(d);
+// Price snapshot is independent of the large historical detail payload.
+function heatPriceActive() {
+  return !!document.querySelector("#heat.active") &&
+    (!window.getHeatmapDisplayMode || window.getHeatmapDisplayMode() === "price");
+}
+function validHeatSnapshot(d) { return Array.isArray(d?.sectors) && d.sectors.length > 0; }
+const HEAT_SNAPSHOT_KEY = "tw-market-heat-snapshot-v1";
+function readHeatSnapshot() {
+  try {
+    const entry = JSON.parse(localStorage.getItem(HEAT_SNAPSHOT_KEY) || "null");
+    if (entry && Date.now() - entry.savedAt < 10*86400000 && validHeatSnapshot(entry.data)) return entry.data;
+  } catch (_) {}
+  return null;
+}
+function storeHeatSnapshot(d) {
+  if (!validHeatSnapshot(d)) return;
+  try { localStorage.setItem(HEAT_SNAPSHOT_KEY, JSON.stringify({savedAt:Date.now(),data:d})); } catch (_) {}
+}
+async function heat(force = false) {
+  const box = $("#heatGrid");
+  const previous = validHeatSnapshot(cache.heat) ? cache.heat : readHeatSnapshot();
+  if (previous && heatPriceActive()) renderHeat(previous);
+  else if (box && heatPriceActive() && !box.children.length) box.innerHTML = '<div class="empty" role="status">熱力圖載入中…</div>';
+  // Do not initiate historical downloads until the small price snapshot has rendered.
+  const d = await J("./data/heatmap.json", {force});
+  if (validHeatSnapshot(d)) {
+    cache.heat = d;
+    storeHeatSnapshot(d);
+    if (heatPriceActive()) renderHeat(d);
+  } else if (!previous) {
+    if (box && heatPriceActive()) {
+      box.innerHTML = '<div class="empty">熱力圖暫時無法載入。 <button type="button">重試</button></div>';
+      box.querySelector("button").onclick = () => { void heat(true).catch(console.warn); };
+    }
+    throw Error("heatmap snapshot unavailable");
   }
+  // A frame boundary allows the first price table to paint before heavy JSON parsing.
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    void loadHeatDetail(force).then(() => {
+      if (heatPriceActive() && validHeatSnapshot(cache.heat)) renderHeat(cache.heat);
+    }).catch(e => console.warn("[heat detail]",e));
+  }));
 }
 
 /*
@@ -3559,15 +3583,14 @@ async function refreshHeatmapLive(
     lastHeatRefresh = Date.now();
 
     cache.heat = d;
+    storeHeatSnapshot(d);
 
     const activePage =
       document.querySelector(
         ".page.active"
       );
 
-    if (
-      activePage?.id === "heat"
-    ) {
+    if (activePage?.id === "heat" && heatPriceActive()) {
       renderHeat(d);
     }
 
@@ -3633,7 +3656,7 @@ async function init() {
   // Warm only heatmap data, without rendering or changing live refresh cadence.
   const warmHeatmap = () => {
     if (document.hidden || navigator.connection?.saveData || document.querySelector('#heat.active')) return;
-    void Promise.all([J('./data/heatmap.json'), J('./data/stock_detail.json')]);
+    void J('./data/heatmap.json').then(storeHeatSnapshot);
   };
   if (typeof requestIdleCallback === 'function') requestIdleCallback(warmHeatmap, {timeout: 3500});
   else setTimeout(warmHeatmap, 1200);
