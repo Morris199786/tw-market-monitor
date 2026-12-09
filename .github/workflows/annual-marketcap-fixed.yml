@@ -98,6 +98,26 @@ jobs:
           s=s.replace('for model in ("M7","Cash A"):','for model in ("M7",):')
           s=s.replace('assert len(results)==44,len(results)','assert len(results)==33,len(results)')
           s=s.replace('+[("C6",6000000,"F_BASE@H2.5")]','')
+          anchor='      m["monthly"]=monthly'
+          assert s.count(anchor)==1
+          audit='''      if run_period=="annual" and capital==6000000:
+       for t in journal:
+        attribution_journal.append(dict(t,year=year))
+       for x in decisions:
+        attribution_decisions.append(dict(x,year=year))
+       for t in journal:
+        if t["kind"]!="buy":continue
+        i0=dates.get_loc(t["date"]);k0=ki[t["ticker"]]
+        basis=t["price"]*adjmult[i0,k0]
+        row=dict(date=t["date"],ticker=t["ticker"],gross=t["gross"],year=year)
+        for h in (0,1,2,3,4,5,10,20):
+         j=i0+h
+         row["D"+str(h)]=float((cs[j,k0]/basis-1)*100) if j<len(dates) and np.isfinite(cs[j,k0]) and basis>0 else None
+        attribution_forward.append(row)
+'''
+          s=s.replace(anchor,audit+anchor)
+          s=s.replace('results={}','results={}\nattribution_journal=[];attribution_decisions=[];attribution_forward=[]',1)
+          s += '\npathlib.Path("attribution.json").write_text(json.dumps(dict(journal=attribution_journal,decisions=attribution_decisions,forward=attribution_forward)))\n'
           p.write_text(s)
           pathlib.Path('heatmap_snapshot.json').write_text(json.dumps({'source_commit':'32c2fc2b64701470ec12a2d30e47730aedfd1ebc','tickers':heat}))
           print('CURRENT_HEATMAP_FROZEN',len(heat))
@@ -119,3 +139,64 @@ jobs:
             preopen_orders.csv
             lot_allocation_audit.csv
             cycle_comparison.csv
+            attribution.json
+
+  attribution:
+    needs: annual
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: annual-marketcap-fixed-300-*
+          path: results
+      - uses: actions/download-artifact@v4
+        with:
+          name: annual-marketcap-membership-heat
+          path: membership
+      - run: |
+          python - <<'PY'
+          import json,csv,pathlib,statistics,collections
+          heat=set(json.load(open('membership/heatmap_snapshot.json'))['tickers'])
+          def read(mode):
+              p=pathlib.Path('results/annual-marketcap-fixed-300-'+mode)
+              a=json.load(open(p/'attribution.json'))
+              cycles=[r for r in csv.DictReader(open(p/'cycle_comparison.csv')) if int(r['capital'])==6000000]
+              return a,cycles
+          A,ac=read('heat'); B,bc=read('union')
+          def stats(a,c,year,inside):
+              pred=lambda r:(year==0 or int(r['year'])==year) and (inside is None or (r['ticker'] in heat)==inside)
+              buys=[r for r in a['journal'] if r['kind']=='buy' and pred(r)]
+              cycles=[r for r in c if pred(r)]
+              forward=[r for r in a['forward'] if pred(r)]
+              def fwd(h):
+                  z=[r['D'+str(h)] for r in forward if r['D'+str(h)] is not None]
+                  return dict(n=len(z),mean=statistics.mean(z),median=statistics.median(z)) if z else None
+              return dict(buys=len(buys),days=len(set(r['date'] for r in buys)),gross=sum(r['gross'] for r in buys),closed=len(cycles),wins=sum(float(r['net'])>0 for r in cycles),net=sum(float(r['net']) for r in cycles),mean_ret=statistics.mean(float(r['ret']) for r in cycles) if cycles else None,forward={str(h):fwd(h) for h in (0,1,2,3,4,5,10,20)})
+          for y in [0,*range(2019,2027)]:
+              print('ATTRIBUTION',json.dumps(dict(year=y,A=stats(A,ac,y,None),B_heat=stats(B,bc,y,True),B_extra=stats(B,bc,y,False))))
+          def byday(a):
+              d=collections.defaultdict(set)
+              for r in a['journal']:
+                  if r['kind']=='buy':d[r['date']].add(r['ticker'])
+              return d
+          ad,bd=byday(A),byday(B)
+          af={(r['date'],r['ticker']):r for r in A['forward']}
+          bf={(r['date'],r['ticker']):r for r in B['forward']}
+          rows=[]
+          for d in sorted(set(ad)&set(bd)):
+              extra=bd[d]-heat
+              absent=ad[d]-bd[d]
+              if extra and absent:
+                  rows.append(dict(date=d,A_only=sorted(absent),B_extra=sorted(extra)))
+          for y in [0,*range(2019,2027)]:
+              z=[r for r in rows if not y or r['date'].startswith(str(y))]
+              def matched(side,key):
+                  f=af if side=='A' else bf
+                  return {str(h):dict(n=len(v),mean=statistics.mean(v),median=statistics.median(v)) if v else None for h in (0,1,2,3,4,5,10,20) for v in [[f[(r['date'],k)]['D'+str(h)] for r in z for k in r[key] if f[(r['date'],k)]['D'+str(h)] is not None]]}
+              print('SAME_DAY',json.dumps(dict(year=y,days=len(z),A_only=matched('A','A_only'),B_extra=matched('B','B_extra'))))
+          pathlib.Path('same_day.json').write_text(json.dumps(rows))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: same-day-attribution
+          path: same_day.json
