@@ -1,6 +1,8 @@
 """Daily pipeline: preserve independent updates even when AI coverage is insufficient."""
 from __future__ import annotations
 import subprocess
+import os
+import tempfile
 import sys
 from pathlib import Path
 
@@ -18,10 +20,16 @@ TASKS = [
 
 
 def main() -> int:
+    with tempfile.TemporaryDirectory(prefix='daily-market-') as temp:
+        env = {**os.environ, 'MIS_RUN_CACHE': str(Path(temp) / 'mis.json')}
+        return run_tasks(env)
+
+
+def run_tasks(env):
     failures = []
     for name in TASKS:
         print(f'\n== {name} ==', flush=True)
-        result = subprocess.run([sys.executable, str(ROOT / 'scripts' / name)], cwd=ROOT)
+        result = subprocess.run([sys.executable, str(ROOT / 'scripts' / name)], cwd=ROOT, env=env)
         if result.returncode:
             failures.append((name, result.returncode))
             print(f'::error title=Daily update failed::{name} exited {result.returncode}', flush=True)
