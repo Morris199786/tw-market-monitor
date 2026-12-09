@@ -3,7 +3,7 @@
     {
       "date": "2026-12-10",
       "session": "post",
-      "updated_at": "2026-12-09T23:58:06.191Z",
+      "updated_at": "2026-12-09T23:59:11.492Z",
       "events": [
         {
           "dedup_key": "2026-12-09-fomc",
@@ -64,6 +64,94 @@
                 {
                   "label": "降息兩碼",
                   "value": 1
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-09-avgo-q4",
+          "tickers": [
+            "AVGO",
+            "MRVL",
+            "TSM",
+            "MU",
+            "LITE",
+            "COHR",
+            "GOOGL"
+          ],
+          "sector": "AI 運算／AI 晶片",
+          "kind": "財報財測",
+          "impact": "利多",
+          "title": "Broadcom AI晶片營收223億美元，下季指引260億美元",
+          "analysis": "12/9 Broadcom FY26 Q4營收354億美元、年增97%，調整後EPS 3.91美元，自由現金流133億美元。AI晶片營收223億美元，高於原指引217億；FY27 Q1總營收指引387億美元、年增100%，AI晶片260億美元，調整後營業利益率約66%。Reuters指出客製晶片需求強勁，Google合作延續至至少2031年；客戶集中仍是風險。供應鏈推論：ASIC、先進封裝及高速網路需求受支持，並非個別供應商新增訂單確認。",
+          "sources": [
+            {
+              "title": "公司財報",
+              "url": "https://finance.yahoo.com/markets/stocks/articles/broadcom-inc-announces-fourth-quarter-211500261.html"
+            },
+            {
+              "title": "Reuters",
+              "url": "https://www.reuters.com/business/broadcom-forecasts-first-quarter-revenue-above-estimates-ai-demand-2026-12-09/"
+            }
+          ],
+          "charts": [
+            {
+              "type": "bar",
+              "orientation": "horizontal",
+              "title": "Broadcom AI晶片營收",
+              "unit": "億美元",
+              "points": [
+                {
+                  "label": "Q4原指引",
+                  "value": 217
+                },
+                {
+                  "label": "Q4實際",
+                  "value": 223
+                },
+                {
+                  "label": "Q1新指引",
+                  "value": 260
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-09-adbe-q4",
+          "tickers": [
+            "ADBE"
+          ],
+          "sector": "Cloud／Software／AI 應用",
+          "kind": "財報財測",
+          "impact": "混合",
+          "title": "Adobe財報超預期但FY27營收指引低於市場預期",
+          "analysis": "12/9 Adobe Q4營收68.7億美元、年增11%，調整後EPS 6.38美元，期末ARR 281億美元。FY26 AI-first營收逾4.5億美元，年增超過兩倍。FY27營收指引279至281億美元，低於市場預期290.5億美元，調整後EPS指引28至28.2美元。新CEO將推動代理式AI產品及商業模式轉型；AI變現成長快但基數仍小，既有訂閱業務成長放緩是風險。",
+          "sources": [
+            {
+              "title": "Adobe官方財報",
+              "url": "https://www.adobe.com/cc-shared/assets/investor-relations/pdfs/90216202/ay5t34tarergf.pdf"
+            },
+            {
+              "title": "WSJ",
+              "url": "https://www.wsj.com/business/earnings/adobe-reports-higher-profit-in-first-release-under-new-ceo-5131bdfe"
+            }
+          ],
+          "charts": [
+            {
+              "type": "bar",
+              "orientation": "horizontal",
+              "title": "Adobe FY27營收預期",
+              "unit": "億美元",
+              "points": [
+                {
+                  "label": "公司指引中位數",
+                  "value": 280
+                },
+                {
+                  "label": "市場預期",
+                  "value": 290.5
                 }
               ]
             }
@@ -2209,6 +2297,8 @@
     "2026-12-07-tol-q4",
     "2026-12-08-doj-megaspeed-indictment",
     "2026-12-08-snps-q4",
-    "2026-12-09-fomc"
+    "2026-12-09-fomc",
+    "2026-12-09-avgo-q4",
+    "2026-12-09-adbe-q4"
   ]
 }
