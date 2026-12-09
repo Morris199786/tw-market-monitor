@@ -31,25 +31,6 @@ def first_book_price(raw):
     return 0.0
 
 
-def get_mis_batch_with_retry(channels):
-    last_error = None
-    for attempt, wait in enumerate((0, 2, 5), 1):
-        if wait:
-            time.sleep(wait)
-        try:
-            data = get_json(MIS, params={
-                'ex_ch': '|'.join(channels), 'json': '1', 'delay': '0'
-            }, timeout=25)
-            if not isinstance(data, dict):
-                raise RuntimeError('MIS response is not dict')
-            print('MIS batch success', f'attempt={attempt}', f'channels={len(channels)}')
-            return data
-        except Exception as exc:
-            last_error = exc
-            print('MIS batch failed', f'attempt={attempt}/3', repr(exc))
-    print('WARNING: MIS batch skipped:', repr(last_error))
-    return {'msgArray': []}
-
 
 def fetch_heatmap_quotes(tickers, master):
     from shared_mis import fetch_rows
