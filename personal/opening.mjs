@@ -1,5 +1,5 @@
 // Only return an explicitly date-matched, positive, unadjusted official opening price.
-export function isoDay(value){const m=String(value??'').trim().match(/^(\d{2,4})[/-](\d{1,2})[/-](\d{1,2})$/);if(!m)return null;const y=Number(m[1])+(m[1].length<4?1911:0);return String(y).padStart(4,'0')+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');}
+export function isoDay(value){const m=String(value??'').replace(/[*＊]/g,'').trim().match(/^(\d{2,4})[/-](\d{1,2})[/-](\d{1,2})$/);if(!m)return null;const y=Number(m[1])+(m[1].length<4?1911:0);return String(y).padStart(4,'0')+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');}
 function positive(x){const s=String(x??'').trim().replaceAll(',','');if(!/^\d+(?:\.\d+)?$/.test(s))return null;const n=Number(s);return Number.isFinite(n)&&n>0?n:null;}
 export function historicalOpening(payload,session){
  const tables=Array.isArray(payload?.tables)?payload.tables:[payload];
@@ -19,8 +19,8 @@ export async function verifiedOpening(ticker,session,today,fetcher=fetch){
  const j=await get(url,fetcher);const rows=(j?.msgArray||[]).filter(q=>q.c===ticker&&['tse','otc'].includes(q.ex)&&q.d===session.replaceAll('-','')&&positive(q.o)!==null);
  if(rows.length===1)return {price:positive(rows[0].o),source:'TWSE MIS'};
  }
- const twse=new URL('https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY');twse.search=new URLSearchParams({date:session.replaceAll('-',''),stockNo:ticker,response:'json'});
- const tpex=new URL('https://www.tpex.org.tw/www/zh-tw/afterTrading/tradingStock');tpex.search=new URLSearchParams({date:String(Number(session.slice(0,4))-1911)+session.slice(4).replaceAll('-','/'),code:ticker,response:'json'});
+ const twse=new URL('https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY');twse.search=new URLSearchParams({date:session.slice(0,7).replaceAll('-','')+'01',stockNo:ticker,response:'json'});
+ const tpex=new URL('https://www.tpex.org.tw/www/zh-tw/afterTrading/tradingStock');tpex.search=new URLSearchParams({date:session.slice(0,7).replaceAll('-','/')+'/01',code:ticker,id:'',response:'json'});
  const [a,b]=await Promise.all([get(twse,fetcher),get(tpex,fetcher)]);
  const p=historicalOpening(a,session),q=historicalOpening(b,session);
  if(p!==null&&q!==null&&p!==q)return null;

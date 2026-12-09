@@ -62,6 +62,14 @@ jobs:
           for(const [time,expected] of [['00:20','skip'],['00:30','morning'],['05:20','intraday'],['05:30','skip']])if(scheduledTask({cron,scheduledTime:Date.parse('2026-12-09T'+time+':00Z')})!==expected)throw Error('combined cron routing '+time);
           console.log('PERSONAL_VC_P2_TESTS_AND_SCHEDULE_OK');
           JS
+      - name: Probe official historical prices (live, no account data)
+        run: |
+          node --input-type=module <<'JS'
+          import {verifiedOpening} from './personal/opening.mjs';
+          const results=await Promise.all(['6140','2330'].map(async ticker=>({ticker,session:'2026-12-08',result:await verifiedOpening(ticker,'2026-12-08','2026-12-09')})));
+          console.log('LIVE_OPENING_PROBE',JSON.stringify(results));
+          if(results.some(x=>!x.result))throw Error('Live historical opening price unavailable');
+          JS
       - name: Deploy existing Worker without resetting accounts
         working-directory: personal
         env:
