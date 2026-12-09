@@ -192,62 +192,33 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          rm -rf /tmp/heatmap-generated
-          mkdir -p /tmp/heatmap-generated
-
-          for file in \
-            data/master.json \
-            data/heatmap.json \
-            data/stock_detail.json \
-            data/sector_turnover.json
-          do
-            if [ -f "$file" ]; then
-              cp "$file" "/tmp/heatmap-generated/$(basename "$file")"
+          base=$(git rev-parse HEAD)
+          generated=$(mktemp -d)
+          trap 'rm -rf "$generated"' EXIT
+          paths=()
+          for path in data/master.json data/heatmap.json data/stock_detail.json data/sector_turnover.json data/history/official-taiex-close.json data/history/official-tpex-close.json; do
+            if [[ -f "$path" ]] && { ! git diff --quiet -- "$path" || ! git ls-files --error-unmatch "$path" >/dev/null 2>&1; }; then
+              paths+=("$path")
+              cp --parents "$path" "$generated"
             fi
           done
-
-          for attempt in 1 2 3 4 5
-          do
-            echo "======================================"
-            echo "Push attempt ${attempt}/5"
-            echo "======================================"
-
+          if (( ${#paths[@]} == 0 )); then exit 0; fi
+          for attempt in 1 2 3 4 5; do
             git fetch origin main
             git reset --hard origin/main
-
-            for file in \
-              master.json \
-              heatmap.json \
-              stock_detail.json \
-              sector_turnover.json
-            do
-              if [ -f "/tmp/heatmap-generated/$file" ]; then
-                cp "/tmp/heatmap-generated/$file" "data/$file"
+            for path in "${paths[@]}"; do
+              original=$(git rev-parse --verify --quiet "$base:$path" 2>/dev/null || true)
+              current=$(git rev-parse --verify --quiet "HEAD:$path" 2>/dev/null || true)
+              if [[ "$original" != "$current" ]]; then
+                echo "::error file=$path::Concurrent update; refuse stale heatmap publication"
+                exit 1
               fi
+              mkdir -p "$(dirname "$path")"
+              cp "$generated/$path" "$path"
+              git add "$path"
             done
-
-            git add \
-              data/master.json \
-              data/heatmap.json \
-              data/stock_detail.json \
-              data/sector_turnover.json
-
-            if git diff --cached --quiet; then
-              echo "No heatmap changes"
-              exit 0
-            fi
-
+            if git diff --cached --quiet; then exit 0; fi
             git commit -m "data: heatmap update"
-
-            if git push origin HEAD:main; then
-              echo "Heatmap data pushed successfully"
-              exit 0
-            fi
-
-            echo "Remote main changed before push. Retrying..."
-            sleep 3
+            if git push origin HEAD:main; then exit 0; fi
           done
-
-          echo "Failed to push heatmap data after 5 attempts"
           exit 1
-
