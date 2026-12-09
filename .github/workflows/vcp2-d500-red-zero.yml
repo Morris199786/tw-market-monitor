@@ -116,7 +116,7 @@ jobs:
           cat > red_audit.py <<'PY'
           def audit_red(snap,journal,m):
            import math,statistics
-           red=int(os.environ['RED'])
+           red=RED_CASE
            years=[]
            for y in range(2019,2027):
             z=[x for x in m['monthly'] if x['month'].startswith(str(y))]
@@ -142,6 +142,7 @@ jobs:
           import json,pathlib,re,os
           p=pathlib.Path('research/annual_marketcap_fixed.py')
           s=p.read_text()
+          s='CAPITAL_CASE='+str(int(os.environ['CAPITAL']))+'\nRED_CASE='+str(int(os.environ['RED']))+'\n'+s
           heat=json.loads(pathlib.Path('frozen/heatmap_snapshot.json').read_text())['tickers']
           pools=json.loads(pathlib.Path('frozen/annual_marketcap_pools.json').read_text())
           assert len(heat)==317
@@ -151,7 +152,7 @@ jobs:
           assert n==1
           s=s.replace('assert all(len(v["tickers"])==300 for v in annual_pools.values())','assert all(len(v["tickers"])>=317 for v in annual_pools.values())')
           s=s.replace('for model in ("M7","Cash A"):','for model in ("M7",):')
-          s=s.replace('for capital in (2000000,6000000,20000000):','for capital in (int(os.environ["CAPITAL"]),):')
+          s=s.replace('for capital in (2000000,6000000,20000000):','for capital in (CAPITAL_CASE,):')
           old=' yr=str(dates[min(i+1,len(dates)-1)])[:4]'
           assert s.count(old)==1
           s=s.replace(old,old+'\n if yr<"2019":yr="2019"')
@@ -162,7 +163,7 @@ jobs:
           # Apply patch after all standard engine transformations, before compiling.
           old="  try:compiled=compile(variant,'model_variant','exec')"
           assert s.count(old)==1
-          patch_lines=["  if os.environ[\"RED\"]==\"0\":","   marker='  eq=equity();opening_equity=eq'","   assert variant.count(marker)==1","   variant=variant.replace(marker,'  if red_active:\\n   e=0.;core.clear();extras.clear();desired.clear();trigger=False\\n'+marker)"]
+          patch_lines=["  if RED_CASE==0:","   marker='  eq=equity();opening_equity=eq'","   assert variant.count(marker)==1","   variant=variant.replace(marker,'  if red_active:\\n   e=0.;core.clear();extras.clear();desired.clear();trigger=False\\n'+marker)"]
           s=s.replace(old,'\n'.join(patch_lines)+'\n'+old)
           # Red-active normal exit loop now liquidates every sellable position;
           # non-tradable residuals are retained and retried, with no new buys.
