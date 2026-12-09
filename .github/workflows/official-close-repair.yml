@@ -7,7 +7,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: tw-market-data-writer
+  group: official-close-repair-only
   cancel-in-progress: false
   queue: max
 jobs:
@@ -68,5 +68,25 @@ jobs:
           git add data/history/stock-trend-market/ data/history/official-taiex-close.json data/history/market/ data/market_latest.json data/turnover.json data/volume.json data/screener.json data/stock_detail.json data/stock_trend.json data/stock_trend_status.json data/daily_k/ data/daily_k_reconcile_diagnostics.json
           if git diff --cached --quiet; then exit 0; fi
           git commit -m 'data: repair canonical OHLCV and reconcile official daily candles'
-          git pull --rebase origin main
-          git push origin HEAD:main
+          # Independently scheduled: never overwrite files changed by another publisher.
+          base=$(git rev-parse HEAD^)
+          repair=$(git rev-parse HEAD)
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            while IFS= read -r -d '' path; do
+              old=$(git rev-parse --verify --quiet "$base:$path" 2>/dev/null || true)
+              live=$(git rev-parse --verify --quiet "origin/main:$path" 2>/dev/null || true)
+              new=$(git rev-parse --verify --quiet "$repair:$path" 2>/dev/null || true)
+              if [[ "$old" != "$live" && "$new" != "$live" ]]; then
+                echo "::error file=$path::Concurrent modification; aborting entire repair publication to preserve consistent data."
+                exit 1
+              fi
+            done < <(git diff --name-only -z "$base" "$repair")
+            git reset --hard origin/main
+            if ! git cherry-pick "$repair"; then
+              git cherry-pick --abort || true
+              exit 1
+            fi
+            if git push origin HEAD:main; then exit 0; fi
+          done
+          exit 1
