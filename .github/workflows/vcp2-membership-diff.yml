@@ -1,0 +1,41 @@
+name: Exact D500 D600 membership diff
+on:
+  push:
+    branches: [research/vcp2-annual-marketcap-20261208]
+    paths: ['.github/workflows/vcp2-membership-diff.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  diff:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: corrected-membership-D500
+          path: d500
+          github-token: ${{ github.token }}
+          run-id: 48242778462
+      - uses: actions/download-artifact@v4
+        with:
+          name: corrected-membership-D600
+          path: d600
+          github-token: ${{ github.token }}
+          run-id: 48253016717
+      - run: |
+          python - <<'PY'
+          import json
+          a=json.load(open('d500/annual_marketcap_pools.json'))
+          b=json.load(open('d600/annual_marketcap_pools.json'))
+          h=set(json.load(open('d500/heatmap_snapshot.json'))['tickers'])
+          assert h==set(json.load(open('d600/heatmap_snapshot.json'))['tickers'])
+          m=json.load(open('data/master.json'))['stocks']
+          for y in sorted(a):
+              x=set(a[y]['tickers']);z=set(b[y]['tickers'])
+              assert h<=x<=z
+              print('COUNTS',y,len(x-h),len(z-x))
+              if y=='2026':
+                  for label,s in [('D500_EXTRA',x-h),('D600_EXTRA',z-x)]:
+                      print(label,json.dumps([dict(code=k,name=m.get(k,{}).get('name'),industry=m.get(k,{}).get('industry'),cap=b[y]['market_caps'].get(k)) for k in sorted(s)],ensure_ascii=False))
+          PY
