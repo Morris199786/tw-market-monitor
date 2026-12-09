@@ -1,6 +1,81 @@
 {
   "reports": [
     {
+      "date": "2026-12-10",
+      "session": "post",
+      "updated_at": "2026-12-09T23:58:06.191Z",
+      "events": [
+        {
+          "dedup_key": "2026-12-09-fomc",
+          "tickers": [],
+          "sector": "總經／聯準會",
+          "kind": "利率決議／經濟預測",
+          "impact": "利空風險",
+          "title": "Fed升息一碼，2027年底利率預測上修至4.6%",
+          "analysis": "美東12/9，FOMC以12比0通過升息25基點，利率區間升至4.00–4.25%。2027年底利率預測中位數由9月4.1%升至4.6%；18位官員中9位預估明年升息兩碼、8位三碼、1位降息兩碼。2027年GDP成長預測由2.4%升至2.5%，PCE通膨由2.3%升至2.4%，核心PCE由2.5%升至2.7%，失業率由4.1%升至4.2%。主席Warsh指出經濟、投資及生產力強勁，通膨仍高，但不認為通膨情勢正在惡化；預期2027年調整政策溝通方式，未提交個人點陣圖。基本面推論：較高利率可能提高AI資料中心融資成本及成長股折現率，但強勁資本投資仍支持需求；點陣圖不是政策承諾，須留意後續通膨數據。",
+          "sources": [
+            {
+              "title": "12/9 Fed利率決議",
+              "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm?v=2"
+            },
+            {
+              "title": "12/9 Fed經濟預測",
+              "url": "https://www.federalreserve.gov/monetarypolicy/fomcprojtabl20261209.htm?v=2"
+            },
+            {
+              "title": "12/9 Warsh記者會",
+              "url": "https://www.federalreserve.gov/mediacenter/files/FOMCpresconf20261209.pdf"
+            },
+            {
+              "title": "12/9 Reuters點陣圖",
+              "url": "https://www.reuters.com/business/return-black-box-feds-next-dot-plot-could-be-its-last-2026-12-09/"
+            }
+          ],
+          "charts": [
+            {
+              "type": "bar",
+              "orientation": "horizontal",
+              "title": "2027年底政策利率預測中位數",
+              "unit": "%",
+              "points": [
+                {
+                  "label": "9月預測",
+                  "value": 4.1
+                },
+                {
+                  "label": "12月預測",
+                  "value": 4.6
+                }
+              ]
+            },
+            {
+              "type": "donut",
+              "title": "2027年利率變動預測分布",
+              "unit": "人",
+              "points": [
+                {
+                  "label": "升息兩碼",
+                  "value": 9
+                },
+                {
+                  "label": "升息三碼",
+                  "value": 8
+                },
+                {
+                  "label": "降息兩碼",
+                  "value": 1
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "coverage": {
+        "status": "partial",
+        "note": "FOMC補發"
+      }
+    },
+    {
       "date": "2026-12-09",
       "session": "pre",
       "updated_at": "2026-12-09T13:00:12Z",
@@ -2133,6 +2208,7 @@
     "2026-12-07-qubt-pacsci",
     "2026-12-07-tol-q4",
     "2026-12-08-doj-megaspeed-indictment",
-    "2026-12-08-snps-q4"
+    "2026-12-08-snps-q4",
+    "2026-12-09-fomc"
   ]
 }
