@@ -1,0 +1,126 @@
+name: Official two-stock history rebuild
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/official-two-stock-rebuild.yml']
+permissions:
+  contents: write
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - name: Rebuild complete raw histories with independent recent-session cross-check
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          import json,time,datetime,re
+          from pathlib import Path
+          import requests
+          from update_daily_k import valid_bar,write
+          root=Path('data')
+          snapshots={}
+          for p in sorted((root/'history/stock-trend-market').glob('*.json')):
+              x=json.loads(p.read_text())
+              if x.get('quote_schema')==2:snapshots[x['date']]=x['stocks']
+          end=max(snapshots)
+          def date(s):
+              a=re.findall(r'\d+',str(s))
+              if len(a)!=3:raise ValueError(s)
+              y,m,d=map(int,a)
+              return datetime.date(y+1911 if y<1911 else y,m,d).isoformat()
+          def num(s):return float(str(s).replace(',','').strip())
+          updates={}
+          for k,market in [('1808','twse'),('8390','tpex')]:
+              path=root/'daily_k'/f'{k}.json'
+              obj=json.loads(path.read_text())
+              start=min(b['time'] for b in obj['bars'])
+              year,month=map(int,start[:7].split('-'))
+              bars={}
+              while f'{year:04d}-{month:02d}'<=end[:7]:
+                  ym=f'{year:04d}-{month:02d}'
+                  if market=='twse':
+                      url='https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY'
+                      params={'date':f'{year:04d}{month:02d}01','stockNo':k,'response':'json'}
+                  else:
+                      url='https://www.tpex.org.tw/www/zh-tw/afterTrading/tradingStock'
+                      params={'date':ym.replace('-','/')+'/01','code':k,'response':'json'}
+                  for attempt in range(3):
+                      try:
+                          response=requests.get(url,params=params,headers={'User-Agent':'Mozilla/5.0'},timeout=35)
+                          response.raise_for_status()
+                          payload=response.json()
+                          break
+                      except Exception:
+                          if attempt==2:raise
+                          time.sleep(3)
+                  tables=payload.get('tables') or [payload]
+                  found=False
+                  for table in tables:
+                      fields=table.get('fields',[])
+                      aliases=[('日期','交易日期'),('開盤價','開盤'),('最高價','最高'),('最低價','最低'),('收盤價','收盤'),('成交股數','成交仟股','成交千股')]
+                      cols=[next((fields.index(a) for a in names if a in fields),None) for names in aliases]
+                      if None in cols:continue
+                      identity=str(table.get('title',''))+str(payload.get('title',''))+str(payload.get('stkNo',''))+str(payload.get('code',''))
+                      assert k in identity, (k,ym,'ticker not independently identified',identity)
+                      found=True
+                      for row in table.get('data',[]):
+                          d=date(row[cols[0]])
+                          assert d[:7]==ym,(k,ym,d)
+                          if not start<=d<=end:continue
+                          try:
+                              vals=[num(row[i]) for i in cols[1:]]
+                          except ValueError:
+                              assert str(row[cols[1]]).strip() in ('--','---','-',''),(k,d,row)
+                              continue
+                          if fields[cols[-1]]!='成交股數':vals[-1]*=1000
+                          b=dict(zip(('open','high','low','close','volume'),vals),time=d,source='TWSE' if market=='twse' else 'TPEx')
+                          assert valid_bar(b),(k,d,b)
+                          b['volume']=int(b['volume'])
+                          assert d not in bars,(k,d,'duplicate')
+                          bars[d]=b
+                  assert found,(k,ym,'unrecognized monthly schema',str(payload)[:400])
+                  print('OFFICIAL_MONTH',k,ym,len(bars),flush=True)
+                  month+=1
+                  if month==13:year+=1;month=1
+                  time.sleep(1.5)
+              assert len(bars)>=len(obj['bars'])*.90,(k,'insufficient coverage',len(bars))
+              checked=0
+              for d,stocks in snapshots.items():
+                  if d<start:continue
+                  q=stocks.get(k)
+                  if not q:continue
+                  b={'time':d,'open':q.get('open'),'high':q.get('high'),'low':q.get('low'),'close':q.get('price'),'volume':q.get('volume'),'source':'TWSE' if market=='twse' else 'TPEx'}
+                  if not valid_bar(b):continue
+                  assert d in bars,(k,d,'monthly missing official session')
+                  assert all(abs(b[f]-bars[d][f])<=.011 for f in ('open','high','low','close')),(k,d,'source disagreement',b,bars[d])
+                  bars[d]=b
+                  checked+=1
+              assert checked>=15,(k,checked)
+              obj.update(bars=[bars[d] for d in sorted(bars)],date=max(bars),source='Official TWSE/TPEx raw monthly history + verified daily market snapshot',price_basis='official unadjusted OHLC',missing_dates=[],invalid_dates=[],updated_at=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).isoformat())
+              updates[path]=obj
+              print('OFFICIAL_REBUILD_OK',k,len(bars),min(bars),max(bars),checked,flush=True)
+          for path,obj in updates.items():write(path,obj)
+          from reconcile_official_daily_k import reconcile
+          r=reconcile(30,False)
+          assert not any(k in r['quarantined'] for k in ('1808','8390')),r
+          PY
+      - name: Publish only verified two-stock files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/daily_k/1808.json data/daily_k/8390.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Repair two quarantined histories from official exchange monthly data"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            if ! git rebase origin/main; then git rebase --abort; exit 1; fi
+            if git push origin HEAD:main; then exit 0; fi
+            sleep 2
+          done
+          exit 1
