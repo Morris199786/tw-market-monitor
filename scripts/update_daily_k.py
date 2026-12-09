@@ -89,7 +89,7 @@ def merge_bars(old, incoming, rejected_dates):
         if sum(x<.8 or x>1.25 for x in ratios)>len(ratios)//2:
             raise ValueError('historical price basis changed; existing data preserved')
     merged = dict(existing)
-    merged.update(fresh)
+    merged.update({d:b for d,b in fresh.items() if d not in existing or existing[d].get('source') not in ('TWSE','TPEx') or b.get('source') in ('TWSE','TPEx')})
     for day in rejected_dates:
         if day in existing: merged[day] = existing[day]
     return [merged[d] for d in sorted(merged)]
@@ -173,52 +173,18 @@ def fetch_dated_legacy(market,day,now):
 
 
 def fetch_official(now):
-    quotes,errors={},{}
-    endpoints={'twse':'https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL',
-               'tpex':'https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes'}
-    def get(market,url):
-        last_error=None
-        for attempt in range(4):
-            try:
-                # Retry the entire response, including body download / JSON parsing.
-                # The TPEx response is large; a successful HTTP status alone is insufficient.
-                with requests.get(url,headers={'User-Agent':'Mozilla/5.0',
-                    'Accept':'application/json','Accept-Encoding':'identity',
-                    'Connection':'close'},timeout=(10,45)) as r:
-                    r.raise_for_status()
-                    rows=r.json()
-                return official_rows(rows,market,now)
-            except (requests.RequestException,ValueError,TypeError,KeyError) as exc:
-                last_error=exc
-                print(f'official {market} attempt {attempt+1}/4: {type(exc).__name__}',flush=True)
-                if attempt<3: time.sleep(min(2**attempt,4))
-        raise RuntimeError(f'{market} download failed after 4 attempts: {last_error}')
-    with ThreadPoolExecutor(max_workers=2) as pool:
-        jobs={pool.submit(get,m,u):m for m,u in endpoints.items()}
-        for job in as_completed(jobs):
-            market=jobs[job]
-            try: quotes[market]=job.result()
-            except Exception as exc: errors[market]=str(exc)[:180]
+    from stock_trend_history import completed_sessions, ensure_close_history
     global TARGET_DATE
-    latest=max((b['time'] for stocks in quotes.values() for b in stocks.values()),default='')
-    hint=read(ROOT/'data/market_latest.json',{}).get('date','')
-    try:
-        h=datetime.strptime(hint,'%Y-%m-%d').date()
-        if h>now.date() or (h==now.date() and now.hour<14): hint=''
-    except (ValueError,TypeError): hint=''
-    TARGET_DATE=max(latest,hint)
-    if now.weekday()<5 and now.hour>=14:
-        day=now.date().isoformat()
-        pending=[m for m in endpoints if max((b['time'] for b in quotes.get(m,{}).values()),default='')<day]
-        with ThreadPoolExecutor(max_workers=2) as pool:
-            jobs={pool.submit(fetch_dated,m,day,now):m for m in pending}
-            for job in as_completed(jobs):
-                m=jobs[job]
-                try:
-                    quotes.setdefault(m,{}).update(job.result());errors.pop(m,None)
-                    TARGET_DATE=max(TARGET_DATE,day)
-                except Exception as exc: errors[m]=str(exc)[:180]
-    return quotes,errors
+    TARGET_DATE=completed_sessions(1,now)[-1]
+    snapshot=ensure_close_history(dates=[TARGET_DATE])[0]
+    quotes={'twse':{},'tpex':{}}
+    for ticker,q in snapshot['stocks'].items():
+        market=q['market']
+        bar={'time':TARGET_DATE,'open':q['open'],'high':q['high'],'low':q['low'],'close':q['price'],'volume':q['volume'],'source':'TWSE' if market=='twse' else 'TPEx'}
+        if valid_bar(bar): quotes[market][ticker]=bar
+    for market,minimum in [('twse',500),('tpex',300)]:
+        if len(quotes[market])<minimum: raise RuntimeError(f'Incomplete canonical daily K {market}/{TARGET_DATE}')
+    return quotes,{}
 
 
 def save_candles(ticker,meta,now,bars,gaps=None,rejected=None):
