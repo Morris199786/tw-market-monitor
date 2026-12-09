@@ -40,6 +40,10 @@ def run():
  universe={str(s["ticker"]) for g in read(P/"sectors.json")["sectors"] for s in g["stocks"]}
  d=t["as_of_date"];assert t["price_mode"]=="completed_close" and t["strength_model"]["model"]=="M7" and t["strength_model"]["universe"]==len(universe),"refresh heatmap-only ranking"
  dates=sorted(r["date"] for r in m["raw"] if r.get("index"));assert d==dates[-1],"ranking and market date mismatch"
+ if d>='2026-12-09':
+  mm=t.get('margin_strength_model',{});ms=t.get('margin_stocks',{})
+  assert mm.get('ready') and mm.get('as_of_date')==d and mm.get('pool')=='D500+heatmap' and len(ms)==mm.get('universe'),"D500 ranking not ready"
+  universe=set(ms);t={**t,'stocks':ms}
  assert d>=a["date"] and signals[d].get("ready"),"risk data pending"
  pos={p["ticker"]:p for p in a["positions"]};claims=a.setdefault("claims",[])
  def mv():return sum(p["shares"]*p["mark"] for p in pos.values())
@@ -75,7 +79,8 @@ def run():
   # Official dated quotes, not adjusted Yahoo prices; only current positions and candidates.
   from stock_trend_history import ensure_close_history
   from update_daily_k import valid_bar
-  snapshot=ensure_close_history(dates=[d])[0]
+  snapshots=ensure_close_history(dates=[a['date'],d]);snapshot=snapshots[-1]
+  prior_quotes=snapshots[0]['stocks']
   assert snapshot['date']==d and snapshot['quote_schema']==2
   quotes=snapshot['stocks']
   bars={}
@@ -86,11 +91,9 @@ def run():
   relevant=set(pos)|wanted|{c["ticker"] for c in claims}
   prev={}
   for k in relevant:
-   candle_path=P/"daily_k"/(k+".json")
-   if not candle_path.exists() and k not in pos:continue
-   candle=read(candle_path)
-   old=next((b for b in reversed(candle["bars"]) if b["time"]==a["date"]),None)
-   if old:prev[k]=old["close"]
+   prior_quote=prior_quotes.get(k,{})
+   raw=prior_quote.get('price')
+   if isinstance(raw,(int,float)) and math.isfinite(raw) and raw>0:prev[k]=raw
    if k in pos and k not in prev:raise RuntimeError("missing held prior close "+k)
    q=quotes.get(k,{})
    if k in pos and k in prev and q.get("price") and q.get("change") is not None:
@@ -136,7 +139,7 @@ def run():
     k=o["ticker"];q=o["shares"];px=o["price"]
     if o["side"]=="sell":sell(k,q/pos[k]["shares"],o["reason"])
     else:
-     g=q*px;cost=fee(g);name=t["stocks"].get(k,{}).get("name",k)
+     g=q*px;cost=fee(g);name=plan.get("stocks",{}).get(k,{}).get("name") or t["stocks"].get(k,{}).get("name",k)
      a["cash"]-=g*.4+cost
      pos[k]=dict(ticker=k,name=name,shares=q,cost_basis=g+cost,mark=px,principal=g*.6,accrued=0,entry_adjusted=px,entry_date=d,tactical=o.get("tactical",False))
      a["journal"].append(dict(settlement=-(g*.4+cost),realized_pnl=None,date=d,ticker=k,name=name,kind="buy",shares=q,price=px,gross=g,fee=cost,tax=0,principal=g*.6,interest=0,reason=o["reason"],tactical=o.get("tactical",False),model_version=plan["model_version"]))
@@ -199,10 +202,16 @@ def run():
  stock_inputs={}
  for k in universe:
   x=t["stocks"].get(k,{});v=x.get("strength") or {}
-  if not isinstance(v.get("close"),(int,float)) or not math.isfinite(v["close"]) or v["close"]<=0:continue
-  stock_inputs[k]=dict(name=x.get("name",k),close=v["close"],signal_close=v["close"],eligible=bool(v.get("eligible")),score=v.get("score"),valid=bool(v),near_high=v.get("near_high"),relative15=bool(v.get("relative15")),vc_eligible=(v.get("vc_p2") or {}).get("eligible"))
+  raw=x.get('raw_close',v.get('close'))
+  if not isinstance(raw,(int,float)) or not math.isfinite(raw) or raw<=0:continue
+  stock_inputs[k]=dict(name=x.get("name",k),close=raw,signal_close=raw,eligible=bool(v.get("eligible")),score=v.get("score"),valid=bool(v),near_high=v.get("near_high"),relative15=bool(v.get("relative15")),vc_eligible=(v.get("vc_p2") or {}).get("eligible"))
  for k,p in pos.items():
-  if k not in stock_inputs:raise RuntimeError("missing held signal "+k)
+  if k not in stock_inputs:
+   from stock_trend_history import ensure_close_history
+   q=ensure_close_history(dates=[d])[0]['stocks'].get(k,{})
+   px=q.get('price')
+   if not isinstance(px,(int,float)) or not math.isfinite(px) or px<=0:raise RuntimeError("missing held signal "+k)
+   stock_inputs[k]=dict(name=p['name'],close=px,signal_close=px,eligible=False,valid=False,score=None,near_high=None,relative15=False,vc_eligible=False)
  account=dict(mode="margin",cash=a["cash"],receivables=recv(),last_close=d,positions=[{**p,"shares":p["shares"],"interest":p["accrued"]} for p in pos.values()])
  scores=[v["score"] for day,v in sorted(signals.items()) if day<=d]
  missing_vc=[k for k,v in stock_inputs.items() if v["eligible"] and not isinstance(v["vc_eligible"],bool)]
@@ -214,8 +223,10 @@ def run():
  preview=shared_plan(account,dict(date=d,scores=scores,stocks=stock_inputs,margin_model="VC-P2"))
  assert len(preview["core"])<=5 and len(preview["tactical"])<=1
  a["model_version"]="VC-P2"
+ if d>='2026-12-09':a["margin_pool"]={k:mm[k] for k in ('pool','pool_year','cap_as_of','universe','heatmap_count','extra_count')}
  a.setdefault("model_upgrade_date",d)
  a["next_decision"].update(model_version="VC-P2",scores=scores,stocks=stock_inputs,preview=preview,desired=preview["desired"],core=preview["core"],tactical=preview["tactical"],candidates=[dict(ticker=k,name=stock_inputs[k]["name"],score=stock_inputs[k]["score"],reference_price=stock_inputs[k]["close"],held=k in pos) for k in preview["desired"]])
+ if d>='2026-12-09':a["next_decision"]["margin_pool"]=a["margin_pool"]
  a["rules"]["lot_size"]=1000;a["rules"]["rounding"]="floor"
  if a["status"]=="awaiting_first_open":a["initial_candidates"]=a["next_decision"]["candidates"]
  assert len(chosen)<=5 and all(k in universe for k in chosen) and a["cash"]>=-.01 and a["equity"]>0

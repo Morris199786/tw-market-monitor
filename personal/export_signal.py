@@ -3,6 +3,19 @@ import json,math,os,sys
 from pathlib import Path
 from datetime import date
 def read(p):return json.loads(Path(p).read_text())
+def margin_inputs(t):
+ d=t['as_of_date'];m=t.get('margin_strength_model',{});pool=t.get('margin_stocks',{})
+ assert m.get('ready') and m.get('as_of_date')==d and m.get('pool')=='D500+heatmap' and len(pool)==m.get('universe'),'D500 ranking not ready'
+ stocks={}
+ for k,x in sorted(pool.items()):
+  s=x.get('strength') or {};raw=x.get('raw_close')
+  if not isinstance(raw,(int,float)) or not math.isfinite(raw) or raw<=0:continue
+  if s.get('eligible'):
+   assert abs(s['close']-raw)<=max(.011,raw*.00001),'D500 price mismatch '+k
+   assert isinstance((s.get('vc_p2') or {}).get('eligible'),bool),'D500 VC-P2 missing '+k
+  stocks[k]={'name':x.get('name',k),'close':raw,'eligible':bool(s.get('eligible')),'score':s.get('score'),'valid':bool(s),'near_high':s.get('near_high'),'relative15':bool(s.get('relative15')),'vc_eligible':(s.get('vc_p2') or {}).get('eligible')}
+ assert len(stocks)>=.95*len(pool),'D500 official close coverage insufficient'
+ return {'margin_pool':{k:m[k] for k in ('pool','pool_year','cap_as_of','universe','heatmap_count','extra_count')},'margin_stocks':stocks}
 def build():
  t=read('data/stock_trend.json');m=read('data/market_monitor.json');r=read('fz14_research_signals.json')
  d=t['as_of_date'];expected=sorted(x['date'] for x in m['raw'] if x.get('index'))[-1]
@@ -32,7 +45,7 @@ def build():
  if d>='2026-12-08':
   for k,v in stocks.items():v['vc_eligible']=(t['stocks'].get(k,{}).get('strength') or {}).get('vc_p2',{}).get('eligible')
   assert all(isinstance(v['vc_eligible'],bool) for v in stocks.values() if v['eligible']), 'VC-P2 incomplete'
- return {**({'margin_model':'VC-P2'} if d>='2026-12-08' else {}),'cash_model':'F-H2.5','date':d,'scores':[r[k]['score'] for k in days],'score_dates':days,'stocks':stocks,'source':'M7/FZ14 completed close','schema':1}
+ return {**(margin_inputs(t) if d>='2026-12-09' else {}),**({'margin_model':'VC-P2'} if d>='2026-12-08' else {}),'cash_model':'F-H2.5','date':d,'scores':[r[k]['score'] for k in days],'score_dates':days,'stocks':stocks,'source':'M7/FZ14 completed close','schema':1}
 if __name__=='__main__':
  p=build();Path('personal/shared_signal.json').write_text(json.dumps(p,ensure_ascii=False,allow_nan=False,separators=(',',':')))
  print('PERSONAL_SIGNAL',p['date'],len(p['stocks']),len(p['scores']))

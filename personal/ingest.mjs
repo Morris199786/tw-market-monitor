@@ -13,6 +13,11 @@ export function validateSignal(s,execution){
  if(!s.stocks||Object.keys(s.stocks).length<100)throw Error('incomplete stock coverage');
  for(const [k,v] of Object.entries(s.stocks))if(!/^\d{4,6}$/.test(k)||!Number.isFinite(v.close)||v.close<=0||typeof v.eligible!=='boolean'||(v.eligible&&!Number.isFinite(v.score)))throw Error('invalid quote');
  if(s.margin_model==='VC-P2'&&Object.values(s.stocks).some(v=>v.eligible&&typeof v.vc_eligible!=='boolean'))throw Error('VC-P2 eligibility incomplete');
+ if(s.margin_stocks){
+  const p=s.margin_pool;
+  if(s.margin_model!=='VC-P2'||p?.pool!=='D500+heatmap'||!Number.isInteger(p.universe)||!Number.isInteger(p.heatmap_count)||p.universe!==p.heatmap_count+p.extra_count||!iso(p.cap_as_of)||Object.keys(s.margin_stocks).length<.95*p.universe)throw Error('D500 pool incomplete');
+  for(const [k,v] of Object.entries(s.margin_stocks))if(!/^\d{4,6}$/.test(k)||!Number.isFinite(v.close)||v.close<=0||typeof v.eligible!=='boolean'||(v.eligible&&(!Number.isFinite(v.score)||typeof v.vc_eligible!=='boolean')))throw Error('invalid D500 quote');
+ }
  return true;
 }
 export async function internal(req,env){

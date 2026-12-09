@@ -277,6 +277,10 @@ def main():
                 for ranking in (group, group.get('market_cap_ranking', {})):
                     for side in ('buy','sell'):
                         tickers.update(str(row.get('ticker','')) for row in ranking.get(side,[]))
+    try:
+        from vcp2_d500_pool import pool_for_day
+        tickers.update(pool_for_day(TARGET_DATE or now.date().isoformat()))
+    except Exception as exc: print('D500_K_POOL_UNAVAILABLE',str(exc),flush=True)
     if not tickers: raise RuntimeError('empty heatmap universe')
     universe,errors = {},{}
     for ticker in sorted(tickers):

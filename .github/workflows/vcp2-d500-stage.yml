@@ -1,0 +1,105 @@
+name: D500 margin-only cutover validation
+on:
+  push:
+    branches: [release/vcp2-d500-margin-only-20261209]
+    paths: ['.github/workflows/vcp2-d500-stage.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  validate:
+    if: github.ref == 'refs/heads/release/vcp2-d500-margin-only-20261209'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/checkout@v4
+        with:
+          ref: ec3174c6a1c9eb12fd0c3de1908c2065ccf8c3d2
+          path: isolated-personal
+          sparse-checkout: personal
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: corrected-membership-D500
+          path: d500-source
+          github-token: ${{ github.token }}
+          run-id: 48242778462
+      - run: pip install requests
+      - name: Seed exact annual D500 membership from verified research artifact
+        run: |
+          python - <<'PY'
+          import json,pathlib
+          p=json.load(open('d500-source/annual_marketcap_pools.json'))
+          h=set(json.load(open('d500-source/heatmap_snapshot.json'))['tickers'])
+          current={str(s['ticker']) for g in json.load(open('data/sectors.json'))['sectors'] for s in g['stocks']}
+          assert h==current and len(h)==317
+          assert set(p)=={str(y) for y in range(2019,2027)}
+          for y,x in p.items():
+              assert set(x['tickers'])==set(x['market_caps'])|h and len(x['market_caps'])>=100
+          assert len(set(p['2026']['market_caps'])|h)==398
+          cfg={'schema':1,'method':'combined-market-top500-then-tech-24-32','source_run':48242778462,'years':{y:{'date':x['date'],'market_caps':x['market_caps'],'market_coverage':x.get('coverage'),'audit':x.get('audit')} for y,x in p.items()}}
+          pathlib.Path('data/vcp2_d500_pool.json').write_text(json.dumps(cfg,ensure_ascii=False,separators=(',',':')))
+          print('D500_SOURCE_VERIFIED',len(h),len(p['2026']['market_caps']),len(set(p['2026']['market_caps'])-h),398)
+          PY
+      - name: Verify existing cash ranking unchanged and expanded margin ranking
+        run: |
+          python -m py_compile scripts/vcp2_d500_pool.py scripts/update_stock_trend.py scripts/update_strength_preview.py scripts/update_daily_k.py scripts/update_stock_detail.py scripts/update_m7_live.py personal/export_signal.py
+          PYTHONPATH=scripts:personal python - <<'PY'
+          import json,pathlib
+          from update_stock_trend import build_trends
+          from stock_trend_history import shared_taiex
+          from export_signal import margin_inputs
+          from vcp2_d500_pool import pool_for_day
+          old=json.load(open('data/stock_trend.json'));day=old['as_of_date']
+          assert day=='2026-12-09',day
+          paths=sorted(p for p in pathlib.Path('data/history/stock-trend-market').glob('*.json') if p.stem<=day)[-30:]
+          rows=[json.load(open(p)) for p in paths]
+          assert len(rows)==30 and rows[-1]['date']==day
+          bm=shared_taiex([r['date'] for r in rows])
+          new=build_trends(rows,bm)
+          h={str(s['ticker']) for g in json.load(open('data/sectors.json'))['sectors'] for s in g['stocks']}
+          assert new['strength_model']==old['strength_model']
+          assert all(new['stocks'][k]['strength']==old['stocks'][k]['strength'] for k in h)
+          assert new['margin_strength_model']['ready'] and new['margin_strength_model']['universe']==398
+          assert set(new['margin_stocks'])==pool_for_day(day)
+          mi=margin_inputs(new)
+          assert len(mi['margin_stocks'])>=.95*398
+          ranked=sorted((k for k,v in mi['margin_stocks'].items() if v['eligible'] and v['vc_eligible']),key=lambda k:-mi['margin_stocks'][k]['score'])
+          print('D500_PRODUCTION_SHADOW',day,new['margin_strength_model'],'RANKED',ranked)
+          print('CASH_RANKING_UNCHANGED',len(h))
+          pathlib.Path('d500-ranking-shadow.json').write_text(json.dumps(new,ensure_ascii=False,separators=(',',':')))
+          PY
+      - name: Verify personal mode isolation and existing regressions
+        run: |
+          cp -a personal/. isolated-personal/personal/
+          cd isolated-personal
+          node --test personal/*.test.mjs
+      - name: Verify website UI syntax
+        run: |
+          python -c "from pathlib import Path; s=Path('index.html').read_text().split('<script id=\"heat-momentum-script\">',1)[1].split('</script>',1)[0]; Path('/tmp/d500-ui.js').write_text(s)"
+          node --check /tmp/d500-ui.js
+      - name: Persist verified annual universe to staging branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/vcp2_d500_pool.json
+          git diff --cached --quiet || git commit -m 'data: seed exact verified D500 annual technology pool'
+          git push origin HEAD:release/vcp2-d500-margin-only-20261209
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: d500-margin-cutover-validation
+          path: |
+            data/vcp2_d500_pool.json
+            d500-ranking-shadow.json
+          retention-days: 90

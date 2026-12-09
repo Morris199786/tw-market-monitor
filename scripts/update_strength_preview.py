@@ -19,7 +19,12 @@ def main():
         print("PREVIEW_SKIP already captured",today)
         return
     sectors=load_json(ROOT/"data/sectors.json",{}).get("sectors",[])
-    ids=sorted({str(s["ticker"]) for g in sectors for s in g["stocks"]})
+    heat_ids={str(s['ticker']) for g in sectors for s in g['stocks']}
+    try:
+        from vcp2_d500_pool import pool_for_day
+        ids=sorted(pool_for_day(today,heat_ids))
+    except Exception as exc:
+        print('D500_PREVIEW_POOL_UNAVAILABLE',str(exc),flush=True);ids=sorted(heat_ids)
     master=load_json(ROOT/"data/master.json",{}).get("stocks",{})
     quotes={}
     for row in fetch_rows(ids,master):
@@ -34,8 +39,8 @@ def main():
     if index.get("date")!=compact or not index.get("live") or not ("13:20:00"<=str(index.get("time",""))<"13:30:00"):
         print("PREVIEW_SKIP no fresh intraday index (holiday or unavailable)",today)
         return
-    if len(quotes)<.95*len(ids):
-        raise RuntimeError(f"Preview quote coverage insufficient: {len(quotes)}/{len(ids)}")
+    if len(set(quotes)&heat_ids)<.95*len(heat_ids):
+        raise RuntimeError(f'Heatmap preview quote coverage insufficient: {len(set(quotes)&heat_ids)}/{len(heat_ids)}')
     if now_tpe().date().isoformat()!=today or now_tpe().time()>=time(13,30):
         raise RuntimeError("Preview collection exceeded pre-close window")
     captured=now_tpe().isoformat(timespec="seconds")
@@ -44,7 +49,7 @@ def main():
     rows=ensure_close_history(29,dates=dates)
     benchmark=detail.fetch_taiex(dates)
     benchmark[today]=index["price"]
-    data=build_trends(rows+[{"date":today,"stocks":quotes}],benchmark_prices=benchmark)
+    data=build_trends(rows+[{"date":today,"stocks":quotes}],benchmark_prices=benchmark,margin_preview=True)
     data.update(price_mode="intraday_preview",captured_at=captured,quote_coverage=len(quotes),quote_universe=len(ids))
     data["benchmark"]["source"]="TWSE FMTQIK + same-day MIS index"
     save_json(ROOT/"data/strength_preview.json",data)
