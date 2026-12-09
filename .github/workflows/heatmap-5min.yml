@@ -44,8 +44,21 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      - name: Refresh master
-        run: python scripts/update_master.py
+      - name: Initialize shared MIS cache
+        run: echo "MIS_RUN_CACHE=$RUNNER_TEMP/heatmap-mis.json" >> "$GITHUB_ENV"
+
+      - name: Refresh master only when missing or incomplete
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          from sources import ROOT,load_json
+          import subprocess,sys
+          master=load_json(ROOT/'data/master.json',{}).get('stocks',{})
+          tracked={str(s['ticker']) for sec in load_json(ROOT/'data/sectors.json',{}).get('sectors',[]) for s in sec.get('stocks',[])}
+          if len(master)<1500 or any(t not in master for t in tracked):
+              subprocess.check_call([sys.executable,'scripts/update_master.py'])
+          else:
+              print('Reuse daily master',len(master))
+          PY
 
       - name: Update heatmap
         run: python scripts/update_heatmap.py
