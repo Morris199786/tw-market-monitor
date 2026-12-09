@@ -147,6 +147,9 @@ def fetch_taiex(dates):
             print("TAIEX fetch failed", ym, repr(e))
             continue
 
+        if parse_twse_date(data.get('date')) != ym+'-01':
+            print('TAIEX response month mismatch',ym)
+            continue
         fields = data.get("fields", [])
         rows = data.get("data", [])
         idate = _idx(fields, "日期")
@@ -162,7 +165,7 @@ def fetch_taiex(dates):
                 value = n(row[iindex])
             except Exception:
                 continue
-            if ds in wanted and value > 0:
+            if ds in wanted and ds.startswith(ym+'-') and value > 0:
                 values[ds] = value
 
     if values: save_verified_index(values)
@@ -194,8 +197,15 @@ def _parse_tpex_daily_index(data, target_date):
 
 def fetch_tpex_index(dates):
     """Official dated closing price index; missing days remain missing."""
-    values = {}
+    from stock_trend_history import parse_date
+    import math
+    path=ROOT/'data/history/official-tpex-close.json'
+    source='TPEx indexSummary date-verified closing price index'
+    cache=load_json(path,{})
+    old={d:v for d,v in cache.get('rows',{}).items() if parse_date(d)==d and type(v) in (int,float) and math.isfinite(v) and v>0} if cache.get('source')==source else {}
+    values={d:old[d] for d in dates if d in old}
     for ds in dates:
+        if ds in values: continue
         try:
             data = get_json(
                 "https://www.tpex.org.tw/www/zh-tw/afterTrading/indexSummary",
@@ -209,7 +219,9 @@ def fetch_tpex_index(dates):
                 print("TPEX index missing or invalid", ds)
         except Exception as exc:
             print("TPEX index fetch failed", ds, repr(exc))
-    print("TPEX index points", len(values), "/", len(dates))
+    merged=dict(sorted({**old,**values}.items()))
+    if merged!=old: save_json(path,{"schema":1,"source":source,"rows":merged})
+    print("TPEX index points", len(values), "/", len(dates), "cache hits",sum(d in old for d in dates))
     return values
 
 
