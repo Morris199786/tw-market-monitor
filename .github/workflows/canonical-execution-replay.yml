@@ -1,0 +1,106 @@
+name: Canonical execution replay and price basis audit
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/canonical-execution-replay.yml']
+permissions:
+  contents: read
+concurrency:
+  group: canonical-execution-replay
+  cancel-in-progress: false
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install -r requirements.txt
+      - name: Replay VC-P2 next-session execution using a historical official session
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          import json,copy
+          from pathlib import Path
+          from unittest.mock import patch
+          import update_m7_live as m
+          def read(p):return json.loads(Path(p).read_text())
+          a=read('data/ai_m7_live.json')
+          t=read('data/stock_trend.json')
+          market=read('data/market_monitor.json')
+          d=t['as_of_date']
+          assert d==a['date']
+          days=sorted(x['date'] for x in market['raw'] if x.get('index'))
+          prev=days[days.index(d)-1]
+          snapshot=read('data/history/stock-trend-market/'+d+'.json')
+          old=read('data/history/stock-trend-market/'+prev+'.json')['stocks']
+          plan=copy.deepcopy(a['next_decision'])
+          plan['signal_date']=prev
+          # Controlled historical-price fixture: not an as-of historical strategy backtest.
+          # Retain only names with valid official consecutive prices and no reference change.
+          from update_daily_k import valid_bar
+          stocks={}
+          for k,v in plan['stocks'].items():
+              q=snapshot['stocks'].get(k,{})
+              p=old.get(k,{}).get('price')
+              if not p or not q.get('price') or q.get('change') is None:continue
+              if abs(q['price']-q['change']-p)>.01:continue
+              if not valid_bar(dict(open=q.get('open'),high=q.get('high'),low=q.get('low'),close=q['price'],volume=q.get('volume'))):continue
+              stocks[k]={**v,'close':p,'signal_close':p}
+          plan['stocks']=stocks
+          plan['scores']=[35]
+          plan['score']=35
+          plan['target']=200
+          assert plan['model_version']=='VC-P2'
+          fixture={**a,'date':prev,'cash':6000000,'positions':[],'claims':[],'journal':[],'curve':[],'next_decision':plan,'interest_total':0}
+          signals={prev:{'ready':True,'score':35},d:{'ready':True,'score':35}}
+          import stock_trend_history as h
+          real=m.read
+          saved={}
+          def fake(p):
+              p=str(p)
+              if p=='data/ai_m7_live.json':return copy.deepcopy(fixture)
+              if p=='fz14_research_signals.json':return signals
+              return real(p)
+          with patch.object(m,'read',side_effect=fake),patch.object(m,'write',side_effect=lambda p,v:saved.update(v)),patch.object(h,'ensure_close_history',return_value=[snapshot]) as source,patch.object(h,'fetch_official_market',side_effect=AssertionError('duplicate request')):
+              m.run()
+              assert source.call_count==1
+          assert saved['date']==d and saved['model_version']=='VC-P2'
+          buys=[x for x in saved['journal'] if x['kind']=='buy']
+          assert buys,'fixture must exercise real buys'
+          for x in buys:
+              assert x['price']==snapshot['stocks'][x['ticker']]['open']
+              assert x['shares']%1000==0
+              assert abs(x['principal']-x['gross']*.6)<.01
+          assert abs(saved['equity']-(saved['cash']+saved['stock_value']+saved['receivables']-saved['debt']-saved['accrued']))<.01
+          print('CROSS_SESSION_BUY_FIXTURE_OK',prev,d,len(buys),saved['equity'])
+          PY
+      - name: Audit unresolved price basis across all cached dates
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          import json,statistics
+          from pathlib import Path
+          from update_daily_k import valid_bar
+          root=Path('data')
+          for k in ('1808','8390'):
+              obj=json.loads((root/'daily_k'/f'{k}.json').read_text())
+              old={b['time']:b for b in obj['bars']}
+              ratios=[]
+              for p in sorted((root/'history/stock-trend-market').glob('*.json')):
+                  row=json.loads(p.read_text())
+                  if row.get('quote_schema')!=2:continue
+                  d=row['date'];q=row['stocks'].get(k)
+                  if not q or d not in old or not q.get('price'):continue
+                  b=old[d]
+                  if not valid_bar(b):continue
+                  if min(q.get('open') or 0,q.get('high') or 0,q.get('low') or 0)<=0:continue
+                  rs=[b[f]/q[g] for f,g in [('open','open'),('high','high'),('low','low'),('close','price')]]
+                  if abs(rs[-1]-1)>.0001:
+                      ratios.append((d,round(statistics.median(rs),6),round(max(rs)-min(rs),6),b['volume'],q['volume']))
+              print('PRICE_BASIS_AUDIT',k,'history',min(old),max(old),'bars',len(old),'conflicts',ratios,flush=True)
+          PY
