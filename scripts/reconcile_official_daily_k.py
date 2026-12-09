@@ -40,7 +40,15 @@ def reconcile(count=30, apply=False):
         obj=load_json(DEST/(t+'.json'),{})
         old={b['time']:b for b in obj.get('bars',[]) if b.get('time') and valid_bar(b)}
         conflicts=[d for d,b in official.items() if d in old and not same_price(old[d],b)]
-        if conflicts:
+        # An isolated unverified high/low discrepancy with identical open/close
+        # and at least 10 other matching sessions is not a price-basis shift.
+        isolated_extreme = (len(conflicts)==1 and
+            sum(d in old and same_price(old[d],b) for d,b in official.items())>=10 and
+            old[conflicts[0]].get('source') not in ('TWSE','TPEx') and
+            all(math.isclose(old[conflicts[0]][k],official[conflicts[0]][k],rel_tol=1e-8,abs_tol=.0001) for k in ('open','close')) and
+            official[conflicts[0]]['high']>=old[conflicts[0]]['high'] and
+            official[conflicts[0]]['low']<=old[conflicts[0]]['low'])
+        if conflicts and not isolated_extreme:
             quarantined[t]={'dates':conflicts,'reason':'OHLC price basis mismatch; preserve entire history'}
             stats['quarantined_stocks']+=1
             stats['quarantined_price_rows']+=len(conflicts)
@@ -49,6 +57,7 @@ def reconcile(count=30, apply=False):
         for d,b in official.items():
             prev=old.get(d)
             if prev is None: stats['missing_repaired']+=1
+            elif not same_price(prev,b): stats['isolated_extreme_repaired']+=1
             elif prev['volume']!=b['volume']: stats['volume_repaired']+=1
             elif prev.get('source') not in ('TWSE','TPEx'): stats['source_verified']+=1
             else: continue
