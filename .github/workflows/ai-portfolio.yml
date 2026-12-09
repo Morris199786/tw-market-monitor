@@ -49,6 +49,7 @@ jobs:
           latest=max((x['date'] for x in m['raw'] if x.get('index')),default='')
           p=Path('data/history/stock-trend-market/'+d+'.json')
           ready=p.exists() and t.get('as_of_date')==latest==d
+          if ready and d>='2026-12-09':ready=t.get('margin_strength_model',{}).get('ready') is True and t['margin_strength_model'].get('as_of_date')==d
           if now.weekday()<5 and time(13,30)<=now.time() and d!=now.date().isoformat():ready=False
           if ready:
               q=json.loads(p.read_text())
@@ -101,6 +102,12 @@ jobs:
               p=Path('data/daily_k')/(k+'.json')
               if not p.exists() or not any(b.get('time')==d and b.get('close',0)>0 for b in json.loads(p.read_text()).get('bars',[])):missing.append(k)
           assert not missing,('missing dated raw candles',missing)
+          if d>='2026-12-09':
+              mm=t['margin_strength_model'];ms=t['margin_stocks']
+              assert mm['ready'] and mm['pool']=='D500+heatmap' and len(ms)==mm['universe'] and u<=set(ms)
+              q=json.loads(Path('data/history/stock-trend-market/'+d+'.json').read_text())['stocks']
+              assert all(k in q and abs(q[k]['price']-v['raw_close'])<.011 for k,v in ms.items() if (v.get('strength') or {}).get('eligible'))
+              print('D500_UNIVERSE_SYNC_OK',d,len(ms))
           print('UNIVERSE_SYNC_OK',d,len(u))
           PY
       - name: Advance independent N7 account

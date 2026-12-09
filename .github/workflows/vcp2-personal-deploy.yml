@@ -5,6 +5,10 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/vcp2-personal-deploy.yml'
+      - 'personal/engine.mjs'
+      - 'personal/held-quotes.mjs'
+      - 'personal/ingest.mjs'
+      - 'personal/api.mjs'
 permissions:
   contents: read
 concurrency:

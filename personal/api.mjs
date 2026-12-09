@@ -139,7 +139,7 @@ export async function handle(req,env){
    return json({price:price?.price??null,session,source:price?.source??null});
   }
   if(action==='names'&&m==='GET'){
-   const sig=await db.prepare('SELECT payload FROM signals ORDER BY session DESC LIMIT 1').first();const stocks=sig?JSON.parse(sig.payload).stocks:{};return json(Object.fromEntries(Object.entries(stocks).map(([k,v])=>[k,v.name||k])));
+   const sig=await db.prepare('SELECT payload FROM signals ORDER BY session DESC LIMIT 1').first();const v=sig?JSON.parse(sig.payload):{};const stocks={...(v.stocks||{}),...(v.margin_stocks||{})};return json(Object.fromEntries(Object.entries(stocks).map(([k,v])=>[k,v.name||k])));
   }
   if(action==='intraday-notifications'&&m==='GET'){
    const row=await db.prepare('SELECT enabled FROM intraday_preferences WHERE account_id=?').bind(id).first();
