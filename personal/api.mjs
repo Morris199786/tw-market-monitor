@@ -205,7 +205,7 @@ export async function handle(req,env){
    if(state.pending_close||state.positions.length&&state.last_close!==s.session)throw fail('請先完成最近交易日帳務結算，避免使用過時持股產生新計畫',409);
    if(saved&&!(state.invalidatedPlanThrough<s.execution_session&&saved.revision<(state.planInvalidationRevision||0)))return json(await lockedResult(db,a,saved,s.execution_session));
    const p=plan(state,await withHeldQuotes(db,state,JSON.parse(s.payload)));
-   if(today()===s.execution_session){
+   if(today()===s.execution_session&&u.searchParams.get('summary')!=='1'){
     await db.prepare('INSERT INTO plans(id,account_id,session,execution_session,revision,payload) SELECT ?,id,?,?,revision,? FROM accounts WHERE id=? AND owner=? AND revision=? AND NOT EXISTS(SELECT 1 FROM plans WHERE account_id=? AND execution_session=? AND revision>=?)').bind(crypto.randomUUID(),s.session,s.execution_session,JSON.stringify(p),id,owner,a.revision,id,s.execution_session,state.planInvalidationRevision||0).run();
     const frozen=await db.prepare('SELECT * FROM plans WHERE account_id=? AND execution_session=? ORDER BY revision DESC LIMIT 1').bind(id,s.execution_session).first();
     if(!frozen)throw fail('帳戶已變更，請重新整理',409);
