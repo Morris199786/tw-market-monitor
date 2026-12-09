@@ -14,6 +14,8 @@ jobs:
   repair:
     runs-on: ubuntu-latest
     timeout-minutes: 35
+    env:
+      OFFICIAL_SESSION_MANIFEST: ${{ runner.temp }}/official-repair-sessions.json
     steps:
       - uses: actions/checkout@v4
         with:
@@ -30,6 +32,11 @@ jobs:
           dates=completed_sessions(30)
           rows=ensure_close_history(dates=dates,force_refresh=True)
           assert len(rows)==30 and all(r.get('quote_schema')==2 for r in rows)
+          from unittest.mock import patch
+          with patch('stock_trend_history.get_json', side_effect=AssertionError('Unexpected calendar refetch')):
+              assert completed_sessions(1)==dates[-1:]
+              assert completed_sessions(30)==dates
+          print('PINNED_SESSION_REUSE_OK',len(dates))
           print('OFFICIAL_REPAIR_READY',dates[0],dates[-1])
           PY
       - name: Generate and verify compatibility views
