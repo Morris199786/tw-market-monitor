@@ -1,0 +1,62 @@
+name: D500 D800 actual trade quality attribution
+on:
+  push:
+    branches: [research/vcp2-annual-marketcap-20261208]
+    paths: ['.github/workflows/vcp2-d800-attribution.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: corrected-*-D500*
+          path: a
+          github-token: ${{ github.token }}
+          run-id: 48242778462
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: corrected-*-D800*
+          path: b
+          github-token: ${{ github.token }}
+          run-id: 48247164623
+      - run: |
+          python - <<'PY'
+          import csv,json,pathlib,statistics,collections
+          variants=['D500','D500FT','D800','D800FT']
+          def root(v):return pathlib.Path('a' if v.startswith('D500') else 'b')
+          def read(v,name,f):return root(v)/('corrected-'+name+'-'+v)/f
+          pools={v:json.loads(read(v,'membership','annual_marketcap_pools.json').read_text()) for v in variants}
+          heat=set(json.loads(read('D500','membership','heatmap_snapshot.json').read_text())['tickers'])
+          def group(y,k):
+              if k in heat:return 'heat'
+              if k in pools['D500'][str(y)]['tickers']:return '500_extra'
+              if k in pools['D800'][str(y)]['tickers']:return '501_800_extra'
+              return 'finance'
+          def stats(z):
+              p=[float(r['net']) for r in z];r=[float(r['ret']) for r in z]
+              return dict(n=len(z),wins=sum(x>0 for x in p),net=sum(p),profit=sum(max(0,x) for x in p),loss=sum(max(0,-x) for x in p),mean=statistics.mean(r) if r else None,median=statistics.median(r) if r else None,loss15=sum(x< -15 for x in r),never_positive=sum(float(x['peak'])<=0 and float(x['net'])<0 for x in z),hold_days=statistics.mean((__import__('datetime').date.fromisoformat(x['exit'])-__import__('datetime').date.fromisoformat(x['entry'])).days for x in z) if z else None)
+          orders={};cycles={}
+          for v in variants:
+              for y in range(2019,2027):
+                  assert set(pools['D500'][str(y)]['tickers'])<=set(pools['D800'][str(y)]['tickers'])
+              z=[r for r in csv.DictReader(open(read(v,'results','cycle_comparison.csv'))) if float(r['capital'])==6000000]
+              cycles[v]=z
+              o=[r for r in csv.DictReader(open(read(v,'results','preopen_orders.csv'))) if float(r['capital'])==6000000 and r['period']=='annual' and float(r['executed'])>0]
+              orders[v]=o
+              for period,lo,hi in [('all',2019,2026),('early',2019,2022),('late',2023,2026)]+[(str(y),y,y) for y in range(2019,2027)]:
+                  for g in ('heat','500_extra','501_800_extra','finance'):
+                      q=[r for r in z if lo<=int(r['year'])<=hi and group(int(r['year']),r['ticker'])==g]
+                      b=[r for r in o if lo<=int(r['date'][:4])<=hi and group(int(r['date'][:4]),r['ticker'])==g]
+                      print('QUALITY',json.dumps(dict(variant=v,period=period,group=g,buys=len(b),gross=sum(float(r['executed'])*float(r['price']) for r in b),**stats(q))),flush=True)
+              extra=[r for r in z if group(int(r['year']),r['ticker'])=='501_800_extra']
+              for r in extra:print('EXTRA_CYCLE',v,json.dumps(r),flush=True)
+          for a,b in [('D500','D800'),('D500FT','D800FT')]:
+              for y in range(2019,2027):
+                  aa={(r['date'],r['ticker']) for r in orders[a] if r['date'].startswith(str(y))}
+                  bb={(r['date'],r['ticker']) for r in orders[b] if r['date'].startswith(str(y))}
+                  common=aa&bb;ao=aa-bb;bo=bb-aa
+                  print('BUY_DIFF',json.dumps(dict(a=a,b=b,year=y,common=len(common),a_only=len(ao),b_only=len(bo),first=min((d for d,k in ao|bo),default=None),b_extra=sum(group(y,k)=='501_800_extra' for d,k in bo))),flush=True)
+          PY
