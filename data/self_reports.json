@@ -1,13 +1,26 @@
 {
-  "updated_at": "2026-12-09T15:16+08:00",
+  "updated_at": "2026-12-09T15:35+08:00",
   "monitor_start_date": "2026-09-26",
   "filter_version": "2026-11-23-v42-mops-blocks-and-corrections",
   "source_mode": "MOPS daily broad primary + direct self-report keyword + official feed ticker company-rescue additive fallback; Telegram only",
   "diagnostics": {
-    "candidate_count": 486,
+    "candidate_count": 487,
     "parsed_count": 222,
-    "parse_failed_count": 236,
+    "parse_failed_count": 237,
     "parse_failed": [
+      {
+        "ticker": "2845",
+        "name": "遠東銀",
+        "publish_date": "2026-12-09",
+        "publish_time": "15:25:52",
+        "subject": "2845 遠東銀 115/12/09 15:25:52 公佈本公司115年11月份自結合併淨利及每股盈餘",
+        "source": "mops_ajax",
+        "source_error": "",
+        "eps_parse_status": "failed",
+        "eps_parse_reason": "eps_values_not_parsed",
+        "monthly_eps": null,
+        "quarter_eps": null
+      },
       {
         "ticker": "6021",
         "name": "美好證",
@@ -3081,28 +3094,28 @@
   "source_status": {
     "mops": {
       "ok": true,
-      "rows": 8,
-      "self_reports": 6,
+      "rows": 9,
+      "self_reports": 7,
       "debug": [
         {
           "mode": "daily_broad",
           "base": "https://mopsov.twse.com.tw",
           "payload": 1,
-          "rows": 65,
-          "hits": 8
+          "rows": 73,
+          "hits": 9
         },
         {
           "mode": "direct_self_report_keyword",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自行結算",
-          "rows": 65,
+          "rows": 73,
           "hits": 3
         },
         {
           "mode": "direct_self_report_keyword",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自行結算損益",
-          "rows": 65,
+          "rows": 73,
           "hits": 3
         },
         {
@@ -3292,7 +3305,7 @@
         {
           "mode": "company_rescue",
           "ticker": "2415",
-          "base": "https://mopsov.twse.com.tw",
+          "base": "https://mops.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3324,7 +3337,7 @@
         {
           "mode": "company_rescue",
           "ticker": "2474",
-          "base": "https://mopsov.twse.com.tw",
+          "base": "https://mops.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3725,7 +3738,7 @@
           "mode": "company_rescue",
           "ticker": "7799",
           "base": "https://mopsov.twse.com.tw",
-          "rows": 0,
+          "rows": 3,
           "hits": 0,
           "error": ""
         },
