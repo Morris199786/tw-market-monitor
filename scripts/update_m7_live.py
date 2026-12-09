@@ -4,7 +4,6 @@ from pathlib import Path
 from datetime import date
 from decimal import Decimal,ROUND_FLOOR
 from statistics import mean
-from update_daily_k import fetch_dated,TZ,datetime
 P=Path("data")
 def read(p):return json.loads(Path(p).read_text())
 def write(p,x):
