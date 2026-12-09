@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: ['research/daily-k-official-parity-20261209']
-    paths: ['.github/workflows/daily-k-official-parity.yml']
+    paths: ['.github/workflows/daily-k-official-parity.yml', 'scripts/stock_trend_history.py', 'scripts/update_daily_k.py']
 permissions:
   contents: read
 jobs:
@@ -13,6 +13,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: pip install -r requirements.txt
+      - name: Refresh canonical OHLCV in isolated checkout
+        run: |
+          python -m py_compile scripts/stock_trend_history.py scripts/update_daily_k.py
+          PYTHONPATH=scripts python - <<'PY'
+          from stock_trend_history import ensure_close_history,completed_sessions
+          dates=completed_sessions(30)
+          rows=ensure_close_history(dates=dates,force_refresh=True)
+          assert len(rows)==30 and all(x.get('quote_schema')==2 for x in rows)
+          print('CANONICAL_OHLCV_V2_READY',dates[0],dates[-1],len(rows[-1]['stocks']))
+          PY
       - name: Audit dated OHLCV, volume differences and missing bars
         run: |
           PYTHONPATH=scripts python - <<'PY'
@@ -75,6 +85,7 @@ jobs:
           print('DAILY_K_AUDIT',json.dumps(dict(totals=total,examples=examples,failed=failed,files=len(files),tracked=len(tracked)),ensure_ascii=False))
           assert not failed,failed
           assert total['compared']>0
+          assert total['official_vs_canonical_conflict']==0,total
           PY
       - name: Verify endpoint scope and prepare safe repair preview
         run: |
