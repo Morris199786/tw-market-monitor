@@ -147,7 +147,7 @@ def fetch_taiex(dates):
             print("TAIEX fetch failed", ym, repr(e))
             continue
 
-        if parse_twse_date(data.get('date')) != ym+'-01':
+        if __import__('stock_trend_history').parse_date(data.get('date')) != ym+'-01':
             print('TAIEX response month mismatch',ym)
             continue
         fields = data.get("fields", [])
