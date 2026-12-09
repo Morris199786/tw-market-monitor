@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-09T18:09+08:00",
+  "updated_at": "2026-12-09T18:37+08:00",
   "monitor_start_date": "2026-09-26",
   "filter_version": "2026-11-23-v42-mops-blocks-and-corrections",
   "source_mode": "MOPS daily broad primary + direct self-report keyword + official feed ticker company-rescue additive fallback; Telegram only",
@@ -15,9 +15,9 @@
         "publish_time": "17:29:42",
         "subject": "5876 上海商銀 115/12/09 17:29:42 公告本公司115年11月份合併自結損益",
         "source": "mops_ajax",
-        "source_error": "",
-        "eps_parse_status": "failed",
-        "eps_parse_reason": "eps_values_not_parsed",
+        "source_error": "https://mopsov.twse.com.tw:HTTPError;https://mops.twse.com.tw:detail_validation_failed",
+        "eps_parse_status": "unrecognized_layout",
+        "eps_parse_reason": "eps_label_not_found",
         "monthly_eps": null,
         "quarter_eps": null
       },
@@ -54,7 +54,7 @@
         "publish_time": "17:00:14",
         "subject": "2838 聯邦銀 115/12/09 17:00:14 更正本公司115年11月份自結盈餘〔原誤植為115年10月〕",
         "source": "mops_ajax",
-        "source_error": "https://mopsov.twse.com.tw:detail_validation_failed;https://mops.twse.com.tw:detail_validation_failed",
+        "source_error": "https://mopsov.twse.com.tw:ConnectTimeout;https://mops.twse.com.tw:detail_validation_failed",
         "eps_parse_status": "unrecognized_layout",
         "eps_parse_reason": "eps_label_not_found",
         "monthly_eps": null,
@@ -3192,104 +3192,22 @@
           "mode": "daily_broad",
           "base": "https://mopsov.twse.com.tw",
           "payload": 1,
-          "error": "ConnectionError(ProtocolError('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer')))"
-        },
-        {
-          "mode": "daily_broad",
-          "base": "https://mopsov.twse.com.tw",
-          "payload": 2,
-          "error": "ConnectionError(ProtocolError('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer')))"
-        },
-        {
-          "mode": "daily_broad",
-          "base": "https://mops.twse.com.tw",
-          "payload": 1,
-          "error": "ConnectionError(ProtocolError('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer')))"
-        },
-        {
-          "mode": "daily_broad",
-          "base": "https://mops.twse.com.tw",
-          "payload": 2,
-          "rows": 0,
-          "hits": 0
+          "rows": 203,
+          "hits": 19
         },
         {
           "mode": "direct_self_report_keyword",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自行結算",
-          "error": "ConnectionError(ProtocolError('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer')))"
-        },
-        {
-          "mode": "direct_self_report_keyword",
-          "base": "https://mopsov.twse.com.tw",
-          "keyword": "自行結算",
-          "error": "ConnectionError(ProtocolError('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer')))"
-        },
-        {
-          "mode": "direct_self_report_keyword",
-          "base": "https://mopsov.twse.com.tw",
-          "keyword": "自行結算",
-          "error": "ConnectionError(ProtocolError('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer')))"
-        },
-        {
-          "mode": "direct_self_report_keyword",
-          "base": "https://mops.twse.com.tw",
-          "keyword": "自行結算",
-          "rows": 0,
-          "hits": 0
-        },
-        {
-          "mode": "direct_self_report_keyword",
-          "base": "https://mops.twse.com.tw",
-          "keyword": "自行結算",
-          "rows": 0,
-          "hits": 0
-        },
-        {
-          "mode": "direct_self_report_keyword",
-          "base": "https://mops.twse.com.tw",
-          "keyword": "自行結算",
-          "rows": 0,
-          "hits": 0
+          "rows": 203,
+          "hits": 8
         },
         {
           "mode": "direct_self_report_keyword",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自行結算損益",
-          "error": "ConnectionError(ProtocolError('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer')))"
-        },
-        {
-          "mode": "direct_self_report_keyword",
-          "base": "https://mopsov.twse.com.tw",
-          "keyword": "自行結算損益",
-          "error": "ConnectionError(ProtocolError('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer')))"
-        },
-        {
-          "mode": "direct_self_report_keyword",
-          "base": "https://mopsov.twse.com.tw",
-          "keyword": "自行結算損益",
-          "error": "ConnectionError(ProtocolError('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer')))"
-        },
-        {
-          "mode": "direct_self_report_keyword",
-          "base": "https://mops.twse.com.tw",
-          "keyword": "自行結算損益",
-          "rows": 0,
-          "hits": 0
-        },
-        {
-          "mode": "direct_self_report_keyword",
-          "base": "https://mops.twse.com.tw",
-          "keyword": "自行結算損益",
-          "rows": 0,
-          "hits": 0
-        },
-        {
-          "mode": "direct_self_report_keyword",
-          "base": "https://mops.twse.com.tw",
-          "keyword": "自行結算損益",
-          "rows": 0,
-          "hits": 0
+          "rows": 203,
+          "hits": 8
         },
         {
           "mode": "openapi_rescue_pool",
@@ -3310,7 +3228,7 @@
         {
           "mode": "company_rescue",
           "ticker": "1103",
-          "base": "https://mops.twse.com.tw",
+          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3318,7 +3236,7 @@
         {
           "mode": "company_rescue",
           "ticker": "1232",
-          "base": "https://mops.twse.com.tw",
+          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3326,7 +3244,7 @@
         {
           "mode": "company_rescue",
           "ticker": "1301",
-          "base": "https://mops.twse.com.tw",
+          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3334,15 +3252,15 @@
         {
           "mode": "company_rescue",
           "ticker": "1303",
-          "base": "https://mops.twse.com.tw",
-          "rows": 0,
+          "base": "https://mopsov.twse.com.tw",
+          "rows": 3,
           "hits": 0,
           "error": ""
         },
         {
           "mode": "company_rescue",
           "ticker": "1326",
-          "base": "https://mops.twse.com.tw",
+          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3350,7 +3268,7 @@
         {
           "mode": "company_rescue",
           "ticker": "1476",
-          "base": "https://mops.twse.com.tw",
+          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3358,7 +3276,7 @@
         {
           "mode": "company_rescue",
           "ticker": "1517",
-          "base": "https://mops.twse.com.tw",
+          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3366,7 +3284,7 @@
         {
           "mode": "company_rescue",
           "ticker": "1623",
-          "base": "https://mops.twse.com.tw",
+          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3374,35 +3292,39 @@
         {
           "mode": "company_rescue",
           "ticker": "1760",
+          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
-          "error": "https://mopsov.twse.com.tw:ConnectionError;https://mops.twse.com.tw:ConnectionError"
+          "error": ""
         },
         {
           "mode": "company_rescue",
           "ticker": "2034",
+          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
-          "error": "https://mopsov.twse.com.tw:ConnectionError;https://mops.twse.com.tw:ConnectionError"
+          "error": ""
         },
         {
           "mode": "company_rescue",
           "ticker": "2250",
+          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
-          "error": "https://mopsov.twse.com.tw:ConnectionError;https://mops.twse.com.tw:ConnectionError"
+          "error": ""
         },
         {
           "mode": "company_rescue",
           "ticker": "2313",
+          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
-          "error": "https://mopsov.twse.com.tw:ConnectionError;https://mops.twse.com.tw:ConnectionError"
+          "error": ""
         },
         {
           "mode": "company_rescue",
           "ticker": "2321",
-          "base": "https://mops.twse.com.tw",
+          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3410,14 +3332,15 @@
         {
           "mode": "company_rescue",
           "ticker": "2323",
-          "rows": 0,
+          "base": "https://mopsov.twse.com.tw",
+          "rows": 6,
           "hits": 0,
-          "error": "https://mopsov.twse.com.tw:ConnectionError;https://mops.twse.com.tw:ConnectionError"
+          "error": ""
         },
         {
           "mode": "company_rescue",
           "ticker": "2327",
-          "base": "https://mops.twse.com.tw",
+          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3586,7 +3509,7 @@
           "mode": "company_rescue",
           "ticker": "2887",
           "base": "https://mopsov.twse.com.tw",
-          "rows": 0,
+          "rows": 5,
           "hits": 0,
           "error": ""
         },
@@ -3601,7 +3524,7 @@
         {
           "mode": "company_rescue",
           "ticker": "2892",
-          "base": "https://mopsov.twse.com.tw",
+          "base": "https://mops.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3609,7 +3532,7 @@
         {
           "mode": "company_rescue",
           "ticker": "2939",
-          "base": "https://mopsov.twse.com.tw",
+          "base": "https://mops.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3738,7 +3661,7 @@
           "mode": "company_rescue",
           "ticker": "4912",
           "base": "https://mopsov.twse.com.tw",
-          "rows": 0,
+          "rows": 3,
           "hits": 0,
           "error": ""
         },
@@ -3945,7 +3868,7 @@
         {
           "mode": "company_rescue",
           "ticker": "8476",
-          "base": "https://mopsov.twse.com.tw",
+          "base": "https://mops.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3969,7 +3892,7 @@
         {
           "mode": "company_rescue",
           "ticker": "9933",
-          "base": "https://mopsov.twse.com.tw",
+          "base": "https://mops.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3995,322 +3918,31 @@
           "targets": 86,
           "rescued": 0,
           "rescued_tickers": []
-        },
-        {
-          "mode": "fallback",
-          "reason": "daily_broad_returned_no_rows"
-        },
-        {
-          "mode": "keyword_fallback",
-          "base": "https://mopsov.twse.com.tw",
-          "keyword": "注意交易",
-          "rows": 189,
-          "hits": 2
-        },
-        {
-          "mode": "keyword_fallback",
-          "base": "https://mopsov.twse.com.tw",
-          "keyword": "公布交易資訊標準",
-          "rows": 189,
-          "hits": 0
-        },
-        {
-          "mode": "keyword_fallback",
-          "base": "https://mopsov.twse.com.tw",
-          "keyword": "公布交易資訊標準",
-          "rows": 189,
-          "hits": 0
-        },
-        {
-          "mode": "keyword_fallback",
-          "base": "https://mopsov.twse.com.tw",
-          "keyword": "公布交易資訊標準",
-          "rows": 0,
-          "hits": 0
-        },
-        {
-          "mode": "keyword_fallback",
-          "base": "https://mops.twse.com.tw",
-          "keyword": "公布交易資訊標準",
-          "rows": 0,
-          "hits": 0
-        },
-        {
-          "mode": "keyword_fallback",
-          "base": "https://mops.twse.com.tw",
-          "keyword": "公布交易資訊標準",
-          "rows": 0,
-          "hits": 0
-        },
-        {
-          "mode": "keyword_fallback",
-          "base": "https://mops.twse.com.tw",
-          "keyword": "公布交易資訊標準",
-          "rows": 0,
-          "hits": 0
-        },
-        {
-          "mode": "keyword_fallback",
-          "base": "https://mopsov.twse.com.tw",
-          "keyword": "財務業務",
-          "rows": 189,
-          "hits": 0
-        },
-        {
-          "mode": "keyword_fallback",
-          "base": "https://mopsov.twse.com.tw",
-          "keyword": "財務業務",
-          "rows": 189,
-          "hits": 0
-        },
-        {
-          "mode": "keyword_fallback",
-          "base": "https://mopsov.twse.com.tw",
-          "keyword": "財務業務",
-          "rows": 0,
-          "hits": 0
-        },
-        {
-          "mode": "keyword_fallback",
-          "base": "https://mops.twse.com.tw",
-          "keyword": "財務業務",
-          "rows": 0,
-          "hits": 0
-        },
-        {
-          "mode": "keyword_fallback",
-          "base": "https://mops.twse.com.tw",
-          "keyword": "財務業務",
-          "rows": 0,
-          "hits": 0
-        },
-        {
-          "mode": "keyword_fallback",
-          "base": "https://mops.twse.com.tw",
-          "keyword": "財務業務",
-          "rows": 0,
-          "hits": 0
-        },
-        {
-          "mode": "keyword_fallback",
-          "base": "https://mopsov.twse.com.tw",
-          "keyword": "近期財務",
-          "rows": 189,
-          "hits": 0
-        },
-        {
-          "mode": "keyword_fallback",
-          "base": "https://mopsov.twse.com.tw",
-          "keyword": "近期財務",
-          "rows": 189,
-          "hits": 0
-        },
-        {
-          "mode": "keyword_fallback",
-          "base": "https://mopsov.twse.com.tw",
-          "keyword": "近期財務",
-          "rows": 0,
-          "hits": 0
-        },
-        {
-          "mode": "keyword_fallback",
-          "base": "https://mops.twse.com.tw",
-          "keyword": "近期財務",
-          "rows": 0,
-          "hits": 0
-        },
-        {
-          "mode": "keyword_fallback",
-          "base": "https://mops.twse.com.tw",
-          "keyword": "近期財務",
-          "rows": 0,
-          "hits": 0
-        },
-        {
-          "mode": "keyword_fallback",
-          "base": "https://mops.twse.com.tw",
-          "keyword": "近期財務",
-          "rows": 0,
-          "hits": 0
-        },
-        {
-          "mode": "keyword_fallback",
-          "base": "https://mopsov.twse.com.tw",
-          "keyword": "自結",
-          "rows": 190,
-          "hits": 16
-        },
-        {
-          "mode": "keyword_fallback",
-          "base": "https://mopsov.twse.com.tw",
-          "keyword": "自行結算",
-          "rows": 190,
-          "hits": 0
-        },
-        {
-          "mode": "keyword_fallback",
-          "base": "https://mopsov.twse.com.tw",
-          "keyword": "自行結算",
-          "rows": 190,
-          "hits": 0
-        },
-        {
-          "mode": "keyword_fallback",
-          "base": "https://mopsov.twse.com.tw",
-          "keyword": "自行結算",
-          "rows": 0,
-          "hits": 0
-        },
-        {
-          "mode": "keyword_fallback",
-          "base": "https://mops.twse.com.tw",
-          "keyword": "自行結算",
-          "rows": 0,
-          "hits": 0
-        },
-        {
-          "mode": "keyword_fallback",
-          "base": "https://mops.twse.com.tw",
-          "keyword": "自行結算",
-          "rows": 0,
-          "hits": 0
-        },
-        {
-          "mode": "keyword_fallback",
-          "base": "https://mops.twse.com.tw",
-          "keyword": "自行結算",
-          "rows": 0,
-          "hits": 0
-        },
-        {
-          "mode": "keyword_fallback",
-          "base": "https://mopsov.twse.com.tw",
-          "keyword": "自行結算損益",
-          "rows": 190,
-          "hits": 0
-        },
-        {
-          "mode": "keyword_fallback",
-          "base": "https://mopsov.twse.com.tw",
-          "keyword": "自行結算損益",
-          "rows": 190,
-          "hits": 0
-        },
-        {
-          "mode": "keyword_fallback",
-          "base": "https://mopsov.twse.com.tw",
-          "keyword": "自行結算損益",
-          "rows": 0,
-          "hits": 0
-        },
-        {
-          "mode": "keyword_fallback",
-          "base": "https://mops.twse.com.tw",
-          "keyword": "自行結算損益",
-          "rows": 0,
-          "hits": 0
-        },
-        {
-          "mode": "keyword_fallback",
-          "base": "https://mops.twse.com.tw",
-          "keyword": "自行結算損益",
-          "rows": 0,
-          "hits": 0
-        },
-        {
-          "mode": "keyword_fallback",
-          "base": "https://mops.twse.com.tw",
-          "keyword": "自行結算損益",
-          "rows": 0,
-          "hits": 0
-        },
-        {
-          "mode": "keyword_fallback",
-          "base": "https://mopsov.twse.com.tw",
-          "keyword": "近期股價異常",
-          "rows": 190,
-          "hits": 1
-        },
-        {
-          "mode": "keyword_fallback",
-          "base": "https://mopsov.twse.com.tw",
-          "keyword": "股價異常",
-          "rows": 190,
-          "hits": 1
-        },
-        {
-          "mode": "keyword_fallback",
-          "base": "https://mopsov.twse.com.tw",
-          "keyword": "投資人區別瞭解",
-          "rows": 190,
-          "hits": 1
-        },
-        {
-          "mode": "keyword_fallback",
-          "base": "https://mopsov.twse.com.tw",
-          "keyword": "投資人區別了解",
-          "rows": 190,
-          "hits": 0
-        },
-        {
-          "mode": "keyword_fallback",
-          "base": "https://mopsov.twse.com.tw",
-          "keyword": "投資人區別了解",
-          "rows": 190,
-          "hits": 0
-        },
-        {
-          "mode": "keyword_fallback",
-          "base": "https://mopsov.twse.com.tw",
-          "keyword": "投資人區別了解",
-          "rows": 0,
-          "hits": 0
-        },
-        {
-          "mode": "keyword_fallback",
-          "base": "https://mops.twse.com.tw",
-          "keyword": "投資人區別了解",
-          "rows": 0,
-          "hits": 0
-        },
-        {
-          "mode": "keyword_fallback",
-          "base": "https://mops.twse.com.tw",
-          "keyword": "投資人區別了解",
-          "rows": 0,
-          "hits": 0
-        },
-        {
-          "mode": "keyword_fallback",
-          "base": "https://mops.twse.com.tw",
-          "keyword": "投資人區別了解",
-          "rows": 0,
-          "hits": 0
         }
       ],
       "rejected": [
         {
-          "keyword": "自結",
+          "keyword": "daily_broad",
           "reason": "candidate_row_rejected",
           "text": "3005 神基 115/12/09 14:11:25 新聞稿-神基十一月自結合併營收為41.63億元，年增15.00%"
         },
         {
-          "keyword": "自結",
+          "keyword": "daily_broad",
           "reason": "candidate_row_rejected",
           "text": "3032 偉訓 115/12/09 14:15:56 公告本公司115年11月份自結合併營業收入"
         },
         {
-          "keyword": "自結",
+          "keyword": "daily_broad",
           "reason": "candidate_row_rejected",
           "text": "5465 富驊 115/12/09 15:57:10 公告本公司115年11月份自結合併營業收入。"
         },
         {
-          "keyword": "自結",
+          "keyword": "daily_broad",
           "reason": "candidate_row_rejected",
           "text": "3036 文曄 115/12/09 17:16:37 本公司115年11月份自結合併營收約新台幣2,348億元"
         },
         {
-          "keyword": "自結",
+          "keyword": "daily_broad",
           "reason": "candidate_row_rejected",
           "text": "9105 泰金寶-DR 115/12/09 18:00:06 泰金寶科技股份有限公司2026年11月自結合併營收公告"
         }
@@ -4367,7 +3999,7 @@
       "detail": "公開資訊觀測站 本資料由 (上櫃公司) 6690 安碁資訊 公司提供 序號 1 發言日期 115/12/09 發言時間 15:00:28 發言人 譚百良 發言人職稱 財務長 發言人電話 02-8979-6286 主旨 本公司有價證券近期多次達公布注意交易資訊標準，故公告 相關訊息，以利投資人區別暸解 符合條款 第 53 款 事實發生日 115/12/09 說明 1.事實發生日: 115/12/09 2.發生緣由: 依財團法人中華民國證券櫃檯買賣中心通知辦理。 3.公司每股面額(元): 新台幣10元。 4.財務業務資訊（倘公司股票每股面額非10元，每股盈餘、每股淨值 及每股股利等，與其他每股面額10元之公司可能無法直接比較，建議 投資人參考公開資訊觀測站公佈之財務比率分析資料，包含股價淨值比 、股東權益報酬率、股利殖利率及本益比等，以保障自身權益）: (一)單月 115年11月 114年11月 與去年同期增減% ----------------------------------------------- 營業收入(百萬元) 292 232 25.79 稅前淨利(百萬元) 48 52 -7.59 歸屬母公司業主淨利(百萬元) 39 42 -8.32 每股盈餘(元) 1.29 1.41 -8.32 ========================================================================== (二)單季 115年第三季 114年第三季 與去年同期增減% ------------------------------------------------ 營業收入(百萬元) 680 626 8.57 稅前淨利(百萬元) 114 101 13.63 歸屬母公司業主淨利(百萬元) 91 81 12.78 每股盈餘(元) 3.04 2.70 12.59 =========================================================================== (三)最近四季累計 114年第四季至115年第三季 ----------------------------------- 營業收入(百萬元) 2,656 稅前淨利(百萬元) 422 歸屬母公司業主淨利(百萬元) 339 每股盈餘(元) 11.29 5.有無「財團法人中華民國證券櫃檯買賣中心對有價證券上櫃公司 重大訊息之查證暨公開處理程序 」第4條所列重大訊息之情事（如 「有」，請說明）: 無。 6.有無「財團法人中華民國證券櫃檯買賣中心對有價證券上櫃公司 重大訊息之查證暨公開處理程序」第11條所列重大訊息說明記者會 之情事: 無。 7.其他應敘明事項: (1)以上115年11月及去年同期比較數之財務資料係本公司採IFRS會計準則編製之 合併自結數，未經會計師查核(閱)，僅供投資人參考。 (2)最近一季115年第三季係指單季數字，非為最近財務報告中之累計數字，且係 本公司採IFRS下編製之合併數，經會計師查核(閱)，僅供投資人參考。 (3)最近四季累計係本公司114年第四季至115年第三季採IFRS編製之合併數，業經 會計師查核(閱)，僅供投資人參考。 以上資料均由各公司依發言當時所屬市場別之規定申報後，由本系統對外公佈，資料如有虛偽不實，均由該公司負責. try { if(!document.querySelector('#table01')){ var table01 = document.createElement(\"div\"); table01.id = \"table01\"; document.body.appendChild(table01); if(document.querySelector(\"#div01\")){ table01.appendChild(div01); }; }; if (document.autoForm!=null && document.autoForm!=undefined && document.autoForm.run.value==''){ ajax1(document.autoForm,'div01'); document.querySelector('form[name=autoForm]').remove(); }; if (document.autoForm1!=null && document.autoForm1!=undefined && document.autoForm1.run.value==''){ ajax1(document.autoForm1,'div01'); document.querySelector('form[name=autoForm1]').remove(); }; if (document.autoRunScript!=null && document.autoRunScript!=undefined && document.autoRunScript.run!=null && document.autoRunScript.run.value!=''){ let s = document.autoRunScript.run.value; let script = document.createElement(\"script\"); script.innerText = s; document.body.appendChild(script); document.querySelector('form[name=autoRunScript] > input[name=run]').remove(); }; if (document.autoRunScript1!=null && document.autoRunScript1!=undefined){ if (document.autoRunScript1.count!=null && document.autoRunScript1.count!=undefined && document.autoRunScript1.count.value!=''){ var count = parseInt(document.autoRunScript1.count.value); for (var i=0;i input[name=run]').remove(); }; }; } catch (error) { console.error(\"Script Error:\", error); };",
       "source": "mops_ajax",
       "source_url": "https://mopsov.twse.com.tw/mops/web/ajax_t05sr01_1?firstin=true&TYPEK=all&step=1&COMPANY_ID=6690&SPOKE_DATE=20261209&SPOKE_TIME=150028&SEQ_NO=1&skey=6690202612091",
-      "source_error": "",
+      "source_error": "https://mopsov.twse.com.tw:ConnectTimeout;https://mops.twse.com.tw:detail_validation_failed",
       "match_reason": "attention_trading",
       "eps": 1.29,
       "monthly_eps": 1.29,
@@ -4379,7 +4011,7 @@
       "monthly_eps_yoy_text": "-8.32%",
       "quarter_eps_yoy_text": null,
       "eps_parse_status": "parsed",
-      "eps_parse_reason": "",
+      "eps_parse_reason": "eps_label_not_found",
       "_eps_parse_revision": "2026-11-23-mops-blocks-v3",
       "_eps_parse_fingerprint": "29591e4e97cd82e1794998f0708c530d26fec7a3e1663f83b8b6bcf753c4d42b"
     },
