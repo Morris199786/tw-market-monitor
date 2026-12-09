@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import math
+import os
+from pathlib import Path
 from datetime import datetime, timedelta
 
 from sources import (ROOT, TWSE_WEB, TZ, get_json, load_json, save_json,
@@ -34,6 +36,16 @@ def close_cutoff(now=None):
 def completed_sessions(count=21, now=None):
     """Use published exchange sessions, including holidays/typhoon closures."""
     cutoff = close_cutoff(now)
+    pinned = os.environ.get('OFFICIAL_SESSION_MANIFEST')
+    if pinned and Path(pinned).exists():
+        manifest = load_json(Path(pinned), {})
+        dates = manifest.get('dates', [])
+        if (manifest.get('cutoff') != cutoff.isoformat() or
+            dates != sorted(set(dates)) or len(dates) < count or
+            not all(parse_date(d) == d and d <= cutoff.isoformat() for d in dates) or
+            not all(d in verified_index_values() for d in dates)):
+            raise RuntimeError('Invalid or insufficient pinned official session manifest')
+        return dates[-count:]
     sessions = set()
     # The calendar API already contains the authoritative price index.
     # Save the same dated evidence for all consumers, not a new price source.
@@ -62,6 +74,10 @@ def completed_sessions(count=21, now=None):
             selected = sorted(sessions)[-count:]
             if all(d in index_values for d in selected):
                 save_verified_index(index_values)
+                if pinned:
+                    save_json(Path(pinned), {'cutoff': cutoff.isoformat(), 'dates': selected})
+            elif pinned:
+                raise RuntimeError('Cannot pin calendar without verified index values')
             return selected
         month = (month - timedelta(days=1)).replace(day=1)
     raise RuntimeError(f'Only {len(sessions)} official completed sessions; need {count}')
