@@ -155,22 +155,6 @@ def fetch_dated(market,day,now):
     return out
 
 
-def fetch_dated_legacy(market,day,now):
-    url=('https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX' if market=='twse'
-         else 'https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes')
-    params=({'date':day.replace('-',''),'type':'ALLBUT0999','response':'json'} if market=='twse'
-            else {'date':day.replace('-','/'),'id':'','response':'json'})
-    last=None
-    for attempt in range(3):
-        try:
-            with requests.get(url,params=params,headers={'User-Agent':'Mozilla/5.0','Accept-Encoding':'identity'},timeout=(10,35)) as r:
-                r.raise_for_status();payload=r.json()
-            return dated_rows(payload,market,day,now)
-        except (requests.RequestException,ValueError,TypeError,KeyError) as exc:
-            last=exc
-            if attempt<2: time.sleep(2)
-    raise ValueError(f'dated {market}/{day}: {last}')
-
 
 def fetch_official(now):
     from stock_trend_history import completed_sessions, ensure_close_history
