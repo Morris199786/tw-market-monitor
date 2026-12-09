@@ -1,4 +1,4 @@
-name: Annual market capitalization pools frozen models
+name: VC-P2 extra stock train 2019-2022 holdout 2023-2026
 on:
   push:
     branches: [research/vcp2-annual-marketcap-20261208]
@@ -12,7 +12,7 @@ jobs:
       fail-fast: false
       matrix:
         pool: [300]
-        mode: [heat, union]
+        mode: [union]
     env:
       POOL_SIZE: ${{ matrix.pool }}
       POOL_MODE: ${{ matrix.mode }}
@@ -98,12 +98,17 @@ jobs:
           s=s.replace('for model in ("M7","Cash A"):','for model in ("M7",):')
           s=s.replace('assert len(results)==44,len(results)','assert len(results)==33,len(results)')
           s=s.replace('+[("C6",6000000,"F_BASE@H2.5")]','')
-          anchor='      m["monthly"]=monthly'
+          s=s.replace(' for capital in (2000000,6000000,20000000):',' for capital in (6000000,):')
+          anchor='rounding="floor"'
           assert s.count(anchor)==1
-          audit="      if run_period==\"annual\" and capital==6000000:\n       for t in journal:\n        attribution_journal.append(dict(t,year=year))\n       for x in decisions:\n        attribution_decisions.append(dict(x,year=year))\n       for t in journal:\n        if t[\"kind\"]!=\"buy\":continue\n        i0=dates.get_loc(t[\"date\"]);k0=ki[t[\"ticker\"]]\n        basis=t[\"price\"]*adjmult[i0,k0]\n        row=dict(date=t[\"date\"],ticker=t[\"ticker\"],gross=t[\"gross\"],year=year)\n        for h in (0,1,2,3,4,5,10,20):\n         j=i0+h\n         row[\"D\"+str(h)]=float((scs[j,k0]/basis-1)*100) if j<len(dates) and np.isfinite(scs[j,k0]) and basis>0 else None\n        attribution_forward.append(row)\n"
-          s=s.replace(anchor,audit+anchor)
-          s=s.replace('results={}','results={}\nattribution_journal=[];attribution_decisions=[];attribution_forward=[]',1)
-          s += '\npathlib.Path("attribution.json").write_text(json.dumps(dict(journal=attribution_journal,decisions=attribution_decisions,forward=attribution_forward)))\n'
+          s=s.replace(anchor,"# Only extra stocks are subjected to these gates. The current heatmap stays unchanged.\noutside=pd.DataFrame(np.broadcast_to(np.array([k not in heat_ids for k in C.columns])[None,:],C.shape),index=C.index,columns=C.columns)\ncaprank=pd.DataFrame(np.nan,index=C.index,columns=C.columns)\nfor i,d in enumerate(C.index):\n y=str(dates[min(i+1,len(dates)-1)])[:4]\n if y not in annual_pools:continue\n caps=annual_pools[y][\"market_caps\"]\n for n,k in enumerate(sorted(caps,key=lambda k:(-caps[k],k)),1):\n  if k in caprank.columns:caprank.iat[i,caprank.columns.get_loc(k)]=n\nadv=(rawC*V).rolling(20,min_periods=18).mean()\nbase_name=\"VC_PERSIST_top10days10_2\"\nrules={\n \"EX_CAP100\":caprank<=100,\n \"EX_CAP200\":caprank<=200,\n \"EX_ADV100M\":adv>=100000000,\n \"EX_ADV300M\":adv>=300000000,\n \"EX_EFF40\":eff>=.40,\n \"EX_EFF55\":eff>=.55,\n \"EX_UP60\":pos.rolling(20,min_periods=20).mean()>=.60,\n \"EX_VQ65\":vratio>=.65,\n \"EX_PERSIST3\":extra_features[\"top10days10\"]>=3,\n \"EX_NEAR95\":near>=.95,\n \"EX_COMBO\":(adv>=100000000)&(eff>=.40),\n}\nfor name,allowed in rules.items():\n gate_masks[name]=gate_masks[base_name]|(outside&~allowed.fillna(False)).to_numpy()\ngate_masks[\"EX_NONE\"]=gate_masks[base_name]|outside.to_numpy()\ntrain_names=[base_name,*rules,\"EX_NONE\"]\nphase=\"train\"\nlocked=None\ndef annual_stats(name,years):\n a=[results[f\"N7:6000000:{name}:annual:{y}\"] for y in years]\n return dict(avg=float(np.mean([x[\"ret\"] for x in a])),worst_dd=min(x[\"dd\"] for x in a),annual=[x[\"ret\"] for x in a],annual_dd=[x[\"dd\"] for x in a],wins=sum(x[\"trade_stats\"][\"wins\"] for x in a),closed=sum(x[\"trade_stats\"][\"closed\"] for x in a))\ndef cases_in_order():\n global phase,locked\n for name in train_names:yield name\n baseline=annual_stats(base_name,range(2019,2023))\n choices=[]\n for name in train_names:\n  a=annual_stats(name,range(2019,2023))\n  print(\"TRAIN\",json.dumps(dict(rule=name,**a)),flush=True)\n  if name not in (base_name,\"EX_NONE\") and a[\"avg\"]>baseline[\"avg\"] and a[\"worst_dd\"]>=baseline[\"worst_dd\"] and sum(x>y for x,y in zip(a[\"annual\"],baseline[\"annual\"]))>=3:choices.append((a[\"avg\"],name))\n locked=max(choices)[1] if choices else base_name\n print(\"LOCKED\",locked,flush=True)\n phase=\"test\"\n for name in dict.fromkeys([base_name,\"EX_NONE\",locked]):yield name\n"+'\n'+anchor)
+          old='    for weight_case in (["VC_PERSIST_top10days10_2"] if model=="M7" else ["F_BASE@H2.5"]):'
+          assert s.count(old)==1
+          s=s.replace(old,'    for weight_case in cases_in_order():')
+          old='     for run_period,year in [("annual",y) for y in range(2019,2027)]+[("continuous",0),("early",0),("late",0)]:'
+          assert s.count(old)==1
+          s=s.replace(old,'     for run_period,year in [("annual",y) for y in (range(2019,2023) if phase=="train" else range(2023,2027))]:')
+          s=s[:s.index('assert len(results)==33,len(results)')]+"for name in dict.fromkeys([base_name,\"EX_NONE\",locked]):\n print(\"HOLDOUT\",json.dumps(dict(rule=name,**annual_stats(name,range(2023,2027)))),flush=True)\npathlib.Path(\"annual_reset.json\").write_text(json.dumps(results,ensure_ascii=False))\npd.DataFrame(cycle_rows).to_csv(\"cycle_comparison.csv\",index=False)\npathlib.Path(\"locked_rule.json\").write_text(json.dumps(dict(locked=locked,train_years=[2019,2020,2021,2022],holdout_years=[2023,2024,2025,2026])))\n"
           p.write_text(s)
           pathlib.Path('heatmap_snapshot.json').write_text(json.dumps({'source_commit':'32c2fc2b64701470ec12a2d30e47730aedfd1ebc','tickers':heat}))
           print('CURRENT_HEATMAP_FROZEN',len(heat))
@@ -125,64 +130,4 @@ jobs:
             preopen_orders.csv
             lot_allocation_audit.csv
             cycle_comparison.csv
-            attribution.json
-
-  attribution:
-    needs: annual
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          pattern: annual-marketcap-fixed-300-*
-          path: results
-      - uses: actions/download-artifact@v4
-        with:
-          name: annual-marketcap-membership-heat
-          path: membership
-      - run: |
-          python - <<'PY'
-          import json,csv,pathlib,statistics,collections
-          heat=set(json.load(open('membership/heatmap_snapshot.json'))['tickers'])
-          def read(mode):
-              p=pathlib.Path('results/annual-marketcap-fixed-300-'+mode)
-              a=json.load(open(p/'attribution.json'))
-              cycles=[r for r in csv.DictReader(open(p/'cycle_comparison.csv')) if int(r['capital'])==6000000]
-              return a,cycles
-          A,ac=read('heat'); B,bc=read('union')
-          def stats(a,c,year,inside):
-              pred=lambda r:(year==0 or int(r['year'])==year) and (inside is None or (r['ticker'] in heat)==inside)
-              buys=[r for r in a['journal'] if r['kind']=='buy' and pred(r)]
-              cycles=[r for r in c if pred(r)]
-              forward=[r for r in a['forward'] if pred(r)]
-              def fwd(h):
-                  z=[r['D'+str(h)] for r in forward if r['D'+str(h)] is not None]
-                  return dict(n=len(z),mean=statistics.mean(z),median=statistics.median(z)) if z else None
-              return dict(buys=len(buys),days=len(set(r['date'] for r in buys)),gross=sum(r['gross'] for r in buys),closed=len(cycles),wins=sum(float(r['net'])>0 for r in cycles),net=sum(float(r['net']) for r in cycles),mean_ret=statistics.mean(float(r['ret']) for r in cycles) if cycles else None,forward={str(h):fwd(h) for h in (0,1,2,3,4,5,10,20)})
-          for y in [0,*range(2019,2027)]:
-              print('ATTRIBUTION',json.dumps(dict(year=y,A=stats(A,ac,y,None),B_heat=stats(B,bc,y,True),B_extra=stats(B,bc,y,False))))
-          def byday(a):
-              d=collections.defaultdict(set)
-              for r in a['journal']:
-                  if r['kind']=='buy':d[r['date']].add(r['ticker'])
-              return d
-          ad,bd=byday(A),byday(B)
-          af={(r['date'],r['ticker']):r for r in A['forward']}
-          bf={(r['date'],r['ticker']):r for r in B['forward']}
-          rows=[]
-          for d in sorted(set(ad)&set(bd)):
-              extra=bd[d]-heat
-              absent=ad[d]-bd[d]
-              if extra and absent:
-                  rows.append(dict(date=d,A_only=sorted(absent),B_extra=sorted(extra)))
-          for y in [0,*range(2019,2027)]:
-              z=[r for r in rows if not y or r['date'].startswith(str(y))]
-              def matched(side,key):
-                  f=af if side=='A' else bf
-                  return {str(h):dict(n=len(v),mean=statistics.mean(v),median=statistics.median(v)) if v else None for h in (0,1,2,3,4,5,10,20) for v in [[f[(r['date'],k)]['D'+str(h)] for r in z for k in r[key] if f[(r['date'],k)]['D'+str(h)] is not None]]}
-              print('SAME_DAY',json.dumps(dict(year=y,days=len(z),A_only=matched('A','A_only'),B_extra=matched('B','B_extra'))))
-          pathlib.Path('same_day.json').write_text(json.dumps(rows))
-          PY
-      - uses: actions/upload-artifact@v4
-        with:
-          name: same-day-attribution
-          path: same_day.json
+            locked_rule.json
