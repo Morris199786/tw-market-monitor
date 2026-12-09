@@ -1,0 +1,182 @@
+name: VC-P2 D500 red 1 percent target versus baseline
+on:
+  push:
+    branches: [research/vcp2-annual-marketcap-20261208]
+    paths: ['.github/workflows/vcp2-d500-red-one.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  annual:
+    strategy:
+      fail-fast: false
+      matrix:
+        pool: [D500]
+        mode: [union]
+        capital: [2000000, 6000000, 20000000]
+        red: [1]
+    env:
+      POOL_SIZE: ${{ matrix.pool }}
+      CAPITAL: ${{ matrix.capital }}
+      RED: ${{ matrix.red }}
+      POOL_MODE: ${{ matrix.mode }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: continuous-input-*
+          path: inputs
+          github-token: ${{ github.token }}
+          run-id: 48253016717
+      - run: pip install 'pandas>=2.2,<3' numpy
+      - run: |
+          python - <<'PY'
+          import json,pathlib,shutil
+          root=pathlib.Path("inputs")
+          expected_inputs=['continuous-input-'+p for p in ('p2019_2020','p2021_2022','p2023_2024','p2025_2026')]
+          absent=[p for p in expected_inputs if not (root/p/'m7_historical_index.json').is_file()]
+          assert not absent, f'Missing required historical input artifacts: {absent}'
+          cache=pathlib.Path("research_market_cache");cache.mkdir(exist_ok=True)
+          evidence=pathlib.Path("evidence");evidence.mkdir(exist_ok=True)
+          idx={};sig={};manual={};events={};missing={}
+          def load(p):return json.loads(p.read_text())
+          for period,lo,hi in [('p2019_2020','2018-11-01','2020-12-31'),('p2021_2022','2021-01-01','2022-12-31'),('p2023_2024','2023-01-01','2024-12-31'),('p2025_2026','2025-01-01','2026-12-02')]:
+           p=root/('continuous-input-'+period)
+           for f in (p/'research_market_cache').rglob('*.json'):
+            if lo<=f.name[:10]<=hi:shutil.copy2(f,cache/f.name)
+           for filename,dest in [('m7_historical_index.json',idx),('fz14_research_signals.json',sig)]:
+            for d,v in load(p/filename).items():
+             if lo<=d<=hi:dest[d]=v
+           for x in load(p/'manual.json'):manual[(x['date'],x['ticker'])]=x
+           for x in load(p/'evidence/event_evidence.json'):
+            e=x['event'];d=e['date']
+            if lo<=d<=hi:events[(d,e['ticker'],e['source'])]=x
+           for x in load(p/'evidence/missing_recheck.json'):
+            if lo<=x['date']<=hi:missing[(x['date'],x['ticker'])]=x
+          for name,obj in [('m7_historical_index.json',idx),('fz14_research_signals.json',sig),('research/strength_foundation_manual_evidence.json',list(manual.values())),('evidence/event_evidence.json',list(events.values())),('evidence/missing_recheck.json',list(missing.values()))]:
+           pathlib.Path(name).write_text(json.dumps(obj))
+          days=sorted(d for d in idx if d>='2018-11-01')
+          gaps=[(d,m) for d in days for m in ('twse','tpex') if not (cache/(d+'_'+m+'.json')).exists()]
+          assert not gaps,gaps[:30]
+          assert all(d in sig for d in days if d>='2018-12-28' and d<'2026-12-02')
+          print('MERGED',len(days),len(sig),len(events),len(manual))
+          PY
+      - name: Audit dated market coverage and corporate event universe
+        run: |
+          python - <<'PY'
+          import json,pathlib,statistics
+          files=list(pathlib.Path('research_market_cache').glob('*.json'))
+          for market in ('twse','tpex'):
+           counts=[sum(len(k)==4 and k.isdigit() and k[0]!='0' for k in json.loads(f.read_text())['stocks']) for f in files if f.name.endswith('_'+market+'.json')]
+           print('FULL_MARKET_COVERAGE',market,len(counts),min(counts),statistics.median(counts),max(counts))
+           assert min(counts)>500,(market,min(counts))
+          PY
+      - uses: actions/download-artifact@v4
+        if: matrix.pool == 'A' || matrix.pool == 'D500'
+        with:
+          name: corrected-membership-D500
+          path: frozen
+          github-token: ${{ github.token }}
+          run-id: 48242778462
+      - uses: actions/download-artifact@v4
+        if: matrix.pool == 'D800'
+        with:
+          name: corrected-membership-D800
+          path: frozen
+          github-token: ${{ github.token }}
+          run-id: 48247164623
+      - uses: actions/download-artifact@v4
+        if: matrix.pool == 'D550'
+        with:
+          name: corrected-membership-D550
+          path: frozen
+          github-token: ${{ github.token }}
+          run-id: 48255852075
+      - uses: actions/download-artifact@v4
+        if: matrix.pool == 'D600'
+        with:
+          name: corrected-membership-D600
+          path: frozen
+          github-token: ${{ github.token }}
+          run-id: 48253016717
+      - uses: actions/download-artifact@v4
+        if: matrix.pool == 'D700'
+        with:
+          name: corrected-membership-D700
+          path: frozen
+          github-token: ${{ github.token }}
+          run-id: 48253016717
+      - name: Create audit helper
+        run: |
+          cat > red_audit.py <<'PY'
+          def audit_red(snap,journal,m):
+           import math,statistics
+           red=RED_CASE
+           years=[]
+           for y in range(2019,2027):
+            z=[x for x in m['monthly'] if x['month'].startswith(str(y))]
+            years.append(dict(year=y,ret=(math.prod(1*x['ret']/100+1 for x in z)-1)*100,benchmark=(math.prod(1+x['benchmark']/100 for x in z)-1)*100))
+           assert abs((math.prod(1+x['ret']/100 for x in years)-1)*100-m['ret'])<max(.0001,abs(m['ret'])*1e-8)
+           red_days=[x for x in snap if x['defensive']]
+           residual=[dict(date=x['date'],exposure=x['exposure'],positions=[p['ticker'] for p in x['positions']]) for x in red_days if x['positions']]
+           if red==1:
+            assert all(abs(x['target']-1)<1e-7 for x in red_days)
+            assert all(abs(x['target']-1)>1e-7 for x in snap if not x['defensive'])
+           elapsed=(__import__('datetime').date.fromisoformat(m['end'])-__import__('datetime').date.fromisoformat(m['start'])).days/365.2425
+           out=dict(red=red,capital=capital,years=years,cagr=((1+m['ret']/100)**(1/elapsed)-1)*100,mean=statistics.mean(x['ret'] for x in years),median=statistics.median(x['ret'] for x in years),red_days=len(red_days),red_residual_days=len(residual),red_residual=residual,metrics={k:v for k,v in m.items() if k not in ('monthly','held_missing','held_uncertain_events')})
+           pathlib.Path('red_summary.json').write_text(json.dumps(out,default=lambda x:x.item() if isinstance(x,np.generic) else str(x)))
+           print('RED_COMPARE',json.dumps(out,default=lambda x:x.item() if isinstance(x,np.generic) else str(x)),flush=True)
+           pd.DataFrame([{k:x[k] for k in ('date','equity','target','exposure','defensive','score','benchmark')} for x in snap]).to_csv('red_daily.csv',index=False)
+          PY
+      - name: Freeze D500 and change only red target
+        run: |
+          python - <<'PY'
+          import json,pathlib,re,os
+          p=pathlib.Path('research/annual_marketcap_fixed.py')
+          s=p.read_text()
+          s='CAPITAL_CASE='+str(int(os.environ['CAPITAL']))+'\nRED_CASE='+str(int(os.environ['RED']))+'\n'+s
+          heat=json.loads(pathlib.Path('frozen/heatmap_snapshot.json').read_text())['tickers']
+          pools=json.loads(pathlib.Path('frozen/annual_marketcap_pools.json').read_text())
+          assert len(heat)==317
+          assert [len(pools[str(y)]['tickers']) for y in range(2019,2027)]==[404,413,412,413,403,414,406,398]
+          pathlib.Path('annual_marketcap_pools.json').write_text(json.dumps(pools))
+          s,n=re.subn(r'^heat_ids=set\(.*\)$','heat_ids=set('+repr(heat)+')',s,flags=re.M)
+          assert n==1
+          s=s.replace('assert all(len(v["tickers"])==300 for v in annual_pools.values())','assert all(len(v["tickers"])>=317 for v in annual_pools.values())')
+          s=s.replace('for model in ("M7","Cash A"):','for model in ("M7",):')
+          s=s.replace('for capital in (2000000,6000000,20000000):','for capital in (CAPITAL_CASE,):')
+          old=' yr=str(dates[min(i+1,len(dates)-1)])[:4]'
+          assert s.count(old)==1
+          s=s.replace(old,old+'\n if yr<"2019":yr="2019"')
+          old='for run_period,year in [("annual",y) for y in range(2019,2027)]+[("continuous",0),("early",0),("late",0)]:'
+          assert s.count(old)==1
+          s=s.replace(old,'for run_period,year in [("continuous",0)]:')
+          # Map the already computed 25% target to 1%; preserve all other values.
+          old='  prof=p if model=="M7" else risk_profile(70,50,.25,40,.8,.5)'
+          assert s.count(old)==1
+          s=s.replace(old,old+'\n  if RED_CASE==1:prof=[.01 if abs(v-.25)<1e-10 else v for v in prof]')
+          old='      m["trade_stats"]=trade_stats(snap,journal)'
+          assert s.count(old)==1
+          s=s.replace(old,old+'\n      audit_red(snap,journal,m)')
+          s=s[:s.index('assert len(results)==44,len(results)')]+'''assert len(results)==1
+          pathlib.Path("annual_reset.json").write_text(json.dumps(results,ensure_ascii=False))
+          '''
+          s=s.replace('adv20=V.shift(1)',pathlib.Path('red_audit.py').read_text()+'\nadv20=V.shift(1)')
+          compile(s,str(p),'exec')
+          p.write_text(s)
+          PY
+      - run: python -m py_compile research/annual_marketcap_fixed.py
+      - run: python research/annual_marketcap_fixed.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: red-compare-${{ matrix.red }}-${{ matrix.capital }}
+          path: |
+            annual_reset.json
+            red_summary.json
+            red_daily.csv
