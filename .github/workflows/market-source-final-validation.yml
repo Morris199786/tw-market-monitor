@@ -92,3 +92,5 @@ jobs:
           assert t['as_of_date']==p['date']==a['next_decision']['signal_date']
           print('SHARED_STRATEGY_DATE_OK',p['date'],len(p['stocks']))
           PY
+
+      # Revalidate canonical execution source after removing duplicate exchange requests.
