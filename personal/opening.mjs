@@ -5,7 +5,7 @@ export function historicalOpening(payload,session){
  const tables=Array.isArray(payload?.tables)?payload.tables:[payload];
  const found=[];
  for(const t of tables){const fields=t?.fields??t?.columns;const rows=t?.data??t?.aaData;if(!Array.isArray(fields)||!Array.isArray(rows))continue;
- const d=fields.findIndex(x=>/^(日期|交易日期|年月日)$/.test(String(x).trim())),o=fields.findIndex(x=>/^開盤(?:價)?(?:\(元\)|（元）)?$/.test(String(x).trim()));
+ const d=fields.findIndex(x=>/^(日期|交易日期|年月日)$/.test(String(x).replace(/\s/g,''))),o=fields.findIndex(x=>/^開盤(?:價)?(?:\(元\)|（元）)?$/.test(String(x).replace(/\s/g,'')));
  if(d<0||o<0)continue;
  for(const row of rows){if(Array.isArray(row)&&isoDay(row[d])===session){const p=positive(row[o]);if(p!==null)found.push(p);}}
  }
@@ -20,7 +20,7 @@ export async function verifiedOpening(ticker,session,today,fetcher=fetch){
  if(rows.length===1)return {price:positive(rows[0].o),source:'TWSE MIS'};
  }
  const twse=new URL('https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY');twse.search=new URLSearchParams({date:session.replaceAll('-',''),stockNo:ticker,response:'json'});
- const tpex=new URL('https://www.tpex.org.tw/www/zh-tw/afterTrading/tradingStock');tpex.search=new URLSearchParams({date:session.replaceAll('-','/'),code:ticker,response:'json'});
+ const tpex=new URL('https://www.tpex.org.tw/www/zh-tw/afterTrading/tradingStock');tpex.search=new URLSearchParams({date:String(Number(session.slice(0,4))-1911)+session.slice(4).replaceAll('-','/'),code:ticker,response:'json'});
  const [a,b]=await Promise.all([get(twse,fetcher),get(tpex,fetcher)]);
  const p=historicalOpening(a,session),q=historicalOpening(b,session);
  if(p!==null&&q!==null&&p!==q)return null;
