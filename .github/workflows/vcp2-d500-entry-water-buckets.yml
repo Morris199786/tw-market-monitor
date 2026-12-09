@@ -147,8 +147,8 @@ jobs:
            for b in ('25','50','75','100','101-125','126-150','151-175','176-200','201-225','226-250','>250'):
             e=[x for x in entries if x['bucket']==b];c=[x for x in cycles if x['bucket']==b];ds=[x for x in days if x['bucket']==b]
             row=dict(bucket=b,entries=len(e),closed=len(c),open=sum(x['bucket']==b for x in active.values()),cycle=stats([x['ret'] for x in c]),market=stats([x['market'] for x in c]),excess=stats([x['ret']-x['market'] for x in c]),hold=stats([x['days'] for x in c]),d0=stats([x['d0'] for x in e]),gap=stats([x['gap'] for x in e]),market_d0_close_to_close=stats([x['market_d0'] for x in e]),daily=stats([x['ret'] for x in ds]),daily_market=stats([x['market'] for x in ds]),loss15=sum(x['ret']<-15 for x in c),win20=sum(x['ret']>=20 for x in c),unique_entry_dates=len(set(x['entry'] for x in e)),core=stats([x['ret'] for x in c if x['role']=='core']),tactical=stats([x['ret'] for x in c if x['role']=='tactical']))
-            out.append(row);print('WATER_BUCKET',json.dumps(row),flush=True)
-           pathlib.Path('water_summary.json').write_text(json.dumps(out))
+            out.append(row);print('WATER_BUCKET',json.dumps(row,default=lambda x:x.item() if isinstance(x,np.generic) else str(x)),flush=True)
+           pathlib.Path('water_summary.json').write_text(json.dumps(out,default=lambda x:x.item() if isinstance(x,np.generic) else str(x)))
           PY
           python - <<'PY'
           import json,pathlib,re
