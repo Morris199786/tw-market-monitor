@@ -130,6 +130,10 @@ jobs:
         continue-on-error: true
         run: |
           export M7_END=$(python -c "import json;print(json.load(open('data/stock_trend.json'))['as_of_date'])")
+          if [ "$M7_END" != "$PERSONAL_CLOSE_SESSION" ]; then
+            echo "SKIP_STALE_STRATEGY $M7_END expected $PERSONAL_CLOSE_SESSION; independent close already imported"
+            exit 78
+          fi
           node research/export_j1_fz14_signals.cjs
           python personal/export_signal.py
           node --test personal/*.test.mjs
