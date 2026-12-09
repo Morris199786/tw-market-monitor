@@ -258,6 +258,10 @@ def fetch_one(ticker, meta, now, official=None):
 def fetch_with_market_status(ticker, meta, now, official, official_errors):
     """No quote is not a new candle. Never infer this from a failed market feed."""
     market = meta['market']
+    quarantine=read(ROOT/'data/daily_k_reconcile_diagnostics.json',{}).get('quarantined',{})
+    if ticker in quarantine:
+        old=read(DEST/(ticker+'.json'),{})
+        return old,'price_basis_quarantined',{'reason':quarantine[ticker]['reason'],'market_date':TARGET_DATE}
     quotes = official.get(market, {})
     quote = quotes.get(ticker)
     current = {t: bar for t, bar in quotes.items()
@@ -308,12 +312,12 @@ def main():
                 value,result,detail = {},f'{type(exc).__name__}: {exc}'[:180],{}
             ok = result in ('updated','cached')
             if ok: success+=1
-            elif result == 'no_official_quote': warnings[ticker]=detail
+            elif result in ('no_official_quote','price_basis_quarantined'): warnings[ticker]=detail
             else: errors[ticker]=result
             if detail.get('rejected_recent'):
                 diagnostics[ticker]=detail
             status[ticker]={'available':bool(value.get('bars')),'refresh_ok':ok,
-                            'status':result if ok or result == 'no_official_quote' else 'error',
+                            'status':result if ok or result in ('no_official_quote','price_basis_quarantined') else 'error',
                             'date':value.get('date'),'bars':len(value.get('bars',[])),
                             'invalid_dates':value.get('invalid_dates',[])}
     write(DEST/'manifest.json',{'updated_at':now.isoformat(timespec='seconds'),
