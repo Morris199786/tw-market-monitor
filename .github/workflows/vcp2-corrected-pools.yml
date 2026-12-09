@@ -141,7 +141,7 @@ jobs:
               s=s[:start]+s[stop:]
               s=s.replace('pool=POOL,pool_mode=POOL_MODE,','')
           anchor='      m["monthly"]=monthly'
-          audit="      if run_period=='annual' and year==2019:\n       first=[t for t in journal if t['date']==ds[0] and t['kind']=='buy']\n       print('FIRST_DAY',capital,json.dumps(first),flush=True)\n       if os.environ['POOL_SIZE']=='A' and capital==6000000:assert len(first)==5\n"
+          audit="      if run_period=='annual' and year==2019:\n       first=[t for t in journal if t['date']==ds[0] and t['kind']=='buy']\n       print('FIRST_DAY',capital,json.dumps(first),flush=True)\n       if __import__('os').environ['POOL_SIZE']=='A' and capital==6000000:assert len(first)==5\n"
           assert s.count(anchor)==1
           s=s.replace(anchor,audit+anchor)
           p.write_text(s)
