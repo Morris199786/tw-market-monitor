@@ -22,8 +22,8 @@ jobs:
           fin=set(["2801","2812","2816","2820","2832","2834","2836","2838","2845","2849","2850","2851","2852","2855","2880","2881","2882","2883","2884","2885","2886","2887","2889","2890","2891","2892","2897","5864","5876","5878","5880","6005","6015","6016","6020","6021","6023","6024","6026","6028"])
           for variant in ('D500','D500FT'):
               p=pathlib.Path('results','corrected-results-'+variant)
-              rows=[r for r in csv.DictReader(open(p/'cycle_comparison.csv')) if float(r['capital'])==6000000 and int(r['year'])>=2023]
-              for y in range(2023,2027):
+              rows=[r for r in csv.DictReader(open(p/'cycle_comparison.csv')) if float(r['capital'])==6000000 and 2019<=int(r['year'])<=2022]
+              for y in range(2019,2023):
                   for group in ('finance','other'):
                       z=[r for r in rows if int(r['year'])==y and (r['ticker'] in fin)==(group=='finance')]
                       print('ATTRIB',json.dumps(dict(variant=variant,year=y,group=group,count=len(z),wins=sum(float(r['net'])>0 for r in z),net=sum(float(r['net']) for r in z),mean_ret=sum(float(r['ret']) for r in z)/len(z) if z else None)),flush=True)
@@ -31,7 +31,7 @@ jobs:
                           for r in z:print('FIN_CYCLE',json.dumps(r),flush=True)
               print('ORDER_FIELDS',variant,list(next(csv.DictReader(open(p/'preopen_orders.csv'))).keys()))
               r=json.load(open(p/'annual_reset.json'))
-              for y in range(2023,2027):
+              for y in range(2019,2023):
                   m=r[f'N7:6000000:VC_PERSIST_top10days10_2:annual:{y}']
                   print('NAV',variant,y,m['final_equity'])
           PY
