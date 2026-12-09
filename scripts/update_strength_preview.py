@@ -2,7 +2,8 @@
 from datetime import time
 from sources import ROOT, load_json, save_json, now_tpe, n
 from stock_trend_history import completed_sessions, ensure_close_history
-from update_heatmap import get_mis_batch_with_retry, fetch_index_quotes
+from update_heatmap import fetch_index_quotes
+from shared_mis import fetch_rows
 from update_stock_trend import build_trends
 import update_stock_detail as detail
 
@@ -20,20 +21,15 @@ def main():
     sectors=load_json(ROOT/"data/sectors.json",{}).get("sectors",[])
     ids=sorted({str(s["ticker"]) for g in sectors for s in g["stocks"]})
     master=load_json(ROOT/"data/master.json",{}).get("stocks",{})
-    channels=[]
-    for k in ids:
-        m=master.get(k,{}).get("market")
-        channels.extend([f"tse_{k}.tw"] if m=="twse" else [f"otc_{k}.tw"] if m=="tpex" else [f"tse_{k}.tw",f"otc_{k}.tw"])
     quotes={}
-    for i in range(0,len(channels),100):
-        for row in get_mis_batch_with_retry(channels[i:i+100]).get("msgArray",[]):
-            k=str(row.get("c",""))
-            if k not in ids or str(row.get("d","")).replace("-","").replace("/","")!=compact:continue
-            price=n(row.get("z")); lots=n(row.get("v"))
-            stamp=str(row.get("t",""))
-            if price<=0 or lots<=0 or not ("09:00:00"<=stamp<"13:30:00"):continue
-            # MIS v is cumulative lots; official history is in shares.
-            quotes[k]={"price":price,"volume":lots*1000,"quote_time":stamp,"high":n(row.get("h")),"low":n(row.get("l"))}
+    for row in fetch_rows(ids,master):
+        k=str(row.get("c",""))
+        if k not in ids or str(row.get("d","")).replace("-","").replace("/","")!=compact:continue
+        price=n(row.get("z")); lots=n(row.get("v"))
+        stamp=str(row.get("t",""))
+        if price<=0 or lots<=0 or not ("09:00:00"<=stamp<"13:30:00"):continue
+        # MIS v is cumulative lots; official history is in shares.
+        quotes[k]={"price":price,"volume":lots*1000,"quote_time":stamp,"high":n(row.get("h")),"low":n(row.get("l"))}
     index=fetch_index_quotes().get("twse",{})
     if index.get("date")!=compact or not index.get("live") or not ("13:20:00"<=str(index.get("time",""))<"13:30:00"):
         print("PREVIEW_SKIP no fresh intraday index (holiday or unavailable)",today)
