@@ -31,8 +31,9 @@ export async function daily(env,slot='morning',scheduledTime=Date.now()){
    const state=JSON.parse(a.state);
    if(!eligible(a,state,s.session)){skipped++;continue}
    const id=crypto.randomUUID(),retry=crypto.randomUUID();
-   let saved=await db.prepare('SELECT * FROM plans WHERE account_id=? AND execution_session=? ORDER BY revision LIMIT 1').bind(a.id,session).first();
-   if(!saved){const p=plan(state,await withHeldQuotes(db,state,sig));await db.prepare('INSERT INTO plans(id,account_id,session,execution_session,revision,payload) SELECT ?,id,?,?,revision,? FROM accounts WHERE id=? AND revision=? AND NOT EXISTS(SELECT 1 FROM plans WHERE account_id=? AND execution_session=?)').bind(id,s.session,session,JSON.stringify(p),a.id,a.revision,a.id,session).run();saved=await db.prepare('SELECT * FROM plans WHERE account_id=? AND execution_session=? ORDER BY revision LIMIT 1').bind(a.id,session).first()}
+   let saved=await db.prepare('SELECT * FROM plans WHERE account_id=? AND execution_session=? ORDER BY revision DESC LIMIT 1').bind(a.id,session).first();
+   if(saved&&state.invalidatedPlanThrough<session&&saved.revision<(state.planInvalidationRevision||0)){skipped++;continue}
+   if(!saved){const p=plan(state,await withHeldQuotes(db,state,sig));await db.prepare('INSERT INTO plans(id,account_id,session,execution_session,revision,payload) SELECT ?,id,?,?,revision,? FROM accounts WHERE id=? AND revision=? AND NOT EXISTS(SELECT 1 FROM plans WHERE account_id=? AND execution_session=?)').bind(id,s.session,session,JSON.stringify(p),a.id,a.revision,a.id,session).run();saved=await db.prepare('SELECT * FROM plans WHERE account_id=? AND execution_session=? ORDER BY revision DESC LIMIT 1').bind(a.id,session).first()}
    if(!saved||saved.revision!==a.revision){skipped++;continue}
    const p=JSON.parse(saved.payload);
    if(a.mode==='cash'&&p.model_version!=='F-H2.5'){errors++;continue}
