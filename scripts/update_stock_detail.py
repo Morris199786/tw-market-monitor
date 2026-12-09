@@ -130,9 +130,10 @@ def parse_twse_date(raw):
 
 
 def fetch_taiex(dates):
+    from stock_trend_history import verified_index_values, save_verified_index
     wanted = set(dates)
-    values = {}
-    months = sorted({d[:7] for d in dates})
+    values = {d:v for d,v in verified_index_values().items() if d in wanted}
+    months = sorted({d[:7] for d in wanted - values.keys()})
 
     for ym in months:
         y, m = ym.split("-")
@@ -164,6 +165,7 @@ def fetch_taiex(dates):
             if ds in wanted and value > 0:
                 values[ds] = value
 
+    if values: save_verified_index(values)
     return values
 
 
