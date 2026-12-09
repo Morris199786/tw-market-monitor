@@ -37,8 +37,9 @@ export async function processPending(db,a){
  let next;
  try{next=closeConfirmed(state,JSON.parse(row.payload),fills)}catch(e){return {status:'blocked',reason:e.message}}
  const id=crypto.randomUUID();
+ const before=structuredClone(state);delete before.pending_close;
  const r=await db.batch([
- db.prepare("INSERT INTO ledger(id,account_id,kind,payload,revision) SELECT ?,id,'reconcile',?,? FROM accounts WHERE id=? AND revision=?").bind(id,JSON.stringify({session:p.session,confirmed:true,terms:p.terms,valuation:valuation(next)}),next.revision,a.id,a.revision),
+ db.prepare("INSERT INTO ledger(id,account_id,kind,payload,revision) SELECT ?,id,'reconcile',?,? FROM accounts WHERE id=? AND revision=?").bind(id,JSON.stringify({session:p.session,phase:'settled',confirmed:true,terms:p.terms,valuation:valuation(next),beforeClose:before}),next.revision,a.id,a.revision),
  db.prepare('UPDATE accounts SET state=?,revision=? WHERE id=? AND revision=? AND EXISTS(SELECT 1 FROM ledger WHERE id=? AND account_id=?)').bind(JSON.stringify(next),next.revision,a.id,a.revision,id,a.id)]);
  return {status:r.every(x=>x.meta.changes===1)?'settled':'changed'};
 }

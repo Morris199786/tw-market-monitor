@@ -67,7 +67,7 @@ export async function handle(req,env){
     return json({id,state,revision:0},201)
    }
   }
-  const match=path.match(/^\/api\/accounts\/([a-zA-Z0-9_-]+)(?:\/(plan|fill|flow|ledger|performance|reconcile|dividend|cancelclose|notifications|intraday-notifications|names|costs|edit|profile|opening|lifecycle))?$/);
+  const match=path.match(/^\/api\/accounts\/([a-zA-Z0-9_-]+)(?:\/(plan|fill|flow|ledger|performance|reconcile|dividend|cancelclose|notifications|intraday-notifications|names|costs|edit|profile|opening|lifecycle|reopenclose))?$/);
   if(!match)throw fail('not found',404);
   const [,id,action]=match,a=await own(db,id,owner),state=JSON.parse(a.state);
   if(!action&&m==='GET')return json(unpack(a));
@@ -155,10 +155,28 @@ export async function handle(req,env){
    await db.prepare('UPDATE accounts SET enabled=?,push_slot=COALESCE(?,push_slot),push_both=COALESCE(?,push_both) WHERE id=? AND owner=?').bind(b.enabled?1:0,b.pushSlot==='both'?null:b.pushSlot??null,b.pushSlot===undefined?null:b.pushSlot==='both'?1:0,id,owner).run();return json(unpack(await own(db,id,owner)));
   }
   if(action==='performance'&&m==='GET')return json({asOf:state.last_close||null,valuation:valuation(state),performance:state.performance||null,contributions:state.contributions});
-  if(action==='ledger'&&m==='GET')return json((await effectiveLedger(db,id)).slice(0,100));
+  if(action==='ledger'&&m==='GET')return json((await effectiveLedger(db,id)).slice(0,100).map(r=>{const p={...r.payload};delete p.beforeClose;return {...r,payload:p}}));
+  if(action==='reopenclose'&&m==='POST'){
+   const b=await body(req),session=reportingSession(taipeiClock());
+   if(!validId(b.requestId)||b.revision!==a.revision||b.session!==session||b.confirmed!==true||state.last_close!==session||state.pending_close)throw fail('僅能重新開啟目前回報期限內已結算的交易日，請更新帳戶',409);
+   const last=await db.prepare("SELECT payload,revision FROM ledger WHERE account_id=? AND kind='reconcile' AND revision=? AND json_extract(payload,'$.session')=? AND json_extract(payload,'$.phase')='settled'").bind(id,a.revision,session).first();
+   const before=last?JSON.parse(last.payload).beforeClose:null;
+   if(!before||before.pending_close||before.last_close>=session)throw fail('此筆結算沒有可驗證的結算前快照，須先核對帳務，不能直接取消結算',409);
+   const protectedPlan="SELECT p.id FROM plans p WHERE p.account_id=? AND p.execution_session>? AND (EXISTS(SELECT 1 FROM deliveries WHERE plan_id=p.id) OR EXISTS(SELECT 1 FROM delivery_slots WHERE plan_id=p.id) OR EXISTS(SELECT 1 FROM ledger WHERE plan_id=p.id)) LIMIT 1";
+   if(await db.prepare(protectedPlan).bind(id,session).first())throw fail('次日策略已推播或已有成交，須先核對既有策略，不能直接取消結算',409);
+   const next={...before,revision:a.revision+1};
+   const gate="SELECT id FROM accounts WHERE id=? AND owner=? AND revision=? AND NOT EXISTS(SELECT 1 FROM plans p WHERE p.account_id=accounts.id AND p.execution_session>? AND (EXISTS(SELECT 1 FROM deliveries WHERE plan_id=p.id) OR EXISTS(SELECT 1 FROM delivery_slots WHERE plan_id=p.id) OR EXISTS(SELECT 1 FROM ledger WHERE plan_id=p.id)))";
+   const r=await db.batch([
+    db.prepare("INSERT INTO ledger(id,account_id,kind,payload,revision) SELECT ?,id,'reconcile',?,? FROM ("+gate+")").bind(b.requestId,JSON.stringify({session,phase:'reopen_close',priorRevision:a.revision}),next.revision,id,owner,a.revision,session),
+    db.prepare("UPDATE accounts SET state=?,revision=? WHERE id=? AND owner=? AND revision=? AND EXISTS(SELECT 1 FROM ledger WHERE id=? AND account_id=?)").bind(JSON.stringify(next),next.revision,id,owner,a.revision,b.requestId,id),
+    db.prepare("DELETE FROM plans WHERE account_id=? AND execution_session>? AND EXISTS(SELECT 1 FROM ledger WHERE id=? AND account_id=?) AND EXISTS(SELECT 1 FROM accounts WHERE id=? AND revision=?) AND NOT EXISTS(SELECT 1 FROM deliveries WHERE plan_id=plans.id) AND NOT EXISTS(SELECT 1 FROM delivery_slots WHERE plan_id=plans.id) AND NOT EXISTS(SELECT 1 FROM ledger WHERE plan_id=plans.id)").bind(id,session,b.requestId,id,id,next.revision)
+   ]);
+   if(r[0].meta.changes!==1||r[1].meta.changes!==1)throw fail('帳戶已變更，請更新後重試',409);
+   return json(unpack(await own(db,id,owner)));
+  }
   if(action==='edit'&&m==='POST'){
    const b=await body(req);if(!validId(b.requestId)||!validId(b.targetId)||b.revision!==a.revision)throw fail('帳戶已變更，請重新整理',409);
-   const session=reportingSession(taipeiClock());if(!isTradingDay(session))throw fail('僅能修改當日交易',409);
+   const session=reportingSession(taipeiClock());if(!isTradingDay(session)||b.session!==session)throw fail('回報交易日已變更，請更新後修改',409);
    const frozen=await db.prepare('SELECT payload FROM plans WHERE account_id=? AND execution_session=? ORDER BY revision LIMIT 1').bind(id,session).first();
    if(!frozen&&!state.editDay?.events.some(e=>e.id===b.targetId&&e.fill?.source==='manual_sell'))throw fail('找不到原始交易計畫',409);
    let result;try{result=revise(state,session,b.targetId,b.fill,frozen?JSON.parse(frozen.payload):{orders:[]})}catch(e){throw fail(e.message,409)}
@@ -201,6 +219,7 @@ export async function handle(req,env){
    let planId=null,confirmedState=null;
    const session=reportingSession(taipeiClock());
    if(['fill','reconcile','cancelclose'].includes(action)&&!session)throw fail('目前沒有可回報交易日',409);
+   if(['reconcile','cancelclose'].includes(action)&&b.session!==session)throw fail('回報交易日已變更，請更新後確認',409);
    if(action==='reconcile'){
     if(b.confirmed!==true)throw fail('請先確認所有實際成交均已登錄');
     if(state.last_close===session)return json({...unpack(a),settlement:'settled'});
@@ -224,7 +243,10 @@ export async function handle(req,env){
     }
    }
    let next=action==='dividend'?receiveDividend(state,b.claimId,b.amount,session||today()):['reconcile','cancelclose'].includes(action)?confirmedState:action==='fill'?applyFill(state,b.fill):performanceFlow(state,b.amount);
-   if(action==='fill')next=appendEvent(state,next,session,{kind:'fill',id:b.requestId,fill:b.fill});
+   if(action==='fill'){
+    if(next.last_close!==state.last_close||next.pending_close!==undefined)throw fail('單筆成交不可改變結算狀態',409);
+    next=appendEvent(state,next,session,{kind:'fill',id:b.requestId,fill:b.fill});
+   }
    if(action==='flow')next=appendEvent(state,next,session||today(),{kind:'flow',amount:b.amount});
    if(action==='dividend')next=appendEvent(state,next,session||today(),{kind:'dividend',claimId:b.claimId,amount:b.amount});
    const kind=action==='dividend'?'corporate_action':['reconcile','cancelclose'].includes(action)?'reconcile':action==='fill'?b.fill.side:b.amount>0?'deposit':'withdraw';
