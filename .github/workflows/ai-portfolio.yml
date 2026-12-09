@@ -23,7 +23,7 @@ jobs:
   portfolio:
     if: github.event_name != 'workflow_run' || (github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,7 +32,59 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install requests pandas numpy
+      - run: pip install -r requirements.txt
+      - name: Detect changed sector configuration
+        id: universe
+        run: |
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          def read(p):return json.loads(Path(p).read_text())
+          def groups(p):return {g['name']:sorted(str(s['ticker']) for s in g['stocks']) for g in read(p)['sectors']}
+          cfg=groups('data/sectors.json')
+          heat=groups('data/heatmap.json')
+          t=read('data/stock_trend.json')
+          u={k for v in cfg.values() for k in v}
+          memberships={k:sorted(n for n,v in cfg.items() if k in v) for k in u}
+          ranked={k:sorted(v['sectors']) for k,v in t['stocks'].items() if v.get('sectors')}
+          changed=cfg!=heat or memberships!=ranked or t['strength_model']['universe']!=len(u)
+          print('SECTOR_SYNC_REQUIRED',changed,len(u),len(ranked))
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:f.write('changed='+str(changed).lower()+'\n')
+          PY
+      - name: Refresh shared inputs after sector change
+        if: steps.universe.outputs.changed == 'true'
+        run: |
+          set -euo pipefail
+          export MIS_RUN_CACHE="$RUNNER_TEMP/sector-sync-mis.json"
+          python scripts/reconcile_official_daily_k.py --sessions 30 --apply
+          python scripts/update_stock_trend.py
+          python scripts/update_heatmap.py
+          python scripts/update_stock_detail.py
+          python scripts/update_sector_turnover.py
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          def read(p):return json.loads(Path(p).read_text())
+          def groups(p):return {g['name']:sorted(str(s['ticker']) for s in g['stocks']) for g in read(p)['sectors']}
+          cfg=groups('data/sectors.json')
+          assert cfg==groups('data/heatmap.json'),'Heatmap sector configuration still stale'
+          u={k for v in cfg.values() for k in v}
+          t=read('data/stock_trend.json')
+          assert {k for k,v in t['stocks'].items() if v.get('sectors')}==u
+          assert t['strength_model']['universe']==len(u)
+          assert all(sorted(t['stocks'][k]['sectors'])==sorted(n for n,v in cfg.items() if k in v) for k in u)
+          assert t['margin_strength_model']['ready'] and u<=set(t['margin_stocks'])
+          assert u<=set(read('data/stock_detail.json')['stocks'])
+          print('SECTOR_SOURCE_SYNC_OK',len(u),t['margin_strength_model']['universe'])
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data/daily_k data/daily_k_reconcile_diagnostics.json data/stock_trend.json data/stock_trend_status.json data/heatmap.json data/stock_detail.json data/sector_turnover.json data/history/stock-trend-market data/vcp2_d500_pool.json
+          if ! git diff --cached --quiet; then
+            git commit -m 'data: synchronize heatmap and ranking after sector configuration change'
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
       - name: Check official close and complete FZ14 before running selection
         id: ready
         run: |
