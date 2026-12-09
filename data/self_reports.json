@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-09T18:37+08:00",
+  "updated_at": "2026-12-09T19:10+08:00",
   "monitor_start_date": "2026-09-26",
   "filter_version": "2026-11-23-v42-mops-blocks-and-corrections",
   "source_mode": "MOPS daily broad primary + direct self-report keyword + official feed ticker company-rescue additive fallback; Telegram only",
@@ -16,8 +16,8 @@
         "subject": "5876 上海商銀 115/12/09 17:29:42 公告本公司115年11月份合併自結損益",
         "source": "mops_ajax",
         "source_error": "https://mopsov.twse.com.tw:HTTPError;https://mops.twse.com.tw:detail_validation_failed",
-        "eps_parse_status": "unrecognized_layout",
-        "eps_parse_reason": "eps_label_not_found",
+        "eps_parse_status": "failed",
+        "eps_parse_reason": "eps_values_not_parsed",
         "monthly_eps": null,
         "quarter_eps": null
       },
@@ -54,7 +54,7 @@
         "publish_time": "17:00:14",
         "subject": "2838 聯邦銀 115/12/09 17:00:14 更正本公司115年11月份自結盈餘〔原誤植為115年10月〕",
         "source": "mops_ajax",
-        "source_error": "https://mopsov.twse.com.tw:ConnectTimeout;https://mops.twse.com.tw:detail_validation_failed",
+        "source_error": "https://mopsov.twse.com.tw:detail_validation_failed;https://mops.twse.com.tw:detail_validation_failed",
         "eps_parse_status": "unrecognized_layout",
         "eps_parse_reason": "eps_label_not_found",
         "monthly_eps": null,
@@ -3192,21 +3192,21 @@
           "mode": "daily_broad",
           "base": "https://mopsov.twse.com.tw",
           "payload": 1,
-          "rows": 203,
+          "rows": 206,
           "hits": 19
         },
         {
           "mode": "direct_self_report_keyword",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自行結算",
-          "rows": 203,
+          "rows": 206,
           "hits": 8
         },
         {
           "mode": "direct_self_report_keyword",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自行結算損益",
-          "rows": 203,
+          "rows": 206,
           "hits": 8
         },
         {
@@ -3444,7 +3444,7 @@
         {
           "mode": "company_rescue",
           "ticker": "2540",
-          "base": "https://mopsov.twse.com.tw",
+          "base": "https://mops.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3468,7 +3468,7 @@
         {
           "mode": "company_rescue",
           "ticker": "2614",
-          "base": "https://mopsov.twse.com.tw",
+          "base": "https://mops.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3524,7 +3524,7 @@
         {
           "mode": "company_rescue",
           "ticker": "2892",
-          "base": "https://mops.twse.com.tw",
+          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3532,7 +3532,7 @@
         {
           "mode": "company_rescue",
           "ticker": "2939",
-          "base": "https://mops.twse.com.tw",
+          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3868,7 +3868,7 @@
         {
           "mode": "company_rescue",
           "ticker": "8476",
-          "base": "https://mops.twse.com.tw",
+          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3892,7 +3892,7 @@
         {
           "mode": "company_rescue",
           "ticker": "9933",
-          "base": "https://mops.twse.com.tw",
+          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -4011,7 +4011,7 @@
       "monthly_eps_yoy_text": "-8.32%",
       "quarter_eps_yoy_text": null,
       "eps_parse_status": "parsed",
-      "eps_parse_reason": "eps_label_not_found",
+      "eps_parse_reason": "",
       "_eps_parse_revision": "2026-11-23-mops-blocks-v3",
       "_eps_parse_fingerprint": "29591e4e97cd82e1794998f0708c530d26fec7a3e1663f83b8b6bcf753c4d42b"
     },
