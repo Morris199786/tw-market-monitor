@@ -431,6 +431,10 @@ def main():
     tpex_benchmark_periods = build_period_block(tpex_series)
 
     tickers = all_tracked_tickers(sectors)
+    try:
+        from vcp2_d500_pool import read_pool
+        cfg=read_pool();tickers=sorted(set(tickers)|set(cfg['years'][max(cfg['years'])]['market_caps']))
+    except Exception as exc: print('D500_DETAIL_POOL_UNAVAILABLE',str(exc),flush=True)
     ticker_sectors = {}
 
     for sec in sectors:
