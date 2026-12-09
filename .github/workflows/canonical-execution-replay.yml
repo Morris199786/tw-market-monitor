@@ -79,6 +79,27 @@ jobs:
               assert abs(x['principal']-x['gross']*.6)<.01
           assert abs(saved['equity']-(saved['cash']+saved['stock_value']+saved['receivables']-saved['debt']-saved['accrued']))<.01
           print('CROSS_SESSION_BUY_FIXTURE_OK',prev,d,len(buys),saved['equity'])
+          # Force one held name to fail the exit criteria and one to remain a core holding.
+          held=buys[0]['ticker']
+          exiting=next(k for k in stocks if k!=held and k not in [x['ticker'] for x in buys] and stocks[k]['close']>0)
+          def position(k,entry):
+              px=stocks[k]['close']
+              return dict(ticker=k,name=stocks[k]['name'],shares=1000,principal=px*600,accrued=0,entry_adjusted=entry,entry_date=prev,mark=px,cost_basis=px*1000,tactical=False)
+          p1=position(held,stocks[held]['close'])
+          p2=position(exiting,stocks[exiting]['close']*2)
+          fixture['positions']=[p1,p2]
+          plan['stocks'][exiting].update(eligible=False,vc_eligible=False,valid=True,score=-100)
+          fixture['next_decision']=plan
+          saved.clear()
+          with patch.object(m,'read',side_effect=fake),patch.object(m,'write',side_effect=lambda p,v:saved.update(v)),patch.object(h,'ensure_close_history',return_value=[snapshot]),patch.object(h,'fetch_official_market',side_effect=AssertionError('duplicate request')):
+              m.run()
+          sold=[x for x in saved['journal'] if x['kind']=='sell' and x['ticker']==exiting]
+          assert sold,'stop fixture must sell'
+          assert any(p['ticker']==held for p in saved['positions']),'core fixture must retain'
+          assert abs(saved['interest_total']-(p1['principal']+p2['principal'])*.0625/365)<.01
+          assert abs(sold[0]['interest']-p2['principal']*.0625/365)<.01
+          assert abs(saved['equity']-(saved['cash']+saved['stock_value']+saved['receivables']-saved['debt']-saved['accrued']))<.01
+          print('CROSS_SESSION_SELL_HOLD_INTEREST_OK',held,exiting,saved['interest_total'])
           PY
       - name: Audit unresolved price basis across all cached dates
         run: |
