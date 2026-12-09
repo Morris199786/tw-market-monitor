@@ -5,7 +5,6 @@ from datetime import datetime, time
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-import requests
 
 ROOT = Path(__file__).resolve().parents[1]
 TZ = ZoneInfo("Asia/Taipei")
@@ -112,49 +111,28 @@ def progress_metric(turnover, avg5, progress):
 
 
 def fetch_intraday_turnover(tickers, master):
-    channels = []
-    for ticker in tickers:
-        market = str(master.get(ticker, {}).get("market") or "").lower()
-        channels.append(f"otc_{ticker}.tw" if market == "tpex" else f"tse_{ticker}.tw")
-
+    from shared_mis import fetch_rows
     out = {}
-    session = requests.Session()
-    session.headers.update({"User-Agent": "Mozilla/5.0"})
-
-    for i in range(0, len(channels), 100):
-        batch = channels[i:i + 100]
-        try:
-            r = session.get(
-                MIS,
-                params={"ex_ch": "|".join(batch), "json": "1", "delay": "0"},
-                timeout=30,
-            )
-            r.raise_for_status()
-            data = r.json()
-        except Exception as exc:
-            print("MIS turnover batch failed:", repr(exc))
+    for quote in fetch_rows(tickers, master):
+        ticker = str(quote.get("c") or "").strip()
+        if ticker not in tickers:
             continue
 
-        for quote in data.get("msgArray", []) or []:
-            ticker = str(quote.get("c") or "").strip()
-            if ticker not in tickers:
-                continue
+        price = num(quote.get("z"))
+        if price <= 0:
+            bid = num(str(quote.get("b") or "").split("_")[0])
+            ask = num(str(quote.get("a") or "").split("_")[0])
+            if bid > 0 and ask > 0:
+                price = (bid + ask) / 2
+            else:
+                price = bid or ask or num(quote.get("y"))
 
-            price = num(quote.get("z"))
-            if price <= 0:
-                bid = num(str(quote.get("b") or "").split("_")[0])
-                ask = num(str(quote.get("a") or "").split("_")[0])
-                if bid > 0 and ask > 0:
-                    price = (bid + ask) / 2
-                else:
-                    price = bid or ask or num(quote.get("y"))
-
-            # MIS v = 盤中累積成交張數
-            # 目前免費來源無可靠累積成交金額/VWAP欄位，因此盤中仍採：
-            # 當下價格 × 累積成交張數 × 1000
-            lots = num(quote.get("v"))
-            if price > 0 and lots >= 0:
-                out[ticker] = price * lots * 1000.0
+        # MIS v = 盤中累積成交張數
+        # 目前免費來源無可靠累積成交金額/VWAP欄位，因此盤中仍採：
+        # 當下價格 × 累積成交張數 × 1000
+        lots = num(quote.get("v"))
+        if price > 0 and lots >= 0:
+            out[ticker] = price * lots * 1000.0
 
     return out
 
