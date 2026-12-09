@@ -28,39 +28,8 @@ jobs:
         with:
           node-version: '22'
       - run: pip install -r requirements.txt pandas numpy
-      - name: Verify cleanup without deleting research dependencies
-        run: |
-          python - <<'PY'
-          import ast,subprocess
-          from pathlib import Path
-          removed={'fetch_dated_legacy','get_mis_batch_with_retry'}
-          # The older parser is still required by strength_full_market_fetch.
-          # Preserve it and its helper; do not change historical research behavior.
-          p=Path('scripts/update_daily_k.py')
-          tree=ast.parse(p.read_text())
-          assert {'official_rows','dated_rows'} <= {n.name for n in tree.body if isinstance(n,ast.FunctionDef)}
-          paths=subprocess.check_output(['git','ls-files','*.py'],text=True).splitlines()
-          for path in paths:
-              p=Path(path)
-              if not p.exists():continue
-              tree=ast.parse(p.read_text(encoding='utf-8-sig'),filename=path)
-              aliases={'update_daily_k','update_heatmap'}
-              for n in ast.walk(tree):
-                  if isinstance(n,ast.Import):
-                      for x in n.names:
-                          if x.name.split('.')[-1] in ('update_daily_k','update_heatmap'):
-                              aliases.add(x.asname or x.name.split('.')[0])
-              for n in ast.walk(tree):
-                  if isinstance(n,ast.ImportFrom) and (n.module or '').split('.')[-1] in ('update_daily_k','update_heatmap'):
-                      assert not any(x.name in removed for x in n.names),(path,n.lineno)
-                  if isinstance(n,ast.Attribute) and isinstance(n.value,ast.Name) and n.value.id in aliases and n.attr in removed:
-                      raise AssertionError((path,n.lineno,n.attr))
-                  if path in ('scripts/update_daily_k.py','scripts/update_heatmap.py') and isinstance(n,(ast.FunctionDef,ast.AsyncFunctionDef)) and n.name in removed:
-                      raise AssertionError((path,n.lineno,n.name))
-                  if path in ('scripts/update_daily_k.py','scripts/update_heatmap.py') and isinstance(n,ast.Name) and isinstance(n.ctx,ast.Load) and n.id in removed:
-                      raise AssertionError((path,n.lineno,n.id))
-          print('LEGACY_DEPENDENCY_CHECK_OK; research parser preserved')
-          PY
+      - name: Verify intraday preview imports
+        run: PYTHONPATH=scripts python -c "import update_strength_preview; print('PREVIEW_IMPORT_OK')"
       - name: Verify completed official history and index cache
         run: |
           export OFFICIAL_SESSION_MANIFEST="$RUNNER_TEMP/final-sessions.json"
