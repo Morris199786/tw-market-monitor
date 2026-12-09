@@ -1,0 +1,94 @@
+name: Market source final validation
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/market-source-final-validation.yml']
+permissions:
+  contents: read
+concurrency:
+  group: market-source-final-validation
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: ec3174c6a1c9eb12fd0c3de1908c2065ccf8c3d2
+          path: isolated-personal
+          sparse-checkout: personal
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install -r requirements.txt pandas numpy
+      - name: Verify completed official history and index cache
+        run: |
+          export OFFICIAL_SESSION_MANIFEST="$RUNNER_TEMP/final-sessions.json"
+          echo "OFFICIAL_SESSION_MANIFEST=$OFFICIAL_SESSION_MANIFEST" >> "$GITHUB_ENV"
+          PYTHONPATH=scripts python - <<'PY'
+          from stock_trend_history import completed_sessions,ensure_close_history,shared_taiex
+          from update_stock_detail import fetch_tpex_index
+          from reconcile_official_daily_k import reconcile
+          from unittest.mock import patch
+          dates=completed_sessions(30)
+          rows=ensure_close_history(dates=dates)
+          assert len(rows)==30 and all(r.get('quote_schema')==2 for r in rows)
+          assert len(shared_taiex(dates))==30
+          otc=fetch_tpex_index(dates[-21:])
+          assert len(otc)==21,otc
+          with patch('update_stock_detail.get_json',side_effect=AssertionError('unexpected TPEx refetch')):
+              assert fetch_tpex_index(dates[-21:])==otc
+          with patch('stock_trend_history.get_json',side_effect=AssertionError('unexpected calendar refetch')):
+              assert completed_sessions(1)==dates[-1:]
+              assert completed_sessions(30)==dates
+          r=reconcile(30,True)
+          assert set(r['quarantined'])<= {'1808','8390'},r
+          assert reconcile(30,False)['changed_stocks']==0
+          print('FINAL_OFFICIAL_CACHE_OK',dates[-1],r['stats'])
+          PY
+      - name: Verify daily dependency failure isolation
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          import update_all as a
+          from unittest.mock import patch
+          from types import SimpleNamespace
+          seen=[]
+          def fake(cmd,**kw):
+              name=cmd[-1].split('/')[-1]
+              seen.append(name)
+              return SimpleNamespace(returncode=int(name=='update_close.py'))
+          with patch('update_all.subprocess.run',side_effect=fake):
+              assert a.run_tasks({})==1
+          assert 'update_sector_turnover.py' in seen
+          assert 'collect_ai_universe.py' not in seen and 'update_ai_portfolio.py' not in seen
+          print('DAILY_DEPENDENCY_GUARD_OK')
+          PY
+      - name: Validate website ranking and shared personal strategy without publishing
+        run: |
+          python scripts/update_stock_trend.py
+          export M7_END=$(python -c "import json;print(json.load(open('data/stock_trend.json'))['as_of_date'])")
+          node research/export_j1_fz14_signals.cjs
+          python scripts/update_m7_live.py
+          cp -a personal/. isolated-personal/personal/
+          rm -rf personal
+          cp -a isolated-personal/personal ./personal
+          python personal/export_signal.py
+          node --test scripts/strategy/*.test.mjs
+          node --test personal/*.test.mjs
+          python - <<'PY'
+          import json
+          t=json.load(open('data/stock_trend.json'))
+          a=json.load(open('data/ai_m7_live.json'))
+          p=json.load(open('personal/shared_signal.json'))
+          assert a['model_version']=='VC-P2'
+          assert p['margin_model']=='VC-P2' and p['cash_model']=='F-H2.5'
+          assert t['as_of_date']==p['date']==a['next_decision']['signal_date']
+          print('SHARED_STRATEGY_DATE_OK',p['date'],len(p['stocks']))
+          PY
