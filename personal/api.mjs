@@ -1,3 +1,4 @@
+import {verifiedOpening} from './opening.mjs';
 import {capitalEditable,profileChange} from './profile.mjs';
 import {flexMessage} from './flex.mjs';
 import {appendEvent,revise,effectiveLedger,effectiveFills} from './day-edit.mjs';
@@ -132,15 +133,8 @@ export async function handle(req,env){
    if(!/^\d{4,6}$/.test(ticker||'')||!isTradingDay(session)||(u.searchParams.has('session')&&u.searchParams.get('session')!==session)||(session===clock.session&&clock.minute<540))return json({price:null,session});
    const frozen=await db.prepare('SELECT payload FROM plans WHERE account_id=? AND execution_session=? ORDER BY revision LIMIT 1').bind(id,session).first();
    if(!frozen||!JSON.parse(frozen.payload).orders.some(o=>o.ticker===ticker))return json({price:null,session});
-   try{
-    const url=new URL('https://mis.twse.com.tw/stock/api/getStockInfo.jsp');
-    url.search=new URLSearchParams({ex_ch:'tse_'+ticker+'.tw|otc_'+ticker+'.tw',json:'1',delay:'0'});
-    const r=await fetch(url,{headers:{accept:'application/json',referer:'https://mis.twse.com.tw/stock/index.jsp'},signal:AbortSignal.timeout(5000)});
-    if(!r.ok)return json({price:null,session});
-    const data=await r.json(),rows=(data.msgArray||[]).filter(q=>q.c===ticker&&['tse','otc'].includes(q.ex)&&q.d===session.replaceAll('-','')&&Number(q.o)>0&&Number.isFinite(Number(q.o)));
-    if(rows.length!==1)return json({price:null,session});
-    return json({price:Number(rows[0].o),session,source:'TWSE MIS'});
-   }catch{return json({price:null,session})}
+   const price=await verifiedOpening(ticker,session,clock.session);
+   return json({price:price?.price??null,session,source:price?.source??null});
   }
   if(action==='names'&&m==='GET'){
    const sig=await db.prepare('SELECT payload FROM signals ORDER BY session DESC LIMIT 1').first();const stocks=sig?JSON.parse(sig.payload).stocks:{};return json(Object.fromEntries(Object.entries(stocks).map(([k,v])=>[k,v.name||k])));
