@@ -1,0 +1,59 @@
+name: Shared MIS and daily candle validation
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/shared-mis-validation.yml','scripts/shared_mis.py','scripts/update_heatmap.py','scripts/update_sector_turnover.py','scripts/repair_ai_candles.py']
+permissions:
+  contents: read
+concurrency:
+  group: shared-mis-validation
+  cancel-in-progress: true
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - name: Verify shared source, stale date and exchange filtering
+        run: |
+          python -m py_compile scripts/shared_mis.py scripts/update_heatmap.py scripts/update_sector_turnover.py scripts/repair_ai_candles.py scripts/update_all.py
+          PYTHONPATH=scripts python - <<'PY'
+          import os,tempfile
+          from unittest.mock import patch
+          from pathlib import Path
+          import shared_mis as m
+          import update_heatmap as h
+          import update_sector_turnover as t
+          today=m.now_tpe().strftime('%Y%m%d')
+          rows=[dict(ex='tse',c='2330',d=today,z='100',y='95',v='10'),
+                dict(ex='otc',c='2330',d=today,z='999',y='95',v='10'),
+                dict(ex='otc',c='1259',d=today,z='50',y='49',v='20'),
+                dict(ex='tse',c='2317',d='20000101',z='100',y='90',v='10'),
+                dict(ex='tse',c='t00',d=today,z='20000',y='19900'),
+                dict(ex='otc',c='o00',d=today,z='250',y='249')]
+          master={'2330':{'market':'twse'},'1259':{'market':'tpex'},'2317':{'market':'twse'}}
+          with tempfile.TemporaryDirectory() as d, patch.dict(os.environ,{'MIS_RUN_CACHE':str(Path(d)/'mis.json')}), patch.object(m,'get_json',return_value={'msgArray':rows}) as fetch:
+              prices=h.fetch_heatmap_quotes(list(master),master)
+              indices=h.fetch_index_quotes()
+              turnover=t.fetch_intraday_turnover(set(master),master)
+              assert prices['2330']['price']==100 and prices['1259']['price']==50
+              assert set(indices)=={'twse','tpex'}
+              assert turnover=={'2330':1000000,'1259':1000000},turnover
+              assert '2317' not in prices
+              assert fetch.call_count==1,fetch.call_count
+              print('SHARED_MIS_SINGLE_REQUEST_OK',fetch.call_count)
+          PY
+      - name: Verify repaired canonical candles remain stable
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          from reconcile_official_daily_k import reconcile
+          result=reconcile(30,True)
+          check=reconcile(30,False)
+          assert check['changed_stocks']==0,check
+          print('DAILY_CANDLE_REPEAT_RUN_OK',result['stats'])
+          PY
