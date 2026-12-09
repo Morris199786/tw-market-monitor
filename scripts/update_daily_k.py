@@ -145,6 +145,17 @@ def dated_rows(payload, market, day, now):
 
 
 def fetch_dated(market,day,now):
+    from stock_trend_history import fetch_official_market
+    quotes=fetch_official_market(day,market)
+    out={}
+    for ticker,q in quotes.items():
+        bar={'time':day,'open':q['open'],'high':q['high'],'low':q['low'],'close':q['price'],'volume':q['volume'],'source':'TWSE' if market=='twse' else 'TPEx'}
+        if valid_bar(bar): out[ticker]=bar
+    if not out: raise ValueError('No valid canonical OHLCV')
+    return out
+
+
+def fetch_dated_legacy(market,day,now):
     url=('https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX' if market=='twse'
          else 'https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes')
     params=({'date':day.replace('-',''),'type':'ALLBUT0999','response':'json'} if market=='twse'
