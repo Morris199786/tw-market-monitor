@@ -1,0 +1,74 @@
+name: VC-P2 continuous holdings annual performance comparison
+on:
+  push:
+    branches: [research/vcp2-annual-marketcap-20261208]
+    paths: ['.github/workflows/vcp2-continuous-yearly.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: corrected-results-*
+          path: base
+          github-token: ${{ github.token }}
+          run-id: 48240741546
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: corrected-results-*
+          path: d500
+          github-token: ${{ github.token }}
+          run-id: 48242778462
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: corrected-results-*
+          path: d550
+          github-token: ${{ github.token }}
+          run-id: 48255852075
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: corrected-results-*
+          path: d600
+          github-token: ${{ github.token }}
+          run-id: 48253016717
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: corrected-results-*
+          path: d800
+          github-token: ${{ github.token }}
+          run-id: 48247164623
+      - run: |
+          python - <<'PY'
+          import json,pathlib,math,statistics
+          variants={'A':'base','D500':'d500','D500FT':'d500','D550':'d550','D550FT':'d550','D600':'d600','D600FT':'d600','D700':'d600','D700FT':'d600','D800':'d800','D800FT':'d800'}
+          out=[]
+          for v,folder in variants.items():
+              j=json.load(open(pathlib.Path(folder)/('corrected-results-'+v)/'annual_reset.json'))
+              for cap in (2000000,6000000,20000000):
+                  key=f'N7:{cap}:VC_PERSIST_top10days10_2:'
+                  c=j[key+'continuous:0']
+                  years=[]
+                  for y in range(2019,2027):
+                      z=[m for m in c['monthly'] if m['month'].startswith(str(y))]
+                      assert len(z)==(12 if y!=2026 else 12), (v,cap,y,len(z))
+                      ret=(math.prod(1+m['ret']/100 for m in z)-1)*100
+                      bench=(math.prod(1+m['benchmark']/100 for m in z)-1)*100
+                      reset=j[key+f'annual:{y}']['ret']
+                      years.append(dict(year=y,continuous=ret,reset=reset,benchmark=bench))
+                  assert abs((math.prod(1+x['continuous']/100 for x in years)-1)*100-c['ret'])<max(.0001,abs(c['ret'])*1e-8)
+                  def stats(a):
+                      best=max(a);q=a.copy();q.remove(best)
+                      return dict(avg=statistics.mean(a),median=statistics.median(a),geometric=(math.prod(1+x/100 for x in a)**(1/len(a))-1)*100,removed_year=2019+a.index(best),trim_avg=statistics.mean(q),trim_median=statistics.median(q),trim_cagr=(math.prod(1+x/100 for x in q)**(1/len(q))-1)*100)
+                  row=dict(variant=v,capital=cap,years=years,continuous=stats([x['continuous'] for x in years]),reset=stats([x['reset'] for x in years]),continuous_ret=c['ret'],continuous_mdd=c['dd'])
+                  out.append(row)
+                  print('CARRY_YEARLY',json.dumps(row),flush=True)
+          pathlib.Path('carry_yearly.json').write_text(json.dumps(out))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: carry-yearly-comparison
+          path: carry_yearly.json
+          retention-days: 90
