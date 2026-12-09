@@ -1,0 +1,30 @@
+name: Audit unexpected personal settlement
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/personal-settlement-audit.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read only settlement event sequence
+        env:
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_TOKEN: ${{ secrets.M7_PERSONAL_CF_TOKEN }}
+        run: |
+          node --input-type=module <<'JS'
+          const base='https://api.cloudflare.com/client/v4/accounts/'+process.env.CF_ACCOUNT;
+          async function cf(path,body){const r=await fetch(base+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+process.env.CF_TOKEN,'content-type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});const j=await r.json();if(!r.ok||!j.success)throw Error('Cloudflare read error '+r.status+' '+(j.errors||[]).map(x=>x.code).join(','));return j.result;}
+          const db=(await cf('/d1/database?name=m7-personal')).find(x=>x.name==='m7-personal');if(!db)throw Error('database missing');
+          async function q(sql,params=[]){return (await cf('/d1/database/'+db.uuid+'/query',{sql,params}))[0].results;}
+          const accounts=await q("SELECT id,revision,json_extract(state,'$.last_close') AS last_close,json_extract(state,'$.pending_close.session') AS pending_session,json_extract(state,'$.editDay.session') AS edit_session FROM accounts WHERE label=? AND archived=0",['無情的交易機器']);
+          console.log('MATCHED_ACCOUNTS',accounts.length);
+          for(const [i,a] of accounts.entries()){
+          const events=await q("SELECT revision,kind,created_at,json_extract(payload,'$.session') AS session,json_extract(payload,'$.phase') AS phase,json_extract(payload,'$.confirmed') AS confirmed FROM ledger WHERE account_id=? AND (json_extract(payload,'$.session')=? OR created_at>=?) ORDER BY revision DESC LIMIT 35",[a.id,'2026-12-08','2026-12-08 00:00:00']);
+          const plans=await q("SELECT execution_session,revision FROM plans WHERE account_id=? AND execution_session>=? ORDER BY execution_session,revision",[a.id,'2026-12-08']);
+          console.log('AUDIT',JSON.stringify({index:i,revision:a.revision,last_close:a.last_close,pending_session:a.pending_session,edit_session:a.edit_session,events,plans}));
+          }
+          JS
