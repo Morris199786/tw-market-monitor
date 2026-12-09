@@ -28,12 +28,15 @@ jobs:
           pattern: continuous-input-*
           path: inputs
           github-token: ${{ github.token }}
-          run-id: 47622395575
+          run-id: 48253016717
       - run: pip install 'pandas>=2.2,<3' numpy
       - run: |
           python - <<'PY'
           import json,pathlib,shutil
           root=pathlib.Path("inputs")
+          expected_inputs=['continuous-input-'+p for p in ('p2019_2020','p2021_2022','p2023_2024','p2025_2026')]
+          absent=[p for p in expected_inputs if not (root/p/'m7_historical_index.json').is_file()]
+          assert not absent, f'Missing required historical input artifacts: {absent}'
           cache=pathlib.Path("research_market_cache");cache.mkdir(exist_ok=True)
           evidence=pathlib.Path("evidence");evidence.mkdir(exist_ok=True)
           idx={};sig={};manual={};events={};missing={}
