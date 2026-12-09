@@ -1,13 +1,52 @@
 {
-  "updated_at": "2026-12-09T17:12+08:00",
+  "updated_at": "2026-12-09T17:37+08:00",
   "monitor_start_date": "2026-09-26",
   "filter_version": "2026-11-23-v42-mops-blocks-and-corrections",
   "source_mode": "MOPS daily broad primary + direct self-report keyword + official feed ticker company-rescue additive fallback; Telegram only",
   "diagnostics": {
-    "candidate_count": 491,
+    "candidate_count": 494,
     "parsed_count": 222,
-    "parse_failed_count": 241,
+    "parse_failed_count": 244,
     "parse_failed": [
+      {
+        "ticker": "5876",
+        "name": "上海商銀",
+        "publish_date": "2026-12-09",
+        "publish_time": "17:29:42",
+        "subject": "5876 上海商銀 115/12/09 17:29:42 公告本公司115年11月份合併自結損益",
+        "source": "mops_ajax",
+        "source_error": "",
+        "eps_parse_status": "failed",
+        "eps_parse_reason": "eps_values_not_parsed",
+        "monthly_eps": null,
+        "quarter_eps": null
+      },
+      {
+        "ticker": "2801",
+        "name": "彰銀",
+        "publish_date": "2026-12-09",
+        "publish_time": "17:27:56",
+        "subject": "2801 彰銀 115/12/09 17:27:56 公告本公司115年11月份合併自結盈餘。",
+        "source": "mops_ajax",
+        "source_error": "",
+        "eps_parse_status": "failed",
+        "eps_parse_reason": "eps_values_not_parsed",
+        "monthly_eps": null,
+        "quarter_eps": null
+      },
+      {
+        "ticker": "4105",
+        "name": "東洋",
+        "publish_date": "2026-12-09",
+        "publish_time": "17:24:21",
+        "subject": "4105 東洋 115/12/09 17:24:21 公告本公司115年11月份自結合併損益",
+        "source": "mops_ajax",
+        "source_error": "",
+        "eps_parse_status": "failed",
+        "eps_parse_reason": "eps_values_not_parsed",
+        "monthly_eps": null,
+        "quarter_eps": null
+      },
       {
         "ticker": "2838",
         "name": "聯邦銀",
@@ -3146,29 +3185,29 @@
   "source_status": {
     "mops": {
       "ok": true,
-      "rows": 14,
-      "self_reports": 11,
+      "rows": 18,
+      "self_reports": 14,
       "debug": [
         {
           "mode": "daily_broad",
           "base": "https://mopsov.twse.com.tw",
           "payload": 1,
-          "rows": 142,
-          "hits": 14
+          "rows": 175,
+          "hits": 18
         },
         {
           "mode": "direct_self_report_keyword",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自行結算",
-          "rows": 142,
-          "hits": 6
+          "rows": 175,
+          "hits": 8
         },
         {
           "mode": "direct_self_report_keyword",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自行結算損益",
-          "rows": 142,
-          "hits": 6
+          "rows": 175,
+          "hits": 8
         },
         {
           "mode": "openapi_rescue_pool",
@@ -3294,7 +3333,7 @@
           "mode": "company_rescue",
           "ticker": "2323",
           "base": "https://mopsov.twse.com.tw",
-          "rows": 5,
+          "rows": 6,
           "hits": 0,
           "error": ""
         },
@@ -3646,7 +3685,7 @@
           "mode": "company_rescue",
           "ticker": "5215",
           "base": "https://mopsov.twse.com.tw",
-          "rows": 0,
+          "rows": 4,
           "hits": 0,
           "error": ""
         },
@@ -3718,7 +3757,7 @@
           "mode": "company_rescue",
           "ticker": "6505",
           "base": "https://mopsov.twse.com.tw",
-          "rows": 0,
+          "rows": 3,
           "hits": 0,
           "error": ""
         },
@@ -3765,7 +3804,7 @@
         {
           "mode": "company_rescue",
           "ticker": "6949",
-          "base": "https://mopsov.twse.com.tw",
+          "base": "https://mops.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3789,8 +3828,8 @@
         {
           "mode": "company_rescue",
           "ticker": "7799",
-          "base": "https://mopsov.twse.com.tw",
-          "rows": 3,
+          "base": "https://mops.twse.com.tw",
+          "rows": 0,
           "hits": 0,
           "error": ""
         },
@@ -3805,7 +3844,7 @@
         {
           "mode": "company_rescue",
           "ticker": "7867",
-          "base": "https://mops.twse.com.tw",
+          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3813,7 +3852,7 @@
         {
           "mode": "company_rescue",
           "ticker": "8404",
-          "base": "https://mops.twse.com.tw",
+          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3896,6 +3935,11 @@
           "keyword": "daily_broad",
           "reason": "candidate_row_rejected",
           "text": "5465 富驊 115/12/09 15:57:10 公告本公司115年11月份自結合併營業收入。"
+        },
+        {
+          "keyword": "daily_broad",
+          "reason": "candidate_row_rejected",
+          "text": "3036 文曄 115/12/09 17:16:37 本公司115年11月份自結合併營收約新台幣2,348億元"
         }
       ],
       "error": ""
