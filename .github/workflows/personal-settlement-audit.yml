@@ -25,6 +25,11 @@ jobs:
           for(const [i,a] of accounts.entries()){
           const events=await q("SELECT revision,kind,created_at,json_extract(payload,'$.session') AS session,json_extract(payload,'$.phase') AS phase,json_extract(payload,'$.confirmed') AS confirmed FROM ledger WHERE account_id=? AND (json_extract(payload,'$.session')=? OR created_at>=?) ORDER BY revision DESC LIMIT 35",[a.id,'2026-12-08','2026-12-08 00:00:00']);
           const plans=await q("SELECT execution_session,revision FROM plans WHERE account_id=? AND execution_session>=? ORDER BY execution_session,revision",[a.id,'2026-12-08']);
-          console.log('AUDIT',JSON.stringify({index:i,revision:a.revision,last_close:a.last_close,pending_session:a.pending_session,edit_session:a.edit_session,events,plans}));
+          const all=await q("SELECT revision,kind,json_extract(payload,'$.session') AS session,json_extract(payload,'$.phase') AS phase, json_type(payload,'$.valuation') AS valuation, json_type(payload,'$.beforeClose') AS snapshot FROM ledger WHERE account_id=? ORDER BY revision",[a.id]);
+          const deliveries=await q("SELECT execution_session,status FROM deliveries WHERE account_id=? AND execution_session>?",[a.id,'2026-12-08']);
+          const slots=await q("SELECT execution_session,slot,status FROM delivery_slots WHERE account_id=? AND execution_session>?",[a.id,'2026-12-08']);
+          const evidence=await q("SELECT session FROM close_evidence WHERE session BETWEEN ? AND ? ORDER BY session",['2026-12-01','2026-12-08']);
+          const state=JSON.parse((await q("SELECT state FROM accounts WHERE id=?",[a.id]))[0].state);
+          console.log('RECOVERY_READINESS',JSON.stringify({revision:a.revision,last_close:a.last_close,mode:state.mode,initialCapitalAvailable:Number.isFinite(state.initialCapital),curveSessions:state.performance?.curve?.map(x=>x.session),claimsCount:state.claims?.length||0,all,deliveries,slots,evidence,plans}));
           }
           JS
