@@ -52,43 +52,32 @@ def get_mis_batch_with_retry(channels):
 
 
 def fetch_heatmap_quotes(tickers, master):
-    channels = []
-    for ticker in tickers:
-        market = str(master.get(ticker, {}).get('market', '')).lower()
-        if market == 'twse':
-            channels.append(f'tse_{ticker}.tw')
-        elif market == 'tpex':
-            channels.append(f'otc_{ticker}.tw')
-        else:
-            channels.extend((f'tse_{ticker}.tw', f'otc_{ticker}.tw'))
+    from shared_mis import fetch_rows
     out, quality = {}, {}
     today = now_tpe().strftime('%Y%m%d')
-    for i in range(0, len(channels), 120):
-        data = get_mis_batch_with_retry(channels[i:i + 120])
-        for row in data.get('msgArray', []):
-            ticker = str(row.get('c', '')).strip()
-            if str(row.get('d') or '').replace('-', '').replace('/', '') != today:
-                continue
-            if ticker not in tickers or not ordinary_ticker(ticker):
-                continue
-            previous, traded = n(row.get('y')), n(row.get('z'))
-            bid, ask = first_book_price(row.get('b')), first_book_price(row.get('a'))
-            if traded > 0:
-                price, source, score = traded, 'mis_trade', 3
-            elif bid > 0 or ask > 0:
-                price = (bid + ask) / 2 if bid > 0 and ask > 0 else (bid or ask)
-                source, score = 'mis_book', 2
-            else:
-                continue
-            if previous <= 0 or price <= 0 or score < quality.get(ticker, -1):
-                continue
-            out[ticker] = {
-                'price': price, 'prev_close': previous,
-                'change_pct': (price / previous - 1) * 100,
-                'exchange': row.get('ex', ''), 'quote_source': source
-            }
-            quality[ticker] = score
-        time.sleep(0.2)
+    for row in fetch_rows(tickers, master, include_indices=True):
+        ticker = str(row.get('c', '')).strip()
+        if str(row.get('d') or '').replace('-', '').replace('/', '') != today:
+            continue
+        if ticker not in tickers or not ordinary_ticker(ticker):
+            continue
+        previous, traded = n(row.get('y')), n(row.get('z'))
+        bid, ask = first_book_price(row.get('b')), first_book_price(row.get('a'))
+        if traded > 0:
+            price, source, score = traded, 'mis_trade', 3
+        elif bid > 0 or ask > 0:
+            price = (bid + ask) / 2 if bid > 0 and ask > 0 else (bid or ask)
+            source, score = 'mis_book', 2
+        else:
+            continue
+        if previous <= 0 or price <= 0 or score < quality.get(ticker, -1):
+            continue
+        out[ticker] = {
+            'price': price, 'prev_close': previous,
+            'change_pct': (price / previous - 1) * 100,
+            'exchange': row.get('ex', ''), 'quote_source': source
+        }
+        quality[ticker] = score
     return out
 
 
@@ -109,7 +98,8 @@ def previous_quotes():
 
 
 def fetch_index_quotes():
-    data = get_mis_batch_with_retry(list(INDEX_CHANNELS.values()))
+    from shared_mis import fetch_rows
+    data = {'msgArray': fetch_rows([], {}, include_indices=True)}
     today = now_tpe().strftime('%Y%m%d')
     out = {}
     for row in data.get('msgArray', []):
