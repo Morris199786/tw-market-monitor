@@ -162,12 +162,8 @@ jobs:
           # Apply patch after all standard engine transformations, before compiling.
           old="  try:compiled=compile(variant,'model_variant','exec')"
           assert s.count(old)==1
-          s=s.replace(old,'''  if os.environ["RED"]=="0":
-           variant=variant.replace('  e=profile[sig];order=ordr[sig];top=set(order[:n])','  e=profile[sig];order=ordr[sig];top=set(order[:n])')
-           marker='  eq=equity();opening_equity=eq'
-           assert variant.count(marker)==1
-           variant=variant.replace(marker,'  if red_active:\\n   e=0.;core.clear();extras.clear();desired.clear();trigger=False\\n'+marker)
-          '''+old)
+          patch_lines=["  if os.environ[\"RED\"]==\"0\":","   marker='  eq=equity();opening_equity=eq'","   assert variant.count(marker)==1","   variant=variant.replace(marker,'  if red_active:\\n   e=0.;core.clear();extras.clear();desired.clear();trigger=False\\n'+marker)"]
+          s=s.replace(old,'\n'.join(patch_lines)+'\n'+old)
           # Red-active normal exit loop now liquidates every sellable position;
           # non-tradable residuals are retained and retried, with no new buys.
           old='      m["trade_stats"]=trade_stats(snap,journal)'
@@ -177,6 +173,7 @@ jobs:
           pathlib.Path("annual_reset.json").write_text(json.dumps(results,ensure_ascii=False))
           '''
           s=s.replace('adv20=V.shift(1)',pathlib.Path('red_audit.py').read_text()+'\nadv20=V.shift(1)')
+          compile(s,str(p),'exec')
           p.write_text(s)
           PY
       - run: python -m py_compile research/annual_marketcap_fixed.py
