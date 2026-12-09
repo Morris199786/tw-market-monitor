@@ -51,7 +51,24 @@ jobs:
         run: |
           python -c "from pathlib import Path; s=Path('index.html').read_text().split('<script id=\"heat-momentum-script\">',1)[1].split('</script>',1)[0]; Path('/tmp/strength-ui.js').write_text(s)"
           node --check /tmp/strength-ui.js
-      - run: python scripts/update_stock_trend.py
+      - name: Refresh ranking with official session readiness retry
+        run: |
+          for attempt in 1 2 3 4 5 6; do
+            if python scripts/update_stock_trend.py && PYTHONPATH=scripts python - <<'PY'
+          import json
+          from datetime import datetime,time
+          from zoneinfo import ZoneInfo
+          h=json.load(open('data/heatmap.json')); t=json.load(open('data/stock_trend.json'))
+          now=datetime.now(ZoneInfo('Asia/Taipei')); today=now.date().isoformat()
+          ix=(h.get('indices') or {}).get('twse') or {}
+          same=str(ix.get('date','')).replace('/','').replace('-','')==today.replace('-','')
+          if now.time()>=time(14,0) and same: assert t['as_of_date']==today, ('Official close not yet published',t['as_of_date'],today)
+          PY
+            then exit 0; fi
+            echo "Official close readiness attempt $attempt failed"
+            if [ "$attempt" -lt 6 ]; then sleep 60; fi
+          done
+          exit 1
       - name: Validate M7 output
         run: |
           python - <<'PY'
