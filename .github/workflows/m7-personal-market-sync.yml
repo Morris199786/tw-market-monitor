@@ -5,6 +5,9 @@ on:
     types: [completed]
     branches: [main]
   schedule:
+    # Taiwan 14:30, 15:00, 15:30, 16:00: close evidence only, independent of strategy.
+    - cron: '30 6,7 * * 1-5'
+    - cron: '0 7,8 * * 1-5'
     - cron: '0 9,11,13,15 * * 1-5'
     - cron: '0 16 * * 1-5'
     - cron: '0 22 * * 0-4'
@@ -49,15 +52,21 @@ jobs:
         run: |
           PYTHONPATH=scripts python - <<'PY'
           from stock_trend_history import completed_sessions, ensure_close_history
+          import os
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
           days=completed_sessions(2)
           rows=ensure_close_history(2, dates=days)
+          with open(os.environ['GITHUB_ENV'],'a') as env:
+              env.write('PERSONAL_CLOSE_PREVIOUS='+days[0]+'\n')
+              env.write('PERSONAL_CLOSE_SESSION='+days[1]+'\n')
           assert [r['date'] for r in rows]==days
           print('OFFICIAL_CLOSE_READY', days)
           PY
       - name: Export independent official close evidence
         run: |
           PYTHONPATH=scripts python - <<'PY'
-          import json, math
+          import json, math, os
           from pathlib import Path
           from datetime import datetime
           from zoneinfo import ZoneInfo
@@ -65,9 +74,8 @@ jobs:
           def read(p): return json.loads(Path(p).read_text())
           def valid(x): return isinstance(x,(int,float)) and not isinstance(x,bool) and math.isfinite(x)
           today=datetime.now(ZoneInfo('Asia/Taipei')).date().isoformat()
-          paths=sorted(p for p in Path('data/history/stock-trend-market').glob('*.json') if p.stem<=today and len(p.stem)==10)
-          assert len(paths)>=2
-          prev,d=paths[-2].stem,paths[-1].stem
+          prev,d=os.environ['PERSONAL_CLOSE_PREVIOUS'],os.environ['PERSONAL_CLOSE_SESSION']
+          assert prev<d<=today
           def snapshot(day):
               q=read('data/history/stock-trend-market/'+day+'.json')
               assert q['date']==day and q['source']=='date-verified official TWSE + TPEx close'
@@ -120,7 +128,7 @@ jobs:
           rm personal/close_evidence.json
       - name: Validate shared completed snapshot without personal records
         id: signal_validation
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && !(github.event_name == 'schedule' && (github.event.schedule == '30 6,7 * * 1-5' || github.event.schedule == '0 7,8 * * 1-5')) }}
         continue-on-error: true
         run: |
           export M7_END=$(python -c "import json;print(json.load(open('data/stock_trend.json'))['as_of_date'])")
