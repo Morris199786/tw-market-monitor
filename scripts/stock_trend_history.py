@@ -108,7 +108,9 @@ def dated_quote_table(data, day, market):
         raise RuntimeError(f'{market} response date mismatch for {day}')
     tables = data.get('tables') or [data]
     for table in tables:
-        fields = table.get('fields', [])
+        if market == 'tpex' and table.get('title') != '上櫃股票行情':
+            continue
+        fields = [str(x).strip() for x in table.get('fields', [])]
         code = _idx(fields, ['證券代號', '代號'])
         close = _idx(fields, ['收盤價', '收盤'])
         if code is None or close is None:
@@ -122,7 +124,10 @@ def dated_quote_table(data, day, market):
         sign = _idx(fields, '漲跌(+/-)')
         volume = _idx(fields, '成交股數')
         turnover = _idx(fields, ['成交金額(元)', '成交金額'])
-        if name is None or volume is None or turnover is None:
+        op = _idx(fields, ['開盤價', '開盤'])
+        hi = _idx(fields, ['最高價', '最高'])
+        lo = _idx(fields, ['最低價', '最低'])
+        if any(x is None for x in (name, volume, turnover, change, op, hi, lo)):
             raise RuntimeError(f'{market} required quote fields missing for {day}')
         result = {}
         for row in table.get('data', []):
@@ -140,7 +145,8 @@ def dated_quote_table(data, day, market):
             result[ticker] = {'ticker': ticker, 'name': clean_name(row[name]),
                 'market': market, 'price': price, 'change': delta,
                 'change_pct': delta / previous * 100 if previous > 0 else 0,
-                'volume': iv(row[volume]), 'turnover': iv(row[turnover])}
+                'volume': iv(row[volume]), 'turnover': iv(row[turnover]),
+                'open': n(row[op]), 'high': n(row[hi]), 'low': n(row[lo])}
         return result
     raise RuntimeError(f'{market} closing quote table missing for {day}')
 
@@ -150,8 +156,8 @@ def fetch_official_market(day, market):
         url = f'{TWSE_WEB}/rwd/zh/afterTrading/MI_INDEX'
         params = {'date': day.replace('-', ''), 'type': 'ALLBUT0999', 'response': 'json'}
     else:
-        url = 'https://www.tpex.org.tw/www/zh-tw/afterTrading/otc'
-        params = {'date': day.replace('-', '/'), 'type': 'EW', 'response': 'json'}
+        url = 'https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes'
+        params = {'date': day.replace('-', '/'), 'id': '', 'response': 'json'}
     data = get_json(url, params=params, timeout=45, tries=3)
     quotes = dated_quote_table(data, day, market)
     minimum = 500 if market == 'twse' else 300
@@ -181,7 +187,7 @@ def ensure_close_history(count=21, dates=None, force_refresh=False):
         snapshot = load_json(path, {})
         # Persist only independently date-verified exchange snapshots. A shared
         # market snapshot can satisfy trend coverage but is not close evidence.
-        valid_cached = complete_snapshot(snapshot, day) and snapshot.get('source') == 'date-verified official TWSE + TPEx close'
+        valid_cached = complete_snapshot(snapshot, day) and snapshot.get('source') == 'date-verified official TWSE + TPEx close' and snapshot.get('quote_schema') == 2
         # Recheck recent sessions once per Taipei calendar day for exchange revisions.
         refreshed_today = str(snapshot.get('verified_on', '')) == now_tpe().date().isoformat()
         if force_refresh or not valid_cached or (day in recent and not refreshed_today):
@@ -194,7 +200,7 @@ def ensure_close_history(count=21, dates=None, force_refresh=False):
                     fetch_errors.append(f'{day} {market}: {exc}')
             candidate = {'date': day, 'updated_at': now_tpe().isoformat(timespec='minutes'),
                          'verified_on': now_tpe().date().isoformat(),
-                         'source': 'date-verified official TWSE + TPEx close', 'stocks': quotes}
+                         'source': 'date-verified official TWSE + TPEx close', 'quote_schema': 2, 'stocks': quotes}
             if not fetch_errors and complete_snapshot(candidate, day):
                 snapshot = candidate
                 save_json(path, snapshot)
