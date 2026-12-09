@@ -1,8 +1,5 @@
 name: AI paper portfolio
 on:
-  schedule:
-    - cron: '30 14 * * 1-5'
-    - cron: '30 23 * * 0-4'
   workflow_dispatch:
   workflow_run:
     workflows: ['Market monitor | complete Taiwan market data']
@@ -36,49 +33,45 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install requests pandas numpy
-      - name: Fetch and persist verified current exchange close
-        run: |
-          PYTHONPATH=scripts python - <<'PY'
-          from stock_trend_history import completed_sessions, ensure_close_history
-          days=completed_sessions(2)
-          rows=ensure_close_history(2,dates=days)
-          assert [r['date'] for r in rows]==days
-          assert all(r.get('source')=='date-verified official TWSE + TPEx close' for r in rows)
-          print('AI_OFFICIAL_CLOSE_READY',days)
-          PY
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/history/stock-trend-market/ data/history/official-taiex-close.json
-          if ! git diff --cached --quiet; then
-            git commit -m 'data: persist verified close before AI portfolio'
-            git pull --rebase origin main
-            git push origin HEAD:main
-          fi
-      - name: Verify completed market inputs before strategy
+      - name: Check official close and complete FZ14 before running selection
         id: ready
         run: |
-          python - <<'PY'
-          import json, os
-          from pathlib import Path
-          def read(p): return json.loads(Path(p).read_text())
-          from datetime import datetime
+          PYTHONPATH=scripts python - <<'PY'
+          import json,os
+          from datetime import datetime,time
           from zoneinfo import ZoneInfo
-          today=datetime.now(ZoneInfo('Asia/Taipei')).date().isoformat()
-          paths=sorted(p.stem for p in Path('data/history/stock-trend-market').glob('*.json') if len(p.stem)==10 and p.stem<=today)
-          assert paths, 'Missing official close history'
-          d=paths[-1]
-          close=read('data/history/stock-trend-market/'+d+'.json')
-          assert close['date']==d and close['source']=='date-verified official TWSE + TPEx close'
-          m=read('data/market_monitor.json')
+          from stock_trend_history import completed_sessions
+          from pathlib import Path
+          now=datetime.now(ZoneInfo('Asia/Taipei'))
+          d=completed_sessions(1)[-1]
+          t=json.load(open('data/stock_trend.json'))
+          m=json.load(open('data/market_monitor.json'))
           latest=max((x['date'] for x in m['raw'] if x.get('index')),default='')
-          current=read('data/ai_m7_live.json').get('next_decision',{}).get('signal_date')
-          print('STRATEGY_INPUT_DATES',d,latest,current)
-          ready=latest==d
-          if not ready: raise SystemExit('Waiting for matching FZ14 market data; existing strategy preserved')
-          with open(os.environ['GITHUB_OUTPUT'],'a') as f: f.write('ready='+str(ready).lower()+'\n')
+          p=Path('data/history/stock-trend-market/'+d+'.json')
+          ready=p.exists() and t.get('as_of_date')==latest==d
+          if now.weekday()<5 and time(13,30)<=now.time() and d!=now.date().isoformat():ready=False
+          if ready:
+              q=json.loads(p.read_text())
+              ready=q.get('date')==d and q.get('source')=='date-verified official TWSE + TPEx close'
+          print('STRATEGY_READINESS',d,latest,t.get('as_of_date'),ready)
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:f.write('ready='+str(ready).lower()+'\n')
+          PY
+      - name: Verify actual FZ14 readiness
+        id: risk
+        if: steps.ready.outputs.ready == 'true'
+        run: |
+          export M7_END=$(python -c "import json;print(json.load(open('data/stock_trend.json'))['as_of_date'])")
+          node research/export_j1_fz14_signals.cjs
+          python - <<'PY'
+          import json,os,math
+          d=json.load(open('data/stock_trend.json'))['as_of_date']
+          r=json.load(open('fz14_research_signals.json')).get(d,{})
+          ready=bool(r.get('ready')) and isinstance(r.get('score'),(int,float)) and math.isfinite(r['score'])
+          print('FZ14_READY',d,ready)
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:f.write('ready='+str(ready).lower()+'\n')
           PY
       - name: Synchronize configured universe before ranking
-        if: steps.ready.outputs.ready == 'true'
+        if: steps.risk.outputs.ready == 'true'
         run: |
           python - <<'PY'
           import json
@@ -89,11 +82,8 @@ jobs:
           heatmap=ids('data/heatmap.json')
           print('UNIVERSE',len(configured),'heatmap',len(heatmap),'added',sorted(configured-heatmap),'removed',sorted(heatmap-configured))
           PY
-      - name: Refresh heatmap-only strength ranking
-        if: steps.ready.outputs.ready == 'true'
-        run: python scripts/update_stock_trend.py
       - name: Validate configured ranking universe and raw close coverage
-        if: steps.ready.outputs.ready == 'true'
+        if: steps.risk.outputs.ready == 'true'
         run: |
           python - <<'PY'
           import json
@@ -113,16 +103,11 @@ jobs:
           assert not missing,('missing dated raw candles',missing)
           print('UNIVERSE_SYNC_OK',d,len(u))
           PY
-      - name: Read FZ14 risk signals
-        if: steps.ready.outputs.ready == 'true'
-        run: |
-          export M7_END=$(python -c "import json;print(json.load(open('data/stock_trend.json'))['as_of_date'])")
-          node research/export_j1_fz14_signals.cjs
       - name: Advance independent N7 account
-        if: steps.ready.outputs.ready == 'true'
+        if: steps.risk.outputs.ready == 'true'
         run: python scripts/update_m7_live.py
       - name: Refresh compact benchmark history
-        if: steps.ready.outputs.ready == 'true'
+        if: steps.risk.outputs.ready == 'true'
         run: |
           python - <<'PY'
           import json
@@ -143,12 +128,12 @@ jobs:
           print('M7 benchmark sessions',len(rows),'missing OTC',sum(not r.get('otc') for r in rows.values()))
           PY
       - name: Publish N7 ledger and shared ranking
-        if: steps.ready.outputs.ready == 'true'
+        if: steps.risk.outputs.ready == 'true'
         run: |
           set -euo pipefail
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/ai_m7_live.json data/stock_trend.json data/stock_trend_status.json data/ai_m7_benchmarks.json data/history/stock-trend-market/ data/history/official-taiex-close.json
+          git add data/ai_m7_live.json data/ai_m7_benchmarks.json
           git diff --cached --quiet && exit 0
           git commit -m 'data: publish N7 live portfolio and heatmap strength'
           git pull --rebase origin main
