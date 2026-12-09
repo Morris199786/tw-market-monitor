@@ -8,13 +8,18 @@ on:
 permissions:
   contents: write
 
+# Coalesce repeated intraday triggers before entering the shared write queue.
+# One active heatmap + one newest pending trigger; never cancel active writes.
 concurrency:
-  group: tw-market-data-writer
+  group: heatmap-latest-trigger
   cancel-in-progress: false
-  queue: max
 
 jobs:
   update:
+    concurrency:
+      group: tw-market-data-writer
+      cancel-in-progress: false
+      queue: max
     runs-on: ubuntu-latest
 
     steps:
