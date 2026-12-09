@@ -1,0 +1,159 @@
+name: Cash F-H2.5 original D500 D800 vs TAIEX
+on:
+  push:
+    branches: [research/vcp2-annual-marketcap-20261208]
+    paths: ['.github/workflows/cash-fh25-pool-comparison.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  annual:
+    strategy:
+      fail-fast: false
+      matrix:
+        pool: [A, D500, D800]
+        mode: [union]
+    env:
+      POOL_SIZE: ${{ matrix.pool }}
+      POOL_MODE: ${{ matrix.mode }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: continuous-input-*
+          path: inputs
+          github-token: ${{ github.token }}
+          run-id: 47622395575
+      - run: pip install 'pandas>=2.2,<3' numpy
+      - run: |
+          python - <<'PY'
+          import json,pathlib,shutil
+          root=pathlib.Path("inputs")
+          cache=pathlib.Path("research_market_cache");cache.mkdir(exist_ok=True)
+          evidence=pathlib.Path("evidence");evidence.mkdir(exist_ok=True)
+          idx={};sig={};manual={};events={};missing={}
+          def load(p):return json.loads(p.read_text())
+          for period,lo,hi in [('p2019_2020','2018-11-01','2020-12-31'),('p2021_2022','2021-01-01','2022-12-31'),('p2023_2024','2023-01-01','2024-12-31'),('p2025_2026','2025-01-01','2026-12-02')]:
+           p=root/('continuous-input-'+period)
+           for f in (p/'research_market_cache').rglob('*.json'):
+            if lo<=f.name[:10]<=hi:shutil.copy2(f,cache/f.name)
+           for filename,dest in [('m7_historical_index.json',idx),('fz14_research_signals.json',sig)]:
+            for d,v in load(p/filename).items():
+             if lo<=d<=hi:dest[d]=v
+           for x in load(p/'manual.json'):manual[(x['date'],x['ticker'])]=x
+           for x in load(p/'evidence/event_evidence.json'):
+            e=x['event'];d=e['date']
+            if lo<=d<=hi:events[(d,e['ticker'],e['source'])]=x
+           for x in load(p/'evidence/missing_recheck.json'):
+            if lo<=x['date']<=hi:missing[(x['date'],x['ticker'])]=x
+          for name,obj in [('m7_historical_index.json',idx),('fz14_research_signals.json',sig),('research/strength_foundation_manual_evidence.json',list(manual.values())),('evidence/event_evidence.json',list(events.values())),('evidence/missing_recheck.json',list(missing.values()))]:
+           pathlib.Path(name).write_text(json.dumps(obj))
+          days=sorted(d for d in idx if d>='2018-11-01')
+          gaps=[(d,m) for d in days for m in ('twse','tpex') if not (cache/(d+'_'+m+'.json')).exists()]
+          assert not gaps,gaps[:30]
+          assert all(d in sig for d in days if d>='2018-12-28' and d<'2026-12-02')
+          print('MERGED',len(days),len(sig),len(events),len(manual))
+          PY
+      - name: Audit dated market coverage and corporate event universe
+        run: |
+          python - <<'PY'
+          import json,pathlib,statistics
+          files=list(pathlib.Path('research_market_cache').glob('*.json'))
+          for market in ('twse','tpex'):
+           counts=[sum(len(k)==4 and k.isdigit() and k[0]!='0' for k in json.loads(f.read_text())['stocks']) for f in files if f.name.endswith('_'+market+'.json')]
+           print('FULL_MARKET_COVERAGE',market,len(counts),min(counts),statistics.median(counts),max(counts))
+           assert min(counts)>500,(market,min(counts))
+          PY
+      - uses: actions/download-artifact@v4
+        if: matrix.pool == 'A' || matrix.pool == 'D500'
+        with:
+          name: corrected-membership-D500
+          path: frozen
+          github-token: ${{ github.token }}
+          run-id: 48242778462
+      - uses: actions/download-artifact@v4
+        if: matrix.pool == 'D800'
+        with:
+          name: corrected-membership-D800
+          path: frozen
+          github-token: ${{ github.token }}
+          run-id: 48247164623
+      - name: Reuse exact frozen memberships and select cash F-H2.5 only
+        run: |
+          python - <<'PY'
+          import json,pathlib,re,os
+          p=pathlib.Path('research/annual_marketcap_fixed.py')
+          s=p.read_text()
+          heat=json.loads(pathlib.Path('frozen/heatmap_snapshot.json').read_text())['tickers']
+          pools=json.loads(pathlib.Path('frozen/annual_marketcap_pools.json').read_text())
+          variant=os.environ['POOL_SIZE']
+          assert len(heat)==317
+          expected={'A':[317]*8,'D500':[404,413,412,413,403,414,406,398],'D800':[501,500,502,510,498,493,503,491]}[variant]
+          for y,x in sorted(pools.items()):
+              if variant=='A':x['tickers']=heat
+              assert len(x['tickers'])==expected[int(y)-2019]
+              print('POOL_AUDIT',y,variant,len(x['tickers']))
+          pathlib.Path('annual_marketcap_pools.json').write_text(json.dumps(pools))
+          s,n=re.subn(r'^heat_ids=set\(.*\)$','heat_ids=set('+repr(heat)+')',s,flags=re.M)
+          assert n==1
+          s=s.replace('assert all(len(v["tickers"])==300 for v in annual_pools.values())','assert all(len(v["tickers"])>=317 for v in annual_pools.values())')
+          s=s.replace('for model in ("M7","Cash A"):','for model in ("Cash A",):')
+          s=s.replace('assert len(results)==44,len(results)','assert len(results)==11,len(results)')
+          s=s.replace('[( "N7",c,"VC_PERSIST_top10days10_2") for c in (2000000,6000000,20000000)]','[]')
+          s=s.replace('[("N7",c,"VC_PERSIST_top10days10_2") for c in (2000000,6000000,20000000)]','[]')
+          assert 'for model,capital,config in []+[("C6",6000000,"F_BASE@H2.5")]:' in s
+          old=' yr=str(dates[min(i+1,len(dates)-1)])[:4]'
+          assert s.count(old)==1
+          s=s.replace(old,old+'\n if yr<"2019":yr="2019"')
+          if variant=='A':
+              pathlib.Path('research/m7_universe.json').write_text(json.dumps(heat))
+              start=s.index('# Daily exchange cache')
+              stop=s.index("marker='metrics,rows",start)
+              s=s[:start]+s[stop:]
+              s=s.replace('pool=POOL,pool_mode=POOL_MODE,','')
+          p.write_text(s)
+          pathlib.Path('heatmap_snapshot.json').write_text(pathlib.Path('frozen/heatmap_snapshot.json').read_text())
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cash-membership-${{ matrix.pool }}
+          path: |
+            annual_marketcap_pools.json
+            heatmap_snapshot.json
+      - run: python -m py_compile research/annual_marketcap_fixed.py
+      - run: python research/annual_marketcap_fixed.py
+      - name: Print annual and continuous benchmark comparisons
+        run: |
+          python - <<'PY'
+          import json,os
+          r=json.load(open('annual_reset.json'))
+          idx=json.load(open('m7_historical_index.json'))
+          days=sorted(idx)
+          for c in (6000000,):
+              for period,y in [('annual',y) for y in range(2019,2027)]+[('continuous',0),('early',0),('late',0)]:
+                  x=r[f'C6:{c}:F_BASE@H2.5:{period}:{y}']
+                  # Match strategy capital base to prior trading day's close.
+                  ds=[d for d in days if d<x['start']]
+                  prev=ds[-1]; end=x['end']
+                  b=(idx[end]/idx[prev]-1)*100
+                  peak=idx[prev]; dd=0
+                  for d in days:
+                      if x['start']<=d<=end:
+                          peak=max(peak,idx[d]);dd=min(dd,(idx[d]/peak-1)*100)
+                  print('BENCHMARK_COMPARE',json.dumps(dict(variant=os.environ['POOL_SIZE'],capital=c,period=period,year=y,start=x['start'],end=end,ret=x['ret'],mdd=x['dd'],taiex=b,taiex_mdd=dd,excess=x['ret']-b)),flush=True)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cash-results-${{ matrix.pool }}
+          path: |
+            annual_reset.json
+            preopen_orders.csv
+            lot_allocation_audit.csv
+            cycle_comparison.csv
+            heatmap_snapshot.json
