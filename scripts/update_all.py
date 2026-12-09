@@ -14,6 +14,7 @@ TASKS = [
     'update_stock_detail.py',
     'repair_ai_candles.py',
     'update_heatmap.py',
+    'update_sector_turnover.py',
     'collect_ai_universe.py',
     'update_ai_portfolio.py',
 ]
@@ -28,6 +29,9 @@ def main() -> int:
 def run_tasks(env):
     failures = []
     for name in TASKS:
+        if name in ('collect_ai_universe.py','update_ai_portfolio.py') and any(t in ('update_master.py','update_close.py','repair_ai_candles.py') for t,_ in failures):
+            print('SKIP dependent AI task after source failure:',name,flush=True)
+            continue
         print(f'\n== {name} ==', flush=True)
         result = subprocess.run([sys.executable, str(ROOT / 'scripts' / name)], cwd=ROOT, env=env)
         if result.returncode:
