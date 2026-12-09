@@ -99,7 +99,7 @@ async function renderReport(){
  const f=$('fillform');f.reset();f.elements.side.disabled=false;$('fillchoice').disabled=false;$('fillchoice').replaceChildren(new Option('從交易計畫選取',''));$('fillsubmit').textContent='儲存成交';$('fillreference').textContent='';$('openinghint').textContent='';$('openprice').classList.add('hidden');$('canceledit').classList.add('hidden');f.classList.add('hidden');$('fillstatus').textContent='讀取 '+reportDate()+' 交易計畫…';
  let p;try{p=await api(path('plan')+'?report=1')}catch(e){$('fillstatus').textContent=friendlyError(e);return}latestPlan=p;
  const orders=p.progress||p.orders||[];
- $('fillstatus').textContent=p.settled?'此交易日已結算':current.state.pending_close?'已確認成交，等待結算；如需修改請先取消確認。':orders.length?'選擇股票，填寫券商實際成交資料。':p.noPlan?'本日沒有已鎖定策略。若沒有實際成交，可直接完成結算。':'本日無策略交易指示，可直接完成結算。';
+ $('fillstatus').textContent=p.settled?'此交易日已結算':current.state.pending_close?'已確認成交，等待結算；如需修改請先取消確認。':orders.length?(current.mode==='cash'&&p.model_version!=='F-H2.5'?'歷史 '+(p.model_version||'舊版')+' 計畫：僅回報已實際成交，不作為新委託指示。':'選擇股票，填寫券商實際成交資料。'):p.noPlan?'本日沒有已鎖定策略。若沒有實際成交，可直接完成結算。':'本日無策略交易指示，可直接完成結算。';
  for(const [i,o] of orders.entries())$('fillchoice').append(new Option((o.side==='buy'?'買入 ':'賣出 ')+o.ticker+' '+(o.name||''),String(i)));
  f.classList.toggle('hidden',!orders.length||!!current.state.pending_close);$('fillsubmit').disabled=true;updateEstimate();
 }

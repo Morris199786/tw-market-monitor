@@ -28,9 +28,9 @@ async function own(db,id,owner){const a=await db.prepare('SELECT * FROM accounts
 const unpack=a=>({id:a.id,label:a.label,mode:a.mode,tracking:a.tracking,enabled:!!a.enabled,archived:!!a.archived,pushSlot:a.push_both?'both':a.push_slot,revision:a.revision,state:JSON.parse(a.state),reportSession:reportingSession(taipeiClock())});
 function today(){return new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
 async function fillsFor(db,account,session){return effectiveFills(db,account,session)}
-async function lockedResult(db,a,saved,session){
+async function lockedResult(db,a,saved,session,{reportOnly=false}={}){
  const p=JSON.parse(saved.payload);
- if(a.mode==='cash'&&p.model_version!=='F-H2.5')throw fail('舊版現金計畫已鎖定，請核對既有委託及成交，禁止沿用 C6',409);
+ if(!reportOnly&&a.mode==='cash'&&p.model_version!=='F-H2.5')throw fail('舊版現金計畫已鎖定，請核對既有委託及成交，禁止沿用 C6',409);
  return {...p,execution_session:session,revision:saved.revision,locked:true,account_changed:a.revision!==saved.revision,progress:remainingOrders(p,await fillsFor(db,a.id,session))};
 }
 export async function handle(req,env){
@@ -193,7 +193,7 @@ export async function handle(req,env){
     if(!session)throw fail('目前沒有可回報交易日',409);
     if(state.last_close&&state.last_close>=session)return json({execution_session:session,settled:true,orders:[],progress:[]});
     const saved=await db.prepare('SELECT * FROM plans WHERE account_id=? AND execution_session=? ORDER BY revision LIMIT 1').bind(id,session).first();
-    if(saved)return json(await lockedResult(db,a,saved,session));
+    if(saved)return json(await lockedResult(db,a,saved,session,{reportOnly:true}));
     return json({execution_session:session,noPlan:true,orders:[],progress:[]});
    }
    const s=await db.prepare('SELECT * FROM signals WHERE execution_session>=? AND session<=? ORDER BY session DESC LIMIT 1').bind(today(),today()).first();
