@@ -1,7 +1,7 @@
 name: M7 personal market sync
 on:
   workflow_run:
-    workflows: ['AI paper portfolio', 'Daily close update', 'Market monitor | complete Taiwan market data']
+    workflows: ['AI paper portfolio', 'Daily close update', 'Publish M7 strength ranking']
     types: [completed]
     branches: [main]
   workflow_dispatch:
@@ -124,16 +124,26 @@ jobs:
           await run(close);
           JS
           rm personal/close_evidence.json
+      - name: Check strategy readiness independently of close settlement
+        id: strategy_ready
+        if: ${{ success() && !(github.event_name == 'workflow_dispatch' && inputs.close_only) && (github.event_name != 'workflow_run' || (github.event.workflow_run.name == 'AI paper portfolio' && github.event.workflow_run.conclusion == 'success')) }}
+        run: |
+          python - <<'PY'
+          import json,os
+          d=os.environ['PERSONAL_CLOSE_SESSION']
+          t=json.load(open('data/stock_trend.json'))
+          m=json.load(open('data/market_monitor.json'))
+          p=json.load(open('data/ai_m7_live.json'))
+          latest=max((x['date'] for x in m['raw'] if x.get('index')),default='')
+          ready=t.get('as_of_date')==latest==p.get('next_decision',{}).get('signal_date')==d
+          print('PERSONAL_STRATEGY_READY',d,ready)
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:f.write('ready='+str(ready).lower()+'\n')
+          PY
       - name: Validate shared completed snapshot without personal records
         id: signal_validation
-        if: ${{ !cancelled() && !(github.event_name == 'workflow_dispatch' && inputs.close_only) }}
-        continue-on-error: true
+        if: steps.strategy_ready.outputs.ready == 'true'
         run: |
-          export M7_END=$(python -c "import json;print(json.load(open('data/stock_trend.json'))['as_of_date'])")
-          if [ "$M7_END" != "$PERSONAL_CLOSE_SESSION" ]; then
-            echo "SKIP_STALE_STRATEGY $M7_END expected $PERSONAL_CLOSE_SESSION; independent close already imported"
-            exit 78
-          fi
+          export M7_END="$PERSONAL_CLOSE_SESSION"
           node research/export_j1_fz14_signals.cjs
           python personal/export_signal.py
           node --test personal/*.test.mjs
