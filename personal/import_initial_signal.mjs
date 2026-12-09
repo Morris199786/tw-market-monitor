@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import {createHash,randomBytes} from 'node:crypto';
 import {validateSignal} from './ingest.mjs';
 import {nextTradingDay} from './calendar.mjs';
 // Import only a validated completed snapshot, never overwrite an existing signal.
@@ -34,7 +35,27 @@ if(rows[0].payload!==payload){
  }else{
  delete legacy.cash_model;
  for(const v of Object.values(legacy.stocks))delete v.ma20;
- if(stored.cash_model||JSON.stringify(stored)!==JSON.stringify(legacy))throw Error('Immutable signal conflict');
+ if(stored.cash_model||JSON.stringify(stored)!==JSON.stringify(legacy)){
+  const keys=o=>Object.keys(o||{}).sort().join(',');
+  const membershipChanged=keys(stored.stocks)!==keys(signal.stocks)||keys(stored.margin_stocks)!==keys(signal.margin_stocks);
+  if(!membershipChanged||execution<=today||stored.date!==signal.date||stored.cash_model!==signal.cash_model||stored.margin_model!==signal.margin_model||JSON.stringify(stored.scores)!==JSON.stringify(signal.scores)||JSON.stringify(stored.score_dates)!==JSON.stringify(signal.score_dates))throw Error('Immutable signal conflict');
+  for(const field of ['stocks','margin_stocks'])for(const [k,v] of Object.entries(stored[field]||{})){const n=signal[field]?.[k];if(n&&Math.abs(v.close-n.close)>.011)throw Error('Correction price basis changed');}
+  const id=createHash('sha256').update(payload).digest('hex'),nonce=randomBytes(32).toString('hex'),hash=createHash('sha256').update(nonce).digest('hex');
+  await query("CREATE TABLE IF NOT EXISTS signal_corrections(id TEXT PRIMARY KEY,session TEXT NOT NULL,execution_session TEXT NOT NULL,old_payload TEXT NOT NULL,new_payload TEXT NOT NULL,token_hash TEXT NOT NULL,status TEXT NOT NULL DEFAULT 'pending',created_at TEXT DEFAULT CURRENT_TIMESTAMP,applied_at TEXT)");
+  await query("CREATE TABLE IF NOT EXISTS correction_plans(correction_id TEXT NOT NULL,account_id TEXT NOT NULL,plan_id TEXT NOT NULL,old_payload TEXT NOT NULL,new_payload TEXT NOT NULL,retry_key TEXT NOT NULL UNIQUE,status TEXT NOT NULL,PRIMARY KEY(correction_id,account_id))");
+  await query("INSERT INTO signal_corrections(id,session,execution_session,old_payload,new_payload,token_hash) VALUES(?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET token_hash=excluded.token_hash WHERE status='pending'",[id,signal.date,execution,rows[0].payload,payload,hash]);
+  console.log('CORRECTION_QUEUED',signal.date,execution,Object.keys(stored.stocks).length,Object.keys(signal.stocks).length);
+  // The worker holds the existing LINE credential. Only a one-use nonce authorizes processing this exact queued correction.
+  try{
+   const sub=await cf('/workers/subdomain');
+   if(!/^[a-z0-9-]+$/.test(sub?.subdomain||''))throw Error('worker subdomain unavailable');
+   const response=await fetch('https://m7-personal.'+sub.subdomain+'.workers.dev/internal/strategy-correction',{method:'POST',headers:{authorization:'Bearer '+nonce,'content-type':'application/json'},body:JSON.stringify({id})});
+   if(!response.ok)throw Error('worker correction HTTP '+response.status);
+   const result=await response.json();console.log('CORRECTION_WORKER_RESULT',JSON.stringify(result));
+   if(result.status!=='applied'&&result.status!=='already_applied')throw Error('correction not applied');
+  }catch(e){console.log('CORRECTION_PENDING_WORKER',e.message);}
+  process.exit(0);
+ }
  if(signal.cash_model!=='F-H2.5')throw Error('Missing F-H2.5 signal');
  await query('UPDATE signals SET payload=? WHERE session=? AND execution_session=? AND payload=?',[payload,signal.date,execution,rows[0].payload]);
  const verified=(await query('SELECT payload FROM signals WHERE session=? AND execution_session=?',[signal.date,execution])).results;

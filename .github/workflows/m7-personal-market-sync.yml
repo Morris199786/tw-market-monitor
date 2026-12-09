@@ -1,7 +1,7 @@
 name: M7 personal market sync
 on:
   workflow_run:
-    workflows: ['AI paper portfolio', 'Daily close update', 'Publish M7 strength ranking']
+    workflows: ['AI paper portfolio', 'Daily close update', 'Publish M7 strength ranking', 'Deploy VC-P2 personal worker']
     types: [completed]
     branches: [main]
   workflow_dispatch:
@@ -126,7 +126,7 @@ jobs:
           rm personal/close_evidence.json
       - name: Check strategy readiness independently of close settlement
         id: strategy_ready
-        if: ${{ success() && !(github.event_name == 'workflow_dispatch' && inputs.close_only) && (github.event_name != 'workflow_run' || (github.event.workflow_run.name == 'AI paper portfolio' && github.event.workflow_run.conclusion == 'success')) }}
+        if: ${{ success() && !(github.event_name == 'workflow_dispatch' && inputs.close_only) && (github.event_name != 'workflow_run' || ((github.event.workflow_run.name == 'AI paper portfolio' || github.event.workflow_run.name == 'Deploy VC-P2 personal worker') && github.event.workflow_run.conclusion == 'success')) }}
         run: |
           python - <<'PY'
           import json,os
