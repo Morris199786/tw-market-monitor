@@ -1,13 +1,52 @@
 {
-  "updated_at": "2026-12-09T16:05+08:00",
+  "updated_at": "2026-12-09T16:38+08:00",
   "monitor_start_date": "2026-09-26",
   "filter_version": "2026-11-23-v42-mops-blocks-and-corrections",
   "source_mode": "MOPS daily broad primary + direct self-report keyword + official feed ticker company-rescue additive fallback; Telegram only",
   "diagnostics": {
-    "candidate_count": 487,
+    "candidate_count": 490,
     "parsed_count": 222,
-    "parse_failed_count": 237,
+    "parse_failed_count": 240,
     "parse_failed": [
+      {
+        "ticker": "6164",
+        "name": "華興",
+        "publish_date": "2026-12-09",
+        "publish_time": "16:23:25",
+        "subject": "6164 華興 115/12/09 16:23:25 公告本公司115年11月份合併自結損益(更正)",
+        "source": "mops_ajax",
+        "source_error": "https://mopsov.twse.com.tw:detail_validation_failed;https://mops.twse.com.tw:detail_validation_failed",
+        "eps_parse_status": "unrecognized_layout",
+        "eps_parse_reason": "eps_label_not_found",
+        "monthly_eps": null,
+        "quarter_eps": null
+      },
+      {
+        "ticker": "9941",
+        "name": "裕融",
+        "publish_date": "2026-12-09",
+        "publish_time": "16:15:23",
+        "subject": "9941 裕融 115/12/09 16:15:23 公告本公司115年11月自結合併損益",
+        "source": "mops_ajax",
+        "source_error": "",
+        "eps_parse_status": "failed",
+        "eps_parse_reason": "eps_values_not_parsed",
+        "monthly_eps": null,
+        "quarter_eps": null
+      },
+      {
+        "ticker": "6164",
+        "name": "華興",
+        "publish_date": "2026-12-09",
+        "publish_time": "16:12:14",
+        "subject": "6164 華興 115/12/09 16:12:14 公告本公司115年10月份合併自結損益",
+        "source": "mops_ajax",
+        "source_error": "https://mopsov.twse.com.tw:detail_validation_failed;https://mops.twse.com.tw:detail_validation_failed",
+        "eps_parse_status": "unrecognized_layout",
+        "eps_parse_reason": "eps_label_not_found",
+        "monthly_eps": null,
+        "quarter_eps": null
+      },
       {
         "ticker": "2845",
         "name": "遠東銀",
@@ -3094,47 +3133,29 @@
   "source_status": {
     "mops": {
       "ok": true,
-      "rows": 3,
-      "self_reports": 3,
+      "rows": 13,
+      "self_reports": 10,
       "debug": [
         {
           "mode": "daily_broad",
           "base": "https://mopsov.twse.com.tw",
           "payload": 1,
-          "error": "ConnectionError(MaxRetryError('HTTPSConnectionPool(host=\\'mopsov.twse.com.tw\\', port=443): Max retries exceeded with url: /mops/web/ajax_t05st01 (Caused by NameResolutionError(\"HTTPSConnection(host=\\'mopsov.twse.com.tw\\', port=443): Failed to resolve \\'mopsov.twse.com.tw\\' ([Errno -5] No address associated with hostname)\"))'))"
-        },
-        {
-          "mode": "daily_broad",
-          "base": "https://mopsov.twse.com.tw",
-          "payload": 2,
-          "error": "ConnectionError(MaxRetryError('HTTPSConnectionPool(host=\\'mopsov.twse.com.tw\\', port=443): Max retries exceeded with url: /mops/web/ajax_t05st01 (Caused by NameResolutionError(\"HTTPSConnection(host=\\'mopsov.twse.com.tw\\', port=443): Failed to resolve \\'mopsov.twse.com.tw\\' ([Errno -5] No address associated with hostname)\"))'))"
-        },
-        {
-          "mode": "daily_broad",
-          "base": "https://mops.twse.com.tw",
-          "payload": 1,
-          "rows": 0,
-          "hits": 0
-        },
-        {
-          "mode": "daily_broad",
-          "base": "https://mops.twse.com.tw",
-          "payload": 2,
-          "error": "ConnectionError(ProtocolError('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer')))"
+          "rows": 120,
+          "hits": 13
         },
         {
           "mode": "direct_self_report_keyword",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自行結算",
-          "rows": 91,
-          "hits": 3
+          "rows": 120,
+          "hits": 6
         },
         {
           "mode": "direct_self_report_keyword",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自行結算損益",
-          "rows": 91,
-          "hits": 3
+          "rows": 120,
+          "hits": 6
         },
         {
           "mode": "openapi_rescue_pool",
@@ -3155,7 +3176,7 @@
         {
           "mode": "company_rescue",
           "ticker": "1103",
-          "base": "https://mopsov.twse.com.tw",
+          "base": "https://mops.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3316,7 +3337,7 @@
           "mode": "company_rescue",
           "ticker": "2408",
           "base": "https://mopsov.twse.com.tw",
-          "rows": 0,
+          "rows": 3,
           "hits": 0,
           "error": ""
         },
@@ -3847,7 +3868,23 @@
           "rescued_tickers": []
         }
       ],
-      "rejected": [],
+      "rejected": [
+        {
+          "keyword": "daily_broad",
+          "reason": "candidate_row_rejected",
+          "text": "3005 神基 115/12/09 14:11:25 新聞稿-神基十一月自結合併營收為41.63億元，年增15.00%"
+        },
+        {
+          "keyword": "daily_broad",
+          "reason": "candidate_row_rejected",
+          "text": "3032 偉訓 115/12/09 14:15:56 公告本公司115年11月份自結合併營業收入"
+        },
+        {
+          "keyword": "daily_broad",
+          "reason": "candidate_row_rejected",
+          "text": "5465 富驊 115/12/09 15:57:10 公告本公司115年11月份自結合併營業收入。"
+        }
+      ],
       "error": ""
     },
     "twse": {
