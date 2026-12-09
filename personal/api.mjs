@@ -8,6 +8,7 @@ import {taipeiClock,reportingSession,confirmClose,processPending} from './settle
 import {remainingOrders,validatePlannedFill} from './progress.mjs';
 import {isTradingDay,nextTradingDay} from './calendar.mjs';
 import {plan} from './engine.mjs';
+import {withHeldQuotes} from './held-quotes.mjs';
 import {initial,applyFill} from './ledger.mjs';
 import {valuation,performanceFlow} from './accounting.mjs';
 const json=(x,status=200)=>new Response(JSON.stringify(x),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'}});
@@ -51,7 +52,7 @@ export async function handle(req,env){
    if(!sig||!isTradingDay(sig.execution_session)||nextTradingDay(sig.session)!==sig.execution_session)throw fail('沒有已驗證的交易計畫可供測試',409);
    const saved=await db.prepare('SELECT payload FROM plans WHERE account_id=? AND execution_session=? ORDER BY revision LIMIT 1').bind(a.id,sig.execution_session).first();
    if(!saved&&(state.pending_close||state.positions.length&&state.last_close!==sig.session))throw fail('請先完成帳務結算',409);
-   const p=saved?JSON.parse(saved.payload):plan(state,JSON.parse(sig.payload));
+   const p=saved?JSON.parse(saved.payload):plan(state,await withHeldQuotes(db,state,JSON.parse(sig.payload)));
    if(a.mode==='cash'&&p.model_version!=='F-H2.5')throw fail('舊版現金計畫已鎖定，請核對既有委託及成交，禁止沿用 C6',409);
    const msg=flexMessage(a,p,sig.execution_session,env.APP_URL,{test:true});
    const result=await fetch('https://api.line.me/v2/bot/message/push',{method:'POST',headers:{authorization:'Bearer '+env.LINE_CHANNEL_ACCESS_TOKEN,'content-type':'application/json','X-Line-Retry-Key':crypto.randomUUID()},body:JSON.stringify({to:owner,messages:[msg]})});
@@ -132,7 +133,7 @@ export async function handle(req,env){
    const clock=taipeiClock(),session=reportingSession(clock),ticker=u.searchParams.get('ticker');
    if(!/^\d{4,6}$/.test(ticker||'')||!isTradingDay(session)||(u.searchParams.has('session')&&u.searchParams.get('session')!==session)||(session===clock.session&&clock.minute<540))return json({price:null,session});
    const frozen=await db.prepare('SELECT payload FROM plans WHERE account_id=? AND execution_session=? ORDER BY revision LIMIT 1').bind(id,session).first();
-   if(!frozen||!JSON.parse(frozen.payload).orders.some(o=>o.ticker===ticker))return json({price:null,session});
+   if(u.searchParams.get('manual')!=='1'&&(!frozen||!JSON.parse(frozen.payload).orders.some(o=>o.ticker===ticker)))return json({price:null,session});
    const price=await verifiedOpening(ticker,session,clock.session);
    return json({price:price?.price??null,session,source:price?.source??null});
   }
@@ -178,7 +179,7 @@ export async function handle(req,env){
    const b=await body(req);if(!validId(b.requestId)||!validId(b.targetId)||b.revision!==a.revision)throw fail('帳戶已變更，請重新整理',409);
    const session=reportingSession(taipeiClock());if(!isTradingDay(session)||b.session!==session)throw fail('回報交易日已變更，請更新後修改',409);
    const frozen=await db.prepare('SELECT payload FROM plans WHERE account_id=? AND execution_session=? ORDER BY revision LIMIT 1').bind(id,session).first();
-   if(!frozen&&!state.editDay?.events.some(e=>e.id===b.targetId&&e.fill?.source==='manual_sell'))throw fail('找不到原始交易計畫',409);
+   if(!frozen&&!state.editDay?.events.some(e=>e.id===b.targetId&&['manual_sell','manual_buy'].includes(e.fill?.source)))throw fail('找不到原始交易計畫',409);
    let result;try{result=revise(state,session,b.targetId,b.fill,frozen?JSON.parse(frozen.payload):{orders:[]})}catch(e){throw fail(e.message,409)}
    if(b.preview===true)return json(result.preview);
    const next=result.next;
@@ -202,7 +203,7 @@ export async function handle(req,env){
    // Preview before the execution session. Freeze on the first trading-day request.
    if(state.pending_close||state.positions.length&&state.last_close!==s.session)throw fail('請先完成最近交易日帳務結算，避免使用過時持股產生新計畫',409);
    if(saved)return json(await lockedResult(db,a,saved,s.execution_session));
-   const p=plan(state,JSON.parse(s.payload));
+   const p=plan(state,await withHeldQuotes(db,state,JSON.parse(s.payload)));
    if(today()===s.execution_session){
     await db.prepare('INSERT INTO plans(id,account_id,session,execution_session,revision,payload) SELECT ?,id,?,?,revision,? FROM accounts WHERE id=? AND owner=? AND revision=? AND NOT EXISTS(SELECT 1 FROM plans WHERE account_id=? AND execution_session=?)').bind(crypto.randomUUID(),s.session,s.execution_session,JSON.stringify(p),id,owner,a.revision,id,s.execution_session).run();
     const frozen=await db.prepare('SELECT * FROM plans WHERE account_id=? AND execution_session=? ORDER BY revision LIMIT 1').bind(id,s.execution_session).first();
@@ -232,7 +233,10 @@ export async function handle(req,env){
     if(state.last_close&&state.last_close>=session)throw fail('今日已結算，不可再新增成交',409);
     if(b.fill?.session!==session||!isTradingDay(session))throw fail('僅能回報當日交易日實際成交');
     const frozen=await db.prepare('SELECT id,payload FROM plans WHERE account_id=? AND execution_session=? ORDER BY revision LIMIT 1').bind(id,session).first();
-    if(b.fill.source==='manual_sell'){
+    if(b.fill.source==='manual_buy'){
+     if(b.fill.side!=='buy'||a.tracking!=='manual'||!/^\d{4,6}$/.test(b.fill.ticker)||!Number.isSafeInteger(b.fill.shares)||b.fill.shares<=0)throw fail('自主買入資料不正確',409);
+     b.fill=normalizeFill(state,{...b.fill,tactical:false});planId=null;
+    }else if(b.fill.source==='manual_sell'){
      if(b.fill.side!=='sell'||a.tracking!=='manual'||!state.positions.some(p=>p.ticker===b.fill.ticker&&p.shares>=b.fill.shares)||!Number.isSafeInteger(b.fill.shares)||b.fill.shares<=0)throw fail('自主賣出須為實際持股且不得超賣',409);
      b.fill=normalizeFill(state,{...b.fill,tactical:false});planId=null;
     }else{

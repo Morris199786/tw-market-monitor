@@ -20,8 +20,9 @@ export function revise(state,session,target,fill,plan){
  if(fill===null)e.deleted=true;
  else{
   if(fill.session!==session)throw Error('不可修改成交日期');
+  if(before.source==='manual_buy'&&(fill.side!=='buy'||fill.ticker!==before.ticker))throw Error('自主買入僅能修正原股票的張數及價格');
   if(before.source==='manual_sell'&&(fill.side!=='sell'||fill.ticker!==before.ticker))throw Error('自主賣出僅能修正原持股的張數及價格');
-  e.fill=normalizeFill({...state,costs:costs(before.costs)},{...fill,source:before.source,tactical:fill.side==='buy'&&plan.orders.some(o=>o.ticker===fill.ticker&&o.side==='buy'&&o.tactical===true)});
+  e.fill=normalizeFill({...state,costs:costs(before.costs)},{...fill,source:before.source,tactical:before.source!=='manual_buy'&&fill.side==='buy'&&plan.orders.some(o=>o.ticker===fill.ticker&&o.side==='buy'&&o.tactical===true)});
  }
  let a=structuredClone(d.baseline);const fills=[];
  for(const x of d.events){

@@ -38,7 +38,7 @@ export function plan(account,signal){
  for(const [k,p] of positions){
   const s=stocks[k];
   if((s.signal_close??s.close)<(p.signal_entry_adjusted??p.entry_adjusted)*.85){stopped.add(k);continue}
-  if(fh25){const dates=signal.score_dates||[],age=dates.indexOf(signal.date)-dates.indexOf(p.entry_date)+1;const close=s.signal_close??s.close,entry=p.signal_entry_adjusted??p.entry_adjusted;if(dates.includes(p.entry_date)&&age>=1&&age<=5&&close<entry*.90){if(!Number.isFinite(s.ma20))throw Error("F-H2.5 missing adjusted MA20");if(close<s.ma20){stopped.add(k);earlyStopped.add(k);continue}}}
+  if(fh25&&!s.manualOutside){const dates=signal.score_dates||[],age=dates.indexOf(signal.date)-dates.indexOf(p.entry_date)+1;const close=s.signal_close??s.close,entry=p.signal_entry_adjusted??p.entry_adjusted;if(dates.includes(p.entry_date)&&age>=1&&age<=5&&close<entry*.90){if(!Number.isFinite(s.ma20))throw Error("F-H2.5 missing adjusted MA20");if(close<s.ma20){stopped.add(k);earlyStopped.add(k);continue}}}
   if(p.tactical===true){extras.add(k);continue}
   if(ranked.slice(0,5).includes(k)||(s.valid===true&&s.near_high>=.775&&s.relative15===true))keep.push(k);
  }
