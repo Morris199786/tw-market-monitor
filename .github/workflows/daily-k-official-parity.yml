@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: ['research/daily-k-official-parity-20261209']
-    paths: ['.github/workflows/daily-k-official-parity.yml', 'scripts/stock_trend_history.py', 'scripts/update_daily_k.py']
+    paths: ['.github/workflows/daily-k-official-parity.yml', 'scripts/stock_trend_history.py', 'scripts/update_daily_k.py', 'scripts/reconcile_official_daily_k.py']
 permissions:
   contents: read
 jobs:
@@ -108,3 +108,24 @@ jobs:
                           if str(row[0]).strip() in ('1259','1565','1569','1595'):
                               print('ENDPOINT_ROW',d,label,json.dumps(row,ensure_ascii=False))
           PY
+      - name: Reconcile verified candles in isolated checkout and prove idempotence
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          from reconcile_official_daily_k import reconcile
+          from update_daily_k import merge_bars
+          a=reconcile(30,False)
+          b=reconcile(30,True)
+          assert a['stats']==b['stats']
+          assert a['quarantined']==b['quarantined']
+          c=reconcile(30,False)
+          assert c['changed_stocks']==0,c
+          assert b['stats'].get('missing_repaired',0)>0
+          assert b['stats'].get('volume_repaired',0)>0
+          bar=dict(time='2026-12-08',open=100,high=105,low=99,close=104,volume=12345,source='TWSE')
+          yahoo={k:v for k,v in bar.items() if k!='source'}
+          yahoo['volume']=100
+          assert merge_bars({'bars':[bar]},[yahoo],[])==[bar]
+          print('DAILY_K_REPAIR_IDEMPOTENCE_OK',b['stats'])
+          PY
+          python -m py_compile scripts/reconcile_official_daily_k.py scripts/update_daily_k.py scripts/stock_trend_history.py
+          git diff --stat -- data/daily_k/ | tail -1
