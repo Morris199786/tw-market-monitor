@@ -4,15 +4,13 @@ on:
     workflows: ['AI paper portfolio', 'Daily close update', 'Market monitor | complete Taiwan market data']
     types: [completed]
     branches: [main]
-  schedule:
-    # Taiwan 14:30, 15:00, 15:30, 16:00: close evidence only, independent of strategy.
-    - cron: '30 6,7 * * 1-5'
-    - cron: '0 7,8 * * 1-5'
-    - cron: '0 9,11,13,15 * * 1-5'
-    - cron: '0 16 * * 1-5'
-    - cron: '0 22 * * 0-4'
-    - cron: '0 0 * * 1-5'
   workflow_dispatch:
+    inputs:
+      close_only:
+        description: 'Update official closing prices only; skip strategy synchronization'
+        type: boolean
+        required: false
+        default: false
   push:
     branches: [main]
     paths:
@@ -128,7 +126,7 @@ jobs:
           rm personal/close_evidence.json
       - name: Validate shared completed snapshot without personal records
         id: signal_validation
-        if: ${{ !cancelled() && !(github.event_name == 'schedule' && (github.event.schedule == '30 6,7 * * 1-5' || github.event.schedule == '0 7,8 * * 1-5')) }}
+        if: ${{ !cancelled() && !(github.event_name == 'workflow_dispatch' && inputs.close_only) }}
         continue-on-error: true
         run: |
           export M7_END=$(python -c "import json;print(json.load(open('data/stock_trend.json'))['as_of_date'])")
