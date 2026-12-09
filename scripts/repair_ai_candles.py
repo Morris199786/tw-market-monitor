@@ -90,11 +90,19 @@ def main():
     candidates = {t:m for t,m in master.items() if t in universe
                   and ordinary_ticker(t) and m.get('market') in ('twse','tpex')
                   and t in window[-1][1]}
+    from reconcile_official_daily_k import reconcile
+    result = reconcile(30, True)
+    quarantined = result['quarantined']
     pending = {}
     for ticker, meta in candidates.items():
         obj, bars = load_bars(ticker)
         quotes = {d:s[ticker] for d,s in window if ticker in s}
         missing, mismatch = check(bars, quotes)
+        if ticker in quarantined:
+            continue
+        # Canonical official rows are handled by reconcile, never by Yahoo.
+        missing = [d for d in missing if d < result['from']]
+        mismatch = [d for d in mismatch if d < result['from'] and bars[d].get('source') not in ('TWSE','TPEx')]
         if missing or mismatch:
             pending[ticker] = (meta, obj, bars, quotes, missing, mismatch)
     print(f'AI shared daily K: {len(candidates)} candidates, {len(pending)} need repair', flush=True)
@@ -128,7 +136,7 @@ def main():
             if error: errors[f'{market}:{date}'] = error
 
     stats = {'twse':Counter(), 'tpex':Counter()}
-    unresolved = {}
+    unresolved = {t:{'market':master[t]['market'],'missing':[], 'price_mismatch':q['dates'],'reason':q['reason']} for t,q in quarantined.items() if t in candidates}
     for ticker, (meta, obj, old, quotes, missing, mismatch) in pending.items():
         market = meta['market']
         merged = dict(old)
