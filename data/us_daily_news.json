@@ -1,6 +1,77 @@
 {
   "reports": [
     {
+      "date": "2026-12-09",
+      "session": "pre",
+      "updated_at": "2026-12-09T13:00:12Z",
+      "events": [
+        {
+          "dedup_key": "2026-12-08-doj-megaspeed-indictment",
+          "tickers": [
+            "NVDA",
+            "SMCI"
+          ],
+          "sector": "AI運算／伺服器",
+          "kind": "出口管制起訴",
+          "impact": "利空風險",
+          "title": "美國司法部追加起訴Megaspeed相關晶片轉運案",
+          "analysis": "12/8美國司法部公開追加起訴書，指控Shuwei Shao與另外兩名被告涉嫌將搭載NVIDIA晶片的伺服器違規轉運至中國。Reuters報導案件涉及逾25億美元Super Micro伺服器。這是先前調查的新增司法進展，而非新增銷售。Megaspeed本身未被起訴，相關指控尚待法院裁決。基本面風險在於海外客戶審查、出口合規成本及交付時程；目前沒有確認NVDA或SMCI新增砍單或財測下修。",
+          "sources": [
+            {
+              "title": "12/8 美國司法部",
+              "url": "https://www.justice.gov/opa/pr/three-defendants-charged-superseding-indictment-conspiring-divert-us-technology-china"
+            },
+            {
+              "title": "12/8 Reuters",
+              "url": "https://www.reuters.com/technology/three-people-charged-with-conspiring-divert-nvidia-technology-china-justice-2026-12-08/"
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-08-snps-q4",
+          "tickers": [
+            "SNPS"
+          ],
+          "sector": "半導體設計軟體",
+          "kind": "財報財測",
+          "impact": "利多",
+          "title": "Synopsys在手訂單增逾30億美元，FY2027營收指引111至112億美元",
+          "analysis": "12/8盤後Synopsys公布FY2026 Q4營收26.12億美元，去年同期22.55億，年增15.8%；全年97.74億美元，超過原指引上限。期末在手訂單約140億美元，季增逾30億。FY2027 Q1營收指引28.25至28.75億美元，中值年增約18%；全年111至112億美元，與先前投資人日指引一致，並非再次上修。全年非GAAP營業利益率目標44%，自由現金流約31億美元。基本面：在手訂單擴大支持EDA、IP及模擬工具收入能見度，但合併業務、認列時程與出口限制影響仍須區分，不能直接推論晶圓設備新增訂單。",
+          "charts": [
+            {
+              "type": "bar",
+              "orientation": "horizontal",
+              "title": "Synopsys第四季營收",
+              "unit": "億美元",
+              "points": [
+                {
+                  "label": "FY2025 Q4",
+                  "value": 22.55
+                },
+                {
+                  "label": "FY2026 Q4",
+                  "value": 26.12
+                }
+              ]
+            }
+          ],
+          "sources": [
+            {
+              "title": "12/8 Synopsys官方財報",
+              "url": "https://investor.synopsys.com/news/news-details/2026/Synopsys-Posts-Financial-Results-for-Fourth-Quarter-and-Fiscal-Year-2026/default.aspx"
+            },
+            {
+              "title": "12/8 SEC財報附件",
+              "url": "https://www.sec.gov/Archives/edgar/data/883241/000119312526491035/d165275dex991.htm"
+            }
+          ]
+        }
+      ],
+      "coverage": {
+        "limitations": "已讀config及前場，批次搜尋市場、晶片、資安、光通訊、電力及其他產業；未完成逐檔會議與全標的行情反查。NET Barclays 12/9會議尚未舉行。"
+      }
+    },
+    {
       "date": "2026-12-08",
       "session": "pre",
       "updated_at": "2026-12-08T12:59:13Z",
@@ -2060,6 +2131,8 @@
     "2026-12-07-bkv-sm",
     "2026-12-08-aixtron-renesas-gan",
     "2026-12-07-qubt-pacsci",
-    "2026-12-07-tol-q4"
+    "2026-12-07-tol-q4",
+    "2026-12-08-doj-megaspeed-indictment",
+    "2026-12-08-snps-q4"
   ]
 }
