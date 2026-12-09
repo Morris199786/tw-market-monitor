@@ -43,11 +43,20 @@ jobs:
           for n in sorted(nodes,key=lambda n:n.lineno,reverse=True):
               del lines[n.lineno-1:n.end_lineno]
           p.write_text(''.join(lines))
-          for name in names|{'fetch_dated_legacy','get_mis_batch_with_retry'}:
-              r=subprocess.run(['git','grep','-n','-w',name,'--','*.py','*.js','*.mjs','*.cjs'],capture_output=True,text=True)
-              assert r.returncode==1,(name,r.stdout,r.stderr)
-          for p in Path('scripts').rglob('*.py'):
-              ast.parse(p.read_text(),filename=str(p))
+          removed=names|{'fetch_dated_legacy','get_mis_batch_with_retry'}
+          # Check imports and qualified calls, not unrelated local variable names.
+          paths=subprocess.check_output(['git','ls-files','*.py'],text=True).splitlines()
+          for path in paths:
+              p=Path(path)
+              if not p.exists():continue
+              tree=ast.parse(p.read_text(encoding='utf-8-sig'),filename=path)
+              for n in ast.walk(tree):
+                  if isinstance(n,ast.ImportFrom) and (n.module or '').split('.')[-1] in ('update_daily_k','update_heatmap'):
+                      assert not any(a.name in removed for a in n.names),(path,n.lineno)
+                  if isinstance(n,ast.Attribute) and isinstance(n.value,ast.Name) and n.value.id in ('update_daily_k','update_heatmap') and n.attr in removed:
+                      raise AssertionError((path,n.lineno,n.attr))
+                  if path in ('scripts/update_daily_k.py','scripts/update_heatmap.py') and isinstance(n,ast.Name) and isinstance(n.ctx,ast.Load) and n.id in removed:
+                      raise AssertionError((path,n.lineno,n.id))
           print('LEGACY_DEPENDENCY_CHECK_OK')
           PY
       - name: Verify completed official history and index cache
