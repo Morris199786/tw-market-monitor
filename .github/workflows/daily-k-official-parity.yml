@@ -1,0 +1,131 @@
+name: Daily K official parity audit
+on:
+  workflow_dispatch:
+  push:
+    branches: ['research/daily-k-official-parity-20261209']
+    paths: ['.github/workflows/daily-k-official-parity.yml', 'scripts/stock_trend_history.py', 'scripts/update_daily_k.py', 'scripts/reconcile_official_daily_k.py']
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -r requirements.txt
+      - name: Refresh canonical OHLCV in isolated checkout
+        run: |
+          python -m py_compile scripts/stock_trend_history.py scripts/update_daily_k.py
+          PYTHONPATH=scripts python - <<'PY'
+          from stock_trend_history import ensure_close_history,completed_sessions
+          dates=completed_sessions(30)
+          rows=ensure_close_history(dates=dates,force_refresh=True)
+          assert len(rows)==30 and all(x.get('quote_schema')==2 for x in rows)
+          print('CANONICAL_OHLCV_V2_READY',dates[0],dates[-1],len(rows[-1]['stocks']))
+          PY
+      - name: Audit dated OHLCV, volume differences and missing bars
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          from collections import Counter
+          from datetime import datetime
+          from concurrent.futures import ThreadPoolExecutor
+          from pathlib import Path
+          import json, math
+          from update_daily_k import fetch_dated, valid_bar, TZ
+          from sources import ROOT,load_json
+          now=datetime.now(TZ)
+          root=ROOT/'data'
+          paths=sorted((root/'history/stock-trend-market').glob('*.json'))[-30:]
+          master=load_json(root/'master.json',{})['stocks']
+          sectors=load_json(root/'sectors.json',{})['sectors']
+          tracked={str(s['ticker']) for sec in sectors for s in sec['stocks']}
+          files={p.stem:load_json(p,{}) for p in (root/'daily_k').glob('*.json') if p.stem in master}
+          histories={t:{b['time']:b for b in v.get('bars',[]) if valid_bar(b)} for t,v in files.items()}
+          keys=set(histories)|tracked
+          total=Counter(); examples={}; failed=[]
+          for p in paths:
+              d=p.stem; canonical=load_json(p,{})['stocks']
+              with ThreadPoolExecutor(max_workers=2) as pool:
+                  futures={m:pool.submit(fetch_dated,m,d,now) for m in ('twse','tpex')}
+                  feeds={}
+                  for m,f in futures.items():
+                      try:
+                          q=f.result()
+                          assert len(q)>=(500 if m=='twse' else 300)
+                          feeds[m]=q
+                      except Exception as e: failed.append([d,m,str(e)])
+              day=Counter()
+              def note(k,t,*v):
+                  day[k]+=1
+                  if len(examples.setdefault(k,[]))<8: examples[k].append([d,t,*v])
+              for t in sorted(keys):
+                  q=canonical.get(t)
+                  if not q or q['market'] not in feeds: continue
+                  o=feeds[q['market']].get(t)
+                  b=histories.get(t,{}).get(d)
+                  if not o:
+                      note('no_official_ohlcv',t,q.get('price'),q.get('volume'))
+                      if q.get('volume',0)>0: note('positive_volume_no_ohlcv',t)
+                      continue
+                  if not math.isclose(o['close'],q['price'],abs_tol=.0001) or o['volume']!=q['volume']:
+                      note('official_vs_canonical_conflict',t,o['close'],q['price'],o['volume'],q['volume'])
+                      continue
+                  if not b:
+                      note('verified_missing_bar',t,o['volume'])
+                      if t in tracked: note('tracked_missing_bar',t)
+                      continue
+                  day['compared']+=1
+                  if b['volume']!=o['volume']:
+                      note('verified_volume_difference',t,b['volume'],o['volume'],b.get('source'))
+                      if t in tracked: note('tracked_volume_difference',t)
+                  if any(not math.isclose(b[k],o[k],rel_tol=1e-8,abs_tol=.0001) for k in ('open','high','low','close')):
+                      note('ohlc_difference',t,[b[k] for k in ('open','high','low','close')],[o[k] for k in ('open','high','low','close')])
+              total.update(day)
+              print('DAILY_K_DAY',d,json.dumps(dict(day)))
+          print('DAILY_K_AUDIT',json.dumps(dict(totals=total,examples=examples,failed=failed,files=len(files),tracked=len(tracked)),ensure_ascii=False))
+          assert not failed,failed
+          assert total['compared']>0
+          assert total['official_vs_canonical_conflict']==0,total
+          PY
+      - name: Verify endpoint scope and prepare safe repair preview
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          from collections import Counter
+          from datetime import datetime
+          from sources import ROOT,load_json,get_json
+          from stock_trend_history import dated_quote_table
+          from update_daily_k import fetch_dated,TZ,valid_bar
+          import json,math
+          now=datetime.now(TZ)
+          for d in ('2026-10-28','2026-11-17','2026-12-08'):
+              urls=[('otc_EW','https://www.tpex.org.tw/www/zh-tw/afterTrading/otc',{'type':'EW'}),('dailyQuotes','https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes',{'id':''})]
+              for label,url,extra in urls:
+                  p=get_json(url,params={'date':d.replace('-','/'),'response':'json',**extra},timeout=45,tries=3)
+                  print('ENDPOINT_SCHEMA',d,label,json.dumps({k:p.get(k) for k in ('date','reportDate','title','stat')},ensure_ascii=False))
+                  for tab in p.get('tables',[]):
+                      print('ENDPOINT_TABLE',label,json.dumps({k:tab.get(k) for k in ('title','fields','notes')},ensure_ascii=False),len(tab.get('data',[])))
+                      for row in tab.get('data',[]):
+                          if str(row[0]).strip() in ('1259','1565','1569','1595'):
+                              print('ENDPOINT_ROW',d,label,json.dumps(row,ensure_ascii=False))
+          PY
+      - name: Reconcile verified candles in isolated checkout and prove idempotence
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          from reconcile_official_daily_k import reconcile
+          from update_daily_k import merge_bars
+          a=reconcile(30,False)
+          b=reconcile(30,True)
+          assert a['stats']==b['stats']
+          assert a['quarantined']==b['quarantined']
+          c=reconcile(30,False)
+          assert c['changed_stocks']==0,c
+          assert b['stats'].get('missing_repaired',0)>0
+          assert b['stats'].get('volume_repaired',0)>0
+          bar=dict(time='2026-12-08',open=100,high=105,low=99,close=104,volume=12345,source='TWSE')
+          yahoo={k:v for k,v in bar.items() if k!='source'}
+          yahoo['volume']=100
+          assert merge_bars({'bars':[bar]},[yahoo],[])==[bar]
+          print('DAILY_K_REPAIR_IDEMPOTENCE_OK',b['stats'])
+          PY
+          python -m py_compile scripts/reconcile_official_daily_k.py scripts/update_daily_k.py scripts/stock_trend_history.py
+          git diff --stat -- data/daily_k/ | tail -1
