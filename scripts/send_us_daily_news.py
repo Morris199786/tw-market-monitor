@@ -20,7 +20,13 @@ def main():
     current=validate(json.loads(pathlib.Path('data/us_daily_news.json').read_text()))
     before=read(os.environ.get('NEWS_BEFORE',''))
     old={key(r) for r in before['reports']}
-    new=[r for r in current['reports'] if key(r) not in old]
+    old_reports={key(r):r for r in before['reports']}
+    target=os.environ.get('NEWS_TARGET','').strip()
+    if target:
+        new=[r for r in current['reports'] if '/'.join(key(r))==target]
+        if len(new)!=1: raise ValueError('Target report not found')
+    else:
+        new=[r for r in current['reports'] if key(r) not in old or r['events']!=old_reports[key(r)]['events']]
     if not new: print('No new report'); return
     if len(new)!=1: raise ValueError('Expected one new session per commit')
     r=new[0]; label='盤前' if r['session']=='pre' else '盤後'
@@ -32,7 +38,9 @@ def main():
         body=json.dumps({'chat_id':os.environ['TELEGRAM_CHAT_ID'],'text':msg,'parse_mode':'HTML','link_preview_options':{'is_disabled':True}}).encode()
         req=urllib.request.Request(f'https://api.telegram.org/bot{token}/sendMessage',data=body,headers={'Content-Type':'application/json'})
         with urllib.request.urlopen(req,timeout=30) as response:
-            if not json.load(response).get('ok'): raise RuntimeError('Telegram rejected message')
+            result=json.load(response)
+            if not result.get('ok'): raise RuntimeError('Telegram rejected message')
+            print('Telegram sent message_id:',result.get('result',{}).get('message_id'))
 
 def format_messages(r,label):
     esc=html.escape
