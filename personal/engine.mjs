@@ -51,6 +51,10 @@ export function plan(account,signal){
  const core=new Set(desired);
  for(const k of core)extras.delete(k);
  for(const k of [...extras]){const s=stocks[k];if(defensive||stopped.has(k)||!(ranked.slice(0,5).includes(k)||(s.valid===true&&s.near_high>=.775&&s.relative15===true))){extras.delete(k);tacticalExit.add(k)}else desired.add(k)}
+ const overflow=new Set(keep.slice(5));
+ const rankText=k=>rank.has(k)?rank.get(k)+1:null;
+ const holdValue=k=>Number.isFinite(stocks[k]?.hold_score)?stocks[k].hold_score:null;
+ const exitDetail=(k,reason)=>{const p=positions.get(k),v=stocks[k],d={code:reason};if(reason==="exit"){if(overflow.has(k)){d.code=full?"core_overflow_score":"core_overflow_legacy";d.count=keep.length;d.hold_score=holdValue(k)}else if(tacticalExit.has(k)&&defensive)d.code="defensive_exit";else{d.code="hold_failed";d.data_valid=v.valid===true;d.near_high=Number.isFinite(v.near_high)?v.near_high:null;d.relative15=v.relative15===true}}else if(reason==="core_reserve"||reason==="tactical_trim"){d.ordering=full?"full_score":mode==="cash"?"oldest":"entry_rank";d.hold_score=holdValue(k)}else if(reason==="stop"||reason==="early_exit"){d.loss_pct=((v.signal_close??v.close)/(p.signal_entry_adjusted??p.entry_adjusted)-1)*100;}return d;};
  const mv=()=>[...positions.values()].reduce((s,p)=>s+p.shares*p.mark,0);
  const debt=()=>[...positions.values()].reduce((s,p)=>s+p.principal,0);
  const interest=()=>[...positions.values()].reduce((s,p)=>s+p.interest,0);
@@ -62,7 +66,7 @@ export function plan(account,signal){
   let p=positions.get(k);if(!p||q<=0||stocks[k].sellable===false)return;
   q=Math.min(q,p.shares);const f=q/p.shares,g=q*p.mark,c=fee(g),tax=g*cost.taxRate,pr=p.principal*f,it=p.interest*f;
   cash+=g-c-tax-pr-it;
-  orders.push({ticker:k,name:stocks[k].name,side:"sell",shares:q,price:p.mark,gross:g,fee:c,tax,principal:pr,interest:it,reason});
+  orders.push({ticker:k,name:stocks[k].name,side:"sell",shares:q,price:p.mark,gross:g,fee:c,tax,principal:pr,interest:it,reason,reason_detail:exitDetail(k,reason)});
   if(q===p.shares)positions.delete(k);else{p.shares-=q;p.principal-=pr;p.interest-=it;}
  };
  if(eq()<=0)throw Error("nonpositive equity");
@@ -125,6 +129,10 @@ export function plan(account,signal){
   orders.push({ticker:k,name:stocks[k].name,side:"buy",shares:q,price:p,gross:g,fee:c,tax:0,principal:g*finance,interest:0,reason:tactical?"tactical_entry":"entry",...(fh25?{limit_price:p,order_type:"day_limit",reference_price:ref}:{}),tactical});
   desired.add(k);if(tactical)extras.add(k);
  }
+ const initialCore=(account.positions||[]).filter(p=>p.tactical!==true);
+ const replaced=orders.some(o=>o.side==="sell"&&initialCore.some(p=>p.ticker===o.ticker)&&["exit","stop","early_exit"].includes(o.reason));
+ const beforeCount=(account.positions||[]).length;
+ for(const o of orders)if(o.side==="buy"){o.reason_detail={code:o.tactical?"tactical_entry":replaced?"core_replacement":"core_entry",rank:rankText(o.ticker),...(o.tactical?{before_count:beforeCount,after_count:positions.size,previous_target:previousTarget,target,recovery_age:recoveryAge}: {})};}
  const traded=new Set(orders.map(o=>o.ticker));
  const holds=[...positions].filter(([k])=>desired.has(k)&&!traded.has(k)).map(([k,p])=>({ticker:k,name:stocks[k].name,shares:p.shares,price:p.mark}));
  const unresolved=[...positions].filter(([k])=>!desired.has(k)).map(([k])=>k);
