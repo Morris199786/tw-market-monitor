@@ -4,6 +4,1145 @@
       "visualizations": [
         {
           "type": "line",
+          "title": "群聯季度營收（新台幣百萬元）",
+          "labels": [
+            "2025Q1 實績",
+            "2025Q2 實績",
+            "2025Q3 實績",
+            "2025Q4 實績",
+            "2026Q1 實績",
+            "2026Q2 實績",
+            "2026Q3 實績",
+            "2026Q4 預估",
+            "2027Q1 預估",
+            "2027Q2 預估",
+            "2027Q3 預估",
+            "2027Q4 預估"
+          ],
+          "values": [
+            13839,
+            17890,
+            18137,
+            22799,
+            40967,
+            67888,
+            86076,
+            90952,
+            89885,
+            92739,
+            93016,
+            83666
+          ],
+          "note": "2025 年第 1 季至 2026 年第 3 季為實績，其後為凱基預估。"
+        },
+        {
+          "type": "bar",
+          "title": "群聯年度 EPS 與市場共識比較（新台幣元／股）",
+          "labels": [
+            "2026 年",
+            "2027 年"
+          ],
+          "series": [
+            {
+              "name": "凱基預估",
+              "values": [
+                440.03,
+                385.78
+              ]
+            },
+            {
+              "name": "Bloomberg 市場共識",
+              "values": [
+                435.48,
+                338.21
+              ]
+            }
+          ],
+          "note": "兩年均為預估值，市場共識來自報告引用的 Bloomberg 資料。"
+        },
+        {
+          "type": "bar",
+          "title": "KV Cache 保留 30 天的儲存需求（PB）",
+          "labels": [
+            "醫學中心",
+            "大型銀行"
+          ],
+          "values": [
+            2.2,
+            6.2
+          ],
+          "note": "群聯情境估算，每類機構各以單一機構為例。"
+        },
+        {
+          "type": "bar",
+          "title": "醫療客戶導入全地端 AI 前後的撰寫時間（分鐘）",
+          "labels": [
+            "住院病歷",
+            "護理紀錄"
+          ],
+          "series": [
+            {
+              "name": "導入前",
+              "values": [
+                18,
+                15
+              ]
+            },
+            {
+              "name": "導入後",
+              "values": [
+                6,
+                5
+              ]
+            }
+          ],
+          "note": "指標醫療客戶回報的兩項工作流程。"
+        },
+        {
+          "type": "bar",
+          "title": "群聯年度現金流（新台幣百萬元）",
+          "labels": [
+            "2025 年實績",
+            "2026 年凱基預估",
+            "2027 年凱基預估"
+          ],
+          "series": [
+            {
+              "name": "營運活動之現金流量",
+              "values": [
+                1598,
+                -8526,
+                100438
+              ]
+            },
+            {
+              "name": "自由現金流",
+              "values": [
+                -1781,
+                -41475,
+                94999
+              ]
+            }
+          ],
+          "note": "自由現金流直接取自報告財務表。"
+        }
+      ],
+      "emphasis": [
+        "KV Cache 是地端 AI 的主要儲存需求",
+        "以 2027 年預估 EPS 的 7 倍本益比評價",
+        "營運活動現金流由負轉正"
+      ],
+      "date": "2026-12-09",
+      "broker": "凱基投顧",
+      "report_type": "company",
+      "title": "AI Solution Day 觀察：地端 AI 需求與群聯定位",
+      "action": "maintain",
+      "ticker": "8299",
+      "name": "群聯",
+      "rating": "增加持股",
+      "target_price_old": 2700,
+      "target_price_new": 2700,
+      "push_reason": "金融與醫療的地端部署已出現效率與成本效益，若醫學中心將推論產生的 KV Cache 保留 30 天，群聯估計須約 2.2 PB 儲存，凱基看好此類需求帶動企業級 SSD 出貨與軟體年費收入。",
+      "summary": [
+        "凱基維持群聯「增加持股」評等，12 個月目標價維持新台幣 2,700 元，以 2027 年預估 EPS 的 7 倍本益比評價，並看好地端 AI 帶動企業級 SSD 出貨與高毛利軟體收入。",
+        "金融與醫療是重視資料安全的地端 AI 主要採用者，截至本期活動，群聯 AI Data Platform 客戶近 140 家，醫療客戶回報導入全地端方案後，住院病歷與護理紀錄撰寫時間均縮短。",
+        "KV Cache 是地端 AI 的主要儲存需求，群聯估算若保留 30 天，單一醫學中心與單一大型銀行分別需要約 2.2 PB 與 6.2 PB 儲存。",
+        "群聯以 aiDAPTIV+ 將 NAND 用作 GPU 記憶體延伸，並以整合算力、模型與資料權限的平台搭配軟體年費及企業級 SSD 出貨。",
+        "凱基本期維持財測，預估群聯 2027 年營收新台幣 359,306 百萬元、較 2026 年預估成長 25.7%，但 EPS 由新台幣 440.03 元降至 385.78 元，年減 12.3%。"
+      ],
+      "key_points": [
+        "指標醫療客戶回報，導入全地端 AI 後，每次住院病歷撰寫由 18 分鐘縮至約 6 分鐘，護理紀錄由 15 分鐘縮至 5 分鐘，相較雲端方案每年可節省約新台幣 600 萬元。",
+        "群聯管理層在本期活動表示，約 74% 的公司員工已使用 AI，每月節省 8.8 萬小時，相當於 525 名員工的工時，每月等效產值達新台幣 1.31 億元。",
+        "群聯估算單一醫學中心每年新增約 57 TB 長期資料，每日產生約 72 TB KV Cache；在保留 30 天的情境下，醫學中心與大型銀行所需儲存分別約當 70 顆與 202 顆 30 TB eSSD。",
+        "群聯管理層認為，若 Token 價格較原水準下降 50%，使用量有望增至原先的 5 至 10 倍；若大型資料中心放緩擴建，硬體資源可能轉往企業地端部署。",
+        "群聯管理層預期企業在確認導入成效後可能追加採購，並以群聯自身先購買 50 台 B300、再加購 100 台為例。",
+        "群聯在同樣搭載兩張 B300 的內部測試中，使用 aiDAPTIV+ 將同一任務執行時間由 89.1 小時縮至 8.55 小時，處理速度約為原先的 10 倍。",
+        "群聯的平台商業模式結合軟體年費與 eSSD 出貨，報告列示軟體年費業務毛利率為 100%，並描述長期以 Neocloud 向中小企業與地方政府提供地端 AI 服務的規劃。",
+        "圖 7 的 2027 年凱基預估營收較 Bloomberg 市場共識低 1.9%，營業利益高 10.0%，EPS 高 14.1%，稅後淨利低 9.8%，各差異均以同項市場共識為基準。",
+        "報告的季度 EPS 比較表與其他頁面對 2026 年第 4 季、2027 年第 1 季的預估值不一致；2026 年營業毛利、稅後淨利與毛利率也有表間差異，相關券商數字未合併成單一值。"
+      ],
+      "beneficiaries": [
+        {
+          "ticker": "8299",
+          "name": "群聯",
+          "reason": "凱基維持「增加持股」。金融、醫療等客戶若擴大地端 AI 部署，且需保留大量推論 KV Cache，群聯有望透過平台帶動 eSSD 出貨與軟體年費收入，長期提高企業級產品在營收結構的重要性。"
+        }
+      ],
+      "risks": [
+        "記憶體供應短缺。",
+        "研發費用控管不如預期。",
+        "AI 產業近期不確定性升高，管理層對需求的判斷部分取決於 Token 降價後的用量反應、資料中心擴建步調，以及企業確認導入效益後是否追加採購。"
+      ],
+      "forecast_changes": [],
+      "detail": "高機敏產業的地端部署\n金融與醫療客戶對資料安全的要求支撐地端部署，群聯的平台客戶也涵蓋政府、學校及中小企業。醫療客戶在住院病歷與護理紀錄兩種工作流程均回報節省時間，並提供相較雲端方案的年度成本比較。群聯也以自家使用率、節省工時與等效產值量化內部導入成效。這些數字分別來自個別客戶與公司管理層。\n\nKV Cache、NAND 與部署擴張\n群聯以醫學中心為例，對照每年新增的長期資料與每日推論產生的 KV Cache，說明後者如何成為地端 AI 的主要儲存需求；醫學中心與大型銀行的 PB 級容量均以保留 30 天為前提。管理層看好 Token 降價刺激使用、資料中心擴建放緩時硬體轉向企業，以及導入成效獲確認後的追加採購。群聯自己的 B300 追加採購是報告列舉的實例。\n\naiDAPTIV+ 與企業級產品組合\n平台底層由硬體、資源管理及模型管理構成，將新舊世代 GPU 納入同一資源池，讓企業自主供應 Token。上層以企業知識地圖串接既有系統，讓 Agent 共用工具與模型，同時依使用者權限隔離資料，應用層並與不同領域的獨立軟體供應商合作。aiDAPTIV+ 透過 NAND 延伸 GPU 記憶體，效能依據來自公司在相同兩張 B300 配置下的同任務測試。群聯原有 NAND 控制 IC 與模組業務，控制 IC 製造及模組組裝分別外包；凱基認為，平台結合軟體年費與 eSSD 銷售，可帶動營收組合向企業級產品移動。Neocloud 是面向中小企業及地方政府的長期規劃。\n\n財測、估值與風險\n凱基維持 2026 年第 4 季、2027 年第 1 季及 2026、2027 全年財測。按年度比較表，2027 年雖預估營收成長，營業利益及稅後淨利仍分別較 2026 年預估下滑 3.2% 與 12.3%，營業利益率由 36.4% 降至 28.0%；12 個月目標價維持以 2027 年預估 EPS 的 7 倍本益比評價。財務表預估 2027 年存貨低於 2026 年、營運活動現金流由負轉正。投資風險為記憶體供應短缺及研發費用控管不如預期。\n\n表間數字差異\n2026 年第 4 季與 2027 年第 1 季的券商 EPS，在圖 6 分別為新台幣 114.49 與 102.56 元，首頁、圖 11 與損益表則分別為 114.36 與 102.44 元。2026 年券商營業毛利與稅後淨利在圖 7 分別為新台幣 171,706 與 97,251 百萬元，主要財務表分別為 171,707 與 97,252 百萬元；2026 年毛利率在圖 7 為 60.1%，詳細財務表為 59.9%。上述數值保留各表出處，未填入需要單一券商數值的結構欄位。",
+      "research_sections": [
+        {
+          "heading": "金融與醫療的地端部署",
+          "paragraphs": [
+            "金融與醫療對資料安全的要求使其成為地端 AI 的主要採用者。群聯 AI Data Platform 截至本期活動已有近 140 家客戶，涵蓋銀行、醫院、政府、學校與中小企業。指標醫療客戶回報，導入全地端 AI 後，住院病歷撰寫由 18 分鐘縮至約 6 分鐘，護理紀錄由 15 分鐘縮至 5 分鐘，相較雲端方案每年約省新台幣 600 萬元。",
+            "群聯管理層表示，公司約 74% 的員工已使用 AI，每月節省 8.8 萬小時，相當於 525 名員工的工時，每月等效產值約新台幣 1.31 億元。"
+          ]
+        },
+        {
+          "heading": "KV Cache 推升企業級儲存需求",
+          "paragraphs": [
+            "群聯估算單一醫學中心每年新增約 57 TB 長期資料，每天則產生約 72 TB 的推論 KV Cache。若保留 30 天，單一醫學中心與單一大型銀行分別需要約 2.2 PB 與 6.2 PB 儲存，約當 70 顆與 202 顆 30 TB eSSD。",
+            "管理層認為，若 Token 價格下降 50%，使用量有望增為原先的 5 至 10 倍；若大型資料中心放慢擴建，硬體可能轉向企業地端。企業也可能在確認導入成效後加購，群聯以自身先採購 50 台 B300、後續再購 100 台為例。"
+          ]
+        },
+        {
+          "heading": "平台架構與軟硬體收入",
+          "paragraphs": [
+            "群聯以六層平台整合硬體、資源、模型、企業知識地圖、Agent 及應用。底層把新舊世代 GPU 納入共同資源池並支援自主供應 Token，高層串接既有系統，讓 Agent 共用技能、工具與模型，並依使用者權限隔離資料，應用層與各領域的獨立軟體供應商合作。",
+            "aiDAPTIV+ 以 NAND 延伸 GPU 記憶體。公司內部測試在同樣使用兩張 B300 的配置下，同一任務由 89.1 小時縮至 8.55 小時，速度約為原先的 10 倍。群聯原有 NAND 控制 IC 與模組業務，分別外包 IC 製造與模組組裝。凱基認為，平台收取軟體年費並搭配 eSSD 出貨，有助營收結構向企業級產品移動；報告列示軟體年費業務毛利率為 100%。公司長期規劃以 Neocloud 向中小企業與地方政府提供服務。"
+          ]
+        },
+        {
+          "heading": "財測、目標價與風險",
+          "paragraphs": [
+            "凱基維持 2026 年第 4 季、2027 年第 1 季與兩個全年的財測，以及「增加持股」評等與新台幣 2,700 元的 12 個月目標價。估值採 2027 年預估 EPS 的 7 倍本益比。凱基預估 2027 年 EPS 為新台幣 385.78 元，較 2026 年預估的 440.03 元下降 12.3%。2027 年預估營收年增 25.7%，營業利益與稅後淨利分別年減 3.2% 與 12.3%，營業利益率由 36.4% 降至 28.0%。財務表另預估 2027 年存貨低於 2026 年，營運活動現金流由負轉正。",
+            "報告列出的投資風險為記憶體供應短缺及研發費用控管不如預期。地端部署的需求判斷也受 Token 用量反應、資料中心擴建步調與企業追加採購影響。",
+            "圖 6 列示 2026 年第 4 季及 2027 年第 1 季券商 EPS 為新台幣 114.49 元及 102.56 元，首頁、圖 11 與損益表則為 114.36 元及 102.44 元。圖 7 的 2026 年營業毛利、稅後淨利及毛利率分別為新台幣 171,706 百萬元、97,251 百萬元及 60.1%，詳細財務表分別為 171,707 百萬元、97,252 百萬元及 59.9%，因此不將上述差異項目併成單一券商預估。"
+          ]
+        }
+      ],
+      "industry_sections": [],
+      "ai_layout_version": "ai-directed-v2",
+      "ai_processed_at": "2026-12-10T08:54+08:00",
+      "quarterly_eps": [
+        {
+          "period": "2027-Q3",
+          "eps": 97.23
+        },
+        {
+          "period": "2027-Q4",
+          "eps": 79.44
+        }
+      ],
+      "financial_forecasts": [
+        {
+          "period": "2023",
+          "metric": "revenue",
+          "value": 48222.0,
+          "unit": "新台幣百萬元",
+          "type": "actual",
+          "source": "company",
+          "scope": "company",
+          "evidence": "營業收入 (NT$百萬) 48,222 58,936 72,664 285,883 359,306"
+        },
+        {
+          "period": "2024",
+          "metric": "revenue",
+          "value": 58936.0,
+          "unit": "新台幣百萬元",
+          "type": "actual",
+          "source": "company",
+          "scope": "company",
+          "evidence": "營業收入 (NT$百萬) 48,222 58,936 72,664 285,883 359,306"
+        },
+        {
+          "period": "2025",
+          "metric": "revenue",
+          "value": 72664.0,
+          "unit": "新台幣百萬元",
+          "type": "actual",
+          "source": "company",
+          "scope": "company",
+          "evidence": "營業收入 (NT$百萬) 48,222 58,936 72,664 285,883 359,306"
+        },
+        {
+          "period": "2026",
+          "metric": "revenue",
+          "value": 285883.0,
+          "unit": "新台幣百萬元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "營業收入 (NT$百萬) 48,222 58,936 72,664 285,883 359,306"
+        },
+        {
+          "period": "2027",
+          "metric": "revenue",
+          "value": 359306.0,
+          "unit": "新台幣百萬元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "營業收入 (NT$百萬) 48,222 58,936 72,664 285,883 359,306"
+        },
+        {
+          "period": "2026",
+          "metric": "revenue",
+          "value": 285883.0,
+          "unit": "新台幣百萬元",
+          "type": "previous_forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "營收 285,883 285,883 0.0 293.4 285,705 0.1 359,306 359,306"
+        },
+        {
+          "period": "2027",
+          "metric": "revenue",
+          "value": 359306.0,
+          "unit": "新台幣百萬元",
+          "type": "previous_forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "營收 285,883 285,883 0.0 293.4 285,705 0.1 359,306 359,306 0.0 25.7 366,122 (1.9)"
+        },
+        {
+          "period": "2026",
+          "metric": "revenue",
+          "value": 285705.0,
+          "unit": "新台幣百萬元",
+          "type": "forecast",
+          "source": "consensus",
+          "scope": "company",
+          "evidence": "營收 285,883 285,883 0.0 293.4 285,705 0.1 359,306 359,306"
+        },
+        {
+          "period": "2027",
+          "metric": "revenue",
+          "value": 366122.0,
+          "unit": "新台幣百萬元",
+          "type": "forecast",
+          "source": "consensus",
+          "scope": "company",
+          "evidence": "營收 285,883 285,883 0.0 293.4 285,705 0.1 359,306 359,306 0.0 25.7 366,122 (1.9)"
+        },
+        {
+          "period": "2023",
+          "metric": "eps",
+          "value": 18.48,
+          "unit": "新台幣元／股",
+          "type": "actual",
+          "source": "company",
+          "scope": "company",
+          "evidence": "每股盈餘 (NT$) 18.48 38.95 41.98 440.03 385.78"
+        },
+        {
+          "period": "2024",
+          "metric": "eps",
+          "value": 38.95,
+          "unit": "新台幣元／股",
+          "type": "actual",
+          "source": "company",
+          "scope": "company",
+          "evidence": "每股盈餘 (NT$) 18.48 38.95 41.98 440.03 385.78"
+        },
+        {
+          "period": "2025",
+          "metric": "eps",
+          "value": 41.98,
+          "unit": "新台幣元／股",
+          "type": "actual",
+          "source": "company",
+          "scope": "company",
+          "evidence": "每股盈餘 (NT$) 18.48 38.95 41.98 440.03 385.78"
+        },
+        {
+          "period": "2026",
+          "metric": "eps",
+          "value": 440.03,
+          "unit": "新台幣元／股",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "每股盈餘 (NT$) 18.48 38.95 41.98 440.03 385.78"
+        },
+        {
+          "period": "2027",
+          "metric": "eps",
+          "value": 385.78,
+          "unit": "新台幣元／股",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "每股盈餘 (NT$) 18.48 38.95 41.98 440.03 385.78"
+        },
+        {
+          "period": "2026",
+          "metric": "eps",
+          "value": 440.03,
+          "unit": "元／股",
+          "type": "previous_forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "每股盈餘 (元) 440.03 440.03 0.0 948.2 435.48 1.0"
+        },
+        {
+          "period": "2027",
+          "metric": "eps",
+          "value": 385.78,
+          "unit": "元／股",
+          "type": "previous_forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "每股盈餘 (元) 440.03 440.03 0.0 948.2 435.48 1.0 385.78 385.78 0.0 (12.3) 338.21 14.1"
+        },
+        {
+          "period": "2026",
+          "metric": "eps",
+          "value": 435.48,
+          "unit": "元／股",
+          "type": "forecast",
+          "source": "consensus",
+          "scope": "company",
+          "evidence": "每股盈餘 (元) 440.03 440.03 0.0 948.2 435.48 1.0"
+        },
+        {
+          "period": "2027",
+          "metric": "eps",
+          "value": 338.21,
+          "unit": "元／股",
+          "type": "forecast",
+          "source": "consensus",
+          "scope": "company",
+          "evidence": "每股盈餘 (元) 440.03 440.03 0.0 948.2 435.48 1.0 385.78 385.78 0.0 (12.3) 338.21 14.1"
+        },
+        {
+          "period": "2025",
+          "metric": "operating_profit",
+          "value": 8266.0,
+          "unit": "新台幣百萬元",
+          "type": "actual",
+          "source": "company",
+          "scope": "company",
+          "evidence": "營業利益 (NT$百萬) 3,622 3,533 8,266 104,053 100,719"
+        },
+        {
+          "period": "2026",
+          "metric": "operating_profit",
+          "value": 104053.0,
+          "unit": "新台幣百萬元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "營業利益 (NT$百萬) 3,622 3,533 8,266 104,053 100,719"
+        },
+        {
+          "period": "2027",
+          "metric": "operating_profit",
+          "value": 100719.0,
+          "unit": "新台幣百萬元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "營業利益 (NT$百萬) 3,622 3,533 8,266 104,053 100,719"
+        },
+        {
+          "period": "2025",
+          "metric": "net_income",
+          "value": 8739.0,
+          "unit": "新台幣百萬元",
+          "type": "actual",
+          "source": "company",
+          "scope": "company",
+          "evidence": "稅後淨利 (NT$百萬) 3,624 7,953 8,739 97,252 85,301"
+        },
+        {
+          "period": "2027",
+          "metric": "net_income",
+          "value": 85301.0,
+          "unit": "新台幣百萬元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "稅後淨利 (NT$百萬) 3,624 7,953 8,739 97,252 85,301"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 178059.0,
+          "unit": "新台幣百萬元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "營業毛利 (NT$百萬) 16,164 19,108 24,999 171,707 178,059",
+          "metric_name": "營業毛利"
+        },
+        {
+          "period": "2025",
+          "metric": "gross_margin",
+          "value": 34.2,
+          "unit": "%",
+          "type": "actual",
+          "source": "company",
+          "scope": "company",
+          "evidence": "營業毛利率 33.4% 32.4% 34.2% 59.9% 49.6%"
+        },
+        {
+          "period": "2027",
+          "metric": "gross_margin",
+          "value": 49.6,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "營業毛利率 33.4% 32.4% 34.2% 59.9% 49.6%"
+        },
+        {
+          "period": "2026",
+          "metric": "operating_margin",
+          "value": 36.4,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "營業利益率 7.5% 6.0% 11.4% 36.4% 28.0%"
+        },
+        {
+          "period": "2027",
+          "metric": "operating_margin",
+          "value": 28.0,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "營業利益率 7.5% 6.0% 11.4% 36.4% 28.0%"
+        },
+        {
+          "period": "2026",
+          "metric": "net_margin",
+          "value": 34.0,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "稅後純益率 7.5% 13.5% 12.0% 34.0% 23.7%"
+        },
+        {
+          "period": "2027",
+          "metric": "net_margin",
+          "value": 23.7,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "稅後純益率 7.5% 13.5% 12.0% 34.0% 23.7%"
+        },
+        {
+          "period": "2026",
+          "metric": "roe",
+          "value": 94.4,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "股東權益報酬率 (%) 9.0 17.3 16.0 94.4 46.6"
+        },
+        {
+          "period": "2027",
+          "metric": "roe",
+          "value": 46.6,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "股東權益報酬率 (%) 9.0 17.3 16.0 94.4 46.6"
+        },
+        {
+          "period": "2026",
+          "metric": "roa",
+          "value": 55.1,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "平均資產報酬率 5.8% 11.8% 11.3% 55.1% 28.5%"
+        },
+        {
+          "period": "2027",
+          "metric": "roa",
+          "value": 28.5,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "平均資產報酬率 5.8% 11.8% 11.3% 55.1% 28.5%"
+        },
+        {
+          "period": "2026",
+          "metric": "dividend",
+          "value": 105.6,
+          "unit": "新台幣元／股",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "每股現金股利 (NT$) 13.26 25.00 21.00 105.60 94.13"
+        },
+        {
+          "period": "2027",
+          "metric": "dividend",
+          "value": 94.13,
+          "unit": "新台幣元／股",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "每股現金股利 (NT$) 13.26 25.00 21.00 105.60 94.13"
+        },
+        {
+          "period": "2025",
+          "metric": "other",
+          "value": 35609.0,
+          "unit": "新台幣百萬元",
+          "type": "actual",
+          "source": "company",
+          "scope": "company",
+          "evidence": "存貨 24,410 24,614 35,609 146,293 130,967",
+          "metric_name": "存貨"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 146293.0,
+          "unit": "新台幣百萬元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "存貨 24,410 24,614 35,609 146,293 130,967",
+          "metric_name": "存貨"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 130967.0,
+          "unit": "新台幣百萬元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "存貨 24,410 24,614 35,609 146,293 130,967",
+          "metric_name": "存貨"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 120528.0,
+          "unit": "新台幣百萬元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "負債總額 22,174 20,273 25,648 120,528 111,505",
+          "metric_name": "負債總額"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 111505.0,
+          "unit": "新台幣百萬元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "負債總額 22,174 20,273 25,648 120,528 111,505",
+          "metric_name": "負債總額"
+        },
+        {
+          "period": "2025",
+          "metric": "other",
+          "value": 1598.0,
+          "unit": "新台幣百萬元",
+          "type": "actual",
+          "source": "company",
+          "scope": "company",
+          "evidence": "營運活動之現金流量 (1,696) 2,094 1,598 (8,526) 100,438",
+          "metric_name": "營運活動之現金流量"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": -8526.0,
+          "unit": "新台幣百萬元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "營運活動之現金流量 (1,696) 2,094 1,598 (8,526) 100,438",
+          "metric_name": "營運活動之現金流量"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 100438.0,
+          "unit": "新台幣百萬元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "營運活動之現金流量 (1,696) 2,094 1,598 (8,526) 100,438",
+          "metric_name": "營運活動之現金流量"
+        },
+        {
+          "period": "2025",
+          "metric": "other",
+          "value": -1781.0,
+          "unit": "新台幣百萬元",
+          "type": "actual",
+          "source": "company",
+          "scope": "company",
+          "evidence": "自由現金流 (2,339) (979) (1,781) (41,475) 94,999",
+          "metric_name": "自由現金流"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": -41475.0,
+          "unit": "新台幣百萬元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "自由現金流 (2,339) (979) (1,781) (41,475) 94,999",
+          "metric_name": "自由現金流"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 94999.0,
+          "unit": "新台幣百萬元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "自由現金流 (2,339) (979) (1,781) (41,475) 94,999",
+          "metric_name": "自由現金流"
+        },
+        {
+          "period": "2026",
+          "metric": "capex",
+          "value": -3531.0,
+          "unit": "新台幣百萬元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "資本支出淨額 (391) (965) (1,397) (3,531) (4,424)"
+        },
+        {
+          "period": "2027",
+          "metric": "capex",
+          "value": -4424.0,
+          "unit": "新台幣百萬元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "資本支出淨額 (391) (965) (1,397) (3,531) (4,424)"
+        },
+        {
+          "period": "2026-Q1",
+          "metric": "revenue",
+          "value": 40967.0,
+          "unit": "新台幣百萬元",
+          "type": "actual",
+          "source": "company",
+          "scope": "company",
+          "evidence": "營業收入 40,967 67,888 86,076 90,952 89,885 92,739 93,016 83,666"
+        },
+        {
+          "period": "2026-Q2",
+          "metric": "revenue",
+          "value": 67888.0,
+          "unit": "新台幣百萬元",
+          "type": "actual",
+          "source": "company",
+          "scope": "company",
+          "evidence": "營業收入 40,967 67,888 86,076 90,952 89,885 92,739 93,016 83,666"
+        },
+        {
+          "period": "2026-Q3",
+          "metric": "revenue",
+          "value": 86076.0,
+          "unit": "新台幣百萬元",
+          "type": "actual",
+          "source": "company",
+          "scope": "company",
+          "evidence": "營業收入 40,967 67,888 86,076 90,952 89,885 92,739 93,016 83,666"
+        },
+        {
+          "period": "2026-Q4",
+          "metric": "revenue",
+          "value": 90952.0,
+          "unit": "新台幣百萬元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "營業收入 40,967 67,888 86,076 90,952 89,885 92,739 93,016 83,666"
+        },
+        {
+          "period": "2027-Q1",
+          "metric": "revenue",
+          "value": 89885.0,
+          "unit": "新台幣百萬元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "營業收入 40,967 67,888 86,076 90,952 89,885 92,739 93,016 83,666"
+        },
+        {
+          "period": "2027-Q2",
+          "metric": "revenue",
+          "value": 92739.0,
+          "unit": "新台幣百萬元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "營業收入 40,967 67,888 86,076 90,952 89,885 92,739 93,016 83,666"
+        },
+        {
+          "period": "2027-Q3",
+          "metric": "revenue",
+          "value": 93016.0,
+          "unit": "新台幣百萬元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "營業收入 40,967 67,888 86,076 90,952 89,885 92,739 93,016 83,666"
+        },
+        {
+          "period": "2027-Q4",
+          "metric": "revenue",
+          "value": 83666.0,
+          "unit": "新台幣百萬元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "營業收入 40,967 67,888 86,076 90,952 89,885 92,739 93,016 83,666"
+        },
+        {
+          "period": "2026-Q4",
+          "metric": "revenue",
+          "value": 90952.0,
+          "unit": "新台幣百萬元",
+          "type": "previous_forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "營收 90,952 90,952 0.0 5.7 298.9 92,572 (1.8)"
+        },
+        {
+          "period": "2027-Q1",
+          "metric": "revenue",
+          "value": 89885.0,
+          "unit": "新台幣百萬元",
+          "type": "previous_forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "89,885 89,885 0.0 (1.2) 119.4 90,178 (0.3)"
+        },
+        {
+          "period": "2026-Q4",
+          "metric": "revenue",
+          "value": 92572.0,
+          "unit": "新台幣百萬元",
+          "type": "forecast",
+          "source": "consensus",
+          "scope": "company",
+          "evidence": "營收 90,952 90,952 0.0 5.7 298.9 92,572 (1.8)"
+        },
+        {
+          "period": "2027-Q1",
+          "metric": "revenue",
+          "value": 90178.0,
+          "unit": "新台幣百萬元",
+          "type": "forecast",
+          "source": "consensus",
+          "scope": "company",
+          "evidence": "89,885 89,885 0.0 (1.2) 119.4 90,178 (0.3)"
+        },
+        {
+          "period": "2026-Q4",
+          "metric": "eps",
+          "value": 118.38,
+          "unit": "元／股",
+          "type": "forecast",
+          "source": "consensus",
+          "scope": "company",
+          "evidence": "每股盈餘 (元) 114.49 114.49 0.0 (17.1) 414.9 118.38 (3.3)"
+        },
+        {
+          "period": "2027-Q1",
+          "metric": "eps",
+          "value": 96.15,
+          "unit": "元／股",
+          "type": "forecast",
+          "source": "consensus",
+          "scope": "company",
+          "evidence": "102.56 102.56 0.0 (10.4) 49.1 96.15 6.7"
+        },
+        {
+          "period": "2025-Q1",
+          "metric": "eps",
+          "value": 5.53,
+          "unit": "新台幣元／股",
+          "type": "actual",
+          "source": "company",
+          "scope": "company",
+          "evidence": "2025 5.53A 3.60A 10.75A 22.23A"
+        },
+        {
+          "period": "2025-Q2",
+          "metric": "eps",
+          "value": 3.6,
+          "unit": "新台幣元／股",
+          "type": "actual",
+          "source": "company",
+          "scope": "company",
+          "evidence": "2025 5.53A 3.60A 10.75A 22.23A"
+        },
+        {
+          "period": "2025-Q3",
+          "metric": "eps",
+          "value": 10.75,
+          "unit": "新台幣元／股",
+          "type": "actual",
+          "source": "company",
+          "scope": "company",
+          "evidence": "2025 5.53A 3.60A 10.75A 22.23A"
+        },
+        {
+          "period": "2025-Q4",
+          "metric": "eps",
+          "value": 22.23,
+          "unit": "新台幣元／股",
+          "type": "actual",
+          "source": "company",
+          "scope": "company",
+          "evidence": "2025 5.53A 3.60A 10.75A 22.23A"
+        },
+        {
+          "period": "2026-Q1",
+          "metric": "eps",
+          "value": 68.8,
+          "unit": "新台幣元／股",
+          "type": "actual",
+          "source": "company",
+          "scope": "company",
+          "evidence": "2026 68.80A 118.57A 138.00A 114.36F"
+        },
+        {
+          "period": "2026-Q2",
+          "metric": "eps",
+          "value": 118.57,
+          "unit": "新台幣元／股",
+          "type": "actual",
+          "source": "company",
+          "scope": "company",
+          "evidence": "2026 68.80A 118.57A 138.00A 114.36F"
+        },
+        {
+          "period": "2026-Q3",
+          "metric": "eps",
+          "value": 138.0,
+          "unit": "新台幣元／股",
+          "type": "actual",
+          "source": "company",
+          "scope": "company",
+          "evidence": "2026 68.80A 118.57A 138.00A 114.36F"
+        },
+        {
+          "period": "2027-Q2",
+          "metric": "eps",
+          "value": 106.25,
+          "unit": "新台幣元／股",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "2027 102.44F 106.25F 97.23F 79.44F"
+        },
+        {
+          "period": "2027-Q3",
+          "metric": "eps",
+          "value": 97.23,
+          "unit": "新台幣元／股",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "2027 102.44F 106.25F 97.23F 79.44F"
+        },
+        {
+          "period": "2027-Q4",
+          "metric": "eps",
+          "value": 79.44,
+          "unit": "新台幣元／股",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "2027 102.44F 106.25F 97.23F 79.44F"
+        },
+        {
+          "period": "2026-Q4",
+          "metric": "gross_margin",
+          "value": 55.5,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "營業毛利率 61.3 65.3 59.7 55.5 51.6 50.5 48.8 47.1 34.2 59.9 49.6"
+        },
+        {
+          "period": "2027-Q1",
+          "metric": "gross_margin",
+          "value": 51.6,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "營業毛利率 61.3 65.3 59.7 55.5 51.6 50.5 48.8 47.1 34.2 59.9 49.6"
+        },
+        {
+          "period": "2027-Q2",
+          "metric": "gross_margin",
+          "value": 50.5,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "營業毛利率 61.3 65.3 59.7 55.5 51.6 50.5 48.8 47.1 34.2 59.9 49.6"
+        },
+        {
+          "period": "2027-Q3",
+          "metric": "gross_margin",
+          "value": 48.8,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "營業毛利率 61.3 65.3 59.7 55.5 51.6 50.5 48.8 47.1 34.2 59.9 49.6"
+        },
+        {
+          "period": "2027-Q4",
+          "metric": "gross_margin",
+          "value": 47.1,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "營業毛利率 61.3 65.3 59.7 55.5 51.6 50.5 48.8 47.1 34.2 59.9 49.6"
+        },
+        {
+          "period": "2026-Q4",
+          "metric": "operating_profit",
+          "value": 29944.0,
+          "unit": "新台幣百萬元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "營業利益 14,841 26,370 32,898 29,944 26,901 27,847 25,392 20,579"
+        },
+        {
+          "period": "2027-Q1",
+          "metric": "operating_profit",
+          "value": 26901.0,
+          "unit": "新台幣百萬元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "營業利益 14,841 26,370 32,898 29,944 26,901 27,847 25,392 20,579"
+        },
+        {
+          "period": "2027-Q2",
+          "metric": "operating_profit",
+          "value": 27847.0,
+          "unit": "新台幣百萬元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "營業利益 14,841 26,370 32,898 29,944 26,901 27,847 25,392 20,579"
+        },
+        {
+          "period": "2027-Q3",
+          "metric": "operating_profit",
+          "value": 25392.0,
+          "unit": "新台幣百萬元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "營業利益 14,841 26,370 32,898 29,944 26,901 27,847 25,392 20,579"
+        },
+        {
+          "period": "2027-Q4",
+          "metric": "operating_profit",
+          "value": 20579.0,
+          "unit": "新台幣百萬元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "營業利益 14,841 26,370 32,898 29,944 26,901 27,847 25,392 20,579"
+        },
+        {
+          "period": "2026-Q4",
+          "metric": "net_income",
+          "value": 25314.0,
+          "unit": "新台幣百萬元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "稅後淨利 15,174 26,217 30,546 25,314 22,676 23,519 21,523 17,584"
+        },
+        {
+          "period": "2027-Q1",
+          "metric": "net_income",
+          "value": 22676.0,
+          "unit": "新台幣百萬元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "稅後淨利 15,174 26,217 30,546 25,314 22,676 23,519 21,523 17,584"
+        },
+        {
+          "period": "2027-Q2",
+          "metric": "net_income",
+          "value": 23519.0,
+          "unit": "新台幣百萬元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "稅後淨利 15,174 26,217 30,546 25,314 22,676 23,519 21,523 17,584"
+        },
+        {
+          "period": "2027-Q3",
+          "metric": "net_income",
+          "value": 21523.0,
+          "unit": "新台幣百萬元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "稅後淨利 15,174 26,217 30,546 25,314 22,676 23,519 21,523 17,584"
+        },
+        {
+          "period": "2027-Q4",
+          "metric": "net_income",
+          "value": 17584.0,
+          "unit": "新台幣百萬元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "稅後淨利 15,174 26,217 30,546 25,314 22,676 23,519 21,523 17,584"
+        }
+      ],
+      "recommendation_headlines": [
+        "群聯維持「增加持股」，12 個月目標價維持新台幣 2,700 元，以 2027 年預估 EPS 的 7 倍本益比評價。"
+      ],
+      "stock_views": [
+        {
+          "ticker": "8299",
+          "name": "群聯",
+          "rating": "增加持股",
+          "action": "maintain",
+          "target_price_old": 2700,
+          "target_price_new": 2700
+        }
+      ],
+      "implied_upside_pct": 64.1,
+      "upside_basis": null,
+      "reference_close": 1645,
+      "validation_status": "verified",
+      "audit_version": "codex-structural-v1",
+      "id": "1vJ8C5DSGw-yr79cJcIgrlWuZ0heB5dYu",
+      "source_fingerprint": "01bdd050d3f502a40c809beecaf1d7b3",
+      "status": "ready",
+      "group_date": "2026-12-10",
+      "source_name": "daily story_8299_2026_12_09_C_TW.pdf",
+      "source_url": "https://drive.google.com/file/d/1vJ8C5DSGw-yr79cJcIgrlWuZ0heB5dYu/view",
+      "provider": "codex-plan"
+    },
+    {
+      "visualizations": [
+        {
+          "type": "line",
           "title": "群電單季EPS走勢",
           "labels": [
             "2026年第1季實績",
