@@ -12,6 +12,8 @@ on:
       - 'personal/worker.mjs'
       - 'personal/flex.mjs'
       - 'personal/strategy-correction.mjs'
+      - 'personal/public/**'
+      - 'personal/historical-replay*.mjs'
 permissions:
   contents: read
 concurrency:
