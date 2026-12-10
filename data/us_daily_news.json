@@ -3,7 +3,7 @@
     {
       "date": "2026-12-10",
       "session": "post",
-      "updated_at": "2026-12-09T23:59:11.492Z",
+      "updated_at": "2026-12-10T00:00:49.416Z",
       "events": [
         {
           "dedup_key": "2026-12-09-fomc",
@@ -72,26 +72,16 @@
         {
           "dedup_key": "2026-12-09-avgo-q4",
           "tickers": [
-            "AVGO",
-            "MRVL",
-            "TSM",
-            "MU",
-            "LITE",
-            "COHR",
-            "GOOGL"
+            "AVGO"
           ],
-          "sector": "AI 運算／AI 晶片",
+          "sector": "AI ASIC／高速網通",
           "kind": "財報財測",
           "impact": "利多",
-          "title": "Broadcom AI晶片營收223億美元，下季指引260億美元",
-          "analysis": "12/9 Broadcom FY26 Q4營收354億美元、年增97%，調整後EPS 3.91美元，自由現金流133億美元。AI晶片營收223億美元，高於原指引217億；FY27 Q1總營收指引387億美元、年增100%，AI晶片260億美元，調整後營業利益率約66%。Reuters指出客製晶片需求強勁，Google合作延續至至少2031年；客戶集中仍是風險。供應鏈推論：ASIC、先進封裝及高速網路需求受支持，並非個別供應商新增訂單確認。",
+          "title": "Broadcom AI晶片營收再度超越財測",
+          "analysis": "Q4營收354.4億美元，調整後EPS 3.91美元。Q1營收財測387億美元，高於市場預期372.1億美元約4.0%。Q4 AI半導體營收223億美元，高於原財測217億美元；Q1預期260億美元，季增16.6%。Google TPU與網通長期合作提供需求能見度，Anthropic預計2027年成為最大算力客戶。ASIC、先進封裝、HBM、高速網通與光通訊需求獲得支持，但未確認其他供應商新增訂單；客戶集中與供應能力仍是風險，未提供全年營收財測。",
           "sources": [
             {
-              "title": "公司財報",
-              "url": "https://finance.yahoo.com/markets/stocks/articles/broadcom-inc-announces-fourth-quarter-211500261.html"
-            },
-            {
-              "title": "Reuters",
+              "title": "Reuters 12/9",
               "url": "https://www.reuters.com/business/broadcom-forecasts-first-quarter-revenue-above-estimates-ai-demand-2026-12-09/"
             }
           ],
@@ -99,11 +89,11 @@
             {
               "type": "bar",
               "orientation": "horizontal",
-              "title": "Broadcom AI晶片營收",
+              "title": "AI半導體營收",
               "unit": "億美元",
               "points": [
                 {
-                  "label": "Q4原指引",
+                  "label": "Q4原財測",
                   "value": 217
                 },
                 {
@@ -111,10 +101,57 @@
                   "value": 223
                 },
                 {
-                  "label": "Q1新指引",
+                  "label": "Q1新財測",
                   "value": 260
                 }
               ]
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-09-gfs-photonics",
+          "tickers": [
+            "GFS"
+          ],
+          "sector": "矽光子／先進封裝",
+          "kind": "正式研發補助協議",
+          "impact": "利多",
+          "title": "GFS正式取得最高3億美元矽光子研發補助",
+          "analysis": "GlobalFoundries與美國商務部完成正式協議，建立美國光子技術中心，五年內依研發里程碑取得最高3億美元補助。由7月意向書進展至正式協議。涵蓋矽光子晶圓、新型光學材料、先進封裝及3D混合鍵合，支持NPO/CPO商業化與AI資料中心頻寬及能源效率提升。補助不等於立即認列營收。",
+          "sources": [
+            {
+              "title": "GFS官方公告",
+              "url": "https://gf.com/news-and-events/news/globalfoundries-and-u-s-department-of-commerce-finalize-300-million-rd-award-to-advance-american-silicon-photonics-leadership/"
+            },
+            {
+              "title": "7月意向書",
+              "url": "https://investors.gf.com/news-releases/news-release-details/globalfoundries-signs-letter-intent-us-department-commerce-300"
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-09-mod-samsung",
+          "tickers": [
+            "MOD",
+            "VRT"
+          ],
+          "sector": "AI資料中心／液冷",
+          "kind": "正式收購協議",
+          "impact": "產業整併",
+          "title": "三星以145億美元收購資料中心散熱公司",
+          "analysis": "三星將以每股267.35美元現金收購Modexus Solutions全部股權，股權價值145億美元，結合既有FläktGroup業務擴大北美與歐洲資料中心散熱市場。涵蓋氣冷、液冷、冷水機組及既有大型雲端客戶關係。對VRT等散熱設備商反映需求及競爭加劇，未確認台灣供應鏈新增採購訂單。預計2027年中交割，仍須股東及監管批准。",
+          "sources": [
+            {
+              "title": "三星官方公告",
+              "url": "https://news.samsung.com/global/samsung-electronics-to-acquire-modexus-solutions-expanding-ai-data-center-cooling-solutions-for-future-growth"
+            },
+            {
+              "title": "MOD官方公告",
+              "url": "https://investors.modine.com/news/news-details/2026/Modexus-Solutions-and-Samsung-Announce-Definitive-Agreement-for-Samsung-to-Acquire-Modexus-for-267-35-Per-Share-in-Cash/default.aspx"
+            },
+            {
+              "title": "SEC",
+              "url": "https://www.sec.gov/Archives/edgar/data/67347/000110465926135799/tm2631533d1_8k.htm"
             }
           ]
         },
@@ -123,37 +160,15 @@
           "tickers": [
             "ADBE"
           ],
-          "sector": "Cloud／Software／AI 應用",
+          "sector": "企業軟體／生成式AI",
           "kind": "財報財測",
-          "impact": "混合",
-          "title": "Adobe財報超預期但FY27營收指引低於市場預期",
-          "analysis": "12/9 Adobe Q4營收68.7億美元、年增11%，調整後EPS 6.38美元，期末ARR 281億美元。FY26 AI-first營收逾4.5億美元，年增超過兩倍。FY27營收指引279至281億美元，低於市場預期290.5億美元，調整後EPS指引28至28.2美元。新CEO將推動代理式AI產品及商業模式轉型；AI變現成長快但基數仍小，既有訂閱業務成長放緩是風險。",
+          "impact": "利多",
+          "title": "Adobe AI原生產品營收成長超過三倍",
+          "analysis": "Q4營收68.7億美元，年增11%，Non-GAAP EPS 6.38美元，ARR 281億美元，RPO 233.6億美元。FY26 AI-first營收超過4.5億美元，較去年成長超過三倍。FY27營業現金流目標約110億美元。AI功能已形成實際營收，公司將於FY27調整訂閱營收分類並持續投入AI及成長業務。留意AI收入能否抵銷傳統軟體競爭及新增運算成本。",
           "sources": [
             {
               "title": "Adobe官方財報",
               "url": "https://www.adobe.com/cc-shared/assets/investor-relations/pdfs/90216202/ay5t34tarergf.pdf"
-            },
-            {
-              "title": "WSJ",
-              "url": "https://www.wsj.com/business/earnings/adobe-reports-higher-profit-in-first-release-under-new-ceo-5131bdfe"
-            }
-          ],
-          "charts": [
-            {
-              "type": "bar",
-              "orientation": "horizontal",
-              "title": "Adobe FY27營收預期",
-              "unit": "億美元",
-              "points": [
-                {
-                  "label": "公司指引中位數",
-                  "value": 280
-                },
-                {
-                  "label": "市場預期",
-                  "value": 290.5
-                }
-              ]
             }
           ]
         }
@@ -2299,6 +2314,8 @@
     "2026-12-08-snps-q4",
     "2026-12-09-fomc",
     "2026-12-09-avgo-q4",
-    "2026-12-09-adbe-q4"
+    "2026-12-09-adbe-q4",
+    "2026-12-09-gfs-photonics",
+    "2026-12-09-mod-samsung"
   ]
 }
