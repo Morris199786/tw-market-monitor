@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-10T13:37+08:00",
+  "updated_at": "2026-12-10T14:10+08:00",
   "monitor_start_date": "2026-09-26",
   "filter_version": "2026-11-23-v42-mops-blocks-and-corrections",
   "source_mode": "MOPS daily broad primary + direct self-report keyword + official feed ticker company-rescue additive fallback; Telegram only",
@@ -3231,21 +3231,27 @@
           "mode": "daily_broad",
           "base": "https://mopsov.twse.com.tw",
           "payload": 1,
-          "rows": 20,
+          "error": "ConnectionError(MaxRetryError('HTTPSConnectionPool(host=\\'mopsov.twse.com.tw\\', port=443): Max retries exceeded with url: /mops/web/ajax_t05st01 (Caused by NameResolutionError(\"HTTPSConnection(host=\\'mopsov.twse.com.tw\\', port=443): Failed to resolve \\'mopsov.twse.com.tw\\' ([Errno -5] No address associated with hostname)\"))'))"
+        },
+        {
+          "mode": "daily_broad",
+          "base": "https://mopsov.twse.com.tw",
+          "payload": 2,
+          "rows": 29,
           "hits": 0
         },
         {
           "mode": "direct_self_report_keyword",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自行結算",
-          "rows": 20,
+          "rows": 29,
           "hits": 0
         },
         {
           "mode": "direct_self_report_keyword",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自行結算",
-          "rows": 20,
+          "rows": 29,
           "hits": 0
         },
         {
@@ -3259,8 +3265,7 @@
           "mode": "direct_self_report_keyword",
           "base": "https://mops.twse.com.tw",
           "keyword": "自行結算",
-          "rows": 0,
-          "hits": 0
+          "error": "ConnectionError(MaxRetryError('HTTPSConnectionPool(host=\\'mops.twse.com.tw\\', port=443): Max retries exceeded with url: /mops/web/ajax_t05st01 (Caused by NameResolutionError(\"HTTPSConnection(host=\\'mops.twse.com.tw\\', port=443): Failed to resolve \\'mops.twse.com.tw\\' ([Errno -5] No address associated with hostname)\"))'))"
         },
         {
           "mode": "direct_self_report_keyword",
@@ -3280,14 +3285,14 @@
           "mode": "direct_self_report_keyword",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自行結算損益",
-          "rows": 20,
+          "rows": 30,
           "hits": 0
         },
         {
           "mode": "direct_self_report_keyword",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自行結算損益",
-          "rows": 20,
+          "rows": 30,
           "hits": 0
         },
         {
@@ -3328,7 +3333,7 @@
             },
             {
               "market": "tpex",
-              "rows": 59,
+              "rows": 58,
               "ticker_pool": 0
             }
           ],
@@ -3449,7 +3454,7 @@
         {
           "mode": "company_rescue",
           "ticker": "2103",
-          "base": "https://mopsov.twse.com.tw",
+          "base": "https://mops.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3538,7 +3543,7 @@
           "mode": "company_rescue",
           "ticker": "2383",
           "base": "https://mopsov.twse.com.tw",
-          "rows": 0,
+          "rows": 3,
           "hits": 0,
           "error": ""
         },
@@ -3689,8 +3694,8 @@
         {
           "mode": "company_rescue",
           "ticker": "2891",
-          "base": "https://mops.twse.com.tw",
-          "rows": 0,
+          "base": "https://mopsov.twse.com.tw",
+          "rows": 3,
           "hits": 0,
           "error": ""
         },
@@ -3921,7 +3926,7 @@
         {
           "mode": "company_rescue",
           "ticker": "6451",
-          "base": "https://mops.twse.com.tw",
+          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3953,7 +3958,7 @@
         {
           "mode": "company_rescue",
           "ticker": "6558",
-          "base": "https://mops.twse.com.tw",
+          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -4088,7 +4093,7 @@
     },
     "tpex": {
       "ok": true,
-      "rows": 59,
+      "rows": 58,
       "self_reports": 0,
       "error": ""
     }
