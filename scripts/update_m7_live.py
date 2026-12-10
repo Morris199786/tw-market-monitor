@@ -28,7 +28,9 @@ def select(trend,universe,positions):
   close=s.get("close")
   if close is not None and close<p["entry_adjusted"]*.85:stop.add(k);continue
   if k in universe and (k in ranked[:5] or (s.get("near_high",0)>=.775 and s.get("relative15"))):keep.append(k)
- keep.sort(key=lambda k:(rank.get(k,9999),k))
+ if len(keep)>5 and trend['strength_model'].get('holding_rank_version')=='R-full-v1':
+  keep.sort(key=lambda k:(-((trend['stocks'][k].get('strength') or {}).get('hold_score') if (trend['stocks'][k].get('strength') or {}).get('hold_score') is not None else -math.inf),k))
+ else:keep.sort(key=lambda k:(rank.get(k,9999),k))
  chosen=(keep+[k for k in ranked if k not in keep and k not in stop])[:5]
  return chosen,stop,ranked
 def shared_plan(account,signal):
@@ -132,7 +134,7 @@ def run():
      continue
     execution_stocks[k]={**v,"close":b["open"] if b else pos[k]["mark"],"buyable":can_buy(k),"sellable":can_sell(k)}
    account=dict(mode="margin",cash=a["cash"],receivables=recv(),last_close=a["date"],prior_maintenance=prior if math.isfinite(prior) else None,positions=[{**p,"shares":p["shares"],"interest":p["accrued"]} for p in pos.values()])
-   execution=shared_plan(account,dict(date=plan["signal_date"],scores=plan["scores"],stocks=execution_stocks,margin_model=plan.get("model_version")))
+   execution=shared_plan(account,dict(date=plan["signal_date"],scores=plan["scores"],stocks=execution_stocks,margin_model=plan.get("model_version"),holding_rank_version=plan.get("holding_rank_version")))
    for k in execution["core"]:
     if k in pos:pos[k]["tactical"]=False
    for o in execution["orders"]:
@@ -204,7 +206,7 @@ def run():
   x=t["stocks"].get(k,{});v=x.get("strength") or {}
   raw=x.get('raw_close',v.get('close'))
   if not isinstance(raw,(int,float)) or not math.isfinite(raw) or raw<=0:continue
-  stock_inputs[k]=dict(name=x.get("name",k),close=raw,signal_close=raw,eligible=bool(v.get("eligible")),score=v.get("score"),valid=bool(v),near_high=v.get("near_high"),relative15=bool(v.get("relative15")),vc_eligible=(v.get("vc_p2") or {}).get("eligible"))
+  stock_inputs[k]=dict(name=x.get("name",k),close=raw,signal_close=raw,eligible=bool(v.get("eligible")),score=v.get("score"),hold_score=v.get("hold_score"),valid=bool(v),near_high=v.get("near_high"),relative15=bool(v.get("relative15")),vc_eligible=(v.get("vc_p2") or {}).get("eligible"))
  for k,p in pos.items():
   if k not in stock_inputs:
    from stock_trend_history import ensure_close_history
@@ -220,12 +222,12 @@ def run():
  if d<"2026-12-08":
   print("VC_P2_CUTOVER_PENDING",d,flush=True)
   return
- preview=shared_plan(account,dict(date=d,scores=scores,stocks=stock_inputs,margin_model="VC-P2"))
+ preview=shared_plan(account,dict(date=d,scores=scores,stocks=stock_inputs,margin_model="VC-P2",holding_rank_version=t["strength_model"].get("holding_rank_version")))
  assert len(preview["core"])<=5 and len(preview["tactical"])<=1
  a["model_version"]="VC-P2"
  if d>='2026-12-09':a["margin_pool"]={k:mm[k] for k in ('pool','pool_year','cap_as_of','universe','heatmap_count','extra_count')}
  a.setdefault("model_upgrade_date",d)
- a["next_decision"].update(model_version="VC-P2",scores=scores,stocks=stock_inputs,preview=preview,desired=preview["desired"],core=preview["core"],tactical=preview["tactical"],candidates=[dict(ticker=k,name=stock_inputs[k]["name"],score=stock_inputs[k]["score"],reference_price=stock_inputs[k]["close"],held=k in pos) for k in preview["desired"]])
+ a["next_decision"].update(model_version="VC-P2",holding_rank_version=t["strength_model"].get("holding_rank_version"),scores=scores,stocks=stock_inputs,preview=preview,desired=preview["desired"],core=preview["core"],tactical=preview["tactical"],candidates=[dict(ticker=k,name=stock_inputs[k]["name"],score=stock_inputs[k]["score"],reference_price=stock_inputs[k]["close"],held=k in pos) for k in preview["desired"]])
  if d>='2026-12-09':a["next_decision"]["margin_pool"]=a["margin_pool"]
  a["rules"]["lot_size"]=1000;a["rules"]["rounding"]="floor"
  if a["status"]=="awaiting_first_open":a["initial_candidates"]=a["next_decision"]["candidates"]

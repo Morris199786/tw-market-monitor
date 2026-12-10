@@ -29,6 +29,10 @@ export function plan(account,signal){
  }
  const ranked=Object.keys(stocks).filter(k=>stocks[k].eligible&&Number.isFinite(stocks[k].score)).sort((a,b)=>stocks[b].score-stocks[a].score||a.localeCompare(b));
  const rank=new Map(ranked.map((k,i)=>[k,i]));
+ const full=signal.holding_rank_version==='R-full-v1';
+ const strength=k=>Number.isFinite(stocks[k]?.hold_score)?stocks[k].hold_score:-Infinity;
+ const strongest=(a,b)=>(strength(b)-strength(a))||a.localeCompare(b);
+ const weakest=(a,b)=>strongest(b,a);
  const vc=mode==="margin"&&signal.margin_model==="VC-P2";
  if(vc&&ranked.some(k=>typeof stocks[k].vc_eligible!=="boolean"))throw Error("VC-P2 eligibility incomplete");
  const entryOK=k=>!vc||stocks[k].vc_eligible===true;
@@ -39,7 +43,7 @@ export function plan(account,signal){
   if(p.tactical===true){extras.add(k);continue}
   if(ranked.slice(0,5).includes(k)||(s.valid===true&&s.near_high>=.775&&s.relative15===true))keep.push(k);
  }
- keep.sort((a,b)=>(rank.get(a)??999999)-(rank.get(b)??999999)||a.localeCompare(b));
+ if(full&&keep.length>5)keep.sort(strongest);else keep.sort((a,b)=>(rank.get(a)??999999)-(rank.get(b)??999999)||a.localeCompare(b));
  const desired=new Set([...keep,...ranked.filter(k=>!keep.includes(k)&&!stopped.has(k)&&(positions.has(k)||entryOK(k)))].slice(0,5));
  const core=new Set(desired);
  for(const k of core)extras.delete(k);
@@ -68,7 +72,7 @@ export function plan(account,signal){
  }
  const e=target/100;
  const trigger=!defensive&&recoveryAge<20&&e-before.stock/before.equity>=.2-1e-10&&(positions.size>0||account.last_close);
- const tacticalOrder=[...extras].filter(k=>positions.has(k)).sort((a,b)=>mode==='cash'?String(positions.get(a).entry_date||'').localeCompare(String(positions.get(b).entry_date||''))||a.localeCompare(b):(rank.get(b)??999999)-(rank.get(a)??999999)||b.localeCompare(a));
+ const tacticalOrder=[...extras].filter(k=>positions.has(k)).sort((a,b)=>full?weakest(a,b):mode==='cash'?String(positions.get(a).entry_date||'').localeCompare(String(positions.get(b).entry_date||''))||a.localeCompare(b):(rank.get(b)??999999)-(rank.get(a)??999999)||b.localeCompare(a));
  for(const k of tacticalOrder){
   const pending=[...core].filter(j=>!positions.has(j)&&!excluded.has(j)&&stocks[j].buyable!==false);
   const need=pending.length*e*eq()/5*(mode==='cash'?.75:1);

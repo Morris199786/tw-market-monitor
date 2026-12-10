@@ -47,7 +47,7 @@ jobs:
           u={k for v in cfg.values() for k in v}
           memberships={k:sorted(n for n,v in cfg.items() if k in v) for k in u}
           ranked={k:sorted(v['sectors']) for k,v in t['stocks'].items() if v.get('sectors')}
-          changed=cfg!=heat or memberships!=ranked or t['strength_model']['universe']!=len(u)
+          changed=cfg!=heat or memberships!=ranked or t['strength_model']['universe']!=len(u) or t['strength_model'].get('holding_rank_version')!='R-full-v1'
           print('SECTOR_SYNC_REQUIRED',changed,len(u),len(ranked))
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:f.write('changed='+str(changed).lower()+'\n')
           PY

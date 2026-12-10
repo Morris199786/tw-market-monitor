@@ -30,6 +30,7 @@ def add_strength(stocks, rows, benchmark_prices, universe):
     days = [row['date'] for row in rows]
     bm = [benchmark_prices[days[-1]] / benchmark_prices[days[-p-1]] - 1 for p in (5,10,20)]
     momentum, volume = {}, {}
+    all_momentum, all_volume = {}, {}
     for ticker, stock in stocks.items():
         stock['strength'] = None
         if ticker not in universe:
@@ -55,13 +56,18 @@ def add_strength(stocks, rows, benchmark_prices, universe):
         gap=prices[-1]/max(prices)-1
         strong=all(r>max(0,b) for r,b in zip(ret,bm)) and gap>=-.125
         stock['strength']={'eligible':strong,'score':None,'volume_ratio':mean(v5)/mean(v20), 'near_high':1+gap, 'relative15':prices[-1]/prices[-16]-1>max(0,benchmark_prices[days[-1]]/benchmark_prices[days[-16]]-1), 'close':prices[-1]}
+        all_momentum[ticker]=sum(r*w for r,w in zip(ret,(.25,.35,.40)))
+        all_volume[ticker]=stock['strength']['volume_ratio']
         if strong:
-            momentum[ticker]=sum(r*w for r,w in zip(ret,(.25,.35,.40)))
-            volume[ticker]=stock['strength']['volume_ratio']
+            momentum[ticker]=all_momentum[ticker]
+            volume[ticker]=all_volume[ticker]
     mr,vr=pct_rank(momentum),pct_rank(volume)
     for ticker in momentum:
         stocks[ticker]['strength']['score']=100*(.85*mr[ticker]+.15*vr[ticker])
-    return {'model':'M7','as_of_date':days[-1], 'eligible':len(momentum),
+    hm,hv=pct_rank(all_momentum),pct_rank(all_volume)
+    for ticker in all_momentum:
+        stocks[ticker]['strength']['hold_score']=100*(.85*hm[ticker]+.15*hv[ticker])
+    return {'model':'M7','holding_rank_version':'R-full-v1','as_of_date':days[-1], 'eligible':len(momentum),
             'valid':sum(s['strength'] is not None for s in stocks.values()),'universe':len(universe)}
 
 def add_strategy_filters(stocks, history, benchmark, universe, universe_for_day=None):

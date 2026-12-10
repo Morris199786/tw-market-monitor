@@ -18,6 +18,7 @@ export function validateSignal(s,execution){
   if(s.margin_model!=='VC-P2'||p?.pool!=='D500+heatmap'||!Number.isInteger(p.universe)||!Number.isInteger(p.heatmap_count)||p.universe!==p.heatmap_count+p.extra_count||!iso(p.cap_as_of)||Object.keys(s.margin_stocks).length<.95*p.universe)throw Error('D500 pool incomplete');
   for(const [k,v] of Object.entries(s.margin_stocks))if(!/^\d{4,6}$/.test(k)||!Number.isFinite(v.close)||v.close<=0||typeof v.eligible!=='boolean'||(v.eligible&&(!Number.isFinite(v.score)||typeof v.vc_eligible!=='boolean')))throw Error('invalid D500 quote');
  }
+ if(s.holding_rank_version==='R-full-v1')for(const group of [s.stocks,s.margin_stocks||{}])for(const v of Object.values(group))if(v.valid===true&&(!Number.isFinite(v.hold_score)||v.hold_score<0||v.hold_score>100))throw Error('full holding score incomplete');
  return true;
 }
 export async function internal(req,env){

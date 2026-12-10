@@ -135,7 +135,7 @@ jobs:
           m=json.load(open('data/market_monitor.json'))
           p=json.load(open('data/ai_m7_live.json'))
           latest=max((x['date'] for x in m['raw'] if x.get('index')),default='')
-          ready=t.get('as_of_date')==latest==p.get('next_decision',{}).get('signal_date')==d
+          ready=t.get('as_of_date')==latest==p.get('next_decision',{}).get('signal_date')==d and t.get('strength_model',{}).get('holding_rank_version')=='R-full-v1' and p.get('next_decision',{}).get('holding_rank_version')=='R-full-v1'
           print('PERSONAL_STRATEGY_READY',d,ready)
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:f.write('ready='+str(ready).lower()+'\n')
           PY
