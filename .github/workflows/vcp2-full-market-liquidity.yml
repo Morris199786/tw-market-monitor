@@ -149,8 +149,7 @@ jobs:
           # Only change the universe, keep native cross-sectional ranking.
           marker="uu=uu&pool"
           assert s.count(marker)==1
-          replacement='''import os
-          liquidity_mode=os.environ["LIQ_MODE"]
+          replacement='''liquidity_mode=__import__("os").environ["LIQ_MODE"]
           if liquidity_mode!="baseline":
            pool=pd.DataFrame(True,index=C.index,columns=C.columns)
            if liquidity_mode!="all":
