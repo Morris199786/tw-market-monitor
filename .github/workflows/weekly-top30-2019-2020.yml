@@ -1,0 +1,206 @@
+name: Taiwan weekly top30 2019-2020 trajectory study
+on:
+  push:
+    branches: [research/vcp2-annual-marketcap-20261208]
+    paths: ['.github/workflows/weekly-top30-2019-2020.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  annual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: continuous-input-*
+          path: inputs
+          github-token: ${{ github.token }}
+          run-id: 48253016717
+      - run: pip install 'pandas>=2.2,<3' numpy
+      - run: |
+          python - <<'PY'
+          import json,pathlib,shutil
+          root=pathlib.Path("inputs")
+          expected_inputs=['continuous-input-'+p for p in ('p2019_2020','p2021_2022','p2023_2024','p2025_2026')]
+          absent=[p for p in expected_inputs if not (root/p/'m7_historical_index.json').is_file()]
+          assert not absent, f'Missing required historical input artifacts: {absent}'
+          cache=pathlib.Path("research_market_cache");cache.mkdir(exist_ok=True)
+          evidence=pathlib.Path("evidence");evidence.mkdir(exist_ok=True)
+          idx={};sig={};manual={};events={};missing={}
+          def load(p):return json.loads(p.read_text())
+          for period,lo,hi in [('p2019_2020','2018-11-01','2020-12-31'),('p2021_2022','2021-01-01','2022-12-31'),('p2023_2024','2023-01-01','2024-12-31'),('p2025_2026','2025-01-01','2026-12-02')]:
+           p=root/('continuous-input-'+period)
+           for f in (p/'research_market_cache').rglob('*.json'):
+            if lo<=f.name[:10]<=hi:shutil.copy2(f,cache/f.name)
+           for filename,dest in [('m7_historical_index.json',idx),('fz14_research_signals.json',sig)]:
+            for d,v in load(p/filename).items():
+             if lo<=d<=hi:dest[d]=v
+           for x in load(p/'manual.json'):manual[(x['date'],x['ticker'])]=x
+           for x in load(p/'evidence/event_evidence.json'):
+            e=x['event'];d=e['date']
+            if lo<=d<=hi:events[(d,e['ticker'],e['source'])]=x
+           for x in load(p/'evidence/missing_recheck.json'):
+            if lo<=x['date']<=hi:missing[(x['date'],x['ticker'])]=x
+          for name,obj in [('m7_historical_index.json',idx),('fz14_research_signals.json',sig),('research/strength_foundation_manual_evidence.json',list(manual.values())),('evidence/event_evidence.json',list(events.values())),('evidence/missing_recheck.json',list(missing.values()))]:
+           pathlib.Path(name).write_text(json.dumps(obj))
+          days=sorted(d for d in idx if d>='2018-11-01')
+          gaps=[(d,m) for d in days for m in ('twse','tpex') if not (cache/(d+'_'+m+'.json')).exists()]
+          assert not gaps,gaps[:30]
+          assert all(d in sig for d in days if d>='2018-12-28' and d<'2026-12-02')
+          print('MERGED',len(days),len(sig),len(events),len(manual))
+          PY
+      - name: Audit dated market coverage and corporate event universe
+        run: |
+          python - <<'PY'
+          import json,pathlib,statistics
+          files=list(pathlib.Path('research_market_cache').glob('*.json'))
+          for market in ('twse','tpex'):
+           counts=[sum(len(k)==4 and k.isdigit() and k[0]!='0' for k in json.loads(f.read_text())['stocks']) for f in files if f.name.endswith('_'+market+'.json')]
+           print('FULL_MARKET_COVERAGE',market,len(counts),min(counts),statistics.median(counts),max(counts))
+           assert min(counts)>500,(market,min(counts))
+          PY
+      - name: Weekly winners and matched-week controls
+        run: |
+          cat > /tmp/weekly.py <<'PY'
+          import pathlib,os,json
+          PERIOD="2019-2026"
+          START,END_DATE,WARM="2019-01-02","2021-02-26","2018-11-01"
+          src=pathlib.Path('scripts/rebuild_ai_m7.py').read_text()
+          src=src.replace('idx=pd.Series({r["date"]:r["index"] for r in read(P/"market_monitor.json")["raw"] if r.get("index")}).sort_index()','idx=pd.Series(read(pathlib.Path("m7_historical_index.json"))).sort_index()')
+          src=src.replace('2024-11-01',WARM).replace('needed=[dates[i-1] for i,d in enumerate(dates) if i>0 and "2025-01-02"<=d<=END]','needed=[dates[i-1] for i,d in enumerate(dates) if i>0 and "2019-01-02"<=d<=END]')
+          # Reject unverified corporate terms rather than inventing share ratios.
+          import json
+          ev=json.loads(pathlib.Path("evidence/event_evidence.json").read_text())
+          manual=json.loads(pathlib.Path("research/strength_foundation_manual_evidence.json").read_text())
+          import math
+          def valid_ratio(x):
+           try:
+            n=float(str(x).replace(",",""))
+            return math.isfinite(n) and n>0
+           except (ValueError,TypeError):
+            return False
+          known={(x["date"],x["ticker"]) for x in manual if valid_ratio(x.get("ratio"))}
+          unverified=sorted({x["event"]["ticker"] for x in ev if ("reduction" in x["event"]["source"] or "par" in x["event"]["source"]) and (x["event"]["date"],x["event"]["ticker"]) not in known})
+          print("PROVISIONAL_EXCLUDED_RESTRUCTURES",unverified,flush=True)
+          src=src.replace('ids=read(pathlib.Path("research/m7_universe.json"))','ids=[k for k in read(pathlib.Path("research/m7_universe.json")) if k not in '+repr(unverified)+']')
+          # Daily exchange cache, not today's heatmap membership. Four-digit ordinary
+          # share codes only; audit completeness and historical exits separately.
+          all_ids=set()
+          cache=pathlib.Path("research_market_cache")
+          for file in sorted(cache.glob("*.json")):
+           j=json.loads(file.read_text())
+           all_ids.update(k for k in j["stocks"] if len(k)==4 and k.isdigit() and k[0]!="0")
+          print("ALL_MARKET_UNIVERSE",len(all_ids),"excluded unresolved restructures",unverified,flush=True)
+          src=src.replace('if mode=="official_heat" and k not in ids:continue','if k not in '+repr(sorted(all_ids-set(unverified)))+':continue')
+          
+          os.environ["M7_END"]=END_DATE
+          exec(compile(src[:src.index('print("FOUNDATION"')],"monthly_input","exec"))
+          import numpy as np,pandas as pd
+          from collections import Counter
+          C=C.astype(float)
+          daily=C.pct_change(fill_method=None)
+          value=rawC*V
+          features={
+           "r5":C.pct_change(5,fill_method=None)*100,
+           "r10":C.pct_change(10,fill_method=None)*100,
+           "r20":C.pct_change(20,fill_method=None)*100,
+           "r60":C.pct_change(60,fill_method=None)*100,
+           "up10":daily.gt(0).where(daily.notna()).rolling(10,min_periods=10).mean()*100,
+           "up20":daily.gt(0).where(daily.notna()).rolling(20,min_periods=20).mean()*100,
+           "eff20":(C-C.shift(20))/C.diff().abs().rolling(20,min_periods=20).sum(),
+           "bias5":(C/C.rolling(5).mean()-1)*100,
+           "bias20":(C/C.rolling(20).mean()-1)*100,
+           "near20":(C/C.rolling(20).max()-1)*100,
+           "vol5_20":V.rolling(5).mean()/V.rolling(20).mean(),
+           "value20_m":value.rolling(20).median()/1e6,
+           "upvol20":V.where(daily>0,0).rolling(20).sum()/V.rolling(20).sum()*100,
+           "maxday10":daily.rolling(10).max()*100,
+           "volatility20":daily.rolling(20).std()*100,
+          }
+          rows=[]; controls=[]; paths=[]; monthly=[]; triggers=[]
+          week_keys=pd.to_datetime(C.index).to_period('W-FRI').end_time.strftime('%Y-%m-%d')
+          months=pd.Series(C.index,index=C.index).groupby(week_keys).agg(['first','last'])
+          for m,mo in months.iterrows():
+           if not "2019-01-01"<=m<="2020-12-31":continue
+           a=C.index.get_loc(mo['first']); b=C.index.get_loc(mo['last']); pre=a-1
+           r=C.iloc[b]/C.iloc[pre]-1
+           valid=C.iloc[pre:b+1].notna().all() & ~daily.iloc[ a:b+1].abs().gt(.22).any()
+           r=r.where(valid).dropna().sort_values(ascending=False,kind="stable")
+           assert len(r)>=30
+           winners=r.head(30)
+           monthly.append(dict(month=m,n=len(r),median=float(winners.median()*100),min=float(winners.min()*100),max=float(winners.max()*100),top=[dict(ticker=k,ret=round(v*100,2)) for k,v in winners.items()]))
+           for k,ret in r.items():
+            j=C.columns.get_loc(k)
+            f={name:float(x.iloc[pre,j]) for name,x in features.items()}
+            controls.append(dict(month=m,ticker=k,winner=int(k in winners.index),ret=ret*100,**f))
+            p0=C.iloc[pre:b+1,j]/C.iloc[pre,j]
+            for t in (3,5,10,15,20):
+             hits=np.flatnonzero(p0.to_numpy()>=1+t/100)
+             if not len(hits):continue
+             z=pre+hits[0]
+             if z+10>=len(C):continue
+             sig={name:float(x.iloc[z,j]) for name,x in features.items()}
+             # Signal at close; trade at next session's actual adjusted open.
+             entry=O.iloc[z+1,j]*(C.iloc[z+1,j]/rawC.iloc[z+1,j])
+             if not np.isfinite(entry) or entry<=0:continue
+             triggers.append(dict(month=m,ticker=k,threshold=t,day=int(hits[0]),winner=int(k in winners.index),fwd1=(C.iloc[z+1,j]/entry-1)*100,fwd3=(C.iloc[z+3,j]/entry-1)*100,fwd5=(C.iloc[z+5,j]/entry-1)*100,fwd10=(C.iloc[z+10,j]/entry-1)*100,**sig))
+           for pos,(k,ret) in enumerate(winners.items(),1):
+            j=C.columns.get_loc(k); p=C.iloc[pre:b+1,j]/C.iloc[pre,j]; dr=p.pct_change().dropna()
+            dd=(p/p.cummax()-1).min()*100
+            f={name:float(x.iloc[pre,j]) for name,x in features.items()}
+            d=dict(month=m,rank=pos,ticker=k,ret=ret*100,mdd=dd,up_days=float((dr>0).mean()*100),maxday=dr.max()*100,top3share=float(dr.nlargest(3).sum()/dr.clip(lower=0).sum()*100),eff=float((p.iloc[-1]-1)/p.diff().abs().sum()),first5=float((p.iloc[min(5,len(p)-1)]-1)*100),first10=float((p.iloc[min(10,len(p)-1)]-1)*100),next5=float((C.iloc[b+5,j]/C.iloc[b,j]-1)*100) if b+5<len(C) else np.nan,next20=float((C.iloc[b+20,j]/C.iloc[b,j]-1)*100) if b+20<len(C) else np.nan,**f)
+            for t in (5,10,20,30):
+             hit=np.flatnonzero(p.to_numpy()>=1+t/100)
+             d["hit"+str(t)]=int(hit[0]) if len(hit) else np.nan
+             if len(hit) and pre+hit[0]+5<len(C):
+              z=pre+hit[0];d["after"+str(t)+"_5"]=float((C.iloc[z+5,j]/C.iloc[z,j]-1)*100)
+            for n in (1,2,3,4,5):
+             d["day"+str(n)]=float((p.iloc[n]-1)*100) if n<len(p) else np.nan
+            d["top1share"]=float(dr.max()/dr.clip(lower=0).sum()*100)
+            d["next3"]=float((C.iloc[b+3,j]/C.iloc[b,j]-1)*100) if b+3<len(C) else np.nan
+            rows.append(d)
+            for n,v in enumerate(p):paths.append(dict(month=m,ticker=k,day=n,ret=(v-1)*100))
+          R=pd.DataFrame(rows); A=pd.DataFrame(controls); P=pd.DataFrame(paths)
+          assert len(R)==30*len(monthly) and len(monthly)>=100
+          R.to_csv("weekly_top30.csv",index=False);A.to_csv("weekly_all_controls.csv",index=False);P.to_csv("weekly_top30_paths.csv",index=False)
+          def stat(x):
+           x=x.dropna();return dict(n=len(x),median=round(float(x.median()),3),mean=round(float(x.mean()),3),positive=round(float((x>0).mean()*100),2)) if len(x) else {}
+          T=pd.DataFrame(triggers);T.to_csv("weekly_trigger_controls.csv",index=False)
+          print("WEEK_COUNT",len(monthly),"WINNERS",len(R),"CONTROLS",len(A),flush=True)
+          for m in monthly:print("WEEK_TOP30",json.dumps(m),flush=True)
+          for t,g in T.groupby("threshold"):
+           print("TRIGGER_STAT",t,json.dumps(dict(n=len(g),winner_pct=float(g.winner.mean()*100),all={k:stat(g[k]) for k in ["fwd1","fwd3","fwd5","fwd10"]},winner={k:stat(g.loc[g.winner==1,k]) for k in ["fwd1","fwd3","fwd5","fwd10"]},other={k:stat(g.loc[g.winner==0,k]) for k in ["fwd1","fwd3","fwd5","fwd10"]})),flush=True)
+           for key in features:
+            z=g[[key,"fwd5","winner"]].dropna()
+            cuts=z[key].quantile([.2,.4,.6,.8]).tolist()
+            bins=pd.cut(z[key],[-np.inf]+sorted(set(cuts))+[np.inf],duplicates="drop")
+            print("TRIGGER_FEATURE",t,key,json.dumps([dict(n=len(h),median=float(h.fwd5.median()),win=float((h.fwd5>0).mean()*100),top30=float(h.winner.mean()*100)) for _,h in z.groupby(bins,observed=True)]),flush=True)
+          for key in ['ret','mdd','up_days','maxday','top1share','top3share','eff','day1','day2','day3','day4','day5','next3','next5','next20','hit5','hit10','hit20','hit30','after5_5','after10_5','after20_5','after30_5']:
+           print("PATH_STAT",key,json.dumps(stat(R[key])),flush=True)
+          for key in features:
+           z=A[[key,'winner']].dropna()
+           cuts=z[key].quantile([.2,.4,.6,.8]).tolist()
+           bins=pd.cut(z[key],[-np.inf]+sorted(set(cuts))+[np.inf],duplicates='drop')
+           groups=z.groupby(bins,observed=True).winner.agg(['count','mean'])
+           print("FEATURE_STAT",key,json.dumps(dict(winner=stat(z.loc[z.winner==1,key]),other=stat(z.loc[z.winner==0,key]),quintile_hit=[round(v*100,3) for v in groups['mean']],quintile_n=groups['count'].tolist())),flush=True)
+          for year,g in R.groupby(R.month.str[:4]):
+           print("YEAR_STAT",year,json.dumps({k:stat(g[k]) for k in ['ret','mdd','up_days','first5','first10','next20','eff','top3share']}),flush=True)
+          print("REPEAT",R.ticker.nunique(),json.dumps(Counter(R.ticker.value_counts()).most_common()),flush=True)
+          print("PATH_MEDIAN",json.dumps(P.groupby('day').ret.median().round(2).to_dict()),flush=True)
+          print("AUDIT",len(A),len(C.columns),len(unverified),len(uncertain),flush=True)
+          PY
+          python -m py_compile /tmp/weekly.py
+          python /tmp/weekly.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: weekly-top30-2019-2020
+          path: |
+            weekly_top30.csv
+            weekly_all_controls.csv
+            weekly_top30_paths.csv
+            weekly_trigger_controls.csv
