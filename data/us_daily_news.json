@@ -2,6 +2,131 @@
   "reports": [
     {
       "date": "2026-12-10",
+      "session": "pre",
+      "updated_at": "2026-12-10T13:04:25.984Z",
+      "events": [
+        {
+          "dedup_key": "2026-12-09-nvda-10q-commitments",
+          "tickers": [
+            "NVDA",
+            "TSM",
+            "MU"
+          ],
+          "sector": "AI晶片／記憶體／先進封裝",
+          "kind": "SEC季度申報",
+          "impact": "利多／風險",
+          "title": "NVIDIA供應與產能承諾達3900億美元",
+          "analysis": "美東12/9 16:41提交的10-Q揭露，截至10/25未來承諾合計5180億美元，其中供應與產能3900億、雲端服務280億、尚未開始的資料中心租賃740億、股權投資200億、資本支出60億美元。供應承諾主要涉及記憶體與製造設施，另有80億美元供應商預付款。公司表示需求仍超過供應，正與合作夥伴加速晶圓、基板及先進封裝擴產。基本面：支持上游產能需求，但部分協議可取消、改期或調整，並非全數不可撤銷訂單，更非NVIDIA客戶營收；需求預測錯誤可能造成庫存及成本風險。",
+          "sources": [
+            {
+              "title": "12/9 SEC 10-Q",
+              "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm"
+            }
+          ],
+          "charts": [
+            {
+              "type": "donut",
+              "title": "NVIDIA未來承諾組成",
+              "unit": "億美元",
+              "points": [
+                {
+                  "label": "供應與產能",
+                  "value": 3900
+                },
+                {
+                  "label": "雲端服務",
+                  "value": 280
+                },
+                {
+                  "label": "資料中心租賃",
+                  "value": 740
+                },
+                {
+                  "label": "股權投資",
+                  "value": 200
+                },
+                {
+                  "label": "資本支出",
+                  "value": 60
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-10-cien-q4",
+          "tickers": [
+            "CIEN"
+          ],
+          "sector": "光通訊／網通",
+          "kind": "財報財測",
+          "impact": "利多／毛利風險",
+          "title": "Ciena上修FY2027營收指引至84–88億美元",
+          "analysis": "12/10 Ciena公布FY2026 Q4營收17.98億美元，年增33%，調整後EPS 1.89美元（去年0.91），調整後毛利率41.5%（去年43.4%），營業利益率18.3%（去年13.2%）。全年營收64.67億美元，FY2027指引84–88億美元，中值年增33%；Q1指引18–19億美元。公司表示訂單與在手訂單創新高，並授權最高50億美元庫藏股。CEO指出AI投資需要廣域光網路連接。基本面：支持資料中心間光傳輸需求，但不能直接推論個別光模組供應商取得訂單；Q4過時庫存費用拖累毛利率約3.4個百分點，EPS亦低於MarketBeat所列2.08美元共識。",
+          "sources": [
+            {
+              "title": "12/10 Ciena官方財報",
+              "url": "https://investor.ciena.com/news/news-details/2026/Ciena-Reports-Fiscal-Fourth-Quarter-2026-and-Year-End-Financial-Results/default.aspx"
+            },
+            {
+              "title": "12/10 SEC財報附件",
+              "url": "https://www.sec.gov/Archives/edgar/data/936395/000162828026078279/ex9912026q4earningspressre.htm"
+            },
+            {
+              "title": "MarketBeat市場共識",
+              "url": "https://www.marketbeat.com/earnings/reports/2026-12-10-ciena-co-stock/"
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-10-tsm-nov",
+          "tickers": [
+            "TSM"
+          ],
+          "sector": "晶圓代工",
+          "kind": "月營收",
+          "impact": "利多",
+          "title": "台積電11月營收年增63.5%",
+          "analysis": "12/10台積電公告11月合併營收5619.07億元新台幣，月減4.3%、年增63.5%；前11月累計50475.24億元，年增45.3%。基本面：高年增率支持晶圓代工整體需求，但單月較10月回落，且公司未在月營收公告拆分AI、手機或先進封裝收入，不能將全部成長歸因於AI，也不能據此確認新增設備訂單。",
+          "sources": [
+            {
+              "title": "12/10台積電官方公告",
+              "url": "https://pr.tsmc.com/english/news/3361"
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-09-net-barclays",
+          "tickers": [
+            "NET"
+          ],
+          "sector": "資安／企業軟體",
+          "kind": "管理層會議",
+          "impact": "利多／風險",
+          "title": "Cloudflare CFO否認遭入侵傳聞，說明SASE與AI業務經濟性",
+          "analysis": "12/9 Barclays科技論壇，CFO Thomas Seifert否認近期遭入侵或服務中斷傳聞，稱網路正常運作。管理層說明大型客戶採用SASE後可整合其他安全服務，並認為Act 4可利用既有網路閒置的反向傳輸容量，具良好單位經濟性。會議亦重申Q4預期達GAAP獲利。基本面：既有網路共用有利交叉銷售及成本效率，但新產品實際毛利、ARR及新增訂單金額未披露；Q4獲利預期不視為新財測，否認入侵是管理層說法而非獨立鑑識結論。",
+          "sources": [
+            {
+              "title": "12/9 Cloudflare官方會議日曆",
+              "url": "https://www.cloudflare.net/events-and-presentations/default.aspx"
+            },
+            {
+              "title": "12/9 Barclays逐字稿",
+              "url": "https://equibles.com/stocks/net/documents/2e9928a0-111a-497d-ad35-d5d5d99a92d9"
+            },
+            {
+              "title": "12/9 Seeking Alpha逐字稿",
+              "url": "https://seekingalpha.com/article/4976447-cloudflare-inc-net-presents-at-barclays-24th-annual-global-technology-conference-transcript"
+            }
+          ]
+        }
+      ],
+      "coverage": {
+        "limitations": "已讀config及前場；Fed已於盤後發布，BLS CPI尚未到發布時間；未完成全族群逐檔、全標的行情及所有會議查核。"
+      }
+    },
+    {
+      "date": "2026-12-10",
       "session": "post",
       "updated_at": "2026-12-10T00:00:49.416Z",
       "events": [
@@ -2335,6 +2460,10 @@
     "2026-12-09-adbe-q4",
     "2026-12-09-gfs-photonics",
     "2026-12-09-mod-samsung",
-    "2026-12-09-mu-buyback-restriction"
+    "2026-12-09-mu-buyback-restriction",
+    "2026-12-09-nvda-10q-commitments",
+    "2026-12-10-cien-q4",
+    "2026-12-10-tsm-nov",
+    "2026-12-09-net-barclays"
   ]
 }
