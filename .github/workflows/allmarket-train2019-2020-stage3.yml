@@ -315,9 +315,10 @@ jobs:
              c=cv[s,k]
              if np.isfinite(c):p["peak"]=max(p["peak"],c)
              if exit_rule.startswith("H"):out=age>=int(exit_rule[1:])
-             elif exit_rule.startswith("MA"):out=age>=1 and np.isfinite(c) and c<ma[int(exit_rule[2:])][s,k]
+             elif exit_rule in ("MA5","MA10","MA20"):out=age>=1 and np.isfinite(c) and c<ma[int(exit_rule[2:])][s,k]
              elif exit_rule=="TR15":out=age>=1 and np.isfinite(c) and c<=p["peak"]*.85
-             else:out=age>=1 and np.isfinite(c) and (c<=p["entry"]*.90 or c<ma[10][s,k])
+             elif exit_rule=="MA10_STOP10":out=age>=1 and np.isfinite(c) and (c<=p["entry"]*.90 or c<ma[10][s,k])
+             else:raise ValueError("unknown exit rule "+exit_rule)
              if out:
               if sf[s,k] and np.isfinite(av[t,k]) and av[t,k]>0 and not disp[t,k]:
                proceeds=p["units"]*av[t,k]*(1-fee-tax);cash+=proceeds
