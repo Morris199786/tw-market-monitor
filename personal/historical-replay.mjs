@@ -6,7 +6,7 @@ import {appendEvent} from './day-edit.mjs';
 import {closeConfirmed} from './settlement.mjs';
 import {isTradingDay} from './calendar.mjs';
 
-const clone=structuredClone;
+export function withinWeek(session,today){const n=(Date.parse(today+'T00:00:00Z')-Date.parse(session+'T00:00:00Z'))/86400000;return Number.isInteger(n)&&n>=0&&n<=6&&isTradingDay(session);}
 const trade=r=>['buy','sell'].includes(r.kind);
 const same=(x,y)=>{if(typeof x==='number'&&typeof y==='number')return Math.abs(x-y)<.02;if(x===y)return true;if(!x||!y||typeof x!=='object'||typeof y!=='object')return false;return [...new Set([...Object.keys(x),...Object.keys(y)])].every(k=>same(x[k],y[k]));};
 export function effectiveEvents(rows){
@@ -57,7 +57,7 @@ export function verifyReplay(target,rebuilt){
 export function historicalChange(target,history,evidence,change){
  if(target.pending_close)throw Error('請先取消待結算確認');
  const {session,targetId,requestId,fill}=change;
- if(!isTradingDay(session)||!target.last_close||session>target.last_close)throw Error('請選擇已結算的交易日');
+ if(!withinWeek(session,change.today)||!target.last_close||session>target.last_close)throw Error('僅能更正最近七日內已結算的交易日');
  if(!history.closes.has(session))throw Error('該日缺少已結算紀錄');
  verifyReplay(target,replay(target,history,evidence));
  const nextHistory={events:new Map(history.events),closes:history.closes};
@@ -66,9 +66,9 @@ export function historicalChange(target,history,evidence,change){
  if(!targetId&&!fill)throw Error('缺少補登成交');
  let after=null;
  if(fill){
-  if(!['buy','sell'].includes(fill.side)||fill.session!==session||!/^\\d{4,6}$/.test(fill.ticker)||!Number.isSafeInteger(fill.shares)||fill.shares<=0||!Number.isFinite(fill.price)||fill.price<=0)throw Error('成交資料不正確');
+  if(!['buy','sell'].includes(fill.side)||fill.session!==session||!/^\d{4,6}$/.test(fill.ticker)||!Number.isSafeInteger(fill.shares)||fill.shares<=0||!Number.isFinite(fill.price)||fill.price<=0)throw Error('成交資料不正確');
   if(old&&(old.p.ticker!==fill.ticker||old.p.side!==fill.side))throw Error('修改僅限原股票及方向');
-  const historicCost=old?.p.costs||[...history.events.values()].filter(r=>r.day<=session&&r.p.phase==='cost_settings').at(-1)?.p.after||[...history.events.values()].find(trade)?.p.costs||target.costs;
+  const all=[...history.events.values()];const historicCost=old?.p.costs||all.filter(r=>r.day<=session&&r.p.phase==='cost_settings').at(-1)?.p.after||all.find(r=>r.p.phase==='cost_settings')?.p.before||all.find(trade)?.p.costs||target.costs;
   after=normalizeFill({...target,costs:historicCost},{...fill,source:old?old.p.source:'manual_'+fill.side,tactical:old?.p.tactical===true});
   nextHistory.events.set(targetId||requestId,{...(old||{id:requestId}),kind:fill.side,day:session,p:after});
  }else nextHistory.events.delete(targetId);
@@ -76,5 +76,5 @@ export function historicalChange(target,history,evidence,change){
  const next={...target,...rebuilt,revision:target.revision+1,invalidatedPlanThrough:change.reportSession,planInvalidationRevision:target.revision+1};
  if(!rebuilt.editDay)delete next.editDay;
  const beforeValue=valuation(target),afterValue=valuation(next);
- return {next,before:old?.p||null,after,preview:{cashBefore:target.cash,cashAfter:next.cash,equityBefore:beforeValue.equity,equityAfter:afterValue.equity,realizedBefore:target.realized,realizedAfter:next.realized,unrealizedBefore:beforeValue.unrealized,unrealizedAfter:afterValue.unrealized,interestBefore:beforeValue.interest,interestAfter:afterValue.interest}};
+ return {next,before:old?.p||null,after,preview:{cashBefore:target.cash,cashAfter:next.cash,equityBefore:beforeValue.equity,equityAfter:afterValue.equity,realizedBefore:target.realized,realizedAfter:next.realized,unrealizedBefore:beforeValue.unrealized,unrealizedAfter:afterValue.unrealized,interestBefore:beforeValue.interest,interestAfter:afterValue.interest,stockBefore:beforeValue.stock,stockAfter:afterValue.stock,holdingsBefore:target.positions.length,holdingsAfter:next.positions.length,returnBefore:100*((target.performance?.unit??1)-1),returnAfter:100*((next.performance?.unit??1)-1)}};
 }
