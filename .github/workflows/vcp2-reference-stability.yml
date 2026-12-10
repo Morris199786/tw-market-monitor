@@ -149,51 +149,51 @@ jobs:
           # Fixed reference uses exact frozen annual D500 membership, independently of candidate pool.
           ref={y:sorted(set(x['tickers'])|old_heat) for y,x in pools.items()}
           helper='''def reference_rank(x, ref, targets):
- import numpy as np
- import pandas as pd
- a=x.to_numpy(dtype=float); r=ref.to_numpy(dtype=bool); t=targets.to_numpy(dtype=bool)
- out=np.full(a.shape,np.nan)
- for i in range(len(a)):
-  v=a[i]; rr=r[i]&np.isfinite(v); tt=t[i]&np.isfinite(v)
-  z=np.sort(v[rr]); n=len(z)
-  if not n:continue
-  ids=np.flatnonzero(tt); w=v[ids]
-  left=np.searchsorted(z,w,side="left"); right=np.searchsorted(z,w,side="right")
-  # Preserve pandas average percentile exactly for existing reference members.
-  inside=rr[ids]; denom=n+(~inside).astype(int)
-  out[i,ids]=(left+right+1+(~inside).astype(int))/2/denom
- return pd.DataFrame(out,index=x.index,columns=x.columns)
-'''
+           import numpy as np
+           import pandas as pd
+           a=x.to_numpy(dtype=float); r=ref.to_numpy(dtype=bool); t=targets.to_numpy(dtype=bool)
+           out=np.full(a.shape,np.nan)
+           for i in range(len(a)):
+            v=a[i]; rr=r[i]&np.isfinite(v); tt=t[i]&np.isfinite(v)
+            z=np.sort(v[rr]); n=len(z)
+            if not n:continue
+            ids=np.flatnonzero(tt); w=v[ids]
+            left=np.searchsorted(z,w,side="left"); right=np.searchsorted(z,w,side="right")
+            # Preserve pandas average percentile exactly for existing reference members.
+            inside=rr[ids]; denom=n+(~inside).astype(int)
+            out[i,ids]=(left+right+1+(~inside).astype(int))/2/denom
+           return pd.DataFrame(out,index=x.index,columns=x.columns)
+          '''
           # Insert inside generated base source before the ranking is evaluated.
           marker="uu=uu&pool"
           assert s.count(marker)==1
           replacement='''ref_pool=pd.DataFrame(False,index=C.index,columns=C.columns)
-for d in ref_pool.index:
- i=dates.get_loc(d)
- yr=str(dates[min(i+1,len(dates)-1)])[:4]
- if yr<"2019":yr="2019"
- if yr in REF_MEMBERS:
-  ref_pool.loc[d,ref_pool.columns.intersection(REF_MEMBERS[yr])]=True
-if REF_MODE=="all":ref_pool.loc[:,:]=True
-ref_u=uu&ref_pool
-raw_vol=V.rolling(5,min_periods=4).mean()/V.rolling(20,min_periods=18).mean()
-vol=reference_rank(raw_vol,ref_pool,ref_pool|pool)
-reference_scores=.85*reference_rank(old,ref_u,ref_u|uu)+.15*reference_rank(vol,ref_u,ref_u|uu)
-ref_scores=reference_scores.where(ref_u)
-# Reference position: compare each eligible stock with fixed benchmark peers, excluding self.
-# Lexicographic ticker tie-break matches stable input order.
-reference_positions=np.full(C.shape,9999,dtype=int)
-for ii in range(len(C)):
- vals=reference_scores.iloc[ii].to_numpy()
- rr=ref_u.iloc[ii].to_numpy()&np.isfinite(vals)
- tt=uu.iloc[ii].to_numpy()&np.isfinite(vals)
- js=np.flatnonzero(rr)
- ordered=sorted(((-vals[j],j) for j in js))
- import bisect
- for j in np.flatnonzero(tt):
-  reference_positions[ii,j]=1+bisect.bisect_left(ordered,(-vals[j],j))
-uu=uu&pool
-sc=reference_scores.where(uu)'''
+          for d in ref_pool.index:
+           i=dates.get_loc(d)
+           yr=str(dates[min(i+1,len(dates)-1)])[:4]
+           if yr<"2019":yr="2019"
+           if yr in REF_MEMBERS:
+            ref_pool.loc[d,ref_pool.columns.intersection(REF_MEMBERS[yr])]=True
+          if REF_MODE=="all":ref_pool.loc[:,:]=True
+          ref_u=uu&ref_pool
+          raw_vol=V.rolling(5,min_periods=4).mean()/V.rolling(20,min_periods=18).mean()
+          vol=reference_rank(raw_vol,ref_pool,ok|ref_pool)
+          reference_scores=.85*reference_rank(old,ref_u,ref_u|uu)+.15*reference_rank(vol,ref_u,ref_u|uu)
+          ref_scores=reference_scores.where(ref_u)
+          # Reference position: compare each eligible stock with fixed benchmark peers, excluding self.
+          # Lexicographic ticker tie-break matches stable input order.
+          reference_positions=np.full(C.shape,9999,dtype=int)
+          for ii in range(len(C)):
+           vals=reference_scores.iloc[ii].to_numpy()
+           rr=ref_u.iloc[ii].to_numpy()&np.isfinite(vals)
+           tt=uu.iloc[ii].to_numpy()&np.isfinite(vals)
+           js=np.flatnonzero(rr)
+           ordered=sorted(((-vals[j],j) for j in js))
+           import bisect
+           for j in np.flatnonzero(tt):
+            reference_positions[ii,j]=1+bisect.bisect_left(ordered,(-vals[j],j))
+          uu=uu&pool
+          sc=reference_scores.where(uu)'''
           old_block='uu=uu&pool\nvol=rank((V.rolling(5,min_periods=4).mean()/V.rolling(20,min_periods=18).mean()).where(pool))\nsc=.85*rank(old.where(uu))+.15*rank(vol.where(uu))'
           assert s.count(old_block)==1
           s=s.replace(old_block,replacement)
@@ -209,7 +209,8 @@ sc=reference_scores.where(uu)'''
           marker='N=sum(START<=d<=END_DATE for d in dates)'
           assert s.count(marker)==1
           s=s.replace(marker,'''hold_mask=ok if "pool" not in globals() else ok & pool
-          hold_score=(.85*reference_rank(old,ok&ref_pool,hold_mask)+.15*reference_rank(vol,ok&ref_pool,hold_mask)).to_numpy()
+          hold_reference=(.85*reference_rank(old,ok&ref_pool,ok)+.15*reference_rank(vol,ok&ref_pool,ok))
+          hold_score=hold_reference.where(hold_mask).to_numpy()
           assert np.isfinite(hold_score).sum()>0
           def hold_key(sig,k):
            v=hold_score[sig,k]
@@ -312,6 +313,7 @@ sc=reference_scores.where(uu)'''
           print("REFERENCE_SCORE_HASH",hashlib.sha256(np.nan_to_num(vals,nan=-9999).tobytes()).hexdigest(),flush=True)
           # Reference rankings for members not candidates are computed on the full pre-candidate mask.
           print("REFERENCE_POSITION_HASH",hashlib.sha256(reference_positions[common].tobytes()).hexdigest(),flush=True)
+          print("HOLD_SCORE_HASH",hashlib.sha256(np.nan_to_num(hold_reference.to_numpy()[ (ok&ref_pool).to_numpy() ],nan=-9999).tobytes()).hexdigest(),flush=True)
           pd.DataFrame({"date":C.index,"reference_count":ref_u.sum(axis=1).to_numpy()}).to_csv("reference_counts.csv",index=False)
           ''')
           p.write_text(s)
