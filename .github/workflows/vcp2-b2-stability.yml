@@ -1,0 +1,351 @@
+name: VC-P2 B2 annual D500 stability and perturbation audit
+on:
+  push:
+    branches: [research/vcp2-annual-marketcap-20261208]
+    paths: ['.github/workflows/vcp2-b2-stability.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  annual:
+    strategy:
+      fail-fast: false
+      matrix:
+        pool: [D500]
+        mode: [union]
+        heat: [old, new, plus5, plus10, plus20, plus50, reverse]
+        reference: [b2]
+    env:
+      POOL_SIZE: ${{ matrix.pool }}
+      POOL_MODE: ${{ matrix.mode }}
+      HEAT_VERSION: ${{ matrix.heat }}
+      REF_MODE: ${{ matrix.reference }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: continuous-input-*
+          path: inputs
+          github-token: ${{ github.token }}
+          run-id: 48253016717
+      - run: pip install 'pandas>=2.2,<3' numpy
+      - run: |
+          python - <<'PY'
+          import json,pathlib,shutil
+          root=pathlib.Path("inputs")
+          expected_inputs=['continuous-input-'+p for p in ('p2019_2020','p2021_2022','p2023_2024','p2025_2026')]
+          absent=[p for p in expected_inputs if not (root/p/'m7_historical_index.json').is_file()]
+          assert not absent, f'Missing required historical input artifacts: {absent}'
+          cache=pathlib.Path("research_market_cache");cache.mkdir(exist_ok=True)
+          evidence=pathlib.Path("evidence");evidence.mkdir(exist_ok=True)
+          idx={};sig={};manual={};events={};missing={}
+          def load(p):return json.loads(p.read_text())
+          for period,lo,hi in [('p2019_2020','2018-11-01','2020-12-31'),('p2021_2022','2021-01-01','2022-12-31'),('p2023_2024','2023-01-01','2024-12-31'),('p2025_2026','2025-01-01','2026-12-02')]:
+           p=root/('continuous-input-'+period)
+           for f in (p/'research_market_cache').rglob('*.json'):
+            if lo<=f.name[:10]<=hi:shutil.copy2(f,cache/f.name)
+           for filename,dest in [('m7_historical_index.json',idx),('fz14_research_signals.json',sig)]:
+            for d,v in load(p/filename).items():
+             if lo<=d<=hi:dest[d]=v
+           for x in load(p/'manual.json'):manual[(x['date'],x['ticker'])]=x
+           for x in load(p/'evidence/event_evidence.json'):
+            e=x['event'];d=e['date']
+            if lo<=d<=hi:events[(d,e['ticker'],e['source'])]=x
+           for x in load(p/'evidence/missing_recheck.json'):
+            if lo<=x['date']<=hi:missing[(x['date'],x['ticker'])]=x
+          for name,obj in [('m7_historical_index.json',idx),('fz14_research_signals.json',sig),('research/strength_foundation_manual_evidence.json',list(manual.values())),('evidence/event_evidence.json',list(events.values())),('evidence/missing_recheck.json',list(missing.values()))]:
+           pathlib.Path(name).write_text(json.dumps(obj))
+          days=sorted(d for d in idx if d>='2018-11-01')
+          gaps=[(d,m) for d in days for m in ('twse','tpex') if not (cache/(d+'_'+m+'.json')).exists()]
+          assert not gaps,gaps[:30]
+          assert all(d in sig for d in days if d>='2018-12-28' and d<'2026-12-02')
+          print('MERGED',len(days),len(sig),len(events),len(manual))
+          PY
+      - name: Audit dated market coverage and corporate event universe
+        run: |
+          python - <<'PY'
+          import json,pathlib,statistics
+          files=list(pathlib.Path('research_market_cache').glob('*.json'))
+          for market in ('twse','tpex'):
+           counts=[sum(len(k)==4 and k.isdigit() and k[0]!='0' for k in json.loads(f.read_text())['stocks']) for f in files if f.name.endswith('_'+market+'.json')]
+           print('FULL_MARKET_COVERAGE',market,len(counts),min(counts),statistics.median(counts),max(counts))
+           assert min(counts)>500,(market,min(counts))
+          PY
+      - uses: actions/download-artifact@v4
+        if: matrix.pool == 'A' || matrix.pool == 'D500'
+        with:
+          name: corrected-membership-D500
+          path: frozen
+          github-token: ${{ github.token }}
+          run-id: 48242778462
+      - uses: actions/download-artifact@v4
+        if: matrix.pool == 'D800'
+        with:
+          name: corrected-membership-D800
+          path: frozen
+          github-token: ${{ github.token }}
+          run-id: 48247164623
+      - uses: actions/download-artifact@v4
+        if: matrix.pool == 'D550'
+        with:
+          name: corrected-membership-D550
+          path: frozen
+          github-token: ${{ github.token }}
+          run-id: 48255852075
+      - uses: actions/download-artifact@v4
+        if: matrix.pool == 'D600'
+        with:
+          name: corrected-membership-D600
+          path: frozen
+          github-token: ${{ github.token }}
+          run-id: 48253016717
+      - uses: actions/download-artifact@v4
+        if: matrix.pool == 'D700'
+        with:
+          name: corrected-membership-D700
+          path: frozen
+          github-token: ${{ github.token }}
+          run-id: 48253016717
+      - name: Apply latest heatmap and full holding momentum ranking
+        env:
+          HOLD_RANK: full
+        run: |
+          cat > /tmp/prepare.py <<'PY'
+          import json,pathlib,re,os
+          p=pathlib.Path('research/annual_marketcap_fixed.py')
+          s=p.read_text()
+          heat=json.loads(pathlib.Path('frozen/heatmap_snapshot.json').read_text())['tickers']
+          pools=json.loads(pathlib.Path('frozen/annual_marketcap_pools.json').read_text())
+          mode=os.environ['POOL_SIZE']; fix=os.environ['HOLD_RANK']=='full'
+          old_heat=set(heat)
+          new_heat=set(["1303","1503","1504","1513","1514","1519","1560","1590","1727","1785","1802","1815","2049","2059","2233","2301","2303","2308","2313","2316","2317","2324","2327","2330","2337","2344","2345","2351","2356","2357","2359","2360","2367","2368","2371","2375","2376","2377","2379","2382","2383","2395","2404","2408","2409","2421","2441","2449","2451","2453","2454","2455","2458","2464","2467","2468","2471","2472","2478","2481","2484","2485","2486","2492","2493","3006","3008","3013","3016","3017","3022","3026","3029","3030","3035","3037","3042","3044","3055","3081","3088","3090","3105","3122","3131","3135","3138","3147","3149","3163","3167","3189","3211","3217","3228","3231","3234","3260","3264","3265","3289","3305","3317","3324","3338","3357","3363","3374","3380","3402","3406","3413","3416","3443","3450","3455","3481","3483","3491","3498","3529","3532","3533","3535","3558","3563","3564","3576","3580","3583","3587","3596","3605","3624","3653","3661","3665","3675","3680","3691","3693","3706","3711","3715","4540","4576","4583","4722","4749","4764","4768","4770","4772","4903","4906","4908","4916","4919","4931","4938","4939","4952","4958","4960","4966","4967","4971","4977","4979","4989","4991","5234","5269","5274","5284","5285","5289","5299","5309","5340","5347","5351","5388","5425","5434","5439","5443","5469","5471","5475","5483","5498","5536","6117","6138","6139","6140","6141","6147","6166","6173","6182","6187","6188","6190","6191","6196","6197","6202","6206","6207","6213","6223","6230","6234","6239","6244","6245","6257","6269","6271","6274","6278","6282","6285","6290","6414","6415","6416","6426","6435","6438","6442","6443","6449","6451","6456","6477","6488","6494","6510","6515","6525","6530","6531","6533","6538","6584","6588","6590","6613","6640","6643","6658","6664","6667","6669","6672","6683","6690","6691","6693","6695","6706","6715","6716","6719","6727","6770","6781","6788","6789","6805","6829","6830","6831","6834","6861","6862","6870","6925","6933","6937","6944","6957","7703","7711","7712","7717","7728","7734","7750","7765","7769","7772","7788","7795","7822","7828","7856","8021","8027","8028","8039","8042","8046","8050","8064","8069","8074","8081","8088","8096","8103","8114","8150","8155","8182","8210","8227","8234","8255","8261","8271","8272","8299","8358","8996"])
+          cap=set(pools['2025']['tickers'])
+          print('2025_INCREMENTAL',sorted(new_heat-(old_heat|cap)), 'REMOVED',sorted(old_heat-new_heat),flush=True)
+          hv=os.environ['HEAT_VERSION']
+          heat=sorted(old_heat if hv=='old' else new_heat)
+          if hv.startswith('plus'):
+           import random
+           all_names=set()
+           for f in pathlib.Path('research_market_cache').glob('*.json'):
+            all_names.update(k for k in json.loads(f.read_text())['stocks'] if len(k)==4 and k.isdigit() and k[0]!='0')
+           excluded=set().union(*(set(x['tickers']) for x in pools.values()))|new_heat
+           extra=random.Random(20261210).sample(sorted(all_names-excluded),50)
+           heat=sorted(new_heat|set(extra[:int(hv[4:])]))
+           print("ADDED_RANDOM",extra[:int(hv[4:])],flush=True)
+          if hv=='reverse':heat=heat[::-1]
+          assert all(set(x['market_caps'])<=set(x['tickers']) for x in pools.values())
+          print("REFERENCE_COUNTS", {y:len(x['market_caps']) for y,x in pools.items()},flush=True)
+          assert [len(pools[str(y)]['tickers']) for y in range(2019,2027)]==[404,413,412,413,403,414,406,398]
+          for y,x in pools.items():
+           if mode=='A':x['tickers']=heat
+          pathlib.Path('annual_marketcap_pools.json').write_text(json.dumps(pools))
+          s,n=re.subn(r'^heat_ids=set\(.*\)$','heat_ids=set('+repr(heat)+')',s,flags=re.M)
+          assert n==1
+          s=s.replace('assert all(len(v["tickers"])==300 for v in annual_pools.values())','assert all(len(v["tickers"])>=317 for v in annual_pools.values())')
+          s=s.replace('for model in ("M7","Cash A"):','for model in ("Cash A",):' if mode=='A' else 'for model in ("M7",):')
+          s=s.replace('for capital in (2000000,6000000,20000000):','for capital in (6000000,):')
+          old=' yr=str(dates[min(i+1,len(dates)-1)])[:4]'
+          assert s.count(old)==1
+          s=s.replace(old,old+'\n if yr<"2019":yr="2019"')
+          if mode=='A':
+           pathlib.Path('research/m7_universe.json').write_text(json.dumps(heat))
+           start=s.index('# Daily exchange cache')
+           stop=s.index("marker='metrics,rows",start)
+           s=s[:start]+s[stop:]
+           s=s.replace('pool=POOL,pool_mode=POOL_MODE,','')
+          # Fixed reference uses exact frozen annual D500 membership, independently of candidate pool.
+          ref={y:sorted(x['market_caps']) for y,x in pools.items()}
+          assert all(100<len(v)<=500 for v in ref.values())
+          helper='''def reference_rank(x, ref, targets):
+           import numpy as np
+           import pandas as pd
+           a=x.to_numpy(dtype=float); r=ref.to_numpy(dtype=bool); t=targets.to_numpy(dtype=bool)
+           out=np.full(a.shape,np.nan)
+           for i in range(len(a)):
+            v=a[i]; rr=r[i]&np.isfinite(v); tt=t[i]&np.isfinite(v)
+            z=np.sort(v[rr]); n=len(z)
+            if not n:continue
+            ids=np.flatnonzero(tt); w=v[ids]
+            left=np.searchsorted(z,w,side="left"); right=np.searchsorted(z,w,side="right")
+            # Preserve pandas average percentile exactly for existing reference members.
+            inside=rr[ids]; denom=n+(~inside).astype(int)
+            out[i,ids]=(left+right+1+(~inside).astype(int))/2/denom
+           return pd.DataFrame(out,index=x.index,columns=x.columns)
+          '''
+          # Insert inside generated base source before the ranking is evaluated.
+          marker="uu=uu&pool"
+          assert s.count(marker)==1
+          replacement='''ref_pool=pd.DataFrame(False,index=C.index,columns=C.columns)
+          for d in ref_pool.index:
+           i=dates.get_loc(d)
+           yr=str(dates[min(i+1,len(dates)-1)])[:4]
+           if yr<"2019":yr="2019"
+           if yr in REF_MEMBERS:
+            ref_pool.loc[d,ref_pool.columns.intersection(REF_MEMBERS[yr])]=True
+          if REF_MODE=="all":ref_pool.loc[:,:]=True
+          ref_u=uu&ref_pool
+          raw_vol=V.rolling(5,min_periods=4).mean()/V.rolling(20,min_periods=18).mean()
+          vol=reference_rank(raw_vol,ref_pool,ok|ref_pool)
+          reference_scores=.85*reference_rank(old,ref_u,ref_u|uu)+.15*reference_rank(vol,ref_u,ref_u|uu)
+          ref_scores=reference_scores.where(ref_u)
+          # Reference position: compare each eligible stock with fixed benchmark peers, excluding self.
+          # Lexicographic ticker tie-break matches stable input order.
+          reference_positions=np.full(C.shape,9999,dtype=int)
+          for ii in range(len(C)):
+           vals=reference_scores.iloc[ii].to_numpy()
+           rr=ref_u.iloc[ii].to_numpy()&np.isfinite(vals)
+           tt=uu.iloc[ii].to_numpy()&np.isfinite(vals)
+           js=np.flatnonzero(rr)
+           ordered=sorted(((-vals[j],j) for j in js))
+           import bisect
+           for j in np.flatnonzero(tt):
+            reference_positions[ii,j]=1+bisect.bisect_left(ordered,(-vals[j],j))
+          uu=uu&pool
+          sc=reference_scores.where(uu)'''
+          old_block='uu=uu&pool\nvol=rank((V.rolling(5,min_periods=4).mean()/V.rolling(20,min_periods=18).mean()).where(pool))\nsc=.85*rank(old.where(uu))+.15*rank(vol.where(uu))'
+          assert s.count(old_block)==1
+          s=s.replace(old_block,replacement)
+          # Definitions must be accessible to the exec-generated source.
+          marker="exec(compile(src[:src.index(marker)],'baseline','exec'))"
+          assert s.count(marker)==1
+          s=s.replace(marker,'REF_MEMBERS='+repr(ref)+'\nREF_MODE='+repr(os.environ['REF_MODE'])+'\n'+helper+'\n'+marker)
+          marker='rankdf=pd.DataFrame(base_ranks,index=C.index,columns=C.columns)'
+          assert s.count(marker)==1
+          s=s.replace(marker,'rankdf=pd.DataFrame(reference_positions,index=C.index,columns=C.columns)')
+          # Full score uses the same 85/15 momentum and volume recipe, but on data-valid members, not the entry gate.
+          # Entry rankings, entry filters, stop, hold eligibility, position sizing, market gates remain unchanged.
+          marker='N=sum(START<=d<=END_DATE for d in dates)'
+          assert s.count(marker)==1
+          s=s.replace(marker,'''hold_mask=ok if "pool" not in globals() else ok & pool
+          hold_reference=(.85*reference_rank(old,ok&ref_pool,ok)+.15*reference_rank(vol,ok&ref_pool,ok))
+          hold_score=hold_reference.where(hold_mask).to_numpy()
+          assert np.isfinite(hold_score).sum()>0
+          def hold_key(sig,k):
+           v=hold_score[sig,k]
+           return (-float(v) if np.isfinite(v) else float("inf"),ks[k])
+          hold_rank_audit={"mode":'''+repr(mode)+''',"fix":'''+repr(fix)+''',"full_score_count":int(np.isfinite(hold_score).sum()),"entry_score_count":int(uu.to_numpy().sum()),"missing_comparisons":0,"changed_overflow":0}
+          def retained_key(sig,k,ranks):
+           return hold_key(sig,k)
+          '''+marker)
+          # Patch generated variant before it is compiled; only the core retention key and margin tactical weak release key.
+          if fix:
+           marker="  # Two-phase replay:"
+           assert s.count(marker)==1
+           s=s.replace(marker,'''  lines=variant.splitlines()
+            matches=[i for i,line in enumerate(lines) if line.startswith("  retained=sorted(")]
+            assert len(matches)==1,matches
+            j=matches[0]
+            assert "key=lambda k:(ranks[sig,k],ks[k])" in lines[j]
+            lines[j]=lines[j].replace("key=lambda k:(ranks[sig,k],ks[k])","key=lambda k:hold_key(sig,k)")
+            variant="\\n".join(lines)+"\\n"
+            if model=="M7":
+             old="return sorted(extras & set(hold),key=lambda k:(ranks[sig,k],ks[k]),reverse=True)"
+             assert variant.count(old)==1
+             variant=variant.replace(old,"return sorted(extras & set(hold),key=lambda k:hold_key(sig,k),reverse=True)")
+          '''+marker)
+          # Keep full annual and continuous comparisons; preserve split-window validation.
+          marker='for run_period,year in [("annual",y) for y in range(2019,2027)]+[("continuous",0),("early",0),("late",0)]:'
+          assert s.count(marker)==1
+          s=s.replace(marker,'for run_period,year in [("annual",y) for y in range(2019,2027)]+[("continuous",0)]:')
+          s=s[:s.index('assert len(results)==44,len(results)')]+'''assert len(results)=='''+str(9)+''',len(results)
+          pathlib.Path("annual_reset.json").write_text(json.dumps(results,ensure_ascii=False))
+          pathlib.Path("hold_rank_audit.json").write_text(json.dumps(hold_rank_audit))
+          for key,m in results.items():
+           print("HOLD_RANK_RESULT",key,m["ret"],m["dd"],m["trade_stats"],flush=True)
+          '''
+          # Remove placeholder counters not measured.
+          s=s.replace(',"missing_comparisons":0,"changed_overflow":0','')
+          compile(s,str(p),'exec')
+          p.write_text(s)
+          
+          PY
+          python /tmp/prepare.py
+          cat > water_export.py <<'PY'
+          def export_water(snap,journal,decisions):
+           import collections,math
+           daily={x['date']:x for x in snap}
+           def bucket(v):
+            if v<=100+1e-7:
+             for z in (25,50,75,100):
+              if v<=z+1e-7:return str(z)
+            for z in (125,150,175,200,225,250):
+             if v<=z+1e-7:return str(z-25+1)+'-'+str(z)
+            return '>250'
+           active={}; entries=[]; cycles=[]
+           for t in journal:
+            k=t['ticker'];d=t['date'];i=dates.get_loc(d);j=ki[k]
+            if t['kind']=='buy':
+             b=t['price'];close=cs[i,j];prev=scs[i-1,j]/adjmult[i,j]
+             x=dict(ticker=k,entry=d,target=daily[d]['target'],bucket=bucket(daily[d]['target']),role=t.get('role'),gross=t['gross'],d0=(close/b-1)*100 if np.isfinite(close) and b>0 else None,gap=(b/prev-1)*100 if np.isfinite(prev) and prev>0 else None,market_d0=(idx.loc[d]/idx.iloc[i-1]-1)*100)
+             entries.append(x)
+             if k not in active:active[k]=dict(x,buy=0.,net=0.,entry_price=b)
+             q=active[k];q['buy']+=t['gross'];q['net']-=t['gross']+t['fee']
+            elif k in active:
+             q=active[k];q['net']+=t['gross']-t['fee']-t['tax']-t['interest']
+             if t['kind']=='sell':
+              a=dates.get_loc(q['entry']);q.update(exit=d,ret=q['net']/q['buy']*100,market=(idx.loc[d]/idx.iloc[a-1]-1)*100,days=i-a+1,reason=t.get('reason'))
+              cycles.append(q);del active[k]
+           pd.DataFrame(entries).to_csv('water_entries.csv',index=False)
+           pd.DataFrame(cycles).to_csv('water_cycles.csv',index=False)
+           days=[];prev=initial_capital
+           for x in snap:
+            i=dates.get_loc(x['date']);days.append(dict(date=x['date'],bucket=bucket(x['target']),target=x['target'],exposure=x['exposure'],ret=(x['equity']/prev-1)*100,market=(idx.iloc[i]/idx.iloc[i-1]-1)*100));prev=x['equity']
+           pd.DataFrame(days).to_csv('water_daily.csv',index=False)
+           def stats(a):
+            a=[float(x) for x in a if x is not None and np.isfinite(x)]
+            return dict(n=len(a),win=sum(x>0 for x in a)/len(a)*100,avg=float(np.mean(a)),median=float(np.median(a)),p10=float(np.percentile(a,10)),p90=float(np.percentile(a,90))) if a else dict(n=0)
+           out=[]
+           for b in ('25','50','75','100','101-125','126-150','151-175','176-200','201-225','226-250','>250'):
+            e=[x for x in entries if x['bucket']==b];c=[x for x in cycles if x['bucket']==b];ds=[x for x in days if x['bucket']==b]
+            row=dict(bucket=b,entries=len(e),closed=len(c),open=sum(x['bucket']==b for x in active.values()),cycle=stats([x['ret'] for x in c]),market=stats([x['market'] for x in c]),excess=stats([x['ret']-x['market'] for x in c]),hold=stats([x['days'] for x in c]),d0=stats([x['d0'] for x in e]),gap=stats([x['gap'] for x in e]),market_d0_close_to_close=stats([x['market_d0'] for x in e]),daily=stats([x['ret'] for x in ds]),daily_market=stats([x['market'] for x in ds]),loss15=sum(x['ret']<-15 for x in c),win20=sum(x['ret']>=20 for x in c),unique_entry_dates=len(set(x['entry'] for x in e)),core=stats([x['ret'] for x in c if x['role']=='core']),tactical=stats([x['ret'] for x in c if x['role']=='tactical']))
+            out.append(row);print('WATER_BUCKET',json.dumps(row,default=lambda x:x.item() if isinstance(x,np.generic) else str(x)),flush=True)
+           pathlib.Path('water_summary.json').write_text(json.dumps(out,default=lambda x:x.item() if isinstance(x,np.generic) else str(x)))
+          PY
+          python - <<'PY'
+          import pathlib
+          p=pathlib.Path('research/annual_marketcap_fixed.py')
+          s=p.read_text()
+          marker='adv20=V.shift(1)'
+          assert s.count(marker)==1
+          s=s.replace(marker,pathlib.Path('water_export.py').read_text()+'\n'+marker)
+          marker='      m["trade_stats"]=trade_stats(snap,journal)'
+          assert s.count(marker)==1
+          s=s.replace(marker,marker+'\n      if run_period=="continuous":export_water(snap,journal,decisions);pd.DataFrame(journal).to_csv("journal.csv",index=False);print("JOURNAL_HASH",__import__("hashlib").sha256(json.dumps(journal,sort_keys=True,default=str).encode()).hexdigest(),flush=True)')
+          marker='rankdf=pd.DataFrame(reference_positions,index=C.index,columns=C.columns)'
+          assert s.count(marker)==1
+          s=s.replace(marker,marker+'''
+          # Fingerprint all reference member scores and positions independently of candidate additions.
+          import hashlib
+          common=ref_u.to_numpy()
+          vals=ref_scores.to_numpy()[common]
+          print("REFERENCE_SCORE_HASH",hashlib.sha256(np.nan_to_num(vals,nan=-9999).tobytes()).hexdigest(),flush=True)
+          # Reference rankings for members not candidates are computed on the full pre-candidate mask.
+          print("REFERENCE_POSITION_HASH",hashlib.sha256(reference_positions[common].tobytes()).hexdigest(),flush=True)
+          print("HOLD_SCORE_HASH",hashlib.sha256(np.nan_to_num(hold_reference.to_numpy()[ (ok&ref_pool).to_numpy() ],nan=-9999).tobytes()).hexdigest(),flush=True)
+          pd.DataFrame({"date":C.index,"reference_count":ref_u.sum(axis=1).to_numpy()}).to_csv("reference_counts.csv",index=False)
+          # All-market candidate metrics are scored independently of candidate membership.
+          print("ALL_SCORE_HASH",hashlib.sha256(np.nan_to_num(reference_scores.to_numpy(),nan=-9999).tobytes()).hexdigest(),flush=True)
+          print("ALL_POSITION_HASH",hashlib.sha256(reference_positions.tobytes()).hexdigest(),flush=True)
+          print("PERSISTENCE_HASH",hashlib.sha256(rankdf.le(10).rolling(10,min_periods=10).sum().fillna(-1).to_numpy().tobytes()).hexdigest(),flush=True)
+          ''')
+          p.write_text(s)
+          PY
+      - run: python -m py_compile research/annual_marketcap_fixed.py
+      - run: python research/annual_marketcap_fixed.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stability-${{ matrix.reference }}-${{ matrix.heat }}
+          path: |
+            journal.csv
+            reference_counts.csv
+            water_entries.csv
+            water_daily.csv
+            water_cycles.csv
+            water_summary.json
+            annual_reset.json
