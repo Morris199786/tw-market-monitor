@@ -216,9 +216,12 @@ def main():
     if not total_new or valid_new < total_new * 0.95 or not all(k in indices for k in INDEX_CHANNELS):
         print('WARNING: heatmap publication skipped; keeping last snapshot', valid_new, total_new, list(indices))
         return
+    # Do not let yesterday's more complete close block today's valid live quotes.
+    # Same-session missing quotes are already recovered by previous_quotes();
+    # the 95% floor and both dated index quotes remain mandatory.
     if valid_old and valid_new < valid_old:
-        print('WARNING: heatmap coverage regressed; keeping last snapshot', valid_new, valid_old)
-        return
+        print('WARNING: heatmap partial coverage; publishing dated quotes', valid_new, valid_old,
+              'missing', sorted({r['ticker'] for sector in sectors for r in sector['stocks'] if r.get('price') is None or r.get('change_pct') is None}))
     save_json(ROOT / 'data/heatmap.json', {
         'updated_at': now_tpe().strftime('%Y/%m/%d %H:%M'),
         'method': 'market_cap_weighted',
