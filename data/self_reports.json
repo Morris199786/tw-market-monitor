@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-10T19:40+08:00",
+  "updated_at": "2026-12-10T20:05+08:00",
   "monitor_start_date": "2026-09-26",
   "filter_version": "2026-11-23-v42-mops-blocks-and-corrections",
   "source_mode": "MOPS daily broad primary + direct self-report keyword + official feed ticker company-rescue additive fallback; Telegram only",
@@ -3296,21 +3296,21 @@
           "mode": "daily_broad",
           "base": "https://mopsov.twse.com.tw",
           "payload": 1,
-          "rows": 200,
+          "rows": 203,
           "hits": 13
         },
         {
           "mode": "direct_self_report_keyword",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自行結算",
-          "rows": 200,
+          "rows": 203,
           "hits": 3
         },
         {
           "mode": "direct_self_report_keyword",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自行結算損益",
-          "rows": 200,
+          "rows": 203,
           "hits": 3
         },
         {
@@ -3500,7 +3500,7 @@
         {
           "mode": "company_rescue",
           "ticker": "2344",
-          "base": "https://mops.twse.com.tw",
+          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3516,7 +3516,7 @@
         {
           "mode": "company_rescue",
           "ticker": "2362",
-          "base": "https://mopsov.twse.com.tw",
+          "base": "https://mops.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3524,7 +3524,7 @@
         {
           "mode": "company_rescue",
           "ticker": "2363",
-          "base": "https://mopsov.twse.com.tw",
+          "base": "https://mops.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3532,10 +3532,9 @@
         {
           "mode": "company_rescue",
           "ticker": "2383",
-          "base": "https://mopsov.twse.com.tw",
-          "rows": 3,
+          "rows": 0,
           "hits": 0,
-          "error": ""
+          "error": "https://mopsov.twse.com.tw:ConnectionError;https://mops.twse.com.tw:ConnectionError"
         },
         {
           "mode": "company_rescue",
