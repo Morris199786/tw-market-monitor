@@ -1,0 +1,41 @@
+name: Historical ledger validation
+on:
+  push:
+    branches: [historical-ledger-replay]
+  pull_request:
+    branches: [main]
+    paths:
+      - 'personal/historical-replay*'
+      - 'personal/api.mjs'
+      - 'personal/public/index.html'
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ec3174c6a1c9eb12fd0c3de1908c2065ccf8c3d2
+          path: isolated-personal
+          sparse-checkout: personal
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Assemble and test without production credentials
+        run: |
+          cp -a personal/. isolated-personal/personal/
+          rm -rf personal
+          cp -a isolated-personal/personal ./personal
+          node --test personal/*.test.mjs
+          node --check personal/api.mjs
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const html=fs.readFileSync('personal/public/index.html','utf8');
+          for(const m of html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))if(m[1].trim())new Function(m[1]);
+          if(!html.includes('id="historyadd"')||!html.includes('id="historypreview"'))throw Error('historical UI missing');
+          JS

@@ -1,3 +1,4 @@
+import {effectiveEvents,historicalChange,withinWeek} from './historical-replay.mjs';
 import {legacyBeforeClose} from './legacy-reopen.mjs';
 import {verifiedOpening} from './opening.mjs';
 import {capitalEditable,profileChange} from './profile.mjs';
@@ -69,7 +70,7 @@ export async function handle(req,env){
     return json({id,state,revision:0},201)
    }
   }
-  const match=path.match(/^\/api\/accounts\/([a-zA-Z0-9_-]+)(?:\/(plan|fill|flow|ledger|performance|reconcile|dividend|cancelclose|notifications|intraday-notifications|names|costs|edit|profile|opening|lifecycle|reopenclose))?$/);
+  const match=path.match(/^\/api\/accounts\/([a-zA-Z0-9_-]+)(?:\/(plan|fill|flow|ledger|performance|reconcile|dividend|cancelclose|notifications|intraday-notifications|names|costs|edit|profile|opening|lifecycle|reopenclose|history))?$/);
   if(!match)throw fail('not found',404);
   const [,id,action]=match,a=await own(db,id,owner),state=JSON.parse(a.state);
   if(!action&&m==='GET')return json(unpack(a));
@@ -158,6 +159,35 @@ export async function handle(req,env){
   }
   if(action==='performance'&&m==='GET')return json({asOf:state.last_close||null,valuation:valuation(state),performance:state.performance||null,contributions:state.contributions});
   if(action==='ledger'&&m==='GET')return json((await effectiveLedger(db,id)).slice(0,100).map(r=>{const p={...r.payload};delete p.beforeClose;delete p.priorState;return {...r,payload:p}}));
+  if(action==='history'&&m==='GET'){
+   const rows=(await db.prepare("SELECT DISTINCT json_extract(payload,'$.session') AS session FROM ledger WHERE account_id=? AND kind='reconcile' AND json_extract(payload,'$.valuation') IS NOT NULL").bind(id).all()).results;
+   const sessions=rows.map(r=>r.session).filter(d=>withinWeek(d,today())&&d<=state.last_close).sort().reverse();
+   return json({sessions,available:!state.pending_close&&a.tracking==='manual'});
+  }
+  if(action==='history'&&m==='POST'){
+   const b=await body(req);
+   if(a.tracking!=='manual'||!validId(b.requestId)||(b.targetId!=null&&!validId(b.targetId))||b.revision!==a.revision)throw fail('帳戶已變更或操作無效，請更新後重試',409);
+   if(!withinWeek(b.session,today()))throw fail('僅能更正最近七日內的交易',409);
+   const createdDay=String(a.created_at).slice(0,10);
+   if(b.session<createdDay)throw fail('不可補登帳戶建立前的交易',409);
+   const rows=(await db.prepare('SELECT id,kind,payload,revision,created_at FROM ledger WHERE account_id=? ORDER BY revision').bind(id).all()).results;
+   const history=effectiveEvents(rows),evidence=new Map();
+   for(const day of history.closes.keys()){
+    const row=await db.prepare('SELECT payload FROM close_evidence WHERE session=?').bind(day).first();
+    if(row)evidence.set(day,JSON.parse(row.payload));
+   }
+   let result;
+   try{result=historicalChange(state,history,evidence,{...b,today:today(),reportSession:reportingSession(taipeiClock())||today()})}catch(e){throw fail(e.message,409)}
+   if(b.preview===true)return json(result.preview);
+   if(b.confirmed!==true)throw fail('請先確認帳務更正預覽',409);
+   const next=result.next;
+   const payload=b.targetId?{session:b.session,phase:'day_edit',targetId:b.targetId,before:result.before,after:result.after,historical:true}:result.after;
+   const r=await db.batch([
+    db.prepare("INSERT INTO ledger(id,account_id,kind,payload,revision) SELECT ?,id,?,?,? FROM accounts WHERE id=? AND owner=? AND revision=?").bind(b.requestId,b.targetId?'reconcile':result.after.side,JSON.stringify(payload),next.revision,id,owner,a.revision),
+    db.prepare('UPDATE accounts SET state=?,revision=? WHERE id=? AND owner=? AND revision=? AND EXISTS(SELECT 1 FROM ledger WHERE id=? AND account_id=?)').bind(JSON.stringify(next),next.revision,id,owner,a.revision,b.requestId,id)
+   ]);if(r.some(x=>x.meta.changes!==1))throw fail('帳戶已變更，請重新整理',409);
+   return json(unpack(await own(db,id,owner)));
+  }
   if(action==='reopenclose'&&m==='POST'){
    const b=await body(req),session=reportingSession(taipeiClock());
    if(!validId(b.requestId)||b.revision!==a.revision||b.session!==session||b.confirmed!==true||state.last_close!==session||state.pending_close)throw fail('僅能重新開啟目前回報期限內已結算的交易日，請更新帳戶',409);
