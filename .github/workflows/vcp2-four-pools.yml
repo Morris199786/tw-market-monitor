@@ -25,15 +25,17 @@ jobs:
           python-version: '3.11'
       - uses: actions/download-artifact@v4
         with:
-          pattern: continuous-input-*
+          pattern: continuous-input-p*
           path: inputs
           github-token: ${{ github.token }}
-          run-id: 47622395575
+          run-id: 48253016717
       - run: pip install 'pandas>=2.2,<3' numpy
       - run: |
           python - <<'PY'
           import json,pathlib,shutil
           root=pathlib.Path("inputs")
+          expected=['p2019_2020','p2021_2022','p2023_2024','p2025_2026']
+          assert all((root/('continuous-input-'+p)/'m7_historical_index.json').is_file() for p in expected), sorted(str(x) for x in root.rglob('*') if x.is_dir())[:30]
           cache=pathlib.Path("research_market_cache");cache.mkdir(exist_ok=True)
           evidence=pathlib.Path("evidence");evidence.mkdir(exist_ok=True)
           idx={};sig={};manual={};events={};missing={}
