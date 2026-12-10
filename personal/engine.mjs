@@ -22,6 +22,8 @@ export function plan(account,signal){
  if(!Number.isFinite(cash))throw Error("invalid cash");
  if(!signal.date||!Array.isArray(signal.scores)||!signal.scores.length||!signal.stocks)throw Error("missing market signal");
  const {target,defensive,confirmation,previousTarget,recoveryAge}=risk(signal.scores,mode),score=signal.scores.at(-1);
+ // Display only: FZ14 red hysteresis and four-level thresholds.
+ let market_level=0;for(const value of signal.scores)market_level=market_level===3&&value>=60?3:value>=65?3:value>=52?2:value>=38?1:0;
  const stocks=mode==='margin'&&signal.margin_stocks?signal.margin_stocks:signal.stocks;
  for(const p of account.positions||[]){
   if(positions.has(p.ticker)||!Number.isInteger(p.shares)||p.shares<=0||!(p.entry_adjusted>0)||!(stocks[p.ticker]?.close>0))throw Error("position data missing");
