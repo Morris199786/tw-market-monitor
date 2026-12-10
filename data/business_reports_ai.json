@@ -1630,6 +1630,549 @@
     {
       "visualizations": [
         {
+          "type": "stacked_bar",
+          "title": "2026年第2、3季營收組合實績",
+          "labels": [
+            "2026年第2季",
+            "2026年第3季"
+          ],
+          "series": [
+            {
+              "name": "電腦周邊／消費性電子",
+              "values": [
+                40,
+                37
+              ]
+            },
+            {
+              "name": "AI",
+              "values": [
+                20,
+                26
+              ]
+            },
+            {
+              "name": "工業",
+              "values": [
+                21,
+                21
+              ]
+            },
+            {
+              "name": "網通",
+              "values": [
+                15,
+                11
+              ]
+            },
+            {
+              "name": "汽車",
+              "values": [
+                4,
+                5
+              ]
+            }
+          ],
+          "note": "單位為各季公司總營收的百分比。"
+        },
+        {
+          "type": "bar",
+          "title": "MCIO年度出貨量與公司目標",
+          "labels": [
+            "2026年全年約數",
+            "2027年公司目標"
+          ],
+          "values": [
+            3000,
+            5000
+          ],
+          "note": "單位為萬顆；2026年為報告所列全年約數，2027年為公司出貨目標。"
+        },
+        {
+          "type": "flow",
+          "title": "宏致與Bloom Energy共同開發的電源線出貨關係",
+          "nodes": [
+            {
+              "id": "aces",
+              "label": "宏致",
+              "description": "與Bloom Energy共同開發電源線"
+            },
+            {
+              "id": "kaori",
+              "label": "高力",
+              "description": "接收高溫反應模組使用的耐高溫電纜"
+            },
+            {
+              "id": "pcs",
+              "label": "康舒等PCS廠",
+              "description": "接收電力控制與轉換模組使用的電纜"
+            },
+            {
+              "id": "bloom",
+              "label": "Bloom Energy",
+              "description": "美國、印度與墨西哥廠直接接收系統電纜"
+            }
+          ],
+          "links": [
+            {
+              "from": "aces",
+              "to": "kaori",
+              "label": "耐高溫電纜"
+            },
+            {
+              "from": "aces",
+              "to": "pcs",
+              "label": "PCS電纜"
+            },
+            {
+              "from": "aces",
+              "to": "bloom",
+              "label": "系統電纜"
+            }
+          ]
+        }
+      ],
+      "emphasis": [
+        "高速連接器換機調整已大致結束",
+        "第2季營收可望超越2026年單季高峰",
+        "Bloom Energy正式訂單已排至2027年9至10月",
+        "公司展望排除此案"
+      ],
+      "date": "2026-12-09",
+      "broker": "凱基投顧",
+      "report_type": "company",
+      "title": "凱基投資論壇重點摘要：宏致",
+      "action": "none",
+      "ticker": "3605",
+      "name": "宏致",
+      "rating": "增加持股",
+      "target_price_old": null,
+      "target_price_new": null,
+      "push_reason": "高速連接器換機調整已大致結束，公司預期2027年第1季營收與前季持平，若AI算力與電源產品持續放量、部分應用需求回溫，第2季營收可望超越2026年單季高峰。",
+      "summary": [
+        "高速連接器換機調整已大致結束，公司估2026年第4季營收季減約5%，2027年第1季營收與毛利率可望與前季持平，若AI產品放量且部分應用回溫，第2季營收可望超越2026年單季高峰。",
+        "公司預期2027年AI營收較2026年成長逾一倍，占公司總營收40%以上，算力與電力各半，成長來自MCIO連接器、高速傳輸線與大功率電源線。",
+        "Bloom Energy正式訂單已排至2027年9至10月，公司以正式訂單加兩個月預測為基礎，訂出2027年電源線營收目標新台幣30至35億元，首頁摘要列35億元。",
+        "Oracle高壓線專案仍在設計與送樣階段，預計2027年第2季定案，報告估潛在年營收約新台幣28億元，公司展望排除此案。",
+        "市場共識估2027年營收新台幣175.5億元、EPS新台幣8.47元，分別較2026年增36.1%與88.0%，報告所述股價約為該共識EPS的13倍。"
+      ],
+      "key_points": [
+        "2026年第3季營收新台幣34.3億元，季增2.5%、年增23.1%，EPS新台幣1.42元，季增16.4%、年減3.4%。",
+        "2026年第3季AI營收新台幣8.9億元，季增約33.2%、年增約191.0%，占總營收比重從第2季20%升至26%，毛利率與營益率均季增0.5個百分點，分別達26.1%與7.9%。",
+        "2026年第3季工業產品營收季增5%至10%，網通與電腦周邊／消費性電子營收分別季減約24.9%與5.2%；2026年11月營收新台幣10.9億元，10至11月累計新台幣21.3億元。",
+        "2026年第4季MCIO出貨約850萬顆，2026年全年約3,000萬顆，2027年目標5,000萬顆，其中對Meta出貨預期增至1,000萬顆。",
+        "切入CSP ASIC平台後，高速連接器同時供應主板與小板，單板約用25顆；報告所述出貨組合中AWS占約60%至70%、Meta低於10%，其餘為NVIDIA。",
+        "客戶新機種預計於2026年第4季至2027年第1季陸續切換至PCIe Gen6，2027年Gen6規格占比預期過半；機櫃內高速傳輸線每兩顆MCIO至少搭配一條，2026年營收約新台幣3億元。",
+        "電源線2026年上半年營收約新台幣2億元，下半年預期達8億元以上；Bloom Energy供電目標往3.5至4 GW邁進，宏致與其進行中的料號逾600個。",
+        "Oracle專案年用量可望達1,000套，單價每套8萬至10萬美元，目前兩家供應商送樣，後續可能增至三家。",
+        "公司估2027年工業產品營收年增約10%，網通與電腦周邊／消費性電子營收上半年年減5%至10%、下半年年增10%，汽車持平，整體營業費用年增12%至13%。",
+        "市場共識估2027年毛利率26.2%、營益率9.8%，分別較2026年增加0.8及2.8個百分點；2027年第1季營收季增11.4%的共識高於公司的近乎持平展望。"
+      ],
+      "beneficiaries": [
+        {
+          "ticker": "3605",
+          "name": "宏致",
+          "reason": "報告評等為增加持股，營運成長取決於MCIO出貨增加、客戶新機種導入高速傳輸線，以及Bloom Energy電源線依訂單與出貨計畫放量；Oracle高壓線仍待定案，未列入公司展望。"
+        }
+      ],
+      "risks": [
+        "客戶加速導入PCIe Gen6時，複雜的供應鏈與零組件缺料曾改變出貨順序；2027年第1季公司營收展望低於市場共識。",
+        "網通及電腦周邊／消費性電子面臨記憶體等零組件缺料與漲價、終端買氣偏弱，公司預期兩類產品營收於2027年上半年仍將年減。",
+        "電源線所需歐美電源連接器交期達5至6個月，若客戶要求進一步擴產，至少需半年準備，市場報導的SpaceX 4.3 GW新簽約訂單短期供應有困難。",
+        "Oracle高壓線仍在調整設計，送樣供應商可能增加，潛在營收取決於專案定案與供應商遴選。",
+        "連接器的銅成本基本由公司承擔，銅價會影響毛利率；線材成本則依LME報價轉嫁。"
+      ],
+      "forecast_changes": [],
+      "detail": "獲利回升與短期營運落差\n2026年第3季AI產品放量改善營收組合，推升毛利率與營益率，抵銷部分網通及電腦周邊／消費性電子需求疲弱的影響。營業費用率季持平於18.3%，EPS季增16.4%至新台幣1.42元；去年同期出售南通大地股份墊高業外基期，使EPS仍年減3.4%。\n2026年第4季適逢UPS淡季，網通及電腦周邊／消費性電子也預期季減，即使AI營收占比可望升至31%，公司仍估毛利率略低於前季。公司預期2027年第1季營收與毛利率大致持平，營收展望低於市場共識的季增11.4%。若第2季AI產品持續放量且部分應用回溫，公司預期營收可超越2026年單季高峰，AI占比提升亦有利毛利率。\n\n算力產品的單機用量與規格升級\n宏致過去在NVIDIA GB200／GB300供應小板，2026年切入CSP ASIC平台後，供應範圍擴至主板與小板，單板用量約25顆，帶動單機用量與價值上升。AWS是主要出貨客戶，Meta在2026年的低基期則是2027年出貨成長來源；宏致看到的Meta對其他供應商2027年訂單展望為年增15%至20%。\n高速連接器自2026年9月中至11月下旬經歷客戶換機與出貨順序調整。公司已完成Gen6產品開發，單價略高於Gen5，隨客戶新機種切換可望改善毛利率，並規劃於2027年推出加速卡與電源卡整合、電源及網卡等相關連接器。機櫃內高速傳輸線自2026年第2季試量產，第3至第4季逐步放量，預期隨客戶新機種導入成為2027年的重要營收來源；客戶目前仍主要由Amphenol供應，台廠份額小。\n\nBloom Energy訂單、產品組合與交期\n宏致與Bloom Energy共同開發電源線，耐高溫電纜出貨給高力，PCS電纜供應康舒等PCS廠，系統電纜直接出貨至Bloom Energy在美國、印度及墨西哥的工廠。系統電纜單價最高，PCS電纜次之；實際線材單價也受現場配置影響。客戶負擔開發費與運費，這項業務的營益率高於公司整體平均。\n正式訂單排至2027年9至10月，公司再加計兩個月預測，展望對Bloom Energy電源線營收達新台幣30至35億元，首頁摘要列35億元。Bloom Energy要求上游備貨的數量高於其供電量，電源連接器長交期與擴產準備時間則限制新增需求的短期供應能力。\n\nOracle高壓線的專案條件\nOracle專案預計2027年第2季定案，報告依年用量可望達1,000套、每套8萬至10萬美元，列出約新台幣28億元的潛在年營收。設計仍在調整，兩家供應商已送樣且可能再增一家，公司目前展望排除此案。\n\n傳統產品、成本與市場共識\n2027年工業業務受UPS需求穩定支撐；網通與電腦周邊／消費性電子預期上半年仍衰退、下半年回升，汽車持平。營業費用隨規模擴大，公司預期年增12%至13%。銅料庫存約45天，公司預期近期銅價回落於2027年第1季反映，有利於基本由公司承擔銅成本的連接器毛利率；線材依LME報價轉嫁，不影響毛利率。市場共識預估2027年營收新台幣175.5億元、EPS新台幣8.47元、毛利率26.2%、營益率9.8%，報告所述股價約為該共識EPS的13倍。",
+      "research_sections": [
+        {
+          "heading": "獲利回升與短期營運落差",
+          "paragraphs": [
+            "2026年第3季AI產品放量改善產品組合，AI營收占總營收26%，帶動毛利率與營益率分別季增0.5個百分點至26.1%與7.9%，營業費用率季持平於18.3%。EPS季增16.4%至新台幣1.42元，但受2025年同期出售南通大地股份墊高業外基期影響，仍年減3.4%。",
+            "2026年第4季工業產品受UPS淡季影響，網通及電腦周邊／消費性電子也預期季減，即使AI營收占比可望升至31%，公司仍估營收季減約5%、毛利率較前季略降。公司預期2027年第1季營收與毛利率大致持平，營收展望低於市場共識的季增11.4%。若AI產品持續放量且部分應用回溫，第2季營收可望超越2026年單季高峰，AI占比提升亦有利毛利率。"
+          ]
+        },
+        {
+          "heading": "算力產品的單機用量與規格升級",
+          "paragraphs": [
+            "宏致過去在NVIDIA GB200／GB300供應小板，2026年切入CSP ASIC平台後，供應範圍擴至主板與小板，單板用量約25顆。AWS是主要出貨客戶，公司預期Meta出貨可從2026年低基期提高至2027年1,000萬顆；宏致看到的Meta對其他供應商2027年訂單展望為年增15%至20%。",
+            "2026年9月中至11月下旬的換機與出貨順序調整已大致結束。公司已完成Gen6產品開發，單價略高於Gen5，隨客戶切換可望改善毛利率，並規劃2027年加入加速卡與電源卡整合、電源及網卡等相關連接器。機櫃內高速傳輸線自2026年第2季試量產，第3至第4季逐步放量，預期隨客戶新機種導入成為2027年的重要營收來源；客戶目前仍主要由Amphenol供應，台廠份額小。"
+          ]
+        },
+        {
+          "heading": "Bloom Energy訂單、產品組合與交期",
+          "paragraphs": [
+            "宏致與Bloom Energy共同開發電源線，耐高溫電纜出貨給高力，PCS電纜出貨給康舒等PCS廠，系統電纜直接出貨至Bloom Energy在美國、印度及墨西哥的工廠。系統電纜單價最高，PCS電纜次之；線材單價也受現場配置影響。客戶負擔開發費與運費，這項業務的營益率高於公司整體平均。",
+            "Bloom Energy正式訂單已排至2027年9至10月，公司另加計兩個月預測，展望對其電源線營收達新台幣30至35億元，首頁摘要列35億元。客戶供電目標往3.5至4 GW邁進，要求上游出貨的量高於自身供電量；歐美電源連接器交期達5至6個月，如需進一步擴產至少要半年準備，限制市場報導的SpaceX 4.3 GW新簽約訂單在短期內的供應能力。"
+          ]
+        },
+        {
+          "heading": "Oracle高壓線的專案條件",
+          "paragraphs": [
+            "Oracle高壓線專案正在調整設計，預計2027年第2季定案。若年用量達1,000套、每套單價為8萬至10萬美元，報告列出的潛在年營收約為新台幣28億元。目前兩家供應商已送樣，可能增至三家，公司展望排除此案。"
+          ]
+        },
+        {
+          "heading": "傳統產品、成本與市場共識",
+          "paragraphs": [
+            "公司預期2027年工業產品受UPS需求穩定支撐，營收年增約10%；網通與電腦周邊／消費性電子上半年年減5%至10%、下半年年增10%，汽車持平，營業費用年增12%至13%。銅料庫存約45天，公司預期近期銅價回落於2027年第1季反映，有利於基本由公司承擔銅成本的連接器毛利率；線材依LME報價轉嫁，不影響毛利率。",
+            "市場共識估2027年營收新台幣175.5億元、EPS新台幣8.47元，分別較2026年增36.1%與88.0%；毛利率26.2%、營益率9.8%，分別較2026年增0.8及2.8個百分點。報告所述股價約為該共識EPS的13倍。"
+          ]
+        }
+      ],
+      "industry_sections": [],
+      "ai_layout_version": "ai-directed-v2",
+      "ai_processed_at": "2026-12-10T09:03+08:00",
+      "quarterly_eps": [],
+      "financial_forecasts": [
+        {
+          "period": "2026-Q3",
+          "metric": "eps",
+          "value": 1.42,
+          "unit": "元",
+          "type": "actual",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "3Q26 EPS 季增 16.4%、年減 3.4%至 1.42 元，季增主要受惠 AI 營收"
+        },
+        {
+          "period": "2026-Q3",
+          "metric": "revenue",
+          "value": 34.3,
+          "unit": "億元",
+          "type": "actual",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "3Q26 營收季增 2.5%、年增 23.1%至 34.3 億元，主要受惠 AI 產品放"
+        },
+        {
+          "period": "2026-Q3",
+          "metric": "revenue",
+          "value": 8.9,
+          "unit": "億元",
+          "type": "actual",
+          "source": "broker",
+          "scope": "AI",
+          "evidence": "3Q26 營收季增 2.5%、年增 23.1%至 34.3 億元，主要受惠 AI 產品放\n                             量，AI 營收季增約 33.2%、年增約 191.0%至 8.9 億元"
+        },
+        {
+          "period": "2026-Q3",
+          "metric": "gross_margin",
+          "value": 26.1,
+          "unit": "%",
+          "type": "actual",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "3Q26 毛利率季增 0.5ppt、年持平於 26.1%，主要受惠 AI 伺服器營收"
+        },
+        {
+          "period": "2026-Q3",
+          "metric": "operating_margin",
+          "value": 7.9,
+          "unit": "%",
+          "type": "actual",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "3Q26 毛利率季增 0.5ppt、年持平於 26.1%，主要受惠 AI 伺服器營收\n                             占比提升，帶動產品組合轉佳。營利率季增 0.5ppt、年增 2.6ppts 至\n                             7.9%"
+        },
+        {
+          "period": "2026-Q3",
+          "metric": "other",
+          "value": 18.3,
+          "unit": "%",
+          "type": "actual",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "3Q26 毛利率季增 0.5ppt、年持平於 26.1%，主要受惠 AI 伺服器營收\n                             占比提升，帶動產品組合轉佳。營利率季增 0.5ppt、年增 2.6ppts 至\n                             7.9%，季增主要受毛利率提升帶動，營業費用率季持平於 18.3%。",
+          "metric_name": "營業費用率"
+        },
+        {
+          "period": "2026-Q2",
+          "metric": "other",
+          "value": 40.0,
+          "unit": "%",
+          "type": "actual",
+          "source": "broker",
+          "scope": "電腦周邊／消費性電子",
+          "evidence": "3Q26 營收比重: 電腦周邊/消費性電子 37%、AI 26%、工業 21%、網\n張燾                           通 11%、汽車 5%；2Q26 分別的比重為 40%、20%、21%、15%、\n886 2 2181 8717\n                             4%。",
+          "metric_name": "營收比重"
+        },
+        {
+          "period": "2026-Q2",
+          "metric": "other",
+          "value": 20.0,
+          "unit": "%",
+          "type": "actual",
+          "source": "broker",
+          "scope": "AI",
+          "evidence": "3Q26 EPS 季增 16.4%、年減 3.4%至 1.42 元，季增主要受惠 AI 營收\n                             成長，占比自 2Q26 之 20%跳升至 26%",
+          "metric_name": "營收比重"
+        },
+        {
+          "period": "2026-Q2",
+          "metric": "other",
+          "value": 21.0,
+          "unit": "%",
+          "type": "actual",
+          "source": "broker",
+          "scope": "工業",
+          "evidence": "3Q26 營收比重: 電腦周邊/消費性電子 37%、AI 26%、工業 21%、網\n張燾                           通 11%、汽車 5%；2Q26 分別的比重為 40%、20%、21%、15%、\n886 2 2181 8717\n                             4%。",
+          "metric_name": "營收比重"
+        },
+        {
+          "period": "2026-Q2",
+          "metric": "other",
+          "value": 15.0,
+          "unit": "%",
+          "type": "actual",
+          "source": "broker",
+          "scope": "網通",
+          "evidence": "3Q26 營收比重: 電腦周邊/消費性電子 37%、AI 26%、工業 21%、網\n張燾                           通 11%、汽車 5%；2Q26 分別的比重為 40%、20%、21%、15%、\n886 2 2181 8717\n                             4%。",
+          "metric_name": "營收比重"
+        },
+        {
+          "period": "2026-Q2",
+          "metric": "other",
+          "value": 4.0,
+          "unit": "%",
+          "type": "actual",
+          "source": "broker",
+          "scope": "汽車",
+          "evidence": "3Q26 營收比重: 電腦周邊/消費性電子 37%、AI 26%、工業 21%、網\n張燾                           通 11%、汽車 5%；2Q26 分別的比重為 40%、20%、21%、15%、\n886 2 2181 8717\n                             4%。",
+          "metric_name": "營收比重"
+        },
+        {
+          "period": "2026-Q3",
+          "metric": "other",
+          "value": 37.0,
+          "unit": "%",
+          "type": "actual",
+          "source": "broker",
+          "scope": "電腦周邊／消費性電子",
+          "evidence": "3Q26 營收比重: 電腦周邊/消費性電子 37%、AI 26%、工業 21%、網\n張燾                           通 11%、汽車 5%",
+          "metric_name": "營收比重"
+        },
+        {
+          "period": "2026-Q3",
+          "metric": "other",
+          "value": 26.0,
+          "unit": "%",
+          "type": "actual",
+          "source": "broker",
+          "scope": "AI",
+          "evidence": "3Q26 營收比重: 電腦周邊/消費性電子 37%、AI 26%、工業 21%",
+          "metric_name": "營收比重"
+        },
+        {
+          "period": "2026-Q3",
+          "metric": "other",
+          "value": 21.0,
+          "unit": "%",
+          "type": "actual",
+          "source": "broker",
+          "scope": "工業",
+          "evidence": "3Q26 營收比重: 電腦周邊/消費性電子 37%、AI 26%、工業 21%",
+          "metric_name": "營收比重"
+        },
+        {
+          "period": "2026-Q3",
+          "metric": "other",
+          "value": 11.0,
+          "unit": "%",
+          "type": "actual",
+          "source": "broker",
+          "scope": "網通",
+          "evidence": "3Q26 營收比重: 電腦周邊/消費性電子 37%、AI 26%、工業 21%、網\n張燾                           通 11%、汽車 5%",
+          "metric_name": "營收比重"
+        },
+        {
+          "period": "2026-Q3",
+          "metric": "other",
+          "value": 5.0,
+          "unit": "%",
+          "type": "actual",
+          "source": "broker",
+          "scope": "汽車",
+          "evidence": "3Q26 營收比重: 電腦周邊/消費性電子 37%、AI 26%、工業 21%、網\n張燾                           通 11%、汽車 5%",
+          "metric_name": "營收比重"
+        },
+        {
+          "period": "2026-Q4",
+          "metric": "other",
+          "value": 850.0,
+          "unit": "萬顆",
+          "type": "guidance",
+          "source": "company",
+          "scope": "高速連接器",
+          "evidence": "目前調整已大致結束；4Q26 MCIO 出貨量約 850 萬顆，全年\n                     出貨約 3,000 萬顆。",
+          "metric_name": "MCIO出貨量（約）"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 3000.0,
+          "unit": "萬顆",
+          "type": "guidance",
+          "source": "company",
+          "scope": "高速連接器",
+          "evidence": "MCIO 連接器出貨預期自 2026 年之 3,000 萬顆提升至\n                           5,000 萬顆",
+          "metric_name": "MCIO出貨量（約）"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 5000.0,
+          "unit": "萬顆",
+          "type": "guidance",
+          "source": "company",
+          "scope": "高速連接器",
+          "evidence": "MCIO 2027 年仍以 5,000 萬顆為出貨目標，目前看到 Meta 給其他供",
+          "metric_name": "MCIO出貨目標"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 1000.0,
+          "unit": "萬顆",
+          "type": "guidance",
+          "source": "company",
+          "scope": "高速連接器",
+          "evidence": "Meta 低於 10%，其餘為 NVIDIA；2027 年 Meta 出貨量預期將提升至\n                     1,000 萬顆。",
+          "metric_name": "對Meta出貨量"
+        },
+        {
+          "period": "2026",
+          "metric": "revenue",
+          "value": 3.0,
+          "unit": "億元",
+          "type": "guidance",
+          "source": "company",
+          "scope": "機櫃內高速傳輸線",
+          "evidence": "機櫃內高速傳輸線 2026 年營收約 3 億元，目前客戶主要供應商仍為\n                     Amphenol(美)"
+        },
+        {
+          "period": "2026",
+          "metric": "revenue",
+          "value": 10.0,
+          "unit": "億元",
+          "type": "guidance",
+          "source": "company",
+          "scope": "電源線",
+          "evidence": "高速傳輸線亦預期逐步導入客戶新機種，電源線營收則\n                           預期自 2026 年約 10 億元成長至 30-35 億元。"
+        },
+        {
+          "period": "2027",
+          "metric": "revenue",
+          "value": 35.0,
+          "unit": "億元",
+          "type": "guidance",
+          "source": "company",
+          "scope": "對Bloom Energy出貨的電源線（首頁摘要目標，正文為30至35億元）",
+          "evidence": "公司 2027 年出貨給 Bloom Energy 的電源線營收目標為\n                           35 億元，此目標不包含 Oracle 高壓線新專案。"
+        },
+        {
+          "period": "2026-Q4",
+          "metric": "other",
+          "value": 31.0,
+          "unit": "%",
+          "type": "guidance",
+          "source": "company",
+          "scope": "AI",
+          "evidence": "4Q26 工業產品因 UPS 於 12 月步入淡季而略為季減，網通與電腦周邊/\n                     消 費 性 電 子 亦 將 季 減 ， AI 營 收 占 比 則 可 望 提 升 至 31%",
+          "metric_name": "AI營收占比"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 23.0,
+          "unit": "%",
+          "type": "guidance",
+          "source": "company",
+          "scope": "AI",
+          "evidence": "2026 年 AI 營收占比約 23%，2027 年預期達 40%以上，算力與電力\n                     各半。",
+          "metric_name": "AI營收占比（約）"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 40.0,
+          "unit": "%",
+          "type": "guidance",
+          "source": "company",
+          "scope": "AI",
+          "evidence": "2026 年 AI 營收占比約 23%，2027 年預期達 40%以上，算力與電力\n                     各半。",
+          "metric_name": "AI營收占比（下限）"
+        },
+        {
+          "period": "2027",
+          "metric": "revenue",
+          "value": 175.5,
+          "unit": "億元",
+          "type": "forecast",
+          "source": "consensus",
+          "scope": "company",
+          "evidence": "市場共識預估公司 2027 年營收將年增 36.1%至 175.5 億元；毛利率"
+        },
+        {
+          "period": "2027",
+          "metric": "gross_margin",
+          "value": 26.2,
+          "unit": "%",
+          "type": "forecast",
+          "source": "consensus",
+          "scope": "company",
+          "evidence": "市場共識預估公司 2027 年營收將年增 36.1%至 175.5 億元；毛利率\n                     年 增 0.8ppt 至 26.2% 、 營 利 率 年 增 2.8ppts 至 9.8%"
+        },
+        {
+          "period": "2027",
+          "metric": "operating_margin",
+          "value": 9.8,
+          "unit": "%",
+          "type": "forecast",
+          "source": "consensus",
+          "scope": "company",
+          "evidence": "市場共識預估公司 2027 年營收將年增 36.1%至 175.5 億元；毛利率\n                     年 增 0.8ppt 至 26.2% 、 營 利 率 年 增 2.8ppts 至 9.8%"
+        },
+        {
+          "period": "2027",
+          "metric": "eps",
+          "value": 8.47,
+          "unit": "元",
+          "type": "forecast",
+          "source": "consensus",
+          "scope": "company",
+          "evidence": "市場共識預估公司 2027 年營收將年增 36.1%至 175.5 億元；毛利率\n                     年 增 0.8ppt 至 26.2% 、 營 利 率 年 增 2.8ppts 至 9.8% ； EPS 年 增\n                     88.0%至 8.47 元"
+        }
+      ],
+      "recommendation_headlines": [
+        "宏致評等為增加持股，凱基認為高速連接器、機櫃內高速傳輸線與電源線放量有望帶動2027年第2季起的營運回升。"
+      ],
+      "stock_views": [
+        {
+          "ticker": "3605",
+          "name": "宏致",
+          "rating": "增加持股",
+          "action": "none",
+          "target_price_old": null,
+          "target_price_new": null
+        }
+      ],
+      "implied_upside_pct": null,
+      "upside_basis": null,
+      "reference_close": null,
+      "validation_status": "verified",
+      "audit_version": "codex-structural-v1",
+      "id": "1RBcs1vNcAZNkWnkWbcCW1PpL66jc2NFR",
+      "source_fingerprint": "e40f84319de2733656bdd03642e029a4",
+      "status": "ready",
+      "group_date": "2026-12-10",
+      "source_name": "Takeaway_3605_2026_12_09_C.pdf",
+      "source_url": "https://drive.google.com/file/d/1RBcs1vNcAZNkWnkWbcCW1PpL66jc2NFR/view",
+      "provider": "codex-plan"
+    },
+    {
+      "visualizations": [
+        {
           "type": "timeline",
           "title": "矽光與驅動IC的量產及導入時程",
           "note": "2026年第四季為已發生進度，其後各項為報告所述計畫、預期或業界期望。",
