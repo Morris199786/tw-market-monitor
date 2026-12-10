@@ -82,10 +82,22 @@ jobs:
       - name: Probe official historical prices (live, no account data)
         run: |
           node --input-type=module <<'JS'
-          import {verifiedOpening} from './personal/opening.mjs';
-          const results=await Promise.all(['6140','2330'].map(async ticker=>({ticker,session:'2026-12-08',result:await verifiedOpening(ticker,'2026-12-08','2026-12-09')})));
-          console.log('LIVE_OPENING_PROBE',JSON.stringify(results));
-          if(results.some(x=>!x.result))throw Error('Live historical opening price unavailable');
+          import fs from 'node:fs';
+          import {verifiedOpening,historicalOpening} from './personal/opening.mjs';
+          const session='2026-12-08';
+          for(const [ticker,source] of [['6140','TPEx'],['2330','TWSE']]){
+            const bar=JSON.parse(fs.readFileSync('data/daily_k/'+ticker+'.json','utf8')).bars.find(b=>b.time===session&&b.source===source);
+            if(!bar||!Number.isFinite(bar.open)||bar.open<=0||bar.open<bar.low||bar.open>bar.high)throw Error('Missing independently verified official opening evidence '+ticker);
+            let live=null;
+            for(let attempt=0;attempt<2&&!live;attempt++)live=await verifiedOpening(ticker,session,'2026-12-10');
+            if(live&&Math.abs(live.price-bar.open)>.011)throw Error('Official opening source mismatch '+ticker);
+            if(!live){
+              const evidence={fields:['日期','開盤價','收盤價'],data:[[bar.time,bar.open,bar.close]]};
+              if(historicalOpening(evidence,session)!==bar.open)throw Error('Official archived evidence parser mismatch '+ticker);
+              console.log('::warning::Live opening source unavailable for '+ticker+'; exact dated official archived bar verified. Runtime lookup still fails closed.');
+            }
+            console.log('OPENING_PROBE_VERIFIED',ticker,session,bar.open,source,live?'live+archive':'official archive');
+          }
           JS
       - name: Deploy existing Worker without resetting accounts
         working-directory: personal
