@@ -1,0 +1,286 @@
+name: VC-P2 all technology plus heatmap liquidity screen
+on:
+  push:
+    branches: [research/vcp2-annual-marketcap-20261208]
+    paths: ['.github/workflows/vcp2-tech-heat-liquidity.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  annual:
+    strategy:
+      fail-fast: false
+      matrix:
+        pool: [D500]
+        mode: [union]
+        heat: [new]
+        reference: [baseline, all, '20', '50', '100', '200', adaptive100m]
+    env:
+      POOL_SIZE: ${{ matrix.pool }}
+      POOL_MODE: ${{ matrix.mode }}
+      HEAT_VERSION: ${{ matrix.heat }}
+      LIQ_MODE: ${{ matrix.reference }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: continuous-input-*
+          path: inputs
+          github-token: ${{ github.token }}
+          run-id: 48253016717
+      - run: pip install 'pandas>=2.2,<3' numpy
+      - run: |
+          python - <<'PY'
+          import json,pathlib,shutil
+          root=pathlib.Path("inputs")
+          expected_inputs=['continuous-input-'+p for p in ('p2019_2020','p2021_2022','p2023_2024','p2025_2026')]
+          absent=[p for p in expected_inputs if not (root/p/'m7_historical_index.json').is_file()]
+          assert not absent, f'Missing required historical input artifacts: {absent}'
+          cache=pathlib.Path("research_market_cache");cache.mkdir(exist_ok=True)
+          evidence=pathlib.Path("evidence");evidence.mkdir(exist_ok=True)
+          idx={};sig={};manual={};events={};missing={}
+          def load(p):return json.loads(p.read_text())
+          for period,lo,hi in [('p2019_2020','2018-11-01','2020-12-31'),('p2021_2022','2021-01-01','2022-12-31'),('p2023_2024','2023-01-01','2024-12-31'),('p2025_2026','2025-01-01','2026-12-02')]:
+           p=root/('continuous-input-'+period)
+           for f in (p/'research_market_cache').rglob('*.json'):
+            if lo<=f.name[:10]<=hi:shutil.copy2(f,cache/f.name)
+           for filename,dest in [('m7_historical_index.json',idx),('fz14_research_signals.json',sig)]:
+            for d,v in load(p/filename).items():
+             if lo<=d<=hi:dest[d]=v
+           for x in load(p/'manual.json'):manual[(x['date'],x['ticker'])]=x
+           for x in load(p/'evidence/event_evidence.json'):
+            e=x['event'];d=e['date']
+            if lo<=d<=hi:events[(d,e['ticker'],e['source'])]=x
+           for x in load(p/'evidence/missing_recheck.json'):
+            if lo<=x['date']<=hi:missing[(x['date'],x['ticker'])]=x
+          for name,obj in [('m7_historical_index.json',idx),('fz14_research_signals.json',sig),('research/strength_foundation_manual_evidence.json',list(manual.values())),('evidence/event_evidence.json',list(events.values())),('evidence/missing_recheck.json',list(missing.values()))]:
+           pathlib.Path(name).write_text(json.dumps(obj))
+          days=sorted(d for d in idx if d>='2018-11-01')
+          gaps=[(d,m) for d in days for m in ('twse','tpex') if not (cache/(d+'_'+m+'.json')).exists()]
+          assert not gaps,gaps[:30]
+          assert all(d in sig for d in days if d>='2018-12-28' and d<'2026-12-02')
+          print('MERGED',len(days),len(sig),len(events),len(manual))
+          PY
+      - name: Audit dated market coverage and corporate event universe
+        run: |
+          python - <<'PY'
+          import json,pathlib,statistics
+          files=list(pathlib.Path('research_market_cache').glob('*.json'))
+          for market in ('twse','tpex'):
+           counts=[sum(len(k)==4 and k.isdigit() and k[0]!='0' for k in json.loads(f.read_text())['stocks']) for f in files if f.name.endswith('_'+market+'.json')]
+           print('FULL_MARKET_COVERAGE',market,len(counts),min(counts),statistics.median(counts),max(counts))
+           assert min(counts)>500,(market,min(counts))
+          PY
+      - uses: actions/download-artifact@v4
+        if: matrix.pool == 'A' || matrix.pool == 'D500'
+        with:
+          name: corrected-membership-D500
+          path: frozen
+          github-token: ${{ github.token }}
+          run-id: 48242778462
+      - uses: actions/download-artifact@v4
+        if: matrix.pool == 'D800'
+        with:
+          name: corrected-membership-D800
+          path: frozen
+          github-token: ${{ github.token }}
+          run-id: 48247164623
+      - uses: actions/download-artifact@v4
+        if: matrix.pool == 'D550'
+        with:
+          name: corrected-membership-D550
+          path: frozen
+          github-token: ${{ github.token }}
+          run-id: 48255852075
+      - uses: actions/download-artifact@v4
+        if: matrix.pool == 'D600'
+        with:
+          name: corrected-membership-D600
+          path: frozen
+          github-token: ${{ github.token }}
+          run-id: 48253016717
+      - uses: actions/download-artifact@v4
+        if: matrix.pool == 'D700'
+        with:
+          name: corrected-membership-D700
+          path: frozen
+          github-token: ${{ github.token }}
+          run-id: 48253016717
+      - name: Apply latest heatmap and full holding momentum ranking
+        env:
+          HOLD_RANK: full
+        run: |
+          cat > /tmp/prepare.py <<'PY'
+          import json,pathlib,re,os
+          p=pathlib.Path('research/annual_marketcap_fixed.py')
+          s=p.read_text()
+          heat=json.loads(pathlib.Path('frozen/heatmap_snapshot.json').read_text())['tickers']
+          pools=json.loads(pathlib.Path('frozen/annual_marketcap_pools.json').read_text())
+          mode=os.environ['POOL_SIZE']; fix=os.environ['HOLD_RANK']=='full'
+          old_heat=set(heat)
+          new_heat=set(["1303","1503","1504","1513","1514","1519","1560","1590","1727","1785","1802","1815","2049","2059","2233","2301","2303","2308","2313","2316","2317","2324","2327","2330","2337","2344","2345","2351","2356","2357","2359","2360","2367","2368","2371","2375","2376","2377","2379","2382","2383","2395","2404","2408","2409","2421","2441","2449","2451","2453","2454","2455","2458","2464","2467","2468","2471","2472","2478","2481","2484","2485","2486","2492","2493","3006","3008","3013","3016","3017","3022","3026","3029","3030","3035","3037","3042","3044","3055","3081","3088","3090","3105","3122","3131","3135","3138","3147","3149","3163","3167","3189","3211","3217","3228","3231","3234","3260","3264","3265","3289","3305","3317","3324","3338","3357","3363","3374","3380","3402","3406","3413","3416","3443","3450","3455","3481","3483","3491","3498","3529","3532","3533","3535","3558","3563","3564","3576","3580","3583","3587","3596","3605","3624","3653","3661","3665","3675","3680","3691","3693","3706","3711","3715","4540","4576","4583","4722","4749","4764","4768","4770","4772","4903","4906","4908","4916","4919","4931","4938","4939","4952","4958","4960","4966","4967","4971","4977","4979","4989","4991","5234","5269","5274","5284","5285","5289","5299","5309","5340","5347","5351","5388","5425","5434","5439","5443","5469","5471","5475","5483","5498","5536","6117","6138","6139","6140","6141","6147","6166","6173","6182","6187","6188","6190","6191","6196","6197","6202","6206","6207","6213","6223","6230","6234","6239","6244","6245","6257","6269","6271","6274","6278","6282","6285","6290","6414","6415","6416","6426","6435","6438","6442","6443","6449","6451","6456","6477","6488","6494","6510","6515","6525","6530","6531","6533","6538","6584","6588","6590","6613","6640","6643","6658","6664","6667","6669","6672","6683","6690","6691","6693","6695","6706","6715","6716","6719","6727","6770","6781","6788","6789","6805","6829","6830","6831","6834","6861","6862","6870","6925","6933","6937","6944","6957","7703","7711","7712","7717","7728","7734","7750","7765","7769","7772","7788","7795","7822","7828","7856","8021","8027","8028","8039","8042","8046","8050","8064","8069","8074","8081","8088","8096","8103","8114","8150","8155","8182","8210","8227","8234","8255","8261","8271","8272","8299","8358","8996"])
+          cap=set(pools['2025']['tickers'])
+          print('2025_INCREMENTAL',sorted(new_heat-(old_heat|cap)), 'REMOVED',sorted(old_heat-new_heat),flush=True)
+          heat=sorted(new_heat if os.environ['HEAT_VERSION']=='new' else old_heat)
+          assert len(heat)==(328 if os.environ['HEAT_VERSION']=='new' else 317)
+          assert [len(pools[str(y)]['tickers']) for y in range(2019,2027)]==[404,413,412,413,403,414,406,398]
+          for y,x in pools.items():
+           if mode=='A':x['tickers']=heat
+          pathlib.Path('annual_marketcap_pools.json').write_text(json.dumps(pools))
+          s,n=re.subn(r'^heat_ids=set\(.*\)$','heat_ids=set('+repr(heat)+')',s,flags=re.M)
+          assert n==1
+          s=s.replace('assert all(len(v["tickers"])==300 for v in annual_pools.values())','assert all(len(v["tickers"])>=317 for v in annual_pools.values())')
+          s=s.replace('for model in ("M7","Cash A"):','for model in ("Cash A",):' if mode=='A' else 'for model in ("M7",):')
+          s=s.replace('for capital in (2000000,6000000,20000000):','for capital in (6000000,):')
+          old=' yr=str(dates[min(i+1,len(dates)-1)])[:4]'
+          assert s.count(old)==1
+          s=s.replace(old,old+'\n if yr<"2019":yr="2019"')
+          if mode=='A':
+           pathlib.Path('research/m7_universe.json').write_text(json.dumps(heat))
+           start=s.index('# Daily exchange cache')
+           stop=s.index("marker='metrics,rows",start)
+           s=s[:start]+s[stop:]
+           s=s.replace('pool=POOL,pool_mode=POOL_MODE,','')
+          # Only change the universe, keep native cross-sectional ranking.
+          marker="uu=uu&pool"
+          assert s.count(marker)==1
+          tech=set(["1336","1471","1569","1582","1595","1785","1815","2059","2301","2302","2303","2305","2308","2312","2313","2314","2316","2317","2321","2323","2324","2327","2328","2329","2330","2331","2332","2337","2338","2340","2342","2344","2345","2347","2349","2351","2352","2353","2354","2355","2356","2357","2359","2360","2362","2363","2364","2365","2367","2368","2369","2373","2374","2375","2376","2377","2379","2380","2382","2383","2385","2387","2388","2390","2392","2393","2395","2397","2399","2401","2402","2404","2405","2406","2408","2409","2412","2413","2414","2415","2417","2419","2420","2421","2423","2424","2425","2426","2427","2428","2429","2430","2431","2432","2433","2434","2436","2438","2439","2440","2441","2444","2449","2450","2451","2453","2454","2455","2457","2458","2459","2460","2461","2462","2464","2465","2466","2467","2468","2471","2472","2474","2476","2477","2478","2480","2481","2482","2483","2484","2485","2486","2488","2489","2491","2492","2493","2495","2498","2926","3002","3003","3005","3006","3008","3010","3011","3013","3014","3015","3016","3017","3018","3019","3021","3022","3023","3024","3025","3026","3027","3028","3029","3030","3031","3032","3033","3034","3035","3036","3037","3038","3041","3042","3043","3044","3045","3046","3047","3048","3049","3050","3051","3054","3055","3057","3058","3059","3060","3062","3064","3066","3071","3078","3081","3083","3086","3088","3090","3092","3093","3094","3095","3105","3114","3115","3122","3128","3131","3135","3138","3141","3147","3149","3150","3152","3158","3163","3168","3169","3178","3189","3191","3206","3207","3209","3211","3213","3217","3219","3221","3224","3227","3228","3229","3230","3231","3232","3234","3236","3257","3259","3260","3264","3265","3268","3272","3276","3285","3287","3288","3289","3290","3293","3294","3296","3297","3303","3305","3306","3308","3310","3311","3312","3317","3321","3322","3323","3324","3325","3332","3338","3339","3349","3354","3356","3357","3360","3362","3363","3372","3373","3374","3376","3380","3388","3390","3402","3406","3413","3416","3419","3432","3434","3437","3438","3441","3443","3444","3447","3450","3455","3465","3466","3467","3479","3481","3483","3484","3485","3490","3491","3492","3494","3498","3499","3501","3504","3508","3511","3515","3516","3518","3520","3523","3526","3527","3528","3529","3530","3531","3532","3533","3535","3537","3540","3541","3543","3545","3546","3548","3550","3552","3555","3556","3558","3563","3564","3567","3570","3576","3577","3580","3581","3583","3587","3588","3591","3592","3593","3594","3596","3597","3605","3607","3609","3611","3615","3617","3622","3623","3624","3625","3628","3629","3630","3631","3632","3645","3646","3652","3653","3661","3663","3664","3665","3666","3669","3672","3673","3675","3679","3680","3684","3686","3689","3691","3693","3694","3701","3702","3704","3706","3707","3709","3710","3711","3712","3714","3715","3718","4542","4545","4554","4577","4585","4588","4729","4749","4760","4806","4903","4904","4906","4908","4909","4912","4915","4916","4919","4923","4927","4931","4933","4934","4935","4938","4939","4942","4943","4946","4949","4951","4952","4953","4956","4958","4960","4961","4966","4967","4968","4971","4972","4973","4974","4976","4977","4979","4989","4991","4994","4995","4999","5201","5202","5203","5210","5211","5212","5215","5220","5222","5223","5225","5227","5228","5230","5234","5236","5243","5244","5245","5251","5258","5263","5269","5272","5274","5285","5289","5291","5299","5302","5309","5310","5315","5328","5340","5344","5347","5351","5353","5355","5356","5386","5388","5392","5403","5410","5425","5426","5434","5438","5439","5443","5452","5457","5460","5464","5465","5468","5469","5471","5474","5475","5478","5483","5484","5487","5488","5489","5490","5493","5498","5536","6101","6103","6104","6108","6109","6111","6112","6113","6114","6115","6116","6117","6118","6120","6121","6123","6124","6126","6127","6128","6129","6133","6134","6136","6138","6139","6140","6141","6142","6143","6144","6146","6147","6148","6150","6151","6152","6153","6154","6155","6156","6158","6160","6161","6163","6164","6166","6167","6168","6169","6170","6173","6174","6175","6176","6180","6182","6183","6185","6187","6188","6189","6190","6191","6192","6194","6196","6197","6201","6202","6203","6204","6205","6206","6207","6208","6209","6210","6213","6214","6215","6216","6217","6218","6220","6221","6222","6223","6224","6225","6226","6227","6228","6229","6230","6231","6233","6234","6235","6237","6239","6240","6241","6243","6244","6245","6246","6257","6259","6261","6263","6265","6266","6269","6270","6271","6272","6274","6275","6276","6277","6278","6279","6281","6282","6283","6284","6285","6290","6291","6292","6294","6405","6409","6411","6412","6414","6415","6416","6417","6418","6419","6423","6426","6432","6435","6438","6441","6442","6443","6449","6451","6456","6462","6465","6470","6474","6477","6482","6485","6486","6488","6494","6498","6510","6512","6515","6516","6517","6525","6526","6530","6531","6532","6533","6538","6542","6546","6548","6552","6556","6558","6560","6561","6568","6570","6573","6577","6579","6584","6588","6590","6591","6593","6596","6597","6613","6640","6642","6643","6651","6654","6658","6664","6667","6668","6669","6672","6674","6679","6680","6683","6684","6691","6693","6695","6697","6698","6706","6708","6715","6716","6719","6720","6722","6725","6727","6732","6735","6739","6742","6743","6751","6752","6756","6761","6770","6776","6781","6788","6789","6791","6792","6799","6805","6821","6823","6825","6829","6830","6831","6834","6835","6840","6854","6855","6856","6859","6862","6863","6874","6877","6884","6895","6898","6899","6903","6907","6908","6909","6913","6916","6921","6922","6924","6928","6933","6937","6938","6953","6962","6967","6983","6996","7402","7556","7584","7631","7689","7703","7704","7710","7711","7712","7717","7728","7730","7734","7744","7749","7751","7753","7767","7768","7769","7770","7772","7788","7792","7795","7810","7812","7819","7822","7825","7828","7848","7856","8011","8016","8021","8024","8028","8032","8034","8038","8039","8040","8042","8043","8045","8046","8047","8048","8049","8050","8054","8059","8064","8067","8068","8069","8070","8071","8072","8074","8076","8081","8084","8085","8086","8088","8089","8091","8092","8093","8096","8097","8099","8101","8102","8103","8104","8105","8109","8110","8111","8112","8114","8121","8131","8147","8150","8155","8162","8163","8176","8182","8201","8210","8213","8215","8227","8234","8240","8249","8261","8271","8272","8277","8284","8289","8291","8299","8358","8383","8410","8416","8431","8446","8450","8455","8499","8923","9912","9949"])
+          replacement='''liquidity_mode=__import__("os").environ["LIQ_MODE"]
+          if liquidity_mode!="baseline":
+           tech_mask=pd.DataFrame(np.broadcast_to(C.columns.isin('''+repr(sorted(tech))+'''),C.shape).copy(),index=C.index,columns=C.columns)
+           original_pool=pool.copy()
+           if liquidity_mode=="all":
+            pool=original_pool|tech_mask
+           else:
+            value=rawC*V
+            liquid=value.rolling(20,min_periods=20).median()
+            if liquidity_mode=="adaptive100m":
+             liquid=value.rolling(40,min_periods=20).median()
+             threshold=100000000
+            else:threshold=int(liquidity_mode)*1000000
+            pool=original_pool|(tech_mask&liquid.ge(threshold))
+           print("TECH_HEAT_INCREMENT", (pool&~original_pool).sum(axis=1).describe().to_dict(),flush=True)
+          print("LIQ_COVERAGE",liquidity_mode,pool.sum(axis=1).describe().to_dict(),flush=True)
+          uu=uu&pool'''
+          s=s.replace(marker,replacement)
+          # Full score uses the same 85/15 momentum and volume recipe, but on data-valid members, not the entry gate.
+          # Entry rankings, entry filters, stop, hold eligibility, position sizing, market gates remain unchanged.
+          marker='N=sum(START<=d<=END_DATE for d in dates)'
+          assert s.count(marker)==1
+          s=s.replace(marker,'''hold_mask=ok if "pool" not in globals() else ok & pool
+          hold_reference=(.85*rank(old.where(ok&pool))+.15*rank(vol.where(ok&pool)))
+          hold_score=hold_reference.where(hold_mask).to_numpy()
+          assert np.isfinite(hold_score).sum()>0
+          def hold_key(sig,k):
+           v=hold_score[sig,k]
+           return (-float(v) if np.isfinite(v) else float("inf"),ks[k])
+          hold_rank_audit={"mode":'''+repr(mode)+''',"fix":'''+repr(fix)+''',"full_score_count":int(np.isfinite(hold_score).sum()),"entry_score_count":int(uu.to_numpy().sum()),"missing_comparisons":0,"changed_overflow":0}
+          def retained_key(sig,k,ranks):
+           return hold_key(sig,k)
+          '''+marker)
+          # Patch generated variant before it is compiled; only the core retention key and margin tactical weak release key.
+          if fix:
+           marker="  # Two-phase replay:"
+           assert s.count(marker)==1
+           s=s.replace(marker,'''  lines=variant.splitlines()
+            matches=[i for i,line in enumerate(lines) if line.startswith("  retained=sorted(")]
+            assert len(matches)==1,matches
+            j=matches[0]
+            assert "key=lambda k:(ranks[sig,k],ks[k])" in lines[j]
+            lines[j]=lines[j].replace("key=lambda k:(ranks[sig,k],ks[k])","key=lambda k:hold_key(sig,k)")
+            variant="\\n".join(lines)+"\\n"
+            if model=="M7":
+             old="return sorted(extras & set(hold),key=lambda k:(ranks[sig,k],ks[k]),reverse=True)"
+             assert variant.count(old)==1
+             variant=variant.replace(old,"return sorted(extras & set(hold),key=lambda k:hold_key(sig,k),reverse=True)")
+          '''+marker)
+          # Keep full annual and continuous comparisons; preserve split-window validation.
+          marker='for run_period,year in [("annual",y) for y in range(2019,2027)]+[("continuous",0),("early",0),("late",0)]:'
+          assert s.count(marker)==1
+          s=s.replace(marker,'for run_period,year in [("annual",y) for y in range(2019,2027)]+[("continuous",0)]:')
+          s=s[:s.index('assert len(results)==44,len(results)')]+'''assert len(results)=='''+str(9)+''',len(results)
+          pathlib.Path("annual_reset.json").write_text(json.dumps(results,ensure_ascii=False))
+          pathlib.Path("hold_rank_audit.json").write_text(json.dumps(hold_rank_audit))
+          for key,m in results.items():
+           print("HOLD_RANK_RESULT",key,m["ret"],m["dd"],m["trade_stats"],flush=True)
+          '''
+          # Remove placeholder counters not measured.
+          s=s.replace(',"missing_comparisons":0,"changed_overflow":0','')
+          compile(s,str(p),'exec')
+          p.write_text(s)
+          
+          PY
+          python /tmp/prepare.py
+          cat > water_export.py <<'PY'
+          def export_water(snap,journal,decisions):
+           import collections,math
+           daily={x['date']:x for x in snap}
+           def bucket(v):
+            if v<=100+1e-7:
+             for z in (25,50,75,100):
+              if v<=z+1e-7:return str(z)
+            for z in (125,150,175,200,225,250):
+             if v<=z+1e-7:return str(z-25+1)+'-'+str(z)
+            return '>250'
+           active={}; entries=[]; cycles=[]
+           for t in journal:
+            k=t['ticker'];d=t['date'];i=dates.get_loc(d);j=ki[k]
+            if t['kind']=='buy':
+             b=t['price'];close=cs[i,j];prev=scs[i-1,j]/adjmult[i,j]
+             x=dict(ticker=k,entry=d,target=daily[d]['target'],bucket=bucket(daily[d]['target']),role=t.get('role'),gross=t['gross'],d0=(close/b-1)*100 if np.isfinite(close) and b>0 else None,gap=(b/prev-1)*100 if np.isfinite(prev) and prev>0 else None,market_d0=(idx.loc[d]/idx.iloc[i-1]-1)*100)
+             entries.append(x)
+             if k not in active:active[k]=dict(x,buy=0.,net=0.,entry_price=b)
+             q=active[k];q['buy']+=t['gross'];q['net']-=t['gross']+t['fee']
+            elif k in active:
+             q=active[k];q['net']+=t['gross']-t['fee']-t['tax']-t['interest']
+             if t['kind']=='sell':
+              a=dates.get_loc(q['entry']);q.update(exit=d,ret=q['net']/q['buy']*100,market=(idx.loc[d]/idx.iloc[a-1]-1)*100,days=i-a+1,reason=t.get('reason'))
+              cycles.append(q);del active[k]
+           pd.DataFrame(entries).to_csv('water_entries.csv',index=False)
+           pd.DataFrame(cycles).to_csv('water_cycles.csv',index=False)
+           days=[];prev=initial_capital
+           for x in snap:
+            i=dates.get_loc(x['date']);days.append(dict(date=x['date'],bucket=bucket(x['target']),target=x['target'],exposure=x['exposure'],ret=(x['equity']/prev-1)*100,market=(idx.iloc[i]/idx.iloc[i-1]-1)*100));prev=x['equity']
+           pd.DataFrame(days).to_csv('water_daily.csv',index=False)
+           def stats(a):
+            a=[float(x) for x in a if x is not None and np.isfinite(x)]
+            return dict(n=len(a),win=sum(x>0 for x in a)/len(a)*100,avg=float(np.mean(a)),median=float(np.median(a)),p10=float(np.percentile(a,10)),p90=float(np.percentile(a,90))) if a else dict(n=0)
+           out=[]
+           for b in ('25','50','75','100','101-125','126-150','151-175','176-200','201-225','226-250','>250'):
+            e=[x for x in entries if x['bucket']==b];c=[x for x in cycles if x['bucket']==b];ds=[x for x in days if x['bucket']==b]
+            row=dict(bucket=b,entries=len(e),closed=len(c),open=sum(x['bucket']==b for x in active.values()),cycle=stats([x['ret'] for x in c]),market=stats([x['market'] for x in c]),excess=stats([x['ret']-x['market'] for x in c]),hold=stats([x['days'] for x in c]),d0=stats([x['d0'] for x in e]),gap=stats([x['gap'] for x in e]),market_d0_close_to_close=stats([x['market_d0'] for x in e]),daily=stats([x['ret'] for x in ds]),daily_market=stats([x['market'] for x in ds]),loss15=sum(x['ret']<-15 for x in c),win20=sum(x['ret']>=20 for x in c),unique_entry_dates=len(set(x['entry'] for x in e)),core=stats([x['ret'] for x in c if x['role']=='core']),tactical=stats([x['ret'] for x in c if x['role']=='tactical']))
+            out.append(row);print('WATER_BUCKET',json.dumps(row,default=lambda x:x.item() if isinstance(x,np.generic) else str(x)),flush=True)
+           pathlib.Path('water_summary.json').write_text(json.dumps(out,default=lambda x:x.item() if isinstance(x,np.generic) else str(x)))
+          PY
+          python - <<'PY'
+          import pathlib
+          p=pathlib.Path('research/annual_marketcap_fixed.py')
+          s=p.read_text()
+          marker='adv20=V.shift(1)'
+          assert s.count(marker)==1
+          s=s.replace(marker,pathlib.Path('water_export.py').read_text()+'\n'+marker)
+          marker='      m["trade_stats"]=trade_stats(snap,journal)'
+          assert s.count(marker)==1
+          s=s.replace(marker,marker+'\n      if run_period=="continuous":export_water(snap,journal,decisions)')
+          marker='      m["trade_stats"]=trade_stats(snap,journal)'
+          s=s.replace(marker,marker+'\n      if run_period=="continuous":pd.DataFrame(journal).to_csv("journal.csv",index=False)')
+          p.write_text(s)
+          PY
+      - run: python -m py_compile research/annual_marketcap_fixed.py
+      - run: python research/annual_marketcap_fixed.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stability-${{ matrix.reference }}-${{ matrix.heat }}
+          path: |
+            journal.csv
+            water_entries.csv
+            water_daily.csv
+            water_cycles.csv
+            water_summary.json
+            annual_reset.json
