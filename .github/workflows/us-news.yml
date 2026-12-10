@@ -3,6 +3,15 @@ on:
   push:
     branches: [main]
     paths: [data/us_daily_news.json]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'Report date/session (YYYY-MM-DD/pre or post)'
+        required: true
+        type: string
+concurrency:
+  group: us-daily-news-telegram
+  cancel-in-progress: false
 permissions:
   contents: read
 jobs:
@@ -26,6 +35,7 @@ jobs:
       - name: Validate and send Telegram
         env:
           NEWS_BEFORE: ${{ github.event.before }}
+          NEWS_TARGET: ${{ inputs.target }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python scripts/send_us_daily_news.py
