@@ -1,0 +1,383 @@
+name: Independent 2019-2020 D1 dynamic exit margin training
+on:
+  push:
+    branches: [research/vcp2-annual-marketcap-20261208]
+    paths: ['.github/workflows/d1-stop-ma-study.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  annual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: continuous-input-p2019_2020
+          path: inputs/continuous-input-p2019_2020
+          github-token: ${{ github.token }}
+          run-id: 48253016717
+      - run: pip install 'pandas>=2.2,<3' numpy requests
+      - run: |
+          python - <<'PY'
+          import json,pathlib,shutil
+          root=pathlib.Path("inputs")
+          expected_inputs=['continuous-input-'+p for p in ('p2019_2020',)]
+          absent=[p for p in expected_inputs if not (root/p/'m7_historical_index.json').is_file()]
+          assert not absent, f'Missing required historical input artifacts: {absent}'
+          cache=pathlib.Path("research_market_cache");cache.mkdir(exist_ok=True)
+          evidence=pathlib.Path("evidence");evidence.mkdir(exist_ok=True)
+          idx={};sig={};manual={};events={};missing={}
+          def load(p):return json.loads(p.read_text())
+          for period,lo,hi in [('p2019_2020','2018-11-01','2020-12-31')]:
+           p=root/('continuous-input-'+period)
+           for f in (p/'research_market_cache').rglob('*.json'):
+            if lo<=f.name[:10]<=hi:shutil.copy2(f,cache/f.name)
+           for filename,dest in [('m7_historical_index.json',idx),('fz14_research_signals.json',sig)]:
+            for d,v in load(p/filename).items():
+             if lo<=d<=hi:dest[d]=v
+           for x in load(p/'manual.json'):manual[(x['date'],x['ticker'])]=x
+           for x in load(p/'evidence/event_evidence.json'):
+            e=x['event'];d=e['date']
+            if lo<=d<=hi:events[(d,e['ticker'],e['source'])]=x
+           for x in load(p/'evidence/missing_recheck.json'):
+            if lo<=x['date']<=hi:missing[(x['date'],x['ticker'])]=x
+          for name,obj in [('m7_historical_index.json',idx),('fz14_research_signals.json',sig),('research/strength_foundation_manual_evidence.json',list(manual.values())),('evidence/event_evidence.json',list(events.values())),('evidence/missing_recheck.json',list(missing.values()))]:
+           pathlib.Path(name).write_text(json.dumps(obj))
+          days=sorted(d for d in idx if d>='2018-11-01')
+          gaps=[(d,m) for d in days for m in ('twse','tpex') if not (cache/(d+'_'+m+'.json')).exists()]
+          assert not gaps,gaps[:30]
+          assert all(d in sig for d in days if d>='2018-12-28' and d<'2026-12-02')
+          print('MERGED',len(days),len(sig),len(events),len(manual))
+          PY
+      - name: Audit dated market coverage and corporate event universe
+        run: |
+          python - <<'PY'
+          import json,pathlib,statistics
+          files=list(pathlib.Path('research_market_cache').glob('*.json'))
+          for market in ('twse','tpex'):
+           counts=[sum(len(k)==4 and k.isdigit() and k[0]!='0' for k in json.loads(f.read_text())['stocks']) for f in files if f.name.endswith('_'+market+'.json')]
+           print('FULL_MARKET_COVERAGE',market,len(counts),min(counts),statistics.median(counts),max(counts))
+           assert min(counts)>500,(market,min(counts))
+          PY
+      - uses: actions/download-artifact@v4
+        with:
+          name: allmarket-train2019-2020-stage2
+          path: stage2
+          github-token: ${{ github.token }}
+          run-id: 48486943009
+      - run: cp stage2/disposal_train.json stage2/disposal_raw.json .
+      - name: Independent daily continuation factor discovery
+        run: |
+          cat > /tmp/monthly.py <<'PY'
+          import pathlib,os,json
+          PERIOD="2019-2020"
+          START,END_DATE,WARM="2019-01-02","2020-12-31","2018-11-01"
+          src=pathlib.Path('scripts/rebuild_ai_m7.py').read_text()
+          src=src.replace('idx=pd.Series({r["date"]:r["index"] for r in read(P/"market_monitor.json")["raw"] if r.get("index")}).sort_index()','idx=pd.Series(read(pathlib.Path("m7_historical_index.json"))).sort_index()')
+          src=src.replace('2024-11-01',WARM).replace('needed=[dates[i-1] for i,d in enumerate(dates) if i>0 and "2025-01-02"<=d<=END]','needed=[dates[i-1] for i,d in enumerate(dates) if i>0 and "2019-01-02"<=d<=END]')
+          # Reject unverified corporate terms rather than inventing share ratios.
+          import json
+          ev=json.loads(pathlib.Path("evidence/event_evidence.json").read_text())
+          manual=json.loads(pathlib.Path("research/strength_foundation_manual_evidence.json").read_text())
+          import math
+          def valid_ratio(x):
+           try:
+            n=float(str(x).replace(",",""))
+            return math.isfinite(n) and n>0
+           except (ValueError,TypeError):
+            return False
+          known={(x["date"],x["ticker"]) for x in manual if valid_ratio(x.get("ratio"))}
+          unverified=sorted({x["event"]["ticker"] for x in ev if ("reduction" in x["event"]["source"] or "par" in x["event"]["source"]) and (x["event"]["date"],x["event"]["ticker"]) not in known})
+          print("PROVISIONAL_EXCLUDED_RESTRUCTURES",unverified,flush=True)
+          src=src.replace('ids=read(pathlib.Path("research/m7_universe.json"))','ids=[k for k in read(pathlib.Path("research/m7_universe.json")) if k not in '+repr(unverified)+']')
+          # Daily exchange cache, not today's heatmap membership. Four-digit ordinary
+          # share codes only; audit completeness and historical exits separately.
+          all_ids=set()
+          cache=pathlib.Path("research_market_cache")
+          for file in sorted(cache.glob("*.json")):
+           j=json.loads(file.read_text())
+           all_ids.update(k for k in j["stocks"] if len(k)==4 and k.isdigit() and k[0]!="0")
+          print("ALL_MARKET_UNIVERSE",len(all_ids),"excluded unresolved restructures",unverified,flush=True)
+          src=src.replace('if mode=="official_heat" and k not in ids:continue','if k not in '+repr(sorted(all_ids-set(unverified)))+':continue')
+          
+          os.environ["M7_END"]=END_DATE
+          exec(compile(src[:src.index('print("FOUNDATION"')],"monthly_input","exec"))
+          import numpy as np,pandas as pd
+          from collections import Counter
+          C=C.astype(float)
+          daily=C.pct_change(fill_method=None)
+          value=rawC*V
+          features={
+           "r5":C.pct_change(5,fill_method=None)*100,
+           "r10":C.pct_change(10,fill_method=None)*100,
+           "r20":C.pct_change(20,fill_method=None)*100,
+           "r60":C.pct_change(60,fill_method=None)*100,
+           "up10":daily.gt(0).where(daily.notna()).rolling(10,min_periods=10).mean()*100,
+           "up20":daily.gt(0).where(daily.notna()).rolling(20,min_periods=20).mean()*100,
+           "eff20":(C-C.shift(20))/C.diff().abs().rolling(20,min_periods=20).sum(),
+           "bias5":(C/C.rolling(5).mean()-1)*100,
+           "bias20":(C/C.rolling(20).mean()-1)*100,
+           "near20":(C/C.rolling(20).max()-1)*100,
+           "vol5_20":V.rolling(5).mean()/V.rolling(20).mean(),
+           "value20_m":value.rolling(20).median()/1e6,
+           "upvol20":V.where(daily>0,0).rolling(20).sum()/V.rolling(20).sum()*100,
+           "maxday10":daily.rolling(10).max()*100,
+           "volatility20":daily.rolling(20).std()*100,
+          }
+          # Every day uses only prices/volumes available by the signal close.
+          # Adjust open and close consistently for corporate events.
+          adj= C/rawC
+          ao=O*adj
+          def rr(n,lag=0):return C.shift(lag)/C.shift(lag+n)-1
+          blocks=[rr(5,k) for k in (15,10,5,0)]
+          old,mid,prev,last=blocks
+          valid=C.rolling(21,min_periods=21).count().eq(21)&~daily.abs().gt(.22).rolling(21,min_periods=1).max().gt(0)
+          medval=value.rolling(20,min_periods=20).median()
+          pos=sum((x>0).astype(int) for x in blocks)
+          ret20=rr(20);ret10=rr(10)
+          features.update({
+           "r15":rr(15)*100,
+           "week_old":old*100,"week_mid":mid*100,"week_prev":prev*100,"week_last":last*100,
+           "accel":(last-prev)*100,"positive_weeks":pos,
+           "prior10":rr(10,10)*100,
+           "recent_share":last/(ret20.where(ret20>.01)),
+           "dd20":(C/C.rolling(20).max()-1)*100,
+           "range5":(H*adj).rolling(5).max()/(L*adj).rolling(5).min()-1,
+           "vol_down_up":V.where(daily<0,0).rolling(10).sum()/V.where(daily>0,0).rolling(10).sum().replace(0,np.nan),
+           "closepos":(rawC-L)/(H-L).replace(0,np.nan),
+           "rel20":rr(20).sub(idx.pct_change(20),axis=0)*100,
+          })
+          ranks={n:rr(n).where(valid).rank(axis=1,pct=True) for n in (5,10,15,20,60)}
+          for n,z in ranks.items():features["rank"+str(n)]=z
+          features["rank_persist"]=(ranks[20]>=.9).rolling(10).sum()
+          features["rank_change"]=(ranks[20]-ranks[20].shift(5))
+          features["rank_agreement"]=sum((ranks[n]>=.8).astype(int) for n in (5,10,15,20))
+          assert C.index.max()<="2020-12-31"
+          # Use the effective dates for realized volume; announcement dates for known next-session status.
+          disposal=json.loads(pathlib.Path("disposal_train.json").read_text())
+          restricted=pd.DataFrame(False,index=C.index,columns=C.columns)
+          known_next=restricted.copy()
+          for e in disposal["rows"]:
+           k=e["ticker"]
+           if k not in C:continue
+           restricted.loc[(C.index>=e["start"])&(C.index<=e["end"]),k]=True
+           known_next.loc[(C.index>=e["published"])&(pd.Series(C.index,index=C.index).shift(-1).fillna("9999").to_numpy()>=e["start"])&(pd.Series(C.index,index=C.index).shift(-1).fillna("9999").to_numpy()<=e["end"]),k]=True
+          complete=not disposal["failures"]
+          print("DISPOSAL_MATRIX",int(restricted.to_numpy().sum()),"complete",complete,flush=True)
+          normalV=V.mask(restricted)
+          normalValue=value.mask(restricted)
+          normal_med=normalValue.rolling(40,min_periods=20).median()
+          # Compare normal-session volume only, no synthetic zero-volume or imputation.
+          up=normalV.where(daily>0);down=normalV.where(daily<0)
+          features["normal_down_up"]=down.rolling(20,min_periods=3).mean()/up.rolling(20,min_periods=3).mean()
+          features["normal_vol_ratio"]=normalV.rolling(5,min_periods=3).mean()/normalV.rolling(20,min_periods=12).mean()
+          features["vol_contraction"]=daily.rolling(5).std()/daily.shift(5).rolling(15).std()
+          features["drawdown_recovery"]=(C-C.rolling(10).min())/(C.rolling(10).max()-C.rolling(10).min()).replace(0,np.nan)
+          features["downmarket_alpha"]=daily.sub(idx.pct_change(),axis=0).where(pd.DataFrame(np.broadcast_to((idx.pct_change()<0).to_numpy()[:,None],C.shape),index=C.index,columns=C.columns)).rolling(20,min_periods=3).mean()
+          features["up_count10"]=daily.gt(0).rolling(10).sum()
+          features["up_count20"]=daily.gt(0).rolling(20).sum()
+          # Simple independent scores; no optimization on annual-out data.
+          decel=(last<prev)&(prev<mid)&(last>0)&(ret20>0)
+          steady=(pos==4)&(ret20>0)
+          moderate=(ranks[20]>=.8)&(ret20<=.075)
+          frequent=(ranks[20]>=.8)&(features["up_count10"]>=8)
+          low_sell=features["normal_down_up"]<=.75
+          contraction=features["vol_contraction"]<=.8
+          recovery=features["drawdown_recovery"]>=.75
+          anti=features["downmarket_alpha"]>0
+          patterns={"all":valid,"deceleration":valid&decel,"steady":valid&steady,"moderate":valid&moderate,"frequent":valid&frequent}
+          for name,base in [("decel",decel),("steady",steady),("moderate",moderate),("frequent",frequent)]:
+           for tag,cond in [("low_sell",low_sell),("contraction",contraction),("recovery",recovery),("anti",anti),("up7",features["up_count10"]>=7)]:
+            patterns[name+"_"+tag]=valid&base&cond
+          for k in (2,3,4):
+           vote=sum(z.astype(int) for z in [decel|steady,moderate|frequent,low_sell,contraction,recovery,anti])
+           patterns["vote"+str(k)]=valid&(ret20>0)&(vote>=k)
+          # Nearby parameter checks, not dense grid search.
+          for threshold in (.05,.075,.10):
+           patterns["moderate_"+str(threshold)]=valid&(ranks[20]>=.8)&(ret20<=threshold)
+          for n in (7,8,9):patterns["frequent_"+str(n)]=valid&(ranks[20]>=.8)&(features["up_count10"]>=n)
+          for t in (.6,.8,1.0):patterns["decel_contract_"+str(t)]=valid&decel&(features["vol_contraction"]<=t)
+          if not complete:
+           # Unknown disposal coverage: never label the corrected volume results verified.
+           print("WARNING disposal incomplete; volume-dependent comparisons provisional",flush=True)
+          # conservative avoid open at upper limit; next-day open known only for execution.
+          prevclose=rawC
+          upper=prevclose*1.1
+          tick=pd.DataFrame(np.select([upper<10,upper<50,upper<100,upper<500,upper<1000],[.01,.05,.1,.5,1],default=5),index=C.index,columns=C.columns)
+          upper=np.floor(upper/tick+1e-8)*tick
+          fill=ao.shift(-1).notna() & O.shift(-1).lt(upper-1e-7)
+          for d,evlist in events.items():
+           if d not in C.index:continue
+           ix=C.index.get_loc(d)
+           if ix==0:continue
+           for e in evlist:
+            k=e["k"]
+            if (d,k) in limits:fill.loc[C.index[ix-1],k]=bool(np.isfinite(O.loc[d,k]) and O.loc[d,k]<limits[(d,k)][0]-1e-7)
+            else:fill.loc[C.index[ix-1],k]=False
+          entry=ao.shift(-1)
+          fee=.000399;tax=.003
+          horizons=(1,3,5,10,15,20)
+          # net round-trip cash equity return, before financing interest.
+          forward={h:C.shift(-h)*(1-fee-tax)/(entry*(1+fee))-1 for h in horizons}
+          # require consecutive forward closes for path labels; no zero-fill.
+          path=[C.shift(-h)/entry-1 for h in range(1,21)]
+          maxpath=path[0].copy();minpath=path[0].copy();peak=path[0].clip(lower=0);mdd=path[0].clip(upper=0)
+          for p in path[1:]:
+           maxpath=np.maximum(maxpath,p);minpath=np.minimum(minpath,p)
+           peak=np.maximum(peak,p);mdd=np.minimum(mdd,(1+p)/(1+peak)-1)
+          periods={"train":("2019-01-02","2020-12-31"),"2019":("2019-01-02","2019-12-31"),"2020":("2020-01-01","2020-12-31")}
+          for y in (2019,2020):
+           for q in range(1,5):
+            a=pd.Timestamp(y,3*q-2,1);b=a+pd.offsets.QuarterEnd();periods[f"{y}Q{q}"]=(a.strftime("%Y-%m-%d"),b.strftime("%Y-%m-%d"))
+          def stats(arr):
+           arr=arr[np.isfinite(arr)]
+           if not len(arr):return dict(n=0)
+           return dict(n=int(len(arr)),mean=round(float(arr.mean()*100),3),median=round(float(np.median(arr)*100),3),win=round(float((arr>0).mean()*100),3),loss10=round(float((arr<=-.1).mean()*100),3),gain20=round(float((arr>=.2).mean()*100),3),avg_win=round(float(arr[arr>0].mean()*100),3) if (arr>0).any() else None,avg_loss=round(float(arr[arr<0].mean()*100),3) if (arr<0).any() else None,pf=round(float(arr[arr>0].sum()/(-arr[arr<0].sum())),3) if (arr<0).any() else None,trim5_mean=round(float(np.sort(arr)[:max(1,int(len(arr)*.95))].mean()*100),3))
+          def report(mask):
+           ma=mask.to_numpy()
+           result={str(h):stats(forward[h].to_numpy()[ma]) for h in horizons}
+           a=maxpath.to_numpy()[ma];b=minpath.to_numpy()[ma];d=mdd.to_numpy()[ma]
+           good=np.isfinite(a)&np.isfinite(b)
+           result["path20"]=dict(n=int(good.sum()),never_positive=round(float((a[good]<=0).mean()*100),3),hit5=round(float((a[good]>=.05).mean()*100),3),hit10=round(float((a[good]>=.1).mean()*100),3),hit20=round(float((a[good]>=.2).mean()*100),3),touch_loss10=round(float((b[good]<=-.1).mean()*100),3),touch_loss15=round(float((b[good]<=-.15).mean()*100),3),median_mdd=round(float(np.nanmedian(d)*100),3)) if good.any() else dict(n=0)
+           return result
+          # Explicitly exclude next-session execution information from candidate ordering.
+          assert complete,"Disposal data incomplete"
+          eligibility=valid&(normal_med>=20e6)&~known_next&~restricted
+          models={"A":frequent&contraction,"B":decel&(features["up_count10"]>=7),"C1":decel&(features["vol_contraction"]<=.6),"C2":decel&contraction}
+          votes=models["A"].astype(int)+models["B"].astype(int)+models["C2"].astype(int)
+          models.update({"D1":votes>=1,"D2":votes>=2})
+          for k in models:models[k]=models[k]&eligibility
+          dates=C.index.tolist();codes=C.columns.tolist()
+          days=np.array(dates);ids=np.arange(len(codes))
+          research=np.where((days>="2019-01-02")&(days<="2020-12-31"))[0]
+          def describe(m):
+           x=m.to_numpy()[research];counts=x.sum(axis=1)
+           beginnings=x&~np.vstack([np.zeros((1,x.shape[1]),bool),x[:-1]])
+           return dict(days=len(counts),signals=int(counts.sum()),unique=int(x.any(axis=0).sum()),mean=float(counts.mean()),median=float(np.median(counts)),max=int(counts.max()),zero=float((counts==0).mean()*100),under3=float((counts<3).mean()*100),under5=float((counts<5).mean()*100),under10=float((counts<10).mean()*100),episode_count=int(beginnings.sum()),mean_streak=float(x.sum()/max(1,beginnings.sum())))
+          for n,m in models.items():print("CANDIDATE",n,json.dumps(describe(m)),flush=True)
+          for a in ("A","B","C1","C2"):
+           for b in ("A","B","C1","C2"):
+            x=models[a].to_numpy()[research];y=models[b].to_numpy()[research]
+            print("OVERLAP",a,b,int((x&y).sum()),round(float((x&y).sum()/max(1,(x|y).sum())*100),3),flush=True)
+          rank_inputs={
+           "R1_momentum":ret20,
+           "R2_contraction":-features["vol_contraction"],
+           "R3_updays":features["up_count10"],
+           "R4_antidown":features["downmarket_alpha"],
+           "R5_decel":mid-last,
+           "R6_equal":(ret20.rank(axis=1,pct=True)+(-features["vol_contraction"]).rank(axis=1,pct=True)+features["up_count10"].rank(axis=1,pct=True)+features["downmarket_alpha"].rank(axis=1,pct=True))/4,
+           "R7_votes":votes+((ret20.rank(axis=1,pct=True)+(-features["vol_contraction"]).rank(axis=1,pct=True))/4),
+           "random0":pd.DataFrame(np.random.default_rng(0).random(C.shape),index=C.index,columns=C.columns),
+           "random1":pd.DataFrame(np.random.default_rng(1).random(C.shape),index=C.index,columns=C.columns),
+           "random2":pd.DataFrame(np.random.default_rng(2).random(C.shape),index=C.index,columns=C.columns)}
+          # ranks computed at signal close, stable tie break by code column order.
+          selections={}
+          for n,m in models.items():
+           for r,score in rank_inputs.items():
+            order=score.where(m).rank(axis=1,ascending=False,method="first")
+            selections[n,r]=order
+          for n,m in models.items():
+           first=m&~m.shift(1,fill_value=False)
+           for label,mask in [("all",m),("episode_first",first)]:
+            z=report(mask&fill&pd.DataFrame(np.broadcast_to(((days>="2019-01-02")&(days<="2020-11-30"))[:,None],C.shape),index=C.index,columns=C.columns))
+            print("EPISODE",n,label,json.dumps(z),flush=True)
+          from datetime import date
+          # D1 only; freeze entry ranking before examining exits.
+          order=selections["D1","R1_momentum"].to_numpy()
+          # Official risk() from current scripts/strategy/engine.mjs, margin branch only.
+          sigdata=json.loads(pathlib.Path("fz14_research_signals.json").read_text())
+          active=False;good=0;w=100.;risk={}
+          for d,v in sorted(sigdata.items()):
+           assert d<="2020-12-31"
+           sc=float(v["score"])
+           assert np.isfinite(sc)
+           if sc>=70:active=True;good=0
+           elif active:
+            good=good+1 if sc<50 else 0
+            if good>=3:active=False
+           g=25 if active else 100+100*max(0,min(1,(55-sc)/20))
+           w=min(g,w+25)
+           risk[d]=(w/100,sc)
+          assert all(dates[t-1] in risk for t in research)
+          # Price/volume exits are new research hypotheses, not VC-P2 stock rules.
+          lower=rawC*.9
+          tk=pd.DataFrame(np.select([lower<10,lower<50,lower<100,lower<500,lower<1000],[.01,.05,.1,.5,1],default=5),index=C.index,columns=C.columns)
+          lower=np.ceil(lower/tk-1e-8)*tk
+          sellable=O.shift(-1).notna()&O.shift(-1).gt(lower+1e-7)
+          for d,evlist in events.items():
+           if d not in C.index:continue
+           ix=C.index.get_loc(d)
+           if ix==0:continue
+           for e in evlist:
+            k=e["k"]
+            sellable.loc[dates[ix-1],k]=bool((d,k) in limits and np.isfinite(O.loc[d,k]) and O.loc[d,k]>limits[(d,k)][1]+1e-7)
+          av=ao.to_numpy();cv=C.to_numpy();raw=O.to_numpy();rc=rawC.to_numpy();f=fill.to_numpy();sf=sellable.to_numpy();disp=restricted.to_numpy();adjv=adj.to_numpy()
+          ma={n:C.rolling(n).mean() for n in (5,10,20)}
+          ma={n:x.to_numpy() for n,x in ma.items()}
+          results=[];rows=[]
+          for group,mask in [("first",models["D1"]&~models["D1"].shift(1,fill_value=False)),("all",models["D1"]),("top3",selections["D1","R1_momentum"].le(3)),("top5",selections["D1","R1_momentum"].le(5))]:
+           samples=[]
+           for t in research:
+            if t+21>=len(dates):continue
+            for k in np.flatnonzero(mask.to_numpy()[t]&f[t]):
+             if disp[t+1,k]:continue
+             ep=av[t+1,k];cl=cv[t+1:t+21,k]
+             if not np.isfinite(ep) or ep<=0 or not np.isfinite(cl).all():continue
+             end=t+21
+             while end<len(dates) and (not sf[end-1,k] or disp[end,k] or not np.isfinite(av[end,k])):end+=1
+             if end>=len(dates):continue
+             base=av[end,k]/ep*(1-fee-tax)/(1+fee)-1
+             hits=np.flatnonzero(cl/ep-1<-.15)
+             sd=t+1+int(hits[0]) if len(hits) else None
+             row=dict(group=group,year=dates[t][:4],ticker=codes[k],signal=dates[t],buy=dates[t+1],stop=dates[sd] if sd is not None else None,day=int(sd-t) if sd is not None else None,baseline=float(base*100))
+             for n,m in ma.items():
+              path=m[t+1:t+21,k]
+              below=np.flatnonzero(np.isfinite(path)&(cl<path))
+              b=t+1+int(below[0]) if len(below) else None
+              row[f"first_below{n}"]=int(b-t) if b is not None else None
+              row[f"before_stop{n}"]=bool(b is not None and sd is not None and b<sd)
+              row[f"lead{n}"]=int(sd-b) if b is not None and sd is not None and b<=sd else None
+              row[f"gap{n}"]=float((cv[sd,k]/m[sd,k]-1)*100) if sd is not None and np.isfinite(m[sd,k]) else None
+              row[f"entry_gap{n}"]=float((ep/m[t,k]-1)*100) if np.isfinite(m[t,k]) else None
+              row[f"signal_below{n}"]=bool(cv[t,k]<m[t,k]) if np.isfinite(m[t,k]) else None
+              # First close below after entry, hypothetical next open exit (or original expiry).
+              ex=end
+              if b is not None:
+               ex=b+1
+               while ex<end and (not sf[ex-1,k] or disp[ex,k] or not np.isfinite(av[ex,k])):ex+=1
+              row[f"ma_exit{n}"]=float((av[ex,k]/ep*(1-fee-tax)/(1+fee)-1)*100)
+             samples.append(row)
+           rows+=samples
+           if group=="first":assert len(samples)==3399 and sum(x["stop"] is not None for x in samples)==253
+           for yr in ("all","2019","2020"):
+            ss=[x for x in samples if yr=="all" or x["year"]==yr]
+            hit=[x for x in ss if x["stop"] is not None]
+            rec=dict(group=group,year=yr,n=len(ss),hits=len(hit),losers=sum(x["baseline"]<0 for x in hit),winners=sum(x["baseline"]>0 for x in hit),ma={})
+            patterns=Counter("".join(str(n)+"," for n in (5,10,20) if x[f"gap{n}"] is not None and x[f"gap{n}"]<0) or "none" for x in hit)
+            rec["patterns"]=dict(patterns)
+            for n in (5,10,20):
+             g=[x[f"gap{n}"] for x in hit if x[f"gap{n}"] is not None]
+             l=[x[f"lead{n}"] for x in hit if x[f"lead{n}"] is not None]
+             before=[x for x in hit if x[f"before_stop{n}"]]
+             cross=[x for x in ss if x[f"first_below{n}"] is not None]
+             win=[x for x in ss if x["baseline"]>0]
+             crosswin=[x for x in win if x[f"first_below{n}"] is not None]
+             rec["ma"][str(n)]=dict(valid=len(g),below=int(sum(v<0 for v in g)),gap_mean=float(np.mean(g)),gap_median=float(np.median(g)),lead_mean=float(np.mean(l)),lead_median=float(np.median(l)),before=len(before),signal_below=sum(x[f"signal_below{n}"] is True for x in hit),first_day_median=float(np.median([x[f"first_below{n}"] for x in hit if x[f"lead{n}"] is not None])),all_cross=len(cross),winner_cross=len(crosswin),winner_n=len(win),hit_baseline_mean=float(np.mean([x["baseline"] for x in hit])),hit_exit_mean=float(np.mean([x[f"ma_exit{n}"] for x in hit])),all_exit_mean=float(np.mean([x[f"ma_exit{n}"] for x in ss])),all_baseline_mean=float(np.mean([x["baseline"] for x in ss])))
+            results.append(rec)
+            print("MA_STUDY",json.dumps(rec),flush=True)
+          pathlib.Path("d1_stop_ma_results.json").write_text(json.dumps(results))
+          pathlib.Path("d1_stop_ma_samples.json").write_text(json.dumps(rows))
+          PY
+          python -m py_compile /tmp/monthly.py
+          python /tmp/monthly.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: d1-stop-ma-study
+          path: |
+            d1_stop_ma_results.json
+            d1_stop_ma_samples.json
