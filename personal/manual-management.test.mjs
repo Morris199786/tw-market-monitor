@@ -1,0 +1,14 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {managementEnabled,splitPosition,splitSale,attributionAtMark,transferAtMark,independentExposure,assertAllocation} from './manual-management.mjs';
+const p={ticker:'2359',shares:3000,cost_basis:300000,principal:180000,interest:300,mark:110,independent:{shares:1000,cost_basis:90000,principal:54000,interest:90}};
+test('legacy accounts remain enabled',()=>{assert.equal(managementEnabled({}),true);assert.equal(managementEnabled({manualManagement:false}),false)});
+test('legacy holdings remain fully managed',()=>{const q={...p};delete q.independent;assert.equal(splitPosition(q).managed.shares,3000);assert.equal(splitPosition(q).independent.shares,0)});
+test('mixed position preserves exact totals',()=>{assert.equal(assertAllocation(p),true);assert.equal(splitPosition(p).managed.cost_basis,210000)});
+test('model cannot sell excluded shares',()=>{assert.throws(()=>splitSale(p,2001,'plan',false));assert.equal(splitSale(p,2000,'plan',false).independent.shares,0)});
+test('manual sale consumes independent shares first when excluded',()=>{const s=splitSale(p,1500,'manual_sell',false);assert.equal(s.independent.shares,1000);assert.equal(s.managed.shares,500);assert.equal(s.managed.cost_basis,52500)});
+test('enabled model can sell all shares',()=>{assert.equal(splitSale(p,3000,'plan',true).independent.shares,1000)});
+test('attribution sums to account pnl',()=>{const x=attributionAtMark(p);assert.equal(x.managed+x.independent,29700)});
+test('toggle offsets preserve prior pnl attribution',()=>{const x=transferAtMark(p,true,false);assert.deepEqual(x,{modelOffset:-19910,manualOffset:19910});const y=transferAtMark(p,false,true);assert.equal(x.modelOffset+y.modelOffset,0)});
+test('independent exposure tracks financing and interest',()=>{assert.deepEqual(independentExposure([p]),{stock:110000,debt:54000,interest:90})});
+test('invalid allocations fail closed',()=>{assert.throws(()=>splitPosition({...p,independent:{...p.independent,shares:4000}}))});
