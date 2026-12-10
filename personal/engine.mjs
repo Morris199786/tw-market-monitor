@@ -137,7 +137,7 @@ export function plan(account,signal){
  const holds=[...positions].filter(([k])=>desired.has(k)&&!traded.has(k)).map(([k,p])=>({ticker:k,name:stocks[k].name,shares:p.shares,price:p.mark}));
  const unresolved=[...positions].filter(([k])=>!desired.has(k)).map(([k])=>k);
  const unallocated=[...requests].filter(([k])=>!positions.has(k)).map(([k,v])=>({ticker:k,name:stocks[k].name,price:stocks[k].close,budget:v*lo,reason:v*lo<stocks[k].close*lot?(mode==='margin'?'整張配置預算不足':'配置預算不足'):'資金或曝險限制'}));
- return {holds,unresolved,unallocated,model_version:fh25?'F-H2.5':vc?'VC-P2':'N7',core:[...core],tactical:[...extras].filter(k=>positions.has(k)),signal_date:signal.date,mode,score,target,defensive,confirmation,before,orders,projected:{cash,equity:eq(),stock:mv(),debt:debt(),exposure:mv()/eq()*100},desired:[...desired],price_basis:"prior close estimate; recalculate at execution"};
+ return {holds,unresolved,unallocated,model_version:fh25?'F-H2.5':vc?'VC-P2':'N7',core:[...core],tactical:[...extras].filter(k=>positions.has(k)),signal_date:signal.date,mode,score,market_level,target,defensive,confirmation,before,orders,projected:{cash,equity:eq(),stock:mv(),debt:debt(),exposure:mv()/eq()*100},desired:[...desired],price_basis:"prior close estimate; recalculate at execution"};
 }
 
 export function fh25Limit(ref){if(!Number.isFinite(ref)||ref<=0)throw Error("invalid limit reference");const cents=Math.floor(ref*102.5+1e-7);const tick=cents<1000?1:cents<5000?5:cents<10000?10:cents<50000?50:cents<100000?100:500;return Math.floor(cents/tick)*tick/100}
