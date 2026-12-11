@@ -1,4 +1,4 @@
-"""Build the development panel (2018-11-01 .. 2022-12-30) for the new model.
+"""Build the development panel (2018-05-02 .. 2022-12-30; 2018-11-01 without the p2018 package) for the new model.
 
 Data later than DEV_END is never loaded, so nothing downstream can see it.
 Usage: python research/newmodel/prep.py <dir with p2019_2020 p2021_2022 p2023_2024 p2025_2026> <out.npz> <manual_extra.json>
@@ -8,6 +8,7 @@ import numpy as np, pandas as pd
 
 DEV_END = "2022-12-30"
 PERIODS = [("p2019_2020", "2018-11-01", "2020-12-31"), ("p2021_2022", "2021-01-01", "2022-12-31")]
+# p2018: official quotes and corporate actions for 2018-05..10 (build_p2018.py), so 120-day features exist on 2019-01-02.
 # p2023_2024 is only used for its manual.json (hand-entered 2022 reductions); no prices are read from it.
 
 
@@ -20,7 +21,10 @@ def num(x, default=None):
 
 
 def main(root, out, extra):
+    global PERIODS
     root = pathlib.Path(root)
+    if (root / "p2018").exists():
+        PERIODS = [("p2018", "2018-05-02", "2018-10-31")] + PERIODS
     rows = {}
     for p, lo, hi in PERIODS:
         for f in sorted((root / p / "research_market_cache").glob("*.json")):
