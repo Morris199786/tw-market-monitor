@@ -159,10 +159,12 @@ def simulate(D, M, p, start="2019-01-02", end="2022-12-30", record=False):
         # exposure target
         s = fz[i]
         s_smooth = float(np.mean(fz[max(0, i - smooth + 1): i + 1]))
-        if s >= 70: defense, good = True, 0
+        d_on, d_off, d_days = p.get("def_on", 70), p.get("def_off", 50), p.get("def_days", 3)
+        if s >= d_on: defense, good = True, 0
         elif defense:
-            good = good + 1 if s < 50 else 0
-            if good >= 3: defense = False
+            ok = s < d_off or (p.get("def_ma20") and idx[i] > idx_ma20[i])
+            good = good + 1 if ok else 0
+            if good >= d_days: defense = False
         if p["water"] == "IDX":
             raw_t = 1.5 if idx[i] > idx_ma[i] else 0.25
         elif p["water"] == "BR":  # breadth only: 30% of pool above MA20 -> 0, 70% -> cap
@@ -171,6 +173,7 @@ def simulate(D, M, p, start="2019-01-02", end="2022-12-30", record=False):
             raw_t = p.get("cap", 2.5) if idx[i] > idx_ma20[i] else 0.25
         else:
             raw_t = WATER[p["water"]][4] if defense else water_map(s_smooth, p["water"])
+            if not defense and "hi_E" in p and s_smooth >= 55: raw_t = p["hi_E"]  # softer map above 55 when not in hard defense
         if p.get("floor") and not defense and idx[i] > idx_ma20[i] and breadth[i] > 0.5:
             raw_t = max(raw_t, p["floor"])  # FZ14 lags rebounds: a confirmed up-trend sets a minimum exposure
         raw_t = min(raw_t, p.get("cap", 2.5))
