@@ -63,7 +63,7 @@ for i in starts:
      c=C.iloc[q][k]
      reason='blocked' if blocked else 'corporate_event' if ev.iloc[j+1:q+1][k].any() else 'missing' if not np.isfinite(c) else 'ok'
      gross=100*(1-c/op) if reason=='ok' else np.nan
-     net=gross-100*(.003+.000399*(1+c/op)) if reason=='ok' else np.nan
+     net=gross-100*(.003+.0008+.000399*(1+c/op)) if reason=='ok' else np.nan
      rows.append(dict(episode=dates[i],signal=dates[j],entry=entry,timing=timing,model=model,rank=rank,ticker=k,h=h,reason=reason,net=net))
 out=P('rebound_research');out.mkdir(exist_ok=True)
 f=pd.DataFrame(rows);a=pd.DataFrame(audit);a.to_csv(out/'signals.csv',index=False);f.to_csv(out/'trades.csv',index=False)
