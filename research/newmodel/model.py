@@ -54,6 +54,7 @@ def build(D, pool_mode="all", master=None):
     score = (mom + trend + volu) / 3
     eligible = pool & score.notna() & r20.gt(0) & a.gt(ma60) & ~jump & C.notna()
     rank_pct = pct_rank(score.where(pool))  # for the "rank collapse" exit
-    return dict(score=score.where(eligible).to_numpy(), rank_pct=rank_pct.to_numpy(), ma20=ma20.to_numpy(),
+    rank_pos = score.where(eligible).rank(axis=1, ascending=False, method="first")  # 1 = best eligible
+    return dict(score=score.where(eligible).to_numpy(), rank_pct=rank_pct.to_numpy(), rank_pos=rank_pos.to_numpy(), ma20=ma20.to_numpy(),
                 ma60=ma60.to_numpy(), vol60=vol60.to_numpy(), pool=pool.to_numpy(), adjf=a.to_numpy(),
                 idx_ma60=idx.rolling(60, min_periods=55).mean().to_numpy())

@@ -7,7 +7,9 @@ CAPITAL = 6_000_000
 FIN = 0.6; RATE = 0.0625; FEE = 0.000399; MINFEE = 20; TAX = 0.003
 CALL = 1.30; RESTORE = 1.66; MIN_SLOT = 300_000; CAP_ONE = 0.40; BAND = 0.20; OVER = 0.10
 COOL = 20; RETRY = 2
-TRIM_BAND = 0.30; TOPUP_BAND = 0.50; SMOOTH = 5
+TRIM_BAND = 0.50; SMOOTH = 5
+DD_GUARD = 0.15; DD_CAP = 0.5; DD_RELEASE = 5
+TREND_DAYS = 2; CONFIRM = 3
 
 WATER = {  # (<=35, linear 35..55 from -> to, 55..70, >=70)
     "A": (2.5, 2.5, 1.0, 0.5, 0.0),
@@ -38,7 +40,7 @@ def water_map(s, w):
 def simulate(D, M, p, start="2019-01-02", end="2022-12-30", record=False):
     dates = D["dates"]; O, H, L, C = D["O"], D["H"], D["L"], D["C"]
     adjf, score, rank_pct = M["adjf"], M["score"], M["rank_pct"]
-    ma = M["ma20"] if p["trend_ma"] == 20 else M["ma60"]
+    ma = M["ma20"] if p["trend_ma"] == 20 else M["ma60"]; rank_pos = M["rank_pos"]
     vol60 = M["vol60"]; idx = D["index"]; fz = D["fz14"]; idx_ma = M["idx_ma60"]
     T, K = C.shape
     lim = {(int(i), int(j)): (u, d) for i, j, u, d in D["limits"]}
@@ -51,6 +53,7 @@ def simulate(D, M, p, start="2019-01-02", end="2022-12-30", record=False):
     i1 = max(i for i, d in enumerate(dates) if d <= end)
     cash = float(CAPITAL); pos = {}  # j -> dict
     E_prev = 1.0; E_ref = None; defense = False; good = 0
+    nav_peak = float(CAPITAL); guard = False; calm = 0; guard_days = 0; holds = []
     cool = {}; attempts = {}; orders_sell = []; orders_buy = []
     nav = []; trades = []; calls = 0; min_maint = 9.9
     costs = dict(fee=0.0, tax=0.0, interest=0.0); sold_gross = {}; gross_days = {}
@@ -77,7 +80,8 @@ def simulate(D, M, p, start="2019-01-02", end="2022-12-30", record=False):
         costs["fee"] += f; costs["tax"] += t; costs["interest"] += it
         y = dates[i][:4]; sold_gross[y] = sold_gross.get(y, 0) + g
         if record: trades.append(dict(date=dates[i], ticker=D["ticks"][j], side="sell", shares=sh, price=q["mark"], gross=g, fee=f, tax=t, reason=why))
-        if frac >= 1 - 1e-12: del pos[j]
+        if frac >= 1 - 1e-12:
+            holds.append(i - q["open"]); del pos[j]
         else: q["sh"] -= sh; q["debt"] -= d_; q["int"] -= it
 
     for i in range(i0, i1 + 1):
@@ -124,7 +128,7 @@ def simulate(D, M, p, start="2019-01-02", end="2022-12-30", record=False):
             if j in pos:
                 q = pos[j]; q["sh"] += sh; q["debt"] += g * FIN; q["mark"] = o
             else:
-                pos[j] = dict(sh=sh, debt=g * FIN, int=0.0, entry=a, peak=a, below=0, mark=o)
+                pos[j] = dict(sh=sh, debt=g * FIN, int=0.0, entry=a, peak=a, below=0, mark=o, open=i)
             if record: trades.append(dict(date=d, ticker=D["ticks"][j], side="buy", shares=sh, price=o, gross=g, fee=f, tax=0, reason=why))
         orders_sell, orders_buy = [], []
         # --- close: mark, evaluate
@@ -135,6 +139,12 @@ def simulate(D, M, p, start="2019-01-02", end="2022-12-30", record=False):
         maint = g_now / dbt if dbt > 1 else 9.9
         min_maint = min(min_maint, maint)
         nav.append(eq)
+        nav_peak = max(nav_peak, eq)
+        if not guard and eq < nav_peak * (1 - DD_GUARD): guard, calm = True, 0
+        elif guard:
+            calm = calm + 1 if fz[i] < 50 else 0
+            if calm >= DD_RELEASE: guard = False; nav_peak = eq
+        guard_days += guard
         y = d[:4]; gross_days.setdefault(y, []).append(g_now)
         if i == i1: break
         # exposure target
@@ -148,6 +158,7 @@ def simulate(D, M, p, start="2019-01-02", end="2022-12-30", record=False):
             raw_t = 1.5 if idx[i] > idx_ma[i] else 0.25
         else:
             raw_t = WATER[p["water"]][4] if defense else water_map(s_smooth, p["water"])
+        if guard: raw_t = min(raw_t, DD_CAP)
         E = raw_t if raw_t <= E_prev else min(raw_t, E_prev + 0.25)
         E_prev = E
         # exits
@@ -166,7 +177,7 @@ def simulate(D, M, p, start="2019-01-02", end="2022-12-30", record=False):
             q["below"] = q["below"] + 1 if np.isfinite(ma[i, j]) and a < ma[i, j] else 0
             if a < q["entry"] * (1 - p["stop"]): exits[j] = "stop"
             elif a < q["peak"] * (1 - p["trail"]): exits[j] = "trail"
-            elif q["below"] >= 2: exits[j] = "trend"
+            elif q["below"] >= TREND_DAYS: exits[j] = "trend"
             elif np.isfinite(rank_pct[i, j]) and rank_pct[i, j] < 0.70: exits[j] = "rank"
         target = E * eq
         if E <= 0:
@@ -174,17 +185,12 @@ def simulate(D, M, p, start="2019-01-02", end="2022-12-30", record=False):
         orders_sell = [(j, w) for j, w in exits.items()]
         remain = {j: q for j, q in pos.items() if j not in exits}
         g_rem = sum(q["sh"] * q["mark"] for q in remain.values())
-        # Resize existing holdings only when the target level moved >= 20pp since the last resize.
-        topup = False
-        if E_ref is None: E_ref = E
+        # Existing holdings are never topped up; they are trimmed only when the target falls >= 50pp.
+        if E_ref is None or E > E_ref: E_ref = E
         if E > 0 and E <= E_ref - TRIM_BAND and g_rem > target:
             frac = 1 - target / g_rem
             orders_sell += [(j, ("water", frac)) for j in remain]
             g_rem = target; E_ref = E
-        elif E >= E_ref + TOPUP_BAND:
-            topup = True; E_ref = E
-        elif E < E_ref - TRIM_BAND:
-            E_ref = E
         if E <= 0:
             E_ref = 0.0; continue
         n_slots = int(min(p["n"], target // MIN_SLOT))
@@ -200,10 +206,10 @@ def simulate(D, M, p, start="2019-01-02", end="2022-12-30", record=False):
             for j in order[: vac * 6 + 20]:
                 if not np.isfinite(sc[j]): break
                 if j in pos or cool.get(j, -1) > i: continue
+                rk = rank_pos[max(0, i - CONFIRM + 1): i + 1, j]
+                if len(rk) < CONFIRM or not np.all(rk <= p["n"]): continue
                 cand.append((j, "entry"))
                 if len(cand) >= vac: pass
-        if topup:
-            cand += [(j, "top_up") for j in remain]
         med_vol = np.nanmedian(vol60[i][M["pool"][i]]) if p["weight"] == "invvol" else None
         buys = []; filled = 0
         for j, why in cand:
@@ -214,7 +220,6 @@ def simulate(D, M, p, start="2019-01-02", end="2022-12-30", record=False):
             if med_vol is not None and np.isfinite(vol60[i, j]) and vol60[i, j] > 0:
                 want *= min(1.5, max(0.5, med_vol / vol60[i, j]))
             want = min(want, CAP_ONE * eq)
-            if why == "top_up": want = max(0.0, want - remain[j]["sh"] * remain[j]["mark"])
             limit = floor_tick(px * 1.03) if p["buy"] == "limit" else None
             ref = limit if limit else px * 1.03
             lots = math.floor(want / (ref * 1000) + 1e-9)
@@ -242,5 +247,8 @@ def simulate(D, M, p, start="2019-01-02", end="2022-12-30", record=False):
     n_years = len(nav) / 245
     out["cagr"] = float((nav[-1] / CAPITAL) ** (1 / n_years) - 1)
     out["costs"] = costs
+    out["hold_mean"] = float(np.mean(holds)) if holds else 0.0
+    out["hold_median"] = float(np.median(holds)) if holds else 0.0
+    out["round_trips"] = len(holds); out["guard_days"] = int(guard_days)
     if record: out["nav"] = nav.tolist(); out["dates"] = ds; out["trades"] = trades
     return out
