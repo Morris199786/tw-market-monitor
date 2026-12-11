@@ -93,3 +93,11 @@ def build(D, pool_mode="all", master=None, version=2):
     return dict(score=score.where(eligible).to_numpy(), rank_pct=rank_pct.to_numpy(), rank_pos=rank_pos.to_numpy(), ma20=ma20.to_numpy(),
                 ma60=ma60.to_numpy(), vol60=vol60.to_numpy(), pool=pool.to_numpy(), adjf=a.to_numpy(),
                 idx_ma60=idx.rolling(60, min_periods=55).mean().to_numpy())
+
+
+def with_score(M, score, rank_score, eligible):
+    """Replace the selection score of a built model. score / rank_score / eligible: DataFrames (dates x ticks)."""
+    pool = pd.DataFrame(M["pool"], index=score.index, columns=score.columns)
+    rank_pct = rank_score.where(pool).rank(axis=1, pct=True)
+    s = score.where(eligible & pool)
+    return dict(M, score=s.to_numpy(), rank_pct=rank_pct.to_numpy(), rank_pos=s.rank(axis=1, ascending=False, method="first").to_numpy())

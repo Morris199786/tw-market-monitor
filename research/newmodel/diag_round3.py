@@ -11,9 +11,20 @@ D = load(sys.argv[1]); master = json.load(open(sys.argv[2]))["stocks"]
 assert max(D["dates"]) <= "2022-12-30"
 cap = float(sys.argv[4]) if len(sys.argv) > 4 else 2.0
 POOL = sys.argv[5] if len(sys.argv) > 5 else "all"
+SEL = sys.argv[6] if len(sys.argv) > 6 else "v1"
+START = "2019-07-01" if SEL != "v1" else "2019-01-02"
 P = dict(n=8, stop=0.10, trail=0.15, trend_ma=20, weight="equal", water="C", pool=POOL, buy="limit", cap=cap, guard=0.15)
+if len(sys.argv) > 7: P.update(json.loads(sys.argv[7]))
 M = build(D, POOL, master, 1)
-r = simulate(D, M, P, record=True)
+if SEL == "rule":  # mid-term trend (120d skipping 20d, top 30%) ranked by how high it closes in the daily range
+    import pandas as pd
+    from factor_screen import F, pool as fpool, C as fC, adj as fadj
+    from model import with_score
+    Pr = lambda x: x.where(fpool).rank(axis=1, pct=True)
+    a_ = fadj.ffill(limit=5); dj = (a_ / a_.shift(1) - 1).abs().gt(0.22).astype(float).rolling(20, min_periods=1).max().gt(0)
+    mom = Pr(F["mom_r120_skip20"]); cl = Pr(F["close_loc20"])
+    M = with_score(M, cl, (mom + cl) / 2, ~dj & fC.notna() & mom.ge(0.7))
+r = simulate(D, M, P, start=START, record=True)
 dates = D["dates"]; di = {d: i for i, d in enumerate(dates)}; ti = {t: j for j, t in enumerate(D["ticks"])}
 idx = D["index"]; adjf = M["adjf"]; C = D["C"]; pool = M["pool"]
 nav = np.array(r["nav"]); ds = r["dates"]; i0 = di[ds[0]]; daily = r["daily"]
