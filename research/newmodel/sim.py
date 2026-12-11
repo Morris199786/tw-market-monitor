@@ -42,6 +42,11 @@ def simulate(D, M, p, start="2019-01-02", end="2022-12-30", record=False):
     adjf, score, rank_pct = M["adjf"], M["score"], M["rank_pct"]
     ma = M["ma20"] if p["trend_ma"] == 20 else M["ma60"]; rank_pos = M["rank_pos"]
     vol60 = M["vol60"]; idx = D["index"]; fz = D["fz14"]; idx_ma = M["idx_ma60"]
+    idx_ma20 = np.array([np.mean(idx[max(0, k - 19): k + 1]) for k in range(len(idx))])
+    with np.errstate(invalid="ignore"):
+        above = (adjf > M["ma20"]) & M["pool"]
+    breadth = above.sum(1) / np.maximum(M["pool"].sum(1), 1)  # share of pool above its 20-day average
+    lim_pct = p.get("limit_pct", 0.03); step = p.get("step", 0.25); smooth = p.get("smooth", SMOOTH)
     T, K = C.shape
     lim = {(int(i), int(j)): (u, d) for i, j, u, d in D["limits"]}
     ev = {}
@@ -151,19 +156,26 @@ def simulate(D, M, p, start="2019-01-02", end="2022-12-30", record=False):
         if i == i1: break
         # exposure target
         s = fz[i]
-        s_smooth = float(np.mean(fz[max(0, i - SMOOTH + 1): i + 1]))
+        s_smooth = float(np.mean(fz[max(0, i - smooth + 1): i + 1]))
         if s >= 70: defense, good = True, 0
         elif defense:
             good = good + 1 if s < 50 else 0
             if good >= 3: defense = False
         if p["water"] == "IDX":
             raw_t = 1.5 if idx[i] > idx_ma[i] else 0.25
+        elif p["water"] == "BR":  # breadth only: 30% of pool above MA20 -> 0, 70% -> cap
+            raw_t = float(np.clip((breadth[i] - 0.3) / 0.4, 0, 1)) * p.get("cap", 2.5)
+        elif p["water"] == "IDX20":  # index above its 20-day average -> cap, else 0.25
+            raw_t = p.get("cap", 2.5) if idx[i] > idx_ma20[i] else 0.25
         else:
             raw_t = WATER[p["water"]][4] if defense else water_map(s_smooth, p["water"])
+        if p.get("floor") and not defense and idx[i] > idx_ma20[i] and breadth[i] > 0.5:
+            raw_t = max(raw_t, p["floor"])  # FZ14 lags rebounds: a confirmed up-trend sets a minimum exposure
         raw_t = min(raw_t, p.get("cap", 2.5))
         if guard: raw_t = min(raw_t, DD_CAP)
-        E = raw_t if raw_t <= E_prev else min(raw_t, E_prev + 0.25)
+        E = raw_t if raw_t <= E_prev else min(raw_t, E_prev + step)
         E_prev = E
+        if record: daily[-1]["E"] = E
         # exits
         exits = {}
         if maint < CALL:
@@ -209,8 +221,9 @@ def simulate(D, M, p, start="2019-01-02", end="2022-12-30", record=False):
             for j in order[: vac * 6 + 20]:
                 if not np.isfinite(sc[j]): break
                 if j in pos or cool.get(j, -1) > i: continue
-                rk = rank_pos[max(0, i - CONFIRM + 1): i + 1, j]
-                if len(rk) < CONFIRM or not np.all(rk <= p["n"]): continue
+                cf = p.get("confirm", CONFIRM)
+                rk = rank_pos[max(0, i - cf + 1): i + 1, j]
+                if len(rk) < cf or not np.all(rk <= p["n"] * p.get("depth", 1)): continue
                 cand.append((j, "entry"))
                 if len(cand) >= vac: pass
         med_vol = np.nanmedian(vol60[i][M["pool"][i]]) if p["weight"] == "invvol" else None
@@ -223,8 +236,8 @@ def simulate(D, M, p, start="2019-01-02", end="2022-12-30", record=False):
             if med_vol is not None and np.isfinite(vol60[i, j]) and vol60[i, j] > 0:
                 want *= min(1.5, max(0.5, med_vol / vol60[i, j]))
             want = min(want, CAP_ONE * eq)
-            limit = floor_tick(px * 1.03) if p["buy"] == "limit" else None
-            ref = limit if limit else px * 1.03
+            limit = floor_tick(px * (1 + lim_pct)) if p["buy"] == "limit" else None
+            ref = px * (1 + min(lim_pct, 0.03)) if limit else px * 1.03  # size on a normal fill; cash is checked at the fill
             lots = math.floor(want / (ref * 1000) + 1e-9)
             if lots == 0 and why == "entry":
                 if ref * 1000 <= 1.5 * want and ref * 1000 <= room: lots = 1
