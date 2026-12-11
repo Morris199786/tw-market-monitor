@@ -1,13 +1,26 @@
 {
-  "updated_at": "2026-12-10T22:39+08:00",
+  "updated_at": "2026-12-11T08:07+08:00",
   "monitor_start_date": "2026-09-26",
   "filter_version": "2026-11-23-v42-mops-blocks-and-corrections",
   "source_mode": "MOPS daily broad primary + direct self-report keyword + official feed ticker company-rescue additive fallback; Telegram only",
   "diagnostics": {
-    "candidate_count": 506,
+    "candidate_count": 510,
     "parsed_count": 226,
-    "parse_failed_count": 252,
+    "parse_failed_count": 256,
     "parse_failed": [
+      {
+        "ticker": "1337",
+        "name": "再生-KY",
+        "publish_date": "2026-12-10",
+        "publish_time": "20:49:11",
+        "subject": "公告本公司115年11月份自結合併營收",
+        "source": "twse_openapi",
+        "source_error": "",
+        "eps_parse_status": "unrecognized_layout",
+        "eps_parse_reason": "eps_label_not_found",
+        "monthly_eps": null,
+        "quarter_eps": null
+      },
       {
         "ticker": "6151",
         "name": "晉倫",
@@ -16,6 +29,32 @@
         "subject": "6151 晉倫 115/12/10 18:00:39 公告本公司115年11月份之自結損益狀況",
         "source": "mops_ajax",
         "source_error": "https://mopsov.twse.com.tw:ConnectTimeout;https://mops.twse.com.tw:detail_validation_failed",
+        "eps_parse_status": "unrecognized_layout",
+        "eps_parse_reason": "eps_label_not_found",
+        "monthly_eps": null,
+        "quarter_eps": null
+      },
+      {
+        "ticker": "9904",
+        "name": "寶成",
+        "publish_date": "2026-12-10",
+        "publish_time": "17:43:04",
+        "subject": "公告本公司之子公司裕元工業(集團)有限公司及 寶勝國際(控股)有限公司115年11月自結營收",
+        "source": "twse_openapi",
+        "source_error": "",
+        "eps_parse_status": "unrecognized_layout",
+        "eps_parse_reason": "eps_label_not_found",
+        "monthly_eps": null,
+        "quarter_eps": null
+      },
+      {
+        "ticker": "2454",
+        "name": "聯發科",
+        "publish_date": "2026-12-10",
+        "publish_time": "16:55:42",
+        "subject": "聯發科技115年11月份自結合併營收淨額公告",
+        "source": "twse_openapi",
+        "source_error": "",
         "eps_parse_status": "unrecognized_layout",
         "eps_parse_reason": "eps_label_not_found",
         "monthly_eps": null,
@@ -42,8 +81,8 @@
         "subject": "2897 王道銀行 115/12/10 15:54:35 公告本行2026年度11月份自結損益及每股淨值",
         "source": "mops_ajax",
         "source_error": "https://mopsov.twse.com.tw:ConnectTimeout;https://mops.twse.com.tw:detail_validation_failed",
-        "eps_parse_status": "unrecognized_layout",
-        "eps_parse_reason": "eps_label_not_found",
+        "eps_parse_status": "failed",
+        "eps_parse_reason": "eps_values_not_parsed",
         "monthly_eps": null,
         "quarter_eps": null
       },
@@ -57,6 +96,19 @@
         "source_error": "",
         "eps_parse_status": "failed",
         "eps_parse_reason": "eps_values_not_parsed",
+        "monthly_eps": null,
+        "quarter_eps": null
+      },
+      {
+        "ticker": "3702",
+        "name": "大聯大",
+        "publish_date": "2026-12-10",
+        "publish_time": "15:50:29",
+        "subject": "公告本公司115年11月份自結合併營收",
+        "source": "twse_openapi",
+        "source_error": "",
+        "eps_parse_status": "unrecognized_layout",
+        "eps_parse_reason": "eps_label_not_found",
         "monthly_eps": null,
         "quarter_eps": null
       },
@@ -3289,37 +3341,106 @@
   "source_status": {
     "mops": {
       "ok": true,
-      "rows": 14,
-      "self_reports": 9,
+      "rows": 0,
+      "self_reports": 0,
       "debug": [
         {
           "mode": "daily_broad",
           "base": "https://mopsov.twse.com.tw",
           "payload": 1,
-          "rows": 223,
-          "hits": 14
+          "rows": 5,
+          "hits": 0
         },
         {
           "mode": "direct_self_report_keyword",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自行結算",
-          "rows": 223,
-          "hits": 3
+          "error": "ConnectTimeout(MaxRetryError(\"HTTPSConnectionPool(host='mopsov.twse.com.tw', port=443): Max retries exceeded with url: /mops/web/ajax_t05st01 (Caused by ConnectTimeoutError(<HTTPSConnection(host='mopsov.twse.com.tw', port=443) at 0x7f158333ffb0>, 'Connection to mopsov.twse.com.tw timed out. (connect timeout=45)'))\"))"
+        },
+        {
+          "mode": "direct_self_report_keyword",
+          "base": "https://mopsov.twse.com.tw",
+          "keyword": "自行結算",
+          "rows": 5,
+          "hits": 0
+        },
+        {
+          "mode": "direct_self_report_keyword",
+          "base": "https://mopsov.twse.com.tw",
+          "keyword": "自行結算",
+          "rows": 0,
+          "hits": 0
+        },
+        {
+          "mode": "direct_self_report_keyword",
+          "base": "https://mops.twse.com.tw",
+          "keyword": "自行結算",
+          "rows": 0,
+          "hits": 0
+        },
+        {
+          "mode": "direct_self_report_keyword",
+          "base": "https://mops.twse.com.tw",
+          "keyword": "自行結算",
+          "rows": 0,
+          "hits": 0
+        },
+        {
+          "mode": "direct_self_report_keyword",
+          "base": "https://mops.twse.com.tw",
+          "keyword": "自行結算",
+          "rows": 0,
+          "hits": 0
         },
         {
           "mode": "direct_self_report_keyword",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自行結算損益",
-          "rows": 223,
-          "hits": 3
+          "rows": 5,
+          "hits": 0
+        },
+        {
+          "mode": "direct_self_report_keyword",
+          "base": "https://mopsov.twse.com.tw",
+          "keyword": "自行結算損益",
+          "rows": 5,
+          "hits": 0
+        },
+        {
+          "mode": "direct_self_report_keyword",
+          "base": "https://mopsov.twse.com.tw",
+          "keyword": "自行結算損益",
+          "rows": 0,
+          "hits": 0
+        },
+        {
+          "mode": "direct_self_report_keyword",
+          "base": "https://mops.twse.com.tw",
+          "keyword": "自行結算損益",
+          "rows": 0,
+          "hits": 0
+        },
+        {
+          "mode": "direct_self_report_keyword",
+          "base": "https://mops.twse.com.tw",
+          "keyword": "自行結算損益",
+          "rows": 0,
+          "hits": 0
+        },
+        {
+          "mode": "direct_self_report_keyword",
+          "base": "https://mops.twse.com.tw",
+          "keyword": "自行結算損益",
+          "rows": 0,
+          "hits": 0
         },
         {
           "mode": "openapi_rescue_pool",
           "sources": [
             {
               "market": "twse",
-              "rows": 118,
-              "ticker_pool": 92
+              "rows": 134,
+              "ticker_pool": 98
             },
             {
               "market": "tpex",
@@ -3327,19 +3448,19 @@
               "ticker_pool": 0
             }
           ],
-          "tickers": 92
+          "tickers": 98
         },
         {
           "mode": "company_rescue",
           "ticker": "1216",
           "base": "https://mopsov.twse.com.tw",
-          "rows": 3,
+          "rows": 0,
           "hits": 0,
           "error": ""
         },
         {
           "mode": "company_rescue",
-          "ticker": "1303",
+          "ticker": "1218",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -3347,7 +3468,7 @@
         },
         {
           "mode": "company_rescue",
-          "ticker": "1437",
+          "ticker": "1220",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -3355,7 +3476,55 @@
         },
         {
           "mode": "company_rescue",
-          "ticker": "1535",
+          "ticker": "1301",
+          "base": "https://mopsov.twse.com.tw",
+          "rows": 0,
+          "hits": 0,
+          "error": ""
+        },
+        {
+          "mode": "company_rescue",
+          "ticker": "1325",
+          "base": "https://mopsov.twse.com.tw",
+          "rows": 0,
+          "hits": 0,
+          "error": ""
+        },
+        {
+          "mode": "company_rescue",
+          "ticker": "1337",
+          "base": "https://mopsov.twse.com.tw",
+          "rows": 0,
+          "hits": 0,
+          "error": ""
+        },
+        {
+          "mode": "company_rescue",
+          "ticker": "1441",
+          "base": "https://mopsov.twse.com.tw",
+          "rows": 0,
+          "hits": 0,
+          "error": ""
+        },
+        {
+          "mode": "company_rescue",
+          "ticker": "1512",
+          "base": "https://mopsov.twse.com.tw",
+          "rows": 0,
+          "hits": 0,
+          "error": ""
+        },
+        {
+          "mode": "company_rescue",
+          "ticker": "1524",
+          "base": "https://mopsov.twse.com.tw",
+          "rows": 0,
+          "hits": 0,
+          "error": ""
+        },
+        {
+          "mode": "company_rescue",
+          "ticker": "1527",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -3365,7 +3534,7 @@
           "mode": "company_rescue",
           "ticker": "1609",
           "base": "https://mopsov.twse.com.tw",
-          "rows": 3,
+          "rows": 0,
           "hits": 0,
           "error": ""
         },
@@ -3373,13 +3542,13 @@
           "mode": "company_rescue",
           "ticker": "1617",
           "base": "https://mopsov.twse.com.tw",
-          "rows": 3,
+          "rows": 0,
           "hits": 0,
           "error": ""
         },
         {
           "mode": "company_rescue",
-          "ticker": "1714",
+          "ticker": "1626",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -3387,7 +3556,7 @@
         },
         {
           "mode": "company_rescue",
-          "ticker": "1723",
+          "ticker": "1702",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -3395,7 +3564,15 @@
         },
         {
           "mode": "company_rescue",
-          "ticker": "1795",
+          "ticker": "1711",
+          "base": "https://mopsov.twse.com.tw",
+          "rows": 0,
+          "hits": 0,
+          "error": ""
+        },
+        {
+          "mode": "company_rescue",
+          "ticker": "1736",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -3405,13 +3582,13 @@
           "mode": "company_rescue",
           "ticker": "1802",
           "base": "https://mopsov.twse.com.tw",
-          "rows": 3,
+          "rows": 0,
           "hits": 0,
           "error": ""
         },
         {
           "mode": "company_rescue",
-          "ticker": "2002",
+          "ticker": "1806",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -3419,7 +3596,7 @@
         },
         {
           "mode": "company_rescue",
-          "ticker": "2013",
+          "ticker": "1809",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -3427,7 +3604,7 @@
         },
         {
           "mode": "company_rescue",
-          "ticker": "2014",
+          "ticker": "1906",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -3435,7 +3612,7 @@
         },
         {
           "mode": "company_rescue",
-          "ticker": "2029",
+          "ticker": "1909",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -3443,7 +3620,7 @@
         },
         {
           "mode": "company_rescue",
-          "ticker": "2103",
+          "ticker": "2006",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -3451,7 +3628,7 @@
         },
         {
           "mode": "company_rescue",
-          "ticker": "2104",
+          "ticker": "2031",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -3459,15 +3636,7 @@
         },
         {
           "mode": "company_rescue",
-          "ticker": "2106",
-          "base": "https://mops.twse.com.tw",
-          "rows": 0,
-          "hits": 0,
-          "error": ""
-        },
-        {
-          "mode": "company_rescue",
-          "ticker": "2115",
+          "ticker": "2243",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -3475,8 +3644,24 @@
         },
         {
           "mode": "company_rescue",
-          "ticker": "2308",
-          "base": "https://mops.twse.com.tw",
+          "ticker": "2302",
+          "base": "https://mopsov.twse.com.tw",
+          "rows": 0,
+          "hits": 0,
+          "error": ""
+        },
+        {
+          "mode": "company_rescue",
+          "ticker": "2303",
+          "base": "https://mopsov.twse.com.tw",
+          "rows": 0,
+          "hits": 0,
+          "error": ""
+        },
+        {
+          "mode": "company_rescue",
+          "ticker": "2317",
+          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3484,14 +3669,6 @@
         {
           "mode": "company_rescue",
           "ticker": "2323",
-          "base": "https://mops.twse.com.tw",
-          "rows": 0,
-          "hits": 0,
-          "error": ""
-        },
-        {
-          "mode": "company_rescue",
-          "ticker": "2338",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -3499,7 +3676,7 @@
         },
         {
           "mode": "company_rescue",
-          "ticker": "2344",
+          "ticker": "2330",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -3507,7 +3684,7 @@
         },
         {
           "mode": "company_rescue",
-          "ticker": "2345",
+          "ticker": "2371",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -3515,14 +3692,7 @@
         },
         {
           "mode": "company_rescue",
-          "ticker": "2362",
-          "rows": 0,
-          "hits": 0,
-          "error": "https://mopsov.twse.com.tw:HTTPError;https://mops.twse.com.tw:ConnectionError"
-        },
-        {
-          "mode": "company_rescue",
-          "ticker": "2363",
+          "ticker": "2376",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -3532,13 +3702,13 @@
           "mode": "company_rescue",
           "ticker": "2383",
           "base": "https://mopsov.twse.com.tw",
-          "rows": 3,
+          "rows": 0,
           "hits": 0,
           "error": ""
         },
         {
           "mode": "company_rescue",
-          "ticker": "2392",
+          "ticker": "2412",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -3546,7 +3716,7 @@
         },
         {
           "mode": "company_rescue",
-          "ticker": "2408",
+          "ticker": "2454",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -3554,7 +3724,7 @@
         },
         {
           "mode": "company_rescue",
-          "ticker": "2417",
+          "ticker": "2461",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -3562,7 +3732,7 @@
         },
         {
           "mode": "company_rescue",
-          "ticker": "2425",
+          "ticker": "2466",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -3570,7 +3740,7 @@
         },
         {
           "mode": "company_rescue",
-          "ticker": "2426",
+          "ticker": "2467",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -3578,7 +3748,7 @@
         },
         {
           "mode": "company_rescue",
-          "ticker": "2438",
+          "ticker": "2491",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -3586,7 +3756,7 @@
         },
         {
           "mode": "company_rescue",
-          "ticker": "2458",
+          "ticker": "2506",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -3594,7 +3764,7 @@
         },
         {
           "mode": "company_rescue",
-          "ticker": "2464",
+          "ticker": "2527",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -3602,7 +3772,7 @@
         },
         {
           "mode": "company_rescue",
-          "ticker": "2540",
+          "ticker": "2609",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -3610,7 +3780,7 @@
         },
         {
           "mode": "company_rescue",
-          "ticker": "2601",
+          "ticker": "2612",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -3618,23 +3788,7 @@
         },
         {
           "mode": "company_rescue",
-          "ticker": "2633",
-          "base": "https://mopsov.twse.com.tw",
-          "rows": 0,
-          "hits": 0,
-          "error": ""
-        },
-        {
-          "mode": "company_rescue",
-          "ticker": "2637",
-          "base": "https://mopsov.twse.com.tw",
-          "rows": 0,
-          "hits": 0,
-          "error": ""
-        },
-        {
-          "mode": "company_rescue",
-          "ticker": "2762",
+          "ticker": "2646",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -3644,13 +3798,13 @@
           "mode": "company_rescue",
           "ticker": "2801",
           "base": "https://mopsov.twse.com.tw",
-          "rows": 3,
+          "rows": 0,
           "hits": 0,
           "error": ""
         },
         {
           "mode": "company_rescue",
-          "ticker": "2838",
+          "ticker": "2812",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -3660,7 +3814,63 @@
           "mode": "company_rescue",
           "ticker": "2845",
           "base": "https://mopsov.twse.com.tw",
-          "rows": 3,
+          "rows": 0,
+          "hits": 0,
+          "error": ""
+        },
+        {
+          "mode": "company_rescue",
+          "ticker": "2849",
+          "base": "https://mopsov.twse.com.tw",
+          "rows": 0,
+          "hits": 0,
+          "error": ""
+        },
+        {
+          "mode": "company_rescue",
+          "ticker": "2880",
+          "base": "https://mopsov.twse.com.tw",
+          "rows": 0,
+          "hits": 0,
+          "error": ""
+        },
+        {
+          "mode": "company_rescue",
+          "ticker": "2881",
+          "base": "https://mopsov.twse.com.tw",
+          "rows": 0,
+          "hits": 0,
+          "error": ""
+        },
+        {
+          "mode": "company_rescue",
+          "ticker": "2882",
+          "base": "https://mopsov.twse.com.tw",
+          "rows": 0,
+          "hits": 0,
+          "error": ""
+        },
+        {
+          "mode": "company_rescue",
+          "ticker": "2883",
+          "base": "https://mopsov.twse.com.tw",
+          "rows": 0,
+          "hits": 0,
+          "error": ""
+        },
+        {
+          "mode": "company_rescue",
+          "ticker": "2884",
+          "base": "https://mopsov.twse.com.tw",
+          "rows": 0,
+          "hits": 0,
+          "error": ""
+        },
+        {
+          "mode": "company_rescue",
+          "ticker": "2885",
+          "base": "https://mopsov.twse.com.tw",
+          "rows": 0,
           "hits": 0,
           "error": ""
         },
@@ -3668,7 +3878,15 @@
           "mode": "company_rescue",
           "ticker": "2887",
           "base": "https://mopsov.twse.com.tw",
-          "rows": 6,
+          "rows": 0,
+          "hits": 0,
+          "error": ""
+        },
+        {
+          "mode": "company_rescue",
+          "ticker": "2889",
+          "base": "https://mopsov.twse.com.tw",
+          "rows": 0,
           "hits": 0,
           "error": ""
         },
@@ -3676,13 +3894,13 @@
           "mode": "company_rescue",
           "ticker": "2890",
           "base": "https://mopsov.twse.com.tw",
-          "rows": 3,
+          "rows": 0,
           "hits": 0,
           "error": ""
         },
         {
           "mode": "company_rescue",
-          "ticker": "2912",
+          "ticker": "2891",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -3690,7 +3908,7 @@
         },
         {
           "mode": "company_rescue",
-          "ticker": "3005",
+          "ticker": "2897",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -3698,7 +3916,7 @@
         },
         {
           "mode": "company_rescue",
-          "ticker": "3015",
+          "ticker": "2908",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -3706,7 +3924,7 @@
         },
         {
           "mode": "company_rescue",
-          "ticker": "3032",
+          "ticker": "3008",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -3714,7 +3932,7 @@
         },
         {
           "mode": "company_rescue",
-          "ticker": "3036",
+          "ticker": "3023",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -3722,7 +3940,7 @@
         },
         {
           "mode": "company_rescue",
-          "ticker": "3038",
+          "ticker": "3045",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -3730,7 +3948,7 @@
         },
         {
           "mode": "company_rescue",
-          "ticker": "3060",
+          "ticker": "3062",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -3738,7 +3956,7 @@
         },
         {
           "mode": "company_rescue",
-          "ticker": "3090",
+          "ticker": "3149",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -3746,7 +3964,7 @@
         },
         {
           "mode": "company_rescue",
-          "ticker": "3138",
+          "ticker": "3296",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -3754,7 +3972,7 @@
         },
         {
           "mode": "company_rescue",
-          "ticker": "3189",
+          "ticker": "3588",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -3762,7 +3980,7 @@
         },
         {
           "mode": "company_rescue",
-          "ticker": "3305",
+          "ticker": "3665",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -3770,7 +3988,7 @@
         },
         {
           "mode": "company_rescue",
-          "ticker": "3356",
+          "ticker": "3702",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -3778,15 +3996,7 @@
         },
         {
           "mode": "company_rescue",
-          "ticker": "3605",
-          "base": "https://mopsov.twse.com.tw",
-          "rows": 0,
-          "hits": 0,
-          "error": ""
-        },
-        {
-          "mode": "company_rescue",
-          "ticker": "3706",
+          "ticker": "3711",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -3796,13 +4006,13 @@
           "mode": "company_rescue",
           "ticker": "3716",
           "base": "https://mopsov.twse.com.tw",
-          "rows": 4,
+          "rows": 0,
           "hits": 0,
           "error": ""
         },
         {
           "mode": "company_rescue",
-          "ticker": "3717",
+          "ticker": "4155",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -3810,7 +4020,7 @@
         },
         {
           "mode": "company_rescue",
-          "ticker": "4906",
+          "ticker": "4582",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -3818,7 +4028,15 @@
         },
         {
           "mode": "company_rescue",
-          "ticker": "4912",
+          "ticker": "4904",
+          "base": "https://mopsov.twse.com.tw",
+          "rows": 0,
+          "hits": 0,
+          "error": ""
+        },
+        {
+          "mode": "company_rescue",
+          "ticker": "4958",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -3828,13 +4046,21 @@
           "mode": "company_rescue",
           "ticker": "5215",
           "base": "https://mopsov.twse.com.tw",
-          "rows": 4,
+          "rows": 0,
           "hits": 0,
           "error": ""
         },
         {
           "mode": "company_rescue",
-          "ticker": "5434",
+          "ticker": "5525",
+          "base": "https://mopsov.twse.com.tw",
+          "rows": 0,
+          "hits": 0,
+          "error": ""
+        },
+        {
+          "mode": "company_rescue",
+          "ticker": "5871",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -3844,13 +4070,13 @@
           "mode": "company_rescue",
           "ticker": "5876",
           "base": "https://mopsov.twse.com.tw",
-          "rows": 3,
+          "rows": 0,
           "hits": 0,
           "error": ""
         },
         {
           "mode": "company_rescue",
-          "ticker": "5907",
+          "ticker": "6128",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -3858,7 +4084,7 @@
         },
         {
           "mode": "company_rescue",
-          "ticker": "6117",
+          "ticker": "6168",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -3866,7 +4092,7 @@
         },
         {
           "mode": "company_rescue",
-          "ticker": "6139",
+          "ticker": "6201",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -3874,7 +4100,7 @@
         },
         {
           "mode": "company_rescue",
-          "ticker": "6164",
+          "ticker": "6213",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -3882,7 +4108,7 @@
         },
         {
           "mode": "company_rescue",
-          "ticker": "6214",
+          "ticker": "6405",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -3890,7 +4116,7 @@
         },
         {
           "mode": "company_rescue",
-          "ticker": "6271",
+          "ticker": "6504",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -3898,7 +4124,7 @@
         },
         {
           "mode": "company_rescue",
-          "ticker": "6277",
+          "ticker": "6592",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -3906,79 +4132,7 @@
         },
         {
           "mode": "company_rescue",
-          "ticker": "6451",
-          "base": "https://mopsov.twse.com.tw",
-          "rows": 0,
-          "hits": 0,
-          "error": ""
-        },
-        {
-          "mode": "company_rescue",
-          "ticker": "6472",
-          "base": "https://mopsov.twse.com.tw",
-          "rows": 0,
-          "hits": 0,
-          "error": ""
-        },
-        {
-          "mode": "company_rescue",
-          "ticker": "6505",
-          "base": "https://mopsov.twse.com.tw",
-          "rows": 0,
-          "hits": 0,
-          "error": ""
-        },
-        {
-          "mode": "company_rescue",
-          "ticker": "6541",
-          "base": "https://mopsov.twse.com.tw",
-          "rows": 0,
-          "hits": 0,
-          "error": ""
-        },
-        {
-          "mode": "company_rescue",
-          "ticker": "6558",
-          "base": "https://mopsov.twse.com.tw",
-          "rows": 0,
-          "hits": 0,
-          "error": ""
-        },
-        {
-          "mode": "company_rescue",
-          "ticker": "6589",
-          "base": "https://mopsov.twse.com.tw",
-          "rows": 0,
-          "hits": 0,
-          "error": ""
-        },
-        {
-          "mode": "company_rescue",
-          "ticker": "6669",
-          "base": "https://mopsov.twse.com.tw",
-          "rows": 0,
-          "hits": 0,
-          "error": ""
-        },
-        {
-          "mode": "company_rescue",
-          "ticker": "6674",
-          "base": "https://mopsov.twse.com.tw",
-          "rows": 0,
-          "hits": 0,
-          "error": ""
-        },
-        {
-          "mode": "company_rescue",
-          "ticker": "6753",
-          "base": "https://mopsov.twse.com.tw",
-          "rows": 0,
-          "hits": 0,
-          "error": ""
-        },
-        {
-          "mode": "company_rescue",
-          "ticker": "6757",
+          "ticker": "6863",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -3988,13 +4142,13 @@
           "mode": "company_rescue",
           "ticker": "6949",
           "base": "https://mopsov.twse.com.tw",
-          "rows": 3,
+          "rows": 0,
           "hits": 0,
           "error": ""
         },
         {
           "mode": "company_rescue",
-          "ticker": "7768",
+          "ticker": "6957",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -4002,7 +4156,7 @@
         },
         {
           "mode": "company_rescue",
-          "ticker": "7799",
+          "ticker": "7631",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -4010,7 +4164,7 @@
         },
         {
           "mode": "company_rescue",
-          "ticker": "8070",
+          "ticker": "7689",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -4018,7 +4172,7 @@
         },
         {
           "mode": "company_rescue",
-          "ticker": "8429",
+          "ticker": "7710",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -4026,7 +4180,7 @@
         },
         {
           "mode": "company_rescue",
-          "ticker": "8499",
+          "ticker": "7788",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -4034,7 +4188,7 @@
         },
         {
           "mode": "company_rescue",
-          "ticker": "9930",
+          "ticker": "7823",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -4042,7 +4196,7 @@
         },
         {
           "mode": "company_rescue",
-          "ticker": "9941",
+          "ticker": "8249",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -4050,7 +4204,31 @@
         },
         {
           "mode": "company_rescue",
-          "ticker": "9943",
+          "ticker": "8926",
+          "base": "https://mopsov.twse.com.tw",
+          "rows": 0,
+          "hits": 0,
+          "error": ""
+        },
+        {
+          "mode": "company_rescue",
+          "ticker": "9904",
+          "base": "https://mopsov.twse.com.tw",
+          "rows": 0,
+          "hits": 0,
+          "error": ""
+        },
+        {
+          "mode": "company_rescue",
+          "ticker": "9919",
+          "base": "https://mopsov.twse.com.tw",
+          "rows": 0,
+          "hits": 0,
+          "error": ""
+        },
+        {
+          "mode": "company_rescue",
+          "ticker": "9955",
           "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
@@ -4058,44 +4236,18 @@
         },
         {
           "mode": "company_rescue_summary",
-          "targets": 91,
+          "targets": 98,
           "rescued": 0,
           "rescued_tickers": []
         }
       ],
-      "rejected": [
-        {
-          "keyword": "daily_broad",
-          "reason": "candidate_row_rejected",
-          "text": "3702 大聯大 115/12/10 15:50:29 公告本公司115年11月份自結合併營收"
-        },
-        {
-          "keyword": "daily_broad",
-          "reason": "candidate_row_rejected",
-          "text": "2454 聯發科 115/12/10 16:55:42 聯發科技115年11月份自結合併營收淨額公告"
-        },
-        {
-          "keyword": "daily_broad",
-          "reason": "candidate_row_rejected",
-          "text": "5213 亞昕 115/12/10 17:16:59 公告本公司115年11月份 自結負債比率、流動比率、速動比率。"
-        },
-        {
-          "keyword": "daily_broad",
-          "reason": "candidate_row_rejected",
-          "text": "9904 寶成 115/12/10 17:43:04 公告本公司之子公司裕元工業(集團)有限公司及 寶勝國際(控股)有限公司115年11月自結營收"
-        },
-        {
-          "keyword": "daily_broad",
-          "reason": "candidate_row_rejected",
-          "text": "1337 再生-KY 115/12/10 20:49:11 公告本公司115年11月份自結合併營收"
-        }
-      ],
+      "rejected": [],
       "error": ""
     },
     "twse": {
       "ok": true,
-      "rows": 118,
-      "self_reports": 11,
+      "rows": 134,
+      "self_reports": 8,
       "error": ""
     },
     "tpex": {
