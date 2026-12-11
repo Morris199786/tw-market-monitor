@@ -31,6 +31,8 @@ def roc(d): y, m, dd = d.split("-"); return f"{int(y) - 1911}/{m}/{dd}"
 JOBS = {
     "twse": [("twse_inst", lambda d: f"https://www.twse.com.tw/rwd/zh/fund/T86?date={d.replace('-', '')}&selectType=ALLBUT0999&response=json"),
              ("twse_margin", lambda d: f"https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN?date={d.replace('-', '')}&selectType=ALL&response=json")],
+    "quotes": [("twse_quote", lambda d: f"https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date={d.replace('-', '')}&type=ALLBUT0999&response=json"),
+               ("tpex_quote", lambda d: f"https://www.tpex.org.tw/web/stock/aftertrading/daily_close_quotes/stk_quote_result.php?l=zh-tw&d={roc(d)}&o=json")],
     "tpex": [("tpex_inst", lambda d: f"https://www.tpex.org.tw/web/stock/3insti/daily_trade/3itrade_hedge_result.php?l=zh-tw&se=EW&t=D&d={roc(d)}&o=json"),
              ("tpex_margin", lambda d: f"https://www.tpex.org.tw/web/stock/margin_trading/margin_balance/margin_bal_result.php?l=zh-tw&o=json&d={roc(d)}")],
 }
@@ -47,6 +49,20 @@ if which in JOBS or which in ALL:
             if b is not None: save(p, b)
             time.sleep(pause)
         if d.endswith("-01") or d[8:] < "04": print(which, d, flush=True)
+elif which == "events":  # ex-rights/dividends and capital reductions over the whole range, month by month
+    months = sorted({d[:7] for d in dates})
+    for m in months:
+        a, b = f"{m}-01", f"{m}-31"; ra, rb = roc(a), roc(b)
+        for name, url in [("twse_ex", f"https://www.twse.com.tw/rwd/zh/exRight/TWT49U?startDate={a.replace('-', '')}&endDate={b.replace('-', '')}&response=json"),
+                          ("twse_reduction", f"https://www.twse.com.tw/rwd/zh/reducation/TWTAUU?startDate={a.replace('-', '')}&endDate={b.replace('-', '')}&response=json"),
+                          ("tpex_ex", f"https://www.tpex.org.tw/web/stock/exright/dailyquo/exDailyQ_result.php?l=zh-tw&d={ra}&ed={rb}&o=json"),
+                          ("tpex_reduction", f"https://www.tpex.org.tw/web/stock/exright/revivt/revivt_result.php?l=zh-tw&d={ra}&ed={rb}&o=json")]:
+            p = f"{out}/events/{name}_{m}.json.gz"
+            if os.path.exists(p): continue
+            b_ = get(url)
+            if b_ is not None: save(p, b_)
+            time.sleep(float(os.environ.get("PAUSE", 6)))
+        print("events", m, flush=True)
 elif which == "revenue":  # monthly revenue tables, published by the 10th of the next month
     months = sorted({d[:7] for d in dates})
     for m in months:

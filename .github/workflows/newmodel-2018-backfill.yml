@@ -1,0 +1,55 @@
+name: New model 2018 price history backfill (2018-05 to 2018-10)
+# Fetches daily quotes and corporate-action tables before the existing panel, so 120-day features exist on 2019-01-02.
+# Runs only on the research branch. Each source is its own job; progress is committed, so a rerun resumes.
+on:
+  push:
+    branches: [claude/project-thread-aqs7ej]
+    paths:
+      - .github/workflows/newmodel-2018-backfill.yml
+      - research/newmodel/fetch_2018.trigger
+  workflow_dispatch:
+
+permissions:
+  contents: write
+concurrency:
+  group: newmodel-2018-backfill
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        source: [twse_quote, tpex_quote, events]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/project-thread-aqs7ej
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install numpy
+      - name: Fetch (polite pacing, stops before the job limit)
+        env:
+          BUDGET: '19200'
+          PAUSE: ${{ startsWith(matrix.source, 'twse') && '5' || '3' }}
+        run: |
+          python research/newmodel/fetch_raw.py data/history/monitor-breadth-2008-2023.json \
+            research/newmodel/raw ${{ matrix.source }} 2018-05-02 2018-10-31
+          echo "files: $(ls research/newmodel/raw/${{ matrix.source }} | wc -l)"
+      - name: Commit progress
+        if: ${{ !cancelled() }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add research/newmodel/raw/${{ matrix.source }}
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "research: raw backfill ${{ matrix.source }}"
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase origin claude/project-thread-aqs7ej
+            if git push origin HEAD:claude/project-thread-aqs7ej; then exit 0; fi
+            sleep $((attempt * 15))
+          done
+          exit 1
