@@ -65,7 +65,7 @@ for label,t in triggers.items():
      reason='entry_missing_or_locked' if blocked else 'corporate_event' if ev.iloc[i+1:j+1][k].any() else 'exit_missing' if not np.isfinite(close) else 'ok'
      ret=100*(1-close/op) if reason=='ok' else np.nan
      # Illustrative roundtrip commission 2.8 discount and sale tax; borrow cost excluded.
-     net=ret-100*(.003+.000399*(1+close/op)) if reason=='ok' else np.nan
+     net=ret-100*(.003+.0008+.000399*(1+close/op)) if reason=='ok' else np.nan
      rows.append(dict(trigger=label,model=model,signal=d,entry=entry,ticker=k,h=h,reason=reason,ret=ret,net=net))
 def summarize(rows,keys):
  f=pd.DataFrame(rows);f['year']=f.entry.str[:4].astype(int)
