@@ -1,0 +1,47 @@
+name: Red three OTC audit
+on:
+  push:
+    branches: [research/vcp2-short-overlay-20261211]
+    paths: ['.github/workflows/red3-otc-full.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: continuous-input-p2021_2022
+          path: inputs/continuous-input-p2021_2022
+          github-token: ${{ github.token }}
+          run-id: 48253016717
+      - uses: actions/download-artifact@v4
+        with:
+          name: continuous-input-p2019_2020
+          path: inputs/continuous-input-p2019_2020
+          github-token: ${{ github.token }}
+          run-id: 48253016717
+      - uses: actions/download-artifact@v4
+        with:
+          name: continuous-input-p2023_2024
+          path: inputs/continuous-input-p2023_2024
+          github-token: ${{ github.token }}
+          run-id: 48253016717
+      - uses: actions/download-artifact@v4
+        with:
+          name: continuous-input-p2025_2026
+          path: inputs/continuous-input-p2025_2026
+          github-token: ${{ github.token }}
+          run-id: 48253016717
+      - run: pip install 'pandas>=2.2,<3' numpy
+      - run: python research/red3_otc_full.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: red3-otc-full
+          path: red3_otc_events.csv
