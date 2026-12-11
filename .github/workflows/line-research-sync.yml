@@ -6,8 +6,13 @@ on:
         description: 'check=只檢查；sync=同步B欄；recover_85=無API恢復#85已成功7篇；ai=增量解析；failed=僅重試一次'
         required: true
         type: choice
-        options: [check, sync, recover_85, ai, failed, rerun_three, retry_mediatek, yingbang_only]
+        options: [check, sync, recover_85, ai, failed, rerun_three, retry_mediatek, yingbang_only, manual_recovery]
         default: check
+      article_ids:
+        description: 'manual_recovery：指定 LINE 報告 ID，以逗號或空白分隔，最多25篇'
+        required: false
+        type: string
+        default: ''
       max_reports:
         description: 'ai模式：每次25篇；failed預設10；Codex先行，限額時API備援'
         required: true
@@ -161,12 +166,26 @@ jobs:
         if: ${{ inputs.run_mode != 'check' }}
         run: python scripts/sync_line_research.py
       - name: Show API candidates without charges
-        if: ${{ inputs.run_mode == 'ai' || inputs.run_mode == 'failed' || inputs.run_mode == 'rerun_three' || inputs.run_mode == 'retry_mediatek' || inputs.run_mode == 'yingbang_only' }}
+        if: ${{ inputs.run_mode == 'manual_recovery' || inputs.run_mode == 'ai' || inputs.run_mode == 'failed' || inputs.run_mode == 'rerun_three' || inputs.run_mode == 'retry_mediatek' || inputs.run_mode == 'yingbang_only' }}
         env:
+          MANUAL_ARTICLE_IDS: ${{ inputs.article_ids }}
           BATCH_LIMIT: ${{ inputs.run_mode == 'ai' && '25' || inputs.max_reports }}
           RESEARCH_AI_MODEL: gpt-5.6-luna
         run: |
-          if [ "${{ inputs.run_mode }}" = "yingbang_only" ]; then
+          if [ "${{ inputs.run_mode }}" = "manual_recovery" ]; then
+            set -euo pipefail
+            ids=$(python - <<'PYCODE'
+          import os, re
+          ids = list(dict.fromkeys(re.split(r'[,\s]+', os.environ['MANUAL_ARTICLE_IDS'].strip())))
+          if not 1 <= len(ids) <= 25 or any(not re.fullmatch(r'line-[0-9a-f]{20}', x) for x in ids):
+              raise SystemExit('Specify 1–25 valid LINE article IDs')
+          print(' '.join(ids))
+          PYCODE
+            )
+            for id in $ids; do
+              python scripts/research_ai_batch.py --limit 1 --category all --mode pending --article-id "$id" --dry-run
+            done
+          elif [ "${{ inputs.run_mode }}" = "yingbang_only" ]; then
             python scripts/research_ai_batch.py --limit 1 --category meeting --mode pending --article-id line-abf8ae3b2e0a9eae6703 --dry-run
           elif [ "${{ inputs.run_mode }}" = "retry_mediatek" ]; then
             python scripts/research_ai_batch.py --limit 1 --category all --mode retry_mediatek --dry-run
@@ -178,14 +197,14 @@ jobs:
             python scripts/research_ai_batch.py --limit "$BATCH_LIMIT" --category all --mode pending --dry-run
           fi
       - name: Connect private Codex worker over Tailscale
-        if: ${{ inputs.run_mode == 'ai' || inputs.run_mode == 'failed' || inputs.run_mode == 'rerun_three' || inputs.run_mode == 'retry_mediatek' }}
+        if: ${{ inputs.run_mode == 'manual_recovery' || inputs.run_mode == 'ai' || inputs.run_mode == 'failed' || inputs.run_mode == 'rerun_three' || inputs.run_mode == 'retry_mediatek' }}
         uses: tailscale/github-action@v4
         with:
           oauth-client-id: ${{ secrets.LINE_TS_OAUTH_CLIENT_ID }}
           audience: ${{ secrets.LINE_TS_AUDIENCE }}
           tags: tag:github-reports
       - name: Verify private subscription worker before any research claim
-        if: ${{ inputs.run_mode == 'ai' || inputs.run_mode == 'failed' || inputs.run_mode == 'rerun_three' || inputs.run_mode == 'retry_mediatek' }}
+        if: ${{ inputs.run_mode == 'manual_recovery' || inputs.run_mode == 'ai' || inputs.run_mode == 'failed' || inputs.run_mode == 'rerun_three' || inputs.run_mode == 'retry_mediatek' }}
         env:
           WORKER_KEY: ${{ secrets.REPORT_PLAN_SSH_KEY }}
           WORKER_HOST_KEY: ${{ secrets.REPORT_PLAN_KNOWN_HOSTS }}
@@ -205,16 +224,30 @@ jobs:
           print('EXCEL_RESEARCH_PRIVATE_WORKER_READY')
           PYCODE
       - name: Analyze selected unprocessed articles
-        if: ${{ inputs.run_mode == 'ai' || inputs.run_mode == 'failed' || inputs.run_mode == 'rerun_three' || inputs.run_mode == 'retry_mediatek' || inputs.run_mode == 'yingbang_only' }}
+        if: ${{ inputs.run_mode == 'manual_recovery' || inputs.run_mode == 'ai' || inputs.run_mode == 'failed' || inputs.run_mode == 'rerun_three' || inputs.run_mode == 'retry_mediatek' || inputs.run_mode == 'yingbang_only' }}
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          MANUAL_ARTICLE_IDS: ${{ inputs.article_ids }}
           BATCH_LIMIT: ${{ inputs.run_mode == 'ai' && '25' || inputs.max_reports }}
           RESEARCH_AI_REMOTE_CHECKPOINT: '1'
           RESEARCH_AI_ROUTE: plan-first
           REPORT_PLAN_SSH_TARGET: ${{ secrets.REPORT_PLAN_SSH_TARGET }}
           RESEARCH_AI_MODEL: gpt-5.6-luna
         run: |
-          if [ "${{ inputs.run_mode }}" = "yingbang_only" ]; then
+          if [ "${{ inputs.run_mode }}" = "manual_recovery" ]; then
+            set -euo pipefail
+            ids=$(python - <<'PYCODE'
+          import os, re
+          ids = list(dict.fromkeys(re.split(r'[,\s]+', os.environ['MANUAL_ARTICLE_IDS'].strip())))
+          if not 1 <= len(ids) <= 25 or any(not re.fullmatch(r'line-[0-9a-f]{20}', x) for x in ids):
+              raise SystemExit('Specify 1–25 valid LINE article IDs')
+          print(' '.join(ids))
+          PYCODE
+            )
+            for id in $ids; do
+              python scripts/research_ai_batch.py --limit 1 --category all --mode pending --article-id "$id"
+            done
+          elif [ "${{ inputs.run_mode }}" = "yingbang_only" ]; then
             python scripts/research_ai_batch.py --limit 1 --category meeting --mode pending --article-id line-abf8ae3b2e0a9eae6703
           elif [ "${{ inputs.run_mode }}" = "retry_mediatek" ]; then
             python scripts/research_ai_batch.py --limit 1 --category all --mode retry_mediatek
@@ -226,7 +259,7 @@ jobs:
             python scripts/research_ai_batch.py --limit "$BATCH_LIMIT" --category all --mode pending
           fi
       - name: Republish AI results into research shards
-        if: ${{ inputs.run_mode == 'ai' || inputs.run_mode == 'failed' || inputs.run_mode == 'rerun_three' || inputs.run_mode == 'retry_mediatek' || inputs.run_mode == 'yingbang_only' }}
+        if: ${{ inputs.run_mode == 'manual_recovery' || inputs.run_mode == 'ai' || inputs.run_mode == 'failed' || inputs.run_mode == 'rerun_three' || inputs.run_mode == 'retry_mediatek' || inputs.run_mode == 'yingbang_only' }}
         run: python scripts/sync_line_research.py
       - name: Verify run 85 recovered successes without paid API
         if: ${{ inputs.run_mode == 'recover_85' }}
