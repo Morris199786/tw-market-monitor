@@ -1,0 +1,30 @@
+name: Short repeat entry diagnosis
+on:
+  push:
+    branches: [research/vcp2-short-overlay-20261211]
+    paths: ['.github/workflows/short-reset-diagnose.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: short-reset3-pools
+          path: reset_research
+          github-token: ${{ github.token }}
+          run-id: 48704820502
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: continuous-input-p*
+          path: inputs
+          github-token: ${{ github.token }}
+          run-id: 48253016717
+      - run: pip install pandas
+      - run: python research/short_reset3_diagnose.py
