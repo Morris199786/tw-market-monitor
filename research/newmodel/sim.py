@@ -140,7 +140,7 @@ def simulate(D, M, p, start="2019-01-02", end="2022-12-30", record=False):
         min_maint = min(min_maint, maint)
         nav.append(eq)
         nav_peak = max(nav_peak, eq)
-        if not guard and eq < nav_peak * (1 - DD_GUARD): guard, calm = True, 0
+        if not guard and eq < nav_peak * (1 - p.get("guard", DD_GUARD)): guard, calm = True, 0
         elif guard:
             calm = calm + 1 if fz[i] < 50 else 0
             if calm >= DD_RELEASE: guard = False; nav_peak = eq
@@ -158,6 +158,7 @@ def simulate(D, M, p, start="2019-01-02", end="2022-12-30", record=False):
             raw_t = 1.5 if idx[i] > idx_ma[i] else 0.25
         else:
             raw_t = WATER[p["water"]][4] if defense else water_map(s_smooth, p["water"])
+        raw_t = min(raw_t, p.get("cap", 2.5))
         if guard: raw_t = min(raw_t, DD_CAP)
         E = raw_t if raw_t <= E_prev else min(raw_t, E_prev + 0.25)
         E_prev = E

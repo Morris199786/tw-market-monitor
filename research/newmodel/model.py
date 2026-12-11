@@ -20,7 +20,7 @@ def pct_rank(df):
     return df.rank(axis=1, pct=True, method="average")
 
 
-def build(D, pool_mode="all", master=None):
+def build(D, pool_mode="all", master=None, version=2):
     dates, ticks = D["dates"], D["ticks"]
     f = lambda a: pd.DataFrame(a, index=dates, columns=ticks)
     C, adj, V = f(D["C"]), f(D["adj"]), f(D["V"])
@@ -48,11 +48,15 @@ def build(D, pool_mode="all", master=None):
     vol60 = daily.rolling(60, min_periods=40).std()
 
     P = lambda x: pct_rank(x.where(pool))
-    mom = (P(r20.sub(i20, axis=0)) + P(r60.sub(i60, axis=0))) / 2
-    trend = (P(a / hi60 - 1) + P(a / ma60 - 1)) / 2
-    volu = P(med20 / med60)
-    score = (mom + trend + volu) / 3
-    eligible = pool & score.notna() & r20.gt(0) & a.gt(ma60) & ~jump & C.notna()
+    if version == 1:
+        mom = (P(r20.sub(i20, axis=0)) + P(r60.sub(i60, axis=0))) / 2
+        trend = (P(a / hi60 - 1) + P(a / ma60 - 1)) / 2
+        volu = P(med20 / med60)
+        score = (mom + trend + volu) / 3
+        eligible = pool & score.notna() & r20.gt(0) & a.gt(ma60) & ~jump & C.notna()
+    else:  # round 3: 60-day excess return, closeness to 60-day high, low volatility
+        score = (P(r60.sub(i60, axis=0)) + P(a / hi60 - 1) + P(-vol60)) / 3
+        eligible = pool & score.notna() & r60.gt(0) & a.gt(ma60) & ~jump & C.notna()
     rank_pct = pct_rank(score.where(pool))  # for the "rank collapse" exit
     rank_pos = score.where(eligible).rank(axis=1, ascending=False, method="first")  # 1 = best eligible
     return dict(score=score.where(eligible).to_numpy(), rank_pct=rank_pct.to_numpy(), rank_pos=rank_pos.to_numpy(), ma20=ma20.to_numpy(),

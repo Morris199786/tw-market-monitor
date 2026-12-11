@@ -7,9 +7,10 @@ from sim import simulate
 
 D = load(sys.argv[1]); master = json.load(open(sys.argv[2]))["stocks"]; out = sys.argv[3]
 assert max(D["dates"]) <= "2022-12-30", "development panel must stop at 2022-12-30"
-models = {m: build(D, m, master) for m in ("all", "tech")}
-grid = dict(n=[6, 8], stop=[0.10, 0.15], trail=[0.15, 0.20], trend_ma=[20, 60], weight=["equal", "invvol"],
-            water=["A", "B", "C"], pool=["all", "tech"], buy=["open", "limit"])
+VERSION = int(sys.argv[4]) if len(sys.argv) > 4 else 2
+models = {m: build(D, m, master, VERSION) for m in ("all", "tech")}
+grid = dict(n=[8], stop=[0.10, 0.15], trail=[0.15, 0.20], trend_ma=[20, 60], weight=["equal", "invvol"],
+            water=["A", "B", "C"], pool=["all", "tech"], buy=["limit"], cap=[2.0, 2.5], guard=[0.10, 0.15])
 res = []; t0 = time.time()
 keys = list(grid)
 for vals in itertools.product(*grid.values()):
