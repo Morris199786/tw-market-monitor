@@ -64,7 +64,7 @@ def simulate(D, M, p, start="2019-01-02", end="2022-12-30", record=False):
     cool = {}; attempts = {}; orders_sell = []; orders_buy = []
     nav = []; trades = []; calls = 0; min_maint = 9.9; daily = []
     costs = dict(fee=0.0, tax=0.0, interest=0.0); sold_gross = {}; gross_days = {}
-    last_day = None
+    last_day = None; L_order = {}
 
     def mv(price_row=None):
         return sum(q["sh"] * q["mark"] for q in pos.values())
@@ -136,7 +136,7 @@ def simulate(D, M, p, start="2019-01-02", end="2022-12-30", record=False):
             if j in pos:
                 q = pos[j]; q["sh"] += sh; q["debt"] += g * FIN; q["mark"] = o
             else:
-                pos[j] = dict(sh=sh, debt=g * FIN, int=0.0, entry=a, peak=a, below=0, mark=o, open=i)
+                pos[j] = dict(sh=sh, debt=g * FIN, int=0.0, entry=a, peak=a, below=0, mark=o, open=i, Lent=L_order.get(j, 0.0))
             if record: trades.append(dict(date=d, ticker=D["ticks"][j], side="buy", shares=sh, price=o, gross=g, fee=f, tax=0, reason=why))
         orders_sell, orders_buy = [], []
         # --- close: mark, evaluate
@@ -196,7 +196,8 @@ def simulate(D, M, p, start="2019-01-02", end="2022-12-30", record=False):
             if not np.isfinite(a): continue
             m_ = M["ma10"] if adaptive and q["peak"] >= q["entry"] * 1.3 else ma
             q["below"] = q["below"] + 1 if np.isfinite(m_[i, j]) and a < m_[i, j] else 0
-            if a < q["entry"] * (1 - p["stop"]): exits[j] = "stop"
+            stp = p["hi_stop"] if "hi_stop" in p and q.get("Lent", 0) >= p.get("hi_L", 1.25) else p["stop"]
+            if a < q["entry"] * (1 - stp): exits[j] = "stop"
             elif a < q["peak"] * (1 - p["trail"]): exits[j] = "trail"
             elif q["below"] >= trend_days: exits[j] = "trend"
             elif weak is not None and weak[i, j] < 0.3: exits[j] = "weak_close"
@@ -222,13 +223,16 @@ def simulate(D, M, p, start="2019-01-02", end="2022-12-30", record=False):
         if room <= 0: continue
         cand = []
         vac = n_slots - len(remain)
+        L_now = g_rem / eq if eq > 0 else 0.0
+        if "hi_block" in p and L_now >= p["hi_block"]: vac = 0  # no new names while already this leveraged
+        hi = L_now >= p.get("hi_L", 1.25)
         if vac > 0:
             sc = score[i]
             order = np.argsort(-np.nan_to_num(sc, nan=-1))
             for j in order[: vac * 6 + 20]:
                 if not np.isfinite(sc[j]): break
                 if j in pos or cool.get(j, -1) > i: continue
-                cf = p.get("confirm", CONFIRM)
+                cf = p.get("hi_confirm", p.get("confirm", CONFIRM)) if hi else p.get("confirm", CONFIRM)
                 rk = rank_pos[max(0, i - cf + 1): i + 1, j]
                 if len(rk) < cf or not np.all(rk <= p["n"] * p.get("depth", 1)): continue
                 cand.append((j, "entry"))
@@ -255,7 +259,7 @@ def simulate(D, M, p, start="2019-01-02", end="2022-12-30", record=False):
             g = lots * ref * 1000
             if g > room: lots = math.floor(room / (ref * 1000)); g = lots * ref * 1000
             if lots <= 0: continue
-            buys.append((j, lots * 1000, limit, why)); room -= g
+            buys.append((j, lots * 1000, limit, why)); room -= g; L_order[j] = L_now
             if why == "entry": filled += 1
         orders_buy = buys
 
