@@ -1,0 +1,246 @@
+"""Daily simulation of the new model on the development panel. Signals at close of day t, orders fill at open of t+1."""
+import math
+from datetime import date
+import numpy as np
+
+CAPITAL = 6_000_000
+FIN = 0.6; RATE = 0.0625; FEE = 0.000399; MINFEE = 20; TAX = 0.003
+CALL = 1.30; RESTORE = 1.66; MIN_SLOT = 300_000; CAP_ONE = 0.40; BAND = 0.20; OVER = 0.10
+COOL = 20; RETRY = 2
+TRIM_BAND = 0.30; TOPUP_BAND = 0.50; SMOOTH = 5
+
+WATER = {  # (<=35, linear 35..55 from -> to, 55..70, >=70)
+    "A": (2.5, 2.5, 1.0, 0.5, 0.0),
+    "B": (2.0, 2.0, 1.0, 0.5, 0.25),
+    "C": (2.5, 2.5, 0.8, 0.3, 0.0),
+}
+
+
+def fee(g): return max(MINFEE, g * FEE) if g > 0 else 0.0
+
+
+def tick(p):
+    return 0.01 if p < 10 else 0.05 if p < 50 else 0.1 if p < 100 else 0.5 if p < 500 else 1.0 if p < 1000 else 5.0
+
+
+def floor_tick(p):
+    t = tick(p); return math.floor(p / t + 1e-9) * t
+
+
+def water_map(s, w):
+    lo, a, b, mid, hi = WATER[w]
+    if s <= 35: return lo
+    if s < 55: return a + (b - a) * (s - 35) / 20
+    if s < 70: return mid
+    return hi
+
+
+def simulate(D, M, p, start="2019-01-02", end="2022-12-30", record=False):
+    dates = D["dates"]; O, H, L, C = D["O"], D["H"], D["L"], D["C"]
+    adjf, score, rank_pct = M["adjf"], M["score"], M["rank_pct"]
+    ma = M["ma20"] if p["trend_ma"] == 20 else M["ma60"]
+    vol60 = M["vol60"]; idx = D["index"]; fz = D["fz14"]; idx_ma = M["idx_ma60"]
+    T, K = C.shape
+    lim = {(int(i), int(j)): (u, d) for i, j, u, d in D["limits"]}
+    ev = {}
+    for i, j, r, c, s in D["events"]:
+        ev.setdefault(int(i), []).append((int(j), r, c, s))
+    adjratio = adjf / np.where(np.isfinite(C), C, np.nan)  # adj per raw share on that day
+
+    i0 = next(i for i, d in enumerate(dates) if d >= start)
+    i1 = max(i for i, d in enumerate(dates) if d <= end)
+    cash = float(CAPITAL); pos = {}  # j -> dict
+    E_prev = 1.0; E_ref = None; defense = False; good = 0
+    cool = {}; attempts = {}; orders_sell = []; orders_buy = []
+    nav = []; trades = []; calls = 0; min_maint = 9.9
+    costs = dict(fee=0.0, tax=0.0, interest=0.0); sold_gross = {}; gross_days = {}
+    last_day = None
+
+    def mv(price_row=None):
+        return sum(q["sh"] * q["mark"] for q in pos.values())
+
+    def debt(): return sum(q["debt"] for q in pos.values())
+
+    def accrued(): return sum(q["int"] for q in pos.values())
+
+    def equity(): return cash + mv() - debt() - accrued()
+
+    def sell(j, frac, i, why):
+        nonlocal cash
+        q = pos[j]; sh = q["sh"] * frac
+        if frac < 1:
+            sh = min(q["sh"], math.ceil(sh / 1000 - 1e-9) * 1000)
+            frac = sh / q["sh"]
+        g = sh * q["mark"]; f = fee(g); t = g * TAX
+        d_ = q["debt"] * frac; it = q["int"] * frac
+        cash += g - f - t - d_ - it
+        costs["fee"] += f; costs["tax"] += t; costs["interest"] += it
+        y = dates[i][:4]; sold_gross[y] = sold_gross.get(y, 0) + g
+        if record: trades.append(dict(date=dates[i], ticker=D["ticks"][j], side="sell", shares=sh, price=q["mark"], gross=g, fee=f, tax=t, reason=why))
+        if frac >= 1 - 1e-12: del pos[j]
+        else: q["sh"] -= sh; q["debt"] -= d_; q["int"] -= it
+
+    for i in range(i0, i1 + 1):
+        d = dates[i]
+        # --- before the open: interest and corporate events
+        if last_day:
+            days = (date.fromisoformat(d) - date.fromisoformat(last_day)).days
+            for q in pos.values(): q["int"] += q["debt"] * RATE * days / 365
+        last_day = d
+        for j, r, c, s in ev.get(i, []):
+            if j in pos:
+                q = pos[j]; old = q["sh"]
+                cash += old * c
+                q["sh"] = old * r + old * r * s
+                q["entry"] = q["entry"]; q["mark"] = q["mark"] * old / q["sh"]
+        # --- open: execute yesterday's orders
+        prev_c = C[i - 1]
+        for j, why in orders_sell:
+            if j not in pos: continue
+            o = O[i, j]
+            if not np.isfinite(o): continue
+            dn = lim.get((i, j), (None, None))[1] or prev_c[j] * 0.9
+            locked = np.isfinite(H[i, j]) and H[i, j] == L[i, j] == o and o <= dn * 1.005
+            if locked: continue
+            pos[j]["mark"] = o
+            frac = why[1] if isinstance(why, tuple) else 1.0
+            reason = why[0] if isinstance(why, tuple) else why
+            sell(j, frac, i, reason)
+            if reason in ("stop", "trend"): cool[j] = i + COOL
+        for j, sh, limit, why in (orders_buy or []):
+            o = O[i, j]
+            if not np.isfinite(o): attempts[j] = attempts.get(j, 0) + 1; continue
+            up = lim.get((i, j), (None, None))[0] or prev_c[j] * 1.0995
+            ok = o < up - 1e-9 and (limit is None or o <= limit + 1e-9)
+            if not ok:
+                attempts[j] = attempts.get(j, 0) + 1
+                if attempts[j] >= RETRY: cool[j] = i + COOL; attempts[j] = 0
+                continue
+            while sh > 0 and sh * o * (1 - FIN) + fee(sh * o) > cash: sh -= 1000
+            if sh <= 0: continue
+            g = sh * o; f = fee(g)
+            cash -= g * (1 - FIN) + f; costs["fee"] += f; attempts[j] = 0
+            a = o * adjratio[i, j] if np.isfinite(adjratio[i, j]) else o
+            if j in pos:
+                q = pos[j]; q["sh"] += sh; q["debt"] += g * FIN; q["mark"] = o
+            else:
+                pos[j] = dict(sh=sh, debt=g * FIN, int=0.0, entry=a, peak=a, below=0, mark=o)
+            if record: trades.append(dict(date=d, ticker=D["ticks"][j], side="buy", shares=sh, price=o, gross=g, fee=f, tax=0, reason=why))
+        orders_sell, orders_buy = [], []
+        # --- close: mark, evaluate
+        for j, q in pos.items():
+            if np.isfinite(C[i, j]): q["mark"] = C[i, j]
+            if np.isfinite(adjf[i, j]): q["peak"] = max(q["peak"], adjf[i, j])
+        eq = equity(); g_now = mv(); dbt = debt()
+        maint = g_now / dbt if dbt > 1 else 9.9
+        min_maint = min(min_maint, maint)
+        nav.append(eq)
+        y = d[:4]; gross_days.setdefault(y, []).append(g_now)
+        if i == i1: break
+        # exposure target
+        s = fz[i]
+        s_smooth = float(np.mean(fz[max(0, i - SMOOTH + 1): i + 1]))
+        if s >= 70: defense, good = True, 0
+        elif defense:
+            good = good + 1 if s < 50 else 0
+            if good >= 3: defense = False
+        if p["water"] == "IDX":
+            raw_t = 1.5 if idx[i] > idx_ma[i] else 0.25
+        else:
+            raw_t = WATER[p["water"]][4] if defense else water_map(s_smooth, p["water"])
+        E = raw_t if raw_t <= E_prev else min(raw_t, E_prev + 0.25)
+        E_prev = E
+        # exits
+        exits = {}
+        if maint < CALL:
+            calls += 1
+            order = sorted(pos, key=lambda j: (np.nan_to_num(score[i, j], nan=-1), j))
+            need_mv = g_now; dbt_left = dbt
+            for j in order:
+                if need_mv / max(dbt_left, 1) >= RESTORE: break
+                q = pos[j]; need_mv -= q["sh"] * q["mark"]; dbt_left -= q["debt"]; exits[j] = "margin_call"
+        for j, q in pos.items():
+            if j in exits: continue
+            a = adjf[i, j]
+            if not np.isfinite(a): continue
+            q["below"] = q["below"] + 1 if np.isfinite(ma[i, j]) and a < ma[i, j] else 0
+            if a < q["entry"] * (1 - p["stop"]): exits[j] = "stop"
+            elif a < q["peak"] * (1 - p["trail"]): exits[j] = "trail"
+            elif q["below"] >= 2: exits[j] = "trend"
+            elif np.isfinite(rank_pct[i, j]) and rank_pct[i, j] < 0.70: exits[j] = "rank"
+        target = E * eq
+        if E <= 0:
+            exits = {j: exits.get(j, "water") for j in pos}
+        orders_sell = [(j, w) for j, w in exits.items()]
+        remain = {j: q for j, q in pos.items() if j not in exits}
+        g_rem = sum(q["sh"] * q["mark"] for q in remain.values())
+        # Resize existing holdings only when the target level moved >= 20pp since the last resize.
+        topup = False
+        if E_ref is None: E_ref = E
+        if E > 0 and E <= E_ref - TRIM_BAND and g_rem > target:
+            frac = 1 - target / g_rem
+            orders_sell += [(j, ("water", frac)) for j in remain]
+            g_rem = target; E_ref = E
+        elif E >= E_ref + TOPUP_BAND:
+            topup = True; E_ref = E
+        elif E < E_ref - TRIM_BAND:
+            E_ref = E
+        if E <= 0:
+            E_ref = 0.0; continue
+        n_slots = int(min(p["n"], target // MIN_SLOT))
+        if n_slots <= 0: continue
+        slot = target / n_slots
+        room = target + OVER * eq - g_rem
+        if room <= 0: continue
+        cand = []
+        vac = n_slots - len(remain)
+        if vac > 0:
+            sc = score[i]
+            order = np.argsort(-np.nan_to_num(sc, nan=-1))
+            for j in order[: vac * 6 + 20]:
+                if not np.isfinite(sc[j]): break
+                if j in pos or cool.get(j, -1) > i: continue
+                cand.append((j, "entry"))
+                if len(cand) >= vac: pass
+        if topup:
+            cand += [(j, "top_up") for j in remain]
+        med_vol = np.nanmedian(vol60[i][M["pool"][i]]) if p["weight"] == "invvol" else None
+        buys = []; filled = 0
+        for j, why in cand:
+            if why == "entry" and filled >= vac: continue
+            px = C[i, j]
+            if not np.isfinite(px): continue
+            want = slot
+            if med_vol is not None and np.isfinite(vol60[i, j]) and vol60[i, j] > 0:
+                want *= min(1.5, max(0.5, med_vol / vol60[i, j]))
+            want = min(want, CAP_ONE * eq)
+            if why == "top_up": want = max(0.0, want - remain[j]["sh"] * remain[j]["mark"])
+            limit = floor_tick(px * 1.03) if p["buy"] == "limit" else None
+            ref = limit if limit else px * 1.03
+            lots = math.floor(want / (ref * 1000) + 1e-9)
+            if lots == 0 and why == "entry":
+                if ref * 1000 <= 1.5 * want and ref * 1000 <= room: lots = 1
+                else: continue
+            g = lots * ref * 1000
+            if g > room: lots = math.floor(room / (ref * 1000)); g = lots * ref * 1000
+            if lots <= 0: continue
+            buys.append((j, lots * 1000, limit, why)); room -= g
+            if why == "entry": filled += 1
+        orders_buy = buys
+
+    nav = np.array(nav); ds = dates[i0:i0 + len(nav)]
+    years = sorted({x[:4] for x in ds})
+    out = dict(params=p, final=float(nav[-1]), calls=calls, min_maint=float(min_maint), years={})
+    for y in years:
+        ii = [k for k, x in enumerate(ds) if x[:4] == y]
+        a = nav[ii[0] - 1] if ii[0] > 0 else CAPITAL
+        b = nav[ii[-1]]
+        ia = idx[i0 + ii[0] - 1]; ib = idx[i0 + ii[-1]]
+        gross = np.mean(gross_days[y]) if gross_days.get(y) else 0
+        out["years"][y] = dict(ret=b / a - 1, index=ib / ia - 1, turnover=sold_gross.get(y, 0) / gross if gross else 0)
+    peak = np.maximum.accumulate(nav); out["mdd"] = float((nav / peak - 1).min())
+    n_years = len(nav) / 245
+    out["cagr"] = float((nav[-1] / CAPITAL) ** (1 / n_years) - 1)
+    out["costs"] = costs
+    if record: out["nav"] = nav.tolist(); out["dates"] = ds; out["trades"] = trades
+    return out
