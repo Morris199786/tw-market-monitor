@@ -510454,13 +510454,14 @@
     "error": "Command '['ssh', '-T', '-oBatchMode=yes', '-oStrictHostKeyChecking=yes', '-oConnectTimeout=15', '-oIdentitiesOnly=yes', '-i', '/home/runner/.ssh/report_worker', '--', 'morris@100.76.168.53']' timed out after 660 seconds"
   },
   "line-31e2d4d45e8e97ba1dcf": {
-    "status": "attempted",
+    "status": "failed",
     "fingerprint": "cc21d4554b6ca2cbc7eddcdc99bad3e5cbcbab04a554c61d03997806cd29f88d",
     "meeting_event_key": "meeting-day-v1:2026-12-10:ticker:7883",
     "category": "法說／訪談",
     "model": "gpt-5.6-luna",
     "at": "2026-12-11T14:35:33.296409+00:00",
     "original_id": null,
-    "attempt_count": 1
+    "attempt_count": 1,
+    "error": "Private report worker failed (exit 255, SSH_TIMEOUT)"
   }
 }
