@@ -58,9 +58,9 @@ def simulate(D, M, p, start="2019-01-02", end="2022-12-30", record=False):
 
     i0 = next(i for i, d in enumerate(dates) if d >= start)
     i1 = max(i for i, d in enumerate(dates) if d <= end)
-    cash = float(CAPITAL); pos = {}  # j -> dict
+    CAP0 = float(p.get("capital", CAPITAL)); cash = CAP0; pos = {}  # j -> dict
     E_prev = 1.0; E_ref = None; defense = False; good = 0
-    nav_peak = float(CAPITAL); guard = False; calm = 0; guard_days = 0; holds = []
+    nav_peak = CAP0; guard = False; calm = 0; guard_days = 0; holds = []
     cool = {}; attempts = {}; orders_sell = []; orders_buy = []
     nav = []; trades = []; calls = 0; min_maint = 9.9; daily = []
     costs = dict(fee=0.0, tax=0.0, interest=0.0); sold_gross = {}; gross_days = {}
@@ -264,14 +264,14 @@ def simulate(D, M, p, start="2019-01-02", end="2022-12-30", record=False):
     out = dict(params=p, final=float(nav[-1]), calls=calls, min_maint=float(min_maint), years={})
     for y in years:
         ii = [k for k, x in enumerate(ds) if x[:4] == y]
-        a = nav[ii[0] - 1] if ii[0] > 0 else CAPITAL
+        a = nav[ii[0] - 1] if ii[0] > 0 else CAP0
         b = nav[ii[-1]]
         ia = idx[i0 + ii[0] - 1]; ib = idx[i0 + ii[-1]]
         gross = np.mean(gross_days[y]) if gross_days.get(y) else 0
         out["years"][y] = dict(ret=b / a - 1, index=ib / ia - 1, turnover=sold_gross.get(y, 0) / gross if gross else 0)
     peak = np.maximum.accumulate(nav); out["mdd"] = float((nav / peak - 1).min())
     n_years = len(nav) / 245
-    out["cagr"] = float((nav[-1] / CAPITAL) ** (1 / n_years) - 1)
+    out["cagr"] = float((nav[-1] / CAP0) ** (1 / n_years) - 1)
     out["costs"] = costs
     out["hold_mean"] = float(np.mean(holds)) if holds else 0.0
     out["hold_median"] = float(np.median(holds)) if holds else 0.0

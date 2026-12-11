@@ -26,6 +26,8 @@ for t in r["trades"]:
     i = di[t["date"]]; j = tj[t["ticker"]]; k = ds.index(t["date"])
     if t["side"] == "buy" and j not in cur:
         cur[j] = dict(ticker=t["ticker"], buy_date=t["date"], bi=i, entry=adjp(i, j, t["price"]), gross=t["gross"],
+                      part=t["gross"] / max(float(D["V"][i, j] * C[i, j]), 1.0),
+                      part20=t["gross"] / max(float(np.nanmean(D["V"][max(0, i - 20):i, j] * C[max(0, i - 20):i, j])), 1.0),
                       L=daily[k - 1]["gross"] / nav[k - 1] if k > 0 else 0.0, E=daily[k - 1].get("E") if k > 0 else None,
                       fz=daily[k - 1]["fz"] if k > 0 else None, sells=[])
     elif t["side"] == "sell" and j in cur:
@@ -38,12 +40,13 @@ for t in r["trades"]:
             ir = idx[last] / idx[q["bi"] - 1] - 1
             trades.append(dict(ticker=q["ticker"], buy=q["buy_date"], sell=dates[last], days=days, ret=px / q["entry"] - 1,
                                index=ir, excess=px / q["entry"] - 1 - ir, reason=q["sells"][-1][3], L=q["L"], E=q["E"], fz=q["fz"],
+                               gross=q["gross"], part=q["part"], part20=q["part20"],
                                peak=float(np.nanmax(adjf[q["bi"]:last + 1, j]) / q["entry"] - 1)))
             del cur[j]
 T = pd.DataFrame(trades); T["month"] = T.sell.str[:7]
 
 # ---- monthly table
-rows = []; prev_nav, prev_idx, peak = float(CAPITAL), idx[i0 - 1], float(CAPITAL)
+rows = []; prev_nav, prev_idx, peak = float(P.get("capital", CAPITAL)), idx[i0 - 1], float(P.get("capital", CAPITAL))
 months = sorted({d[:7] for d in ds})
 for m in months:
     ks = [k for k, d in enumerate(ds) if d[:7] == m]; e = ks[-1]
@@ -76,7 +79,8 @@ EXP = DL.groupby("bucket").apply(lambda g: pd.Series(dict(days=len(g), share=len
                                                            index_up_days=(g.ri > 0).mean()))).reset_index()
 T["bucket"] = pd.cut(T.L, bins, labels=labels)
 EXT = T.groupby("bucket").apply(lambda g: pd.Series(dict(trades=len(g), win=(g.ret > 0).mean(), avg=g.ret.mean(), median=g.ret.median(),
-                                                         median_excess=g.excess.median(), beat_index=(g.excess > 0).mean(), days=g.days.mean()))).reset_index()
+                                                         median_excess=g.excess.median(), beat_index=(g.excess > 0).mean(), days=g.days.mean(),
+                                                         idx_avg=g["index"].mean(), idx_median=g["index"].median(), idx_win=(g["index"] > 0).mean()))).reset_index()
 fzb = pd.cut(T.fz, [-1, 20, 35, 55, 70, 101], labels=["<20", "20-35", "35-55", "55-70", ">=70"])
 FZT = T.groupby(fzb).apply(lambda g: pd.Series(dict(trades=len(g), win=(g.ret > 0).mean(), avg=g.ret.mean(), median=g.ret.median(),
                                                     beat_index=(g.excess > 0).mean()))).reset_index().rename(columns={"fz": "fz14_at_entry"})
@@ -95,7 +99,8 @@ out = dict(params=P, start=START, cagr=r["cagr"], mdd=r["mdd"], years=r["years"]
            trades=T.drop(columns=["bucket"]).to_dict("records"),
            overall=dict(trades=len(T), win=(T.ret > 0).mean(), avg=T.ret.mean(), median=T.ret.median(), median_excess=T.excess.median(),
                         beat_index=(T.excess > 0).mean(), days=T.days.mean(), days_median=T.days.median(), avg_win=T[T.ret > 0].ret.mean(),
-                        avg_loss=T[T.ret <= 0].ret.mean(), months_beat=int(MO.beat.sum()), months=len(MO),
+                        avg_loss=T[T.ret <= 0].ret.mean(), part_median=T.part.median(), part_p90=T.part.quantile(.9), part20_median=T.part20.median(),
+                        part20_p90=T.part20.quantile(.9), part_over10=(T.part > .1).mean(), gross_median=T.gross.median(), months_beat=int(MO.beat.sum()), months=len(MO),
                         top10_trades=top.head(10)[["ticker", "buy", "sell", "ret"]].to_dict("records")))
 json.dump(out, open(sys.argv[3], "w"), indent=1, default=lambda x: None if x is None or (isinstance(x, float) and np.isnan(x)) else (bool(x) if isinstance(x, np.bool_) else float(x)))
 pd.set_option("display.width", 250); pd.set_option("display.max_columns", 30)
