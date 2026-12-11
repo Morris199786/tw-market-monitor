@@ -242,10 +242,13 @@ def simulate(D, M, p, start="2019-01-02", end="2022-12-30", record=False):
             want = min(want, CAP_ONE * eq)
             limit = floor_tick(px * (1 + lim_pct)) if p["buy"] == "limit" else None
             ref = px * (1 + min(lim_pct, 0.03)) if limit else px * 1.03  # size on a normal fill; cash is checked at the fill
-            lots = math.floor(want / (ref * 1000) + 1e-9)
+            lots = math.floor(want / (ref * 1000) + 1e-9) if p.get("lot_round", "floor") == "floor" else math.floor(want / (ref * 1000) + 0.5)
             if lots == 0 and why == "entry":
                 if ref * 1000 <= 1.5 * want and ref * 1000 <= room: lots = 1
-                else: continue
+                else:
+                    if record: trades.append(dict(date=d, ticker=D["ticks"][j], side="skip_lot", shares=0, price=float(px), gross=ref * 1000, fee=0, tax=0, reason=float(want)))
+                    if p.get("skip_mode", "next") == "cash": filled += 1  # keep the slot in cash instead of buying a lower-ranked stock
+                    continue
             g = lots * ref * 1000
             if g > room: lots = math.floor(room / (ref * 1000)); g = lots * ref * 1000
             if lots <= 0: continue

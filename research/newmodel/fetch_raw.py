@@ -32,7 +32,7 @@ JOBS = {
     "twse": [("twse_inst", lambda d: f"https://www.twse.com.tw/rwd/zh/fund/T86?date={d.replace('-', '')}&selectType=ALLBUT0999&response=json"),
              ("twse_margin", lambda d: f"https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN?date={d.replace('-', '')}&selectType=ALL&response=json")],
     "quotes": [("twse_quote", lambda d: f"https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date={d.replace('-', '')}&type=ALLBUT0999&response=json"),
-               ("tpex_quote", lambda d: f"https://www.tpex.org.tw/web/stock/aftertrading/daily_close_quotes/stk_quote_result.php?l=zh-tw&d={roc(d)}&o=json")],
+               ("tpex_quote", lambda d: f"https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date={d.replace('-', '/')}&response=json")],  # the old php endpoint now ignores the date
     "tpex": [("tpex_inst", lambda d: f"https://www.tpex.org.tw/web/stock/3insti/daily_trade/3itrade_hedge_result.php?l=zh-tw&se=EW&t=D&d={roc(d)}&o=json"),
              ("tpex_margin", lambda d: f"https://www.tpex.org.tw/web/stock/margin_trading/margin_balance/margin_bal_result.php?l=zh-tw&o=json&d={roc(d)}")],
 }
