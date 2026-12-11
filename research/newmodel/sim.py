@@ -40,7 +40,9 @@ def water_map(s, w):
 def simulate(D, M, p, start="2019-01-02", end="2022-12-30", record=False):
     dates = D["dates"]; O, H, L, C = D["O"], D["H"], D["L"], D["C"]
     adjf, score, rank_pct = M["adjf"], M["score"], M["rank_pct"]
-    ma = M["ma20"] if p["trend_ma"] == 20 else M["ma60"]; rank_pos = M["rank_pos"]
+    ma = {10: M.get("ma10"), 20: M["ma20"], 60: M["ma60"]}[p["trend_ma"]]; rank_pos = M["rank_pos"]
+    trend_days = p.get("trend_days", TREND_DAYS); adaptive = p.get("adaptive")  # adaptive: after +30% use the 10-day average
+    weak = M.get("cl5") if p.get("weak_close") else None
     vol60 = M["vol60"]; idx = D["index"]; fz = D["fz14"]; idx_ma = M["idx_ma60"]
     idx_ma20 = np.array([np.mean(idx[max(0, k - 19): k + 1]) for k in range(len(idx))])
     with np.errstate(invalid="ignore"):
@@ -189,10 +191,12 @@ def simulate(D, M, p, start="2019-01-02", end="2022-12-30", record=False):
             if j in exits: continue
             a = adjf[i, j]
             if not np.isfinite(a): continue
-            q["below"] = q["below"] + 1 if np.isfinite(ma[i, j]) and a < ma[i, j] else 0
+            m_ = M["ma10"] if adaptive and q["peak"] >= q["entry"] * 1.3 else ma
+            q["below"] = q["below"] + 1 if np.isfinite(m_[i, j]) and a < m_[i, j] else 0
             if a < q["entry"] * (1 - p["stop"]): exits[j] = "stop"
             elif a < q["peak"] * (1 - p["trail"]): exits[j] = "trail"
-            elif q["below"] >= TREND_DAYS: exits[j] = "trend"
+            elif q["below"] >= trend_days: exits[j] = "trend"
+            elif weak is not None and weak[i, j] < 0.3: exits[j] = "weak_close"
             elif np.isfinite(rank_pct[i, j]) and rank_pct[i, j] < 0.70: exits[j] = "rank"
         target = E * eq
         if E <= 0:

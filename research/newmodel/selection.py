@@ -13,4 +13,7 @@ def rule_model(D, master, mom_top=0.3, cl_n=20):
     jump = (a / a.shift(1) - 1).abs().gt(0.22).astype(float).rolling(20, min_periods=1).max().gt(0)
     cl_raw = ((C - L) / (H - L).replace(0, np.nan)).rolling(cl_n, min_periods=int(cl_n * .75)).mean()
     mom = P(F["mom_r120_skip20"]); cl = P(cl_raw)
-    return with_score(base, cl, (mom + cl) / 2, ~jump & C.notna() & mom.ge(1 - mom_top))
+    M = with_score(base, cl, (mom + cl) / 2, ~jump & C.notna() & mom.ge(1 - mom_top))
+    M["ma10"] = a.rolling(10, min_periods=9).mean().to_numpy()
+    M["cl5"] = ((C - L) / (H - L).replace(0, np.nan)).rolling(5).mean().to_numpy()
+    return M
