@@ -20,6 +20,28 @@ def pct_rank(df):
     return df.rank(axis=1, pct=True, method="average")
 
 
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+
+
+def heat_tickers():
+    """Heatmap list (data/sectors.json). It is a 2026 list, so pools using it carry lookahead."""
+    s = json.load(open(ROOT / "data/sectors.json"))["sectors"]
+    return {x["ticker"] for g in s for x in g["stocks"]}
+
+
+def d500_mask(dates, ticks):
+    """Annual top-500-by-cap tech list; year y uses the list dated at the end of year y-1."""
+    yrs = json.load(open(ROOT / "data/vcp2_d500_pool.json"))["years"]
+    first = min(yrs)
+    m = np.zeros((len(dates), len(ticks)), bool)
+    col = {t: k for k, t in enumerate(ticks)}
+    for i, d in enumerate(dates):
+        y = d[:4] if d[:4] in yrs else first
+        for t in yrs[y]["market_caps"]:
+            if t in col: m[i, col[t]] = True
+    return m
+
+
 def build(D, pool_mode="all", master=None, version=2):
     dates, ticks = D["dates"], D["ticks"]
     f = lambda a: pd.DataFrame(a, index=dates, columns=ticks)
@@ -34,9 +56,18 @@ def build(D, pool_mode="all", master=None, version=2):
     seasoned = pd.DataFrame(np.arange(len(dates))[:, None] - first_pos.values[None, :] >= SEASON, index=dates, columns=ticks)
     seasoned.loc[:, first_pos.values == 0] = True  # already trading when the data starts
     pool = (med60 >= LIQ_MIN) & seasoned & present
+    ind = {k: str(v.get("industry", "")).zfill(2) for k, v in (master or {}).items()}
+    tech = np.array([ind.get(k) in TECH for k in ticks])
+    H = heat_tickers() if "heat" in pool_mode else set()
+    heat = np.array([k in H for k in ticks]) if "heat" in pool_mode else np.zeros(len(ticks), bool)
     if pool_mode == "tech":
-        ind = {k: str(v.get("industry", "")).zfill(2) for k, v in (master or {}).items()}
-        pool.loc[:, [ind.get(k) not in TECH for k in ticks]] = False
+        pool.loc[:, ~tech] = False
+    elif pool_mode == "tech_heat":
+        pool.loc[:, ~(tech | heat)] = False
+    elif pool_mode == "heat":
+        pool.loc[:, ~heat] = False
+    elif pool_mode == "d500_heat":
+        pool = pool & pd.DataFrame(d500_mask(dates, ticks) | heat[None, :], index=dates, columns=ticks)
 
     a = adj.ffill(limit=5)
     r20 = a / a.shift(20) - 1; r60 = a / a.shift(60) - 1

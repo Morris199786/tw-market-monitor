@@ -55,7 +55,7 @@ def simulate(D, M, p, start="2019-01-02", end="2022-12-30", record=False):
     E_prev = 1.0; E_ref = None; defense = False; good = 0
     nav_peak = float(CAPITAL); guard = False; calm = 0; guard_days = 0; holds = []
     cool = {}; attempts = {}; orders_sell = []; orders_buy = []
-    nav = []; trades = []; calls = 0; min_maint = 9.9
+    nav = []; trades = []; calls = 0; min_maint = 9.9; daily = []
     costs = dict(fee=0.0, tax=0.0, interest=0.0); sold_gross = {}; gross_days = {}
     last_day = None
 
@@ -117,6 +117,7 @@ def simulate(D, M, p, start="2019-01-02", end="2022-12-30", record=False):
             up = lim.get((i, j), (None, None))[0] or prev_c[j] * 1.0995
             ok = o < up - 1e-9 and (limit is None or o <= limit + 1e-9)
             if not ok:
+                if record: trades.append(dict(date=d, ticker=D["ticks"][j], side="miss", shares=sh, price=o, gross=0, fee=0, tax=0, reason=why))
                 attempts[j] = attempts.get(j, 0) + 1
                 if attempts[j] >= RETRY: cool[j] = i + COOL; attempts[j] = 0
                 continue
@@ -139,6 +140,7 @@ def simulate(D, M, p, start="2019-01-02", end="2022-12-30", record=False):
         maint = g_now / dbt if dbt > 1 else 9.9
         min_maint = min(min_maint, maint)
         nav.append(eq)
+        if record: daily.append(dict(gross=g_now, trade_cost=costs["fee"] + costs["tax"], interest=costs["interest"] + accrued(), guard=guard, n=len(pos), fz=float(fz[i]), hold={j: q["sh"] for j, q in pos.items()}))
         nav_peak = max(nav_peak, eq)
         if not guard and eq < nav_peak * (1 - p.get("guard", DD_GUARD)): guard, calm = True, 0
         elif guard:
@@ -251,5 +253,5 @@ def simulate(D, M, p, start="2019-01-02", end="2022-12-30", record=False):
     out["hold_mean"] = float(np.mean(holds)) if holds else 0.0
     out["hold_median"] = float(np.median(holds)) if holds else 0.0
     out["round_trips"] = len(holds); out["guard_days"] = int(guard_days)
-    if record: out["nav"] = nav.tolist(); out["dates"] = ds; out["trades"] = trades
+    if record: out["nav"] = nav.tolist(); out["dates"] = ds; out["trades"] = trades; out["daily"] = daily
     return out
