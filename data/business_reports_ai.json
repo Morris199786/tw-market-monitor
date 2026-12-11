@@ -3424,6 +3424,894 @@
       "visualizations": [
         {
           "type": "line",
+          "title": "AI CCL 市場規模新估（億美元）",
+          "labels": [
+            "2026 年預估",
+            "2027 年預估",
+            "2028 年預估"
+          ],
+          "values": [
+            45,
+            97,
+            136
+          ],
+          "note": "均為券商下修後預估，前次同口徑數字未揭露。"
+        },
+        {
+          "type": "line",
+          "title": "GPGPU 與 ASIC 出貨趨勢（百萬顆）",
+          "labels": [
+            "2025 年歷史",
+            "2026 年預估",
+            "2027 年預估",
+            "2028 年預估"
+          ],
+          "series": [
+            {
+              "name": "GPGPU",
+              "values": [
+                7.5,
+                10.2,
+                14.0,
+                15.1
+              ]
+            },
+            {
+              "name": "ASIC",
+              "values": [
+                3.6,
+                7.8,
+                14.1,
+                13.2
+              ]
+            }
+          ],
+          "note": "圖 11 類別合計，2026 至 2028 年為券商預估。"
+        },
+        {
+          "type": "bar",
+          "title": "E-glass 供需缺口情境（%）",
+          "labels": [
+            "2027 年預估",
+            "2028 年預估"
+          ],
+          "series": [
+            {
+              "name": "悲觀",
+              "values": [
+                17,
+                19
+              ]
+            },
+            {
+              "name": "基準",
+              "values": [
+                13,
+                13
+              ]
+            },
+            {
+              "name": "樂觀",
+              "values": [
+                11,
+                1
+              ]
+            }
+          ],
+          "note": "券商模型；悲觀與基準分別假設 Toyota 每月 200 與 300 台且中國大陸設備未商用，樂觀另假設中國大陸設備得以商用。"
+        },
+        {
+          "type": "line",
+          "title": "Low-DK2 供需缺口（%）",
+          "labels": [
+            "2026 年底圖示",
+            "2027 年預估",
+            "2028 年預估"
+          ],
+          "values": [
+            45,
+            32,
+            6
+          ],
+          "note": "2028 年缺口收窄以 Q-glass 與無玻纖布 CCL 採用增加為前提；原圖未明列缺口百分比公式。"
+        },
+        {
+          "type": "bar",
+          "title": "主要業者高階銅箔產能合計（噸／月）",
+          "labels": [
+            "2026 年報告估計",
+            "2027 年預估",
+            "2028 年預估"
+          ],
+          "values": [
+            1325,
+            3315,
+            4850
+          ],
+          "note": "採圖 8 合計列；2028 年可供 HVLP4 的產能仍受 HVLP5 轉線影響。"
+        },
+        {
+          "type": "bar",
+          "title": "CCL 與 PCB 廠平均毛利率（%）",
+          "labels": [
+            "2025 年第二季",
+            "2026 年第三季"
+          ],
+          "series": [
+            {
+              "name": "CCL 廠",
+              "values": [
+                19,
+                40
+              ]
+            },
+            {
+              "name": "PCB 廠",
+              "values": [
+                30,
+                35
+              ]
+            }
+          ],
+          "note": "報告所列歷史平均毛利率，為毛利占營收比例。"
+        }
+      ],
+      "emphasis": [
+        "AI CCL 市場規模預估下修",
+        "高階材料升級",
+        "供應韌性",
+        "結構性短缺",
+        "AWS T4 的 M8+ 採用仍屬潛在機會"
+      ],
+      "date": "2026-12-10",
+      "broker": "GF Securities (Hong Kong) Brokerage Limited",
+      "report_type": "sector",
+      "title": "CCL：高階材料升級延續，毛利率擴張週期接近高峰",
+      "action": "sector",
+      "ticker": "",
+      "name": "",
+      "rating": "",
+      "target_price_old": null,
+      "target_price_new": null,
+      "push_reason": "AI 資本支出預期降溫、新平台遞延及加速器出貨下修，使券商將 2028 年 AI 銅箔基板市場規模預估下修至 136 億美元，仍年增 40%，但上游供給轉鬆及銅價回落可能壓縮毛利率擴張空間。",
+      "summary": [
+        "券商首選具 M8+ 量產及高階原料優勢的台光電，評等為買進，並將具垂直整合優勢、可能切入 AWS T4 的南亞列為首選之一，本期未提供兩家公司目標價或南亞評等。",
+        "AI 資本支出預期降溫、加速器出貨預估下修及新平台延遲，使 2026 至 2028 年 AI CCL 市場規模預估下修至 45 億、97 億及 136 億美元，分別年增 172%、116% 及 40%。",
+        "2027 年 E-glass 仍受織布機限制，Low-DK2 仍有結構性短缺，但 HVLP4 擴產快於預期，2028 年是否過剩取決於 HVLP5 驗證、量產及轉線進度。",
+        "高階材料升級仍能提高單機材料價值，但上游供給緩解與銅價回落可能削弱 CCL 廠的漲價能力，後續獲利差異將更取決於高階產品組合、穩定量產及供應韌性。",
+        "正文另點名 Kingboard 可能憑自有銅箔與玻纖布供應受惠，能否進一步切入高階 CCL 市場仍取決於高階銅箔及 M7+ 材料開發。"
+      ],
+      "key_points": [
+        "2026 年 12 月 7628、1080 布價分別高於人民幣 15.5、23.5 元／公尺，較 11 月分別增加人民幣 1.0、2.7 元／公尺，月增 7%、13%，漲勢較 2026 年第三季放緩。",
+        "7628 與 1080 可共用熔爐及同型織布機，玻璃熔液至成品布有效轉換率約為 85% 與 40%，Toyota 單機月產量分別約 2 萬及 1.2 萬公尺；券商估在目前電子玻纖紗產量下，1080 用紗占比每增加 10 個百分點約多需 1,500 台織布機。",
+        "Toyota 織布機年產能約 2,400 台，券商預期 2027 年增至 3,600 台；E-glass 模型假設新增織布機有 50% 投入 E-glass，悲觀、基準、樂觀情境下 2027／2028 年供需缺口分別為 17%／19%、13%／13%、11%／1%。",
+        "Low-DK2 供需缺口由圖示 2026 年底的 45% 降至 2027 年預估 32% 與 2028 年約 6%，後者有賴 Q-glass 及無玻纖布 CCL 方案降低需求壓力；具成熟製程供應商的 Low-DK2 產品毛利率已超過 70%。",
+        "HVLP4 全球產能表列 2026／2027／2028 年約 1,325／3,315／4,850 噸／月；其中 Defu 與 Tongguan 的 2027 年預估產能分別為 1,000 與 400 噸／月，帶動 HVLP4 缺口由 2026 年預估 28% 收窄至 2027 年預估 10%。",
+        "HVLP4 模型在 2028 年顯示負 14% 供需缺口，即潛在過剩；若 HVLP5 通過客戶驗證，券商估 2028 年需求約 450 噸／月，相當於約 640 噸／月的 HVLP4 產能，初期轉線有效產能損失估約 30%。",
+        "HVLP4 在 2026 年經歷三輪漲價，一線供應商加工費已超過 30 美元，原文未註明計價分母；Mitsui 於 2026 年 11 月宣布 HVLP 產品再漲 15%，券商預期其他業者可能於 2026 年底至 2027 年初跟進，2027 年後續漲價空間有限。",
+        "Prismark 指出原料約占 CCL 製造成本 90%，其中銅箔、樹脂與玻纖布分別占製造成本 42%、26% 與 19%；2025 年第二季至 2026 年第三季，報告所列 CCL 廠平均毛利率由 19% 升至 40%，PCB 廠則由 30% 升至 35%。",
+        "LME 銅價 2026 年 10 月底為每噸 14,675 美元、較年初上漲 17%，11 月降至每噸 12,173 美元、月減 17.0%，為報告所稱 15 年來最大單月跌幅。",
+        "券商預估 2027／2028 年 GPGPU 出貨由 1,400 萬增至 1,510 萬顆，2028 年年增 8%；ASIC 由 1,410 萬降至 1,320 萬顆，2028 年年減 7%。",
+        "券商預期 M8.5+ 於 2027 年成為主要次世代 AI 加速器平台的主流規格，自 2027 年下半年起再向 PTFE、HC 與 M10 等材料演進，個別設計仍取決於驗證及量產良率。",
+        "依券商訪查，台光電已取得整體市場約 70% 的關鍵高階上游原料供應，報告未逐項列出原料種類與分母；南亞 M7 已開始獲 ASIC 客戶採用，AWS T4 的 M8+ 採用仍屬潛在機會。"
+      ],
+      "beneficiaries": [
+        {
+          "ticker": "2383",
+          "name": "台光電",
+          "reason": "本期首選，既有 M8+ 量產能力及高階原料取得優勢可支援穩定交貨與議價；券商認為，隨規格提高且合格上游供應商仍集中，供應優勢將更重要。"
+        },
+        {
+          "ticker": "1303",
+          "name": "南亞",
+          "reason": "本期首選之一，自有銅箔及玻纖布有助於穩定供料，M7 已開始獲 ASIC 客戶採用；M8+ 若獲 AWS T4 採用，可延伸高階平台機會，目前仍屬潛在採用。"
+        },
+        {
+          "ticker": "",
+          "name": "Kingboard",
+          "reason": "正文點名的潛在受惠者，自有銅箔與玻纖布符合客戶對穩定供料的需求；若高階 HVLP 銅箔升級與 M7+ CCL 開發順利，有望成為高階市場的新競爭者。"
+        }
+      ],
+      "risks": [
+        "AI 需求放緩與資本支出預期進一步下修，可能影響加速器出貨、CCL 需求及銅價；訪查並顯示新世代 GPU 與 ASIC 平台已有程度不一的延遲。",
+        "地緣政治風險與產業競爭。",
+        "上游供給緩解與銅價回落可能降低 CCL 廠議價能力，使毛利率擴張接近高峰。",
+        "HVLP5 客戶驗證、量產導入與轉線良率左右 2028 年 HVLP4 是否過剩；高階 CCL 的原料穩定性與製程一致性亦會影響商業量產良率。",
+        "中國大陸織布機商用時間與良率尚有不確定性，且新增設備也須分配給高階布種，E-glass 的供給改善取決於實際可用設備。"
+      ],
+      "forecast_changes": [
+        "券商下修 AI 加速器出貨預估，調整以 2028 年為主，前次出貨數字未揭露。",
+        "券商下修 2026／2027／2028 年 AI CCL 市場規模預估至 45 億／97 億／136 億美元，分別較前一年成長 172%／116%／40%，前次市場規模預估未揭露。",
+        "因第二梯隊擴產快於前次預期，券商將 2027 年 HVLP4 全球產能展望更新至約 3,300 噸／月，估當年供需缺口收窄至 10%，並提出 2028 年可能過剩；前次同口徑數字未揭露。"
+      ],
+      "detail": "AI 加速器出貨修正與材料價值\nAI 資本支出預期降溫，加上新世代 GPU 與 ASIC 平台在訪查中出現程度不一的延遲，促使券商下修出貨與 AI CCL 市場規模，出貨修正以 2028 年最明顯。2028 年 GPGPU 總出貨仍增長，ASIC 總出貨則轉為下滑，規格升級對維持 CCL 需求的重要性因而提高。\n\nE-glass 共用製程與織布機瓶頸\n7628 與 1080 可透過更換漏板調整產出，兩種布的供需因共用設備而大致連動；1080 轉換率與單機織造效率較低，產品組合轉薄仍會加重織布機需求。報告認為龍頭可能藉節制漲幅降低新進者擴產意願，玻璃熔爐本身的資本支出與投產時間也形成門檻。Toyota 規劃擴產，但設備同時用於 Low-DK 及 Low-CTE。Jushi 與 KB 尚未在 E-glass 採用中國大陸織布機，券商僅在樂觀情境假設這類設備最快於 2027 年下半年可商用於 7628，並於 2028 年逐步解壓；技術差距主要在引緯、能效、加工精度和良率。\n\nLow-DK2 從初期備料走向主流平台\nLow-DK2 的 Dk、Df 表現優於 Low-DK1，鑽孔良率及量產可行性較 Q-glass 有利。Nvidia Rubin、Google TPU v8 等平台拉動 2026 年下半年需求，2027 年主流平台擴大採用，使供應商擴產後仍難填補缺口。若 2028 年無玻纖布方案擴大使用，且次世代 M9／M10 平台增加 Q-glass，缺口才會進一步縮小；供需較 2026 年下半年改善也限制 Low-DK2 的漲價速度。\n\nHVLP4 擴產、HVLP5 轉線與加工費\nRubin 的運算板、交換板及中板、AWS T3 的運算底板與交換板，以及 Google V7 交換板和 V8 各板，支撐 HVLP4 需求。第二梯隊擴產及自製表面處理設備進展，降低對交期較長的 Toyo-Mifune 與 New Long 設備依賴，表面粗糙度控制依然是製程關鍵。Defu 九江廠規劃混用自製和外購設備，管理層稱兩者良率無顯著差異；Co-Tech 馬來西亞廠預計以自製設備為主，原文明列將全數使用自製表面處理設備。現階段受評估的 M10 與 PTFE 樣品仍多用 HVLP4，Mitsui 和 Co-Tech 等僅送交 HVLP5 樣品驗證；若 2028 年 Feynman 正交中板或次世代太空伺服器等專案率先量產採用，轉線可能吸收部分 HVLP4 供給。\n\n原料成本轉嫁與毛利率週期\n原料短缺時，CCL 廠賣價漲幅可高於原料成本升幅，因此本輪平均毛利率的上升幅度高於 PCB 廠。券商認為，2026 年 11 月銅價大跌反映市場重新評估 AI 基礎設施投資及新增銅需求。隨著 HVLP4 擴產、玻纖布設備瓶頸可能鬆動及銅價承壓，靠原料通膨帶動的漲價空間縮小。\n\n次世代基板規格與量產條件\nGPU 與 ASIC 逐步採用以 HVLP4 加 Low-DK2 為代表的 M8.5+。VR300 NVL576 交換板、Kessel 中板及 Feynman 正交中板仍在評估各自的 PTFE、M9 或 M10 組合，部分方案可去除玻纖布。台燿、聯茂及其他同業的高階產品各處不同開發、驗證或量產階段；穩定量產需要低介電玻纖布、低傳輸損耗銅箔、填料與配方知識、含浸至壓合的製程控制，以及批次間 Dk、Df 一致性。\n\n供應韌性與公司觀點\n2026 年的原料短缺使客戶將供料穩定與準時交貨納入高階材料選擇。台光電憑高階原料取得、量產能力及客戶關係取得首選地位；南亞自有銅箔及玻纖布、有 ASIC 客戶開始採用其 M7，AWS T4 的 M8+ 仍待採用確認。正文另點名 Kingboard 可能受惠於垂直整合，與南亞同樣需持續推進高階 HVLP 與 M7+ 開發。主要風險包括 AI 需求降溫、地緣政治與競爭；設備商用、客戶驗證及量產良率亦會改變供需情境。",
+      "research_sections": [
+        {
+          "heading": "加速器出貨下修與市場規模放緩",
+          "paragraphs": [
+            "券商因 AI 資本支出預期下修及新 GPU、ASIC 平台出現不同程度的延遲，下修 AI 加速器出貨預估，尤以 2028 年為主。2026 至 2028 年 AI CCL 市場規模新估為 45 億、97 億、136 億美元，分別年增 172%、116%、40%。2028 年 GPGPU 出貨預估為 1,510 萬顆、年增 8%，ASIC 預估為 1,320 萬顆、年減 7%，使規格升級對材料價值成長更為重要。"
+          ]
+        },
+        {
+          "heading": "E-glass 製程共用與織布機情境",
+          "paragraphs": [
+            "7628 與 1080 可共用熔爐與同型織布機，供需大致連動；前者由熔液至成品布的有效轉換率約 85%、Toyota 單機月產約 2 萬公尺，後者分別約 40% 與 1.2 萬公尺。以目前電子玻纖紗產量估算，1080 用紗占比每提高 10 個百分點約需增加 1,500 台織布機。2026 年 12 月兩者仍分別月漲 7% 與 13%，但較第三季漲勢趨緩。",
+            "Toyota 織布機年產能預期從約 2,400 台增至 2027 年的 3,600 台，新增設備亦需供高階布種使用。2027／2028 年悲觀、基準與樂觀缺口分別為 17%／19%、13%／13%、11%／1%；樂觀結果須 Toyota 提產且中國大陸機種商用，券商認為最快於 2027 年下半年用於 7628。Jushi 與 KB 目前尚未導入這類設備。"
+          ]
+        },
+        {
+          "heading": "Low-DK2 需求與替代方案",
+          "paragraphs": [
+            "Low-DK2 的介電表現較 Low-DK1 有利，鑽孔與量產可行性較 Q-glass 佳；Rubin 與 TPU v8 等推動 2026 年下半年需求，2027 年需求擴及更多主流平台。報告圖示缺口由 2026 年底 45% 降至 2027 年預估 32%，若 2028 年次世代平台增加 Q-glass 與無玻纖布方案，缺口可降至約 6%。供需改善也可能放慢漲價速度，已有成熟製程的供應商該產品毛利率超過 70%。"
+          ]
+        },
+        {
+          "heading": "HVLP4 擴產與 HVLP5 量產變數",
+          "paragraphs": [
+            "HVLP4 應用擴及 Rubin、AWS T3 與 Google V7／V8 板件，2026 年已三度漲價。第二梯隊擴產及自製表面處理設備進展使 2027 年產能估達 3,315 噸／月，缺口由 2026 年預估 28% 降至 10%。Mitsui 在 2026 年 11 月宣布 HVLP 產品再漲 15%，券商預期同業可能於 2026 年底至 2027 年初跟進，2027 年後續漲價空間有限。",
+            "M10 與 PTFE 送評樣品目前仍多使用 HVLP4。2028 年若 HVLP5 驗證成功並進入先進專案，需求估約 450 噸／月，相當於約 640 噸／月的 HVLP4 產能；初期轉線有效產能損失估約 30%，因此 2028 年 HVLP4 潛在過剩程度仍取決於驗證與轉線。"
+          ]
+        },
+        {
+          "heading": "原料議價週期與高階材料升級",
+          "paragraphs": [
+            "上游短缺曾讓 CCL 廠漲價幅度超過成本增加，報告所列平均毛利率由 2025 年第二季 19% 升至 2026 年第三季 40%，同期間 PCB 廠由 30% 升至 35%。2026 年 11 月 LME 銅價月跌 17.0% 至每噸 12,173 美元；券商認為，銅價回落及玻纖布、銅箔供應改善可能削弱成本帶動的議價能力。",
+            "券商預期 2027 年 M8.5+ 成為主要次世代平台的主流規格，2027 年下半年起朝 PTFE、HC 與 M10 等方案發展。VR300 NVL576 交換板、Kessel 中板及 Feynman 正交中板仍有多種材料組合在驗證；供料、配方、含浸與壓合、介電特性一致性共同決定能否穩定量產。"
+          ]
+        },
+        {
+          "heading": "供應韌性、首選與風險",
+          "paragraphs": [
+            "客戶在 2026 年原料短缺後更重視供料穩定。台光電為買進評等首選，券商訪查稱其已取得整體市場約 70% 的關鍵高階上游原料供應。南亞同列首選，具自有銅箔和玻纖布，M7 已開始獲 ASIC 客戶採用，M8+ 進入 AWS T4 仍屬潛在機會。正文另點名 Kingboard 可能透過垂直整合受惠，切入高階 CCL 仍取決於產品開發。",
+            "風險包括 AI 需求放緩、地緣政治及競爭。織布設備商用、HVLP5 驗證及製程良率會改變供需情境，上游供應改善與銅價回落則可能壓抑 CCL 毛利率。"
+          ]
+        }
+      ],
+      "industry_sections": [
+        {
+          "heading": "AI CCL 市場規模下修，材料規格仍支撐單機價值",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "券商下修 AI 加速器出貨及 AI CCL 市場規模，主要受 AI 資本支出預期降溫與新一代 GPU、ASIC 平台遞延影響，出貨修正以 2028 年最明顯。2028 年 ASIC 總量轉為年減，GPGPU 增速也放緩，材料規格升級對維持成長更為重要。"
+            },
+            {
+              "type": "table",
+              "title": "AI CCL 市場規模與加速器出貨",
+              "headers": [
+                "指標",
+                "2025 年",
+                "2026 年預估",
+                "2027 年預估",
+                "2028 年預估"
+              ],
+              "rows": [
+                [
+                  "AI CCL 市場規模（億美元）",
+                  null,
+                  45,
+                  97,
+                  136
+                ],
+                [
+                  "AI CCL 市場規模年增率（%）",
+                  null,
+                  172,
+                  116,
+                  40
+                ],
+                [
+                  "GPGPU 出貨（百萬顆）",
+                  7.5,
+                  10.2,
+                  14.0,
+                  15.1
+                ],
+                [
+                  "ASIC 出貨（百萬顆）",
+                  3.6,
+                  7.8,
+                  14.1,
+                  13.2
+                ]
+              ],
+              "note": "圖 11 的 2025 年出貨為歷史欄，之後為券商預估；空值為原文未提供。2028 年 GPGPU 與 ASIC 分別年增 8% 與年減 7%。"
+            }
+          ]
+        },
+        {
+          "heading": "E-glass 供給受織布機約束，1080 布占比會加重負荷",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "2026 年 12 月 7628 與 1080 布分別高於人民幣 15.5 與 23.5 元／公尺，較前月增加 7% 與 13%，漲勢較第三季放緩。券商認為龍頭可能以節制漲價降低新進者擴產意願；8 萬噸級玻璃熔爐約需人民幣 20 億元與 1 至 1.5 年建成投產。除 Jushi、KB 外，報告列出 MD Tech 與 Tianhao 已宣布擴產，多數新增產能預期至 2028 年才上線。"
+            },
+            {
+              "type": "paragraph",
+              "text": "兩種布可共用熔爐與織布機，藉更換漏板切換產品，供需因而大致連動。7628 的熔液至成品布有效轉換率約 85%，Toyota 單機月產約 2 萬公尺；1080 分別約 40% 及 1.2 萬公尺。券商估目前紗產量下 1080 用紗占比每增加 10 個百分點，約多需 1,500 台織布機。跨頁情境表的產量與設備需求未採用，因其與正文的邊際增量敘述口徑無法確認。"
+            },
+            {
+              "type": "table",
+              "title": "E-glass 供需缺口情境",
+              "headers": [
+                "情境",
+                "設備前提",
+                "2027 年預估缺口",
+                "2028 年預估缺口"
+              ],
+              "rows": [
+                [
+                  "悲觀",
+                  "Toyota 每月 200 台，中國大陸設備未商用",
+                  "17%",
+                  "19%"
+                ],
+                [
+                  "基準",
+                  "Toyota 每月 300 台，中國大陸設備未商用",
+                  "13%",
+                  "13%"
+                ],
+                [
+                  "樂觀",
+                  "Toyota 每月 300 台，中國大陸設備突破並商用",
+                  "11%",
+                  "1%"
+                ]
+              ],
+              "note": "2026 年模型參考缺口為 15%；圖 4 假設 G75／D450 紗占比 90%／10%，7628／1080 布占比 82.2%／17.8%，新增織布機有 50% 用於 E-glass。"
+            },
+            {
+              "type": "paragraph",
+              "text": "Toyota 織布機年產能約 2,400 台，2027 年預期增至 3,600 台，但 Low-DK、Low-CTE 布也會占用設備。Jushi、KB 尚未導入中國大陸設備；券商稱 Rifa、Taitan 進度相對領先，相關業者在引緯、能效、加工精度與良率仍落後 Toyota 約 1 至 2 年，樂觀情境下才有機會於 2027 年下半年用於 7628 商業生產。"
+            }
+          ]
+        },
+        {
+          "heading": "Low-DK2 在 2027 年仍緊，2028 年依替代材料減壓",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Low-DK2 兼有較 Low-DK1 更佳的 Dk、Df 及較 Q-glass 有利的鑽孔與量產條件。Rubin 與 TPU v8 等平台在 2026 年下半年帶動需求，2027 年主流平台普及使供應商增產後仍可能短缺。圖示缺口由 2026 年底 45% 降至 2027 年預估 32%；若 2028 年無玻纖布方案與 M9／M10 的 Q-glass 使用擴大，缺口可降至約 6%。供給改善預期令漲勢減緩，既有成熟供應商的產品毛利率已超過 70%。"
+            }
+          ]
+        },
+        {
+          "heading": "自製設備加快 HVLP4 擴產，轉線影響 2028 年供需",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Rubin 運算、交換與中板、AWS T3 運算底板及交換板、Google V7 交換板及 V8 各板帶動 HVLP4 採用，2026 年共三輪漲價，一線廠加工費已超過 30 美元，原文未列計價分母。Mitsui 於 2026 年 11 月宣布 HVLP 產品再漲 15%，券商預期同業可能在 2026 年底至 2027 年初跟進，後續漲幅受供給改善限制。"
+            },
+            {
+              "type": "paragraph",
+              "text": "具穩定 HVLP4 量產能力的業者包括 Mitsui、Fukuda、Furukawa、Co-Tech、Tongguan、Defu 與 Circuit Foil Luxembourg。圖 8 合計產能為 2026 年 1,325 噸／月、2027 年預估 3,315 噸／月與 2028 年預估 4,850 噸／月。2027 年 Defu 與 Tongguan 分別估達 1,000 與 400 噸／月，擴產快於券商前次預期。"
+            },
+            {
+              "type": "paragraph",
+              "text": "表面處理設備用於控制銅箔粗糙度，自製設備可降低對交期較長的 Toyo-Mifune、New Long 的依賴。Defu 九江廠規劃年產能 5 萬噸，預計 2027 年投產並混用自製及外購設備，管理層稱良率無顯著差異；Co-Tech 馬來西亞廠規劃年產能 3 萬噸，預計 2028 年底投產並全數使用自製表面處理設備。這兩個數字是廠區年產能。"
+            },
+            {
+              "type": "paragraph",
+              "text": "券商模型的 HVLP4 缺口由 2026 年 28% 縮至 2027 年 10%，2028 年圖示為負 14%，但部分供給可能轉向 HVLP5。現有 M10、PTFE 送評樣品多用 HVLP4，Mitsui、Co-Tech 等已送交 HVLP5 樣品，商業量產仍待驗證。若 Feynman 正交中板或次世代太空伺服器等專案率先採用，2028 年 HVLP5 需求估約 450 噸／月，相當於約 640 噸／月 HVLP4 產能，初期轉線有效產能損失估約 30%。"
+            }
+          ]
+        },
+        {
+          "heading": "原料通膨減速，CCL 毛利率循環接近高峰",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Prismark 估原料約占 CCL 製造成本 90%，銅箔、樹脂與玻纖布分別占製造成本 42%、26%、19%。原料短缺期間，CCL 廠賣價上漲幅度可超過成本增幅，報告所列 CCL 廠平均毛利率由 2025 年第二季 19% 升至 2026 年第三季 40%，同期 PCB 廠由 30% 升至 35%。"
+            },
+            {
+              "type": "paragraph",
+              "text": "LME 銅價於 2026 年 10 月底達每噸 14,675 美元，較年初上漲 17%；11 月跌至每噸 12,173 美元，月跌 17.0%。券商認為 AI 投資預期對銅價影響增加，若基礎設施支出預期再下修，疊加銅箔擴產與玻纖布瓶頸可能鬆動，CCL 廠議價力與毛利率擴張空間將承壓。"
+            }
+          ]
+        },
+        {
+          "heading": "M8.5+ 普及，PTFE、HC、M10 推進驗證",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "券商預期 HVLP4 搭配 Low-DK2 的 M8.5+ 在 2027 年成為主要新平台主流，2027 年下半年起逐步導入更進階材料。圖 12 將 Nvidia 平台的每 GPU CCL 價值列為 GB300 145 美元、VR200 250 美元、VR300 350 美元、VR300 NVL576 約 500 美元、Feynman 約 1,000 美元，後兩者仍涉及驗證中方案。"
+            },
+            {
+              "type": "table",
+              "title": "次世代板件驗證方案",
+              "headers": [
+                "專案",
+                "板件",
+                "報告列示方案"
+              ],
+              "rows": [
+                [
+                  "VR300 NVL576",
+                  "交換板",
+                  "PTFE＋M8.5／M9、PTFE＋ABF、M9 core＋M9；均為無玻纖布方案"
+                ],
+                [
+                  "Kessel",
+                  "中板",
+                  "PTFE＋M9、M10、M9"
+                ],
+                [
+                  "Feynman",
+                  "正交中板",
+                  "PTFE＋M8.5、PTFE＋M9"
+                ]
+              ],
+              "note": "各列為驗證中的並列方案，最終選型與量產待確認。"
+            },
+            {
+              "type": "paragraph",
+              "text": "高階 CCL 量產仰賴低介電玻纖布、低傳輸損耗銅箔、填料配方、含浸至壓合流程與 Dk、Df 的一致性。競爭比較中，台光電 M10 在驗證；台燿 M9 處商業化階段而量產未確認，M10 及 PTFE 仍開發或驗證；聯茂 M9 通過驗證但待放量，M10 在驗證。Doosan 的 M9 量產未確認，Panasonic 已展示 M9，SY Tech 的 M9 據報已量產而 HC 型 M10 與 PTFE 仍在驗證，南亞 M9、M10 也在驗證。"
+            }
+          ]
+        },
+        {
+          "heading": "供應穩定性提高首選門檻",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "客戶經歷 2026 年短缺後更重視原料供應與交期。台光電具 M8+ 量產能力，依券商訪查已取得整體市場約 70% 的關鍵高階上游原料供應，客戶關係也使原料商更願意建立穩定合作，本期列為買進首選。"
+            },
+            {
+              "type": "paragraph",
+              "text": "南亞同列首選，自有銅箔與玻纖布，且 M7 已開始獲 ASIC 客戶採用；AWS T4 的 M8+ 採用仍待確認。Kingboard 亦因垂直整合被正文點名可能受惠，與南亞均需繼續推進高階 HVLP 及 M7+ 材料開發才能擴大高階競爭力。"
+            },
+            {
+              "type": "paragraph",
+              "text": "報告列出 AI 需求放緩、地緣政治及競爭風險。平台遞延可能壓抑出貨，織布機商用進度與 HVLP5 驗證會改變短缺或過剩程度，原料降價及供給改善亦可能縮小 CCL 廠的成本轉嫁空間。"
+            }
+          ]
+        }
+      ],
+      "ai_layout_version": "ai-directed-v2",
+      "ai_processed_at": "2026-12-11T16:05+08:00",
+      "quarterly_eps": [],
+      "financial_forecasts": [
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 4.5,
+          "unit": "US$bn",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "AI CCL 市場",
+          "evidence": "We revise down our AI CCL TAM forecast to US$4.5bn/9.7bn/13.6bn in 2026E/27E/28E, representing YoY growth of 172%/116%/40%, respectively.",
+          "metric_name": "AI CCL TAM"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 9.7,
+          "unit": "US$bn",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "AI CCL 市場",
+          "evidence": "We revise down our AI CCL TAM forecast to US$4.5bn/9.7bn/13.6bn in 2026E/27E/28E, representing YoY growth of 172%/116%/40%, respectively.",
+          "metric_name": "AI CCL TAM"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 13.6,
+          "unit": "US$bn",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "AI CCL 市場",
+          "evidence": "We revise down our AI CCL TAM forecast to US$4.5bn/9.7bn/13.6bn in 2026E/27E/28E, representing YoY growth of 172%/116%/40%, respectively.",
+          "metric_name": "AI CCL TAM"
+        },
+        {
+          "period": "2025",
+          "metric": "other",
+          "value": 7.5,
+          "unit": "mn units",
+          "type": "actual",
+          "source": "broker",
+          "scope": "GPGPU 總出貨",
+          "evidence": "Total                                       7.5    10.2        14.0             15.1",
+          "metric_name": "AI Accelerator Shipment"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 10.2,
+          "unit": "mn units",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "GPGPU 總出貨",
+          "evidence": "Total                                       7.5    10.2        14.0             15.1",
+          "metric_name": "AI Accelerator Shipment"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 14.0,
+          "unit": "mn units",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "GPGPU 總出貨",
+          "evidence": "Total                                       7.5    10.2        14.0             15.1",
+          "metric_name": "AI Accelerator Shipment"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 15.1,
+          "unit": "mn units",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "GPGPU 總出貨",
+          "evidence": "Total                                       7.5    10.2        14.0             15.1",
+          "metric_name": "AI Accelerator Shipment"
+        },
+        {
+          "period": "2025",
+          "metric": "other",
+          "value": 3.6,
+          "unit": "mn units",
+          "type": "actual",
+          "source": "broker",
+          "scope": "ASIC 總出貨",
+          "evidence": "Total                                       3.6     7.8        14.1             13.2",
+          "metric_name": "AI Accelerator Shipment"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 7.8,
+          "unit": "mn units",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "ASIC 總出貨",
+          "evidence": "Total                                       3.6     7.8        14.1             13.2",
+          "metric_name": "AI Accelerator Shipment"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 14.1,
+          "unit": "mn units",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "ASIC 總出貨",
+          "evidence": "Total                                       3.6     7.8        14.1             13.2",
+          "metric_name": "AI Accelerator Shipment"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 13.2,
+          "unit": "mn units",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "ASIC 總出貨",
+          "evidence": "Total                                       3.6     7.8        14.1             13.2",
+          "metric_name": "AI Accelerator Shipment"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 1325.0,
+          "unit": "ton/m",
+          "type": "actual",
+          "source": "broker",
+          "scope": "主要高階銅箔業者合計，報告當年估計",
+          "evidence": "Total Capacity                      1325        3315                   4850",
+          "metric_name": "High-end Copper Foil Total Capacity"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 3315.0,
+          "unit": "ton/m",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "主要高階銅箔業者合計",
+          "evidence": "Total Capacity                      1325        3315                   4850",
+          "metric_name": "High-end Copper Foil Total Capacity"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 4850.0,
+          "unit": "ton/m",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "主要高階銅箔業者合計",
+          "evidence": "Total Capacity                      1325        3315                   4850",
+          "metric_name": "High-end Copper Foil Total Capacity"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 1000.0,
+          "unit": "ton/m",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Defu 高階銅箔",
+          "evidence": "Defu                         150         1000                   1500",
+          "metric_name": "High-end Copper Foil Capacity"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 1500.0,
+          "unit": "ton/m",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Defu 高階銅箔",
+          "evidence": "Defu                         150         1000                   1500",
+          "metric_name": "High-end Copper Foil Capacity"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 400.0,
+          "unit": "ton/m",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Tongguan 高階銅箔",
+          "evidence": "Tongguan                          75         400                    1000",
+          "metric_name": "High-end Copper Foil Capacity"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 1000.0,
+          "unit": "ton/m",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Tongguan 高階銅箔",
+          "evidence": "Tongguan                          75         400                    1000",
+          "metric_name": "High-end Copper Foil Capacity"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 1000.0,
+          "unit": "ton/m",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Mitsui 高階銅箔",
+          "evidence": "Mitsui                        550         1000                   1200",
+          "metric_name": "High-end Copper Foil Capacity"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 1200.0,
+          "unit": "ton/m",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Mitsui 高階銅箔",
+          "evidence": "Mitsui                        550         1000                   1200",
+          "metric_name": "High-end Copper Foil Capacity"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 315.0,
+          "unit": "ton/m",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Co-Tech 高階銅箔",
+          "evidence": "Co-Tech                         100         315                    550",
+          "metric_name": "High-end Copper Foil Capacity"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 550.0,
+          "unit": "ton/m",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Co-Tech 高階銅箔",
+          "evidence": "Co-Tech                         100         315                    550",
+          "metric_name": "High-end Copper Foil Capacity"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 50.0,
+          "unit": "kt／年",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Defu 九江廠",
+          "evidence": "Defu's new Jiujiang facility (annual capacity of 50kt, scheduled to come online in 2027)",
+          "metric_name": "annual capacity"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 30.0,
+          "unit": "kt／年",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Co-Tech 馬來西亞廠",
+          "evidence": "Co-Tech's new Malaysia facility (annual capacity of 30kt, scheduled to come online in late 2028)",
+          "metric_name": "annual capacity"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 450.0,
+          "unit": "tons/month",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球 HVLP5，假設客戶驗證成功",
+          "evidence": "Assuming successful customer qualification, we estimate HVLP5 demand could reach ~450 tons/month in 2028",
+          "metric_name": "HVLP5 demand"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 640.0,
+          "unit": "tons/month",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球 HVLP4，假設 HVLP5 客戶驗證成功的等效產能",
+          "evidence": "HVLP5 demand could reach ~450 tons/month in 2028 (equivalent to around 640 tons/month of HVLP4 capacity).",
+          "metric_name": "HVLP4 capacity equivalent"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 28.0,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球 HVLP4 供需缺口",
+          "evidence": "we now expect the supply shortage to narrow significantly from 28% in 2026 to 10% in 2027, with the market potentially moving into oversupply in 2028.",
+          "metric_name": "HVLP4 supply shortage"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 10.0,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球 HVLP4 供需缺口",
+          "evidence": "we now expect the supply shortage to narrow significantly from 28% in 2026 to 10% in 2027, with the market potentially moving into oversupply in 2028.",
+          "metric_name": "HVLP4 supply shortage"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 32.0,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Low-DK2 布市場",
+          "evidence": "we estimate the supply-demand gap for Low-DK2 cloth will remain elevated at approximately 32% in 2027.",
+          "metric_name": "Low-DK2 supply-demand gap"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 6.0,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Low-DK2 布市場，假設替代材料採用增加",
+          "evidence": "we expect the gap to narrow significantly to around 6% in 2028, as glass-free CCL designs gain traction",
+          "metric_name": "Low-DK2 supply-demand gap"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 2400.0,
+          "unit": "台／年",
+          "type": "actual",
+          "source": "broker",
+          "scope": "Toyota 織布機",
+          "evidence": "Toyota currently has annual weaving machine production capacity of approximately 2,400 units, which is expected to increase to 3,600 units next year.",
+          "metric_name": "annual weaving machine production capacity"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 3600.0,
+          "unit": "台／年",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Toyota 織布機",
+          "evidence": "Toyota currently has annual weaving machine production capacity of approximately 2,400 units, which is expected to increase to 3,600 units next year.",
+          "metric_name": "annual weaving machine production capacity"
+        },
+        {
+          "period": "2025-Q2",
+          "metric": "gross_margin",
+          "value": 19.0,
+          "unit": "%",
+          "type": "actual",
+          "source": "broker",
+          "scope": "CCL 廠平均",
+          "evidence": "CCL manufacturers' average gross margin has increased from 19% in 2Q25 to 40% in 3Q26."
+        },
+        {
+          "period": "2026-Q3",
+          "metric": "gross_margin",
+          "value": 40.0,
+          "unit": "%",
+          "type": "actual",
+          "source": "broker",
+          "scope": "CCL 廠平均",
+          "evidence": "CCL manufacturers' average gross margin has increased from 19% in 2Q25 to 40% in 3Q26."
+        },
+        {
+          "period": "2025-Q2",
+          "metric": "gross_margin",
+          "value": 30.0,
+          "unit": "%",
+          "type": "actual",
+          "source": "broker",
+          "scope": "PCB 廠平均",
+          "evidence": "PCB manufacturers' average gross margin improved by only 5ppts over the same period, from 30% to 35%."
+        },
+        {
+          "period": "2026-Q3",
+          "metric": "gross_margin",
+          "value": 35.0,
+          "unit": "%",
+          "type": "actual",
+          "source": "broker",
+          "scope": "PCB 廠平均",
+          "evidence": "PCB manufacturers' average gross margin improved by only 5ppts over the same period, from 30% to 35%."
+        }
+      ],
+      "recommendation_headlines": [
+        "台光電為本期首選，評等為買進，具備成熟的 M8+ 量產能力及高階原料取得優勢。",
+        "南亞為本期首選之一，垂直整合有助於供料穩定，M8+ 有望切入 AWS T4，仍屬潛在機會。"
+      ],
+      "stock_views": [
+        {
+          "ticker": "2383",
+          "name": "台光電",
+          "rating": "買進",
+          "action": "none",
+          "target_price_old": null,
+          "target_price_new": null
+        },
+        {
+          "ticker": "1303",
+          "name": "南亞",
+          "rating": "",
+          "action": "none",
+          "target_price_old": null,
+          "target_price_new": null
+        },
+        {
+          "ticker": "",
+          "name": "Kingboard",
+          "rating": "",
+          "action": "none",
+          "target_price_old": null,
+          "target_price_new": null
+        }
+      ],
+      "implied_upside_pct": null,
+      "upside_basis": null,
+      "reference_close": null,
+      "validation_status": "verified",
+      "audit_version": "codex-structural-v1",
+      "id": "1sCneliZjVXK-_ChznlYEHGDGUCzoO6Sg",
+      "source_fingerprint": "4ae52c4dd26d6d7bdbdb182728947b3c",
+      "status": "ready",
+      "group_date": "2026-12-11",
+      "source_name": "GF-CCL Outlook.pdf",
+      "source_url": "https://drive.google.com/file/d/1sCneliZjVXK-_ChznlYEHGDGUCzoO6Sg/view",
+      "provider": "codex-plan"
+    },
+    {
+      "visualizations": [
+        {
+          "type": "line",
           "title": "11月創新高個股的月營收走勢",
           "labels": [
             "2026年6月",
