@@ -5,9 +5,9 @@ import numpy as np, pandas as pd
 from model import build, with_score
 
 
-def rule_model(D, master, mom_top=0.3, cl_n=20):
+def rule_model(D, master, mom_top=0.3, cl_n=20, pool_mode="all"):
     from factor_screen import F, pool, C, H, L, adj
-    base = build(D, "all", master, 1)
+    base = build(D, pool_mode, master, 1)
     P = lambda x: x.where(pool).rank(axis=1, pct=True)
     a = adj.ffill(limit=5)
     jump = (a / a.shift(1) - 1).abs().gt(0.22).astype(float).rolling(20, min_periods=1).max().gt(0)

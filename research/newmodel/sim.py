@@ -65,6 +65,8 @@ def simulate(D, M, p, start="2019-01-02", end="2022-12-30", record=False):
     nav = []; trades = []; calls = 0; min_maint = 9.9; daily = []
     costs = dict(fee=0.0, tax=0.0, interest=0.0); sold_gross = {}; gross_days = {}
     last_day = None; L_order = {}
+    fin = np.isfinite(C); last_px = np.where(fin.any(0), len(C) - 1 - np.argmax(fin[::-1], 0), -1)
+    last_px = np.where(last_px >= len(C) - 1, 10 ** 9, last_px)  # still trading at the end of the panel
 
     def mv(price_row=None):
         return sum(q["sh"] * q["mark"] for q in pos.values())
@@ -104,6 +106,9 @@ def simulate(D, M, p, start="2019-01-02", end="2022-12-30", record=False):
                 cash += old * c
                 q["sh"] = old * r + old * r * s
                 q["entry"] = q["entry"]; q["mark"] = q["mark"] * old / q["sh"]
+        # --- delisted / merged away (no more prices in the panel): close at the last traded price
+        for j in [j for j in pos if i > last_px[j]]:
+            sell(j, 1.0, i, "delist")
         # --- open: execute yesterday's orders
         prev_c = C[i - 1]
         for j, why in orders_sell:
