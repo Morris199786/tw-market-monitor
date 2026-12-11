@@ -1,0 +1,28 @@
+name: Export A short trades
+on:
+  push:
+    branches: [research/vcp2-short-overlay-20261211]
+    paths: ['.github/workflows/short-a-trades.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: short-reset3-pools
+          path: results
+          github-token: ${{ github.token }}
+          run-id: 48704820502
+      - run: |
+          python - <<'PY'
+          import csv
+          with open('results/trades.csv') as f:
+           rows=[r for r in csv.DictReader(f) if r['pool']=='D500_heat' and r['reentry']=='A_once' and r['entry']<'2023-01-01']
+          for model in ['10d','down_days','rebound_weak']:
+           print('MODEL',model)
+           for r in rows:
+            if r['model']==model:print(r['signal'],r['entry'],r['exit'],r['rank'],r['ticker'],r['net'],r['reason'])
+          PY
