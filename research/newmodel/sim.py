@@ -222,7 +222,7 @@ def simulate(D, M, p, start="2019-01-02", end="2022-12-30", record=False):
             g_rem = target; E_ref = E
         if E <= 0:
             E_ref = 0.0; continue
-        n_slots = int(min(p["n"], target // MIN_SLOT))
+        n_slots = int(min(p["n"], target // (p["min_slot_frac"] * eq if "min_slot_frac" in p else p.get("min_slot", MIN_SLOT))))
         if n_slots <= 0: continue
         slot = target / n_slots
         room = target + OVER * eq - g_rem
