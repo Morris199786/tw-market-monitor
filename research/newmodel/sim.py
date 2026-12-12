@@ -122,7 +122,7 @@ def simulate(D, M, p, start="2019-01-02", end="2022-12-30", record=False):
             frac = why[1] if isinstance(why, tuple) else 1.0
             reason = why[0] if isinstance(why, tuple) else why
             sell(j, frac, i, reason)
-            if reason in ("stop", "trend"): cool[j] = i + COOL
+            if reason in ("stop", "trend"): cool[j] = i + p.get("cool", COOL)
         for j, sh, limit, why in (orders_buy or []):
             o = O[i, j]
             if not np.isfinite(o): attempts[j] = attempts.get(j, 0) + 1; continue
@@ -131,7 +131,7 @@ def simulate(D, M, p, start="2019-01-02", end="2022-12-30", record=False):
             if not ok:
                 if record: trades.append(dict(date=d, ticker=D["ticks"][j], side="miss", shares=sh, price=o, gross=0, fee=0, tax=0, reason=why))
                 attempts[j] = attempts.get(j, 0) + 1
-                if attempts[j] >= RETRY: cool[j] = i + COOL; attempts[j] = 0
+                if attempts[j] >= RETRY: cool[j] = i + p.get("cool_miss", p.get("cool", COOL)); attempts[j] = 0
                 continue
             while sh > 0 and sh * o * (1 - FIN) + fee(sh * o) > cash: sh -= 1000
             if sh <= 0: continue
