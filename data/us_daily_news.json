@@ -1,6 +1,250 @@
 {
   "reports": [
     {
+      "date": "2026-12-12",
+      "session": "post",
+      "updated_at": "2026-12-12T01:48:42Z",
+      "events": [
+        {
+          "dedup_key": "2026-12-10-mu-auto-lpddr6",
+          "tickers": [
+            "MU",
+            "QCOM"
+          ],
+          "sector": "記憶體／車用AI",
+          "kind": "產品送樣",
+          "impact": "利多",
+          "title": "Micron率先送樣車規LPDDR6，頻寬較LPDDR5X高約80%",
+          "analysis": "美東12/10晚間Micron宣布首家出貨經驗證的車規LPDDR6樣品，採1γ製程，單腳位速率12.8Gb/s（LPDDR5X為9.6Gb/s）；以15顆封裝計，可用頻寬約2.05TB/s，較LPDDR5X約1.15TB/s高約80%。樣品提供給特定生態系夥伴做平台評估與開發，Qualcomm、Mobileye、MediaTek、Synopsys、Cadence、Altera、Axelera均在新聞稿中發表聲明。12/11股價收漲約6.6%。基本面：將車用ADAS與車內AI的高頻寬需求納入記憶體成長來源，延伸AI記憶體需求至資料中心以外；但目前僅為送樣，未公布量產時程、客戶訂單或營收貢獻，車用規模遠小於資料中心記憶體，短期財務影響有限。Micron將於12/17公布財報。",
+          "sources": [
+            {
+              "title": "12/10 Micron新聞稿",
+              "url": "https://finance.yahoo.com/technology/ai/articles/micron-first-ship-automotive-grade-020000100.html"
+            },
+            {
+              "title": "12/10 新聞稿全文（StockTitan）",
+              "url": "https://www.stocktitan.net/news/MU/micron-first-to-ship-automotive-grade-lpddr6-accelerating-ai-at-the-nzu3vybmb33l.html"
+            },
+            {
+              "title": "12/11 Motley Fool股價說明",
+              "url": "https://www.fool.com/investing/2026/12/11/why-micron-stock-was-up-today/"
+            }
+          ],
+          "charts": [
+            {
+              "type": "bar",
+              "orientation": "horizontal",
+              "title": "15顆封裝系統可用頻寬",
+              "unit": "TB/s",
+              "points": [
+                {
+                  "label": "LPDDR5X",
+                  "value": 1.15
+                },
+                {
+                  "label": "車規LPDDR6",
+                  "value": 2.05
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-11-meta-jpm-top-pick",
+          "tickers": [
+            "META"
+          ],
+          "sector": "CSP",
+          "kind": "券商研究",
+          "impact": "利多",
+          "title": "摩根大通將Meta列2027年網路首選，目標價775美元",
+          "analysis": "12/11摩根大通分析師Doug Anmuth將Meta與Alphabet、Amazon列為2027年三大網路首選，目標價775美元。理由：Facebook與Instagram參與度創新高，AI改善內容推薦、廣告投放與檢索；AI代理Muse於9月推出後註冊數逾1000萬，並登上歐盟27國iPhone免費App第一，預期約2027下半年起透過訂閱、交易抽成或成效計費變現；同時預期2027年為大型雲端業者整體自由現金流谷底，2028年起改善。Meta 2026年資本支出指引1350–1450億美元，接近2025年722億美元的兩倍，2027年計畫將於1月下旬公布。12/11股價收漲約6%至687.50美元。基本面：首選理由集中於廣告本業與AI變現時程，Muse尚未產生營收；高資本支出與負自由現金流預期至少延續數年，2027年資本支出規模仍是主要變數。另外，英國CMA已於12/9對Meta限制第三方AI代理使用WhatsApp展開反壟斷調查，並表示傾向先採臨時措施，要求恢復原有接入條件，為Muse推廣的監管風險。報導未說明目標價是否較前次調整。",
+          "sources": [
+            {
+              "title": "12/11 TipRanks",
+              "url": "https://www.tipranks.com/news/meta-stock-jumps-as-jpmorgan-names-it-a-top-internet-pick-for-2027-heres-why"
+            },
+            {
+              "title": "12/11 Yahoo Finance",
+              "url": "https://finance.yahoo.com/markets/stocks/articles/meta-soars-5-jpmorgan-top-194624497.html"
+            },
+            {
+              "title": "12/9 英國CMA公告",
+              "url": "https://gov.uk/government/news/cma-launches-investigation-into-meta-preventing-rival-ai-agents-being-used-via-whatsapp"
+            }
+          ],
+          "charts": [
+            {
+              "type": "bar",
+              "orientation": "horizontal",
+              "title": "Meta資本支出",
+              "unit": "億美元",
+              "points": [
+                {
+                  "label": "2025實際",
+                  "value": 722
+                },
+                {
+                  "label": "2026指引中值",
+                  "value": 1400
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-10-nvda-compliance-ownership-model",
+          "tickers": [
+            "NVDA",
+            "DELL",
+            "SMCI",
+            "HPE",
+            "NBIS",
+            "CRWV"
+          ],
+          "sector": "AI晶片／AI Server／NeoCloud",
+          "kind": "管理層發言／商業模式",
+          "impact": "風險",
+          "title": "NVIDIA對區域雲端改為保留系統所有權，Dell收跌8.85%",
+          "analysis": "美東12/10 NVIDIA執行長黃仁勳在眾議院情報委員會閉門會議的書面聲明表示，對區域雲端業者將採「端到端合規」商業模式：NVIDIA供應完整整合系統，並在整個使用年限內保留所有權；雲端業者須向NVIDIA揭露所有終端使用者、必要時先取得美國商務部許可，並接受定期實地檢查與Fleet Intelligence驗證GPU身分與位置。Vera Rubin系統將即刻以此模式提供，並與美國政府協調；黃仁勳表示雲端業者不能轉售不屬於自己的系統。此舉緊接12/8司法部起訴涉及約25億美元伺服器轉運中國的案件。12/11 WSJ報導後，Dell收跌8.85%。基本面：區域雲端客戶可能不再經由伺服器品牌廠採購，對Dell、SMCI、HPE相關營收構成風險，但範圍僅限區域雲端，是否涵蓋美國大型雲端業者未說明，受影響營收規模亦未披露；NeoCloud可減少前期資本支出，但失去以設備作融資擔保及殘值，融資結構與客戶合約可能需調整。推論：NVIDIA將承擔更多資產與資金需求，定價與租賃條件尚未公布。",
+          "sources": [
+            {
+              "title": "12/10 TechCrunch",
+              "url": "https://techcrunch.com/2026/12/10/here-is-jensen-huangs-plan-to-stop-nvidia-chip-diversion/"
+            },
+            {
+              "title": "12/11 TechTarget",
+              "url": "https://www.techtarget.com/news/nvidia-to-retain-ownership-of-ai-systems-sold-to-regional-cloud-providers/877117/"
+            },
+            {
+              "title": "12/11 Investing.com／Yahoo（Dell）",
+              "url": "https://finance.yahoo.com/technology/ai/articles/dell-falls-nvidia-changes-ai-132252952.html"
+            },
+            {
+              "title": "12/11 Motley Fool收盤",
+              "url": "https://www.fool.com/coverage/stock-market-today/2026/12/11/stock-market-today-dec-11-broadcom-jumps-nearly-9-as-nasdaq-bounces-but-dow-slips/"
+            }
+          ],
+          "charts": [
+            {
+              "type": "timeline",
+              "title": "事件時序",
+              "points": [
+                {
+                  "label": "12/8",
+                  "detail": "司法部起訴約25億美元伺服器轉運中國案"
+                },
+                {
+                  "label": "12/10",
+                  "detail": "黃仁勳書面聲明：區域雲端改採端到端合規模式"
+                },
+                {
+                  "label": "12/11",
+                  "detail": "WSJ報導，Dell收跌8.85%"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-11-bis-quantum-bspd-export-rule",
+          "tickers": [
+            "SNPS",
+            "TSM",
+            "INTC"
+          ],
+          "sector": "半導體設計／晶圓代工／量子",
+          "kind": "出口管制",
+          "impact": "風險",
+          "title": "美國對背面供電與量子關鍵技術實施全球出口許可",
+          "analysis": "美東12/11 BIS將「關鍵量子與半導體技術管制」暫行最終規則送聯邦公報公開檢閱，預定12/15刊登即生效，意見徵詢至2027/2/13。規則對四類項目實施全球出口、再出口與境內移轉許可：1,500W@4.5K以上的封閉式氦冷凍系統、4.5K以下運作晶片的低溫EDA軟體、超穩定共振腔相關光學元件，以及背面供電（BSPD）晶片的設計軟體與開發生產技術；已製成的BSPD晶片不新增管制。許可例外僅限GOV及對A:5國家的STA，並列為CFIUS關鍵技術；生效時已在運送途中的貨物可於30天內依舊規完成出口。基本面：BSPD是台積電A16與Intel 18A採用的供電架構，報導指Synopsys已為兩者認證設計工具；美系EDA軟體與相關技術輸往海外晶圓廠可能需逐案許可，增加導入時程與合規成本。報導指台灣屬A:6而非A:5，商業出口一般需申請許可，此點未以官方附錄核對；BIS未表示將拒絕對盟友核發許可，實際影響取決於審批速度。",
+          "sources": [
+            {
+              "title": "12/11 聯邦公報公開檢閱版",
+              "url": "https://public-inspection.federalregister.gov/2026-25447.pdf"
+            },
+            {
+              "title": "12/11 Reuters（KELO轉載）",
+              "url": "https://kelo.com/2026/12/11/us-to-impose-export-licensing-requirement-on-some-quantum-semiconductor-technology/"
+            },
+            {
+              "title": "12/11 Converge Digest",
+              "url": "https://convergedigest.com/us-imposes-worldwide-export-controls-quantum-semiconductor-bottlenecks/"
+            }
+          ],
+          "charts": [
+            {
+              "type": "timeline",
+              "title": "規則時程",
+              "points": [
+                {
+                  "label": "12/11",
+                  "detail": "送聯邦公報公開檢閱"
+                },
+                {
+                  "label": "12/15",
+                  "detail": "刊登並生效，在途貨物30天過渡"
+                },
+                {
+                  "label": "2027/2/13",
+                  "detail": "意見徵詢截止"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-11-ndx-annual-reconstitution",
+          "tickers": [
+            "CRWV",
+            "MCHP"
+          ],
+          "sector": "NeoCloud／類比",
+          "kind": "指數調整",
+          "impact": "風險",
+          "title": "Nasdaq-100年度調整：CoreWeave、Microchip遭剔除，Anthropic納入",
+          "analysis": "美東12/11 20:00 Nasdaq公布Nasdaq-100年度調整，12/21開盤前生效。納入Anthropic（ANT）、General Motors、Hilton、Kimberly-Clark、Medline；剔除Alnylam、CoreWeave、DexCom、Microchip、Old Dominion。Anthropic的納入已於12/3宣布，依快速納入條款執行；CoreWeave於6月季度調整才納入，約半年即遭剔除。逾200檔投資產品追蹤該指數，資產逾8000億美元。基本面：剔除依市值排名，不涉及公司營運變化，但CoreWeave與Microchip在生效日前後將面臨指數基金被動賣壓；摩根大通估計Anthropic約有127億美元被動買盤，屬券商估算。CoreWeave遭剔除反映近期NeoCloud估值受融資疑慮壓抑，但未改變其合約與在手訂單。",
+          "sources": [
+            {
+              "title": "12/11 Nasdaq官方公告",
+              "url": "https://www.globenewswire.com/news-release/2026/12/12/3420290/6948/en/nasdaq-announces-annual-reconstitution-of-the-nasdaq-100-index.html"
+            },
+            {
+              "title": "12/11 Chip Dispatch",
+              "url": "https://chipdispatch.com/articles/anthropic-joins-nasdaq-100-as-coreweave-exits-after-six-months"
+            }
+          ],
+          "charts": [
+            {
+              "type": "timeline",
+              "title": "調整時程",
+              "points": [
+                {
+                  "label": "2026年6月",
+                  "detail": "CoreWeave於季度調整納入"
+                },
+                {
+                  "label": "12/3",
+                  "detail": "宣布Anthropic快速納入"
+                },
+                {
+                  "label": "12/11",
+                  "detail": "公布年度調整名單"
+                },
+                {
+                  "label": "12/21",
+                  "detail": "開盤前生效"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "coverage": {
+        "limitations": "已讀交接股票池（17族群108檔）及12/11盤前Notion內容去重；Fed、BLS、BEA本場無新發布（11月PPI排定12/15、PCE排定12/23）。逐族群查核AI晶片、CPU、記憶體、高速傳輸、光通訊、設備、代工封測、類比電源、AI Server、CSP、軟體、NeoCloud、電力、核能、太空、EV機器人、資安及量子、EDA、金融、醫療、能源、消費；12/11無大型公司盤後財報。未完成逐檔IR與全標的行情反查。油價重挫、Principal服務中斷等非股票池或純行情事件未收錄。"
+      }
+    },
+    {
       "date": "2026-12-10",
       "session": "pre",
       "updated_at": "2026-12-10T13:04:25.984Z",
@@ -2464,6 +2708,11 @@
     "2026-12-09-nvda-10q-commitments",
     "2026-12-10-cien-q4",
     "2026-12-10-tsm-nov",
-    "2026-12-09-net-barclays"
+    "2026-12-09-net-barclays",
+    "2026-12-10-mu-auto-lpddr6",
+    "2026-12-11-meta-jpm-top-pick",
+    "2026-12-10-nvda-compliance-ownership-model",
+    "2026-12-11-bis-quantum-bspd-export-rule",
+    "2026-12-11-ndx-annual-reconstitution"
   ]
 }
