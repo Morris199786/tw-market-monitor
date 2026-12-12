@@ -94,7 +94,26 @@ YR = YR.merge(MO.assign(year=MO.month.str[:4]).groupby("year").apply(lambda g: p
     months_beat=int(g.beat.sum()), months=len(g), ret=np.prod(1 + g.ret) - 1, index=np.prod(1 + g["index"]) - 1, exposure=g.exposure_avg.mean(),
     cost_pct=g.cost_pct.sum()))).reset_index(), on="year")
 top = T.sort_values("ret", ascending=False)
-out = dict(params=P, start=START, cagr=r["cagr"], mdd=r["mdd"], years=r["years"], monthly=MO.to_dict("records"), exposure_daily=EXP.to_dict("records"),
+# ---- risk, costs and concentration (standard block for every backtest report)
+CAP0 = float(P.get("capital", CAPITAL)); navs = pd.Series(nav, index=ds); peak_s = navs.cummax(); dd_s = navs / peak_s - 1
+trough = dd_s.idxmin(); pk = navs[:trough].idxmax(); rec = navs[trough:][navs[trough:] >= navs[pk]]
+ydd = {y: float((g / g.cummax() - 1).min()) for y, g in navs.groupby(navs.index.str[:4])}
+YR["mdd"] = YR.year.map(ydd); YR["month_beat_rate"] = YR.months_beat / YR.months
+YR["beat_year"] = YR.ret > YR["index"]
+T["pnl"] = T.gross * T.ret
+tk = T.groupby("ticker").pnl.sum().sort_values(ascending=False)
+wins, losses = T[T.pnl > 0].pnl.sum(), -T[T.pnl <= 0].pnl.sum()
+n_years = len(nav) / 245
+cagr_x = lambda drop: float(((nav[-1] - drop) / CAP0) ** (1 / n_years) - 1)
+c = r["costs"]
+risk = dict(mdd=float(dd_s.min()), mdd_peak=pk, mdd_trough=trough, mdd_recovered=rec.index[0] if len(rec) else None,
+            fee_pct=c["fee"] / CAP0, tax_pct=c["tax"] / CAP0, interest_pct=c["interest"] / CAP0,
+            profit_factor=float(wins / losses) if losses > 0 else None, payoff=float(T[T.ret > 0].ret.mean() / -T[T.ret <= 0].ret.mean()),
+            top5_share=float(T.pnl.nlargest(5).sum() / wins), best_ticker=tk.index[0], best_ticker_pnl_pct=float(tk.iloc[0] / CAP0),
+            cagr_ex_best=cagr_x(tk.iloc[0]), cagr_ex_top3=cagr_x(tk.iloc[:3].sum()),
+            avg_exposure=float(np.mean([daily[k]["gross"] / nav[k] for k in range(len(ds))])), avg_names=float(np.mean([daily[k]["n"] for k in range(len(ds))])),
+            month_beat_rate=float(MO.beat.mean()), years_beat=int(YR.beat_year.sum()), years=len(YR), capital=CAP0, final=float(nav[-1]))
+out = dict(params=P, start=START, cagr=r["cagr"], mdd=r["mdd"], risk=risk, years=r["years"], monthly=MO.to_dict("records"), exposure_daily=EXP.to_dict("records"),
            exposure_trades=EXT.to_dict("records"), fz14_trades=FZT.to_dict("records"), exit_reasons=REA.to_dict("records"), yearly=YR.to_dict("records"),
            trades=T.drop(columns=["bucket"]).to_dict("records"),
            overall=dict(trades=len(T), win=(T.ret > 0).mean(), avg=T.ret.mean(), median=T.ret.median(), median_excess=T.excess.median(),
