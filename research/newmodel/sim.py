@@ -158,7 +158,7 @@ def simulate(D, M, p, start="2019-01-02", end="2022-12-30", record=False):
         if not guard and eq < nav_peak * (1 - p.get("guard", DD_GUARD)): guard, calm = True, 0
         elif guard:
             calm = calm + 1 if fz[i] < 50 else 0
-            if calm >= DD_RELEASE: guard = False; nav_peak = eq
+            if calm >= p.get("guard_release", DD_RELEASE): guard = False; nav_peak = eq
         guard_days += guard
         y = d[:4]; gross_days.setdefault(y, []).append(g_now)
         if i == i1: break

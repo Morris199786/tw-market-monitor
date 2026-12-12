@@ -8,7 +8,10 @@ from selection import rule_model
 from sim import simulate
 P = dict(n=12, confirm=3, weight="equal", pool="all", guard=0.15, buy="limit", limit_pct=0.03, water="C", trail=0.99, trend_ma=60,
          trend_days=2, adaptive=True, stop=0.10, cap=1.75, lot_round="round", def_off=60, def_days=2, def_ma20=True, cool=5)
-M0 = rule_model(D, master); idx = np.asarray(D["index"], float); di = {d: i for i, d in enumerate(dates)}
+import os
+EXTRA = json.loads(os.environ.get("EXTRA", "{}")); JUMP = EXTRA.pop("jump_th", 0.22)
+P.update(EXTRA)
+M0 = rule_model(D, master, jump_th=JUMP); idx = np.asarray(D["index"], float); di = {d: i for i, d in enumerate(dates)}
 RUNS = int(sys.argv[4]) if len(sys.argv) > 4 else 200
 starts = [d for d in dates if "2019-01-02" <= d <= "2019-06-28"]
 def jittered(rng, sd):
