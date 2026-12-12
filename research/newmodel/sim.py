@@ -65,6 +65,10 @@ def simulate(D, M, p, start="2019-01-02", end="2022-12-30", record=False):
     nav = []; trades = []; calls = 0; min_maint = 9.9; daily = []
     costs = dict(fee=0.0, tax=0.0, interest=0.0); sold_gross = {}; gross_days = {}
     last_day = None; L_order = {}; want_order = {}
+    SLIP = p.get("slip", 0.0); VCAP = p.get("vol_cap"); MOK = M.get("margin_ok") if p.get("margin_filter") else None
+    if VCAP:
+        Vf = np.nan_to_num(np.asarray(D["V"], float)); cs = np.cumsum(np.vstack([np.zeros((1, Vf.shape[1])), Vf]), 0)
+        avgV20 = np.full(Vf.shape, np.nan); avgV20[20:] = (cs[21:] - cs[1:-20])[: Vf.shape[0] - 20] / 20  # mean of days i-19..i
     fin = np.isfinite(C); last_px = np.where(fin.any(0), len(C) - 1 - np.argmax(fin[::-1], 0), -1)
     last_px = np.where(last_px >= len(C) - 1, 10 ** 9, last_px)  # still trading at the end of the panel
 
@@ -118,7 +122,7 @@ def simulate(D, M, p, start="2019-01-02", end="2022-12-30", record=False):
             dn = lim.get((i, j), (None, None))[1] or prev_c[j] * 0.9
             locked = np.isfinite(H[i, j]) and H[i, j] == L[i, j] == o and o <= dn * 1.005
             if locked: continue
-            pos[j]["mark"] = o
+            pos[j]["mark"] = o * (1 - SLIP)
             frac = why[1] if isinstance(why, tuple) else 1.0
             reason = why[0] if isinstance(why, tuple) else why
             sell(j, frac, i, reason)
@@ -133,6 +137,7 @@ def simulate(D, M, p, start="2019-01-02", end="2022-12-30", record=False):
                 attempts[j] = attempts.get(j, 0) + 1
                 if attempts[j] >= RETRY: cool[j] = i + p.get("cool_miss", p.get("cool", COOL)); attempts[j] = 0
                 continue
+            o = o * (1 + SLIP)
             while sh > 0 and sh * o * (1 - FIN) + fee(sh * o) > cash: sh -= 1000
             if sh <= 0: continue
             g = sh * o; f = fee(g)
@@ -242,6 +247,7 @@ def simulate(D, M, p, start="2019-01-02", end="2022-12-30", record=False):
             for j in order[: vac * 6 + 20]:
                 if not np.isfinite(sc[j]): break
                 if j in pos or cool.get(j, -1) > i: continue
+                if MOK is not None and not MOK[i, j]: continue
                 cf = p.get("hi_confirm", p.get("confirm", CONFIRM)) if hi else p.get("confirm", CONFIRM)
                 rk = rank_pos[max(0, i - cf + 1): i + 1, j]
                 if len(rk) < cf or not np.all(rk <= p["n"] * p.get("depth", 1)): continue
@@ -266,6 +272,12 @@ def simulate(D, M, p, start="2019-01-02", end="2022-12-30", record=False):
                     if record: trades.append(dict(date=d, ticker=D["ticks"][j], side="skip_lot", shares=0, price=float(px), gross=ref * 1000, fee=0, tax=0, reason=float(want)))
                     if p.get("skip_mode", "next") == "cash": filled += 1  # keep the slot in cash instead of buying a lower-ranked stock
                     continue
+            if VCAP and lots > 0:
+                capl = math.floor(VCAP * np.nan_to_num(avgV20[i, j]) / 1000)
+                if capl < lots:
+                    if record: trades.append(dict(date=d, ticker=D["ticks"][j], side="vol_cap", shares=capl * 1000, price=float(px), gross=lots * ref * 1000, fee=0, tax=0, reason=float(capl / lots)))
+                    lots = capl
+                    if lots <= 0: continue
             g = lots * ref * 1000
             if g > room: lots = math.floor(room / (ref * 1000)); g = lots * ref * 1000
             if lots <= 0: continue

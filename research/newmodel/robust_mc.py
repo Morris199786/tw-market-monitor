@@ -27,7 +27,7 @@ def stats(r):
     for k, d in enumerate(ds): mon.setdefault(d[:7], []).append(k)
     beat = [nav[ks[-1]] / (nav[ks[0] - 1] if ks[0] else r["params"].get("capital", 6e6)) > idx[di[ds[ks[-1]]]] / idx[di[ds[ks[0]]] - 1] for ks in mon.values()]
     yr = {y: v["ret"] - v["index"] for y, v in r["years"].items()}
-    return dict(guard_on=r["guard_on"], guard_days=r["guard_days"], cagr=r["cagr"], mdd=r["mdd"], mbeat=float(np.mean(beat)), years_beat=sum(v > 0 for v in yr.values()),
+    return dict(guard_on=r["guard_on"], guard_days=r["guard_days"], cagr=r["cagr"], mdd=r["mdd"], mbeat=float(np.mean(beat)), years_beat=sum(v > 0 for v in yr.values()), yb={y: bool(v > 0) for y, v in yr.items()}, yi={y: r["years"][y]["index"] for y in yr}, start=ds[0],
                 y2019=r["years"]["2019"]["ret"], y2020=r["years"]["2020"]["ret"], y2021=r["years"]["2021"]["ret"], y2022=r["years"]["2022"]["ret"])
 out = {}
 import os
@@ -46,6 +46,10 @@ for mode in ("start_only", "noise_only", "both"):
             y2019=q("y2019"), y2020=q("y2020"), y2021=q("y2021"), y2022=q("y2022"),
             all_years_beat=round(float(np.mean([x["years_beat"] == 4 for x in res])) * 100), cagr_below_30=round(float(np.mean([x["cagr"] < 0.3 for x in res])) * 100),
             cagr_below_idx=round(float(np.mean([x["cagr"] < 0.10 for x in res])) * 100),
-            guard_on=float(np.median([x["guard_on"] for x in res])), guard_days=float(np.median([x["guard_days"] for x in res])))
+            year_beat={y: round(float(np.mean([x["yb"][y] for x in res])) * 100) for y in ("2019", "2020", "2021", "2022")},
+            n_years_beat={k: round(float(np.mean([x["years_beat"] == k for x in res])) * 100) for k in range(5)},
+            idx2019=q("y2019_idx") if False else None,
+                        guard_on=float(np.median([x["guard_on"] for x in res])), guard_days=float(np.median([x["guard_days"] for x in res])))
         print(mode, cap0, out[f"{mode}_{int(cap0/1e4)}萬"], flush=True)
+        if os.environ.get("RAW"): json.dump([{k: v for k, v in x.items()} for x in res], open(sys.argv[3] + ".raw.json", "w"), default=float)
 json.dump(out, open(sys.argv[3], "w"), ensure_ascii=False, indent=1)
