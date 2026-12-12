@@ -245,6 +245,400 @@
       }
     },
     {
+      "date": "2026-12-11",
+      "session": "pre",
+      "updated_at": "2026-12-11T13:30:01Z",
+      "events": [
+        {
+          "dedup_key": "fed-fomc-rate-hike-20261209",
+          "tickers": [],
+          "sector": "總經",
+          "kind": "總經",
+          "impact": "利空",
+          "title": "Fed 12 月再升息 1 碼至 4.00%–4.25%，點陣圖暗示 2027 年再升約 2 碼",
+          "analysis": "FOMC 於美東 12/9 14:00（台灣 12/10 03:00）宣布將聯邦基金利率目標區間上調 1 碼至 4.00%–4.25%，12-0 無異議；外電稱這是今年第二次升息（9 月為逾三年來首次升息）。聲明稱經濟成長強勁、內需在不確定性下仍穩、生產力與資本投資強，「Inflation remains elevated」。SEP 中位數（12 月 vs 9 月）：2027 年政策利率由 4.1% 升至 4.6%，即較目前區間再升約 2 碼；2027 核心 PCE 由 2.5% 上修至 2.7%；2026 GDP 由 2.3% 上修至 2.9%。主席 Warsh 記者會表示「Main Street needs stable money.」、「Inflation is a problem not confined to our shores, so a synchronous tightening is to be expected.」，並稱「Independent does not mean isolated.」（引述出自 Yahoo Finance 直播整理，未逐字核對官方逐字稿）。利率決策為已發生，點陣圖為委員預測、非承諾。基本面：對高估值成長股與高槓桿 AI 基礎設施（NeoCloud、資料中心開發商）融資成本不利；與同週 Nscale 停工、Nvidia 10-Q 揭露夥伴融資困難同時發生，12/10 三大指數約 -3%（Reuters）。推論：資金成本上升主要壓在依賴債務擴張的 NeoCloud（CRWV、NBIS）與資料中心電力開發，CSP 自有現金流較不受影響。風險：12/10 CPI 核心月增放緩至 0.2%，下次會議（2027/1/26–27 暫定）前仍有 12 月非農與 CPI；紀要排定 12/30 公布。",
+          "sources": [
+            {
+              "title": "FOMC 聲明",
+              "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm"
+            },
+            {
+              "title": "SEP 預測表",
+              "url": "https://www.federalreserve.gov/monetarypolicy/fomcprojtabl20261209.htm"
+            },
+            {
+              "title": "記者會",
+              "url": "https://www.federalreserve.gov/monetarypolicy/fomcpresconf20261209.htm"
+            },
+            {
+              "title": "FOMC 日曆",
+              "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+            },
+            {
+              "title": "Yahoo Finance 直播整理",
+              "url": "https://finance.yahoo.com/economy/live/fed-meeting-live-updates-federal-reserve-meets-for-final-interest-rate-decision-of-2026-with-dot-plot-in-focus-153511028.html"
+            }
+          ],
+          "charts": [
+            {
+              "type": "bar",
+              "orientation": "vertical",
+              "title": "FOMC 政策利率中位數預測（12 月 SEP）",
+              "unit": "%",
+              "points": [
+                {
+                  "label": "2026",
+                  "value": 4.1
+                },
+                {
+                  "label": "2027",
+                  "value": 4.6
+                },
+                {
+                  "label": "2028",
+                  "value": 4.1
+                },
+                {
+                  "label": "2029",
+                  "value": 3.6
+                },
+                {
+                  "label": "長期",
+                  "value": 3.4
+                }
+              ]
+            }
+          ],
+          "tables": [
+            {
+              "title": "政策利率中位數：12 月 vs 9 月 SEP（%）",
+              "columns": [
+                "年度",
+                "2026",
+                "2027",
+                "2028",
+                "2029",
+                "長期"
+              ],
+              "rows": [
+                [
+                  "12 月 SEP",
+                  "4.1",
+                  "4.6",
+                  "4.1",
+                  "3.6",
+                  "3.4"
+                ],
+                [
+                  "9 月 SEP",
+                  "4.1",
+                  "4.1",
+                  "3.9",
+                  "3.6",
+                  "3.2"
+                ]
+              ]
+            },
+            {
+              "title": "其他 SEP 中位數（12 月／9 月）",
+              "columns": [
+                "項目",
+                "12 月",
+                "9 月"
+              ],
+              "rows": [
+                [
+                  "2026 GDP",
+                  "2.9",
+                  "2.3"
+                ],
+                [
+                  "2027 GDP",
+                  "2.5",
+                  "2.4"
+                ],
+                [
+                  "2027 失業率",
+                  "4.2",
+                  "4.1"
+                ],
+                [
+                  "2027 PCE",
+                  "2.4",
+                  "2.3"
+                ],
+                [
+                  "2027 核心 PCE",
+                  "2.7",
+                  "2.5"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "dedup_key": "tsm-nov-revenue-20261210",
+          "tickers": [
+            "TSM"
+          ],
+          "sector": "晶圓代工／封測／EMS",
+          "kind": "財報／財測",
+          "impact": "利多",
+          "title": "台積電 11 月營收 5,619 億元年增 63.5%，前 11 月年增 45.3%",
+          "analysis": "台積電於 12/10 公布 11 月合併營收（6-K 同步送 SEC）：約新台幣 5,619.1 億元，月減 4.3%、年增 63.5%（外電換算約 169.9 億美元）；1–11 月累計新台幣 50,475.2 億元，年增 45.3%。基本面：單月年增 63.5% 高於累計增幅 45.3%，顯示年底成長加速；月減 4.3% 屬單月波動，公司未說明原因。與 Broadcom 法說「晶圓、記憶體、載板都很緊」及 2027–28 晶圓預付款說法一致（推論）。風險：月營收未拆分製程與平台，第四季財測比較需待 2027 年 1 月法說；外電稱營收公布後台積電股價仍延續跌勢，原因未核實。",
+          "sources": [
+            {
+              "title": "台積電新聞稿",
+              "url": "https://pr.tsmc.com/english/news/3361"
+            },
+            {
+              "title": "SEC 6-K",
+              "url": "https://www.sec.gov/Archives/edgar/data/1046179/000104617926000870/tsm-revenue20261210.htm"
+            },
+            {
+              "title": "ANI 報導（美元換算）",
+              "url": "https://www.aninews.in/news/business/taiwan-chipmaker-tsmcs-november-revenue-surges-635-to-usd-1699-billion20261210144520/"
+            }
+          ]
+        },
+        {
+          "dedup_key": "nvda-10q-neocloud-financing-20261209",
+          "tickers": [
+            "NVDA",
+            "CRWV",
+            "NBIS",
+            "DELL",
+            "SMCI",
+            "HPE"
+          ],
+          "sector": "AI 運算／AI 晶片、NeoCloud／AI 算力、AI Server／資料中心硬體",
+          "kind": "監管／政策",
+          "impact": "利空",
+          "title": "AI 基建融資壓力浮現：Nvidia 延遲 10-Q 揭露夥伴擔保最高 1,180 億美元，Nscale 暫停 Anthropic 資料中心",
+          "analysis": "Nvidia 於美東 12/9 16:41（12b-25 延長期限最後一天）申報截至 10/25 季度的 10-Q，財務數字與 11/17 財報一致（季營收 1,158 億、淨利 653 億美元），未重編。10-Q 揭露內控「不有效」：高階主管未依政策申報個人關係，資訊未及時傳到財報與揭露委員會；公司稱未造成既有報表誤述，但警告未來可能需重編。第三方信用擔保最大總曝險 1,180 億美元：SB Energy 1,050 億（俄亥俄 Pike County 約 4.25 GW、供 OpenAI 關係企業）、兩個 SPE 的電力與系統 95 億、NeoCloud 土地／電力／廠房 35 億；公司稱「To date, we have not made any payments related to our guarantees.」NeoCloud 雲端服務採購承諾 320 億美元（FY28 起，多數尚未生效），總供應與產能承諾 3,900 億美元，並稱若 NeoCloud 無法把承諾產能賣給第三方，Nvidia 同意買下。NeoCloud 夥伴募資困難與延誤列為新風險因子（風險因子由 3 項增至 11 項）。法務：2025 年 12 月收到北加州聯邦檢察署大陪審團傳票，涉 Megaspeed；檢視對台灣銷售的出口管制合規，罰款「reasonably possible」且可能重大。同日 Nscale 宣布分階段放緩為 Anthropic 興建的西維吉尼亞 Monarch Compute Campus 工程，預計融資於 2027 Q1 完成後復工；Anthropic 對 Nscale 承諾 6 年 450 億美元、若算力延遲可退出，完工至少需 300 億美元（Bloomberg）；Nscale 同日取消 16.5 億美元收購 Anyscale、IPO 延至明年。12/10 美股三大指數約 -3%，AI 相關股領跌；12/11 盤前 DELL 仍約 -4.6%～-5%。基本面：NeoCloud（CRWV、NBIS）融資條件與估值、伺服器整機（DELL、SMCI、HPE）NeoCloud 訂單時點受壓；NVDA 擔保尚未支付屬或有負債，若 NeoCloud 無法轉售產能需承接，可能壓縮現金流（推論）。Bloomberg Intelligence 12/7 將 2027–2030 NeoCloud 資本支出預測由 1.27 兆下修約 40% 至 7,548 億美元。風險：Nscale 融資能否於 Q1 完成未確定；內控與出口管制調查結果、罰款金額未知。",
+          "sources": [
+            {
+              "title": "Nvidia 10-Q（SEC EDGAR）",
+              "url": "https://www.sec.gov/Archives/edgar/data/1045810/000104581026000101/nvda-20261025.htm"
+            },
+            {
+              "title": "TechCrunch：10-Q 新風險因子",
+              "url": "https://techcrunch.com/2026/12/09/nvidia-just-issued-a-slew-of-new-warnings-about-problems-with-its-business"
+            },
+            {
+              "title": "24/7 Wall St.：擔保明細",
+              "url": "https://247wallst.com/investing/2026/12/10/nvidias-10-q-shows-up-to-9-5-billion-of-guarantees-for-its-ai-cloud-partners/"
+            },
+            {
+              "title": "StockTitan：10-Q 與傳票",
+              "url": "https://www.stocktitan.net/articles/nvidia-files-delayed-10-q-december-2026"
+            },
+            {
+              "title": "Bloomberg：Nscale 暫停",
+              "url": "https://www.bloomberg.com/news/articles/2026-12-09/nscale-pauses-construction-of-a-major-data-center-for-anthropic"
+            },
+            {
+              "title": "StockAnalysis：Nscale 細節",
+              "url": "https://stockanalysis.com/news/nscale-pauses-anthropic-data-center-west-virginia/"
+            },
+            {
+              "title": "DCD：BI 下修 NeoCloud 支出",
+              "url": "https://www.datacenterdynamics.com/en/news/bloomberg-intelligence-revises-neocloud-spending-forecasts-down-by-40/"
+            },
+            {
+              "title": "Reuters（KFGO 轉載）：12/11 盤前",
+              "url": "https://kfgo.com/2026/12/11/us-stock-futures-inch-lower-after-ai-rate-hike-bets-drive-selloff/"
+            }
+          ],
+          "charts": [
+            {
+              "type": "donut",
+              "title": "Nvidia 第三方擔保最大總曝險組成（截至 2026/10/25）",
+              "unit": "十億美元",
+              "points": [
+                {
+                  "label": "SB Energy（俄亥俄園區租約）",
+                  "value": 105.0
+                },
+                {
+                  "label": "SPE 電力與系統",
+                  "value": 9.5
+                },
+                {
+                  "label": "NeoCloud 土地／電力／廠房",
+                  "value": 3.5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "dedup_key": "avgo-q4fy26-earnings-20261209",
+          "tickers": [
+            "AVGO",
+            "TSM",
+            "MU",
+            "000660.KS"
+          ],
+          "sector": "AI 運算／AI 晶片、晶圓代工／封測／EMS、記憶體／儲存",
+          "kind": "財報／財測",
+          "impact": "利多",
+          "title": "Broadcom FQ4 營收 354 億美元年增 97%，FY27 AI 營收指引上調至 1,250 億美元",
+          "analysis": "Broadcom 於美東 12/9 盤後公布 FY2026 第四季財報：營收 354 億美元，年增 97%；半導體 265 億（+140%）、基礎設施軟體 89 億（+28%）；AI 半導體營收 223 億美元，年增 245%；GAAP EPS 3.22 美元、non-GAAP EPS 3.91 美元（+101%）；自由現金流 133 億。FY2026 全年營收 1,065 億美元（+67%）。FQ1'27 指引營收約 387 億（年增 100%），AI 半導體 260 億，毛利率約 71%；季配息上調 11% 至 0.72 美元。法說中 Hock Tan 表示「we are raising our AI revenue guidance to $125 billion」，FY27 AI 營收指引由 1,150 億上調至 1,250 億美元；稱美國僅 5 家頂尖 LLM 開發商、Broadcom 皆有合作，FY26 有 3 款 XPU 為 3 家客戶量產，FY27 預計 4 款／4 家，唯一點名者為 Anthropic；並稱前沿模型客戶的 AI 算力需求持續超過供應能力。網通方面 Tomahawk 7（200T）預計 2027 年底，scale-up Ethernet 預計 2H27 起放量。CFO 稱毛利率下滑因 XPU 占比與其記憶體含量上升；晶圓、記憶體、載板都很緊，2027–2028 將對晶圓與記憶體預付款，大部分由客戶訂金抵銷。基本面：AVGO 直接受惠，AI 指引上修 100 億美元（約 +8.7%），但指引為公司預期、非已確認營收。間接受惠（推論）：XPU 記憶體含量上升與預付款對 HBM 供應商（SK Hynix、MU）正面，晶圓預付對 TSMC 先進製程／封裝需求正面；公司未點名供應商。風險：同週 Nscale 暫停為 Anthropic 興建的資料中心，若前沿客戶建置延後，AI 營收時點可能受影響，Broadcom 未評論；法說未量化 AI backlog。數字取自新聞稿轉載與法說逐字稿，未讀 IR 原始 PDF。",
+          "sources": [
+            {
+              "title": "Broadcom 財報新聞稿（Stockhouse 轉載）",
+              "url": "https://stockhouse.com/news/press-releases/2026/12/09/broadcom-inc-announces-fourth-quarter-and-fiscal-year-2026-financial-results-and"
+            },
+            {
+              "title": "Broadcom IR PDF",
+              "url": "https://investors.broadcom.com/node/64871/pdf"
+            },
+            {
+              "title": "法說逐字稿（Motley Fool）",
+              "url": "https://www.fool.com/earnings/call-transcripts/2026/12/10/broadcom-avgo-q4-2026-earnings-call-transcript/"
+            },
+            {
+              "title": "CNBC 報導",
+              "url": "https://www.cnbc.com/2026/12/09/broadcom-avgo-q4-2026-earnings-report.html"
+            }
+          ],
+          "charts": [
+            {
+              "type": "bar",
+              "orientation": "vertical",
+              "title": "Broadcom AI 半導體營收（實際 vs 指引）",
+              "unit": "十億美元",
+              "points": [
+                {
+                  "label": "FQ4'25（回推）",
+                  "value": 6.5
+                },
+                {
+                  "label": "FQ4'26 實際",
+                  "value": 22.3
+                },
+                {
+                  "label": "FQ1'27 指引",
+                  "value": 26.0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "dedup_key": "net-jefferies-upgrade-20261211",
+          "tickers": [
+            "NET"
+          ],
+          "sector": "資安",
+          "kind": "券商評等",
+          "impact": "利多",
+          "title": "Jefferies 將 Cloudflare 升至買進、目標價 315 升至 500 美元，理由為 Workers 與代理式 AI 帶動用量",
+          "analysis": "Jefferies 於 12/11 美股盤前將 Cloudflare（NET）評等由 Hold 升至 Buy，目標價由 315 美元升至 500 美元；Reuters 稱 NET 盤前上漲 4.9%。券商理由：預期 2027 年資安股評價倍數擴張空間小於 2026 年，選股將更依賴獲利預估上修；Cloudflare 新業務共識「可達成」，代理式 AI 帶來預估上修空間；公司處於「inflection point」，Workers 平台與 AI 帶動用量型營收與業務人員生產力改善有上行空間。基本面：屬券商觀點，非公司新揭露數據，需以下次財報的用量營收、RPO 與大客戶數驗證；理由集中在 Cloudflare 開發者平台與邊緣運算用量，對其他資安公司不自動外溢。風險：未取得 Jefferies 報告原文，分析師姓名與完整模型未知。",
+          "sources": [
+            {
+              "title": "TipRanks / TheFly",
+              "url": "https://www.tipranks.com/news/the-fly/cloudflare-upgraded-to-buy-from-hold-at-jefferies-thefly-news"
+            },
+            {
+              "title": "GuruFocus",
+              "url": "https://www.gurufocus.com/news/9252433/cloudflare-net-upgraded-to-buy-by-jefferies-price-target-raised-to-500"
+            },
+            {
+              "title": "Reuters（KFGO 轉載）",
+              "url": "https://kfgo.com/2026/12/11/us-stock-futures-inch-lower-after-ai-rate-hike-bets-drive-selloff/"
+            }
+          ]
+        },
+        {
+          "dedup_key": "us-cpi-nov-20261210",
+          "tickers": [],
+          "sector": "總經",
+          "kind": "總經",
+          "impact": "觀察",
+          "title": "美國 11 月 CPI 月減 0.1%、年增 3.7%；核心月增 0.2%、年增 2.9%",
+          "analysis": "BLS 於美東 12/10 08:30（台灣 21:30）公布 11 月 CPI：整體季調月減 0.1%（10 月 +0.4%、9 月 +0.6%），未季調年增 3.7%；核心月增 0.2%（前三個月皆 +0.3%），年增 2.9%。能源月減 4.6%、汽油月減 8.6%（季調）是整體下滑主因，但能源年增仍達 13.9%、汽油年增 22.2%；住房月增 0.4%、年增 3.7%；食品月增 0.5%（在家 +0.6%）、年增 3.4%。推論：整體月減主要來自汽油，核心月增放緩到 0.2%，較前三月溫和；但年增 3.7% 仍高，與 Fed 前一日升息、點陣圖上修一致。未取得可靠市場共識數字，不做優於或遜於預期的判斷；部分媒體稱核心「偏熱」，與 BLS 原文核心月增放緩不符，以原文為準。風險：油價 12/11 盤前因美國眾議院通過限制對伊朗軍事行動決議而跌逾 5%（Reuters），後續汽油價格走向未定；11 月 PPI 排定 12/15 公布，12 月 CPI 排定 2027/1/13。",
+          "sources": [
+            {
+              "title": "BLS CPI 摘要",
+              "url": "https://www.bls.gov/news.release/cpi.nr0.htm"
+            },
+            {
+              "title": "BLS CPI 全文存檔",
+              "url": "https://www.bls.gov/news.release/archives/cpi_12102026.htm"
+            },
+            {
+              "title": "BLS 2026 發布日程",
+              "url": "https://www.bls.gov/schedule/2026/home.htm"
+            }
+          ],
+          "charts": [
+            {
+              "type": "bar",
+              "orientation": "horizontal",
+              "title": "11 月 CPI 主要分項月增率（季調）",
+              "unit": "%",
+              "points": [
+                {
+                  "label": "整體",
+                  "value": -0.1
+                },
+                {
+                  "label": "核心",
+                  "value": 0.2
+                },
+                {
+                  "label": "能源",
+                  "value": -4.6
+                },
+                {
+                  "label": "汽油",
+                  "value": -8.6
+                },
+                {
+                  "label": "住房",
+                  "value": 0.4
+                },
+                {
+                  "label": "食品",
+                  "value": 0.5
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "dedup_key": "pl-q3fy27-earnings-20261210",
+          "tickers": [
+            "PL"
+          ],
+          "sector": "太空／國防／無人系統",
+          "kind": "財報／財測",
+          "impact": "利空",
+          "title": "Planet Labs FQ3 營收年增 32%，簽下史上最大 4.5 億歐元歐洲國防合約，但收窄全年營收上緣",
+          "analysis": "Planet Labs 於美東 12/10 盤後公布 FY2027 第三季（截至 10 月底）財報：營收 1.071 億美元，年增 32%；adjusted EPS 0.01 美元，GAAP 淨損 1,680 萬美元；adjusted EBITDA 930 萬（去年同期 560 萬）；backlog 7.781 億美元（年增約 6%），不含新合約。FQ4 營收指引 1.13–1.18 億美元，外電稱分析師預期約 1.235 億；FY27 營收收窄至 4.30–4.35 億（原上緣 4.41 億），adjusted EBITDA 上調至 2,300–2,800 萬。季後與歐洲國防暨情報客戶簽 4.5 億歐元合約擴充（公司稱史上最大），內容為專屬衛星產能、資料與分析；今年認列很少，之後逐年增加，不可視為短期營收；管理層預期 FQ4 backlog「well north of $1 billion」。CFO 稱下修上緣主要因 backlog 轉換時點，屬時點問題而非趨勢改變；國防與情報營收年增近 40%。股價正常時段 +4.8% 至 12.39 美元，盤後約 -17%，12/11 盤前仍是主要下跌股之一。基本面：長約提升營收能見度，但認列遞延，短期營收指引低於預期是股價下跌主因；歐洲國防預算增加帶動衛星影像需求（推論）。風險：backlog 轉換速度、衛星製造與發射時程；數字取自法說逐字稿與新聞整理，未讀官方新聞稿全文。",
+          "sources": [
+            {
+              "title": "法說逐字稿（Motley Fool）",
+              "url": "https://www.fool.com/earnings/call-transcripts/2026/12/11/planet-labs-pl-q3-2027-earnings-call-transcript/"
+            },
+            {
+              "title": "Aktiencheck 盤後整理",
+              "url": "https://aktiencheck.de/artikel/quartalszahlen-nachboerslich-10-dezember-2026-costco-rh-planet-labs-en"
+            },
+            {
+              "title": "GuruFocus 法說重點",
+              "url": "https://www.gurufocus.com/news/9251563/planet-labs-pbc-pl-q3-2027-earnings-call-highlights-record-450-million-deal-lifts-backlog-past-1-billion"
+            }
+          ]
+        }
+      ],
+      "coverage": {
+        "limitations": "本場原寫入 Notion，12/12 依 Notion 原文轉入網站，未重新搜尋或查核；影響標籤由 Notion 的直接受惠／負面／推論對應為利多／利空／觀察。"
+      }
+    },
+    {
       "date": "2026-12-10",
       "session": "pre",
       "updated_at": "2026-12-10T13:04:25.984Z",
@@ -2713,6 +3107,13 @@
     "2026-12-11-meta-jpm-top-pick",
     "2026-12-10-nvda-compliance-ownership-model",
     "2026-12-11-bis-quantum-bspd-export-rule",
-    "2026-12-11-ndx-annual-reconstitution"
+    "2026-12-11-ndx-annual-reconstitution",
+    "fed-fomc-rate-hike-20261209",
+    "tsm-nov-revenue-20261210",
+    "nvda-10q-neocloud-financing-20261209",
+    "avgo-q4fy26-earnings-20261209",
+    "net-jefferies-upgrade-20261211",
+    "us-cpi-nov-20261210",
+    "pl-q3fy27-earnings-20261210"
   ]
 }
