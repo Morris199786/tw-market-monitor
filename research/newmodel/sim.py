@@ -60,7 +60,7 @@ def simulate(D, M, p, start="2019-01-02", end="2022-12-30", record=False):
     i1 = max(i for i, d in enumerate(dates) if d <= end)
     CAP0 = float(p.get("capital", CAPITAL)); cash = CAP0; pos = {}  # j -> dict
     E_prev = 1.0; E_ref = None; defense = False; good = 0
-    nav_peak = CAP0; guard = False; calm = 0; guard_days = 0; holds = []
+    nav_peak = CAP0; guard = False; calm = 0; guard_days = 0; guard_on = 0; guard_prev = False; holds = []
     cool = {}; attempts = {}; orders_sell = []; orders_buy = []
     nav = []; trades = []; calls = 0; min_maint = 9.9; daily = []
     costs = dict(fee=0.0, tax=0.0, interest=0.0); sold_gross = {}; gross_days = {}
@@ -157,9 +157,13 @@ def simulate(D, M, p, start="2019-01-02", end="2022-12-30", record=False):
         nav_peak = max(nav_peak, eq)
         if not guard and eq < nav_peak * (1 - p.get("guard", DD_GUARD)): guard, calm = True, 0
         elif guard:
-            calm = calm + 1 if fz[i] < 50 else 0
-            if calm >= p.get("guard_release", DD_RELEASE): guard = False; nav_peak = eq
-        guard_days += guard
+            if p.get("guard_merge"):  # same release rule as FZ14 defense: score < def_off or index above its 20-day average
+                ok = fz[i] < p.get("def_off", 50) or (p.get("def_ma20") and idx[i] > idx_ma20[i])
+            else:
+                ok = fz[i] < p.get("guard_off", 50)
+            calm = calm + 1 if ok else 0
+            if calm >= p.get("guard_release", p.get("def_days", DD_RELEASE) if p.get("guard_merge") else DD_RELEASE): guard = False; nav_peak = eq
+        guard_days += guard; guard_on += (guard and not guard_prev); guard_prev = guard
         y = d[:4]; gross_days.setdefault(y, []).append(g_now)
         if i == i1: break
         # exposure target
@@ -285,6 +289,6 @@ def simulate(D, M, p, start="2019-01-02", end="2022-12-30", record=False):
     out["costs"] = costs
     out["hold_mean"] = float(np.mean(holds)) if holds else 0.0
     out["hold_median"] = float(np.median(holds)) if holds else 0.0
-    out["round_trips"] = len(holds); out["guard_days"] = int(guard_days)
+    out["round_trips"] = len(holds); out["guard_days"] = int(guard_days); out["guard_on"] = int(guard_on)
     if record: out["nav"] = nav.tolist(); out["dates"] = ds; out["trades"] = trades; out["daily"] = daily
     return out
