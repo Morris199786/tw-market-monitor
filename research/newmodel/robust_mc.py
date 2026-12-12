@@ -1,0 +1,46 @@
+"""Robustness: random start dates in 2019H1 and small random noise on the selection score (reorders near-tied names).
+Cooldown-5 version, 12 names, dev 2019-2022 only.  Usage: python robust_mc.py <dev.npz> <master.json> <out.json> [runs]"""
+import json, sys, warnings; warnings.filterwarnings("ignore")
+import numpy as np
+sys.path.insert(0, __file__.rsplit('/', 1)[0])
+from factor_screen import D, master, dates
+from selection import rule_model
+from sim import simulate
+P = dict(n=12, confirm=3, weight="equal", pool="all", guard=0.15, buy="limit", limit_pct=0.03, water="C", trail=0.99, trend_ma=60,
+         trend_days=2, adaptive=True, stop=0.10, cap=1.75, lot_round="round", def_off=60, def_days=2, def_ma20=True, cool=5)
+M0 = rule_model(D, master); idx = np.asarray(D["index"], float); di = {d: i for i, d in enumerate(dates)}
+RUNS = int(sys.argv[4]) if len(sys.argv) > 4 else 200
+starts = [d for d in dates if "2019-01-02" <= d <= "2019-06-28"]
+def jittered(rng, sd):
+    s = M0["score"].copy(); ok = np.isfinite(s)
+    s[ok] = s[ok] + rng.normal(0, sd, ok.sum())
+    rk = np.full(s.shape, np.nan)
+    for i in range(s.shape[0]):
+        o = np.where(np.isfinite(s[i]))[0]
+        if len(o): rk[i, o[np.argsort(-s[i, o])]] = np.arange(1, len(o) + 1)
+    return dict(M0, score=s, rank_pos=rk)
+def stats(r):
+    nav = np.array(r["nav"], float); ds = r["dates"]; mon = {}
+    for k, d in enumerate(ds): mon.setdefault(d[:7], []).append(k)
+    beat = [nav[ks[-1]] / (nav[ks[0] - 1] if ks[0] else r["params"].get("capital", 6e6)) > idx[di[ds[ks[-1]]]] / idx[di[ds[ks[0]]] - 1] for ks in mon.values()]
+    yr = {y: v["ret"] - v["index"] for y, v in r["years"].items()}
+    return dict(cagr=r["cagr"], mdd=r["mdd"], mbeat=float(np.mean(beat)), years_beat=sum(v > 0 for v in yr.values()),
+                y2019=r["years"]["2019"]["ret"], y2020=r["years"]["2020"]["ret"], y2021=r["years"]["2021"]["ret"], y2022=r["years"]["2022"]["ret"])
+out = {}
+import os
+ONLY = os.environ.get("ONLY")  # e.g. "both_600" to run a single group
+for mode in ("start_only", "noise_only", "both"):
+    for cap0 in ((2e6, 6e6, 2e7) if mode == "both" else (6e6,)):
+        if ONLY and ONLY != f"{mode}_{int(cap0/1e4)}": continue
+        rng = np.random.default_rng(7); res = []
+        for k in range(RUNS if mode != "start_only" else len(starts)):
+            st = starts[k] if mode == "start_only" else (rng.choice(starts) if mode == "both" else "2019-01-02")
+            M = M0 if mode == "start_only" else jittered(rng, 0.02)
+            res.append(stats(simulate(D, M, {**P, "capital": cap0}, start=str(st), record=True)))
+        q = lambda key: {p: round(float(np.percentile([x[key] for x in res], p)) * 100, 1) for p in (5, 25, 50, 75, 95)}
+        out[f"{mode}_{int(cap0/1e4)}萬"] = dict(runs=len(res), cagr=q("cagr"), mdd=q("mdd"), month_beat=q("mbeat"),
+            y2019=q("y2019"), y2020=q("y2020"), y2021=q("y2021"), y2022=q("y2022"),
+            all_years_beat=round(float(np.mean([x["years_beat"] == 4 for x in res])) * 100), cagr_below_30=round(float(np.mean([x["cagr"] < 0.3 for x in res])) * 100),
+            cagr_below_idx=round(float(np.mean([x["cagr"] < 0.10 for x in res])) * 100))
+        print(mode, cap0, out[f"{mode}_{int(cap0/1e4)}萬"], flush=True)
+json.dump(out, open(sys.argv[3], "w"), ensure_ascii=False, indent=1)
