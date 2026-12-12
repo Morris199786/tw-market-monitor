@@ -64,7 +64,7 @@ def simulate(D, M, p, start="2019-01-02", end="2022-12-30", record=False):
     cool = {}; attempts = {}; orders_sell = []; orders_buy = []
     nav = []; trades = []; calls = 0; min_maint = 9.9; daily = []
     costs = dict(fee=0.0, tax=0.0, interest=0.0); sold_gross = {}; gross_days = {}
-    last_day = None; L_order = {}
+    last_day = None; L_order = {}; want_order = {}
     fin = np.isfinite(C); last_px = np.where(fin.any(0), len(C) - 1 - np.argmax(fin[::-1], 0), -1)
     last_px = np.where(last_px >= len(C) - 1, 10 ** 9, last_px)  # still trading at the end of the panel
 
@@ -142,7 +142,8 @@ def simulate(D, M, p, start="2019-01-02", end="2022-12-30", record=False):
                 q = pos[j]; q["sh"] += sh; q["debt"] += g * FIN; q["mark"] = o
             else:
                 pos[j] = dict(sh=sh, debt=g * FIN, int=0.0, entry=a, peak=a, below=0, mark=o, open=i, Lent=L_order.get(j, 0.0))
-            if record: trades.append(dict(date=d, ticker=D["ticks"][j], side="buy", shares=sh, price=o, gross=g, fee=f, tax=0, reason=why))
+            if record: trades.append(dict(date=d, ticker=D["ticks"][j], side="buy", shares=sh, price=o, gross=g, fee=f, tax=0, reason=why,
+                                          want=want_order.get(j, (None,))[0], planned=want_order.get(j, (None, None))[1], rank=want_order.get(j, (None, None, None))[2]))
         orders_sell, orders_buy = [], []
         # --- close: mark, evaluate
         for j, q in pos.items():
@@ -264,7 +265,7 @@ def simulate(D, M, p, start="2019-01-02", end="2022-12-30", record=False):
             g = lots * ref * 1000
             if g > room: lots = math.floor(room / (ref * 1000)); g = lots * ref * 1000
             if lots <= 0: continue
-            buys.append((j, lots * 1000, limit, why)); room -= g; L_order[j] = L_now
+            buys.append((j, lots * 1000, limit, why)); room -= g; L_order[j] = L_now; want_order[j] = (want, lots * ref * 1000, int(rank_pos[i, j]) if np.isfinite(rank_pos[i, j]) else -1)
             if why == "entry": filled += 1
         orders_buy = buys
 
