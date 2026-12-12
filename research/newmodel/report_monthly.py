@@ -12,7 +12,8 @@ P = dict(n=12, confirm=3, weight="equal", pool="all", guard=0.15, buy="limit", l
          trend_ma=60, trend_days=2, adaptive=True, stop=0.10, cap=2.0)
 if len(sys.argv) > 4 and sys.argv[4]: P.update(json.loads(sys.argv[4]))
 START = sys.argv[5] if len(sys.argv) > 5 else "2019-07-01"
-M = rule_model(D, master)
+RM = dict(P.get("rm", {})); RM.setdefault("jump_th", P.get("jump_th", 0.22))
+M = rule_model(D, master, **RM)
 r = simulate(D, M, P, start=START, record=True)
 dates = D["dates"]; di = {d: i for i, d in enumerate(dates)}; tj = {t: j for j, t in enumerate(D["ticks"])}
 adjf, C, idx = M["adjf"], D["C"], D["index"]

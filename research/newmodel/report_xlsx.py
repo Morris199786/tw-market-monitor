@@ -40,7 +40,10 @@ lines = [("期間", f"{R['start']} 至 2022-12-30（開發期）"), ("年化報�
          ("設定", f"選股 v2；最多 {p['n']} 檔；連 {p['confirm']} 天前段才進場；前日收盤 +{p['limit_pct']*100:.0f}% 限價；停損 {p['stop']*100:.0f}%；"
                   f"漲 30% 前連 2 天破季線出場、之後破 10 日線；FZ14 水位 C，上限 {p['cap']*100:.0f}%；帳戶回撤 15% 降到 50%；"
                   f"防守解除：FZ14 <{p.get('def_off', 50)} 或大盤站上月線（{'有' if p.get('def_ma20') else '無'}），連 {p.get('def_days', 3)} 天；"
-                  f"出場後冷卻 {p.get('cool', 20)} 天；張數{'四捨五入' if p.get('lot_round') == 'round' else '無條件捨去'}"),
+                  f"出場後冷卻 {p.get('cool', 20)} 天；張數{'四捨五入' if p.get('lot_round') == 'round' else '無條件捨去'}；"
+                  f"排序：動能 {p.get('rm', {}).get('mom_w', 0)*100:.0f}% + 收盤位置；出場排名{'同買進分數' if p.get('rm', {}).get('same_exit') else '用動能與收盤位置平均'}；"
+                  f"回撤保護解除：{'同防守解除規則' if p.get('guard_merge') else 'FZ14 <50 連 5 天'}；每檔最少 {p.get('min_slot', 300000)/1e4:.0f} 萬；"
+                  f"連 2 次沒買到{'不冷卻' if p.get('cool_miss') == 0 else '冷卻'}"),
          ("注意", "開發期成績，參數經過多次調整，實際表現要看驗證期。交易成本：手續費 0.0399%、賣出交易稅 0.3%、融資利率 6.25%。")]
 for i, (k, v) in enumerate(lines, 1):
     ws.cell(i, 1, k).font = Font(bold=True); x = ws.cell(i, 2, v)
