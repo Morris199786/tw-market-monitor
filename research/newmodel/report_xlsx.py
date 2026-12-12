@@ -32,7 +32,7 @@ def sheet(title, cols, rows, note=None, color_col=None):
 PCT = "0.0%"; P2 = "0.00%"; N1 = "0.0"; N0 = "0"
 o = R["overall"]; p = R["params"]
 ws = wb.active; ws.title = "摘要"
-lines = [("期間", f"{R['start']} 至 2022-12-30（開發期）"), ("年化報酬", R["cagr"]), ("最大回撤", R["mdd"]),
+lines = [("期間", f"{R['start']} 至 {R.get('end', '2022-12-30')}（{'驗證期，只開一次' if R.get('end', '') > '2023' else '開發期'}）"), ("年化報酬", R["cagr"]), ("同期大盤年化", R.get("idx_cagr")), ("最大回撤", R["mdd"]),
          ("交易筆數", o["trades"]), ("勝率（交易賺錢的比例）", o["win"]), ("平均每筆報酬", o["avg"]), ("每筆報酬中位數", o["median"]),
          ("每筆超額報酬中位數（vs 同期大盤）", o["median_excess"]), ("贏同期大盤的交易比例", o["beat_index"]),
          ("平均持有天數（交易日）", o["days"]), ("持有天數中位數", o["days_median"]), ("賺錢交易平均", o["avg_win"]), ("虧錢交易平均", o["avg_loss"]),
@@ -44,7 +44,7 @@ lines = [("期間", f"{R['start']} 至 2022-12-30（開發期）"), ("年化報�
                   f"排序：動能 {p.get('rm', {}).get('mom_w', 0)*100:.0f}% + 收盤位置；出場排名{'同買進分數' if p.get('rm', {}).get('same_exit') else '用動能與收盤位置平均'}；"
                   f"回撤保護解除：{'同防守解除規則' if p.get('guard_merge') else 'FZ14 <50 連 5 天'}；每檔最少 {p.get('min_slot', 300000)/1e4:.0f} 萬；"
                   f"連 2 次沒買到{'不冷卻' if p.get('cool_miss') == 0 else '冷卻'}"),
-         ("注意", "開發期成績，參數經過多次調整，實際表現要看驗證期。交易成本：手續費 0.0399%、賣出交易稅 0.3%、融資利率 6.25%。")]
+         ("注意", ("驗證期成績：參數在開發期定版後未再調整。" if R.get("end", "") > "2023" else "開發期成績，參數經過多次調整，實際表現要看驗證期。") + "交易成本：手續費 0.0399%、賣出交易稅 0.3%、融資利率 6.25%。")]
 for i, (k, v) in enumerate(lines, 1):
     ws.cell(i, 1, k).font = Font(bold=True); x = ws.cell(i, 2, v)
     if isinstance(v, float): x.number_format = PCT if abs(v) < 5 else N1

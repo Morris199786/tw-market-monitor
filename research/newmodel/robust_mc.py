@@ -13,7 +13,9 @@ EXTRA = json.loads(os.environ.get("EXTRA", "{}")); JUMP = EXTRA.pop("jump_th", 0
 P.update(EXTRA)
 M0 = rule_model(D, master, jump_th=JUMP, **RM); idx = np.asarray(D["index"], float); di = {d: i for i, d in enumerate(dates)}
 RUNS = int(sys.argv[4]) if len(sys.argv) > 4 else 200
-starts = [d for d in dates if "2019-01-02" <= d <= "2019-06-28"]
+VAL = os.environ.get("VAL"); Y0, END = ("2023", "2024-12-31") if VAL else ("2019", "2022-12-30")
+YEARS = [str(y) for y in range(int(Y0), int(END[:4]) + 1)]
+starts = [d for d in dates if f"{Y0}-01-01" <= d <= f"{Y0}-06-30"]
 def jittered(rng, sd):
     s = M0["score"].copy(); ok = np.isfinite(s)
     s[ok] = s[ok] + rng.normal(0, sd, ok.sum())
@@ -28,7 +30,7 @@ def stats(r):
     beat = [nav[ks[-1]] / (nav[ks[0] - 1] if ks[0] else r["params"].get("capital", 6e6)) > idx[di[ds[ks[-1]]]] / idx[di[ds[ks[0]]] - 1] for ks in mon.values()]
     yr = {y: v["ret"] - v["index"] for y, v in r["years"].items()}
     return dict(guard_on=r["guard_on"], guard_days=r["guard_days"], cagr=r["cagr"], mdd=r["mdd"], mbeat=float(np.mean(beat)), years_beat=sum(v > 0 for v in yr.values()), yb={y: bool(v > 0) for y, v in yr.items()}, yi={y: r["years"][y]["index"] for y in yr}, start=ds[0],
-                y2019=r["years"]["2019"]["ret"], y2020=r["years"]["2020"]["ret"], y2021=r["years"]["2021"]["ret"], y2022=r["years"]["2022"]["ret"])
+                **{f"y{y}": r["years"][y]["ret"] for y in YEARS}, **{f"i{y}": r["years"][y]["index"] for y in YEARS}, idx_cagr=float((idx[di[ds[-1]]] / idx[di[ds[0]] - 1]) ** (245 / len(ds)) - 1))
 out = {}
 import os
 ONLY = os.environ.get("ONLY")  # e.g. "both_600" to run a single group
@@ -38,16 +40,19 @@ for mode in ("start_only", "noise_only", "both"):
         cap0 = float(os.environ.get("CAPITAL", cap0))
         rng = np.random.default_rng(7); res = []
         for k in range(RUNS if mode != "start_only" else len(starts)):
-            st = starts[k] if mode == "start_only" else (rng.choice(starts) if mode == "both" else "2019-01-02")
+            st = starts[k] if mode == "start_only" else (rng.choice(starts) if mode == "both" else starts[0])
             M = M0 if mode == "start_only" else jittered(rng, 0.02)
-            res.append(stats(simulate(D, M, {**P, "capital": cap0}, start=str(st), record=True)))
+            res.append(stats(simulate(D, M, {**P, "capital": cap0}, start=str(st), end=END, record=True))); res[-1]["ex"] = res[-1]["cagr"] - res[-1]["idx_cagr"]
         q = lambda key: {p: round(float(np.percentile([x[key] for x in res], p)) * 100, 1) for p in (5, 25, 50, 75, 95)}
         out[f"{mode}_{int(cap0/1e4)}萬"] = dict(runs=len(res), cagr=q("cagr"), mdd=q("mdd"), month_beat=q("mbeat"),
-            y2019=q("y2019"), y2020=q("y2020"), y2021=q("y2021"), y2022=q("y2022"),
-            all_years_beat=round(float(np.mean([x["years_beat"] == 4 for x in res])) * 100), cagr_below_30=round(float(np.mean([x["cagr"] < 0.3 for x in res])) * 100),
+            **{f"y{y}": q(f"y{y}") for y in YEARS}, **{f"i{y}": q(f"i{y}") for y in YEARS},
+            all_years_beat=round(float(np.mean([x["years_beat"] == len(YEARS) for x in res])) * 100), cagr_below_30=round(float(np.mean([x["cagr"] < 0.3 for x in res])) * 100),
             cagr_below_idx=round(float(np.mean([x["cagr"] < 0.10 for x in res])) * 100),
-            year_beat={y: round(float(np.mean([x["yb"][y] for x in res])) * 100) for y in ("2019", "2020", "2021", "2022")},
-            n_years_beat={k: round(float(np.mean([x["years_beat"] == k for x in res])) * 100) for k in range(5)},
+            idx_cagr=q("idx_cagr"), excess=q("ex"),
+            pass_excess20=round(float(np.mean([x["ex"] >= 0.20 for x in res])) * 100), pass_mdd40=round(float(np.mean([x["mdd"] >= -0.40 for x in res])) * 100),
+            pass_all=round(float(np.mean([x["ex"] >= 0.20 and x["mdd"] >= -0.40 and x["years_beat"] == len(YEARS) for x in res])) * 100),
+            year_beat={y: round(float(np.mean([x["yb"][y] for x in res])) * 100) for y in YEARS},
+            n_years_beat={k: round(float(np.mean([x["years_beat"] == k for x in res])) * 100) for k in range(len(YEARS) + 1)},
             idx2019=q("y2019_idx") if False else None,
                         guard_on=float(np.median([x["guard_on"] for x in res])), guard_days=float(np.median([x["guard_days"] for x in res])))
         print(mode, cap0, out[f"{mode}_{int(cap0/1e4)}萬"], flush=True)

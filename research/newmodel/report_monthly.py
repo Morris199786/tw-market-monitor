@@ -14,7 +14,8 @@ if len(sys.argv) > 4 and sys.argv[4]: P.update(json.loads(sys.argv[4]))
 START = sys.argv[5] if len(sys.argv) > 5 else "2019-07-01"
 RM = dict(P.get("rm", {})); RM.setdefault("jump_th", P.get("jump_th", 0.22))
 M = rule_model(D, master, **RM)
-r = simulate(D, M, P, start=START, record=True)
+END = sys.argv[6] if len(sys.argv) > 6 else "2022-12-30"
+r = simulate(D, M, P, start=START, end=END, record=True)
 dates = D["dates"]; di = {d: i for i, d in enumerate(dates)}; tj = {t: j for j, t in enumerate(D["ticks"])}
 adjf, C, idx = M["adjf"], D["C"], D["index"]
 nav = np.array(r["nav"]); ds = r["dates"]; daily = r["daily"]; i0 = di[ds[0]]
@@ -114,7 +115,7 @@ risk = dict(mdd=float(dd_s.min()), mdd_peak=pk, mdd_trough=trough, mdd_recovered
             cagr_ex_best=cagr_x(tk.iloc[0]), cagr_ex_top3=cagr_x(tk.iloc[:3].sum()),
             avg_exposure=float(np.mean([daily[k]["gross"] / nav[k] for k in range(len(ds))])), avg_names=float(np.mean([daily[k]["n"] for k in range(len(ds))])),
             month_beat_rate=float(MO.beat.mean()), years_beat=int(YR.beat_year.sum()), years=len(YR), capital=CAP0, final=float(nav[-1]))
-out = dict(params=P, start=START, cagr=r["cagr"], mdd=r["mdd"], risk=risk, years=r["years"], monthly=MO.to_dict("records"), exposure_daily=EXP.to_dict("records"),
+out = dict(params=P, start=START, end=END, idx_cagr=float((idx[di[ds[-1]]] / idx[i0 - 1]) ** (245 / len(ds)) - 1), cagr=r["cagr"], mdd=r["mdd"], risk=risk, years=r["years"], monthly=MO.to_dict("records"), exposure_daily=EXP.to_dict("records"),
            exposure_trades=EXT.to_dict("records"), fz14_trades=FZT.to_dict("records"), exit_reasons=REA.to_dict("records"), yearly=YR.to_dict("records"),
            trades=T.drop(columns=["bucket"]).to_dict("records"),
            overall=dict(trades=len(T), win=(T.ret > 0).mean(), avg=T.ret.mean(), median=T.ret.median(), median_excess=T.excess.median(),

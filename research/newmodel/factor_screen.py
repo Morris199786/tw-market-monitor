@@ -7,7 +7,8 @@ sys.path.insert(0, __file__.rsplit('/', 1)[0])
 from model import load, build
 
 D = load(sys.argv[1]); master = json.load(open(sys.argv[2]))["stocks"]
-assert max(D["dates"]) <= "2022-12-30"
+import os
+assert max(D["dates"]) <= "2022-12-30" or os.environ.get("VAL") == "1"  # VAL=1 only for the one-time validation run (approved 2026-12-12)
 dates, ticks = D["dates"], D["ticks"]
 f = lambda a: pd.DataFrame(a, index=dates, columns=ticks)
 M = build(D, "all", master, 1)
