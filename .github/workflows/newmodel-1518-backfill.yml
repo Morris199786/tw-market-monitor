@@ -1,0 +1,55 @@
+name: New model 2015-07 to 2018-04 price history backfill (2016-18 out-of-sample check)
+# Fetches daily quotes and corporate actions for 2015-07..2018-04 (2016-18 is an unseen check period; warm-up from 2015-07).
+# Runs only on the research branch. Each source is its own job; progress is committed, so a rerun resumes.
+on:
+  push:
+    branches: [claude/project-thread-aqs7ej]
+    paths:
+      - .github/workflows/newmodel-1518-backfill.yml
+      - research/newmodel/fetch_1518.trigger
+  workflow_dispatch:
+
+permissions:
+  contents: write
+concurrency:
+  group: newmodel-1518-backfill
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        source: [twse_quote, tpex_quote, events]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/project-thread-aqs7ej
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install numpy
+      - name: Fetch (polite pacing, stops before the job limit)
+        env:
+          BUDGET: '19200'
+          PAUSE: ${{ startsWith(matrix.source, 'twse') && '8' || '3' }}
+        run: |
+          python research/newmodel/fetch_raw.py data/history/monitor-breadth-2008-2023.json \
+            research/newmodel/raw1518 ${{ matrix.source }} 2015-07-01 2018-04-30
+          echo "files: $(ls research/newmodel/raw1518/${{ matrix.source }} | wc -l)"
+      - name: Commit progress
+        if: ${{ !cancelled() }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add research/newmodel/raw1518/${{ matrix.source }}
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "research: raw backfill ${{ matrix.source }}"
+          for attempt in 1 2 3 4 5; do
+            git pull --rebase origin claude/project-thread-aqs7ej
+            if git push origin HEAD:claude/project-thread-aqs7ej; then exit 0; fi
+            sleep $((attempt * 15))
+          done
+          exit 1
