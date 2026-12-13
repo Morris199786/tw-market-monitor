@@ -23,3 +23,8 @@ Also reported, not pass/fail: red days share, OTC annualised return on red vs no
 - Pass/fail on 2016-01..2018-12 (one run): "light on" = RED or REBOUND; it must not be worse than current rule on all three (avg drop at first red, share of drop days lit, false alarms).
 - Rebound check (reported as a separate yes/no, as agreed on the card): OTC annualised return during REBOUND state > 0.
 - Events: OTC 10% zigzag drops whose peak is in 2016-01..2018-12. Inputs cut at 2018-12-31. Futures layer not used.
+
+## 2016–18 one-time check – run 2026-12-13 04:37Z (result: research/newmodel/fz_validate_1618.py, fz_validate_1618.json)
+- Morris then (04:37:05Z, arriving after the run) chose to keep the MA60-only version (no MA20 rebound state). The three pass metrics are identical for both versions, because "lit" = not OFF and the OFF condition is the same.
+- 3 OTC >=10% drops in 2016–18. avg drop at first light: current -3.7%, frozen -3.7% (equal); share of drop days lit: 20% -> 22%; false alarms 17 -> 13. Pre-registered three-way test: PASS (margins small, 3 events).
+- Not pass/fail but important: OTC ann. return while lit was positive in 2016–18 (current lit +21%, not lit -4%; frozen RED +26%, OFF -10%). The light did not separate good from bad periods in this window.
