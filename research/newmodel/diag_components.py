@@ -31,13 +31,16 @@ def variant(name, rng):
     if name == "entry_now": p.update(confirm=1, limit_pct=0.10)
     if name == "no_rule_exit":
         p.update(stop=0.99, trend_days=10 ** 6); M = dict(M, rank_pct=np.where(np.isfinite(M["rank_pct"]), 1.0, np.nan))
+    if name == "tp30_only":
+        p.update(stop=0.99, tp_only=True); M = dict(M, rank_pct=np.where(np.isfinite(M["rank_pct"]), 1.0, np.nan))
     if name == "full_100":
         Dv = dict(D, fz14=np.full(len(dates), 52.6)); p.update(guard=0.99)
     if name == "idx_ma20_water": p.update(water="IDX20")
     if name == "no_guard": p.update(guard=0.99)
     return Dv, M, p
 out = {}
-for name in ("base", "random_pick", "entry_now", "no_rule_exit", "full_100", "idx_ma20_water", "no_guard"):
+NAMES = os.environ.get("ONLY", "base,random_pick,entry_now,no_rule_exit,full_100,idx_ma20_water,no_guard").split(",")
+for name in NAMES:
     rng = np.random.default_rng(7); res = []
     for k in range(RUNS):
         st = str(rng.choice(starts)); Dv, M, p = variant(name, rng)

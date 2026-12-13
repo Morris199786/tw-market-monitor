@@ -211,6 +211,7 @@ def simulate(D, M, p, start="2019-01-02", end="2022-12-30", record=False):
             if not np.isfinite(a): continue
             m_ = M["ma10"] if adaptive and q["peak"] >= q["entry"] * 1.3 else ma
             q["below"] = q["below"] + 1 if np.isfinite(m_[i, j]) and a < m_[i, j] else 0
+            if p.get("tp_only") and q["peak"] < q["entry"] * 1.3: q["below"] = 0  # trend exit only after a +30% run (10-day line)
             stp = p["hi_stop"] if "hi_stop" in p and q.get("Lent", 0) >= p.get("hi_L", 1.25) else p["stop"]
             if a < q["entry"] * (1 - stp): exits[j] = "stop"
             elif a < q["peak"] * (1 - p["trail"]): exits[j] = "trail"
