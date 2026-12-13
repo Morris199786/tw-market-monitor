@@ -16,3 +16,10 @@ False alarm = red start not followed by a further >=5% OTC fall within 30 tradin
 ## Proposed one-time check on 2016-01..2018-12 (same definitions, OTC 10% zigzag events in that period)
 Pass if the frozen rule is better than the current rule on all three: avg drop at first red (less negative or equal), share of drop days red (higher), false alarms (fewer or equal).
 Also reported, not pass/fail: red days share, OTC annualised return on red vs not-red days.
+
+## Amendment 2026-12-13 04:37Z (Morris chose "加月線降級，一起驗證"), still before any 2016–18 look
+- Added state REBOUND: from RED, when score < 60 AND TAIEX > MA20 (but OFF condition not met) -> REBOUND. From REBOUND, score >= 65 -> RED again; score < 60 AND TAIEX > MA60 -> OFF.
+- 2008–15 result of REBOUND state: 22 entries, 13 back to RED within 20 days, OTC ann. return in REBOUND -5.5% (RED -34%, OFF +25%).
+- Pass/fail on 2016-01..2018-12 (one run): "light on" = RED or REBOUND; it must not be worse than current rule on all three (avg drop at first red, share of drop days lit, false alarms).
+- Rebound check (reported as a separate yes/no, as agreed on the card): OTC annualised return during REBOUND state > 0.
+- Events: OTC 10% zigzag drops whose peak is in 2016-01..2018-12. Inputs cut at 2018-12-31. Futures layer not used.
