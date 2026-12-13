@@ -33,6 +33,10 @@ def variant(name, rng):
         p.update(stop=0.99, trend_days=10 ** 6); M = dict(M, rank_pct=np.where(np.isfinite(M["rank_pct"]), 1.0, np.nan))
     if name == "tp30_only":
         p.update(stop=0.99, tp_only=True); M = dict(M, rank_pct=np.where(np.isfinite(M["rank_pct"]), 1.0, np.nan))
+    if name == "trend_only":
+        p.update(stop=0.99); M = dict(M, rank_pct=np.where(np.isfinite(M["rank_pct"]), 1.0, np.nan))
+    if name == "stop_trend":
+        M = dict(M, rank_pct=np.where(np.isfinite(M["rank_pct"]), 1.0, np.nan))
     if name == "full_100":
         Dv = dict(D, fz14=np.full(len(dates), 52.6)); p.update(guard=0.99)
     if name == "idx_ma20_water": p.update(water="IDX20")
