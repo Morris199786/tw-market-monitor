@@ -47,7 +47,7 @@ def pick(F, row, pats):
     return None
 ev = []
 for f in sorted(glob.glob(f"{raw}/events/*.json.gz")):
-    src = re.sub(r"_2018.*", "", os.path.basename(f))
+    src = re.sub(r"_20[0-9][0-9]-.*", "", os.path.basename(f))
     try: x = load(f)
     except Exception: continue
     for t in x.get("tables", [x]):
