@@ -2,8 +2,9 @@
 import json, sys, numpy as np
 END = sys.argv[2] if len(sys.argv) > 2 else '2015-12-31'
 H = 'data/history/'
-F = [r for r in json.load(open(H+'monitor-funds-2008-2023.json')) if r['date'] <= END]
-B = {r['date']: r for r in json.load(open(H+'monitor-breadth-2008-2023.json'))['all'] if r['date'] <= END}
+_fm = {r['date']: r for r in json.load(open(H+'monitor-funds-2008-2023.json')) + json.load(open('data/market_monitor.json'))['rows']}  # same merge as the site
+F = [_fm[k] for k in sorted(_fm) if k <= END]
+B = {r['date']: r for r in json.load(open(H+'monitor-breadth-2008-2023.json'))['all'] + json.load(open('data/market_breadth.json'))['series']['all'] if r['date'] <= END}
 cl = lambda x: max(0.0, min(100.0, x))
 d = [f['date'] for f in F]; n = len(d)
 idx = np.array([f['index'] for f in F], float)
