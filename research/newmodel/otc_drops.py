@@ -2,7 +2,7 @@
 import json, numpy as np, sys
 B=[r for r in json.load(open('data/history/monitor-breadth-2008-2023.json'))['all'] if r['date']<='2015-12-31' and r.get('index_tpex')]
 d=[r['date'] for r in B]; x=np.array([r['index_tpex'] for r in B],float); n=len(x)
-TH=0.15
+TH=float(sys.argv[2]) if len(sys.argv)>2 else 0.15
 # zigzag
 pts=[]; mode=None; pi=ti=0
 for i in range(n):
@@ -28,4 +28,4 @@ for k in range(0,len(pts)-1):
             fast40_drop=round(100*best[0],1),fast40_from=d[best[1]],fast40_to=d[best[2]],fast40_days=best[2]-best[1],
             reb20=nxt(20),reb60=nxt(60),reb120=nxt(120),sharp=bool(t-p<=45)))
 for e in eps: print(e)
-json.dump(dict(rule='zigzag 15% (P->T >=15% drop, ended by >=15% rebound); sharp = peak-to-trough <=45 trading days; fast40 = worst drop within any 40-trading-day window of the episode; reb = OTC gain N trading days after trough',first_date=d[0],episodes=eps),open(sys.argv[1],'w'),ensure_ascii=False,indent=1)
+json.dump(dict(rule=f'zigzag {TH:.0%} (P->T drop, ended by same-size rebound); sharp = peak-to-trough <=45 trading days; fast40 = worst drop within any 40-trading-day window of the episode; reb = OTC gain N trading days after trough',first_date=d[0],episodes=eps),open(sys.argv[1],'w'),ensure_ascii=False,indent=1)

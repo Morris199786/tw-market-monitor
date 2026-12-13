@@ -20,7 +20,7 @@ def sox_risk(tdate):
     return cl(100*(dd-5)/20), cl(100*(-r5-3)/12)
 for i in range(n):
     f = F[i]; b = B.get(d[i])
-    if i < 200 or not b or not b.get('complete') or b.get('pct20') is None or f.get('foreign_light') not in ('normal','yellow','red'):
+    if i < 125 or not b or not b.get('complete') or b.get('pct20') is None or f.get('foreign_light') not in ('normal','yellow','red'):
         continue
     bw = [B.get(d[j]) for j in range(i-10, i+1)]
     if not all(x and x.get('complete') and x.get('pct20') is not None for x in bw): continue
@@ -36,7 +36,7 @@ for i in range(n):
         price=cl(100*(dd-1)/13),
     )
     # candidate indicators (thresholds fixed a priori, not tuned)
-    ma60 = idx[i-59:i+1].mean(); ma200 = idx[i-199:i+1].mean()
+    ma60 = idx[i-59:i+1].mean(); ma200 = idx[max(0,i-199):i+1].mean()
     c['trend60'] = cl(100*(1-idx[i]/ma60)/0.08)          # 0 at/above MA60, 100 at 8% below
     c['trend200'] = cl(100*(1-idx[i]/ma200)/0.10)        # 0 at/above MA200, 100 at 10% below
     vol = np.nanstd(rets[i-19:i+1])*np.sqrt(245)*100

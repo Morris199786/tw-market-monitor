@@ -2,6 +2,9 @@
 import json, sys, numpy as np, itertools
 sys.argv=[sys.argv[0],'/tmp/nm/_tmp.json']
 exec(open('research/newmodel/fz_variants.py').read().split('W0=dict')[0])
+import os
+S0=d.index(os.environ.get('START',d[0])); _sc=score
+score=lambda w,b: _sc(w,b)[S0:]
 W0=dict(speed=.35,foreign=.25,breadth=.2,price=.2)
 def mix(add):
     w={a:b*(1-.2*len(add)/ (1 if len(add)<2 else 1)) for a,b in W0.items()} if add else dict(W0)
@@ -15,8 +18,8 @@ def wC(s):
     if s<70: return 0.3
     return 0.0
 def expo(sc,on,off=50,days=2,step=1.0,cap=1.75):
-    E=np.zeros(len(d)); w=1.0; a=False; g=0
-    for i in range(len(d)):
+    E=np.zeros(len(sc)); w=1.0; a=False; g=0
+    for i in range(len(sc)):
         s=sc[i]
         if s>=on: a=True; g=0
         elif a:
@@ -35,10 +38,10 @@ VAR={'current':[],'add_vol':['vol'],'add_margin_up_in_fall':['margin_up_in_fall'
 out={}
 for name,add in VAR.items():
     sc=score(mix(add),True); rows=[]
-    for on,days,step in itertools.product((60,65,70),(1,2,3),(0.25,1.0)):
-        E=expo(sc,on,50,days,step); rows.append(dict(on=on,days=days,step=step,taiex=test(tw,E),otc=test(otc,E)))
+    for on,days,step in itertools.product((55,60,65,70),(1,2,3),(0.25,1.0)):
+        E=expo(sc,on,50,days,step); rows.append(dict(on=on,days=days,step=step,taiex=test(tw[S0:],E),otc=test(otc[S0:],E)))
     pt=sum(r['taiex']['passed'] for r in rows); po=sum(r['otc']['passed'] for r in rows)
     med=lambda k,mk: float(np.median([r[k][mk] for r in rows]))
-    print(f"{name:22s} pass TAIEX {pt:2d}/18 OTC {po:2d}/18 | median dMDD TAIEX {med('taiex','dMDD'):5.1f} OTC {med('otc','dMDD'):5.1f} | median dCAGR TAIEX {med('taiex','dCAGR'):5.1f} OTC {med('otc','dCAGR'):5.1f}")
+    print(f"{name:22s} pass TAIEX {pt:2d}/24 OTC {po:2d}/24 | median dMDD TAIEX {med('taiex','dMDD'):5.1f} OTC {med('otc','dMDD'):5.1f} | median dCAGR TAIEX {med('taiex','dCAGR'):5.1f} OTC {med('otc','dCAGR'):5.1f}")
     out[name]=dict(weights=mix(add),rows=rows)
-json.dump(out,open('/tmp/nm/fz_timing.json','w'),indent=1)
+json.dump(out,open(os.environ.get('OUT','/tmp/nm/fz_timing.json'),'w'),indent=1)
