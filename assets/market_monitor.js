@@ -336,6 +336,8 @@ function joinTwBreadth(current,history){
           const recovered = breadth ? buildTwRecovery(dataset.rows,twCompositeBreadth,twRiskByDate) : null;
           twRecoveryByDate = recovered?.states || new Map();
           twRecoveryEvents = recovered?.events || [];
+          // Display-only: keep the alert (orange) until TAIEX is back above MA60; recovery above uses the raw levels.
+          if(typeof applyTwMa60Hold==='function')twRiskByDate=applyTwMa60Hold(twRiskByDate,dataset.rows);
         } catch (error) {
           console.error('FZ14 signal calculation failed',error);
           warnings.push('綜合燈號計算失敗：'+error.message);

@@ -214,5 +214,28 @@ function buildTwFz14(funds,breadth,futures,baseline){
   return out;
 }
 
+/* Display-only red hold (frozen 2026-12-13, research/newmodel/fz14_light_v2_preregistration.md):
+   after a red light, the alert is released only when score < 60 AND TAIEX closes above its 60-day average.
+   While waiting for that, days the score rule would show below red are shown as orange "紅燈延續".
+   Scores are unchanged. Returns a new Map; the input map is not modified. */
+function applyTwMa60Hold(risks,funds){
+  const rows=[...new Map(funds.map(r=>[r.date,r])).values()].sort((a,b)=>a.date.localeCompare(b.date));
+  const out=new Map();let held=false;
+  for(let i=0;i<rows.length;i++){
+    const f=rows[i],r=risks.get(f.date);
+    if(!r){held=false;continue;}
+    const w=rows.slice(Math.max(0,i-59),i+1).map(x=>x.index);
+    const ma60=w.length===60&&w.every(Number.isFinite)?w.reduce((a,x)=>a+x,0)/60:null;
+    if(r.level===3){held=true;out.set(f.date,{...r,ma60,hold60:false});continue;}
+    if(held&&r.score<60&&ma60!==null&&f.index>ma60)held=false;
+    if(held&&r.level<3){
+      const note='紅燈延續：分數 '+r.score.toFixed(1)+' 已降，等加權指數站回季線（'+(ma60===null?'季線待齊':ma60.toFixed(2))+'）才解除。';
+      out.set(f.date,{...r,ma60,hold60:true,scoreLevel:r.level,level:2,reason:'FZ14｜'+note,basis:r.basis+'｜'+note});
+      continue;
+    }
+    out.set(f.date,{...r,ma60,hold60:false});
+  }
+  return out;
+}
 
-if(typeof module!=='undefined'&&module.exports)module.exports={applyCombinedMargin,buildTwRisk,buildTwFz14,buildTwRecovery};
+if(typeof module!=='undefined'&&module.exports)module.exports={applyCombinedMargin,buildTwRisk,buildTwFz14,buildTwRecovery,applyTwMa60Hold};
