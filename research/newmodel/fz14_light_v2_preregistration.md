@@ -1,0 +1,18 @@
+# FZ14 light rule – frozen 2026-12-13 (chosen by Morris), before any 2016–18 look
+
+## Frozen rule
+- Score: current FZ14 base score unchanged (assets/fz14-core.js buildTwRisk; speed .35, foreign .25, breadth .2, price .2, memory, sequence, extreme-foreign bonus). Futures layer not part of this test.
+- Red ON: score >= 65 (unchanged).
+- Red OFF: score < 60 AND TAIEX close > its 60-day simple moving average (new).
+- Developed only on 2008-07..2015-12. 58 combinations tried (fz_light_grid.py: 48 grid + 10 neighbours), plus earlier component/indicator tests (fz_variants.py).
+
+## 2008–15 development result (11 OTC drops >=10%, zigzag 10%)
+| | avg OTC drop at first red | share of drop days red | false alarms | red days |
+|---|---|---|---|---|
+| current (off: score<60) | -6.8% | 54% | 23 | 25% |
+| frozen (off: score<60 & TAIEX>MA60) | -5.1% | 67% | 15 | 39% |
+False alarm = red start not followed by a further >=5% OTC fall within 30 trading days.
+
+## Proposed one-time check on 2016-01..2018-12 (same definitions, OTC 10% zigzag events in that period)
+Pass if the frozen rule is better than the current rule on all three: avg drop at first red (less negative or equal), share of drop days red (higher), false alarms (fewer or equal).
+Also reported, not pass/fail: red days share, OTC annualised return on red vs not-red days.
