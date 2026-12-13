@@ -21,6 +21,16 @@ heat = np.array([t in heat_tickers() for t in ticks])
 if POOL == "heat": U = np.repeat(heat[None, :], T, 0)
 elif POOL == "d500_heat": U = d500_mask(dates, ticks) | heat[None, :]
 elif POOL == "d500": U = d500_mask(dates, ticks)
+elif POOL in ("d500_liq", "liq300"):
+    import pandas as pd
+    master = json.load(open(sys.argv[2]))["stocks"]
+    tech = np.array([str(master.get(t, {}).get("industry", "")).zfill(2) in {str(i) for i in range(24, 33)} for t in ticks])
+    med = pd.DataFrame(np.where(V > 0, C * V, np.nan)).rolling(60, min_periods=40).median().to_numpy()  # up to and including day t
+    if POOL == "d500_liq":
+        m = np.where(tech[None, :], med, np.nan); rk_ = pd.DataFrame(m).rank(axis=1, ascending=False).to_numpy()
+        U = d500_mask(dates, ticks) | (rk_ <= 200)
+    else:
+        rk_ = pd.DataFrame(med).rank(axis=1, ascending=False).to_numpy(); U = rk_ <= 300
 else: raise SystemExit("pool?")
 
 def shift(x, n):
