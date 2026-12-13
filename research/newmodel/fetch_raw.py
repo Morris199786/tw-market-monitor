@@ -52,11 +52,11 @@ if which in JOBS or which in ALL:
 elif which == "events":  # ex-rights/dividends and capital reductions over the whole range, month by month
     months = sorted({d[:7] for d in dates})
     for m in months:
-        a, b = f"{m}-01", f"{m}-31"; ra, rb = roc(a), roc(b)
+        import calendar; a, b = f"{m}-01", f"{m}-{calendar.monthrange(int(m[:4]), int(m[5:]))[1]:02d}"; ra, rb = roc(a), roc(b)  # a real month end: the sites redirect on dates like 11-31
         for name, url in [("twse_ex", f"https://www.twse.com.tw/rwd/zh/exRight/TWT49U?startDate={a.replace('-', '')}&endDate={b.replace('-', '')}&response=json"),
                           ("twse_reduction", f"https://www.twse.com.tw/rwd/zh/reducation/TWTAUU?startDate={a.replace('-', '')}&endDate={b.replace('-', '')}&response=json"),
                           ("tpex_ex", f"https://www.tpex.org.tw/web/stock/exright/dailyquo/exDailyQ_result.php?l=zh-tw&d={ra}&ed={rb}&o=json"),
-                          ("tpex_reduction", f"https://www.tpex.org.tw/web/stock/exright/revivt/revivt_result.php?l=zh-tw&d={ra}&ed={rb}&o=json")]:
+                          ("tpex_reduction", f"https://www.tpex.org.tw/www/zh-tw/bulletin/revivt?startDate={a.replace('-', '%2F')}&endDate={b.replace('-', '%2F')}&response=json")]:
             p = f"{out}/events/{name}_{m}.json.gz"
             if os.path.exists(p): continue
             b_ = get(url)
