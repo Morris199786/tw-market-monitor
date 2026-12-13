@@ -88,6 +88,7 @@ lim = {(int(a), int(b)): (u, d_) for a, b, u, d_ in np.asarray(D["limits"]).resh
 last_px = np.where(np.isfinite(C).any(0), T - 1 - np.argmax(np.isfinite(C)[::-1], 0), -1)
 fee = lambda g: max(20.0, g * 0.000399) if g > 0 else 0.0
 
+FIXED_E = float(os.environ.get("FIXED_E", 0))  # diagnosis: constant target instead of the FZ14 curve
 def risk_targets(i0, i1):
     w = 1.0; active = False; good = 0; rel_i = -10 ** 9; tg = {}; prevt = {}; dfn = {}; age = {}
     for i in range(i0 - 60, i1 + 1):
@@ -100,6 +101,7 @@ def risk_targets(i0, i1):
             if good >= 3: active = False; rel_i = i
         g = 0.25 if active else 1 + 1 * max(0, min(1, (55 - s) / 20))
         w = min(g, w + 0.25); tg[i] = w; prevt[i] = p; dfn[i] = active; age[i] = i - rel_i
+        if FIXED_E: tg[i] = prevt[i] = FIXED_E; dfn[i] = False; age[i] = 10 ** 6
     return tg, prevt, dfn, age
 
 def simulate(start, end, rng=None, sd=0.0):
@@ -172,7 +174,7 @@ def simulate(start, end, rng=None, sd=0.0):
                 for j in sorted(pos, key=lambda j: (rpos.get(j, 10 ** 6), ticks[j]), reverse=True):
                     if ratio() >= thr and cash >= 0: break
                     if pos[j]["debt"] > 0 and can_sell(j): sell(j); excluded.add(j)
-            if eq() > 0 and score >= 55 and mv() > eq() * (e + 0.4):
+            if not FIXED_E and eq() > 0 and score >= 55 and mv() > eq() * (e + 0.4):
                 f = 1 - eq() * e / mv()
                 for j in list(pos):
                     if can_sell(j): sell(j, f); excluded.add(j)
