@@ -2284,6 +2284,869 @@
     {
       "visualizations": [
         {
+          "type": "line",
+          "title": "五大CSP合計資本支出（百萬美元）",
+          "labels": [
+            "2022年",
+            "2023年",
+            "2024年",
+            "2025年",
+            "2026年估",
+            "2027年估",
+            "2028年估"
+          ],
+          "values": [
+            157730,
+            147288,
+            228012,
+            411528,
+            800005,
+            1134528,
+            1243040
+          ],
+          "note": "沿用表1的合計列。2022至2025年為表列歷史期間，2026至2028年為研究部估計。"
+        },
+        {
+          "type": "bar",
+          "title": "2027年AI機櫃出貨估計（萬櫃）",
+          "labels": [
+            "Google TPU",
+            "AI GPU整體",
+            "NVIDIA AI GPU",
+            "AMD MI450系列"
+          ],
+          "series": [
+            {
+              "name": "預估下緣或單點值",
+              "values": [
+                12,
+                10,
+                9,
+                1.2
+              ]
+            },
+            {
+              "name": "預估上緣或單點值",
+              "values": [
+                13,
+                11,
+                9,
+                1.4
+              ]
+            }
+          ],
+          "note": "NVIDIA為單點估計，兩序列同值。NVIDIA及AMD包含於AI GPU整體，Google TPU為ASIC。"
+        },
+        {
+          "type": "bar",
+          "title": "五家台股2027年EPS年增率預估（%）",
+          "labels": [
+            "鴻海",
+            "技嘉",
+            "廣達",
+            "緯穎",
+            "英業達"
+          ],
+          "values": [
+            41,
+            8,
+            13,
+            60,
+            26
+          ],
+          "note": "以各公司2026年EPS為比較基準，直接採用報告投資表的百分比。"
+        },
+        {
+          "type": "timeline",
+          "title": "太空資料中心測試與部署節點",
+          "events": [
+            {
+              "date": "2026-10",
+              "label": "Project Suncatcher",
+              "description": "Google啟動計畫，報告記載已完成TPU在軌推論。"
+            },
+            {
+              "date": "2027年底",
+              "label": "Kyber Galaxy拉貨預估",
+              "description": "研究部估約千櫃。"
+            },
+            {
+              "date": "2028年底",
+              "label": "AI1衛星部署情境",
+              "description": "若2028年在軌AI算力達1 GW，研究部估年底約6,000顆。"
+            },
+            {
+              "date": "2029年後",
+              "label": "AI1規模展望",
+              "description": "報告估AI1在軌衛星達萬顆。"
+            }
+          ]
+        }
+      ],
+      "emphasis": [
+        "兩大ASIC對外銷售可望帶動合計機櫃出貨首次超越GPU",
+        "AMD市占可首度突破雙位數",
+        "若2028年達到1 GW在軌AI算力",
+        "鴻海與緯穎評等為買進"
+      ],
+      "date": "2026-12-14",
+      "broker": "國泰證期研究部",
+      "report_type": "sector",
+      "title": "2027 伺服器產業展望：27 年 ASIC、GPU 同增，太空算力蓄勢待發",
+      "action": "sector",
+      "ticker": "",
+      "name": "",
+      "rating": "",
+      "target_price_old": null,
+      "target_price_new": null,
+      "push_reason": "大型雲端業者加速興建已核准的資料中心，Google與AWS預計於2027年首次對外銷售兩大ASIC，研究部估兩者合計機櫃出貨將首度超越GPU機櫃，有利主要伺服器供應商。",
+      "summary": [
+        "鴻海與緯穎評等為買進，目標價分別為新台幣310元與1,920元，技嘉、廣達與英業達評等為中立，目標價分別為新台幣258元、340元與45元。",
+        "研究部看好鴻海與緯穎受惠於大型CSP需求，估五大CSP資本支出2027年年增42%，2028年放緩至年增10%，小型Neocloud則面臨出口限制、融資與客戶更換壓力。",
+        "研究部估2027年AI GPU機櫃出貨10萬至11萬櫃、年增50%，AMD市占可首度突破雙位數，而Google與AWS兩大ASIC對外銷售可望帶動合計機櫃出貨首次超越GPU。",
+        "太空資料中心預計2027年展開測試，若2028年達到1 GW在軌AI算力，研究部估年底將需要6,000顆AI1衛星，主要組裝廠鴻海有望取得新增營運動能。"
+      ],
+      "key_points": [
+        "五大CSP資本支出合計，研究部估2027年為1,134,528百萬美元、2028年為1,243,040百萬美元，兩年分別較前一年增加42%與10%。",
+        "BIS管制自2026年11月19日實施約四週後，AWS與NEBIUS的B300現貨租賃價格雖回落，仍位於過去一季區間，亞洲租賃價格亦未大幅下跌。",
+        "研究部點出馬來西亞、印尼及泰國等地32座逾100 MW資料中心面臨出口管制趨嚴，預期硬體出貨、擴建及融資時程拉長。",
+        "Nscale暫停的美國資料中心工程規模最高690億美元，原預計2027至2031年建置、2028年上半年營運，若推遲，研究部估單年度影響約百億美元，並認為DELL在算力吃緊下有機會移轉訂單。",
+        "研究部估2027年NVIDIA AI GPU機櫃維持9萬櫃，AMD MI450系列達1.2萬至1.4萬櫃，AMD占AI GPU機櫃市場的比重可首度達雙位數。",
+        "研究部估2027年Google TPU出貨800萬至850萬顆、12萬至13萬櫃，最大客戶Anthropic可望有完整年度貢獻，首次外售機櫃及規模翻倍可帶動供應商增加。",
+        "正文估2027年AWS Trainium出貨280萬至300萬顆，報告稱Trainium 4效能為Trainium 3的10倍，並估計Trainium 4於2027年下半年開始出貨。",
+        "Google於2026年10月啟動Project Suncatcher並完成TPU在軌推論，Trillium TPU在最高20倍輻射劑量的測試下仍能正常運算。",
+        "研究部估沿用Vera Rubin NVL72架構的Kyber Galaxy於2027年底拉貨約千櫃，並在2028年達1 GW在軌AI算力的情境下估計年底有6,000顆AI1在軌衛星，2029年後估達萬顆。",
+        "研究部估2027年鴻海與緯穎每股盈餘分別為新台幣27.26元及224.71元，年增率分別為41%及60%。"
+      ],
+      "beneficiaries": [
+        {
+          "ticker": "2317",
+          "name": "鴻海",
+          "reason": "作為大型CSP主要供應商，研究部看好其受惠於2027年GPU與ASIC同步成長，並認為垂直整合服務有助於產品組合改變時維持較高營益率；鴻海亦為報告點名的AI1衛星主要組裝廠，太空資料中心的額外營運貢獻取決於在軌算力部署能否達到報告情境。"
+        },
+        {
+          "ticker": "6669",
+          "name": "緯穎",
+          "reason": "作為大型CSP主要供應商，研究部預期已核准資料中心加速興建，GPU與ASIC於2027年同步成長將帶動其伺服器供應需求。"
+        }
+      ],
+      "risks": [
+        "BIS出口管制可能延後東南亞資料中心硬體出貨、擴建及融資，中國客戶依賴度較高的Neocloud亦可能面臨更換客戶的壓力。",
+        "NVIDIA預計對區域雲端業者改採GPU租賃並將新一代GPU優先供應大型CSP，研究部預期可能出現個位數幅度的營收認列遞延，原文未列分母，小型業者且可能面臨融資緊縮及算力整併。",
+        "小型CSP普遍仍虧損，專案暫停或延後可能使先行採購GPU的硬體供應商承受資金壓力，DELL能否轉移訂單取決於市場算力需求。",
+        "太空資料中心目前整體成本高於地面資料中心，能否放量取決於發射成本下降、Starship重複使用及在軌部署規模。"
+      ],
+      "forecast_changes": [],
+      "detail": "大型CSP建置與區域雲端整併\n2027年的成長來自遞延專案恢復及大型CSP為履行剩餘履約義務（RPO）加快已核准建案，2028年則可望透過晶片效率、軟體優化及算力利用率提升，在資本支出增幅放緩時因應需求。BIS實施後，B300現貨租賃價格仍處於過去一季區間，研究部認為東南亞新增算力放慢，短中期可支撐租賃價格。NVIDIA若轉向租賃、把新一代GPU優先供應大型CSP，小型Neocloud的融資與客戶壓力將加重，部分算力可能被大型業者收購。Datasection獲利下修與Nscale停工是報告列舉的壓力案例，對Nscale的延後影響仍屬情境，研究部認為在算力吃緊時DELL可望移轉訂單，硬體供應商也可能要求先付訂金。\n\nASIC外售與GPU市占變化\nGoogle與AWS的ASIC過往多供CSP自用，對外銷售初期主要面向美系AI模型廠商，研究部認為較少受到BIS或出口禁令影響。Anthropic完整年度貢獻與Google首次外售TPU機櫃，將同時考驗出貨能力並帶動供應商範圍擴大。AWS Trainium 4預計在2027年下半年開始出貨，正文的280萬至300萬顆為整體Trainium估計。GPU方面，NVIDIA仍占主要出貨量，AMD靠MI450系列提升市占。AMD資料中心成長動能在原文寫作「YoY+50%CAGR」，年度成長率與複合成長率口徑無法確認。\n\n台股觀點與太空部署條件\n研究部偏好大型CSP主要供應商鴻海與緯穎，認為股價處於AI世代以來相對低檔，並提及殖利率的下檔支撐。鴻海的垂直整合有助於產品組合改變時維持營益率。面對地面建置受土地、環評及電力限制，ODM提供模組化資料中心以縮短上線時程，太空方案則可運用太陽能。Google已完成在軌推論及抗輻射測試，顯示既有AI晶片有機會沿用。Google認為接近2030年時，若低軌發射成本降至每公斤200美元，才有機會接近地面資料中心用電成本。NVIDIA與SpaceX共同開發Kyber Galaxy，SpaceX長期目標為每年新增最高100 GW在軌算力。若Starship能重複使用，發射成本可望下降，Elon Musk認為太空算力成本有機會在2至3年內降至最低。若2028年部署達到報告的1 GW情境，AI1衛星組裝可望為鴻海開拓新的營運地域，報告估相關占比可升至中高個位數，原文未明列分母。",
+      "research_sections": [
+        {
+          "heading": "大型CSP拉動資本支出，區域雲端面臨整併",
+          "paragraphs": [
+            "研究部估五大CSP資本支出2027年年增42%至1,134,528百萬美元，2028年年增10%至1,243,040百萬美元。遞延專案與剩餘履約義務交付促使大型CSP加快興建已核准建案，翌年可望以晶片效率、軟體優化及更高算力利用率因應需求。",
+            "2026年11月19日BIS管制生效約四週後，AWS與NEBIUS的B300現貨租賃價格仍落在過去一季區間，亞洲亦未大跌。研究部預期馬來西亞、印尼及泰國等地32座逾100 MW資料中心的出貨、擴建及融資均會延後，短中期新增供給放慢可支撐價格。",
+            "NVIDIA預計改向區域業者出租GPU，並優先供應大型CSP新一代GPU，報告估營收認列可能有個位數幅度的遞延，原文未列分母。依賴中國客戶的小型Neocloud須面對客戶更換與融資壓力，算力可能由大型業者承接。Datasection獲利下修及Nscale停工反映小型業者的壓力，硬體供應商可能改採預收訂金。Nscale美國專案規模最高690億美元，原定2027至2031年建置、2028年上半年營運，若推遲，研究部估單年度影響約百億美元，並認為估計為其最大供應商的DELL可藉算力吃緊移轉訂單，報告列其在手AI訂單為1,323億美元。"
+          ]
+        },
+        {
+          "heading": "ASIC首度外售與GPU出貨同步成長",
+          "paragraphs": [
+            "2027年兩大ASIC預計首度外售，主要客戶為美系AI模型廠商，研究部認為較少受出口限制影響，並預測合計機櫃出貨首度超越GPU。Google TPU預估出貨800萬至850萬顆、12萬至13萬櫃，Anthropic可提供完整年度貢獻，交付規模擴大將促使Google增加供應商。AWS Trainium整體預估出貨280萬至300萬顆，Trainium 4預計於2027年下半年開始出貨，報告稱效能為Trainium 3的10倍。",
+            "2027年AI GPU機櫃預估出貨10萬至11萬櫃、年增50%，NVIDIA維持9萬櫃，AMD MI450系列估出貨1.2萬至1.4萬櫃，AMD市占可首度達雙位數。原文對AMD資料中心成長動能使用「YoY+50%CAGR」，期間與計算口徑無法確認。"
+          ]
+        },
+        {
+          "heading": "大型CSP供應商評等與獲利展望",
+          "paragraphs": [
+            "研究部看好GPU與ASIC雙增帶動鴻海與緯穎需求，並認為鴻海垂直整合有助於產品組合改變時維持營益率。兩家評等均為買進，目標價分別為新台幣310元與1,920元，2027年預估EPS分別為新台幣27.26元與224.71元。技嘉、廣達、英業達均為中立，目標價依序為新台幣258元、340元與45元。"
+          ]
+        },
+        {
+          "heading": "太空算力測試與發射成本門檻",
+          "paragraphs": [
+            "地面資料中心受土地、環評與電力限制，ODM以模組化設計縮短上線時間，太空方案則可利用太陽能。Google於2026年10月啟動Project Suncatcher並完成TPU在軌推論，Trillium TPU在最高20倍輻射劑量測試下仍可正常運算，顯示既有架構有機會沿用。現階段太空方案成本仍高於地面，Google預期接近2030年時，若發射成本降至每公斤200美元，有機會接近地面資料中心用電成本。",
+            "NVIDIA與SpaceX合作的Kyber Galaxy沿用Vera Rubin NVL72，研究部估2027年底有約千櫃拉貨。SpaceX長期目標是每年新增最高100 GW在軌算力，Starship重複使用是降低發射成本的條件之一，Elon Musk認為太空算力有機會在2至3年內成為成本最低的方案。若2028年在軌AI算力達1 GW，研究部估年底有6,000顆AI1在軌衛星，2029年後估達萬顆。鴻海為主要組裝廠，若部署達標，報告估相關占比自2028年起可升至中高個位數，原文未明列分母。"
+          ]
+        }
+      ],
+      "industry_sections": [
+        {
+          "heading": "台股配置偏向大型CSP主要供應商",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "研究部將鴻海與緯穎列為GPU與ASIC同步放量的受惠者，並提及股價處於AI世代以來相對低檔與殖利率的下檔支撐。鴻海提供垂直整合服務，研究部據此預期產品組合改變時仍可維持較高營益率。"
+            },
+            {
+              "type": "table",
+              "title": "當期評等、目標價與EPS預估",
+              "headers": [
+                "公司",
+                "評等",
+                "目標價（新台幣元）",
+                "最新收盤價（新台幣元）",
+                "2026年預估EPS（新台幣元/股）",
+                "2027年預估EPS（新台幣元/股）"
+              ],
+              "rows": [
+                [
+                  "鴻海",
+                  "買進",
+                  310,
+                  206,
+                  19.34,
+                  27.26
+                ],
+                [
+                  "技嘉",
+                  "中立",
+                  258,
+                  226,
+                  39.75,
+                  42.8
+                ],
+                [
+                  "廣達",
+                  "中立",
+                  340,
+                  261.5,
+                  26.66,
+                  30.23
+                ],
+                [
+                  "緯穎",
+                  "買進",
+                  1920,
+                  1400,
+                  140.34,
+                  224.71
+                ],
+                [
+                  "英業達",
+                  "中立",
+                  45,
+                  39.95,
+                  3.19,
+                  4.01
+                ]
+              ],
+              "note": "收盤價沿用報告投資表列示值，原表未列收盤日期，亦未提供前次目標價或明確評等調整。"
+            }
+          ]
+        },
+        {
+          "heading": "資本支出向大型CSP集中",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "研究部估五大CSP資本支出將於2027年年增42%至1,134,528百萬美元。遞延專案與剩餘履約義務交付促使已核准資料中心加速建置，Google與Meta的2027年資本支出年增幅分別估為62%與56%。"
+            },
+            {
+              "type": "paragraph",
+              "text": "2028年五大CSP資本支出估為1,243,040百萬美元，年增率降至10%。研究部預期晶片運算、軟體產生Token及算力使用效率改善，可讓大型業者在支出增幅放緩時因應需求。"
+            },
+            {
+              "type": "paragraph",
+              "text": "BIS自2026年11月19日實施約四週，AWS與NEBIUS的B300現貨租賃價格雖回落，仍處於前一季區間，亞洲價格亦未大跌。研究部預期馬來西亞、印尼及泰國等地32座逾100 MW資料中心受出口管制影響，硬體出貨、擴建及融資時程拉長，短中期新增供給放慢可支撐租賃價格。"
+            }
+          ]
+        },
+        {
+          "heading": "Neocloud融資壓力與訂單轉移",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "NVIDIA預計對區域雲端業者改採GPU租賃，並優先將最新一代GPU供給大型CSP。研究部估營收認列可能出現個位數幅度的遞延，原文未列分母。依賴中國客戶的Neocloud還須面對融資及客戶更換壓力，小型業者算力可能被大型CSP收購。"
+            },
+            {
+              "type": "paragraph",
+              "text": "Datasection獲利下修與Nscale暫停美國資料中心工程是報告列舉的案例。Nscale專案規模最高690億美元，原預計2027至2031年建置、2028年上半年營運，若推遲，研究部估計單年度影響約百億美元。研究部估DELL為該專案最大供應商，並認為在手1,323億美元AI訂單可望在算力吃緊下轉往其他需求。硬體供應商也可能要求客戶預付訂金，以減輕先行採購GPU的資金壓力。"
+            }
+          ]
+        },
+        {
+          "heading": "ASIC外售拉高機櫃需求，AMD擴大GPU市占",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Google與AWS的ASIC預計於2027年首次對外銷售，客戶以美系AI模型廠商為主，研究部認為受出口管制影響較小，並估兩大ASIC的合計機櫃出貨首度超越GPU機櫃。Google TPU由Anthropic完整年度貢獻帶動，首次外售機櫃加上出貨規模翻倍，研究部預期Google將擴大供應商範圍以利交貨。"
+            },
+            {
+              "type": "table",
+              "title": "2027年加速器與機櫃出貨預估",
+              "headers": [
+                "範圍",
+                "晶片出貨（萬顆）",
+                "機櫃出貨（萬櫃）"
+              ],
+              "rows": [
+                [
+                  "Google TPU",
+                  "800–850",
+                  "12–13"
+                ],
+                [
+                  "AWS Trainium整體",
+                  "280–300",
+                  null
+                ],
+                [
+                  "AI GPU整體",
+                  null,
+                  "10–11"
+                ],
+                [
+                  "NVIDIA AI GPU",
+                  null,
+                  9
+                ],
+                [
+                  "AMD MI450系列",
+                  null,
+                  "1.2–1.4"
+                ]
+              ],
+              "note": "皆為研究部預估，null表示原文未提供對應數據。AWS採正文的整體Trainium區間，結論頁列出約300萬顆。"
+            },
+            {
+              "type": "paragraph",
+              "text": "報告稱AWS在re:Invent發表的Trainium 4效能為前代的10倍，預計於2027年下半年開始出貨。研究部估整體GPU機櫃年增50%，其中AMD的AI GPU機櫃市占可首度達雙位數。AMD資料中心成長動能的原文用語為「YoY+50%CAGR」，成長期間與口徑無法確認。"
+            }
+          ]
+        },
+        {
+          "heading": "太空資料中心測試與商業規模條件",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "地面資料中心受土地、環評與電力限制，ODM推出模組化資料中心以縮短上線時間，太空方案則可利用太陽能減少地面土地與電網審查瓶頸。Google於2026年10月啟動Project Suncatcher並完成TPU在軌推論，Trillium TPU在最高20倍輻射劑量的測試下仍可正常運算，支持既有AI晶片架構沿用的可能性。"
+            },
+            {
+              "type": "paragraph",
+              "text": "目前太空資料中心整體成本仍高於地面。Google預期接近2030年時，若低軌發射成本降至每公斤200美元，才有機會接近地面資料中心用電成本。SpaceX以每年新增最高100 GW在軌算力為長期目標，Starship若可重複使用，有助降低發射成本。Elon Musk認為太空算力有機會在2至3年內成為成本最低的方案。"
+            },
+            {
+              "type": "paragraph",
+              "text": "2027年預計開始測試，研究部估NVIDIA與SpaceX合作、沿用Vera Rubin NVL72架構的Kyber Galaxy於年底拉貨約千櫃。若2028年在軌AI算力達1 GW，研究部估年底將有6,000顆AI1在軌衛星，2029年後估達萬顆。若部署達標，主要組裝廠鴻海可取得新增業務，報告估相關占比自2028年起可升至中高個位數，原文未明列分母。"
+            }
+          ]
+        }
+      ],
+      "ai_layout_version": "ai-directed-v2",
+      "ai_processed_at": "2026-12-14T09:02+08:00",
+      "quarterly_eps": [],
+      "financial_forecasts": [
+        {
+          "period": "2026",
+          "metric": "eps",
+          "value": 19.34,
+          "unit": "元/股",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "鴻海",
+          "evidence": "鴻海 2317 19.34 27.26 43% 41% 10.7 7.6 310 206.00 買進"
+        },
+        {
+          "period": "2027",
+          "metric": "eps",
+          "value": 27.26,
+          "unit": "元/股",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "鴻海",
+          "evidence": "鴻海 2317 19.34 27.26 43% 41% 10.7 7.6 310 206.00 買進"
+        },
+        {
+          "period": "2026",
+          "metric": "eps",
+          "value": 39.75,
+          "unit": "元/股",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "技嘉",
+          "evidence": "技嘉 2376 39.75 42.80 107% 8% 5.7 5.3 258 226.00 中立"
+        },
+        {
+          "period": "2027",
+          "metric": "eps",
+          "value": 42.8,
+          "unit": "元/股",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "技嘉",
+          "evidence": "技嘉 2376 39.75 42.80 107% 8% 5.7 5.3 258 226.00 中立"
+        },
+        {
+          "period": "2026",
+          "metric": "eps",
+          "value": 26.66,
+          "unit": "元/股",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "廣達",
+          "evidence": "廣達 2382 26.66 30.23 43% 13% 9.8 8.7 340 261.50 中立"
+        },
+        {
+          "period": "2027",
+          "metric": "eps",
+          "value": 30.23,
+          "unit": "元/股",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "廣達",
+          "evidence": "廣達 2382 26.66 30.23 43% 13% 9.8 8.7 340 261.50 中立"
+        },
+        {
+          "period": "2026",
+          "metric": "eps",
+          "value": 140.34,
+          "unit": "元/股",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "緯穎",
+          "evidence": "緯穎 6669 140.34 224.71 54% 60% 10.0 6.2 1920 1,400 買進"
+        },
+        {
+          "period": "2027",
+          "metric": "eps",
+          "value": 224.71,
+          "unit": "元/股",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "緯穎",
+          "evidence": "緯穎 6669 140.34 224.71 54% 60% 10.0 6.2 1920 1,400 買進"
+        },
+        {
+          "period": "2026",
+          "metric": "eps",
+          "value": 3.19,
+          "unit": "元/股",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "英業達",
+          "evidence": "英業達 2356 3.19 4.01 32% 26% 12.5 10.0 45 39.95 中立"
+        },
+        {
+          "period": "2027",
+          "metric": "eps",
+          "value": 4.01,
+          "unit": "元/股",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "英業達",
+          "evidence": "英業達 2356 3.19 4.01 32% 26% 12.5 10.0 45 39.95 中立"
+        },
+        {
+          "period": "2026",
+          "metric": "capex",
+          "value": 800005.0,
+          "unit": "百萬美元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "五大CSP合計",
+          "evidence": "Total 157,730 147,288 228,012 411,528 800,005 1,134,528 1,243,040"
+        },
+        {
+          "period": "2027",
+          "metric": "capex",
+          "value": 1134528.0,
+          "unit": "百萬美元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "五大CSP合計",
+          "evidence": "Total 157,730 147,288 228,012 411,528 800,005 1,134,528 1,243,040"
+        },
+        {
+          "period": "2028",
+          "metric": "capex",
+          "value": 1243040.0,
+          "unit": "百萬美元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "五大CSP合計",
+          "evidence": "Total 157,730 147,288 228,012 411,528 800,005 1,134,528 1,243,040"
+        },
+        {
+          "period": "2026",
+          "metric": "capex",
+          "value": 152100.0,
+          "unit": "百萬美元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Microsoft",
+          "evidence": "Microsoft 23,886 28,107 44,477 83,094 152,100 191,379 218,628"
+        },
+        {
+          "period": "2027",
+          "metric": "capex",
+          "value": 191379.0,
+          "unit": "百萬美元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Microsoft",
+          "evidence": "Microsoft 23,886 28,107 44,477 83,094 152,100 191,379 218,628"
+        },
+        {
+          "period": "2028",
+          "metric": "capex",
+          "value": 218628.0,
+          "unit": "百萬美元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Microsoft",
+          "evidence": "Microsoft 23,886 28,107 44,477 83,094 152,100 191,379 218,628"
+        },
+        {
+          "period": "2026",
+          "metric": "capex",
+          "value": 140731.0,
+          "unit": "百萬美元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Meta",
+          "evidence": "Meta 32,036 27,266 37,256 69,691 140,731 218,959 237,283"
+        },
+        {
+          "period": "2027",
+          "metric": "capex",
+          "value": 218959.0,
+          "unit": "百萬美元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Meta",
+          "evidence": "Meta 32,036 27,266 37,256 69,691 140,731 218,959 237,283"
+        },
+        {
+          "period": "2028",
+          "metric": "capex",
+          "value": 237283.0,
+          "unit": "百萬美元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Meta",
+          "evidence": "Meta 32,036 27,266 37,256 69,691 140,731 218,959 237,283"
+        },
+        {
+          "period": "2026",
+          "metric": "capex",
+          "value": 222560.0,
+          "unit": "百萬美元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Amazon",
+          "evidence": "Amazon 63,645 52,729 82,999 131,819 222,560 305,410 327,012"
+        },
+        {
+          "period": "2027",
+          "metric": "capex",
+          "value": 305410.0,
+          "unit": "百萬美元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Amazon",
+          "evidence": "Amazon 63,645 52,729 82,999 131,819 222,560 305,410 327,012"
+        },
+        {
+          "period": "2028",
+          "metric": "capex",
+          "value": 327012.0,
+          "unit": "百萬美元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Amazon",
+          "evidence": "Amazon 63,645 52,729 82,999 131,819 222,560 305,410 327,012"
+        },
+        {
+          "period": "2026",
+          "metric": "capex",
+          "value": 200864.0,
+          "unit": "百萬美元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Google",
+          "evidence": "Google 31,485 32,251 52,535 91,447 200,864 324,855 356,424"
+        },
+        {
+          "period": "2027",
+          "metric": "capex",
+          "value": 324855.0,
+          "unit": "百萬美元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Google",
+          "evidence": "Google 31,485 32,251 52,535 91,447 200,864 324,855 356,424"
+        },
+        {
+          "period": "2028",
+          "metric": "capex",
+          "value": 356424.0,
+          "unit": "百萬美元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Google",
+          "evidence": "Google 31,485 32,251 52,535 91,447 200,864 324,855 356,424"
+        },
+        {
+          "period": "2026",
+          "metric": "capex",
+          "value": 83750.0,
+          "unit": "百萬美元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Oracle",
+          "evidence": "Oracle 6,678 6,935 10,745 35,477 83,750 93,925 103,693"
+        },
+        {
+          "period": "2027",
+          "metric": "capex",
+          "value": 93925.0,
+          "unit": "百萬美元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Oracle",
+          "evidence": "Oracle 6,678 6,935 10,745 35,477 83,750 93,925 103,693"
+        },
+        {
+          "period": "2028",
+          "metric": "capex",
+          "value": 103693.0,
+          "unit": "百萬美元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Oracle",
+          "evidence": "Oracle 6,678 6,935 10,745 35,477 83,750 93,925 103,693"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 10.0,
+          "unit": "萬櫃",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球AI GPU機櫃",
+          "evidence": "估 2027 年 AI GPU 機櫃整體出貨 10~11 萬櫃，YoY+50%。",
+          "metric_name": "AI GPU機櫃整體出貨下緣"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 11.0,
+          "unit": "萬櫃",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球AI GPU機櫃",
+          "evidence": "估 2027 年 AI GPU 機櫃整體出貨 10~11 萬櫃，YoY+50%。",
+          "metric_name": "AI GPU機櫃整體出貨上緣"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 50.0,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球AI GPU機櫃",
+          "evidence": "估 2027 年 AI GPU 機櫃整體出貨 10~11 萬櫃，YoY+50%。",
+          "metric_name": "AI GPU機櫃整體出貨年增率"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 9.0,
+          "unit": "萬櫃",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "NVIDIA AI GPU機櫃",
+          "evidence": "NVIDIA 維持 9 萬櫃出貨，AMD MI450 系列估達 1.2~1.4 萬櫃，市占首度突破雙位數。",
+          "metric_name": "AI GPU機櫃出貨"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 1.2,
+          "unit": "萬櫃",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "AMD MI450系列",
+          "evidence": "NVIDIA 維持 9 萬櫃出貨，AMD MI450 系列估達 1.2~1.4 萬櫃，市占首度突破雙位數。",
+          "metric_name": "AI GPU機櫃出貨下緣"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 1.4,
+          "unit": "萬櫃",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "AMD MI450系列",
+          "evidence": "NVIDIA 維持 9 萬櫃出貨，AMD MI450 系列估達 1.2~1.4 萬櫃，市占首度突破雙位數。",
+          "metric_name": "AI GPU機櫃出貨上緣"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 800.0,
+          "unit": "萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Google TPU",
+          "evidence": "Google TPU 2027 年出貨顆數合計將跳升至 800~850 萬顆，機櫃數量將拉升至 12~13 萬櫃",
+          "metric_name": "TPU出貨顆數下緣"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 850.0,
+          "unit": "萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Google TPU",
+          "evidence": "Google TPU 2027 年出貨顆數合計將跳升至 800~850 萬顆，機櫃數量將拉升至 12~13 萬櫃",
+          "metric_name": "TPU出貨顆數上緣"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 12.0,
+          "unit": "萬櫃",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Google TPU",
+          "evidence": "Google TPU 2027 年出貨顆數合計將跳升至 800~850 萬顆，機櫃數量將拉升至 12~13 萬櫃",
+          "metric_name": "TPU機櫃出貨下緣"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 13.0,
+          "unit": "萬櫃",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Google TPU",
+          "evidence": "Google TPU 2027 年出貨顆數合計將跳升至 800~850 萬顆，機櫃數量將拉升至 12~13 萬櫃",
+          "metric_name": "TPU機櫃出貨上緣"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 280.0,
+          "unit": "萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "AWS Trainium",
+          "evidence": "估 AWS Trainium 27 年出貨顆數將達 280~300 萬顆。",
+          "metric_name": "Trainium出貨顆數下緣"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 300.0,
+          "unit": "萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "AWS Trainium",
+          "evidence": "估 AWS Trainium 27 年出貨顆數將達 280~300 萬顆。",
+          "metric_name": "Trainium出貨顆數上緣"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 1000.0,
+          "unit": "櫃",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Kyber Galaxy",
+          "evidence": "Nvidia 於 GTC 揭露與 SpaceX 合作開發 Kyber Galaxy，沿用 Vera Rubin NVL72 架構，估 2027 年底將有千櫃拉貨",
+          "metric_name": "年底機櫃拉貨"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 6000.0,
+          "unit": "顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "AI1在軌衛星",
+          "evidence": "以 28 年預期達 1GW 的太空 AI 運算規模計算，估 28 年底在軌衛星達 6,000 顆 AI1 衛星",
+          "metric_name": "年底AI1在軌衛星數量（在軌AI算力達1 GW情境）"
+        }
+      ],
+      "recommendation_headlines": [
+        "鴻海與緯穎獲買進評等，目標價分別為新台幣310元與1,920元，研究部看好大型CSP供應鏈受惠於2027年GPU與ASIC同步成長。",
+        "技嘉、廣達與英業達均獲中立評等，目標價分別為新台幣258元、340元與45元。"
+      ],
+      "stock_views": [
+        {
+          "ticker": "2317",
+          "name": "鴻海",
+          "rating": "買進",
+          "action": "none",
+          "target_price_old": null,
+          "target_price_new": 310,
+          "reference_close": 206,
+          "implied_upside_pct": null,
+          "upside_basis": null
+        },
+        {
+          "ticker": "2376",
+          "name": "技嘉",
+          "rating": "中立",
+          "action": "none",
+          "target_price_old": null,
+          "target_price_new": 258,
+          "reference_close": 226,
+          "implied_upside_pct": null,
+          "upside_basis": null
+        },
+        {
+          "ticker": "2382",
+          "name": "廣達",
+          "rating": "中立",
+          "action": "none",
+          "target_price_old": null,
+          "target_price_new": 340,
+          "reference_close": 261.5,
+          "implied_upside_pct": null,
+          "upside_basis": null
+        },
+        {
+          "ticker": "6669",
+          "name": "緯穎",
+          "rating": "買進",
+          "action": "none",
+          "target_price_old": null,
+          "target_price_new": 1920,
+          "reference_close": 1400,
+          "implied_upside_pct": null,
+          "upside_basis": null
+        },
+        {
+          "ticker": "2356",
+          "name": "英業達",
+          "rating": "中立",
+          "action": "none",
+          "target_price_old": null,
+          "target_price_new": 45,
+          "reference_close": 39.95,
+          "implied_upside_pct": null,
+          "upside_basis": null
+        }
+      ],
+      "implied_upside_pct": null,
+      "upside_basis": null,
+      "reference_close": null,
+      "validation_status": "verified",
+      "audit_version": "codex-structural-v1",
+      "id": "1-UWIdJ4FUhxGjb4kSOOe3ydv8ITH3QlK",
+      "source_fingerprint": "1a6d42b8c831a3f83577bdecc9b347ad",
+      "status": "ready",
+      "group_date": "2026-12-14",
+      "source_name": "【國泰證期研究部】2027伺服器產業展望-27年ASIC、GPU同增，太空算力蓄勢待發-20261214.pdf",
+      "source_url": "https://drive.google.com/file/d/1-UWIdJ4FUhxGjb4kSOOe3ydv8ITH3QlK/view",
+      "provider": "codex-plan"
+    },
+    {
+      "visualizations": [
+        {
           "type": "bar",
           "title": "2026及2027年稅後EPS預估調整",
           "labels": [
