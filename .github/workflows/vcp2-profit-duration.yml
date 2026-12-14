@@ -1,0 +1,44 @@
+name: VC-P2 profitable holding duration audit
+on:
+  push:
+    branches: [research/vcp2-four-pools-20261210]
+    paths: ['.github/workflows/vcp2-profit-duration.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: four-pool-results-A
+          path: result
+          github-token: ${{ github.token }}
+          run-id: 48534846384
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: continuous-input-p*
+          path: inputs
+          github-token: ${{ github.token }}
+          run-id: 48253016717
+      - run: |
+          python - <<'PY'
+          import csv,json,pathlib,statistics,collections
+          dates=set()
+          for p in pathlib.Path('inputs').glob('*/m7_historical_index.json'): dates.update(json.loads(p.read_text()))
+          dates=sorted(dates); ix={d:i for i,d in enumerate(dates)}
+          a=list(csv.DictReader(open('result/cycle_comparison.csv')))
+          print('ROWS',len(a),'REASONS',collections.Counter(x['reason'] for x in a))
+          b=[x for x in a if float(x['net'])>0 and x['reason'].lower() not in ('stop','early_exit','stop_loss','stoploss')]
+          print('PROFIT_ROWS',len(b),'REASONS',collections.Counter(x['reason'] for x in b))
+          for x in b:x['days']=ix[x['exit']]-ix[x['entry']]
+          for label,g in [('ALL',b)]+[(str(y),[x for x in b if x['year']==str(y)]) for y in range(2019,2027)]:
+           v=sorted(x['days'] for x in g)
+           if not v:continue
+           print('DURATION',label,'n',len(v),'mean',round(statistics.mean(v),2),'median',statistics.median(v),'min',min(v),'max',max(v),'bins',[sum(lo<=n<=hi for n in v) for lo,hi in [(0,5),(6,10),(11,20),(21,40),(41,60),(61,100000)]])
+          for reason in sorted(set(x['reason'] for x in b)):
+           v=[x['days'] for x in b if x['reason']==reason]
+           print('REASON',repr(reason),len(v),round(statistics.mean(v),2),statistics.median(v))
+          PY
