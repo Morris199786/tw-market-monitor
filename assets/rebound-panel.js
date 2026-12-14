@@ -20,8 +20,10 @@
   const short = day => day.slice(5).replace('-','/');
   const badge = status => '<span class="rb-badge" data-status="'+status+'">'+labels[status]+'</span>';
   const metric = (label,value) => '<div><dt>'+label+'</dt><dd>'+value+'</dd></div>';
-  const controls = '<div class="rb-links"><button type="button" data-rules aria-haspopup="dialog">'+icon('book')+
-    '判斷規則</button><button type="button" data-history aria-haspopup="dialog">'+icon('history')+'歷次訊號</button></div>';
+  const controls = `
+    <button type="button" data-risk-rules aria-haspopup="dialog">${icon('book')}燈號規則</button>
+    <button type="button" data-rules aria-haspopup="dialog">${icon('trend')}反彈規則</button>
+    <button type="button" data-history aria-haspopup="dialog" disabled>${icon('history')}反彈紀錄</button>`;
   const rules = `
     <div class="rb-guide">
       <p>大盤燈號衡量整體風險。反彈訊號另看回檔後的價格和上漲家數，每個交易日收盤後判斷一次。大盤轉綠或出現「試單機會」，都不代表反彈已確認。</p>
@@ -48,12 +50,12 @@
         <p>原有「試單機會」看近期紅燈、廣度與融資變化。</p>
       </details>
     </div>`;
-  let source, states, dates, events, panel, dialog;
+  let source, states, dates, events, panel, dialog, historyButton;
   const rowStatus = new Set(['confirm','warning','failed']);
   const liveDetails = new Set(['watch','quick','risk','confirm','active','warning','failed','ended']);
   function reason(s){
     if(s.status==='idle' && s.swingLow>s.low && s.age<=15){
-      return '本波低點 '+price(s.swingLow)+' 仍高於 '+short(s.lowDate)+' 的收盤低點 '+price(s.low)+'，尚未形成近 20 日新低。';
+      return '本波低點 '+price(s.swingLow)+' 仍高於近 20 日最低收盤 '+price(s.low)+'（'+short(s.lowDate)+'）。';
     }
     return s.reason;
   }
@@ -136,11 +138,22 @@
     wireCalc(result,s);
     dialog.scrollTop=0;
   }
-  function openDialog(day){
-    const title=day?'反彈紀錄':'反彈訊號怎麼看';
+  function openDialog(day, riskDetails){
+    const title=riskDetails?'大盤燈號判斷規則':day?'反彈紀錄':'反彈訊號怎麼看';
     dialog.innerHTML='<div class="rb-title"><h3 id="rb-title">'+title+'</h3><button type="button" aria-label="關閉" autofocus>'+icon('close')+'</button></div>';
     dialog.querySelector('button').onclick=()=>dialog.close();
-    if(day){
+    if(riskDetails){
+      // Read after each refresh so the explanation matches the current risk score.
+      const guide=document.createElement('div');
+      guide.className='rb-guide rb-risk-guide';
+      for(const el of riskDetails.children){
+        if(el.tagName==='SUMMARY')continue;
+        const copy=el.cloneNode(true);
+        copy.removeAttribute('data-factors');
+        guide.append(copy);
+      }
+      dialog.append(guide);
+    }else if(day){
       dialog.insertAdjacentHTML('beforeend',`
         <div class="rb-review">
           <select aria-label="跳至歷次確認或失敗"><option value="" disabled>跳至歷次確認或失敗</option></select>
@@ -164,7 +177,20 @@
     panel.className='rb-panel';
     panel.setAttribute('data-rebound-panel','');
     panel.setAttribute('aria-label','大盤反彈訊號');
-    risk.after(panel);
+    const riskDetails=risk.querySelector(':scope > details');
+    const links=document.createElement('div');
+    links.className='rb-links';
+    links.innerHTML=controls;
+    historyButton=links.querySelector('[data-history]');
+    links.querySelector('[data-risk-rules]').onclick=()=>openDialog(null,riskDetails);
+    links.querySelector('[data-rules]').onclick=()=>openDialog();
+    historyButton.onclick=()=>openDialog(events[0]||dates.at(-1));
+    risk.classList.add('rb-merged');
+    risk.setAttribute('aria-label','大盤綜合燈號與反彈訊號');
+    risk.append(panel,links);
+    // paintTwRisk writes the latest score breakdown into this element.
+    if(riskDetails)riskDetails.hidden=true;
+    else links.querySelector('[data-risk-rules]').hidden=true;
     dialog=document.createElement('dialog');
     dialog.setAttribute('aria-labelledby','rb-title');
     dialog.className='rb-dialog';
@@ -174,16 +200,13 @@
       if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();
     };
     dialog.onclose=()=>{if(!dialog.open)dialog.replaceChildren();};
-    panel.after(dialog);
-    panel.onclick=e=>{
-      if(e.target.closest('[data-history]'))openDialog(events[0]||dates.at(-1));
-      if(e.target.closest('[data-rules]'))openDialog();
-    };
+    risk.after(dialog);
   }
   function renderLatest(){
     const s=states.get(dates.at(-1));
-    panel.innerHTML='<div class="rb-head"><h3>'+icon('trend')+'反彈訊號</h3>'+badge(s.status)+
-      '<time>'+s.date+'</time></div>'+body(s,false)+controls;
+    panel.dataset.reboundDate=s.date;
+    panel.innerHTML='<div class="rb-head"><h3>'+icon('trend')+'反彈訊號</h3>'+badge(s.status)+'</div>'+body(s,false);
+    historyButton.disabled=false;
     wireCalc(panel,s);
   }
   function tagRows(root){
@@ -212,6 +235,7 @@
     if(!panel?.isConnected)mount(risk);
     const snapshot=typeof twReboundSource==='undefined'?null:twReboundSource;
     if(!snapshot?.funds.length || typeof Fz14Support==='undefined'){
+      historyButton.disabled=true;
       panel.innerHTML='<div class="rb-head"><h3>'+icon('trend')+'反彈訊號</h3>'+badge('missing')+'</div><p class="rb-reason">等待市場資料，暫時無法判斷。</p>';
       return;
     }
@@ -227,6 +251,7 @@
       }catch(err){
         console.error('Taiwan rebound tracker unavailable',err);
         source=states=null;
+        historyButton.disabled=true;
         dialog.close();
         panel.textContent='反彈訊號暫時無法計算，請重新整理。';
       }

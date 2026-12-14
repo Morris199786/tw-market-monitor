@@ -8,12 +8,41 @@ html[data-theme="dark"] #marketMonitor {
   --rb-good:#75dec4; --rb-warn:#fcce78; --rb-bad:#ff9ca6;
 }
 #marketMonitor :is(.rb-panel,.rb-dialog) {
-  padding:0; border:1px solid var(--line); border-radius:16px;
-  background:var(--card); color:var(--ink); box-shadow:var(--shadow);
+  padding:0; color:var(--ink);
   font-size:14px; line-height:1.65; font-variant-numeric:tabular-nums;
   overflow-wrap:anywhere; text-align:left; min-width:0;
 }
-#marketMonitor .rb-panel {margin:-5px 0 16px; padding:15px 19px 0}
+#marketMonitor .mm-risk-card.rb-merged {padding-bottom:3px!important}
+/* The global dark card rule sets all four borders with !important. */
+html[data-theme="dark"] #marketMonitor .rb-merged[data-risk-level="0"] {border-left-color:#53c784!important}
+html[data-theme="dark"] #marketMonitor .rb-merged[data-risk-level="1"] {border-left-color:#f0c64d!important}
+html[data-theme="dark"] #marketMonitor .rb-merged[data-risk-level="2"] {border-left-color:#ffad60!important}
+html[data-theme="dark"] #marketMonitor .rb-merged[data-risk-level="3"] {border-left-color:#fa7078!important}
+html[data-theme="dark"] #marketMonitor .rb-merged .mm-trend-worse {color:#ff8d93}
+html[data-theme="dark"] #marketMonitor .rb-merged .mm-trend-better {color:#75dec4}
+#marketMonitor .mm-risk-heading {
+  display:flex; align-items:center; flex-wrap:wrap; gap:4px 10px;
+  font-size:17px; line-height:1.4; font-weight:750;
+}
+#marketMonitor .mm-risk-heading small {margin-left:auto; white-space:nowrap; color:var(--rb-dim)}
+#marketMonitor .rb-merged .mm-risk-episode {color:var(--rb-dim)}
+#marketMonitor .rb-merged .mm-risk-trend {align-items:center}
+#marketMonitor .rb-merged .mm-risk-trend .mm-daily-signal {margin:0!important}
+#marketMonitor .rb-panel {margin-top:13px; padding-top:13px; border-top:1px solid var(--line)}
+#marketMonitor .rb-panel details.rb-calc {border-top:none; padding:0; margin-top:6px}
+@media(min-width:900px){
+  #marketMonitor .mm-risk-card.rb-merged {
+    display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-template-rows:auto 1fr auto; column-gap:22px;
+  }
+  #marketMonitor .rb-merged > [data-summary] {grid-column:1; grid-row:2}
+  #marketMonitor .rb-panel {
+    grid-column:2; grid-row:1/3; margin:0; border-top:0;
+    padding:3px 0 0 22px; border-left:1px solid var(--line);
+  }
+  #marketMonitor .rb-links {grid-column:1/-1}
+  #marketMonitor .rb-panel .rb-data {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 #marketMonitor :is(.rb-panel,.rb-dialog) svg {width:18px; height:18px; flex:none; vertical-align:middle}
 #marketMonitor :is(.rb-panel,.rb-dialog) h3 {
   margin:0; font-size:17px; line-height:1.45; font-weight:750; color:var(--ink);
@@ -39,15 +68,22 @@ html[data-theme="dark"] #marketMonitor {
 #marketMonitor .rb-note,#marketMonitor .rb-day {margin:8px 0 0; color:var(--rb-dim); font-size:13px}
 #marketMonitor .rb-action {margin:10px 0; color:var(--rb-bad); font-size:15px; font-weight:750}
 #marketMonitor .rb-links {
-  display:flex; gap:0; margin-top:12px; padding:2px 0;
+  display:flex; justify-content:center; margin-top:12px; padding:1px 0;
   border-top:1px solid var(--line); align-items:center;
 }
 #marketMonitor .rb-links button,#marketMonitor .rb-dialog button.rb-jump {
   display:flex; align-items:center; justify-content:center; gap:7px; background:none;
   color:var(--rb-accent); border:0; font-size:13px; font-weight:700; min-height:42px;
-  padding:6px 12px; border-radius:8px;
+  padding:6px 0; border-radius:8px;
 }
-#marketMonitor .rb-links button+button {margin-left:8px}
+#marketMonitor .rb-links button {flex:1; min-height:44px; position:relative; gap:6px}
+#marketMonitor .rb-links button+button::before {
+  content:""; position:absolute; left:0; height:18px; width:1px; background:var(--line);
+}
+#marketMonitor .rb-links svg {width:17px; height:17px; flex:none}
+#marketMonitor .rb-links button:disabled {color:var(--muted); cursor:default}
+#marketMonitor .rb-links button:focus-visible {outline:2px solid var(--rb-blue)}
+#marketMonitor .rb-links button:enabled:hover {background:var(--soft)}
 #marketMonitor :is(.rb-panel,.rb-dialog) button:hover {background:var(--soft)}
 #marketMonitor :is(.rb-panel,.rb-dialog) :focus-visible,#marketMonitor .rb-marker:focus-visible {
   outline:2px solid var(--rb-blue); outline-offset:2px;
@@ -61,6 +97,7 @@ html[data-theme="dark"] #marketMonitor {
 #marketMonitor .rb-data dt {font-size:12px; color:var(--rb-dim); font-weight:550}
 #marketMonitor .rb-data dd {margin:2px 0 0; font-size:17px; line-height:1.45; font-weight:750; color:var(--ink)}
 #marketMonitor .rb-dialog {
+  border:1px solid var(--line); border-radius:16px; background:var(--card);
   width:min(540px,calc(100vw - 24px)); max-width:none; max-height:86vh; max-height:88dvh;
   overflow:auto; overscroll-behavior:contain; margin:auto; box-shadow:0 20px 70px #0e182e42;
 }
@@ -95,6 +132,9 @@ html[data-theme="dark"] #marketMonitor :is(.rb-nav input,.rb-calc input,.rb-revi
 #marketMonitor .rb-calc input {display:block; margin:5px 0}
 #marketMonitor .rb-calc output {display:block; margin-top:8px; font-size:14px; font-weight:650}
 #marketMonitor .rb-guide {line-height:1.8; font-size:14px}
+#marketMonitor .rb-risk-guide p:first-child {padding:12px; background:var(--soft); border-radius:10px}
+#marketMonitor .rb-risk-guide p:first-child:empty {display:none}
+#marketMonitor .rb-risk-guide p b:first-child {color:var(--rb-accent)}
 #marketMonitor .rb-guide h4 {font-size:16px; line-height:1.5; margin:18px 0 8px; color:var(--rb-accent)}
 #marketMonitor .rb-guide p {margin:0 0 10px}
 #marketMonitor .rb-guide ol {margin:0; padding:0 0 0 22px}
@@ -103,21 +143,26 @@ html[data-theme="dark"] #marketMonitor :is(.rb-nav input,.rb-calc input,.rb-revi
 #marketMonitor .rb-example {background:var(--soft); border-radius:10px; padding:12px 14px}
 #marketMonitor .rb-guide details {padding-top:6px; border-top:1px solid var(--line)}
 @media (max-width:720px){
-  #marketMonitor .rb-panel {padding:13px 14px 0}
+  #marketMonitor .mm-risk-heading {gap:4px 8px; font-size:16px}
   #marketMonitor .rb-head {gap:6px 8px}
-  #marketMonitor .rb-links button {flex:1; padding:6px 0}
-  #marketMonitor .rb-links button+button {margin:0}
-  #marketMonitor .rb-links::after {content:""; width:1px; height:18px; background:var(--line); order:1}
-  #marketMonitor .rb-links button:last-child {order:2}
+  #marketMonitor .rb-links button {gap:4px}
   #marketMonitor .rb-data {grid-template-columns:repeat(2,minmax(0,1fr))}
   #marketMonitor .rb-data div {padding:9px 10px}
   #marketMonitor .rb-data dd {font-size:16px}
   #marketMonitor .rb-guide,#marketMonitor .rb-review {padding:14px 15px 18px}
   #marketMonitor .rb-title {padding:7px 10px 7px 15px}
 }
+@media(max-width:380px){
+  #marketMonitor .rb-links svg {display:none}
+}
 @media(max-width:360px){
+  #marketMonitor .rb-merged .mm-risk-trend {gap:5px; margin-top:7px}
+  #marketMonitor .rb-merged .mm-risk-trend>span {padding:4px; letter-spacing:-.02em}
+  #marketMonitor .rb-merged .mm-risk-episode {margin-top:6px}
+  #marketMonitor .rb-merged .rb-panel {margin-top:8px; padding-top:9px}
+  #marketMonitor .rb-links {margin-top:8px}
   #marketMonitor .rb-data div {padding:8px 7px}
-  #marketMonitor .rb-head time {font-size:11px}
+  #marketMonitor .rb-head time,#marketMonitor .mm-risk-heading small {font-size:11px}
   #marketMonitor .rb-data dd {font-size:15px}
   #marketMonitor .rb-panel h3 {font-size:16px}
   #marketMonitor .rb-nav {gap:4px}
