@@ -3780,6 +3780,743 @@
     {
       "visualizations": [
         {
+          "type": "line",
+          "title": "全球伺服器 CPU 市場規模（十億美元）",
+          "labels": [
+            "2024E",
+            "2025E",
+            "2026E",
+            "2027E",
+            "2028E",
+            "2029E",
+            "2030E"
+          ],
+          "series": [
+            {
+              "name": "整體伺服器 CPU",
+              "values": [
+                24.9,
+                31.2,
+                58.0,
+                94.3,
+                135.0,
+                173.4,
+                213.8
+              ]
+            },
+            {
+              "name": "通用伺服器 CPU",
+              "values": [
+                20.4,
+                22.9,
+                36.2,
+                46.2,
+                53.3,
+                59.3,
+                63.5
+              ]
+            },
+            {
+              "name": "AI 工作負載 CPU",
+              "values": [
+                2.5,
+                5.3,
+                16.6,
+                41.6,
+                74.4,
+                106.3,
+                141.9
+              ]
+            },
+            {
+              "name": "其他加速型伺服器 CPU",
+              "values": [
+                2.0,
+                3.1,
+                5.2,
+                6.5,
+                7.2,
+                7.8,
+                8.3
+              ]
+            }
+          ],
+          "note": "各年度均依圖 5 標為券商估計。整體市場為總量，其他序列為其組成。"
+        },
+        {
+          "type": "stacked_bar",
+          "title": "伺服器 CPU 需求量結構（百萬顆）",
+          "labels": [
+            "2026E",
+            "2027E",
+            "2028E",
+            "2029E",
+            "2030E"
+          ],
+          "series": [
+            {
+              "name": "通用伺服器",
+              "values": [
+                26.6,
+                30.8,
+                33.8,
+                36.5,
+                38.4
+              ]
+            },
+            {
+              "name": "AI 工作負載",
+              "values": [
+                6.6,
+                13.9,
+                20.7,
+                26.6,
+                32.3
+              ]
+            },
+            {
+              "name": "其他加速型伺服器",
+              "values": [
+                2.5,
+                2.9,
+                3.0,
+                3.2,
+                3.4
+              ]
+            }
+          ],
+          "note": "券商圖 5 預估分項，分項四捨五入後加總可能與報告總量略有差異。"
+        },
+        {
+          "type": "line",
+          "title": "全球通用伺服器出貨量（千台）",
+          "labels": [
+            "2024E",
+            "2025E",
+            "2026E",
+            "2027E",
+            "2028E",
+            "2029E",
+            "2030E"
+          ],
+          "values": [
+            12087,
+            13602,
+            15621,
+            18090,
+            19899,
+            21491,
+            22565
+          ],
+          "note": "年度數字取自圖 5，各年度均依原表標為券商估計。"
+        }
+      ],
+      "emphasis": [
+        "追加逾 100 萬顆 2027 年 CPU 訂單",
+        "全球通用伺服器 2027 年出貨年增 16%",
+        "伺服器 CPU 需求量年增 33%",
+        "2025 至 2030 年複合年增率為 47%",
+        "GPU 與 CPU 顆數比為 1:4"
+      ],
+      "date": "2026-12-13",
+      "broker": "GF Securities (Hong Kong) Brokerage Limited",
+      "report_type": "sector",
+      "title": "Server CPU Trend Positive",
+      "action": "sector",
+      "ticker": "",
+      "name": "",
+      "rating": "",
+      "target_price_old": null,
+      "target_price_new": null,
+      "push_reason": "券商供應鏈調查顯示，Meta 追加逾 100 萬顆 2027 年 CPU 訂單、以 Intel 平台為主，足以抵銷先前 Muse 專案的 x86 移轉，雲端業者擴建也支撐全球通用伺服器 2027 年出貨預估年增 16%。",
+      "summary": [
+        "報告列欣興與日月光投控為買進，分別看好伺服器 CPU 的 ABF 載板供應地位及 Venice CPU 的 FOCoS 封裝良率，未提供目標價或評等調整。",
+        "供應鏈調查顯示，Meta 追加逾 100 萬顆 2027 年 CPU 訂單，主要採 Intel 平台，規模超過先前 Muse 專案的 x86 移轉量；即使 Microsoft 需求預估小幅下修，券商仍認為產業趨勢轉強。",
+        "券商預估雲端業者的推論與代理式 AI 部署將抵銷企業端疲弱，全球通用伺服器 2027 年出貨年增 16%，伺服器 CPU 需求量年增 33%。",
+        "若代理式 AI 占全部推論工作的比重由模型中的 2026 年 20% 升至 2030 年 50%，券商估全球伺服器 CPU 市場規模將於 2030 年達約 2,140 億美元，2025 至 2030 年複合年增率為 47%。"
+      ],
+      "key_points": [
+        "Meta 新增訂單超過前次報告提及的約 40 萬顆 x86 移轉量，原移轉涉及 Muse 採用 Grace 與 Vera，規模最多 50 萬顆；Microsoft 的 2027 年 CPU 需求預估則在近兩個月下修約 15 萬顆。",
+        "Sensor Tower 指出 Muse 截至 2026 年 12 月 8 日全球下載量逾 3,500 萬次，海外約占近期下載七成；報告首頁所引留存率由同年 10 月約 22% 升至 12 月 32.1%。",
+        "First Page Sage 顯示，Muse 單週新增帳號由截至 2026 年 10 月 18 日當週的 179 萬增至截至 11 月 22 日當週的 545 萬；日活躍用戶在 10 月 25 日後四週增至 862 萬，超過原先三倍。",
+        "券商 ODM 調查顯示，前四大雲端服務供應商通用伺服器 2026 年出貨估年增逾 40%，2027 年估再年增 38% 以上；ODM 直供約占產業出貨 55% 至 60%，OEM 廠商 2027 年出貨則估年減 10%。",
+        "券商估全球通用伺服器出貨 2026 年年增 15%，2028 年年增 10%；整機市場規模 2026 年估年增 61%，2027 年估年增 33% 至 2,880 億美元。",
+        "券商模型假設 2026 至 2028 年 AI 加速器分別為 1,020 萬、1,390 萬及 1,450 萬顆，AI 工作負載帶來的伺服器 CPU 需求分別為 660 萬、1,390 萬及 2,070 萬顆。",
+        "券商估 2026 至 2028 年伺服器 CPU 需求分別較前一年增加 850 萬、1,180 萬及 1,000 萬顆，圖 5 對應總量分別為 3,570 萬、4,750 萬及 5,750 萬顆。",
+        "代理式 AI 情境假設 GPU 與 CPU 功耗分配為 1:1，搭配約 2,000 瓦 GPU 與約 500 瓦 CPU 的單顆熱設計功耗，對應 GPU 與 CPU 顆數比為 1:4。"
+      ],
+      "beneficiaries": [
+        {
+          "ticker": "3037",
+          "name": "欣興",
+          "reason": "報告列為伺服器 CPU 的主要 ABF 載板供應商之一，受惠論點建立在伺服器 CPU 需求擴大。"
+        },
+        {
+          "ticker": "3711",
+          "name": "日月光投控",
+          "reason": "報告列為 Venice CPU 的主要 FOCoS 先進封裝供應商並指出其良率高，受惠程度取決於 Venice CPU 的出貨放量。"
+        },
+        {
+          "ticker": "AMD",
+          "name": "AMD",
+          "reason": "券商看好 Venice CPU 在 2027 年獲得更多 N2 晶圓分配及 CoWoS 支援，作為產品放量的支撐。"
+        },
+        {
+          "ticker": "INTC",
+          "name": "Intel",
+          "reason": "Intel 3 製程的產能與良率改善主要支援 Granite Rapids，供應鏈調查也顯示 Meta 追加的 2027 年 CPU 訂單主要採 Intel 平台。"
+        },
+        {
+          "ticker": "ARM",
+          "name": "ARM",
+          "reason": "券商指出第一代 AGI CPU 的出貨與平均售價優於預期，並看好後續效能更強的第二代產品。"
+        }
+      ],
+      "risks": [
+        "推論及代理式 AI 需求放緩，可能削弱雲端部署與 CPU 密度提升所帶動的需求。",
+        "CPU 與 RDIMM 供應瓶頸雖有緩解，仍可能限制雲端業者部署。",
+        "產業競爭。",
+        "較高售價加重企業端需求壓力，Dell 財年第四季隱含季減，HPE 亦指出低階市場需求對價格敏感。",
+        "Muse 在美國的使用動能已放緩，新上線地區的留存與活躍使用仍待觀察。"
+      ],
+      "forecast_changes": [
+        "券商本次微調伺服器 CPU 市場規模模型，納入較高的 2027 年通用伺服器出貨及略低的 2028 年 AI 加速器出貨，估 2030 年市場規模約 2,140 億美元，原文未列前次市場規模。",
+        "券商在近兩個月將 Microsoft 的 2027 年 CPU 需求預估下修約 15 萬顆，原文未列調整前後的總量。"
+      ],
+      "detail": "Meta 追加訂單與 Muse 使用\n券商的最新供應鏈調查顯示，Meta 追加的 2027 年 CPU 訂單主要採 Intel 平台，規模足以抵銷 11 月 19 日報告所述 Muse 把部分 x86 需求移至 Grace 與 Vera 的影響。即使 Microsoft 的需求預估下修，券商仍認為這些變化整體支持通用運算需求。Sensor Tower 的資料衡量下載，First Page Sage 則追蹤新增帳號與使用情形。Muse 於 2026 年 12 月 7 日上線歐盟，12 月 10 日擴至台灣、香港、南韓和紐西蘭。11 月助理主動發起的工作階段占 26.8%，61.4% 的週活躍用戶連結至少一個外部帳號，為早期代理式應用的使用證據；美國動能放緩，新市場留存與活躍度仍待觀察。\n\n雲端直供與企業需求分化\n推論、AI 代理及沙盒工作負載推升雲端業者的資料中心部署，直供通路的出貨比重擴大，使全球通用伺服器出貨在企業需求轉弱時仍可成長。高核心數、大記憶體機種在企業端已有部分需求，但不足以抵銷漲價壓力。報告指 2026 年第四季平均售價相較 2025 年同期顯著走高，原文表述為「ASPs up 2x」，並預估 2027 年可能再呈雙位數成長。CPU 與 RDIMM 短缺仍限制部分部署，若供應能更快擴大，2027 年出貨有上行空間。\n\n代理式 AI 假設與伺服器 CPU 市場規模\n模型區分無加速器的通用伺服器、搭配 GPU 或 ASIC 的 AI 工作負載，以及 FPGA、NPU 等其他加速型伺服器。報告以訓練約 6:1、一般推論約 3:1 的 GPU 對 CPU 功耗分配作比較，假設代理式工作負載因協調任務而轉向 1:1，再依單顆熱設計功耗換算顆數比例。近期需求主要由 Nvidia Vera、AWS Graviton 及 Google Axion 帶動，長期則取決於代理式工作負載在推論中的滲透。券商本期同時納入較高的 2027 年通用伺服器出貨與略低的 2028 年 AI 加速器出貨。推論需求、元件供應與競爭是模型的主要風險。\n\n處理器、載板與封裝推薦\nAMD 的 Venice CPU 著眼於 2027 年 N2 晶圓分配與 CoWoS 支援，Intel 著眼於 Granite Rapids 所用 Intel 3 製程的產能和良率提升。ARM 的當期觀點來自第一代 AGI CPU 出貨及平均售價優於預期，以及第二代效能提升。台股部分，欣興的受惠基礎是伺服器 CPU 的 ABF 載板供應地位，日月光投控則是 Venice CPU 的主要 FOCoS 封裝供應商，報告指出其良率高。",
+      "research_sections": [
+        {
+          "heading": "Meta 追加 CPU 訂單與 Muse 使用",
+          "paragraphs": [
+            "券商供應鏈調查顯示，Meta 追加逾 100 萬顆 2027 年 CPU 訂單，以 Intel 平台為主，足以抵銷前次報告所述 Muse 約 40 萬顆 x86 需求移轉至 Grace 與 Vera 的影響。Microsoft 的 2027 年 CPU 需求預估近兩個月下修約 15 萬顆，券商仍認為整體趨勢轉強。",
+            "Sensor Tower 統計 Muse 截至 2026 年 12 月 8 日全球下載量逾 3,500 萬次，海外約占近期下載七成。歐盟於 12 月 7 日上線，台灣、香港、南韓和紐西蘭於 12 月 10 日上線。First Page Sage 則顯示，截至 11 月 22 日當週新增帳號達 545 萬，日活躍用戶在 10 月 25 日後四週增至 862 萬。11 月助理主動發起的工作階段占 26.8%，61.4% 的週活躍用戶連結至少一個外部帳號。美國使用動能放緩，新市場仍須觀察留存與活躍度。"
+          ]
+        },
+        {
+          "heading": "雲端直供抵銷企業出貨疲弱",
+          "paragraphs": [
+            "雲端業者持續擴建資料中心以支援推論、AI 代理與沙盒，券商調查指前四大雲端服務供應商 2027 年通用伺服器出貨估年增 38% 以上。ODM 直供約占產業出貨 55% 至 60%，支撐 2027 年全球出貨估年增 16%，整機市場規模估年增 33% 至 2,880 億美元。若 CPU 與 RDIMM 供應加快改善，出貨仍有上行空間。",
+            "Dell 財年第四季隱含季減，HPE 觀察到低階市場對價格敏感。企業端雖對高核心數與大記憶體機種有部分需求，但平均售價在 2026 年第四季已較 2025 年同期顯著走高，券商估 2027 年可能再呈雙位數成長，OEM 出貨估年減 10%。"
+          ]
+        },
+        {
+          "heading": "代理式 AI 的 CPU 密度與市場模型",
+          "paragraphs": [
+            "券商將伺服器 CPU 市場拆為通用伺服器、AI 工作負載及其他加速型伺服器。代理式 AI 需要更多 CPU 資源來協調任務，模型據此假設 GPU 對 CPU 功耗由一般推論約 3:1 轉為 1:1，依約 2,000 瓦 GPU 與約 500 瓦 CPU 的單顆功耗換算，對應顆數比 1:4。",
+            "模型納入較高的 2027 年通用伺服器出貨及略低的 2028 年 AI 加速器出貨，估 2027 年伺服器 CPU 總需求年增 33% 至 4,750 萬顆；AI 工作負載 CPU 需求估為 1,390 萬顆，主要由 Nvidia Vera、AWS Graviton 及 Google Axion 帶動。若代理式 AI 占全部推論工作的比重由 2026 年 20% 升至 2030 年 50%，券商估 2030 年伺服器 CPU 市場規模約 2,140 億美元，2025 至 2030 年複合年增率為 47%。主要風險為推論及代理式 AI 需求放緩、元件短缺及競爭。"
+          ]
+        },
+        {
+          "heading": "處理器、載板與封裝推薦",
+          "paragraphs": [
+            "券商列 AMD 與 Intel 為買進，分別看好 Venice CPU 的 N2 晶圓分配與 CoWoS 支援，以及 Granite Rapids 所用 Intel 3 的產能與良率提升。ARM 亦列入推薦，理由是第一代 AGI CPU 出貨及平均售價優於預期，第二代效能料進一步提升。",
+            "台股點名欣興與日月光投控為買進。欣興為伺服器 CPU 的主要 ABF 載板供應商之一，日月光投控則為 Venice CPU 的主要 FOCoS 封裝供應商，報告指出其封裝良率高。"
+          ]
+        }
+      ],
+      "industry_sections": [
+        {
+          "heading": "Meta 追加訂單支撐通用運算需求",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "券商供應鏈調查顯示，Meta 追加逾 100 萬顆 2027 年 CPU 訂單，主要採 Intel 平台。此前 11 月 19 日報告提到，Muse 約有 40 萬顆 x86 需求移轉至 Grace 與 Vera，原文提及最多 50 萬顆晶片。新增訂單規模足以抵銷移轉影響；即使 Microsoft 的 2027 年 CPU 需求估計在近兩個月減少約 15 萬顆，券商仍認為整體需求改善。"
+            },
+            {
+              "type": "paragraph",
+              "text": "Muse 擴大上線區域為需求提供使用面的佐證。Sensor Tower 統計，截至 2026 年 12 月 8 日全球下載逾 3,500 萬次，海外約占近期下載七成。歐盟於 12 月 7 日上線，台灣、香港、南韓及紐西蘭於 12 月 10 日上線。首頁所引留存率由 10 月約 22% 升至 12 月 32.1%，但美國使用動能放緩，新地區的留存率和活躍度仍待觀察。"
+            },
+            {
+              "type": "paragraph",
+              "text": "First Page Sage 統計顯示，截至 10 月 18 日當週新增帳號 179 萬，當時有加強跨 App 廣告，截至 11 月 22 日當週則增至 545 萬。10 月 25 日後四週的日活躍用戶增至 862 萬，超過原先三倍；每日使用率由 10 月下旬低點 24.5% 回升至 11 月中旬 30.4%，低於上線首週的 43.8%。11 月有 60.0% 的週活躍用戶每日活躍，26.8% 的工作階段由助理主動發起，61.4% 的週活躍用戶已連結至少一個外部帳號。"
+            }
+          ]
+        },
+        {
+          "heading": "雲端直供成長與企業市場價格壓力",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "雲端服務供應商（CSP）持續擴建資料中心以支援推論、AI 代理和沙盒工作負載，券商 ODM 調查指前四大 CSP 的通用伺服器出貨在 2026 年估年增逾 40%，2027 年估再年增 38% 以上。ODM 直供以 CSP 為主，已占全產業出貨約 55% 至 60%。"
+            },
+            {
+              "type": "paragraph",
+              "text": "企業端自 2026 年下半年轉弱，Dell 財年第四季隱含季減，HPE 指低階市場對價格敏感。高核心數及大記憶體伺服器雖受推論及代理式 AI 帶動而出現部分需求，整體仍受售價壓力拖累。報告將 2026 年第四季平均售價相對前一年同期的變化表述為「ASPs up 2x」，並估 2027 年可能再呈雙位數成長，OEM 廠商出貨估年減 10%。"
+            },
+            {
+              "type": "paragraph",
+              "text": "雲端直供足以抵銷企業端疲弱，券商估全球通用伺服器出貨在 2026、2027 及 2028 年分別年增 15%、16% 及 10%。整機市場規模估於 2026、2027 年分別年增 61% 及 33%，2027 年達 2,880 億美元。CPU 與 RDIMM 短缺仍牽制部分部署，若元件供應改善並能支援大規模部署，2027 年出貨有上行空間。"
+            }
+          ]
+        },
+        {
+          "heading": "代理式 AI 提高每顆加速器所需的 CPU 數量",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "券商模型分為無加速器的通用伺服器、搭配 GPU 或 ASIC 的 AI 工作負載，以及 FPGA、NPU 等其他加速型伺服器。代理式工作負載需要更多 CPU 資源來協調任務，報告以訓練約 6:1（以 Microsoft 為例）及一般推論約 3:1 的 GPU 對 CPU 功耗比為對照，將代理式 AI 的功耗比設為 1:1。以約 2,000 瓦的 Rubin 等旗艦 GPU 與約 500 瓦的高階伺服器 CPU 為例，該假設對應 GPU 對 CPU 顆數比 1:4。圖 5 模型採訓練 8:1、其他推論工作 4:1 的顆數比。"
+            },
+            {
+              "type": "table",
+              "title": "AI 工作負載的伺服器 CPU 需求假設",
+              "headers": [
+                "券商模型指標",
+                "2026 年估",
+                "2027 年估",
+                "2028 年估"
+              ],
+              "rows": [
+                [
+                  "AI 加速器數量（百萬顆）",
+                  10.2,
+                  13.9,
+                  14.5
+                ],
+                [
+                  "訓練／推論占 AI 工作負載比重",
+                  "40%／60%",
+                  "30%／70%",
+                  "20%／80%"
+                ],
+                [
+                  "代理式 AI 占推論工作比重",
+                  "20%",
+                  "30%",
+                  "40%"
+                ],
+                [
+                  "AI 工作負載 CPU 需求（百萬顆）",
+                  6.6,
+                  13.9,
+                  20.7
+                ]
+              ],
+              "note": "AI 工作負載 CPU 需求為圖 5 的訓練及推論合計，模型輸入及輸出均為券商估計。"
+            },
+            {
+              "type": "paragraph",
+              "text": "券商列 Nvidia Vera、AWS Graviton 5 及 Google Axion 2/3 為 AI CPU 需求的主要驅動，內文分別提及約 600 萬、350 萬及 400 萬顆。內文另引 2027 年 AI 推論工作負載 CPU 年增 108%，與圖 5 訓練及推論合計採不同範圍，個別平台數量與圖 5 的模型項目也未提供完整對照。"
+            }
+          ]
+        },
+        {
+          "heading": "伺服器 CPU 市場規模微調與風險",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "券商微調模型，納入較高的 2027 年通用伺服器出貨與略低的 2028 年 AI 加速器出貨。2027 年伺服器 CPU 需求估年增 33%，2026 至 2028 年每年分別較前一年增加 850 萬、1,180 萬及 1,000 萬顆，圖 5 總量分別為 3,570 萬、4,750 萬及 5,750 萬顆。"
+            },
+            {
+              "type": "paragraph",
+              "text": "長期預估取決於代理式 AI 占全部推論工作的比重由 2026 年 20% 升至 2030 年 50%。依此情境，伺服器 CPU 市場規模由 2025 年估計的 312 億美元升至 2030 年估計的 2,138 億美元，五年複合年增率 47%，其中 2030 年 AI 工作負載 CPU 市場估為 1,419 億美元。若推論或代理式 AI 需求放緩，模型的需求成長前提將受壓；供應限制和競爭也是報告列示的風險。"
+            }
+          ]
+        },
+        {
+          "heading": "處理器、ABF 載板及 FOCoS 封裝觀點",
+          "blocks": [
+            {
+              "type": "bullets",
+              "items": [
+                "欣興（3037，買進）為伺服器 CPU 的主要 ABF 載板供應商之一，受惠論點取決於 CPU 需求成長。",
+                "日月光投控（3711，買進）為 Venice CPU 的主要 FOCoS 先進封裝供應商，報告指出其良率高，受惠程度取決於 Venice CPU 放量。",
+                "AMD（買進）著眼於 2027 年 Venice CPU 獲得更多 N2 晶圓分配及 CoWoS 支援。",
+                "Intel（買進）著眼於 Intel 3 製程的產能與良率爬升，主要涉及 Granite Rapids。",
+                "ARM 獲列推薦關注，第一代 AGI CPU 的出貨量與平均售價優於預期，第二代產品預期具備更強效能。"
+              ]
+            }
+          ]
+        }
+      ],
+      "ai_layout_version": "ai-directed-v2",
+      "ai_processed_at": "2026-12-14T10:52+08:00",
+      "quarterly_eps": [],
+      "financial_forecasts": [
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 15621.0,
+          "unit": "千台",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球通用伺服器",
+          "evidence": "General Server shipment (k) 12,087 13,602 15,621 18,090 19,899 21,491 22,565",
+          "metric_name": "全球通用伺服器出貨量"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 18090.0,
+          "unit": "千台",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球通用伺服器",
+          "evidence": "General Server shipment (k) 12,087 13,602 15,621 18,090 19,899 21,491 22,565",
+          "metric_name": "全球通用伺服器出貨量"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 19899.0,
+          "unit": "千台",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球通用伺服器",
+          "evidence": "General Server shipment (k) 12,087 13,602 15,621 18,090 19,899 21,491 22,565",
+          "metric_name": "全球通用伺服器出貨量"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 288.0,
+          "unit": "十億美元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球通用伺服器",
+          "evidence": "we expect general server TAM to grow by 61%/33% in 2026E/2027E, reaching $288bn in 2027E.",
+          "metric_name": "全球通用伺服器整機市場規模"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 35.7,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球伺服器 CPU",
+          "evidence": "Total CPU Units (m) 24.2 27.2 35.7 47.5 57.5 66.3 74.0",
+          "metric_name": "全球伺服器 CPU 總需求量"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 47.5,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球伺服器 CPU",
+          "evidence": "Total CPU Units (m) 24.2 27.2 35.7 47.5 57.5 66.3 74.0",
+          "metric_name": "全球伺服器 CPU 總需求量"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 57.5,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球伺服器 CPU",
+          "evidence": "Total CPU Units (m) 24.2 27.2 35.7 47.5 57.5 66.3 74.0",
+          "metric_name": "全球伺服器 CPU 總需求量"
+        },
+        {
+          "period": "2029",
+          "metric": "other",
+          "value": 66.3,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球伺服器 CPU",
+          "evidence": "Total CPU Units (m) 24.2 27.2 35.7 47.5 57.5 66.3 74.0",
+          "metric_name": "全球伺服器 CPU 總需求量"
+        },
+        {
+          "period": "2030",
+          "metric": "other",
+          "value": 74.0,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球伺服器 CPU",
+          "evidence": "Total CPU Units (m) 24.2 27.2 35.7 47.5 57.5 66.3 74.0",
+          "metric_name": "全球伺服器 CPU 總需求量"
+        },
+        {
+          "period": "2025",
+          "metric": "other",
+          "value": 31.2,
+          "unit": "十億美元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球伺服器 CPU",
+          "evidence": "Total Market Size ($B) 24.9 31.2 58.0 94.3 135.0 173.4 213.8",
+          "metric_name": "全球伺服器 CPU 市場規模"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 58.0,
+          "unit": "十億美元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球伺服器 CPU",
+          "evidence": "Total Market Size ($B) 24.9 31.2 58.0 94.3 135.0 173.4 213.8",
+          "metric_name": "全球伺服器 CPU 市場規模"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 94.3,
+          "unit": "十億美元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球伺服器 CPU",
+          "evidence": "Total Market Size ($B) 24.9 31.2 58.0 94.3 135.0 173.4 213.8",
+          "metric_name": "全球伺服器 CPU 市場規模"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 135.0,
+          "unit": "十億美元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球伺服器 CPU",
+          "evidence": "Total Market Size ($B) 24.9 31.2 58.0 94.3 135.0 173.4 213.8",
+          "metric_name": "全球伺服器 CPU 市場規模"
+        },
+        {
+          "period": "2029",
+          "metric": "other",
+          "value": 173.4,
+          "unit": "十億美元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球伺服器 CPU",
+          "evidence": "Total Market Size ($B) 24.9 31.2 58.0 94.3 135.0 173.4 213.8",
+          "metric_name": "全球伺服器 CPU 市場規模"
+        },
+        {
+          "period": "2030",
+          "metric": "other",
+          "value": 213.8,
+          "unit": "十億美元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球伺服器 CPU",
+          "evidence": "Total Market Size ($B) 24.9 31.2 58.0 94.3 135.0 173.4 213.8",
+          "metric_name": "全球伺服器 CPU 市場規模"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 6.6,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "AI 工作負載伺服器 CPU",
+          "evidence": "CPU Unit (m) 2.5 3.5 6.6 13.9 20.7 26.6 32.3",
+          "metric_name": "AI 工作負載 CPU 需求量"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 13.9,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "AI 工作負載伺服器 CPU",
+          "evidence": "CPU Unit (m) 2.5 3.5 6.6 13.9 20.7 26.6 32.3",
+          "metric_name": "AI 工作負載 CPU 需求量"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 20.7,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "AI 工作負載伺服器 CPU",
+          "evidence": "CPU Unit (m) 2.5 3.5 6.6 13.9 20.7 26.6 32.3",
+          "metric_name": "AI 工作負載 CPU 需求量"
+        },
+        {
+          "period": "2029",
+          "metric": "other",
+          "value": 26.6,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "AI 工作負載伺服器 CPU",
+          "evidence": "CPU Unit (m) 2.5 3.5 6.6 13.9 20.7 26.6 32.3",
+          "metric_name": "AI 工作負載 CPU 需求量"
+        },
+        {
+          "period": "2030",
+          "metric": "other",
+          "value": 32.3,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "AI 工作負載伺服器 CPU",
+          "evidence": "CPU Unit (m) 2.5 3.5 6.6 13.9 20.7 26.6 32.3",
+          "metric_name": "AI 工作負載 CPU 需求量"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 10.2,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球 AI 加速器",
+          "evidence": "AI Accelerators Units (m) 4.9 7.5 10.2 13.9 14.5 16.0 16.8",
+          "metric_name": "AI 加速器數量假設"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 13.9,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球 AI 加速器",
+          "evidence": "AI Accelerators Units (m) 4.9 7.5 10.2 13.9 14.5 16.0 16.8",
+          "metric_name": "AI 加速器數量假設"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 14.5,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球 AI 加速器",
+          "evidence": "AI Accelerators Units (m) 4.9 7.5 10.2 13.9 14.5 16.0 16.8",
+          "metric_name": "AI 加速器數量假設"
+        },
+        {
+          "period": "2030",
+          "metric": "other",
+          "value": 141.9,
+          "unit": "十億美元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "AI 工作負載伺服器 CPU",
+          "evidence": "Market Size ($B) 2.5 5.3 16.6 41.6 74.4 106.3 141.9",
+          "metric_name": "AI 工作負載 CPU 市場規模"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 20.0,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "推論工作負載",
+          "evidence": "Agentic AI (GPU:CPU = 1:4) 20% 30% 40% 45% 50%",
+          "metric_name": "代理式 AI 占全部推論工作比重假設"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 30.0,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "推論工作負載",
+          "evidence": "Agentic AI (GPU:CPU = 1:4) 20% 30% 40% 45% 50%",
+          "metric_name": "代理式 AI 占全部推論工作比重假設"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 40.0,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "推論工作負載",
+          "evidence": "Agentic AI (GPU:CPU = 1:4) 20% 30% 40% 45% 50%",
+          "metric_name": "代理式 AI 占全部推論工作比重假設"
+        },
+        {
+          "period": "2029",
+          "metric": "other",
+          "value": 45.0,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "推論工作負載",
+          "evidence": "Agentic AI (GPU:CPU = 1:4) 20% 30% 40% 45% 50%",
+          "metric_name": "代理式 AI 占全部推論工作比重假設"
+        },
+        {
+          "period": "2030",
+          "metric": "other",
+          "value": 50.0,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "推論工作負載",
+          "evidence": "Agentic AI (GPU:CPU = 1:4) 20% 30% 40% 45% 50%",
+          "metric_name": "代理式 AI 占全部推論工作比重假設"
+        }
+      ],
+      "recommendation_headlines": [
+        "欣興（3037）獲列買進，為伺服器 CPU 的主要 ABF 載板供應商之一。",
+        "日月光投控（3711）獲列買進，報告點名其為良率高的 Venice CPU FOCoS 先進封裝主要供應商。",
+        "AMD 獲列買進，2027 年 Venice CPU 看點為更多 N2 晶圓分配及 CoWoS 支援。",
+        "Intel（INTC）獲列買進，Intel 3 製程的產能與良率爬升主要涉及 Granite Rapids。",
+        "ARM 獲列推薦關注，第一代 AGI CPU 出貨與平均售價優於預期，後續看第二代效能提升。"
+      ],
+      "stock_views": [
+        {
+          "ticker": "3037",
+          "name": "欣興",
+          "rating": "買進",
+          "action": "none",
+          "target_price_old": null,
+          "target_price_new": null
+        },
+        {
+          "ticker": "3711",
+          "name": "日月光投控",
+          "rating": "買進",
+          "action": "none",
+          "target_price_old": null,
+          "target_price_new": null
+        },
+        {
+          "ticker": "AMD",
+          "name": "AMD",
+          "rating": "買進",
+          "action": "none",
+          "target_price_old": null,
+          "target_price_new": null
+        },
+        {
+          "ticker": "INTC",
+          "name": "Intel",
+          "rating": "買進",
+          "action": "none",
+          "target_price_old": null,
+          "target_price_new": null
+        },
+        {
+          "ticker": "ARM",
+          "name": "ARM",
+          "rating": "",
+          "action": "none",
+          "target_price_old": null,
+          "target_price_new": null
+        }
+      ],
+      "implied_upside_pct": null,
+      "upside_basis": null,
+      "reference_close": null,
+      "validation_status": "verified",
+      "audit_version": "codex-structural-v1",
+      "id": "1AWOhUiXqmaviGWp8pH-_NvFvHp8lQnDN",
+      "source_fingerprint": "3b96928bf268751e0659021ee074235a",
+      "status": "ready",
+      "group_date": "2026-12-14",
+      "source_name": "GFHK - Server CPU.pdf",
+      "source_url": "https://drive.google.com/file/d/1AWOhUiXqmaviGWp8pH-_NvFvHp8lQnDN/view",
+      "provider": "codex-plan"
+    },
+    {
+      "visualizations": [
+        {
           "type": "bar",
           "title": "2025與2026年第三季稅後每股盈餘實績（元）",
           "labels": [
