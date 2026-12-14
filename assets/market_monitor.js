@@ -14,6 +14,8 @@ let twBreadthRequest;
 let twCompositeFunds = [];
 let twCompositeBreadth = [];
 
+// Publish one coherent snapshot after the asynchronous inputs have settled.
+let twReboundSource = null;
 let twRecoveryByDate=new Map();
 let twRecoveryEvents=[];
 function twDailySignal(date){
@@ -341,6 +343,8 @@ function joinTwBreadth(current,history){
           warnings.push('綜合燈號計算失敗：'+error.message);
           twRiskByDate = new Map();twV12ByDate=new Map();twRecoveryByDate=new Map();twRecoveryEvents=[];
         }
+        twReboundSource = { funds:twCompositeFunds, breadth:twCompositeBreadth,
+          risks:twRiskByDate, recovery:twRecoveryByDate, futuresFrom:TW_FZ14_START };
         dataset.archiveWarning = warnings.length ? '｜'+warnings.join('｜') : '';
         const years=[...new Set(dataset.rows.map(r=>r.date.slice(0,4)))].sort();
         year.replaceChildren(...years.map(y=>new Option(y+'年',y)));
@@ -1033,7 +1037,7 @@ function joinTwBreadth(current,history){
   composite.setAttribute('aria-label', '綜合指標每日監控');
   composite.innerHTML = `
     <div class="mm-composite-intro"><span class="mb-eyebrow">COMPOSITE SIGNAL · FZ14</span><h2>綜合指標</h2>
-      <p>FZ14 四級風險評分｜外資期貨動態調節｜點燈號查看明細。</p></div>
+      <p>FZ14 四級風險評分｜外資期貨動態調節｜點燈號或反彈標記查看明細。</p></div>
     <div class="mm-composite-filters">
       <label>年份 <select data-composite-year aria-label="綜合指標年份"></select></label>
       <label>月份 <select data-composite-month aria-label="綜合指標月份"></select></label>
@@ -1389,7 +1393,7 @@ function joinTwBreadth(current,history){
     const billionChange=(now,prior)=>Number.isFinite(now)&&Number.isFinite(prior)?(now-prior)/1e8:null;
     for(const f of selected){
       const d=f.date,r=twRiskByDate.get(d),b=breadth.get(d),tr=compBody.insertRow();
-      const day=h('th','mm-composite-date',d.slice(5).replace('-','/'));day.scope='row';tr.append(day);
+      const day=h('th','mm-composite-date',d.slice(5).replace('-','/'));day.scope='row';day.dataset.session=d;tr.append(day);
       if(r){
         calculated++;
         const btn=h('button','mm-day-light light-'+r.level,['綠燈','黃燈','橘燈','紅燈'][r.level]);
