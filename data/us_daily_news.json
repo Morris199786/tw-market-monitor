@@ -1,6 +1,273 @@
 {
   "reports": [
     {
+      "date": "2026-12-14",
+      "session": "pre",
+      "updated_at": "2026-12-14T14:06:44Z",
+      "events": [
+        {
+          "dedup_key": "2026-12-14-senators-nvda-license-revoke",
+          "tickers": [
+            "NVDA"
+          ],
+          "sector": "AI晶片／出口管制",
+          "kind": "政策／國會",
+          "impact": "風險",
+          "title": "跨黨派參議員要求商務部撤銷NVIDIA對中國與東南亞AI晶片出口許可",
+          "analysis": "華盛頓郵報12/14報導其看到的參議員致商務部長Lutnick信件草稿，簽署者據轉載包括民主黨Elizabeth Warren、Andy Kim與共和黨Jim Banks、John Kennedy。信中要求撤銷NVIDIA對中國及東南亞銷售先進AI晶片的出口許可，對涉嫌走私的公司採取10項具體行動，並要求正式判定NVIDIA高層是否曾向監管機關作出不實陳述；信中批評商務部對已記錄的國安風險「持續拖延」。Lutnick預定美東12/17（週四）出席參議院銀行委員會聽證。Reuters同日整理的背景：今年5月美方據報核准H200銷往阿里巴巴、騰訊、字節跳動等10家中國企業，7月再核准包括Maginfra在內的更多企業；Megaspeed與6家關聯公司11/23才被列入實體清單；商務部至11月才限制遠端租用NVIDIA晶片。Lutnick在X上為執法紀錄辯護並歸咎前朝；轉載稱NVIDIA近期已暫停H200對華出貨。直接影響：信件本身沒有法律效力，是否撤銷許可取決於商務部；若撤銷，NVIDIA對中國與東南亞的出貨許可將受限，但被撤銷許可涵蓋的營收金額未披露。間接影響：東南亞資料中心與伺服器轉運的合規審查可能更嚴，與12/10 NVIDIA宣布對區域雲端保留系統所有權的做法方向一致。推論：12/17聽證是下一個觀察點，結果可能是更嚴的許可審查而非全面撤銷。未確認：信件為草稿，最終簽署人數與內容以正式發出版本為準；本則未取得WaPo原文全文。",
+          "sources": [
+            {
+              "title": "12/14 華盛頓郵報",
+              "url": "https://www.washingtonpost.com/technology/2026/12/14/senators-will-demand-lutnick-launch-crackdown-nvidia-chip-exports/"
+            },
+            {
+              "title": "12/14 Reuters（KFGO轉載）：Lutnick聽證五大問題",
+              "url": "https://kfgo.com/2026/12/14/explainer-five-questions-us-lawmakers-are-likely-to-ask-lutnick/"
+            },
+            {
+              "title": "12/14 Memesita轉述WaPo信件內容",
+              "url": "https://www.memesita.com/senators-demand-nvidia-export-crackdown-ahead-of-lutnick-senate-hearing/"
+            }
+          ],
+          "charts": [
+            {
+              "type": "timeline",
+              "title": "事件時序",
+              "points": [
+                {
+                  "label": "5月／7月",
+                  "detail": "美方據報核准H200銷往多家中國企業"
+                },
+                {
+                  "label": "11/23",
+                  "detail": "Megaspeed與6家關聯公司列入實體清單"
+                },
+                {
+                  "label": "12/3",
+                  "detail": "黃仁勳出席國會聽證"
+                },
+                {
+                  "label": "12/14",
+                  "detail": "參議員信件草稿要求撤銷中國與東南亞許可"
+                },
+                {
+                  "label": "12/17",
+                  "detail": "Lutnick出席參議院銀行委員會聽證"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-14-openai-business-42pct-orcl-q2",
+          "tickers": [
+            "ORCL",
+            "MSFT",
+            "CRWV"
+          ],
+          "sector": "CSP／AI雲端",
+          "kind": "媒體報導／財報前瞻",
+          "impact": "風險",
+          "title": "WSJ：OpenAI企業產品落後第四季內部目標42%，甲骨文今晚盤後財報",
+          "analysis": "WSJ於12/11依其看到的內部數字報導，OpenAI企業（business）產品11月營收落後第四季內部目標42%，是各業務中落差最大者；10月到11月企業營收僅成長1%、消費訂閱成長6%，總營收成長3%，明顯慢於夏季。報導指企業客戶約占11月營收一半，以API為主；新模型推出後部分企業客戶支出下滑（各轉載對模型名稱與細節說法不一，本則不採）。OpenAI發言人表示公司「各業務動能持續累積」，企業營收年化規模第三季翻倍。本站12/4已收錄WSJ前一篇報導（年化營收停在約500億美元），本則為新增的分項數字。甲骨文排定美東12/14盤後公布2027財年第二季財報（台灣12/15清晨），FMP彙整市場預估每股盈餘1.89美元、營收213億美元。直接影響：無，OpenAI未上市，數字為媒體看到的內部資料，非公司公告。間接影響：甲骨文、CoreWeave、微軟對OpenAI有大量算力合約，OpenAI營收成長放緩會加深市場對其付款能力與合約履行的疑慮；但合約上限不等於已確認營收。推論：甲骨文今晚的剩餘履約義務（RPO）、資本支出與融資說明，以及管理層對OpenAI合約的評論，是檢驗這項疑慮的第一個數據點。",
+          "sources": [
+            {
+              "title": "12/12 StockAnalysis整理WSJ報導",
+              "url": "https://stockanalysis.com/news/openai-misses-business-revenue-goal-42-percent/"
+            },
+            {
+              "title": "12/12 The Next Web",
+              "url": "https://thenextweb.com/news/openai-missed-its-enterprise-sales-target-by-42-wsj-reports"
+            },
+            {
+              "title": "甲骨文財報日期公告",
+              "url": "https://investor.oracle.com/investor-news/news-details/2026/Oracle-Sets-the-Date-for-its-Second-Quarter-Fiscal-Year-2027-Earnings-Announcement/default.aspx"
+            },
+            {
+              "title": "12/10 FMP財報前瞻",
+              "url": "https://site.financialmodelingprep.com/market-news/oracle-q2-2027-earnings-report-analyst-estimates-stock-decline"
+            }
+          ],
+          "charts": [
+            {
+              "type": "bar",
+              "orientation": "horizontal",
+              "title": "OpenAI 10月→11月營收月增率（WSJ）",
+              "unit": "%",
+              "points": [
+                {
+                  "label": "企業產品",
+                  "value": 1
+                },
+                {
+                  "label": "消費訂閱",
+                  "value": 6
+                },
+                {
+                  "label": "總營收",
+                  "value": 3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-14-rklb-viasat-equatys-160-buses",
+          "tickers": [
+            "RKLB",
+            "VSAT"
+          ],
+          "sector": "太空",
+          "kind": "訂單",
+          "impact": "利多",
+          "title": "Rocket Lab獲Viasat 5.91億美元訂單，為Equatys打造160顆衛星平台",
+          "analysis": "美東12/14 08:30 Rocket Lab與Viasat同步公告：Viasat選定Rocket Lab為Equatys首批低軌星系提供160顆Flatellite衛星平台，合約金額5.91億美元；Viasat另握有加購選擇權，潛在增量約10億美元，但是否行使由Viasat決定。Equatys由Viasat與Space42共同創立，定位為手機直連衛星（D2D）與行動衛星服務的共享基礎設施，類似鐵塔公司模式；Viasat日前取得總額上限26億美元的主合約，負責酬載製造、整合測試與地面系統，Rocket Lab另提供InterMission地面軟體。商用服務預計2029年底前啟動。Rocket Lab執行長Peter Beck表示：「直連手機需要大型高功率衛星，並以業界少見的速度量產。」直接影響：5.91億美元為確定合約，將增加Rocket Lab未交付訂單，但交付時程、毛利與營收認列進度未披露；選擇權約10億美元不應視為已取得訂單，26億美元亦為Viasat主合約上限。風險：新聞稿列出合約可能修改、延遲或終止，Equatys需股東注資並對外募集股權與債務，另有頻譜協調與量產規模風險。推論：Flatellite取得大型商業星系訂單，可降低Rocket Lab對政府合約的依賴。",
+          "sources": [
+            {
+              "title": "12/14 Rocket Lab新聞稿",
+              "url": "https://www.globenewswire.com/news-release/2026/12/14/3420701/0/en/rocket-lab-selected-by-viasat-to-build-160-satellite-buses-for-equatys-global-direct-to-device-and-advanced-mss-connectivity-constellation.html"
+            },
+            {
+              "title": "12/14 Viasat新聞稿",
+              "url": "https://www.globenewswire.com/news-release/2026/12/14/3420699/0/en/viasat-selects-rocket-lab-to-provide-satellite-buses-for-equatys-constellation.html"
+            }
+          ],
+          "charts": [
+            {
+              "type": "bar",
+              "orientation": "horizontal",
+              "title": "合約金額（確定與上限分開）",
+              "unit": "億美元",
+              "points": [
+                {
+                  "label": "RKLB確定訂單",
+                  "value": 5.91
+                },
+                {
+                  "label": "RKLB選擇權潛在增量",
+                  "value": 10
+                },
+                {
+                  "label": "Viasat主合約上限",
+                  "value": 26
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-14-nand-nov-contract-minus8",
+          "tickers": [
+            "MU",
+            "SNDK"
+          ],
+          "sector": "記憶體",
+          "kind": "產業價格",
+          "impact": "風險",
+          "title": "NAND合約價11月月減8%，為2024年底以來首見下跌",
+          "analysis": "TrendForce旗下DRAMeXchange11月底公布，通用型NAND（128Gb MLC）11月合約價由10月30.6美元降至28.2美元，月減約8%，是23個月來首次月減（上次為2024年12月）；同月DDR4 8Gb合約價續升1.8%至28美元，連八個月上漲但漲幅明顯收斂。Bloomberg 12/8跟進報導，並指512Gb TLC晶圓現貨價在截至11/30的六週內跌31.9%。TrendForce將第四季NAND合約價漲幅預估由15–20%下修至8–13%，預估2027年第一季合約價季減0–5%，並估2027年NAND位元供給年增25–30%。原因包括手機、PC需求轉弱、終端廠降低單機容量、中國雲端業者削減企業級SSD訂單，以及長江存儲增加消費級供給。資料發布於11/30、Bloomberg報導於12/8，本站此前未收錄。直接影響：消費級與中容量NAND價格先轉弱，對SanDisk等NAND比重高的公司壓力較大。間接影響：Micron營收以DRAM與HBM為主，DRAM合約價仍在上漲；Micron表示2027年逾75%產能已有承諾。推論：Micron美東12/17財報對NAND價格與2027年位元成長的說法，是驗證記憶體循環是否轉折的關鍵；128Gb MLC為小眾規格，不等於企業級SSD價格同步下跌。",
+          "sources": [
+            {
+              "title": "12/1 PBX Science（DRAMeXchange數據）",
+              "url": "https://pbxscience.com/nand-contract-prices-fall-for-the-first-time-in-23-months-as-debate-over-the-memory-supercycle-intensifies/"
+            },
+            {
+              "title": "12/9 AI Weekly整理Bloomberg報導",
+              "url": "https://aiweekly.co/alerts/samsung-sk-hynix-micron-shed-960b-as-nand-prices-fall"
+            },
+            {
+              "title": "11/30 TrendForce NAND晶圓合約價",
+              "url": "https://www.trendforce.com/research/download/RP261130ZI"
+            },
+            {
+              "title": "12/9 Gadget Review",
+              "url": "https://www.gadgetreview.com/nand-prices-post-first-monthly-drop-in-two-years-as-ai-memory-holds-firmer"
+            }
+          ],
+          "charts": [
+            {
+              "type": "bar",
+              "orientation": "vertical",
+              "title": "128Gb MLC NAND合約價",
+              "unit": "美元",
+              "points": [
+                {
+                  "label": "10月",
+                  "value": 30.6
+                },
+                {
+                  "label": "11月",
+                  "value": 28.2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-14-samsung-hbm4e-mar-2027",
+          "tickers": [
+            "MU",
+            "NVDA"
+          ],
+          "sector": "記憶體／AI晶片",
+          "kind": "媒體報導／量產時程",
+          "impact": "觀察",
+          "title": "韓媒：三星HBM4E量產提前至2027年3月",
+          "analysis": "韓國首爾經濟新聞12/14報導，三星已向主要合作夥伴與設備供應商告知，目標約2027年3月開始量產HBM4E（第七代HBM），較先前公開的「2027上半年」更明確，報導稱約提前三個月，配合NVIDIA Vera Rubin Ultra時程，目標成為首家量產HBM4E的記憶體廠。三星尚未公開證實3月日期。已確認事實：三星5/29宣布出貨業界首批12層HBM4E樣品，48GB、每腳位14Gbps並可達16Gbps、單堆疊頻寬最高3.6TB/s，採1c DRAM與自家4奈米邏輯基底；SK海力士6/18也已出貨12層HBM4E樣品（48GB、最高16Gbps），未公布量產日期；三星HBM4於2026年2月量產。NVIDIA在2025年3月GTC規劃Rubin Ultra系統於2027下半年推出。直接影響：無，屬未證實的時程報導。間接影響：若三星如期量產並通過NVIDIA驗證，HBM4E供應來源增加，有利NVIDIA議價與供貨；對SK海力士與Micron的HBM份額與價格構成競爭壓力。未確認：轉載稱HBM4E每位元均價較HBM4高約15%，無官方來源，不採。推論：12層堆疊良率是能否如期量產的關鍵；Micron 12/17財報對HBM4E時程與客戶的說法可作對照。",
+          "sources": [
+            {
+              "title": "12/14 EconoTimes轉述首爾經濟新聞",
+              "url": "https://econotimes.com/Samsung-Targets-March-2027-Start-for-HBM4E-Mass-Production-1786294"
+            },
+            {
+              "title": "12/14 SamMobile",
+              "url": "https://www.sammobile.com/news/samsung-become-world-first-company-make-hbm4e-chips/"
+            },
+            {
+              "title": "5/29 三星HBM4E樣品出貨新聞稿",
+              "url": "https://news.samsung.com/global/samsung-electronics-begins-shipment-of-industry-first-hbm4e-samples"
+            },
+            {
+              "title": "12/14 TokenPost（韓文）",
+              "url": "https://www.tokenpost.kr/news/tech/454680"
+            }
+          ],
+          "charts": [
+            {
+              "type": "timeline",
+              "title": "HBM4E時程",
+              "points": [
+                {
+                  "label": "2026/2",
+                  "detail": "三星HBM4量產"
+                },
+                {
+                  "label": "2026/5/29",
+                  "detail": "三星出貨12層HBM4E樣品（官方）"
+                },
+                {
+                  "label": "2026/6/18",
+                  "detail": "SK海力士出貨12層HBM4E樣品"
+                },
+                {
+                  "label": "2027/3",
+                  "detail": "韓媒：三星目標量產（未證實）"
+                },
+                {
+                  "label": "2027下半年",
+                  "detail": "NVIDIA規劃Rubin Ultra系統"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "coverage": {
+        "verified_events": 5,
+        "limitations": "本場排程原稿因推送權限失敗未發布，12/14重跑時重新查核原定5則，未擴大搜尋其他族群。參議員信件依WaPo報導之草稿轉述，未取得原文；OpenAI數字為WSJ所見內部資料，各轉載細節不一者不採；NAND價格資料發布於11/30，本站此前未收錄；三星HBM4E 3月量產為韓媒報導，三星未證實。未完成全族群逐檔及行情反查。"
+      }
+    },
+    {
       "date": "2026-12-12",
       "session": "post",
       "updated_at": "2026-12-12T01:48:42Z",
@@ -3114,6 +3381,11 @@
     "avgo-q4fy26-earnings-20261209",
     "net-jefferies-upgrade-20261211",
     "us-cpi-nov-20261210",
-    "pl-q3fy27-earnings-20261210"
+    "pl-q3fy27-earnings-20261210",
+    "2026-12-14-senators-nvda-license-revoke",
+    "2026-12-14-openai-business-42pct-orcl-q2",
+    "2026-12-14-rklb-viasat-equatys-160-buses",
+    "2026-12-14-nand-nov-contract-minus8",
+    "2026-12-14-samsung-hbm4e-mar-2027"
   ]
 }
