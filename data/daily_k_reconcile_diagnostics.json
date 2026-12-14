@@ -3,10 +3,22 @@
   "from": "2026-11-03",
   "sessions": 30,
   "applied": true,
-  "stats": {},
-  "unavailable": {
-    "no_valid_ohlcv": 220
+  "stats": {
+    "volume_repaired": 28,
+    "quarantined_stocks": 1,
+    "quarantined_price_rows": 2
   },
-  "changed_stocks": 0,
-  "quarantined": {}
+  "unavailable": {
+    "no_valid_ohlcv": 221
+  },
+  "changed_stocks": 1,
+  "quarantined": {
+    "4534": {
+      "dates": [
+        "2026-11-03",
+        "2026-11-04"
+      ],
+      "reason": "OHLC price basis mismatch; preserve entire history"
+    }
+  }
 }
