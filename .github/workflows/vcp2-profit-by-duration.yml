@@ -1,0 +1,41 @@
+name: VC-P2 profitable return by holding duration
+on:
+  push:
+    branches: [research/vcp2-four-pools-20261210]
+    paths: ['.github/workflows/vcp2-profit-by-duration.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: four-pool-results-A
+          path: result
+          github-token: ${{ github.token }}
+          run-id: 48534846384
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: continuous-input-p*
+          path: inputs
+          github-token: ${{ github.token }}
+          run-id: 48253016717
+      - run: |
+          python - <<'PY'
+          import csv,json,pathlib,statistics,collections
+          dates=set()
+          for p in pathlib.Path('inputs').glob('*/m7_historical_index.json'): dates.update(json.loads(p.read_text()))
+          dates=sorted(dates); ix={d:i for i,d in enumerate(dates)}
+          a=list(csv.DictReader(open('result/cycle_comparison.csv')))
+          print('ROWS',len(a),'REASONS',collections.Counter(x['reason'] for x in a))
+          b=[x for x in a if float(x['net'])>0 and x['reason'].lower() not in ('stop','early_exit','stop_loss','stoploss')]
+          print('PROFIT_ROWS',len(b),'REASONS',collections.Counter(x['reason'] for x in b))
+          for x in b:x['days']=ix[x['exit']]-ix[x['entry']]
+          for lo,hi in [(1,5),(6,10),(11,20),(21,40),(41,60),(61,100000),(1,100000)]:
+           g=[x for x in b if lo<=x['days']<=hi]
+           v=[float(x['ret']) for x in g];m=[float(x['net']) for x in g]
+           print('BIN',lo,hi,'n',len(g),'mean_ret',round(statistics.mean(v),4),'median_ret',round(statistics.median(v),4),'mean_net',round(statistics.mean(m),2),'median_net',round(statistics.median(m),2),'sum_net',round(sum(m),2),'min_ret',min(v),'max_ret',max(v),flush=True)
+          PY
