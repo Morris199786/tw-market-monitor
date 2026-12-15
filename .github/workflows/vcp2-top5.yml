@@ -1,0 +1,47 @@
+name: Publish VC-P2 widget
+on:
+  workflow_run:
+    workflows: ['Daily close update']
+    branches: [main]
+    types: [completed]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vcp2-widget
+  cancel-in-progress: false
+
+jobs:
+  export:
+    if: github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Read main after publication, not the upstream run's starting commit.
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/export_vcp2_top5.py
+            /data/stock_trend.json
+            /data/stock_trend_status.json
+            /data/vcp2_top5.json
+      - name: Publish only the latest completed ranking
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for attempt in 1 2 3; do
+            python3 scripts/export_vcp2_top5.py
+            git add -- data/vcp2_top5.json
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -m 'data: refresh VC-P2 widget'
+            if git push origin HEAD:main; then exit 0; fi
+            # A concurrent publisher may have changed the ranking. Recompute it.
+            git fetch --depth=1 origin main
+            git checkout --detach FETCH_HEAD
+          done
+          exit 1
