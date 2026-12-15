@@ -3,8 +3,8 @@
   python scripts/report_line/run.py us-news      # 美股盤前／盤後新聞
   python scripts/report_line/run.py tw-limit-up  # 台股漲停說明
 
-PDFs live under assets/reports/ so the Cloudflare Pages build serves them at
-https://tw-market-monitor.pages.dev/assets/reports/... . The LINE push only
+PDFs live under assets/reports/ on main and are linked as public GitHub files:
+https://raw.githubusercontent.com/Morris199786/tw-market-monitor/main/assets/reports/... . The LINE push only
 happens when LINE_PUSH=true; otherwise it is a dry run that prints the text.
 The push secret is only ever sent in the Authorization header.
 """
@@ -23,7 +23,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-SITE = 'https://tw-market-monitor.pages.dev/'
+# The Pages site sits behind Cloudflare Access, so LINE gets the public GitHub file link.
+SITE = 'https://raw.githubusercontent.com/Morris199786/tw-market-monitor/main/'
 WORKER = 'https://line-pdf-upload.morris860910.workers.dev/report/push'
 US_DIR = 'assets/reports/us-news'
 TW_DIR = 'assets/reports/tw-limit-up'
@@ -104,13 +105,13 @@ def wait_live(url, data, timeout=1200):
         except (urllib.error.URLError, TimeoutError) as error:
             status = type(error).__name__
         if status == 'live':
-            log(f'PDF is live: {url}')
+            log(f'PDF opens without sign-in ({ctype}, {len(body):,} bytes): {url}')
             return
         if status != last:
-            log(f'Waiting for site deploy ({status})')
+            log(f'Waiting for the PDF link ({status})')
             last = status
         time.sleep(20)
-    raise SystemExit(f'PDF not live after {timeout}s ({status}): {url}')
+    raise SystemExit(f'PDF not reachable after {timeout}s ({status}): {url}')
 
 
 def line_push(text, key):
