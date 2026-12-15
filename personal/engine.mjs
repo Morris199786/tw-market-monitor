@@ -12,7 +12,10 @@ export function risk(scores,mode){
  }
  return {target:w,defensive:active,confirmation:good,previousTarget,recoveryAge:index-releaseIndex};
 }
-export function plan(account,signal){
+import {overlay,trigger} from './rebound.mjs';
+export function reboundTrigger(position,signal){return trigger(position,signal,risk)}
+export function plan(account,signal){return overlay(account,signal,stockPlan,risk)}
+function stockPlan(account,signal,reservedExposure=0){
  const fh25=account.mode==="cash";
  if(fh25&&signal.cash_model!=="F-H2.5")throw Error("現金 F-H2.5 訊號尚未同步，禁止使用舊版策略");
  const mode=account.mode,cost=costs(account.costs),fee=g=>commission(g,cost),rate=.001425*cost.discount/10;
@@ -97,21 +100,21 @@ export function plan(account,signal){
   for(const [k,p] of [...positions]){sell(k,Math.floor(p.shares*f/lot+1e-9)*lot,"market_trim");excluded.add(k)}
  }
  if(mode==="margin"){
-  if(eq()>0&&mv()>2.5*eq()){
-   const f=Math.min(1,(mv()-2.5*eq())/(mv()*(1-2.5*(cost.taxRate+rate))));
+  if(eq()>0&&mv()+reservedExposure>2.5*eq()){
+   const f=Math.min(1,(mv()+reservedExposure-2.5*eq())/(mv()*(1-2.5*(cost.taxRate+rate))));
    for(const [k,p] of [...positions]){sell(k,Math.ceil(p.shares*f/lot-1e-9)*lot,"opening_cap");excluded.add(k)}
   }
   for(const k of weak()){
-   if(mv()<=2.5*eq()+1e-8)break;
+   if(mv()+reservedExposure<=2.5*eq()+1e-8)break;
    const p=positions.get(k);
-   sell(k,Math.ceil(Math.max(0,(mv()-2.5*eq())/(p.mark*(1-2.5*(cost.taxRate+rate))))/lot-1e-9)*lot,"opening_cap");excluded.add(k)
+   sell(k,Math.ceil(Math.max(0,(mv()+reservedExposure-2.5*eq())/(p.mark*(1-2.5*(cost.taxRate+rate))))/lot-1e-9)*lot,"opening_cap");excluded.add(k)
   }
  }
  const candidates=[...core].sort().filter(k=>!positions.has(k)&&!excluded.has(k)&&stocks[k].buyable!==false&&stocks[k].close>0).slice(0,Math.max(0,5-[...positions.keys()].filter(k=>!extras.has(k)).length));
  if(eq()<=0||cash<-.01)throw Error("cash or equity risk unresolved");
  const unit=eq()*e/5, requests=new Map(candidates.map(k=>[k,unit]));
  let room=Math.max(0,eq()*e-mv());
- if(mode==="margin")room=Math.min(room,Math.max(0,(2.5*eq()-mv())/(1+2.5*rate)));
+ if(mode==="margin")room=Math.min(room,Math.max(0,(2.5*eq()-mv()-reservedExposure)/(1+2.5*rate)));
  const remaining=Math.max(0,room-[...requests.values()].reduce((a,b)=>a+b,0));
  const maxExtra=mode==='cash'?5:1;
  if(trigger&&remaining>0&&new Set([...positions.keys()].filter(k=>core.has(k)).concat(candidates)).size===5){
@@ -124,7 +127,7 @@ export function plan(account,signal){
  for(let i=0;i<40;i++){const mid=(lo+hi)/2;if([...requests.values()].reduce((s,g)=>s+g*mid*(1-finance)+fee(g*mid),0)<=budget)lo=mid;else hi=mid}
  for(const [k,v] of requests){
   const ref=stocks[k].close;const p=fh25?fh25Limit(ref):ref;let q=Math.floor(v*lo/p/lot+1e-9)*lot;
-  while(q>0&&(q*p*(1-finance)+fee(q*p)>cash+1e-8||(mode==="margin"&&mv()+q*p>2.5*(eq()-fee(q*p))+1e-8)))q-=lot;
+  while(q>0&&(q*p*(1-finance)+fee(q*p)>cash+1e-8||(mode==="margin"&&mv()+reservedExposure+q*p>2.5*(eq()-fee(q*p))+1e-8)))q-=lot;
   if(q<=0)continue;
   const tactical=!core.has(k),g=q*p,c=fee(g);cash-=g*(1-finance)+c;
   positions.set(k,{ticker:k,shares:q,mark:p,entry_adjusted:p,entry_date:signal.date,principal:g*finance,interest:0,tactical});

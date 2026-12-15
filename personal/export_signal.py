@@ -8,6 +8,7 @@ def margin_inputs(t):
  assert m.get('ready') and m.get('as_of_date')==d and m.get('pool')=='D500+heatmap' and len(pool)==m.get('universe'),'D500 ranking not ready'
  stocks={}
  for k,x in sorted(pool.items()):
+  if k=='0050':continue  # The rebound sleeve never competes for a ranked slot.
   s=x.get('strength') or {};raw=x.get('raw_close')
   if not isinstance(raw,(int,float)) or not math.isfinite(raw) or raw<=0:continue
   if s.get('eligible'):
@@ -27,7 +28,7 @@ def build():
  assert t['strength_model']['universe']==len(universe)
  assert t['strength_model'].get('holding_rank_version')=='R-full-v1' and t['margin_strength_model'].get('holding_rank_version')=='R-full-v1', 'holding score not ready'
  stocks={}
- for k in sorted(universe):
+ for k in sorted(universe-{'0050'}):
   x=t['stocks'].get(k,{})
   s=x.get('strength') or {}
   candle=read('data/daily_k/'+k+'.json') if Path('data/daily_k/'+k+'.json').exists() else {}
@@ -46,7 +47,7 @@ def build():
  if d>='2026-12-08':
   for k,v in stocks.items():v['vc_eligible']=(t['stocks'].get(k,{}).get('strength') or {}).get('vc_p2',{}).get('eligible')
   assert all(isinstance(v['vc_eligible'],bool) for v in stocks.values() if v['eligible']), 'VC-P2 incomplete'
- return {**(margin_inputs(t) if d>='2026-12-09' else {}),**({'margin_model':'VC-P2'} if d>='2026-12-08' else {}),'cash_model':'F-H2.5','holding_rank_version':'R-full-v1','date':d,'scores':[r[k]['score'] for k in days],'score_dates':days,'stocks':stocks,'source':'M7/FZ14 completed close','schema':1}
+ return {'rebound':r[d]['rebound'],'etf0050':r[d]['etf0050'],**(margin_inputs(t) if d>='2026-12-09' else {}),**({'margin_model':'VC-P2'} if d>='2026-12-08' else {}),'cash_model':'F-H2.5','holding_rank_version':'R-full-v1','date':d,'scores':[r[k]['score'] for k in days],'score_dates':days,'stocks':stocks,'source':'M7/FZ14 completed close','schema':1}
 if __name__=='__main__':
  p=build();Path('personal/shared_signal.json').write_text(json.dumps(p,ensure_ascii=False,allow_nan=False,separators=(',',':')))
  print('PERSONAL_SIGNAL',p['date'],len(p['stocks']),len(p['scores']))

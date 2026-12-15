@@ -43,3 +43,4 @@ jobs:
           JS
           node --test personal/*.test.mjs
           if test -f tests/rebound-0050.test.mjs; then node --test tests/rebound-0050.test.mjs; fi
+          python scripts/test_m7_rebound.py

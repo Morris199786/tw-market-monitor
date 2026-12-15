@@ -13,7 +13,10 @@ export function quoteFromMIS(row,day,now){
  if(!Number.isFinite(time)||time>now+1000||now-time>90000||row.t<'13:19:00'||row.t>'13:21:00')return null;
  return {ticker,name:String(row.n||ticker),price,reference,time,market};
 }
+// Dedicated 0050 trades exit on the rebound plan, outside stock-specific stop alerts.
+const reboundETF=p=>p.ticker==='0050'&&p.rebound===true;
 export function dualStop(position,q,{day}){
+ if(reboundETF(position))return null;
  if(!q||q.ticker!==position.ticker||!valid(q.price)||!valid(q.reference)||!valid(position.entry_adjusted)||!Number.isSafeInteger(position.shares)||position.shares<=0||position.entry_date>day)return null;
  // Previous verified closing mark must agree with today's exchange reference:
  // skip unresolved ex-dividend/split/reference changes rather than issue false alerts.
@@ -52,7 +55,7 @@ export async function dispatchDualStop(env,{scheduledTime=Date.now(),clock=Date.
  if(!env.DB||!env.LINE_CHANNEL_ACCESS_TOKEN||!env.APP_URL)throw Error('intraday config incomplete');
  const db=env.DB,list=await db.prepare("SELECT a.* FROM accounts a JOIN intraday_preferences p ON p.account_id=a.id WHERE p.enabled=1 AND a.archived=0 AND a.tracking='manual'").all(),accounts=[];
  for(const a of list.results){result.checked++;try{const state=JSON.parse(a.state);if(readyAccount(a,state,day)){accounts.push({a,state});result.eligible++;}else result.skipped++;}catch{result.errors++;}}
- const tickers=[...new Set(accounts.flatMap(({state})=>state.positions.map(p=>p.ticker)))];
+ const tickers=[...new Set(accounts.flatMap(({state})=>state.positions.filter(p=>!reboundETF(p)).map(p=>p.ticker)))];
  if(!tickers.length)return result;
  const quotes=await quoteLoader(tickers,day,{request,clock});result.quotes=quotes.size;result.missing=tickers.length-quotes.size;
  for(const {a,state} of accounts){

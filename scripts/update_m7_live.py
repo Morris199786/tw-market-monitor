@@ -2,7 +2,7 @@
 import json,math,sys,subprocess
 from pathlib import Path
 from datetime import date
-from decimal import Decimal,ROUND_FLOOR
+from decimal import Decimal,ROUND_FLOOR,ROUND_CEILING
 from statistics import mean
 P=Path("data")
 def read(p):return json.loads(Path(p).read_text())
@@ -37,6 +37,72 @@ def shared_plan(account,signal):
  result=subprocess.run(["node",str(Path(__file__).parent/"strategy"/"plan_cli.mjs")],input=json.dumps({"account":account,"signal":signal},allow_nan=False),text=True,capture_output=True,check=False)
  if result.returncode:raise RuntimeError('Strategy engine failed: '+result.stderr.strip())
  return json.loads(result.stdout)
+ETF="0050"
+ETF_TAX=.001
+
+def positive(value):
+ return isinstance(value,(int,float)) and math.isfinite(value) and value>0
+
+def rebound_execution(plan,day,index_close,quotes,bars):
+ # Use only the previous close's authorized shares. Pre-upgrade previews cannot open a trade.
+ cap=next((o["shares"] for o in (plan.get("preview") or {}).get("orders",[])
+           if o["ticker"]==ETF and o["side"]=="buy" and o.get("reason")=="rebound_buy"),0)
+ quote=quotes.get(ETF) or {}
+ bar=bars.get(ETF) or {}
+ result=dict(indexOpen=None,etfOpen=None,etfClose=None,buyable=False,sellable=False,closeSellable=False,maxShares=cap)
+ if not positive(bar.get("volume")) or not positive(bar.get("open")) or not positive(bar.get("close")):
+  return result
+ change=quote.get("change")
+ if not isinstance(change,(float,int)) or not math.isfinite(change):
+  return result
+ ref=bar["close"]-change
+ if not positive(ref):return result
+ # Taiwan equity ETFs tick by 0.01 below 50 and by 0.05 from 50. Do not fill a locked auction.
+ def limit(factor,rounding):
+  value=Decimal(str(ref)).quantize(Decimal("0.0001"))*Decimal(factor)
+  tick=Decimal("0.01" if value<50 else "0.05")
+  return float((value/tick).to_integral_value(rounding=rounding)*tick)
+ up=limit("1.1",ROUND_FLOOR);down=limit("0.9",ROUND_CEILING)
+ result.update(etfOpen=bar["open"],etfClose=bar["close"],sellable=bar["open"]>down+1e-7,
+               closeSellable=bar["close"]>down+1e-7,buyable=bar["open"]<up-1e-7)
+ if cap>0 and result["buyable"] and positive(index_close):
+  from taiex_open import taiex_open
+  result["indexOpen"]=taiex_open(day,index_close)
+ return result
+
+def apply_rebound_order(a,pos,d,order,prices,plan):
+ # Whole-lot cash sleeve. Neither financing, margin interest nor individual-stock tax applies.
+ qty=order["shares"];px=order["price"];reason=order["reason"]
+ buy=order["side"]=="buy"
+ assert order["ticker"]==ETF and order.get("rebound") and isinstance(qty,int) and qty>0 and qty%1000==0
+ assert positive(px) and px==prices["etfClose" if reason=="rebound_trim" else "etfOpen"]
+ gross=qty*px;commission=fee(gross);tax=0 if buy else gross*ETF_TAX
+ if buy:
+  assert reason=="rebound_buy" and ETF not in pos and prices["buyable"] and qty<=prices["maxShares"]
+  assert positive(prices["indexOpen"]) and positive(order["rebound_low"])
+  assert order["rebound_low"]<=prices["indexOpen"]<=1.05*order["rebound_low"]+1e-8
+  assert order["rebound_date"]==plan["signal_date"]
+  settlement=-gross-commission;realized=None;kind="buy"
+  name=(plan.get("etf0050") or {}).get("name") or "元大台灣50"
+  p=pos[ETF]=dict(ticker=ETF,name=name,shares=qty,cost_basis=-settlement,mark=px,principal=0,accrued=0,
+   entry_adjusted=px,entry_date=d,tactical=False,rebound=True,rebound_date=order["rebound_date"],rebound_low=order["rebound_low"])
+ else:
+  p=pos[ETF]
+  assert order["side"]=="sell" and reason in ("rebound_exit","rebound_trim") and p.get("rebound")
+  assert prices["closeSellable" if reason=="rebound_trim" else "sellable"]
+  assert qty<=p["shares"] and not p["principal"] and not p["accrued"]
+  settlement=gross-commission-tax
+  basis=p["cost_basis"]*qty/p["shares"]
+  realized=settlement-basis
+  p["shares"]-=qty;p["cost_basis"]-=basis
+  kind="trim" if p["shares"] else "sell"
+  if not p["shares"]:del pos[ETF]
+ a["cash"]+=settlement
+ a["journal"].append(dict(date=d,ticker=ETF,name=p["name"],kind=kind,reason=reason,shares=qty,price=px,gross=gross,
+  fee=commission,tax=tax,settlement=settlement,realized_pnl=realized,principal=0,interest=0,tactical=False,
+  rebound=True,rebound_low=p["rebound_low"],rebound_date=p["rebound_date"],reason_detail=order.get("reason_detail"),
+  price_basis="close" if reason=="rebound_trim" else "open",order_type=order.get("order_type"),model_version=plan["model_version"]))
+
 def run():
  a=read(P/"ai_m7_live.json");t=read(P/"stock_trend.json");m=read(P/"market_monitor.json");signals=read("fz14_research_signals.json")
  universe={str(s["ticker"]) for g in read(P/"sectors.json")["sectors"] for s in g["stocks"]}
@@ -53,7 +119,7 @@ def run():
  def accrued():return sum(p["accrued"] for p in pos.values())
  def recv():return sum(c["amount"] if c["kind"]=="cash" else c["amount"]*c["mark"] for c in claims)
  def equity():return a["cash"]+mv()+recv()-debt()-accrued()
- def ratio():return mv()/debt() if debt()>0 else float("inf")
+ def ratio():return sum(p["shares"]*p["mark"] for p in pos.values() if not p.get("rebound"))/debt() if debt()>0 else float("inf")
  def sell(k,f=1,reason="exit"):
   p=pos[k]
   if f<1-1e-10:
@@ -96,7 +162,7 @@ def run():
    prior_quote=prior_quotes.get(k,{})
    raw=prior_quote.get('price')
    if isinstance(raw,(int,float)) and math.isfinite(raw) and raw>0:prev[k]=raw
-   if k in pos and k not in prev:raise RuntimeError("missing held prior close "+k)
+   if k in pos and k not in prev and not pos[k].get("rebound"):raise RuntimeError("missing held prior close "+k)
    q=quotes.get(k,{})
    if k in pos and k in prev and q.get("price") and q.get("change") is not None:
     ref=q["price"]-q["change"]
@@ -126,25 +192,39 @@ def run():
   for k,p in pos.items():
    if k in bars:p["mark"]=bars[k]["open"]
   if plan.get("model_version") in ("N7","VC-P2"):
+   prices=rebound_execution(plan,d,signals[d].get("index"),quotes,bars)
+   relevant_etf=ETF in pos or prices["maxShares"]>0 or (plan.get("rebound") or {}).get("state")=="confirm"
    execution_stocks={}
    for k,v in plan["stocks"].items():
     b=bars.get(k); held=k in pos
+    if k==ETF:
+     if held:
+      execution_stocks[k]={**v,"close":pos[k]["mark"],"eligible":False,"buyable":False,"sellable":prices["sellable"]}
+     continue
     if not b and not held:
      execution_stocks[k]={**v,"buyable":False,"sellable":False}
      continue
     execution_stocks[k]={**v,"close":b["open"] if b else pos[k]["mark"],"buyable":can_buy(k),"sellable":can_sell(k)}
    account=dict(mode="margin",cash=a["cash"],receivables=recv(),last_close=a["date"],prior_maintenance=prior if math.isfinite(prior) else None,positions=[{**p,"shares":p["shares"],"interest":p["accrued"]} for p in pos.values()])
-   execution=shared_plan(account,dict(date=plan["signal_date"],scores=plan["scores"],stocks=execution_stocks,margin_model=plan.get("model_version"),holding_rank_version=plan.get("holding_rank_version")))
+   execution=shared_plan(account,dict(date=plan["signal_date"],scores=plan["scores"],stocks=execution_stocks,
+    margin_model=plan.get("model_version"),holding_rank_version=plan.get("holding_rank_version"),
+    reboundExecution=prices,**{key:plan[key] for key in ("score_dates","rebound","etf0050") if key in plan}))
    for k in execution["core"]:
     if k in pos:pos[k]["tactical"]=False
    for o in execution["orders"]:
     k=o["ticker"];q=o["shares"];px=o["price"]
-    if o["side"]=="sell":sell(k,q/pos[k]["shares"],o["reason"])
+    if k==ETF:
+     apply_rebound_order(a,pos,d,o,prices,plan)
+    elif o["side"]=="sell":sell(k,q/pos[k]["shares"],o["reason"])
     else:
      g=q*px;cost=fee(g);name=plan.get("stocks",{}).get(k,{}).get("name") or t["stocks"].get(k,{}).get("name",k)
      a["cash"]-=g*.4+cost
      pos[k]=dict(ticker=k,name=name,shares=q,cost_basis=g+cost,mark=px,principal=g*.6,accrued=0,entry_adjusted=px,entry_date=d,tactical=o.get("tactical",False))
      a["journal"].append(dict(settlement=-(g*.4+cost),realized_pnl=None,date=d,ticker=k,name=name,kind="buy",shares=q,price=px,gross=g,fee=cost,tax=0,principal=g*.6,interest=0,reason=o["reason"],tactical=o.get("tactical",False),model_version=plan["model_version"]))
+   rb=execution.get("rebound") or {}
+   if ETF in pos and rb.get("trigger") in ("warning","failed","low","green","timeout"):
+    pos[ETF]["rebound_exit"]=rb["trigger"]
+   a["rebound_execution"]=dict(date=d,signal_date=plan["signal_date"],prices=prices,result=rb,relevant=relevant_etf)
    assert abs(a["cash"]-execution["projected"]["cash"])<.01,"planner cash mismatch"
    assert abs(equity()-execution["projected"]["equity"])<.01,"planner equity mismatch"
   else:
@@ -198,16 +278,23 @@ def run():
  for day,s in sorted(signals.items()):
   if day>d:break
   w,active,good=target(s["score"],active,good,w)
- chosen,stopped,ranked=select(t,universe,pos)
+ chosen,stopped,ranked=select(t,universe-{ETF},{k:p for k,p in pos.items() if k!=ETF})
  a["positions"]=list(pos.values());a["equity"]=equity();a["stock_value"]=mv();a["debt"]=debt();a["accrued"]=accrued();a["receivables"]=recv();a["exposure"]=100*mv()/equity();a["maintenance"]=ratio()*100 if debt()>0 else None
  a["next_decision"]=dict(signal_date=d,score=signals[d]["score"],target=w,defensive=active,confirmation=good,desired=chosen,stopped=sorted(stopped),ranked=ranked,candidates=[dict(ticker=k,name=t["stocks"][k]["name"],score=(t["stocks"][k].get("strength") or {}).get("score"),reference_price=(t["stocks"][k].get("strength") or {}).get("close"),held=k in pos) for k in chosen])
  stock_inputs={}
- for k in universe:
+ for k in universe-{ETF}:
   x=t["stocks"].get(k,{});v=x.get("strength") or {}
   raw=x.get('raw_close',v.get('close'))
   if not isinstance(raw,(int,float)) or not math.isfinite(raw) or raw<=0:continue
   stock_inputs[k]=dict(name=x.get("name",k),close=raw,signal_close=raw,eligible=bool(v.get("eligible")),score=v.get("score"),hold_score=v.get("hold_score"),valid=bool(v),near_high=v.get("near_high"),relative15=bool(v.get("relative15")),vc_eligible=(v.get("vc_p2") or {}).get("eligible"))
+ rebound=signals[d].get("rebound")
+ etf=signals[d].get("etf0050")
  for k,p in pos.items():
+  if k==ETF:
+   # A missing quote carries the existing mark for valuation only. Never use it for a fill.
+   px=etf.get("close") if etf and etf.get("date")==d else None
+   stock_inputs[k]=dict(name=p["name"],close=px if positive(px) else p["mark"],eligible=False,valid=False,vc_eligible=False)
+   continue
   if k not in stock_inputs:
    from stock_trend_history import ensure_close_history
    q=ensure_close_history(dates=[d])[0]['stocks'].get(k,{})
@@ -215,14 +302,18 @@ def run():
    if not isinstance(px,(int,float)) or not math.isfinite(px) or px<=0:raise RuntimeError("missing held signal "+k)
    stock_inputs[k]=dict(name=p['name'],close=px,signal_close=px,eligible=False,valid=False,score=None,near_high=None,relative15=False,vc_eligible=False)
  account=dict(mode="margin",cash=a["cash"],receivables=recv(),last_close=d,positions=[{**p,"shares":p["shares"],"interest":p["accrued"]} for p in pos.values()])
- scores=[v["score"] for day,v in sorted(signals.items()) if day<=d]
+ score_dates=sorted(day for day in signals if day<=d)
+ scores=[signals[day]["score"] for day in score_dates]
  missing_vc=[k for k,v in stock_inputs.items() if v["eligible"] and not isinstance(v["vc_eligible"],bool)]
  if missing_vc:raise RuntimeError("VC-P2 missing dated input: "+",".join(sorted(missing_vc)))
  # Preserve the already-issued Dec 8 plan; new rules start with Dec 8 close.
  if d<"2026-12-08":
   print("VC_P2_CUTOVER_PENDING",d,flush=True)
   return
- preview=shared_plan(account,dict(date=d,scores=scores,stocks=stock_inputs,margin_model="VC-P2",holding_rank_version=t["strength_model"].get("holding_rank_version")))
+ preview=shared_plan(account,dict(date=d,scores=scores,stocks=stock_inputs,margin_model="VC-P2",
+  holding_rank_version=t["strength_model"].get("holding_rank_version"),score_dates=score_dates,rebound=rebound,etf0050=etf))
+ a["next_decision"].update(score_dates=score_dates,rebound=rebound,etf0050=etf)
+ a["rules"]["etf_tax"]=ETF_TAX
  assert len(preview["core"])<=5 and len(preview["tactical"])<=1
  a["model_version"]="VC-P2"
  if d>='2026-12-09':a["margin_pool"]={k:mm[k] for k in ('pool','pool_year','cap_as_of','universe','heatmap_count','extra_count')}
