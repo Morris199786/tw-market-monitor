@@ -1,0 +1,53 @@
+name: TW limit-up PDF to LINE
+# The 台股漲停說明 routine commits assets/reports/tw-limit-up/<date>.pdf and
+# <date>.json together. This waits until the PDF is live at
+# https://tw-market-monitor.pages.dev/assets/reports/tw-limit-up/<date>.pdf
+# and pushes a short summary with the link to the LINE report groups.
+# LINE is only called when the repo variable LINE_REPORT_PUSH is "on", or when a
+# manual run sets send_line. Otherwise the run prints the text (dry run).
+on:
+  push:
+    branches: [main]
+    paths: ['assets/reports/tw-limit-up/**']
+  workflow_dispatch:
+    inputs:
+      date:
+        description: 'Report date (YYYY-MM-DD)'
+        required: true
+        type: string
+      send_line:
+        description: 'Push to the LINE groups on this run'
+        required: false
+        type: boolean
+        default: false
+concurrency:
+  group: report-line-tw-limit-up
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  line:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout: |
+            assets/reports/tw-limit-up
+            scripts/report_line
+          sparse-checkout-cone-mode: false
+      - name: Fetch previous commit
+        env:
+          NEWS_BEFORE: ${{ github.event.before }}
+        run: |
+          if [[ -n "$NEWS_BEFORE" && ! "$NEWS_BEFORE" =~ ^0+$ ]]; then
+            git fetch --no-tags --depth=1 origin "$NEWS_BEFORE"
+          fi
+      - name: Wait for the PDF and push
+        env:
+          NEWS_BEFORE: ${{ github.event.before }}
+          TW_DATE: ${{ inputs.date }}
+          REPORT_PUSH_SECRET: ${{ secrets.REPORT_PUSH_SECRET }}
+          LINE_PUSH: ${{ (github.event_name == 'push' && vars.LINE_REPORT_PUSH == 'on') || (github.event_name == 'workflow_dispatch' && inputs.send_line) }}
+        run: python scripts/report_line/run.py tw-limit-up

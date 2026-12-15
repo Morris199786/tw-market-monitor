@@ -1,0 +1,60 @@
+name: US news PDF and LINE
+# Builds the 美股盤前／盤後新聞 PDF from data/us_daily_news.json, publishes it at
+# https://tw-market-monitor.pages.dev/assets/reports/us-news/<date>-<session>.pdf
+# and pushes a short summary with the link to the LINE report groups.
+# LINE is only called when the repo variable LINE_REPORT_PUSH is "on", or when a
+# manual run sets send_line. Otherwise the run prints the text (dry run).
+# The Telegram workflow (us-news.yml) is separate and unchanged.
+on:
+  push:
+    branches: [main]
+    paths: [data/us_daily_news.json]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'Report date/session (YYYY-MM-DD/pre or post)'
+        required: true
+        type: string
+      send_line:
+        description: 'Push to the LINE groups on this run'
+        required: false
+        type: boolean
+        default: false
+concurrency:
+  group: report-line-us-news
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  pdf-line:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout: |
+            data/us_daily_news.json
+            scripts/report_line
+          sparse-checkout-cone-mode: false
+      - name: Fetch previous commit
+        env:
+          NEWS_BEFORE: ${{ github.event.before }}
+        run: |
+          if [[ -n "$NEWS_BEFORE" && ! "$NEWS_BEFORE" =~ ^0+$ ]]; then
+            git fetch --no-tags --depth=1 origin "$NEWS_BEFORE"
+          fi
+      - name: Install PDF tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends fonts-noto-cjk > /dev/null
+          pip install --quiet weasyprint==70.0
+      - name: Build, publish and push
+        env:
+          NEWS_BEFORE: ${{ github.event.before }}
+          NEWS_TARGET: ${{ inputs.target }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPORT_PUSH_SECRET: ${{ secrets.REPORT_PUSH_SECRET }}
+          LINE_PUSH: ${{ (github.event_name == 'push' && vars.LINE_REPORT_PUSH == 'on') || (github.event_name == 'workflow_dispatch' && inputs.send_line) }}
+          SOURCE_DATE_EPOCH: '1700000000'
+        run: python scripts/report_line/run.py us-news
