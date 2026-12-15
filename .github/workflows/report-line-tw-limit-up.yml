@@ -1,6 +1,8 @@
 name: TW limit-up PDF to LINE
-# The 台股漲停說明 routine commits assets/reports/tw-limit-up/<date>.pdf and
-# <date>.json together. This waits until the PDF opens at
+# The 台股漲停說明 routine commits assets/reports/tw-limit-up/<date>.json. When the
+# JSON lists every stock, this builds <date>.pdf in the shared phone layout
+# (scripts/report_line/tw_limit_up_pdf.py) and commits it; a summary-only JSON
+# still uses the <date>.pdf the routine committed next to it. It waits until the PDF opens at
 # https://cdn.jsdelivr.net/gh/Morris199786/tw-market-monitor@<commit>/assets/reports/tw-limit-up/<date>.pdf
 # and pushes a short summary with the link to the LINE report groups.
 # LINE is only called when the repo variable LINE_REPORT_PUSH is "on", or when a
@@ -29,7 +31,7 @@ concurrency:
   group: report-line-tw-limit-up
   cancel-in-progress: false
 permissions:
-  contents: read
+  contents: write
 jobs:
   line:
     runs-on: ubuntu-latest
@@ -49,7 +51,12 @@ jobs:
           if [[ -n "$NEWS_BEFORE" && ! "$NEWS_BEFORE" =~ ^0+$ ]]; then
             git fetch --no-tags --depth=1 origin "$NEWS_BEFORE"
           fi
-      - name: Wait for the PDF and push
+      - name: Install PDF tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends fonts-noto-cjk > /dev/null
+          pip install --quiet weasyprint==70.0
+      - name: Build, publish and push
         env:
           NEWS_BEFORE: ${{ github.event.before }}
           TW_DATE: ${{ inputs.date }}
@@ -57,4 +64,5 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPORT_PUSH_SECRET: ${{ secrets.REPORT_PUSH_SECRET }}
           LINE_PUSH: ${{ (github.event_name == 'push' && vars.LINE_REPORT_PUSH == 'on') || (github.event_name == 'workflow_dispatch' && inputs.send_line) }}
+          SOURCE_DATE_EPOCH: '1700000000'
         run: python scripts/report_line/run.py tw-limit-up

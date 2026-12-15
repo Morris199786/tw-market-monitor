@@ -218,6 +218,7 @@ def validate_tw(meta, date):
 
 
 def tw_limit_up():
+    import tw_limit_up_pdf
     target = os.environ.get('TW_DATE', '').strip()
     if target:
         dates = [target]
@@ -234,15 +235,33 @@ def tw_limit_up():
     for date in dates[-1:]:
         if not DATE_RE.match(date):
             raise SystemExit(f'Bad date: {date}')
-        meta_path, pdf_path = ROOT / TW_DIR / f'{date}.json', ROOT / TW_DIR / f'{date}.pdf'
-        if not meta_path.exists() or not pdf_path.exists():
-            raise SystemExit(f'Need both {TW_DIR}/{date}.json and {TW_DIR}/{date}.pdf on main')
+        rel = f'{TW_DIR}/{date}.pdf'
+        meta_path, pdf_path = ROOT / TW_DIR / f'{date}.json', ROOT / rel
+        if not meta_path.exists():
+            raise SystemExit(f'Need {TW_DIR}/{date}.json on main')
         meta = json.loads(meta_path.read_text(encoding='utf-8'))
-        validate_tw(meta, date)
-        data = pdf_path.read_bytes()
-        if not data.startswith(b'%PDF') or len(data) > 20 * 1024 * 1024:
-            raise SystemExit('PDF missing header or larger than 20 MB')
-        url = CDN.format(sha=last_commit(f'{TW_DIR}/{date}.pdf'), path=f'{TW_DIR}/{date}.pdf')
+        if tw_limit_up_pdf.has_stocks(meta):
+            # Full JSON: render the PDF here in the shared phone layout and publish it.
+            try:
+                tw_limit_up_pdf.validate(meta, date)
+            except AssertionError as error:
+                raise SystemExit(f'Bad {TW_DIR}/{date}.json: {error}')
+            tw_limit_up_pdf.build_pdf(meta, pdf_path)
+            data = pdf_path.read_bytes()
+            log(f'Built {rel} ({len(data):,} bytes)')
+            if os.environ.get('PUBLISH', 'true').lower() != 'true':
+                log(tw_text(meta, '<PDF link>'))
+                return
+            url = CDN.format(sha=publish(rel, data, f'reports: 台股漲停說明 PDF {date}'), path=rel)
+        else:
+            # Summary-only JSON: use the PDF the routine committed next to it.
+            validate_tw(meta, date)
+            if not pdf_path.exists():
+                raise SystemExit(f'Need {rel} on main when the JSON has no stocks')
+            data = pdf_path.read_bytes()
+            if not data.startswith(b'%PDF') or len(data) > 20 * 1024 * 1024:
+                raise SystemExit('PDF missing header or larger than 20 MB')
+            url = CDN.format(sha=last_commit(rel), path=rel)
         text = tw_text(meta, url)
         if len(text) > 4900:
             raise SystemExit('LINE text too long')
