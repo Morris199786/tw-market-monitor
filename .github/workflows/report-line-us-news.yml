@@ -1,6 +1,6 @@
 name: US news PDF and LINE
 # Builds the 美股盤前／盤後新聞 PDF from data/us_daily_news.json, publishes it at
-# https://raw.githubusercontent.com/Morris199786/tw-market-monitor/main/assets/reports/us-news/<date>-<session>.pdf
+# https://cdn.jsdelivr.net/gh/Morris199786/tw-market-monitor@<commit>/assets/reports/us-news/<date>-<session>.pdf
 # and pushes a short summary with the link to the LINE report groups.
 # LINE is only called when the repo variable LINE_REPORT_PUSH is "on", or when a
 # manual run sets send_line. Otherwise the run prints the text (dry run).

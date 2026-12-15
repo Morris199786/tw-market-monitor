@@ -282,12 +282,14 @@ def line_text(data, report, pdf_url):
     lines = [f'🇺🇸 美股{label}新聞｜{report["date"]}',
              f'本場 {len(report["events"])} 則：🟢 利多 {c["good"]}　🔴 風險 {c["bad"]}　⚪ 觀察 {c["watch"]}', '']
     icon = {'good': '🟢', 'bad': '🔴', 'watch': '⚪'}
+    items = []
     for i, e in enumerate(report['events'], 1):
         title = ' '.join(str(e['title']).split())
         if len(title) > 90:
             title = title[:89] + '…'
-        lines.append(f'{i}. {icon[impact_class(e["impact"])]} {"・".join(e["tickers"])}｜{title}')
-    lines += ['', '📄 完整報告 PDF（含分析、圖表與來源）', pdf_url]
+        items.append(f'{i}. {icon[impact_class(e["impact"])]} {"・".join(e["tickers"])}｜{title}')
+    # A blank line between items keeps each news item apart in LINE.
+    lines += ['\n\n'.join(items), '', '📄 完整報告 PDF（含分析、圖表與來源）', pdf_url]
     text = '\n'.join(lines)
     assert len(text) <= 4900
     return text

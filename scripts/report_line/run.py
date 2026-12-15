@@ -3,8 +3,8 @@
   python scripts/report_line/run.py us-news      # 美股盤前／盤後新聞
   python scripts/report_line/run.py tw-limit-up  # 台股漲停說明
 
-PDFs live under assets/reports/ on main and are linked as public GitHub files:
-https://raw.githubusercontent.com/Morris199786/tw-market-monitor/main/assets/reports/... . The LINE push only
+PDFs live under assets/reports/ on main and are linked through jsDelivr:
+https://cdn.jsdelivr.net/gh/Morris199786/tw-market-monitor@<commit>/assets/reports/... . The LINE push only
 happens when LINE_PUSH=true; otherwise it is a dry run that prints the text.
 The push secret is only ever sent in the Authorization header.
 """
@@ -23,8 +23,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-# The Pages site sits behind Cloudflare Access, so LINE gets the public GitHub file link.
-SITE = 'https://raw.githubusercontent.com/Morris199786/tw-market-monitor/main/'
+# The Pages site sits behind Cloudflare Access, and raw.githubusercontent.com serves
+# PDFs as application/octet-stream, which LINE's in-app browser shows as a blank page.
+# jsDelivr serves the same GitHub file as application/pdf. Pinning the commit keeps
+# the link immutable, so a corrected PDF never hides behind a cached older copy.
+CDN = 'https://cdn.jsdelivr.net/gh/Morris199786/tw-market-monitor@{sha}/{path}'
 WORKER = 'https://line-pdf-upload.morris860910.workers.dev/report/push'
 US_DIR = 'assets/reports/us-news'
 TW_DIR = 'assets/reports/tw-limit-up'
@@ -58,6 +61,13 @@ def github(method, path, body=None):
         return json.load(response)
 
 
+def last_commit(path):
+    commits = github('GET', f'/commits?sha=main&path={path}&per_page=1')
+    if not commits:
+        raise SystemExit(f'{path} is not on main')
+    return commits[0]['sha']
+
+
 def publish(path, data, message):
     """Commit one file to main through the contents API (no workflows fire for it)."""
     for attempt in range(4):
@@ -70,14 +80,14 @@ def publish(path, data, message):
             sha = None
         if sha == blob_sha(data):
             log(f'{path} unchanged on main')
-            return
+            return last_commit(path)
         body = {'message': message, 'branch': 'main', 'content': base64.b64encode(data).decode()}
         if sha:
             body['sha'] = sha
         try:
             result = github('PUT', f'/contents/{path}', body)
             log(f'Published {path} in commit {result["commit"]["sha"][:7]}')
-            return
+            return result['commit']['sha']
         except urllib.error.HTTPError as error:
             if error.code not in (409, 422) or attempt == 3:
                 raise
@@ -97,8 +107,10 @@ def wait_live(url, data, timeout=1200):
     status, last = 'not checked', None
     while time.time() < deadline:
         try:
-            code, ctype, body = fetch(f'{url}?v={want[:12]}')
+            code, ctype, body = fetch(url)
             got = hashlib.sha256(body).hexdigest()
+            if got == want and not ctype.startswith('application/pdf'):
+                raise SystemExit(f'PDF link serves {ctype}, not application/pdf: {url}')
             status = 'live' if got == want else f'other content: HTTP {code}, {ctype}, {len(body):,} bytes'
         except urllib.error.HTTPError as error:
             status = f'HTTP {error.code}'
@@ -162,16 +174,18 @@ def us_news():
     if not DATE_RE.match(report['date']) or report['session'] not in ('pre', 'post'):
         raise SystemExit('Bad report date/session')
     rel = f'{US_DIR}/{report["date"]}-{report["session"]}.pdf'
-    url = SITE + rel
     out = ROOT / rel
     out.parent.mkdir(parents=True, exist_ok=True)
-    us_news_pdf.build_pdf(current, report, out, url)
+    us_news_pdf.build_pdf(current, report, out)
     data = out.read_bytes()
     log(f'Built {rel} ({len(data):,} bytes)')
     label = us_news_pdf.SESSION_LABEL[report['session']]
-    if os.environ.get('PUBLISH', 'true').lower() == 'true':
-        publish(rel, data, f'reports: US news PDF {report["date"]} {report["session"]}')
-        wait_live(url, data)
+    if os.environ.get('PUBLISH', 'true').lower() != 'true':
+        log(us_news_pdf.line_text(current, report, '<PDF link>'))
+        return
+    sha = publish(rel, data, f'reports: US news PDF {report["date"]} {report["session"]}')
+    url = CDN.format(sha=sha, path=rel)
+    wait_live(url, data)
     line_push(us_news_pdf.line_text(current, report, url), f'us-news:{report["date"]}:{report["session"]}')
     log(f'Done: 美股{label}新聞 {report["date"]}')
 
@@ -182,7 +196,7 @@ def tw_text(meta, url):
     if meta.get('groups'):
         lines += ['', '族群：'] + [f'・{g["name"]} {g["count"]} 檔' for g in meta['groups']]
     if meta.get('highlights'):
-        lines += ['', '今天市場在紅什麼：'] + [f'・{h}' for h in meta['highlights']]
+        lines += ['', '今天市場在紅什麼：', '\n\n'.join(f'・{h}' for h in meta['highlights'])]
     lines += ['', '📄 完整報告 PDF（含每檔原因與原文連結）', url]
     return '\n'.join(lines)
 
@@ -225,7 +239,7 @@ def tw_limit_up():
         data = pdf_path.read_bytes()
         if not data.startswith(b'%PDF') or len(data) > 20 * 1024 * 1024:
             raise SystemExit('PDF missing header or larger than 20 MB')
-        url = f'{SITE}{TW_DIR}/{date}.pdf'
+        url = CDN.format(sha=last_commit(f'{TW_DIR}/{date}.pdf'), path=f'{TW_DIR}/{date}.pdf')
         text = tw_text(meta, url)
         if len(text) > 4900:
             raise SystemExit('LINE text too long')

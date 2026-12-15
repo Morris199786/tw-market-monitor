@@ -1,7 +1,7 @@
 name: TW limit-up PDF to LINE
 # The 台股漲停說明 routine commits assets/reports/tw-limit-up/<date>.pdf and
 # <date>.json together. This waits until the PDF opens at
-# https://raw.githubusercontent.com/Morris199786/tw-market-monitor/main/assets/reports/tw-limit-up/<date>.pdf
+# https://cdn.jsdelivr.net/gh/Morris199786/tw-market-monitor@<commit>/assets/reports/tw-limit-up/<date>.pdf
 # and pushes a short summary with the link to the LINE report groups.
 # LINE is only called when the repo variable LINE_REPORT_PUSH is "on", or when a
 # manual run sets send_line. Otherwise the run prints the text (dry run).
@@ -48,6 +48,7 @@ jobs:
         env:
           NEWS_BEFORE: ${{ github.event.before }}
           TW_DATE: ${{ inputs.date }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPORT_PUSH_SECRET: ${{ secrets.REPORT_PUSH_SECRET }}
           LINE_PUSH: ${{ (github.event_name == 'push' && vars.LINE_REPORT_PUSH == 'on') || (github.event_name == 'workflow_dispatch' && inputs.send_line) }}
         run: python scripts/report_line/run.py tw-limit-up

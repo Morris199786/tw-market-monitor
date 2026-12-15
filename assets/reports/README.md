@@ -1,6 +1,6 @@
 # 報告 PDF（公開）
 
-公開網址（GitHub 檔案連結；網站本身要登入）：`https://raw.githubusercontent.com/Morris199786/tw-market-monitor/main/assets/reports/<類型>/<檔名>.pdf`
+公開網址（經 jsDelivr 提供 GitHub 上的檔案，手機可直接看；網站本身要登入）：`https://cdn.jsdelivr.net/gh/Morris199786/tw-market-monitor@<commit>/assets/reports/<類型>/<檔名>.pdf`，`<commit>` 是最後改動該 PDF 的 commit。
 
 - `us-news/YYYY-MM-DD-pre.pdf`、`us-news/YYYY-MM-DD-post.pdf`：美股盤前／盤後新聞。由 `.github/workflows/report-line-us-news.yml` 從 `data/us_daily_news.json` 自動產生並提交，排程不用上傳。
 - `tw-limit-up/YYYY-MM-DD.pdf` 加 `tw-limit-up/YYYY-MM-DD.json`：台股漲停說明。由排程同一個 commit 一起推上 main，`.github/workflows/report-line-tw-limit-up.yml` 等連結打得開後推 LINE。
