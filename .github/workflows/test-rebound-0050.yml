@@ -11,12 +11,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          sparse-checkout-cone-mode: false
           sparse-checkout: |
-            personal
-            scripts
-            research
-            assets
-            tests
+            /personal/
+            /scripts/
+            /research/
+            /assets/
+            /tests/
+            /data/*.json
+            /data/history/*.json
+            /data/history/stock-trend-market/2026-11*.json
+            /data/history/stock-trend-market/2026-12*.json
+            /data/daily_k/
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
@@ -44,3 +50,51 @@ jobs:
           node --test personal/*.test.mjs
           if test -f tests/rebound-0050.test.mjs; then node --test tests/rebound-0050.test.mjs; fi
           python scripts/test_m7_rebound.py
+      - name: Dated snapshot dry run without production credentials
+        run: |
+          python -m pip install requests
+          export M7_END=$(python -c "import json;print(json.load(open('data/stock_trend.json'))['as_of_date'])")
+          node research/export_j1_fz14_signals.cjs
+          python personal/export_signal.py
+          node --input-type=module <<'JS'
+          import {validateSignal} from './personal/ingest.mjs';
+          import {nextTradingDay} from './personal/calendar.mjs';
+          import {plan} from './personal/engine.mjs';
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const s=JSON.parse(fs.readFileSync('personal/shared_signal.json'));
+          const hist=Object.values(JSON.parse(fs.readFileSync('fz14_research_signals.json')));
+          validateSignal(s,nextTradingDay(s.date));
+          for(const row of hist){
+            const rebound={...row.rebound,date:s.date};
+            if(row.rebound.state==='confirm')assert.ok(row.rebound.day===0&&row.rebound.episode===row.rebound.date);
+          }
+          for(const mode of ['cash','margin']){
+            const a={mode,cash:6000000,positions:[]};
+            const live=plan(a,s), old=plan(a,{...s,rebound:undefined,etf0050:undefined});
+            assert.ok(live.rebound?.date===s.date);
+            assert.deepEqual(live.core,old.core);
+            if(s.rebound.state!=='confirm')assert.deepEqual(live.orders,old.orders);
+            console.log(mode,live.rebound.state,live.orders.length);
+          }
+          JS
+          cp data/ai_m7_live.json /tmp/original-ledger.json
+          python scripts/update_m7_live.py
+          python - <<'PY'
+          import json
+          a=json.load(open('/tmp/original-ledger.json'))
+          b=json.load(open('data/ai_m7_live.json'))
+          assert b['date']==a['date']
+          for k in ('positions','journal','equity','cash','debt','stock_value'):
+              assert a[k]==b[k],k
+          assert b['next_decision']['preview']['rebound']['date']==b['date']
+          print('PAPER_PREVIEW_OK',b['date'],b['next_decision']['preview']['rebound']['state'])
+          PY
+          PYTHONPATH=scripts python - <<'PY'
+          from taiex_open import taiex_open,verified_open
+          obj={'fields':['日期','開盤指數','最高指數','最低指數','收盤指數'],'data':[['115/12/14','37,000','37,800','36,900','37,028.17']],'stat':'OK'}
+          assert verified_open(obj,'2026-12-14',37028.17)==37000
+          assert verified_open(obj,'2026-12-15',37028.17)==None
+          assert verified_open(obj,'2026-12-14',37000)==None
+          print('OFFICIAL_OPEN_SOURCE',taiex_open('2026-12-14',37028.17))
+          PY

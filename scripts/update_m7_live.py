@@ -154,7 +154,7 @@ def run():
   bars={}
   for k,q in quotes.items():
    bar={'time':d,'open':q['open'],'high':q['high'],'low':q['low'],'close':q['price'],'volume':q['volume']}
-   if valid_bar(bar):bars[k]=bar
+   if valid_bar(bar) and (k!=ETF or positive(bar["volume"])):bars[k]=bar
   wanted=set(plan.get("stocks",{})) if plan.get("model_version") in ("N7","VC-P2") else set(plan["desired"]);rank={k:i for i,k in enumerate(plan["ranked"])}
   relevant=set(pos)|wanted|{c["ticker"] for c in claims}
   prev={}
@@ -192,7 +192,12 @@ def run():
   for k,p in pos.items():
    if k in bars:p["mark"]=bars[k]["open"]
   if plan.get("model_version") in ("N7","VC-P2"):
-   prices=rebound_execution(plan,d,signals[d].get("index"),quotes,bars)
+   index_close=signals[d].get("index") or (signals[d].get("rebound") or {}).get("close")
+   prices=rebound_execution(plan,d,index_close,quotes,bars)
+   if ETF in pos and prices["etfOpen"] is None:
+    prior_etf=plan.get("etf0050") or {}
+    if prior_etf.get("date")==plan["signal_date"] and positive(prior_etf.get("close")):
+     pos[ETF]["mark"]=prior_etf["close"]
    relevant_etf=ETF in pos or prices["maxShares"]>0 or (plan.get("rebound") or {}).get("state")=="confirm"
    execution_stocks={}
    for k,v in plan["stocks"].items():

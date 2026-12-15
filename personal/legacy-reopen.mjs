@@ -15,7 +15,7 @@ export async function legacyBeforeClose(db,account,session){
  for(const day of days){
   if(!day||day>session)throw Error('已有後續帳務');
   const fills=await effectiveFills(db,account.id,day);
-  for(const fill of fills){const next=applyFill(state,fill);state=appendEvent(state,next,day,{kind:'fill',id:rows.find(r=>r.kind===fill.side&&r.p.session===day&&r.p.ticker===fill.ticker&&r.p.shares===fill.shares&&r.p.price===fill.price)?.id||'legacy-'+day+'-'+state.revision,fill});}
+  for(const fill of fills){const next=applyFill(state,fill,undefined,true);state=appendEvent(state,next,day,{kind:'fill',id:rows.find(r=>r.kind===fill.side&&r.p.session===day&&r.p.ticker===fill.ticker&&r.p.shares===fill.shares&&r.p.price===fill.price)?.id||'legacy-'+day+'-'+state.revision,fill});}
   // Effective fill ids must refer to the original rows, including edited fills.
   if(state.editDay?.session===day){const originals=new Map();for(const r of rows.filter(r=>r.p.session===day)){if(['buy','sell'].includes(r.kind))originals.set(r.id,r.p);else if(r.p.phase==='day_edit'){if(r.p.after===null)originals.delete(r.p.targetId);else originals.set(r.p.targetId,r.p.after);}}const ids=[...originals.keys()];if(ids.length!==state.editDay.events.length)throw Error('成交重建筆數不符');state.editDay.events.forEach((x,i)=>x.id=ids[i]);}
   const close=rows.filter(r=>r.kind==='reconcile'&&r.p.session===day&&r.p.valuation).at(-1);
@@ -23,7 +23,7 @@ export async function legacyBeforeClose(db,account,session){
   const ev=await db.prepare('SELECT payload FROM close_evidence WHERE session=?').bind(day).first();
   if(!ev)throw Error('缺少官方歷史收盤資料');
   if(day===session)before=structuredClone(state);
-  state=closeConfirmed({...state,pending_close:{session:day,confirmed:true,terms:close.p.terms||[]}},JSON.parse(ev.payload),fills);
+  state=closeConfirmed({...state,pending_close:{session:day,confirmed:true,terms:close.p.terms||[]}},{...JSON.parse(ev.payload),rebound_signal:close.p.rebound_signal},fills);
   const v=valuation(state);for(const k of ['equity','stock','debt','interest','realized','unrealized'])if(Math.abs(v[k]-close.p.valuation[k])>.02||!Number.isFinite(close.p.valuation[k]))throw Error('歷史結算重建不符 '+day+' '+k);
  }
  const same=(x,y)=>{if(typeof x==='number'&&typeof y==='number')return Math.abs(x-y)<.02;if(x===y)return true;if(!x||!y||typeof x!=='object'||typeof y!=='object')return false;const keys=new Set([...Object.keys(x),...Object.keys(y)]);return [...keys].every(k=>same(x[k],y[k]));};

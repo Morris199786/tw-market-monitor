@@ -1,3 +1,4 @@
+import {checkReboundFill,tradeInput} from './rebound-fills.mjs';
 // Track actual fills against an immutable plan, without treating estimates as fills.
 export function remainingOrders(plan,fills){
  const groups=new Map();
@@ -9,5 +10,9 @@ export function validatePlannedFill(plan,fills,fill){
  if(!fill||!Number.isSafeInteger(fill.shares)||fill.shares<=0)throw Error('invalid fill quantity');
  const row=remainingOrders(plan,fills).find(o=>o.ticker===fill.ticker&&o.side===fill.side);
  if(!row)throw Error('股票或交易方向不在原始計畫內');
+ if(row.rebound===true){
+  const actual=tradeInput(fill,{order:row});
+  checkReboundFill({...actual,costs:fill.costs},fills);
+ }
  return true;
 }

@@ -1,3 +1,4 @@
+import {tradeInput} from './rebound-fills.mjs';
 import {applyFill} from './ledger.mjs';
 import {performanceFlow,valuation} from './accounting.mjs';
 import {receiveDividend} from './corporate.mjs';
@@ -22,11 +23,14 @@ export function revise(state,session,target,fill,plan){
   if(fill.session!==session)throw Error('不可修改成交日期');
   if(before.source==='manual_buy'&&(fill.side!=='buy'||fill.ticker!==before.ticker))throw Error('自主買入僅能修正原股票的張數及價格');
   if(before.source==='manual_sell'&&(fill.side!=='sell'||fill.ticker!==before.ticker))throw Error('自主賣出僅能修正原持股的張數及價格');
-  e.fill=normalizeFill({...state,costs:costs(before.costs)},{...fill,source:before.source,tactical:before.source!=='manual_buy'&&fill.side==='buy'&&plan.orders.some(o=>o.ticker===fill.ticker&&o.side==='buy'&&o.tactical===true)});
+  const order=plan.orders.find(o=>o.ticker===fill.ticker&&o.side===fill.side);
+  const input=tradeInput(fill,{original:before});
+  input.tactical=before.source!=='manual_buy'&&fill.side==='buy'&&order?.tactical===true;
+  e.fill=normalizeFill({...state,costs:costs(before.costs)},input);
  }
  let a=structuredClone(d.baseline);const fills=[];
  for(const x of d.events){
-  if(x.kind==='fill'&&!x.deleted){a=applyFill(a,x.fill);fills.push(x.fill)}
+  if(x.kind==='fill'&&!x.deleted){a=applyFill(a,x.fill,fills,true);fills.push(x.fill)}
   else if(x.kind==='flow')a=performanceFlow(a,x.amount);
   else if(x.kind==='costs')a.costs=costs(x.costs);
   else if(x.kind==='dividend')a=receiveDividend(a,x.claimId,x.amount,session);

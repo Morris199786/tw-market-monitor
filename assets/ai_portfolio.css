@@ -34,3 +34,14 @@ html[data-theme="dark"] #ai.page #aiPortfolioRoot{--m7-blue:#8db7ed}
 .m7-model-status{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:10px 0 8px;border-bottom:1px solid var(--border, #8795a433)}.m7-model-status strong{font-size:1rem;font-weight:700}.m7-model-status span{font-size:.82rem;opacity:.72}.m7-rules+ .m7-rules{margin-top:10px}
 
 .m7-guide-links{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px 14px;align-items:center}.m7-guide-links a{white-space:nowrap}.m7-head{flex-wrap:wrap}@media(max-width:600px){.m7-guide-links{justify-content:flex-start;width:100%;gap:8px 16px}}
+
+/* Cash-only rebound position within the margin portfolio. */
+#aiPortfolioRoot .m7-rebound{margin:12px 0;padding:12px 14px;border:1px solid var(--m7-line);border-inline-start:3px solid var(--m7-blue);border-radius:10px;background:var(--soft,transparent);font-size:.95em;line-height:1.6;overflow-wrap:anywhere}
+#aiPortfolioRoot .m7-rebound>div{display:flex;gap:5px 10px;flex-wrap:wrap;align-items:center}
+#aiPortfolioRoot .m7-rebound strong{font-size:1.06em}
+#aiPortfolioRoot .m7-rebound span{padding:2px 8px;border-radius:6px;background:rgba(57,124,218,.12);color:var(--m7-blue);font-size:.94em;font-weight:600}
+#aiPortfolioRoot .m7-rebound b{margin-inline-start:auto;font-size:.96em}
+#aiPortfolioRoot .m7-rebound p{margin:6px 0 3px;color:inherit}
+#aiPortfolioRoot .m7-rebound a{display:inline-block;color:var(--m7-blue);font-size:.94em;padding-block:3px}
+#aiPortfolioRoot .m7-etf-note{max-width:16em;white-space:normal;overflow-wrap:anywhere}
+#aiPortfolioRoot .m7-rebound .m7-last-fill{border-top:1px solid var(--m7-line);padding-top:6px;font-size:.96em}
