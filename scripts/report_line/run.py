@@ -83,17 +83,22 @@ def publish(path, data, message):
             time.sleep(5 * (attempt + 1))
 
 
+def fetch(url):
+    req = urllib.request.Request(url, headers={'Cache-Control': 'no-cache', 'User-Agent': 'tw-market-monitor-report'})
+    with urllib.request.urlopen(req, timeout=60) as response:
+        return response.status, response.headers.get('Content-Type', ''), response.read()
+
+
 def wait_live(url, data, timeout=1200):
     """Wait until the site serves exactly these bytes, so LINE never links a missing or stale PDF."""
     want = hashlib.sha256(data).hexdigest()
     deadline = time.time() + timeout
-    status = 'not checked'
+    status, last = 'not checked', None
     while time.time() < deadline:
         try:
-            req = urllib.request.Request(f'{url}?v={want[:12]}', headers={'Cache-Control': 'no-cache', 'User-Agent': 'tw-market-monitor-report'})
-            with urllib.request.urlopen(req, timeout=60) as response:
-                got = hashlib.sha256(response.read()).hexdigest()
-                status = 'live' if got == want else 'older version'
+            code, ctype, body = fetch(f'{url}?v={want[:12]}')
+            got = hashlib.sha256(body).hexdigest()
+            status = 'live' if got == want else f'other content: HTTP {code}, {ctype}, {len(body):,} bytes'
         except urllib.error.HTTPError as error:
             status = f'HTTP {error.code}'
         except (urllib.error.URLError, TimeoutError) as error:
@@ -101,7 +106,9 @@ def wait_live(url, data, timeout=1200):
         if status == 'live':
             log(f'PDF is live: {url}')
             return
-        log(f'Waiting for site deploy ({status})')
+        if status != last:
+            log(f'Waiting for site deploy ({status})')
+            last = status
         time.sleep(20)
     raise SystemExit(f'PDF not live after {timeout}s ({status}): {url}')
 
