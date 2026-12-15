@@ -20,6 +20,11 @@ on:
         required: false
         type: boolean
         default: false
+      resend:
+        description: 'Send again even if this report already went to LINE in the last 24 hours'
+        required: false
+        type: boolean
+        default: false
 concurrency:
   group: report-line-us-news
   cancel-in-progress: false
@@ -53,6 +58,7 @@ jobs:
         env:
           NEWS_BEFORE: ${{ github.event.before }}
           NEWS_TARGET: ${{ inputs.target }}
+          RESEND: ${{ inputs.resend }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPORT_PUSH_SECRET: ${{ secrets.REPORT_PUSH_SECRET }}
           LINE_PUSH: ${{ (github.event_name == 'push' && vars.LINE_REPORT_PUSH == 'on') || (github.event_name == 'workflow_dispatch' && inputs.send_line) }}

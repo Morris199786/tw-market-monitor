@@ -127,6 +127,9 @@ def wait_live(url, data, timeout=1200):
 
 
 def line_push(text, key):
+    # LINE drops a repeat of the same key for 24 hours; a manual resend gets its own key.
+    if os.environ.get('RESEND', '').lower() == 'true':
+        key = f'{key}:resend-{os.environ.get("GITHUB_RUN_ID", int(time.time()))}'
     if os.environ.get('LINE_PUSH', '').lower() != 'true':
         log('LINE push is off (dry run). Text that would be sent:\n' + text)
         return
