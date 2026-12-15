@@ -2,6 +2,275 @@
   "reports": [
     {
       "date": "2026-12-15",
+      "session": "pre",
+      "updated_at": "2026-12-15T13:53:44Z",
+      "events": [
+        {
+          "dedup_key": "2026-12-15-us-ppi-nov",
+          "tickers": [
+            "TTMI",
+            "FLEX",
+            "SANM",
+            "CLS"
+          ],
+          "sector": "總經",
+          "kind": "總經數據",
+          "impact": "觀察",
+          "title": "美國11月PPI月減0.1%、年增5.7%低於預期5.9%；扣除食品能源與貿易月增0.4%，印刷電路組件價格月漲31.2%",
+          "analysis": "美國勞工統計局（BLS）美東12/15上午8:30公布11月生產者物價指數（PPI）。最終需求PPI經季調月減0.1%（市場預期月減0.2%，Trading Economics整理），未季調年增5.7%（預期5.9%，10月修正後為6.3%）；10月月增率由原公布0.3%下修為0.1%，BLS表示7至10月數據均有修正。扣除食品、能源與貿易服務的核心指標月增0.4%，與10月相同，年增4.9%；市場另一個常用口徑「扣除食品與能源」本次新聞稿未公布總體數字（預期月增0.2%、年增5.1%），兩者不可直接比較。分項：最終需求商品月減1.4%，其中能源月減6.8%、汽油月跌15.6%，占商品跌幅逾八成；食品月減0.8%；扣除食品能源的商品月增0.4%。服務月增0.5%，其中貿易服務（批發零售毛利）月增0.8%、運輸倉儲月增0.9%；燃料零售毛利大漲27.4%，貢獻服務漲幅逾四成。值得注意的是，BLS點名「印刷電路組件、電路板、模組與數據機」價格月漲31.2%，是商品端最突出的漲項。解讀：整體PPI下滑主要由能源帶動，扣除能源後的商品與服務價格仍以每月約0.4%–0.5%的速度上升，與Fed上週升息後市場擔心通膨黏著的看法一致，對利率路徑偏中性至略鷹（本站解讀）。產業面（推論）：電路板與組件價格月漲逾三成，反映AI伺服器帶動的PCB與模組供需緊張，對TTM、Flex、Sanmina、Celestica等板卡與EMS廠可能是報價支撐，但也代表下游伺服器組裝成本上升；BLS並未說明漲價原因，單月大漲也可能有樣本或季調因素，需要後續月份確認。",
+          "sources": [
+            {
+              "title": "BLS 11月PPI新聞稿（12/15）",
+              "url": "https://www.bls.gov/news.release/ppi.nr0.htm"
+            },
+            {
+              "title": "BLS 12月經濟數據發布時程",
+              "url": "https://www.bls.gov/schedule/"
+            },
+            {
+              "title": "Trading Economics 11月PPI市場預期",
+              "url": "https://tradingeconomics.com/united-states/producer-price-inflation-mom/news/521589"
+            }
+          ],
+          "charts": [
+            {
+              "type": "bar",
+              "orientation": "horizontal",
+              "title": "美國11月最終需求PPI分項月增率（季調）",
+              "unit": "%",
+              "points": [
+                {
+                  "label": "運輸倉儲服務",
+                  "value": 0.9
+                },
+                {
+                  "label": "貿易服務",
+                  "value": 0.8
+                },
+                {
+                  "label": "服務合計",
+                  "value": 0.5
+                },
+                {
+                  "label": "扣除食品能源貿易",
+                  "value": 0.4
+                },
+                {
+                  "label": "扣除食品能源商品",
+                  "value": 0.4
+                },
+                {
+                  "label": "最終需求合計",
+                  "value": -0.1
+                },
+                {
+                  "label": "食品",
+                  "value": -0.8
+                },
+                {
+                  "label": "商品合計",
+                  "value": -1.4
+                },
+                {
+                  "label": "能源",
+                  "value": -6.8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-15-orcl-q2fy27-call-update",
+          "tickers": [
+            "ORCL",
+            "META",
+            "GOOGL"
+          ],
+          "sector": "CSP／AI雲端",
+          "kind": "管理層發言／券商評等",
+          "impact": "利多",
+          "title": "更新：甲骨文法說會說明RPO季減源於商務部新規剔除合約、第三季初已補回；Meta逾10萬顆GPU、Google將租用OCI GPU；盤前漲逾5%",
+          "analysis": "本站12/15盤後已收錄甲骨文FY27第二季財報數字，本篇只整理美東12/14法說會的新增說法與12/15券商動作。一、RPO：本季RPO 6,380億美元，較上季6,640億美元減少（分析師問答估約260億美元，公司未證實該數字）。財務長Hilary Maxson表示，減少原因是美國商務部新的暫行最終規則（interim final rule）生效後剔除部分合約，本季新簽雲端基礎設施合約420億美元；她說第三季開始幾週新簽合約價值「已補回被剔除合約的全部價值」，並表示依目前理解不預期再有重大調整。被剔除合約的客戶與金額未揭露。二、客戶：Clay Magouyrk表示已提供Meta逾10萬顆GPU支援其Muse；與Google的合作將擴大到在OCI部署大規模TPU叢集，Google也將向OCI租用GPU叢集以應付Gemini需求；他表示目前的需求環境比以往任何時候都高。三、資本支出與融資：第二季資本支出310億美元，公司稱是把原定第三季的產能交付提前；全年資本支出指引900–950億美元不變，下半年將較輕。另揭露與一家供應商的157億美元承諾融資額度，以融資設備擔保、固定利率5.5%、五年攤還，動用與否由公司決定（供應商名稱未揭露）。四、券商：12/15多家調降目標價但多維持正面評等，包括BMO 195→135美元、Evercore ISI 245→200美元、Citizens 285→205美元（維持Market Outperform）；FactSet統計平均目標價228.25美元。股價：12/14正常時段收98.60美元、漲1.5%，富途顯示12/15盤前約104美元、漲逾5%。直接受惠：甲骨文OCI成長能見度。間接受惠（推論）：Meta、Google向外租用算力，延續GPU、TPU與網通需求；157億美元供應商融資顯示硬體供應商願意以融資換取訂單。風險與未確認：RPO受出口規則影響的範圍仍不透明；目標價大幅下修反映自由現金流與負債疑慮；Google租用規模與時程未量化。",
+          "sources": [
+            {
+              "title": "Benzinga｜甲骨文FY27Q2法說會逐字稿",
+              "url": "https://www.benzinga.com/content/64147535/oracle-q2-2027-earnings-call-transcript"
+            },
+            {
+              "title": "BigGo Finance｜甲骨文法說會重點",
+              "url": "https://finance.biggo.com/news/US_ORCL_2026-12-14"
+            },
+            {
+              "title": "Oracle｜FY27Q2財報新聞稿",
+              "url": "https://www.oracle.com/news/announcement/q2fy27-earnings-release-2026-12-14/"
+            },
+            {
+              "title": "MT Newswires｜BMO下調甲骨文目標價（富途轉載）",
+              "url": "https://news.futunn.com/post/1007419394"
+            },
+            {
+              "title": "MT Newswires｜Evercore下調甲骨文目標價（富途轉載）",
+              "url": "https://news.futunn.com/post/1007419327"
+            },
+            {
+              "title": "道瓊｜Citizens下調甲骨文目標價（富途轉載）",
+              "url": "https://news.futunn.com/post/1007417545"
+            }
+          ],
+          "charts": [
+            {
+              "type": "bar",
+              "orientation": "vertical",
+              "title": "甲骨文剩餘履約義務（RPO）",
+              "unit": "億美元",
+              "points": [
+                {
+                  "label": "FY27Q1（8/31）",
+                  "value": 6640
+                },
+                {
+                  "label": "FY27Q2（11/30）",
+                  "value": 6380
+                }
+              ]
+            },
+            {
+              "type": "bar",
+              "orientation": "horizontal",
+              "title": "12/15券商調整甲骨文目標價（調整後）",
+              "unit": "美元",
+              "points": [
+                {
+                  "label": "Citizens",
+                  "value": 205
+                },
+                {
+                  "label": "Evercore ISI",
+                  "value": 200
+                },
+                {
+                  "label": "BMO",
+                  "value": 135
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-15-qcom-counterpoint-handset-chips",
+          "tickers": [
+            "QCOM",
+            "AAPL",
+            "ARM"
+          ],
+          "sector": "AI運算／手機晶片",
+          "kind": "產業供需／管理層發言",
+          "impact": "風險",
+          "title": "Counterpoint預估2026年手機晶片出貨年減20%，高通份額降至23%；Bernstein紀要：高通未反駁FY27蘋果營收降至約15億美元，股價收跌4.7%",
+          "analysis": "高通12/14正常時段收148.35美元、跌4.69%，跌幅大於SOXX（-3.3%）。Benzinga 12/14引述Counterpoint Research：記憶體短缺與零組件漲價壓縮手機品牌利潤，2026年全球手機晶片出貨可能年減20%，入門與中階晶片出貨各約減30%；高通與聯發科最新旗艦處理器價格較上一代調高約20%，可能抑制換機意願。同一資料顯示第三季手機晶片市場：聯發科份額由34%降至28%、高通由25%降至23%、蘋果由17%升至21%（Counterpoint原始報告本站未取得）。同日Bernstein（Stacy Rasgon）發布與高通IR虛擬會議紀要（富途轉載之AI摘要，讀到摘要非原文）：公司預期2027年手機市場「持平至下滑」，FY26的3月與6月季度各有約一個月的庫存消化，因此預期2027年出貨回到終端需求並有漲價效益；對Bernstein模型中蘋果營收由FY26約80億美元降至FY27約15億美元、FY28歸零未表異議；資料中心業務預計FY27末季營收年化約17.5億美元、FY29目標約150億美元，Amazon與ByteDance在FY27各為逾10億美元的機會；FY27不含資料中心的晶片毛利率落在48%–50%區間低端，合併QCT毛利率約46%。影響：直接受壓為高通手機晶片（QCT）與授權（QTL）出貨量；Arm版稅與手機記憶體需求可能同受影響（推論）。對照面：記憶體廠報價與獲利受惠，但若手機需求明顯萎縮，會反過來削弱消費級記憶體價格（12/14本站已收錄NAND合約價月減8%）。風險與未確認：Counterpoint為第三方預估；Bernstein維持Market-Perform、目標價155美元，屬券商觀點；資料中心營收目標屬公司長期目標，非已簽訂單。",
+          "sources": [
+            {
+              "title": "Benzinga｜高通因AI記憶體需求擠壓手機晶片下跌（富途轉載）",
+              "url": "https://news.futunn.com/post/1007325244"
+            },
+            {
+              "title": "Bernstein高通IR會議紀要摘要（富途轉載）",
+              "url": "https://news.futunn.com/post/1007381039"
+            }
+          ],
+          "charts": [
+            {
+              "type": "bar",
+              "orientation": "vertical",
+              "title": "手機晶片市場份額（Counterpoint，第三季）",
+              "unit": "%",
+              "points": [
+                {
+                  "label": "聯發科 去年",
+                  "value": 34
+                },
+                {
+                  "label": "聯發科 今年",
+                  "value": 28
+                },
+                {
+                  "label": "高通 去年",
+                  "value": 25
+                },
+                {
+                  "label": "高通 今年",
+                  "value": 23
+                },
+                {
+                  "label": "蘋果 去年",
+                  "value": 17
+                },
+                {
+                  "label": "蘋果 今年",
+                  "value": 21
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-15-skhynix-japan-backend-fab",
+          "tickers": [
+            "000660.KS",
+            "SKHY",
+            "8035.T",
+            "MU"
+          ],
+          "sector": "記憶體／半導體設備",
+          "kind": "產能擴張",
+          "impact": "觀察",
+          "title": "日經：SK海力士擬在宮城縣建首座日本廠，投資數千億日圓做切割封測；公司回應尚無確定事項",
+          "analysis": "《日本經濟新聞》12/15報導，SK海力士計劃在日本東北部宮城縣建設其在日本的第一座半導體工廠，負責晶圓切割、封裝與測試等後段製程，投資額預估數千億日圓（約數十億美元等級），目的在擴大AI所需高堆疊記憶體（HBM）的後段產能，並靠近日本材料與設備供應商；動工前將先在東京地區設研發中心。報導稱動工日期與正式合約都未確定，官方公告可能要到2027年，並指韓國政府對新增海外生產基地的態度可能是變數。SK海力士12/15回應：正在研究包括新增生產據點在內的多種方案，「目前尚無確定事項」，與8月首次傳出時向韓國交易所的回覆一致。背景：據韓媒12/9至12/10報導，SK海力士也已選定馬來西亞（候選含檳城）約33萬平方公尺土地建通用記憶體封測與模組廠，目標2028年營運；Counterpoint資料顯示第三季HBM市占SK海力士由56%降至44%、三星升至35%、美光21%，SK海力士加碼後段產能的動機在於維持HBM供貨能力。影響（推論）：宮城縣周邊有東京威力科創（8035.T）等設備與材料廠，若成真，日本封測設備、材料（例如Disco切割、Advantest測試）供應商可能受惠；對美光與三星而言是HBM產能競爭加劇的訊號。風險與未確認：目前僅為媒體報導，公司未證實；投資金額、產能與時程皆未定；美股掛牌的SK海力士（SKHY）12/14收124.14美元、跌3.66%，盤前約跌1.5%，跌幅與當日半導體普跌一致，不能歸因於這則報導。",
+          "sources": [
+            {
+              "title": "財聯社｜SK海力士擬設日本首廠（富途轉載）",
+              "url": "https://news.futunn.com/post/1007343903"
+            },
+            {
+              "title": "快訊｜SK海力士回應宮城縣建廠傳聞（富途轉載）",
+              "url": "https://news.futunn.com/flash/1007348908"
+            },
+            {
+              "title": "半導體行業觀察｜SK海力士馬來西亞封測廠（富途轉載）",
+              "url": "https://news.futunn.com/post/1006989231"
+            }
+          ],
+          "charts": [
+            {
+              "type": "bar",
+              "orientation": "vertical",
+              "title": "第三季HBM市占（Counterpoint）",
+              "unit": "%",
+              "points": [
+                {
+                  "label": "SK海力士",
+                  "value": 44
+                },
+                {
+                  "label": "三星",
+                  "value": 35
+                },
+                {
+                  "label": "美光",
+                  "value": 21
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "coverage": {
+        "verified_events": 4,
+        "limitations": "今天台灣日期合計10篇上限，盤後已發4篇，本場4篇，剩2篇。12/14半導體普跌（SOXX跌3.3%；英特爾、德儀、聯電、MPS、Credo、Fabrinet跌逾5%）未找到個股獨立原因；EOSE（跌10.3%）、RDW（跌7.6%）、FCEL（跌6.5%）、AAOI（跌5.8%）原因未核實；Cloudflare盤前漲逾5%，相關合約已於12/15盤後收錄，本場不重複。Counterpoint與Bernstein原文未取得，依轉載內容；SK海力士日本廠為日經報導、公司未證實。本場未完成觀察清單逐檔IR查核；高通高管12/10巴克萊大會發言未能重開原文，不收錄。"
+      }
+    },
+    {
+      "date": "2026-12-15",
       "session": "post",
       "updated_at": "2026-12-15T00:08:58Z",
       "events": [
@@ -3645,6 +3914,10 @@
     "2026-12-14-orcl-q2fy27-results",
     "2026-12-14-net-8p6b-cpu-deal",
     "2026-12-14-ba-777x-ge9x-midseal",
-    "2026-12-14-ant-coverage-wulf-interest"
+    "2026-12-14-ant-coverage-wulf-interest",
+    "2026-12-15-us-ppi-nov",
+    "2026-12-15-orcl-q2fy27-call-update",
+    "2026-12-15-qcom-counterpoint-handset-chips",
+    "2026-12-15-skhynix-japan-backend-fab"
   ]
 }
