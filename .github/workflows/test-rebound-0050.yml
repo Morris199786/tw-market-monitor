@@ -1,0 +1,45 @@
+name: Verify rebound integration
+on:
+  push:
+    branches: [test/rebound-0050-20261215]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            personal
+            scripts
+            research
+            assets
+            tests
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ec3174c6a1c9eb12fd0c3de1908c2065ccf8c3d2
+          path: isolated-personal
+          sparse-checkout: personal
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Assemble worker and check
+        run: |
+          cp -a personal/. isolated-personal/personal/
+          mv personal overlay-current
+          cp -a isolated-personal/personal ./personal
+          cat personal/intraday-schema.sql >> personal/schema.sql
+          node --check assets/ai_portfolio.js
+          node --check scripts/strategy/engine.mjs
+          node --check personal/engine.mjs
+          python -m py_compile personal/export_signal.py scripts/update_m7_live.py
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          for (const m of fs.readFileSync('personal/public/index.html','utf8').matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)) if(m[1].trim()) new Function(m[1]);
+          JS
+          node --test personal/*.test.mjs
+          if test -f tests/rebound-0050.test.mjs; then node --test tests/rebound-0050.test.mjs; fi
