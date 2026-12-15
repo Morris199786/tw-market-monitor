@@ -3,6 +3,1596 @@
     {
       "visualizations": [
         {
+          "type": "line",
+          "title": "2027年全球NAND與DRAM季度供需缺口比例預估",
+          "labels": [
+            "2027-Q1",
+            "2027-Q2",
+            "2027-Q3",
+            "2027-Q4"
+          ],
+          "series": [
+            {
+              "name": "NAND預估",
+              "values": [
+                -2.44,
+                -1.78,
+                -1.2,
+                -0.6
+              ]
+            },
+            {
+              "name": "DRAM預估",
+              "values": [
+                -3.08,
+                -2.71,
+                -2.63,
+                -1.39
+              ]
+            }
+          ],
+          "note": "單位為%，採研究部Sufficiency模型，負值代表供不應求，越接近零代表缺口越小。"
+        },
+        {
+          "type": "bar",
+          "title": "2027年全球記憶體位元供需年增率預估",
+          "labels": [
+            "NAND",
+            "DRAM"
+          ],
+          "series": [
+            {
+              "name": "位元供給年增率",
+              "values": [
+                26.5,
+                23.3
+              ]
+            },
+            {
+              "name": "位元需求年增率",
+              "values": [
+                21.8,
+                23.1
+              ]
+            }
+          ],
+          "note": "單位為%，比較2027年與2026年全球位元供給及需求。"
+        },
+        {
+          "type": "stacked_bar",
+          "title": "全球NAND位元需求結構轉向企業級SSD",
+          "labels": [
+            "2025實績",
+            "2026預估",
+            "2027預估"
+          ],
+          "series": [
+            {
+              "name": "Mobile",
+              "values": [
+                32.3,
+                24.5,
+                18.7
+              ]
+            },
+            {
+              "name": "Client SSD",
+              "values": [
+                20.6,
+                13.9,
+                9.1
+              ]
+            },
+            {
+              "name": "Enterprise SSD",
+              "values": [
+                29.3,
+                44.9,
+                58.8
+              ]
+            },
+            {
+              "name": "其他",
+              "values": [
+                17.9,
+                16.6,
+                13.5
+              ]
+            }
+          ],
+          "note": "單位為占各年度全球NAND位元需求的百分比，原圖四捨五入使合計略有差異。"
+        },
+        {
+          "type": "line",
+          "title": "全球DRAM位元需求中的伺服器及繪圖應用占比",
+          "labels": [
+            "2025實績",
+            "2026預估",
+            "2027預估"
+          ],
+          "series": [
+            {
+              "name": "Server",
+              "values": [
+                38.9,
+                42.2,
+                44.1
+              ]
+            },
+            {
+              "name": "Graphics",
+              "values": [
+                10.2,
+                11.8,
+                14
+              ]
+            },
+            {
+              "name": "Server與Graphics合計",
+              "values": [
+                49.1,
+                54,
+                58.1
+              ]
+            }
+          ],
+          "note": "單位為占全球DRAM位元需求的百分比，合計序列採用原圖標示，與兩個分項重疊。"
+        },
+        {
+          "type": "bar",
+          "title": "2027年群聯與華邦電預估EPS年增率",
+          "labels": [
+            "群聯",
+            "華邦電"
+          ],
+          "values": [
+            -16.4,
+            59.6
+          ],
+          "note": "單位為%，比較2027年預估EPS與2026年預估EPS，採報告列示成長率。"
+        },
+        {
+          "type": "table",
+          "title": "台灣推薦個股獲利與估值",
+          "headers": [
+            "公司",
+            "年度",
+            "EPS（元／股）",
+            "EPS年增率",
+            "本益比（倍）"
+          ],
+          "rows": [
+            [
+              "群聯",
+              "2025實績",
+              41.98,
+              "9.9%",
+              35.61
+            ],
+            [
+              "群聯",
+              "2026預估",
+              455.55,
+              "1,052.9%",
+              3.28
+            ],
+            [
+              "群聯",
+              "2027預估",
+              380.7,
+              "-16.4%",
+              3.93
+            ],
+            [
+              "華邦電",
+              "2025實績",
+              0.88,
+              "559.2%",
+              109.55
+            ],
+            [
+              "華邦電",
+              "2026預估",
+              25.84,
+              "2,836.4%",
+              3.73
+            ],
+            [
+              "華邦電",
+              "2027預估",
+              41.23,
+              "59.6%",
+              2.34
+            ]
+          ],
+          "note": "本益比採報告投資展望表所列數值。"
+        },
+        {
+          "type": "line",
+          "title": "主要NAND原廠全球位元供給占比",
+          "labels": [
+            "2025實績",
+            "2026預估",
+            "2027預估"
+          ],
+          "series": [
+            {
+              "name": "Samsung",
+              "values": [
+                26.69,
+                26.35,
+                24.92
+              ]
+            },
+            {
+              "name": "SK hynix Group",
+              "values": [
+                21.06,
+                20.74,
+                20.14
+              ]
+            },
+            {
+              "name": "Kioxia／Sandisk",
+              "values": [
+                28.49,
+                28.08,
+                26.63
+              ]
+            },
+            {
+              "name": "Micron",
+              "values": [
+                11.13,
+                11.23,
+                11.2
+              ]
+            },
+            {
+              "name": "YMTC",
+              "values": [
+                12.59,
+                13.57,
+                17.07
+              ]
+            }
+          ],
+          "note": "單位為占全球NAND位元供給的百分比，與營收市占率口徑不同；原圖未標示其他廠商數值。"
+        },
+        {
+          "type": "line",
+          "title": "主要DRAM原廠全球位元供給占比",
+          "labels": [
+            "2025實績",
+            "2026預估",
+            "2027預估"
+          ],
+          "series": [
+            {
+              "name": "Samsung",
+              "values": [
+                37.9,
+                35.8,
+                38.1
+              ]
+            },
+            {
+              "name": "SK hynix",
+              "values": [
+                28.9,
+                29.6,
+                28.7
+              ]
+            },
+            {
+              "name": "Micron",
+              "values": [
+                19,
+                22.5,
+                21.4
+              ]
+            },
+            {
+              "name": "CXMT",
+              "values": [
+                7.9,
+                9.1,
+                8.9
+              ]
+            }
+          ],
+          "note": "單位為占全球DRAM位元供給的百分比，與營收市占率口徑不同；原圖未標示其他廠商數值。"
+        },
+        {
+          "type": "timeline",
+          "title": "記憶體價格與新增產能預估時程",
+          "events": [
+            {
+              "date": "2027年",
+              "label": "DRAM新廠開始導入",
+              "description": "Micron Idaho ID1預計開始貢獻晶圓產出，南亞科5A廠規劃設備移入及初期投片。"
+            },
+            {
+              "date": "2027年第二季",
+              "label": "消費性需求逐步落底",
+              "description": "研究部預期終端出貨量回升將領先單機儲存容量恢復成長。"
+            },
+            {
+              "date": "2027年下半年",
+              "label": "Micron銅鑼廠逐步出貨",
+              "description": "預計開始貢獻產品出貨。"
+            },
+            {
+              "date": "2027年第三季",
+              "label": "記憶體合約價反轉",
+              "description": "研究部預期供需缺口收斂及買方議價能力回升，帶動合約價開始下跌。"
+            },
+            {
+              "date": "2027年底",
+              "label": "8-Hi HBM可能成為重要規格",
+              "description": "仍取決於Rubin Ultra等平台規格評估結果。"
+            },
+            {
+              "date": "2028年",
+              "label": "DRAM新增有效供給放大",
+              "description": "主要原廠新增產能預計陸續釋出，南亞科5A廠規劃逐步放量。"
+            },
+            {
+              "date": "2028年下半年",
+              "label": "Micron新加坡NAND新廠",
+              "description": "預計開始產出。"
+            },
+            {
+              "date": "FY29",
+              "label": "Kioxia與Sandisk北上Fab3",
+              "description": "預計開始營運。"
+            }
+          ]
+        }
+      ],
+      "emphasis": [
+        "群聯買進評等、目標價1,900元",
+        "華邦電買進評等、目標價120元",
+        "全年仍供不應求",
+        "2027年第三季反轉下跌",
+        "2027年第二季逐步落底",
+        "2027年預估58.8%",
+        "價格及獲利韌性優於NAND",
+        "大規模新增有效供給偏向2028年釋出",
+        "CPU端LPDDR5X最高54TB",
+        "Phison 3.0轉型",
+        "成熟與利基型DRAM供給仍受限制"
+      ],
+      "date": "2026-12-15",
+      "broker": "國泰證期研究部",
+      "report_type": "sector",
+      "title": "2027 記憶體產業展望－供需缺口延續，企業級需求引領成長",
+      "action": "sector",
+      "ticker": "",
+      "name": "",
+      "rating": "",
+      "target_price_old": null,
+      "target_price_new": null,
+      "push_reason": "AI推論及企業級儲存需求擴張，預估2027年DRAM與NAND位元需求分別年增23.1%及21.8%，全年仍供不應求，但隨缺口收斂，合約價預計於第三季反轉下跌。",
+      "summary": [
+        "國泰證期研究部給予群聯買進評等、目標價1,900元，華邦電買進評等、目標價120元，另持續看好南亞科，但未列其評等及目標價。",
+        "預估2027年全球DRAM及NAND位元需求分別年增23.1%及21.8%，全年供需缺口比例分別為-2.42%及-1.46%，AI需求仍足以消化大部分新增供給。",
+        "隨製程轉換、中國原廠擴產及買方議價能力回升，預期記憶體合約價於2027年第三季反轉下跌，但全年平均報價仍有望受惠前期漲價效益。",
+        "AI記憶體需求由GPU端HBM擴散至Server DDR5、LPDDR5X、SOCAMM及企業級SSD，產業成長動能逐步轉向位元需求增加、產品升級與應用擴張。",
+        "DRAM受惠HBM排擠傳統產品產能、大規模新增有效供給偏向2028年釋出，預期價格及獲利韌性優於NAND。",
+        "預期消費性電子需求於2027年第二季逐步落底，惟終端出貨量復甦可能領先單機儲存容量回升，消費性NAND需求恢復仍相對緩慢。",
+        "群聯2027年EPS預估為380.70元、年減16.4%，華邦電則預估為41.23元、年增59.6%，兩者面對記憶體價格循環的營運表現有所分化。"
+      ],
+      "key_points": [
+        "2027年全球NAND位元供給預估年增26.5%，高於需求年增21.8%，全年Sufficiency由2026年的-5.11%收斂至-1.46%。",
+        "2027年第一至第四季NAND供需缺口比例預估依序為-2.44%、-1.78%、-1.20%及-0.60%。",
+        "2027年全球DRAM位元供給預估年增23.3%，需求年增23.1%，全年Sufficiency由2026年的-2.57%小幅收斂至-2.42%。",
+        "2027年第一至第四季DRAM供需缺口比例預估依序為-3.08%、-2.71%、-2.63%及-1.39%。",
+        "企業級SSD占全球NAND位元需求比重由2025年的29.3%升至2026年預估44.9%、2027年預估58.8%，同期手機及Client SSD占比持續下降。",
+        "Server與Graphics合計占全球DRAM位元需求比重由2025年的49.1%升至2026年預估54.0%、2027年預估58.1%。",
+        "研究部預估2026年全球PC出貨量年減12%至13%，其中第四季年減近20%，記憶體高價同時壓抑終端出貨與單機容量升級。",
+        "QLC相較TLC每個儲存單元可額外儲存1 bit，在相同Cell數量下理論位元容量可增加33.3%，有助既有晶圓廠提高有效產出。",
+        "YMTC全球NAND營收市占率已達約14%，CXMT全球DRAM營收市占率則由2026年初約7%提升至報告時約10%。",
+        "NVIDIA Vera Rubin NVL72單櫃配置72顆Rubin GPU及36顆Vera CPU，GPU端HBM4容量約20.7TB，CPU端LPDDR5X最高54TB，整體高速記憶體約74.7TB，分別為GB200及GB300世代的2.5倍及2倍。",
+        "若Rubin Ultra由12-Hi改用8-Hi HBM，且單層Die容量與每顆GPU的Stack數不變，單顆GPU的HBM容量將減少約33%，相同Die供給理論上可支援約50%更多GPU，GPU出貨量成長超過50%時HBM總位元需求仍有機會成長。",
+        "Micron Idaho ID1預計2027年開始貢獻晶圓產出，銅鑼廠預計2027年下半年逐步出貨，南亞科5A廠規劃2027年設備移入及初期投片、2028年逐步放量。",
+        "群聯2026年及2027年預估EPS分別為455.55元及380.70元，預估本益比分別為3.28倍及3.93倍。",
+        "華邦電2026年及2027年預估EPS分別為25.84元及41.23元，預估本益比分別為3.73倍及2.34倍。"
+      ],
+      "beneficiaries": [
+        {
+          "ticker": "8299",
+          "name": "群聯",
+          "reason": "AI推論、高容量eSSD、Boot Drive及KV Cache Offload提高控制晶片與客製化韌體的重要性，群聯憑藉跨品牌NAND整合及自主設計能力，有望擴大企業級SSD市占率。若PCIe Gen6、UFS 5.0及aiDAPTIV、AI Data Platform逐步導入與商業化，將有助Phison 3.0轉型。NAND適度降價有利降低AI儲存導入成本，但短期仍可能壓抑模組ASP、庫存價值及營收成長。"
+        },
+        {
+          "ticker": "2344",
+          "name": "華邦電",
+          "reason": "國際原廠優先配置產能至HBM及高階伺服器記憶體，使成熟與利基型DRAM供給偏緊。若消費性需求如預期落底，搭配高雄廠擴產、16nm DRAM及CUBE產品推進，有望提升出貨量、產品附加價值與AI應用比重，降低對標準型DRAM價格循環的依賴。"
+        },
+        {
+          "ticker": "2408",
+          "name": "南亞科",
+          "reason": "國際原廠轉向AI記憶體帶動DDR4供給收縮，搭配DDR5產品比重提升、先進製程轉換及消費性需求可能復甦，有利產品組合與成本改善。若5A新廠依規劃於2027年初期投片、2028年逐步放量，營運成長可進一步受惠位元出貨增加。"
+        }
+      ],
+      "risks": [
+        "原廠製程微縮、良率改善、QLC滲透率提升及中國業者擴產可能加速供需缺口收斂，研究部預期2027年第三季記憶體合約價開始反轉下跌。",
+        "記憶體價格仍處高檔，品牌廠可能持續調漲終端售價、降低儲存容量、延後採購及消化庫存，使消費性位元需求復甦落後終端出貨量。",
+        "下游客戶預期新增供給與價格修正，可能降低提前備貨意願，加上部分長期供貨協議的價格上限機制，削弱原廠議價能力。",
+        "中國CSP受到AI晶片出口管制、GPU供應受限、庫存偏高及AI商業化效益尚未充分實現影響，部分業者已下修2027年企業級SSD採購需求。",
+        "YMTC若因海外採購限制及驗證障礙將更多產能轉向中國內需，可能加劇當地價格競爭，並使國際原廠供給轉向其他市場。",
+        "CXMT若逐步通過中國本土DDR5及LPDDR客戶驗證，可能降低中國對國際原廠的採購需求，疊加2028年國際新增產能釋出，放大傳統DRAM價格競爭。",
+        "Rubin Ultra仍在評估較低HBM堆疊規格，若單顆GPU搭載容量下降且GPU出貨成長不足以抵銷，HBM總位元需求成長可能承壓。",
+        "2027年NAND價格反轉可能對群聯模組ASP、高成本庫存及短期營收成長造成壓力。"
+      ],
+      "forecast_changes": [],
+      "detail": "2027年供需缺口收斂與價格轉折\n研究部預期全球記憶體市場仍供不應求，但供給改善速度逐步提高。NAND受製程升級及中國擴產影響，缺口收斂幅度大於DRAM。下游客戶庫存、未來供給預期、產品組合及長期供貨協議均會影響價格，因此合約價可能在位元供需尚未轉為過剩前，於2027年第三季開始下跌。2026年下半年及2027年上半年的漲價效益仍可能支撐2027年平均報價與原廠營運。\n\n消費性需求承壓與企業級儲存分化\n2026年10月中下旬起，消費性NAND現貨價格已率先修正，中國部分晶圓及手機用NAND合約報價亦傳出鬆動。高價使品牌廠轉嫁成本、下調儲存規格並延後採購，研究部預期消費性需求於2027年第二季逐步落底，但容量升級恢復較慢。北美CSP持續投入訓練、推論與Agentic AI，中國部分CSP則因晶片取得受限、庫存及商業化問題削減採購，企業級SSD需求呈現區域差異。\n\nNAND製程升級與AI儲存應用\n新增位元主要來自既有廠擴充、高層數3D NAND、平面密度提升及QLC滲透率增加。Samsung推進V9至V11，SK hynix加速321層4D NAND，Micron提高G9及高容量QLC比重，Kioxia與Sandisk推進332層BiCS10。主要新廠產出較晚，Micron新加坡廠預計2028年下半年開始產出，北上Fab3預計FY29營運。需求端則由模型權重、訓練資料及Checkpoint儲存延伸至KV Cache Offload；高容量QLC SSD亦有望取代部分資料中心HDD。適度降價有利降低導入成本，並配合PCIe Gen6、UFS 5.0及HBF拓展新應用。\n\nDRAM供給限制與AI系統記憶體升級\nHBM4量產、HBM4E逐步導入及高容量Server DDR5、LPDDR需求，使先進製程產能持續集中於AI產品。即使原廠提高資本支出，新增有效供給仍偏向2028年釋出。AI推論及Agentic AI提高CPU在資料預處理、任務調度及GPU管理的重要性，Vera Rubin NVL72的CPU端LPDDR5X容量最高達54TB，顯示記憶體需求已擴散至整體系統。Rubin Ultra可能採用較低堆疊HBM以增加可部署GPU數量，最終總位元需求仍取決於規格及GPU出貨成長。\n\n中國供應商與全球產能重新分配\nYMTC受海外採購限制、產品驗證及政策不確定性影響，供給仍集中中國與消費性市場。CXMT優先滿足中國PC、手機及伺服器需求，短期亦受國際客戶對功耗、效能及可靠度要求限制。隨中國自給率提高，國際原廠原供應中國的產品可能轉向其他區域，即使中國業者未大規模出口，仍可能削弱全球定價能力。2028年國際DRAM新增產能釋出將使此項競爭壓力更值得關注。\n\n主要原廠擴產與台灣供應鏈機會\nSamsung以平澤P4及P5、SK hynix以清州M15X及龍仁園區擴充先進DRAM與HBM。Micron的Idaho ID1及銅鑼廠預計於2027年陸續貢獻產出，ID2及日本新增產能偏向2028年以後。南亞科5A廠規劃2027年初期投片、2028年逐步放量，短期成熟及利基型DRAM供給瓶頸仍難全面解除。\n\n群聯、華邦電與南亞科的成長條件\n群聯可透過跨品牌NAND整合、自主控制晶片及韌體客製化爭取企業級SSD市場，搭配aiDAPTIV及AI Data Platform商業化推動Phison 3.0轉型，但須承受NAND降價對模組與庫存的短期影響。華邦電藉高雄廠擴產、16nm DRAM及CUBE拓展利基與高階應用，有望降低對標準型DRAM報價的依賴。南亞科則由DDR4供給收縮、DDR5升級、製程成本改善及新廠投產取得成長機會，兩家DRAM業者亦有望受惠消費性需求逐步回升。",
+      "research_sections": [
+        {
+          "heading": "供需仍偏緊，合約價可能提前反轉",
+          "paragraphs": [
+            "研究部預估2027年NAND及DRAM全年供需缺口比例分別為-1.46%及-2.42%。NAND因高層數製程、QLC及中國擴產而加快供給成長，DRAM則因HBM排擠產能及新廠產出較晚，供給仍相對受限。",
+            "隨下游客戶預期供給改善，採購可能轉向依實際需求進行，庫存與長期供貨協議價格上限亦會限制漲幅。研究部預期合約價於2027年第三季反轉，但前期漲價仍有望支撐全年平均報價。"
+          ]
+        },
+        {
+          "heading": "消費性需求復甦較慢，企業級SSD成為核心",
+          "paragraphs": [
+            "2026年10月中下旬以來，消費性NAND現貨價格率先修正。高價迫使品牌廠降低容量、延後採購及轉嫁成本，研究部預估2026年全球PC出貨量年減12%至13%，第四季年減近20%。",
+            "消費性需求預期於2027年第二季逐步落底，但單機容量升級可能晚於出貨復甦。北美CSP仍投入AI推論及Agentic AI，中國部分CSP則受晶片供應、庫存與商業化效益影響而下修採購。2027年企業級SSD預估占全球NAND位元需求58.8%。"
+          ]
+        },
+        {
+          "heading": "製程提高NAND產出，價格回落有助AI儲存普及",
+          "paragraphs": [
+            "Samsung推進V9至V11、SK hynix加速321層4D NAND、Micron提高G9及高容量QLC比重，Kioxia與Sandisk則推進332層BiCS10。QLC在相同Cell數量下，理論位元容量較TLC增加33.3%，使晶圓投片量未大幅增加時仍可提升供給。",
+            "Micron新加坡NAND新廠預計2028年下半年開始產出，Kioxia與Sandisk北上Fab3預計FY29營運。2027年供給成長主要依靠既有廠擴充及技術升級。",
+            "長上下文推論與多輪對話帶動KV Cache Offload，SSD逐步參與推論運算。高容量QLC SSD亦可能取代部分資料中心HDD，若NAND價格適度回落，將有助降低部署成本，並配合PCIe Gen6、UFS 5.0及HBF推進應用升級。"
+          ]
+        },
+        {
+          "heading": "AI記憶體需求由GPU延伸至CPU",
+          "paragraphs": [
+            "HBM4量產、HBM4E逐步導入及高容量Server DDR5、LPDDR需求，使先進製程產能持續集中於AI產品。Vera Rubin NVL72單櫃GPU端HBM4約20.7TB，CPU端LPDDR5X最高54TB，整體高速記憶體約74.7TB，反映CPU端需求的重要性提高。",
+            "Rubin Ultra正在擴大評估8-Hi HBM4E及HBM4等替代方案。若由12-Hi改為8-Hi且其他配置不變，單顆GPU容量將減少約33%，相同Die供給理論上可支援約50%更多GPU；若GPU出貨成長超過50%，HBM總位元需求仍可能成長。"
+          ]
+        },
+        {
+          "heading": "中國自給率提高與國際原廠擴產",
+          "paragraphs": [
+            "YMTC全球NAND營收市占率已達約14%，CXMT全球DRAM營收市占率由2026年初約7%升至報告時約10%。兩者目前均以中國市場為重要供應對象，海外拓展仍面臨驗證及政策限制。",
+            "中國客戶若逐步改採當地產品，Samsung、SK hynix、Micron及其他國際原廠可能將原有供給轉往其他地區，增加全球價格競爭。CXMT的影響尤其可能在2028年國際新增DRAM產能陸續釋出時放大。",
+            "Samsung以平澤P4、P5擴產，SK hynix布局清州M15X及龍仁園區。Micron Idaho ID1與銅鑼廠預計2027年陸續貢獻產出，ID2及日本新增產能則偏向2028年以後，短期成熟與利基型DRAM供給仍受限制。"
+          ]
+        },
+        {
+          "heading": "台灣記憶體業者的產品升級機會",
+          "paragraphs": [
+            "群聯憑藉控制晶片、韌體客製化及跨品牌NAND整合能力，有望提高企業級SSD市占率。aiDAPTIV及AI Data Platform若逐步商業化，可推動Phison 3.0轉型，但NAND降價仍可能壓抑模組ASP及高成本庫存價值。",
+            "華邦電受惠利基型記憶體供給偏緊，透過高雄廠擴產、16nm DRAM及CUBE拓展高階與AI應用。南亞科則受惠DDR4供給收縮、DDR5比重提高及製程轉換，5A廠規劃2027年初期投片、2028年逐步放量。若消費性需求如期落底，兩家公司出貨與產品組合均有改善機會。"
+          ]
+        }
+      ],
+      "industry_sections": [
+        {
+          "heading": "2027年全年仍缺貨，第三季合約價可能先行下跌",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "國泰證期研究部持續看好記憶體長期成長。AI基礎設施擴張、單機搭載容量提升及新興儲存應用，預計可消化大部分新增位元供給。NAND供給增速明顯高於需求，缺口收斂較快；DRAM因HBM排擠其他產品產能，供給仍相對緊張。"
+            },
+            {
+              "type": "table",
+              "title": "全球記憶體供需模型",
+              "headers": [
+                "指標",
+                "NAND",
+                "DRAM"
+              ],
+              "rows": [
+                [
+                  "2027年位元供給年增率預估",
+                  "26.5%",
+                  "23.3%"
+                ],
+                [
+                  "2027年位元需求年增率預估",
+                  "21.8%",
+                  "23.1%"
+                ],
+                [
+                  "2026年全年Sufficiency",
+                  "-5.11%",
+                  "-2.57%"
+                ],
+                [
+                  "2027年全年Sufficiency預估",
+                  "-1.46%",
+                  "-2.42%"
+                ],
+                [
+                  "2027年第一季預估",
+                  "-2.44%",
+                  "-3.08%"
+                ],
+                [
+                  "2027年第二季預估",
+                  "-1.78%",
+                  "-2.71%"
+                ],
+                [
+                  "2027年第三季預估",
+                  "-1.20%",
+                  "-2.63%"
+                ],
+                [
+                  "2027年第四季預估",
+                  "-0.60%",
+                  "-1.39%"
+                ]
+              ],
+              "note": "Sufficiency為報告供需缺口比例，負值代表供不應求；2026年全年數字為報告當時模型所列基準。"
+            },
+            {
+              "type": "paragraph",
+              "text": "合約價取決於當期供需、下游客戶庫存、未來供給預期、產品組合及長期供貨協議。當買方預期供給改善，採購策略可能由爭取配額轉為按需採購，加上部分長期協議設有價格上限，價格反轉可能早於供需轉為過剩。"
+            },
+            {
+              "type": "paragraph",
+              "text": "研究部預期2027年上半年NAND合約價漲幅持續收斂，整體記憶體合約價於第三季開始反轉下跌。2026年下半年及2027年上半年的漲價效益仍有望支撐全年平均報價，DRAM因供給集中度及AI需求支撐，價格與獲利韌性預期較佳。"
+            }
+          ]
+        },
+        {
+          "heading": "消費性高價抑制需求，企業級SSD主導NAND成長",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "2026年10月中下旬以來，消費性NAND現貨市場率先修正，中國部分NAND晶圓與手機用NAND合約報價亦傳出鬆動。研究部認為高價造成的需求破壞逐步浮現，品牌廠除調漲售價，也降低儲存容量、延後採購並消化庫存，使終端出貨與單機容量同時承壓。"
+            },
+            {
+              "type": "paragraph",
+              "text": "研究部預估2026年全球PC出貨量年減12%至13%，第四季年減近20%。消費性電子需求預期於2027年第二季逐步落底，但價格仍高且品牌廠持續控制成本，終端出貨量可能先於儲存容量復甦。"
+            },
+            {
+              "type": "table",
+              "title": "全球NAND位元需求結構",
+              "headers": [
+                "應用",
+                "2025年",
+                "2026年預估",
+                "2027年預估"
+              ],
+              "rows": [
+                [
+                  "Mobile",
+                  "32.3%",
+                  "24.5%",
+                  "18.7%"
+                ],
+                [
+                  "Client SSD",
+                  "20.6%",
+                  "13.9%",
+                  "9.1%"
+                ],
+                [
+                  "Enterprise SSD",
+                  "29.3%",
+                  "44.9%",
+                  "58.8%"
+                ],
+                [
+                  "其他",
+                  "17.9%",
+                  "16.6%",
+                  "13.5%"
+                ]
+              ],
+              "note": "各項為占當年度全球NAND位元需求比重，採原圖數值，合計可能因四捨五入略有差異。"
+            },
+            {
+              "type": "paragraph",
+              "text": "研究部觀察報告時點的eSSD已占全球NAND位元出貨量超過五成。北美主要CSP持續投入AI訓練、推論及Agentic AI，支撐高容量與高效能eSSD需求；中國部分CSP則因AI晶片出口管制、GPU供應受限、庫存偏高及商業化效益不足，已下修2027年採購需求。"
+            }
+          ]
+        },
+        {
+          "heading": "NAND供給依靠製程升級，AI推論拓展儲存用途",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "2027年NAND新增供給主要來自既有廠擴充、提高堆疊層數與平面密度，以及增加QLC產品比重。QLC相較TLC每個儲存單元多儲存1 bit，相同Cell數量下理論位元容量可提高33.3%，使原廠在有限晶圓投片增幅下仍能增加位元產出。"
+            },
+            {
+              "type": "table",
+              "title": "主要NAND原廠技術與產能布局",
+              "headers": [
+                "原廠",
+                "製程及產品方向",
+                "產能與時程"
+              ],
+              "rows": [
+                [
+                  "Samsung",
+                  "V9、V10及V11 NAND",
+                  "以既有產線製程轉換為主"
+                ],
+                [
+                  "SK hynix",
+                  "321層4D NAND",
+                  "加速既有產線製程轉換"
+                ],
+                [
+                  "Micron",
+                  "G9 NAND及高容量QLC",
+                  "新加坡新廠預計2028年下半年開始產出"
+                ],
+                [
+                  "Kioxia／Sandisk",
+                  "BiCS10採332層堆疊",
+                  "擴充北上Fab2及四日市既有產能，北上Fab3預計FY29營運"
+                ],
+                [
+                  "YMTC",
+                  "製程技術升級",
+                  "持續擴產，提高全球新增位元供給貢獻"
+                ]
+              ],
+              "note": "新廠時程為報告所列規劃，尚未視為實際量產。"
+            },
+            {
+              "type": "paragraph",
+              "text": "AI工作負載轉向長上下文推論、多輪對話與Agentic AI後，NAND用途由模型權重、訓練資料及Checkpoint儲存延伸至KV Cache Offload，SSD逐步成為AI記憶體階層的一部分。高容量QLC SSD亦有望憑藉密度、能源效率及空間利用率取代部分資料中心HDD。"
+            },
+            {
+              "type": "paragraph",
+              "text": "NAND價格適度修正可降低高容量eSSD與KV Cache Offload架構的建置成本，也有助消費性產品恢復容量升級。配合PCIe Gen6、UFS 5.0及HBF發展，研究部看好後續成長轉向應用擴張與產品升級。"
+            }
+          ]
+        },
+        {
+          "heading": "DRAM需求由HBM擴散至整體AI系統",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "HBM4進入大規模量產、HBM4E逐步導入，以及高容量Server DDR5、LPDDR需求增加，使國際三大原廠持續優先配置先進製程產能至AI產品。2027年Server與Graphics合計預估占全球DRAM位元需求58.1%，高於2025年的49.1%及2026年預估54.0%。"
+            },
+            {
+              "type": "paragraph",
+              "text": "大規模推論與Agentic AI提高CPU在資料預處理、任務調度、向量資料庫、工具呼叫及GPU資源管理的重要性，帶動LPDDR5X、SOCAMM及Server DDR5需求。CPU及GPU端記憶體共同影響整體運算效率。"
+            },
+            {
+              "type": "table",
+              "title": "NVIDIA Vera Rubin NVL72單櫃記憶體配置",
+              "headers": [
+                "項目",
+                "報告所列規格"
+              ],
+              "rows": [
+                [
+                  "Rubin GPU",
+                  "72顆"
+                ],
+                [
+                  "Vera CPU",
+                  "36顆"
+                ],
+                [
+                  "GPU端HBM4",
+                  "約20.7TB"
+                ],
+                [
+                  "CPU端LPDDR5X",
+                  "最高54TB"
+                ],
+                [
+                  "整體高速記憶體",
+                  "約74.7TB"
+                ],
+                [
+                  "相較GB200",
+                  "2.5倍"
+                ],
+                [
+                  "相較GB300",
+                  "2倍"
+                ]
+              ],
+              "note": "世代比較以整體高速記憶體容量為基準。"
+            },
+            {
+              "type": "paragraph",
+              "text": "NVIDIA Rubin Ultra原規劃採用12-Hi HBM4E，目前擴大評估8-Hi HBM4E及HBM4等方案，8-Hi HBM可能自2027年底成為重要規格。研究部認為此調整可能反映有限供給下對GPU部署數量、叢集吞吐量及總持有成本的最佳化。"
+            },
+            {
+              "type": "bullets",
+              "items": [
+                "假設單層DRAM Die容量及每顆GPU的HBM Stack數量不變，12-Hi改為8-Hi將使單顆GPU的HBM容量減少約33%。",
+                "在相同DRAM Die供給下，理論上可支援約50%更多GPU出貨。",
+                "若GPU出貨量成長超過50%，HBM總位元需求仍有機會成長；最終規格及出貨增幅尚未確定。"
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "DRAM資本支出增加，大規模有效產出偏向2028年",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "全球主要原廠已加快擴產，但新建晶圓廠從設備導入到實際產出需要時間。2027年既有產線主要透過EUV、製程微縮及良率改善提高位元產出，短期仍難全面解除傳統及利基型DRAM供給瓶頸。"
+            },
+            {
+              "type": "table",
+              "title": "主要DRAM原廠擴產規劃",
+              "headers": [
+                "公司",
+                "基地及技術",
+                "報告所列進度"
+              ],
+              "rows": [
+                [
+                  "Samsung",
+                  "韓國平澤P4、P5",
+                  "推進1c DRAM、HBM4及HBM4E"
+                ],
+                [
+                  "SK hynix",
+                  "清州M15X、龍仁新園區",
+                  "擴充先進DRAM及HBM相關產能"
+                ],
+                [
+                  "Micron",
+                  "美國Idaho ID1",
+                  "預計2027年開始貢獻晶圓產出"
+                ],
+                [
+                  "Micron",
+                  "台灣銅鑼廠",
+                  "預計2027年下半年逐步貢獻產品出貨"
+                ],
+                [
+                  "Micron",
+                  "Idaho ID2及日本新增產能",
+                  "產出貢獻偏向2028年以後"
+                ],
+                [
+                  "南亞科",
+                  "5A新晶圓廠",
+                  "規劃2027年設備移入及初期投片，2028年逐步放量"
+                ]
+              ],
+              "note": "Micron另持續推進新加坡先進封裝基地。各項產能時程為報告預估或規劃。"
+            }
+          ]
+        },
+        {
+          "heading": "中國自給率提升可能改變全球供給流向",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "YMTC全球NAND營收市占率已達約14%，但海外採購限制、產品驗證及政策不確定性，使相當比重產能仍集中於中國及消費性應用。若海外銷售難度提高，更多產能轉向中國內需，可能加劇當地現貨及合約價格競爭。"
+            },
+            {
+              "type": "paragraph",
+              "text": "CXMT全球DRAM營收市占率由2026年初約7%升至報告時約10%。即使海外客戶有意透過長期供貨協議取得產能，CXMT仍優先滿足中國PC、手機及伺服器需求。國際客戶對功耗、效能、品質及可靠度的要求，加上監管不確定性，使其短期尚難大規模替代國際三大原廠。"
+            },
+            {
+              "type": "paragraph",
+              "text": "中長期風險來自中國自給率提高造成的間接供給排擠。若中國客戶降低對國際原廠的採購，Samsung、SK hynix、Micron及Kioxia等原先供應中國市場的產品可能轉往其他區域。尤其當CXMT的DDR5及LPDDR逐步通過本土驗證，且2028年國際DRAM新產能陸續釋出，傳統DRAM價格競爭可能進一步加劇。"
+            }
+          ]
+        },
+        {
+          "heading": "台股投資展望與獲利分化",
+          "blocks": [
+            {
+              "type": "table",
+              "title": "本期台股觀點及年度獲利預估",
+              "headers": [
+                "公司",
+                "評等",
+                "目標價（元）",
+                "最新收盤價（元）",
+                "2026年EPS預估（元）",
+                "2027年EPS預估（元）",
+                "2027年EPS年增率"
+              ],
+              "rows": [
+                [
+                  "群聯（8299）",
+                  "買進",
+                  1900,
+                  1495,
+                  455.55,
+                  380.7,
+                  "-16.4%"
+                ],
+                [
+                  "華邦電（2344）",
+                  "買進",
+                  120,
+                  96.4,
+                  25.84,
+                  41.23,
+                  "59.6%"
+                ],
+                [
+                  "南亞科（2408）",
+                  null,
+                  null,
+                  null,
+                  null,
+                  null,
+                  null
+                ]
+              ],
+              "note": "南亞科為正文持續看好個股，報告未列其評等、目標價及財測。群聯與華邦電未揭露前次目標價或明確評等調整。"
+            },
+            {
+              "type": "paragraph",
+              "text": "群聯具備自主控制晶片、韌體客製化與跨品牌NAND整合能力，有望受惠高效能eSSD、Boot Drive、KV Cache Offload及高容量QLC SSD需求。PCIe Gen6與UFS 5.0帶來升級機會，aiDAPTIV及AI Data Platform若逐步商業化，可推動Phison 3.0轉型。NAND降價有利擴大長期市場，但短期可能壓抑模組ASP、高成本庫存及營收成長。"
+            },
+            {
+              "type": "paragraph",
+              "text": "華邦電受惠國際原廠將產能集中於AI記憶體所形成的利基型供給缺口。高雄廠擴產、16nm DRAM及CUBE有望拓展高階與AI相關應用，提升產品附加價值，降低對標準型DRAM報價循環的依賴。"
+            },
+            {
+              "type": "paragraph",
+              "text": "南亞科受惠DDR4供給收縮、DDR5產品比重提升及先進製程轉換。若5A廠依規劃逐步投產，成長來源可擴展至位元出貨增加、製程成本改善與產品組合升級。華邦電及南亞科亦有望受惠2027年第二季消費性需求逐步落底。"
+            }
+          ]
+        }
+      ],
+      "ai_layout_version": "ai-directed-v2",
+      "ai_processed_at": "2026-12-15T09:03+08:00",
+      "quarterly_eps": [],
+      "financial_forecasts": [
+        {
+          "period": "2025",
+          "metric": "eps",
+          "value": 41.98,
+          "unit": "元/股",
+          "type": "actual",
+          "source": "broker",
+          "scope": "群聯（8299）",
+          "evidence": "群聯 8299 TT 41.98 455.55 380.70 9.9% 1,052.9% -16.4% 35.61 3.28 3.93"
+        },
+        {
+          "period": "2026",
+          "metric": "eps",
+          "value": 455.55,
+          "unit": "元/股",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "群聯（8299）",
+          "evidence": "群聯 8299 TT 41.98 455.55 380.70 9.9% 1,052.9% -16.4% 35.61 3.28 3.93"
+        },
+        {
+          "period": "2027",
+          "metric": "eps",
+          "value": 380.7,
+          "unit": "元/股",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "群聯（8299）",
+          "evidence": "群聯 8299 TT 41.98 455.55 380.70 9.9% 1,052.9% -16.4% 35.61 3.28 3.93"
+        },
+        {
+          "period": "2025",
+          "metric": "eps",
+          "value": 0.88,
+          "unit": "元/股",
+          "type": "actual",
+          "source": "broker",
+          "scope": "華邦電（2344）",
+          "evidence": "華邦電 2344 TT 0.88 25.84 41.23 559.2% 2,836.4% 59.6% 109.55 3.73 2.34"
+        },
+        {
+          "period": "2026",
+          "metric": "eps",
+          "value": 25.84,
+          "unit": "元/股",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "華邦電（2344）",
+          "evidence": "華邦電 2344 TT 0.88 25.84 41.23 559.2% 2,836.4% 59.6% 109.55 3.73 2.34"
+        },
+        {
+          "period": "2027",
+          "metric": "eps",
+          "value": 41.23,
+          "unit": "元/股",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "華邦電（2344）",
+          "evidence": "華邦電 2344 TT 0.88 25.84 41.23 559.2% 2,836.4% 59.6% 109.55 3.73 2.34"
+        },
+        {
+          "period": "2025",
+          "metric": "other",
+          "value": 9.9,
+          "unit": "%",
+          "type": "actual",
+          "source": "broker",
+          "scope": "群聯（8299）",
+          "evidence": "群聯 8299 TT 41.98 455.55 380.70 9.9% 1,052.9% -16.4% 35.61 3.28 3.93",
+          "metric_name": "每股盈餘成長率"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 1052.9,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "群聯（8299）",
+          "evidence": "群聯 8299 TT 41.98 455.55 380.70 9.9% 1,052.9% -16.4% 35.61 3.28 3.93",
+          "metric_name": "每股盈餘成長率"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": -16.4,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "群聯（8299）",
+          "evidence": "群聯 8299 TT 41.98 455.55 380.70 9.9% 1,052.9% -16.4% 35.61 3.28 3.93",
+          "metric_name": "每股盈餘成長率"
+        },
+        {
+          "period": "2025",
+          "metric": "other",
+          "value": 559.2,
+          "unit": "%",
+          "type": "actual",
+          "source": "broker",
+          "scope": "華邦電（2344）",
+          "evidence": "華邦電 2344 TT 0.88 25.84 41.23 559.2% 2,836.4% 59.6% 109.55 3.73 2.34",
+          "metric_name": "每股盈餘成長率"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 2836.4,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "華邦電（2344）",
+          "evidence": "華邦電 2344 TT 0.88 25.84 41.23 559.2% 2,836.4% 59.6% 109.55 3.73 2.34",
+          "metric_name": "每股盈餘成長率"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 59.6,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "華邦電（2344）",
+          "evidence": "華邦電 2344 TT 0.88 25.84 41.23 559.2% 2,836.4% 59.6% 109.55 3.73 2.34",
+          "metric_name": "每股盈餘成長率"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 26.5,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球NAND",
+          "evidence": "預估 27 年全球 NAND Bit Supply 及 Bit Demand 將分別 YoY+26.5%及+21.8%",
+          "metric_name": "Bit Supply年增率"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 21.8,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球NAND",
+          "evidence": "預估 27 年全球 NAND Bit Supply 及 Bit Demand 將分別 YoY+26.5%及+21.8%",
+          "metric_name": "Bit Demand年增率"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": -5.11,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球NAND",
+          "evidence": "整體 Sufficiency 將由 26 年的-5.11%收斂至-1.46%，其中 1Q27 至 4Q27 供需缺口比例",
+          "metric_name": "Sufficiency供需缺口比例"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": -1.46,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球NAND",
+          "evidence": "整體 Sufficiency 將由 26 年的-5.11%收斂至-1.46%，其中 1Q27 至 4Q27 供需缺口比例",
+          "metric_name": "Sufficiency供需缺口比例"
+        },
+        {
+          "period": "2027-Q1",
+          "metric": "other",
+          "value": -2.44,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球NAND",
+          "evidence": "其中 1Q27 至 4Q27 供需缺口比例分別為-2.44%、-1.78%、-1.20%及-0.60%。",
+          "metric_name": "Sufficiency供需缺口比例"
+        },
+        {
+          "period": "2027-Q2",
+          "metric": "other",
+          "value": -1.78,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球NAND",
+          "evidence": "其中 1Q27 至 4Q27 供需缺口比例分別為-2.44%、-1.78%、-1.20%及-0.60%。",
+          "metric_name": "Sufficiency供需缺口比例"
+        },
+        {
+          "period": "2027-Q3",
+          "metric": "other",
+          "value": -1.2,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球NAND",
+          "evidence": "其中 1Q27 至 4Q27 供需缺口比例分別為-2.44%、-1.78%、-1.20%及-0.60%。",
+          "metric_name": "Sufficiency供需缺口比例"
+        },
+        {
+          "period": "2027-Q4",
+          "metric": "other",
+          "value": -0.6,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球NAND",
+          "evidence": "其中 1Q27 至 4Q27 供需缺口比例分別為-2.44%、-1.78%、-1.20%及-0.60%。",
+          "metric_name": "Sufficiency供需缺口比例"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 23.3,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球DRAM",
+          "evidence": "預估 27 年全球 DRAM Bit Supply 及 Bit Demand 將分別 YoY+23.3%及+23.1%",
+          "metric_name": "Bit Supply年增率"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 23.1,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球DRAM",
+          "evidence": "預估 27 年全球 DRAM Bit Supply 及 Bit Demand 將分別 YoY+23.3%及+23.1%",
+          "metric_name": "Bit Demand年增率"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": -2.57,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球DRAM",
+          "evidence": "全年 Sufficiency 約為-2.42%，相較 26 年的-2.57%小幅收斂",
+          "metric_name": "Sufficiency供需缺口比例"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": -2.42,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球DRAM",
+          "evidence": "全年 Sufficiency 約為-2.42%，相較 26 年的-2.57%小幅收斂",
+          "metric_name": "Sufficiency供需缺口比例"
+        },
+        {
+          "period": "2027-Q1",
+          "metric": "other",
+          "value": -3.08,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球DRAM",
+          "evidence": "其中 1Q27 至 4Q27 供需缺口比例分別為-3.08%、-2.71%、-2.63%及-1.39%",
+          "metric_name": "Sufficiency供需缺口比例"
+        },
+        {
+          "period": "2027-Q2",
+          "metric": "other",
+          "value": -2.71,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球DRAM",
+          "evidence": "其中 1Q27 至 4Q27 供需缺口比例分別為-3.08%、-2.71%、-2.63%及-1.39%",
+          "metric_name": "Sufficiency供需缺口比例"
+        },
+        {
+          "period": "2027-Q3",
+          "metric": "other",
+          "value": -2.63,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球DRAM",
+          "evidence": "其中 1Q27 至 4Q27 供需缺口比例分別為-3.08%、-2.71%、-2.63%及-1.39%",
+          "metric_name": "Sufficiency供需缺口比例"
+        },
+        {
+          "period": "2027-Q4",
+          "metric": "other",
+          "value": -1.39,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球DRAM",
+          "evidence": "其中 1Q27 至 4Q27 供需缺口比例分別為-3.08%、-2.71%、-2.63%及-1.39%",
+          "metric_name": "Sufficiency供需缺口比例"
+        },
+        {
+          "period": "2025",
+          "metric": "other",
+          "value": 29.3,
+          "unit": "%",
+          "type": "actual",
+          "source": "broker",
+          "scope": "全球NAND",
+          "evidence": "2025 32.30% 20.60% 29.30% 17.90%",
+          "metric_name": "Enterprise SSD位元需求占比"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 44.9,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球NAND",
+          "evidence": "2026E 24.50% 13.90% 44.90% 16.60%",
+          "metric_name": "Enterprise SSD位元需求占比"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 58.8,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球NAND",
+          "evidence": "2027E 18.70% 9.10% 58.80% 13.50%",
+          "metric_name": "Enterprise SSD位元需求占比"
+        },
+        {
+          "period": "2025",
+          "metric": "other",
+          "value": 32.3,
+          "unit": "%",
+          "type": "actual",
+          "source": "broker",
+          "scope": "全球NAND",
+          "evidence": "2025 32.30% 20.60% 29.30% 17.90%",
+          "metric_name": "Mobile位元需求占比"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 24.5,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球NAND",
+          "evidence": "2026E 24.50% 13.90% 44.90% 16.60%",
+          "metric_name": "Mobile位元需求占比"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 18.7,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球NAND",
+          "evidence": "2027E 18.70% 9.10% 58.80% 13.50%",
+          "metric_name": "Mobile位元需求占比"
+        },
+        {
+          "period": "2025",
+          "metric": "other",
+          "value": 20.6,
+          "unit": "%",
+          "type": "actual",
+          "source": "broker",
+          "scope": "全球NAND",
+          "evidence": "2025 32.30% 20.60% 29.30% 17.90%",
+          "metric_name": "Client SSD位元需求占比"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 13.9,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球NAND",
+          "evidence": "2026E 24.50% 13.90% 44.90% 16.60%",
+          "metric_name": "Client SSD位元需求占比"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 9.1,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球NAND",
+          "evidence": "2027E 18.70% 9.10% 58.80% 13.50%",
+          "metric_name": "Client SSD位元需求占比"
+        },
+        {
+          "period": "2025",
+          "metric": "other",
+          "value": 17.9,
+          "unit": "%",
+          "type": "actual",
+          "source": "broker",
+          "scope": "全球NAND",
+          "evidence": "2025 32.30% 20.60% 29.30% 17.90%",
+          "metric_name": "其他應用位元需求占比"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 16.6,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球NAND",
+          "evidence": "2026E 24.50% 13.90% 44.90% 16.60%",
+          "metric_name": "其他應用位元需求占比"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 13.5,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球NAND",
+          "evidence": "2027E 18.70% 9.10% 58.80% 13.50%",
+          "metric_name": "其他應用位元需求占比"
+        },
+        {
+          "period": "2025",
+          "metric": "other",
+          "value": 49.1,
+          "unit": "%",
+          "type": "actual",
+          "source": "broker",
+          "scope": "全球DRAM",
+          "evidence": "2025 34.70% 9.40% 38.90% 10.20% 49.10%",
+          "metric_name": "Server及Graphics合計位元需求占比"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 54.0,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球DRAM",
+          "evidence": "2026E 33.90% 7.30% 42.20% 11.80% 54.00%",
+          "metric_name": "Server及Graphics合計位元需求占比"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 58.1,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球DRAM",
+          "evidence": "2027E 32.80% 5.40% 44.10% 14.00% 58.10%",
+          "metric_name": "Server及Graphics合計位元需求占比"
+        },
+        {
+          "period": "2025",
+          "metric": "other",
+          "value": 38.9,
+          "unit": "%",
+          "type": "actual",
+          "source": "broker",
+          "scope": "全球DRAM",
+          "evidence": "2025 34.70% 9.40% 38.90% 10.20% 49.10%",
+          "metric_name": "Server位元需求占比"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 42.2,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球DRAM",
+          "evidence": "2026E 33.90% 7.30% 42.20% 11.80% 54.00%",
+          "metric_name": "Server位元需求占比"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 44.1,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球DRAM",
+          "evidence": "2027E 32.80% 5.40% 44.10% 14.00% 58.10%",
+          "metric_name": "Server位元需求占比"
+        },
+        {
+          "period": "2025",
+          "metric": "other",
+          "value": 10.2,
+          "unit": "%",
+          "type": "actual",
+          "source": "broker",
+          "scope": "全球DRAM",
+          "evidence": "2025 34.70% 9.40% 38.90% 10.20% 49.10%",
+          "metric_name": "Graphics位元需求占比"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 11.8,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球DRAM",
+          "evidence": "2026E 33.90% 7.30% 42.20% 11.80% 54.00%",
+          "metric_name": "Graphics位元需求占比"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 14.0,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球DRAM",
+          "evidence": "2027E 32.80% 5.40% 44.10% 14.00% 58.10%",
+          "metric_name": "Graphics位元需求占比"
+        },
+        {
+          "period": "2025",
+          "metric": "other",
+          "value": 34.7,
+          "unit": "%",
+          "type": "actual",
+          "source": "broker",
+          "scope": "全球DRAM",
+          "evidence": "2025 34.70% 9.40% 38.90% 10.20% 49.10%",
+          "metric_name": "Mobile位元需求占比"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 33.9,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球DRAM",
+          "evidence": "2026E 33.90% 7.30% 42.20% 11.80% 54.00%",
+          "metric_name": "Mobile位元需求占比"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 32.8,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球DRAM",
+          "evidence": "2027E 32.80% 5.40% 44.10% 14.00% 58.10%",
+          "metric_name": "Mobile位元需求占比"
+        },
+        {
+          "period": "2025",
+          "metric": "other",
+          "value": 9.4,
+          "unit": "%",
+          "type": "actual",
+          "source": "broker",
+          "scope": "全球DRAM",
+          "evidence": "2025 34.70% 9.40% 38.90% 10.20% 49.10%",
+          "metric_name": "PC位元需求占比"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 7.3,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球DRAM",
+          "evidence": "2026E 33.90% 7.30% 42.20% 11.80% 54.00%",
+          "metric_name": "PC位元需求占比"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 5.4,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球DRAM",
+          "evidence": "2027E 32.80% 5.40% 44.10% 14.00% 58.10%",
+          "metric_name": "PC位元需求占比"
+        },
+        {
+          "period": "2025",
+          "metric": "other",
+          "value": 12.59,
+          "unit": "%",
+          "type": "actual",
+          "source": "broker",
+          "scope": "YMTC",
+          "evidence": "2025 26.69% 21.06% 28.49% 11.13% 12.59%",
+          "metric_name": "全球NAND位元供給占比"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 13.57,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "YMTC",
+          "evidence": "2026E 26.35% 20.74% 28.08% 11.23% 13.57%",
+          "metric_name": "全球NAND位元供給占比"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 17.07,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "YMTC",
+          "evidence": "2027E 24.92% 20.14% 26.63% 11.20% 17.07%",
+          "metric_name": "全球NAND位元供給占比"
+        },
+        {
+          "period": "2025",
+          "metric": "other",
+          "value": 7.9,
+          "unit": "%",
+          "type": "actual",
+          "source": "broker",
+          "scope": "CXMT",
+          "evidence": "2025 37.9% 28.9% 19.0% 7.9%",
+          "metric_name": "全球DRAM位元供給占比"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 9.1,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "CXMT",
+          "evidence": "2026E 35.8% 29.6% 22.5% 9.1%",
+          "metric_name": "全球DRAM位元供給占比"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 8.9,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "CXMT",
+          "evidence": "2027E 38.1% 28.7% 21.4% 8.9%",
+          "metric_name": "全球DRAM位元供給占比"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 7.0,
+          "unit": "%",
+          "type": "actual",
+          "source": "broker",
+          "scope": "CXMT",
+          "evidence": "根據我們產業調查，其全球 DRAM 營收市占率已由 26 年初約 7%提升至約 10%。",
+          "metric_name": "年初全球DRAM營收市占率（約）"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 10.0,
+          "unit": "%",
+          "type": "actual",
+          "source": "broker",
+          "scope": "CXMT",
+          "evidence": "根據我們產業調查，其全球 DRAM 營收市占率已由 26 年初約 7%提升至約 10%。",
+          "metric_name": "報告時點全球DRAM營收市占率（約）"
+        }
+      ],
+      "recommendation_headlines": [
+        "群聯（8299）買進，目標價1,900元，看好企業級SSD、控制晶片及AI軟硬體整合方案帶動Phison 3.0轉型。",
+        "華邦電（2344）買進，目標價120元，看好利基型記憶體供給偏緊、高雄廠擴產及16nm DRAM、CUBE產品布局。",
+        "持續看好南亞科（2408）受惠DDR4供給收縮、DDR5升級及5A新廠逐步投產，報告未列評等及目標價。"
+      ],
+      "stock_views": [
+        {
+          "ticker": "8299",
+          "name": "群聯",
+          "rating": "買進",
+          "action": "none",
+          "target_price_old": null,
+          "target_price_new": 1900,
+          "reference_close": 1495,
+          "implied_upside_pct": null,
+          "upside_basis": null
+        },
+        {
+          "ticker": "2344",
+          "name": "華邦電",
+          "rating": "買進",
+          "action": "none",
+          "target_price_old": null,
+          "target_price_new": 120,
+          "reference_close": 96.4,
+          "implied_upside_pct": null,
+          "upside_basis": null
+        },
+        {
+          "ticker": "2408",
+          "name": "南亞科",
+          "rating": "",
+          "action": "none",
+          "target_price_old": null,
+          "target_price_new": null,
+          "reference_close": null,
+          "implied_upside_pct": null,
+          "upside_basis": null
+        }
+      ],
+      "implied_upside_pct": null,
+      "upside_basis": null,
+      "reference_close": null,
+      "validation_status": "verified",
+      "audit_version": "codex-structural-v1",
+      "id": "1dTDIGn68nOHNnOWaNH-jnoZTXPPtDMKd",
+      "source_fingerprint": "42292b5567f03808900bc79315d5a1af",
+      "status": "ready",
+      "group_date": "2026-12-15",
+      "source_name": "【國泰證期研究部】2027 記憶體產業展望-供需缺口延續，企業級需求引領成長-20261215.pdf",
+      "source_url": "https://drive.google.com/file/d/1dTDIGn68nOHNnOWaNH-jnoZTXPPtDMKd/view",
+      "provider": "codex-plan"
+    },
+    {
+      "visualizations": [
+        {
           "type": "dual_axis",
           "title": "2023至2027年營收與每股盈餘",
           "labels": [
