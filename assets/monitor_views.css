@@ -1,0 +1,172 @@
+/* Local headline, navigation and surfaces for the ETF and earnings workspaces. */
+:is(#selfReports,#etfFlow).page {
+  --mv-ink:#13233c;
+  --mv-muted:#52657f;
+  --mv-line:#dce4ee;
+  --mv-card:#fff;
+  --mv-soft:#f4f7fb;
+  --mv-blue:#154fac;
+  --mv-tint:#eaf2ff;
+  --mv-main:#1957c9;
+  --mv-shadow:0 2px 5px rgba(25,49,84,.035), 0 7px 20px rgba(25,49,84,.022);
+  color:var(--mv-ink);
+  min-width:0;
+  max-width:1200px;
+  margin-inline:auto;
+  padding-bottom:48px;
+  font-variant-numeric:tabular-nums;
+}
+html[data-theme=dark] :is(#selfReports,#etfFlow).page {
+  --mv-ink:#eef4ff;
+  --mv-muted:#b1c2d9;
+  --mv-line:#33455e;
+  --mv-card:#152237;
+  --mv-soft:#1c2e46;
+  --mv-blue:#a6caff;
+  --mv-tint:#203d68;
+  --mv-main:#225bc4;
+  --mv-shadow:0 4px 14px rgb(0 0 0 / .09);
+}
+:is(#selfReports,#etfFlow) .mv-head {
+  display:flex;
+  gap:11px;
+  align-items:center;
+  margin:4px 0 15px;
+}
+:is(#selfReports,#etfFlow) .mv-badge {
+  display:grid;
+  place-items:center;
+  flex:none;
+  width:44px;
+  height:44px;
+  border-radius:13px;
+  background:linear-gradient(145deg,#2672dc,#1647a2);
+  box-shadow:inset 0 1px 0 #ffffff4d,0 3px 6px #0d4aaa17;
+}
+:is(#selfReports,#etfFlow) .mv-head .mv-badge svg {width:24px;height:24px}
+:is(#selfReports,#etfFlow) .mv-title {
+  flex:1;
+  min-width:0;
+}
+html body :is(#selfReports,#etfFlow).page .mv-title h1 {
+  margin:0 0 3px !important;
+  letter-spacing:.01em;
+  color:var(--mv-ink) !important;
+  text-align:left !important;
+  font-size:23px !important;
+  font-weight:800;
+  line-height:1.25;
+}
+:is(#selfReports,#etfFlow) .mv-meta {
+  font-size:13px;
+  line-height:1.45;
+  color:var(--mv-muted);
+  text-align:left;
+  overflow-wrap:anywhere;
+}
+html body :is(#selfReports,#etfFlow) .mv-head .mv-tool {
+  flex:none;
+  display:grid;
+  place-items:center;
+  padding:0;
+  width:42px;
+  min-height:42px;
+  color:var(--mv-blue) !important;
+  background:var(--mv-card) !important;
+  border:1px solid var(--mv-line) !important;
+  border-radius:12px !important;
+  box-shadow:0 1px 2px #152e5310;
+  cursor:pointer;
+}
+:is(#selfReports,#etfFlow) .mv-tool svg {
+  width:19px;
+  height:19px;
+  color:inherit;
+}
+html body :is(#selfReports,#etfFlow) .mv-head .mv-tool:is(:hover,:focus-visible) {
+  background:var(--mv-tint) !important;
+}
+html body :is(#selfReports,#etfFlow).page .mv-tabs {
+  display:grid !important;
+  grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+  gap:3px !important;
+  padding:4px !important;
+  margin:0 0 14px !important;
+  background:var(--mv-card) !important;
+  border:1px solid var(--mv-line) !important;
+  border-radius:14px !important;
+  box-shadow:var(--mv-shadow);
+  overflow:visible;
+}
+html body :is(#selfReports,#etfFlow).page .mv-tabs > button {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  margin:0 !important;
+  min-width:0;
+  width:100%;
+  min-height:42px !important;
+  padding:6px 2px !important;
+  color:var(--mv-muted) !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  border:0 !important;
+  border-radius:10px !important;
+  font-size:15px !important;
+  font-weight:650 !important;
+  letter-spacing:.005em;
+  white-space:normal !important;
+  line-height:1.3;
+  text-align:center;
+  text-wrap:balance;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+html body :is(#selfReports,#etfFlow).page .mv-tabs > button:hover {
+  color:var(--mv-blue) !important;
+  background:var(--mv-tint) !important;
+}
+html body :is(#selfReports,#etfFlow).page .mv-tabs > button:is(.active,[aria-pressed=true],[aria-selected=true]){
+  color:#fff !important;
+  background:var(--mv-main) !important;
+  box-shadow:0 2px 4px #10368124 !important;
+  font-weight:700 !important;
+}
+@media(max-width:700px){
+  :is(#selfReports,#etfFlow) .mv-head { gap:10px; margin:2px 1px 12px; }
+  :is(#selfReports,#etfFlow) .mv-badge { width:40px; height:40px; border-radius:12px;  }
+  html body :is(#selfReports,#etfFlow).page .mv-title h1 {font-size:20px !important;}
+  :is(#selfReports,#etfFlow) .mv-meta {font-size:12px;}
+  html body :is(#selfReports,#etfFlow).page .mv-tabs {margin-bottom:12px !important; gap:2px !important;}
+  html body :is(#selfReports,#etfFlow).page .mv-tabs > button {font-size:14px !important;min-height:40px !important;}
+}
+@media(max-width:359px){
+  :is(#selfReports,#etfFlow) .mv-head {gap:7px;}
+  :is(#selfReports,#etfFlow) .mv-badge {width:36px;height:36px;}
+  html body :is(#selfReports,#etfFlow).page .mv-tabs > button {font-size:13px !important;}
+}
+/* Navigation controls in these two views use the existing header action space. */
+html body>header .head .header-actions :is(#toTop,#backHomeBtn) {
+  position:static !important;
+  box-shadow:none !important;
+  background:#1c2d44 !important;
+  border:1px solid #38506f !important;
+  border-radius:12px !important;
+  color:#f4f7fd !important;
+  height:42px !important;
+  flex:none;
+  padding:0 12px !important;
+}
+html body>header .head .header-actions #toTop {
+  width:42px !important;
+  padding:0 !important;
+  font-size:21px !important;
+  line-height:1;
+}
+html body>header .head .header-actions #toTop:not(.show){display:none !important}
+@media (max-width:390px) {
+  html body>header .head:has(.header-actions #toTop.show) .clock::before {content:""}
+}
+@media (max-width:350px) {
+  html body>header .head .header-actions:has(#toTop.show) {gap:4px !important}
+}

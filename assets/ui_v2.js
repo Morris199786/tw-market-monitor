@@ -790,80 +790,75 @@ function selfEpsMetric(x, kind, label) {
   `;
 }
 
+// 每個資料來源保留各自的更新時間，分頁切換或背景更新時只顯示當前來源。
+function earningsStamp(view, value, warning = '') {
+  const page = document.getElementById('selfReports');
+  const meta = document.getElementById('earningsAsOf');
+  if (!page || !meta) return;
+  if (value !== undefined) {
+    const stamp = value ? formatUpdateTime(value).slice(0, 16).replace(/-/g, '/') : '';
+    const cadence = view === 'forecast' ? '' : '每 30 分鐘檢查 · ';
+    meta.dataset[view] = warning || (stamp ? cadence + stamp + ' 更新' : '尚無更新紀錄');
+  }
+  const current = page.dataset.earningsView || 'self';
+  if (view === current) meta.textContent = meta.dataset[view] || '讀取中…';
+}
+
+// 用現有日期事件更新篩選，保留原來的日期預設、搜尋及跨頁返回狀態。
+function chooseSelfDate(source, date) {
+  source.dispatchEvent(new CustomEvent('tw-self-date', {bubbles: true, detail: {date}}));
+}
+
+function selfEmptyDates(box, days, rows) {
+  const recent = document.createElement('div');
+  recent.className = 'self-recent';
+  recent.innerHTML = '<h2>近期自結公告</h2>';
+  for (const date of days.slice(0, 3)) {
+    const entries = rows.filter(x => normalizeSelfReportDate(x.publish_date) === date);
+    const names = entries.slice(0, 3).map(x => x.name || x.ticker).join('、');
+    const jump = document.createElement('button');
+    jump.type = 'button';
+    jump.innerHTML = '<time></time><span></span><strong></strong><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m7 4 6 6-6 6"/></svg>';
+    jump.querySelector('time').dateTime = date;
+    jump.querySelector('time').textContent = date.slice(0, 4) === taiwanToday().slice(0, 4)
+      ? date.slice(5).replace('-', '/') : date.replace(/-/g,'/');
+    jump.querySelector('span').textContent = names + (entries.length > 3 ? '等' : '');
+    jump.querySelector('strong').textContent = entries.length + ' 筆';
+    jump.setAttribute('aria-label', '查看 ' + date + ' 的 ' + entries.length + ' 筆自結公告');
+    jump.onclick = () => chooseSelfDate(jump, date);
+    recent.appendChild(jump);
+  }
+  box.appendChild(recent);
+}
+
 async function selfReports(force = false) {
-  const d =
-    await J(
-      "./data/self_reports.json",
-      { force }
-    );
-
-  const heroP =
-    $("#selfReports .hero p");
-
-  if (heroP) {
-    heroP.textContent =
-      "全台股即時監控｜每 30 分鐘自動檢查｜僅新公告自動推播";
+  const path = "./data/self_reports.json";
+  const d = await J(path, {force});
+  const stale = window.isJsonStale?.(path);
+  const missing = !Array.isArray(d?.items);
+  document.getElementById('selfReports').dataset.selfUnavailable = String(missing);
+  const status = $("#selfStatus");
+  const box = $("#selfReportCards");
+  const resultMeta = $("#selfReportSearchMeta");
+  earningsStamp('self', d?.updated_at ?? '', missing ? '讀取失敗，請重新載入' : '');
+  if (missing) {
+    if (status) status.textContent = '';
+    if (resultMeta) resultMeta.textContent = '';
+    if (box) box.innerHTML = '<div class="card empty self-empty">無法讀取自結公告，請用右上角的重新載入按鈕重試。</div>';
+    return;
   }
 
-  if ($("#selfWeekBadge")) {
-    $("#selfWeekBadge")
-      .textContent =
-        "每30分鐘";
-  }
-
-  const tabs =
-    $("#selfWeekTabs");
-
-  if (tabs) {
-    tabs.innerHTML = "";
-    tabs.style.display =
-      "none";
-  }
-
-  const status =
-    $("#selfStatus");
-
+  const {twse, tpex} = d.source_status || {};
+  const sourceIssue = stale || !twse?.ok || !tpex?.ok || !d.updated_at;
   if (status) {
-    const twse =
-      d.source_status?.twse;
-
-    const tpex =
-      d.source_status?.tpex;
-
-    const sourceText =
-      [
-        twse?.ok
-          ? "上市正常"
-          : "上市來源異常",
-
-        tpex?.ok
-          ? "上櫃正常"
-          : "上櫃來源異常"
-      ]
-        .join(
-          " · "
-        );
-
-    status.innerHTML =
-d.updated_at
-        ? `
-          <span class="status-dot"></span>
-
-          最後更新
-          ${d.updated_at}
-
-          <span class="status-divider">
-            ·
-          </span>
-
-          ${sourceText}
-        `
-        : "尚未開始自結監控";
+    const state = record => record?.ok ? '正常' : record?.ok === false ? '來源異常' : '狀態未提供';
+    status.classList.toggle('self-source-issue', !!sourceIssue);
+    status.innerHTML = '<span>' +
+      (stale ? '更新失敗，顯示上次資料' : !d.updated_at ? '尚無更新紀錄' : '僅推播新公告') +
+      '</span><span>上市' + state(twse) + ' · 上櫃' + state(tpex) + '</span>';
   }
 
-  const allItems =
-    d.items ||
-    [];
+  const allItems = d.items;
 
   /*
    * 所有有資料的公告日期
@@ -892,139 +887,36 @@ d.updated_at
   // 初次進入預設當天（週末為週五）；手動選擇或清除日期後尊重使用者操作。
   selfReportDate = window.__twSelfChosenDate ?? selfReportDate;
 
-  /*
-   * 建立日期篩選器
-   * 不需要修改 index.html
-   */
-  const searchInput =
-    $("#selfReportSearchInput");
-
-  const searchMeta =
-    $("#selfReportSearchMeta");
-
-  let dateWrap =
-    $("#selfReportDateFilter");
-
-  if (!dateWrap) {
-    dateWrap =
-      document.createElement(
-        "div"
-      );
-
-    dateWrap.id =
-      "selfReportDateFilter";
-
-    dateWrap.style.cssText = `
-      display:flex;
-      align-items:center;
-      gap:10px;
-      flex-wrap:wrap;
-      margin:0 0 12px 0;
-      width:100%;
-    `;
-
-    /*
-     * 優先放在搜尋框上方
-     */
-    if (
-      searchInput &&
-      searchInput.parentElement
-    ) {
-      searchInput
-        .parentElement
-        .insertAdjacentElement(
-          "beforebegin",
-          dateWrap
-        );
-    } else if (
-      searchMeta &&
-      searchMeta.parentElement
-    ) {
-      searchMeta
-        .parentElement
-        .insertBefore(
-          dateWrap,
-          searchMeta
-        );
+  // 月曆與快速日期使用相同的資料；輸入公司名稱時不重建整個控制列。
+  const searchInput = $("#selfReportSearchInput");
+  let dateWrap = $("#selfReportDateFilter");
+  if (!dateWrap && searchInput) {
+    dateWrap = document.createElement('div');
+    dateWrap.id = 'selfReportDateFilter';
+    dateWrap.innerHTML = '<select id="selfReportDateSelect" aria-label="篩選自結公告日期"></select>' +
+      '<button type="button" data-self-range="today">今天</button>' +
+      '<button type="button" data-self-range="all">全部日期</button>';
+    searchInput.parentElement.before(dateWrap);
+    for (const b of dateWrap.querySelectorAll('[data-self-range]')) {
+      b.onclick = () => chooseSelfDate(b, b.dataset.selfRange === 'today' ? taiwanToday() : '');
     }
   }
-
   if (dateWrap) {
-    dateWrap.innerHTML = `
-      <label
-        for="selfReportDateSelect"
-        style="
-          font-size:13px;
-          font-weight:700;
-          color:var(--muted);
-          white-space:nowrap;
-        "
-      >
-        公告日期
-      </label>
-
-      <select
-        id="selfReportDateSelect"
-        aria-label="篩選自結公告日期"
-        style="
-          min-width:160px;
-          min-height:42px;
-          padding:0 36px 0 12px;
-          border:1px solid var(--line);
-          border-radius:11px;
-          background:var(--card);
-          color:inherit;
-          font:inherit;
-          font-weight:700;
-          outline:none;
-        "
-      >
-        <option value="" ${!selfReportDate ? 'selected' : ''}>選擇日期</option>
-        ${selfReportDate && !availableDates.includes(selfReportDate)
-          ? `<option value="${selfReportDate}" selected>${selfReportDate}</option>`
-          : ""}
-        ${
-          availableDates.length
-            ? availableDates
-                .map(
-                  date => `
-                    <option
-                      value="${date}"
-                      ${
-                        date === selfReportDate
-                          ? "selected"
-                          : ""
-                      }
-                    >
-                      ${date}
-                    </option>
-                  `
-                )
-                .join("")
-            : `
-              <option value="">
-                尚無資料
-              </option>
-            `
-        }
-      </select>
-    `;
-
-    const dateSelect =
-      $("#selfReportDateSelect");
-
-    if (dateSelect) {
-      dateSelect.onchange =
-        () => {
-          selfReportDate =
-            dateSelect.value;
-          window.__twSelfChosenDate = selfReportDate;
-
-          selfReports(
-            false
-          );
-        };
+    const select = $("#selfReportDateSelect");
+    const dateOptions = [new Option('全部日期', '')];
+    if (selfReportDate && !availableDates.includes(selfReportDate)) {
+      dateOptions.push(new Option(selfReportDate, selfReportDate));
     }
+    for (const date of availableDates) {
+      const option = new Option(date, date);
+      option.dataset.hasReport = 'true';
+      dateOptions.push(option);
+    }
+    select.replaceChildren(...dateOptions);
+    select.value = selfReportDate;
+    select.onchange = () => chooseSelfDate(select, select.value);
+    dateWrap.querySelector('[data-self-range="today"]').setAttribute('aria-pressed', selfReportDate === taiwanToday());
+    dateWrap.querySelector('[data-self-range="all"]').setAttribute('aria-pressed', selfReportDate === '');
   }
 
   /*
@@ -1112,87 +1004,23 @@ d.updated_at
         : "none";
   }
 
-  const resultMeta =
-    $("#selfReportSearchMeta");
-
   if (resultMeta) {
-    if (
-      !selfReportDate
-    ) {
-      resultMeta.textContent =
-        `不限日期｜共 ${dateItems.length} 筆自結`;
-    } else if (
-      selfReportSearch
-    ) {
-      resultMeta.textContent =
-        `找到 ${arr.length} 筆｜${selfReportDate} 共 ${dateItems.length} 筆自結`;
-    } else {
-      resultMeta.textContent =
-        `${selfReportDate}｜共 ${dateItems.length} 筆自結`;
-    }
+    resultMeta.setAttribute('role', 'status');
+    resultMeta.textContent = keyword
+      ? '正在搜尋自結資料…'
+      : dateItems.length ? '共 ' + dateItems.length + ' 筆自結公告' : '';
   }
-
-  const box =
-    $("#selfReportCards");
-
-  if (!box) {
-    return;
-  }
-
+  if (!box) return;
   if (!arr.length) {
-    const safe =
-      String(
-        selfReportSearch
-      )
-        .replace(
-          /[&<>"']/g,
-          c => ({
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#39;"
-          }[c])
-        );
-
-    box.innerHTML = `
-      <div
-        class="
-          card
-          empty
-          self-empty
-        "
-      >
-
-        <div class="empty-icon">
-          ${
-            featureIcon(
-              "earnings"
-            )
-          }
-        </div>
-
-        <b>
-          ${
-            selfReportSearch
-              ? `找不到「${safe}」的自結資料`
-              : selfReportDate
-                ? `${selfReportDate} 沒有自結公告`
-                : "目前尚未偵測到新的自結公告"
-          }
-        </b>
-
-        <span>
-          ${
-            selfReportSearch
-              ? `搜尋範圍：${selfReportDate || "目前日期"}`
-              : "系統每 30 分鐘自動檢查"
-          }
-        </span>
-
-      </div>
-    `;
-
+    const title = keyword ? '正在搜尋自結資料…'
+      : sourceIssue ? '目前查無資料，公告可能不完整'
+      : selfReportDate ? (selfReportDate === taiwanToday() ? '今天' : (selfReportDate + ' ')) + '尚無自結公告'
+      : '目前尚無自結公告';
+    box.innerHTML = '<div class="card empty self-empty"><div class="self-empty-heading">' +
+      '<svg viewBox="0 0 24 24" width="23" height="23" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="4" y="4" width="16" height="17" rx="3"/><path d="M8 2v4m8-4v4M4 9h16m-11 6h6"/></svg><b></b></div></div>';
+    const panel = box.firstElementChild;
+    panel.querySelector('b').textContent = title;
+    if (!keyword && availableDates.length) selfEmptyDates(panel, availableDates, allItems);
     return;
   }
 

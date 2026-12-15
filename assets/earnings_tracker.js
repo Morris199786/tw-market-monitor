@@ -212,8 +212,6 @@ function getSelfNodes() {
   if (!page) return [];
 
   return [
-    $("#selfWeekBadge"),
-    $("#selfWeekTabs"),
     $(".self-report-search-card", page),
     $("#selfStatus"),
     $("#selfReportCards")
@@ -497,7 +495,8 @@ function upcomingHTML(arr) {
 
     return `
       <div class="earnings-empty">
-        這個日期範圍目前沒有即將開財報的公司
+        <b>這段期間尚無預定財報</b>
+        <span>可輸入股票名稱或代號，查詢個別公司的預計公布日。</span>
       </div>
     `;
 
@@ -809,7 +808,7 @@ function reportHTML(arr) {
 
   if (!filtered.length) {
 
-    return `<div class="earnings-empty">${esc(currentReportingPeriod())} 暫無資料</div>`;
+    return `<div class="earnings-empty">${esc(currentReportingPeriod())} ${earningsQuery.trim() ? '查無符合的公司財報' : pickedDate ? '所選日期暫無財報' : '暫無財報'}</div>`;
 
   }
 
@@ -880,6 +879,9 @@ async function render(force = false) {
       return;
     }
 
+    if (mode === 'upcoming' && !Array.isArray(d.upcoming)) {
+      throw new Error('未提供預定財報資料');
+    }
     if (mode === "upcoming" && upcomingSearchQuery.trim()) {
       await ensureUpcomingStockUniverse();
       if (token !== renderToken || mode !== "upcoming") return;
@@ -915,46 +917,23 @@ async function render(force = false) {
         : searchLatestReports(arr,[],earningsQuery).length;
 
     const rosterCount = mode === 'reports' ? earningsReconcileRows(d).length : 0;
-    status.innerHTML = `
-
-      <b>
-        ${
-          mode === "upcoming"
-            ? "即將開財報"
-            : "財報"
-        }
-      </b>
-
-      <span>
-        ${count} 檔${rosterCount ? `｜預計名單 ${rosterCount} 檔` : ''}
-      </span>
-
-      <span class="earnings-updated">
-        ● 每 30 分鐘更新 · 最後更新：${esc(
-          String(
-            d.updated_at ||
-            "—"
-          ).replace(
-            "T",
-            " "
-          )
-        )}
-      </span>
-
-    `;
+    earningsStamp(mode, d.updated_at || '');
+    status.setAttribute('role', 'status');
+    status.innerHTML = mode === 'reports'
+      ? `<b>${esc(currentReportingPeriod())}</b><span>${count} 檔${rosterCount ? ` · 預計名單 ${rosterCount} 檔` : ''}</span>`
+      : upcomingSearchQuery.trim() ? '依公司查詢，顯示今天起的預定日期' : `<b>預計開財報</b><span>${count} 檔</span>`;
 
     if(mode === 'reports') {
       window.__twReportAnnouncementDates = [...new Set((arr||[]).filter(x=>String(x.period||'').toUpperCase()===currentReportingPeriod()&&!x.history_financial_only).map(x=>dateOnly(reportDate(x))).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)))];
-      document.dispatchEvent(new Event('tw-report-dates-updated'));
+    } else {
+      window.__twReportAnnouncementDates = [...new Set(arr.map(x => dateOnly(x.planned_date)).filter(Boolean))];
     }
+    document.dispatchEvent(new Event('tw-report-dates-updated'));
     cards.innerHTML =
       mode === "upcoming"
         ? (upcomingSearchQuery.trim() ? upcomingSearchHTML(arr, upcomingStockUniverse) : upcomingHTML(arr))
         : earningsReconcileHTML(d) + reportHTML(arr);
 
-    const errors = [...(d.diagnostics?.source_errors || []), ...(d.diagnostics?.historical_errors || [])];
-    const stale = !d.updated_at || Date.now() - Date.parse(d.updated_at) > 36 * 3600000;
-    // Source diagnostics remain available in JSON; no warning banner in the UI.
     // Date sections are collapsible, independently; preserve user choices on refresh.
     if (mode === "upcoming") {
       cards.querySelectorAll(".earnings-day").forEach(day => {
@@ -988,14 +967,9 @@ async function render(force = false) {
       return;
     }
 
-    status.textContent =
-      "財報資料讀取失敗";
-
-    cards.innerHTML = `
-      <div class="earnings-empty">
-        quarterly_earnings.json 讀取失敗
-      </div>
-    `;
+    earningsStamp(mode, '', '讀取失敗，請重新載入');
+    status.textContent = '';
+    cards.innerHTML = '<div class="earnings-empty">無法讀取財報資料，請用右上角的重新載入按鈕重試。</div>';
 
     console.error(e);
 
@@ -1033,6 +1007,14 @@ function switchMode(next) {
   const orderSettings=document.getElementById('earningsMetricOrder');
   if(orderSettings){orderSettings.hidden=next!=='reports';const dialog=orderSettings.querySelector('dialog');if(next!=='reports'&&dialog?.open){if(typeof dialog.close==='function')dialog.close();else dialog.removeAttribute('open');}}
   mode = next;
+  const page = $("#selfReports");
+  page.dataset.earningsView = next;
+  // Includes stock links and history restoration, not just clicks on the tab strip.
+  page.dispatchEvent(new Event('tw-earnings-mode'));
+  earningsStamp(next);
+  for (const b of $$('#earningsModeTabs button')) {
+    b.setAttribute('aria-pressed', String(b.dataset.earningsMode === next));
+  }
 
   reportLimit =
     PAGE_SIZE;
@@ -1099,7 +1081,8 @@ function switchMode(next) {
   if (searchBox) searchBox.hidden = next !== "reports" && next !== "upcoming";
   const searchInput = $("#earningsCompanySearch");
   if (searchInput) {
-    searchInput.placeholder = next === "upcoming" ? "搜尋公司名稱或股票代號，查詢預計開財報日期" : "搜尋公司名稱或股票代號";
+    searchInput.placeholder = "股票或代號";
+    searchInput.setAttribute('aria-label', next === 'upcoming' ? '搜尋公司預計開財報日期' : '搜尋公司財報');
     searchInput.value = next === "upcoming" ? upcomingSearchQuery : earningsQuery;
     const clear = $("#earningsCompanySearchClear");
     if (clear) clear.hidden = !searchInput.value;
@@ -1135,7 +1118,7 @@ function forceTabsBelowHero() {
 
   const hero =
     page.querySelector(
-      ".hero"
+      ".mv-head"
     );
 
   const tabs =
@@ -1222,37 +1205,23 @@ function setup() {
   }
 
 
-  const kicker =
-    page.querySelector(
-      ".kicker"
-    );
-
-  const h1 =
-    page.querySelector(
-      "h1"
-    );
-
-  const p =
-    page.querySelector(
-      ".hero p"
-    );
-
-
-  if (kicker) {
-    kicker.textContent =
-      "EARNINGS TRACKER";
-  }
-
-  if (h1) {
-    h1.textContent =
-      "財報追蹤";
-  }
-
-  if (p) {
-    p.textContent =
-      "自結公布｜即將開財報｜季度財報";
-  }
-
+  const reload = $("#earningsReload");
+  if (reload) reload.onclick = async () => {
+    if (reload.disabled) return;
+    reload.disabled = true;
+    reload.setAttribute('aria-busy', 'true');
+    try {
+      if (mode === 'self') {
+        document.dispatchEvent(new Event('tw-self-reload'));
+        await selfReports(true);
+      } else {
+        await render(true);
+      }
+    } finally {
+      reload.disabled = false;
+      reload.removeAttribute('aria-busy');
+    }
+  };
 
   /*
    * 建立 tabs
@@ -1263,7 +1232,7 @@ function setup() {
 
     const hero =
       page.querySelector(
-        ".hero"
+        ".mv-head"
       );
 
     if (hero) {
@@ -1274,7 +1243,7 @@ function setup() {
 
         <div
           id="earningsModeTabs"
-          class="earnings-mode-tabs"
+          class="earnings-mode-tabs mv-tabs" role="group" aria-label="財報追蹤分類"
         >
 
           <button
@@ -1290,7 +1259,7 @@ function setup() {
             class="earnings-mode"
             data-earnings-mode="upcoming"
           >
-            即將開財報
+            財報預告
           </button>
 
           <button
@@ -1298,7 +1267,7 @@ function setup() {
             class="earnings-mode"
             data-earnings-mode="reports"
           >
-            財報
+            季度財報
           </button>
 
         </div>
@@ -1594,7 +1563,7 @@ function boot() {
     removePushoverText();
 
     if (
-      mode === "self"
+      mode === "self" && !$('#srForecastTab')?.classList.contains('active')
     ) {
       showSelf(true);
     } else {
@@ -1632,7 +1601,7 @@ if (
 // 只在可見的財報頁背景同步。保留原卡片，不顯示載入遮罩。
 let earningsBackgroundBusy = false;
 async function refreshEarningsInBackground() {
-  if (earningsBackgroundBusy || mode === "self" || document.hidden ||
+  if (earningsBackgroundBusy || mode === "self" || $('#selfReports')?.dataset.earningsView === 'forecast' || document.hidden ||
       !$("#selfReports")?.classList.contains("active")) return;
   earningsBackgroundBusy = true;
   try {
@@ -1658,8 +1627,8 @@ document.addEventListener("visibilitychange", () => {
 window.addEventListener("pageshow", refreshEarningsInBackground);
 
 window.StockNavEarnings={
- capture:()=>({mode,filter,pickedDate,reportLimit,earningsQuery,upcomingSearchQuery,selfQuery:document.getElementById('selfReportSearchInput')?.value||'',selfDate:window.__twSelfChosenDate}),
- restore:async saved=>{filter=saved.filter;pickedDate=saved.pickedDate;earningsQuery=saved.earningsQuery;upcomingSearchQuery=saved.upcomingSearchQuery;switchMode(saved.mode);reportLimit=saved.reportLimit;window.__twSelfChosenDate=saved.selfDate;const input=document.getElementById('selfReportSearchInput');if(input){input.value=saved.selfQuery;input.dispatchEvent(new Event('input',{bubbles:true}));}await render(false);},
+ capture:()=>({mode,forecast:$('#selfReports').dataset.earningsView==='forecast',filter,pickedDate,reportLimit,earningsQuery,upcomingSearchQuery,selfQuery:document.getElementById('selfReportSearchInput')?.value||'',selfDate:window.__twSelfChosenDate}),
+ restore:async saved=>{filter=saved.filter;pickedDate=saved.pickedDate;earningsQuery=saved.earningsQuery;upcomingSearchQuery=saved.upcomingSearchQuery;switchMode(saved.mode);if (saved.forecast) $('#srForecastTab')?.click();reportLimit=saved.reportLimit;window.__twSelfChosenDate=saved.selfDate;const input=document.getElementById('selfReportSearchInput');if(input){input.value=saved.selfQuery;input.dispatchEvent(new Event('input',{bubbles:true}));}await render(false);},
  open:async(code,next)=>{filter='all';pickedDate='';earningsQuery=code;upcomingSearchQuery=code;upcomingDefaultDay='';window.__twSelfChosenDate='';switchMode(next);if(next==='self'){if(!window.StockNavSelf)throw Error('自結搜尋尚未載入');await window.StockNavSelf.open(code);}else{await render(false);const input=document.getElementById('earningsCompanySearch');if(input)input.value=code;}}
 };
 window.refreshQuarterlyReports =
@@ -1695,11 +1664,12 @@ window.refreshQuarterlyReports =
  "use strict";
  const $ = q => document.querySelector(q);
  let historyPromise = null, searchSerial=0;
+ document.addEventListener('tw-self-reload', () => { historyPromise=null; searchSerial++; });
  const escape = x => String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const val = n => n==null||!Number.isFinite(Number(n))?"—":Number(n).toFixed(2);
  const quarter = p => {const m=String(p||"").match(/^(\d{4})-(\d{2})$/);return m?m[1]+"-Q"+(Math.floor((+m[2]-1)/3)+1):"";};
  async function history() {
-   if (!historyPromise) historyPromise=fetch("./data/self_reports_history.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.json();}).then(d=>Array.isArray(d.items)?d.items:[]).catch(e=>{historyPromise=null;throw e;});
+   if (!historyPromise) historyPromise=fetch("./data/self_reports_history.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.json();}).then(d=>{if(!Array.isArray(d?.items))throw Error("歷史自結格式不符");return d.items;}).catch(e=>{historyPromise=null;throw e;});
    return historyPromise;
  }
  function card(x) {
@@ -1718,10 +1688,10 @@ window.refreshQuarterlyReports =
    const input=$("#selfReportSearchInput"), box=$("#selfReportCards"), meta=$("#selfReportSearchMeta");
    if (!input||!box) return;
    const q=input.value.trim().toLowerCase(), token=++searchSerial;
-   if (!q) return; // 沒搜尋時交還原本自結程式。
+   if (!q||document.getElementById('selfReports')?.dataset.selfUnavailable==='true') return; // 沒搜尋時交還原本自結程式。
    try {
      const rows=await history();
-     if (token!==searchSerial || input.value.trim().toLowerCase()!==q) return;
+     if (token!==searchSerial || input.value.trim().toLowerCase()!==q || document.getElementById('selfReports')?.dataset.selfUnavailable==='true') return;
      const selected=window.__twSelfChosenDate||'';
      const matching=rows.filter(x=>`${x.ticker||""} ${x.name||""}`.toLowerCase().includes(q)&&quarter(x.monthly_period)&&(!selected||String(x.publish_date||'').slice(0,10)===selected));
      const groups=new Map();
@@ -1735,9 +1705,19 @@ window.refreshQuarterlyReports =
      }
      out.sort((a,b)=>String(b.monthly_period).localeCompare(String(a.monthly_period))||String(b.publish_date).localeCompare(String(a.publish_date)));
      box.dataset.quarterWritten="1";
-     box.innerHTML=out.length?out.map(card).join(""):'<div class="card empty self-empty">該公司目前沒有可查詢的當季月份自結</div>';
-     if(meta)meta.textContent=`當季找到 ${out.length} 個月份的自結公告`;
-   }catch(e){console.warn("自結季度搜尋失敗",e);if(meta)meta.textContent="歷史自結資料讀取失敗";}
+     box.innerHTML=out.length ? out.map(card).join("") :
+       '<div class="card empty self-empty"><b>查無符合的自結公告</b><span>' +
+       (selected ? '試試全部日期，或調整股票名稱與代號。' : '請確認股票名稱或代號，或清除搜尋查看當日公告。') + '</span></div>';
+     if(meta)meta.textContent=`${selected || '最近有自結的季度'} · ${out.length} 筆`;
+   }catch(e){
+     if(token!==searchSerial || input.value.trim().toLowerCase()!==q) return;
+     console.warn("自結季度搜尋失敗",e);
+     if(meta)meta.textContent="歷史自結資料讀取失敗，請重新載入";
+     if(!box.querySelector('.self-report-card')){
+       box.dataset.quarterWritten="1";
+       box.innerHTML='<div class="card empty self-empty">目前無法查詢歷史自結資料。</div>';
+     }
+   }
  }
  function calendar() {
    const wrap=$("#selfReportDateFilter"),select=$("#selfReportDateSelect");
@@ -1753,10 +1733,10 @@ window.refreshQuarterlyReports =
      const dayKeys=['日','一','二','三','四','五','六'];
      widget.querySelector('.self-cal-week').innerHTML=dayKeys.map(x=>`<span>${x}</span>`).join('');
      function paint(){
-       const selected=select.value||'';widget.querySelector('.self-cal-trigger-date').textContent=(selected||'選擇日期');
+       const selected=select.value||'';widget.querySelector('.self-cal-trigger-date').textContent=(selected||'全部日期');trigger.setAttribute('aria-label','公告日期，'+(selected||'全部日期'));
        const [y,m]=cursor.split('-').map(Number);widget.querySelector('.self-cal-month').textContent=`${y} 年 ${m} 月`;
        const first=new Date(y,m-1,1).getDay(),days=new Date(y,m,0).getDate();
-       const available=new Set([...select.options].map(o=>o.value));
+       const available=new Set([...select.options].filter(o=>o.dataset.hasReport).map(o=>o.value));
        const today=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Taipei'});
        let html='';for(let i=0;i<first;i++)html+='<span class="self-cal-blank"></span>';
        for(let d=1;d<=days;d++){
@@ -1788,15 +1768,16 @@ window.refreshQuarterlyReports =
      widget.querySelector('.self-cal-today').onclick=()=>choose(new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Taipei'}));
      widget.querySelector('.self-cal-reset').onclick=()=>choose('');
      widget.querySelector('.self-cal-close').onclick=close;
-     document.addEventListener('pointerdown',e=>{if(!widget.contains(e.target))close();});
-     document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+     // The widget persists between renders. Dismiss with keyboard or outside tap.
+     document.addEventListener('pointerdown',e=>{if(!pop.hidden && !widget.contains(e.target))close();});
+     document.addEventListener('keydown',e=>{if(!pop.hidden && e.key==='Escape'){close();trigger.focus();}});
      widget.sync=paint;paint();
    }
    if(window.__twSelfChosenDate!==undefined && select.value!==window.__twSelfChosenDate){if(window.__twSelfChosenDate){const v=window.__twSelfChosenDate;if(![...select.options].some(o=>o.value===v)){const opt=document.createElement('option');opt.value=v;opt.textContent=v;select.add(opt);}select.value=v;}else{select.value='';}}
    select.style.display='none';
    const widget=wrap.querySelector('#selfReportCalendarWidget');
    if(widget?.sync){
-     const signature=select.value+'|'+[...select.options].map(o=>o.value).join(',');
+     const signature=select.value+'|'+[...select.options].filter(o=>o.dataset.hasReport).map(o=>o.value).join(',');
      if(widget.dataset.syncSignature!==signature){widget.dataset.syncSignature=signature;widget.sync();}
    }
  }
@@ -1840,7 +1821,7 @@ window.refreshQuarterlyReports =
     if(!input||document.getElementById('earningsFinanceCalendar'))return;
     input.style.display='none';
     const wrap=document.createElement('div');wrap.id='earningsFinanceCalendar';wrap.className='self-cal';
-    wrap.innerHTML='<button type="button" class="self-cal-trigger"><span>選擇日期</span><span aria-hidden="true">▦</span></button><div class="self-cal-pop" hidden><div class="self-cal-head"><button type="button" class="self-cal-prev" aria-label="上個月">‹</button><button type="button" class="self-cal-month"></button><button type="button" class="self-cal-next" aria-label="下個月">›</button></div><div class="self-cal-month-pick" hidden></div><div class="self-cal-grid self-cal-week">'+['日','一','二','三','四','五','六'].map(x=>`<span>${x}</span>`).join('')+'</div><div class="self-cal-grid self-cal-days"></div><div class="self-cal-foot"><button type="button" class="self-cal-reset">清除</button><button type="button" class="self-cal-close">完成</button></div></div>';
+    wrap.innerHTML='<button type="button" class="self-cal-trigger"><span>選擇日期</span><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/></svg></button><div class="self-cal-pop" hidden><div class="self-cal-head"><button type="button" class="self-cal-prev" aria-label="上個月">‹</button><button type="button" class="self-cal-month"></button><button type="button" class="self-cal-next" aria-label="下個月">›</button></div><div class="self-cal-month-pick" hidden></div><div class="self-cal-grid self-cal-week">'+['日','一','二','三','四','五','六'].map(x=>`<span>${x}</span>`).join('')+'</div><div class="self-cal-grid self-cal-days"></div><div class="self-cal-foot"><button type="button" class="self-cal-reset">清除</button><button type="button" class="self-cal-close">完成</button></div></div>';
     input.insertAdjacentElement('afterend',wrap);
     const $=s=>wrap.querySelector(s),pop=$('.self-cal-pop'),trigger=$('.self-cal-trigger');
     let cursor=(input.value||new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Taipei'})).slice(0,7);
@@ -1848,10 +1829,12 @@ window.refreshQuarterlyReports =
       const [y,m]=cursor.split('-').map(Number),start=new Date(y,m-1,1).getDay(),total=new Date(y,m,0).getDate();
       $('.self-cal-month').textContent=`${y} 年 ${m} 月`;
       trigger.firstElementChild.textContent=input.value||'選擇日期';
+      trigger.setAttribute('aria-label','財報日期，'+(input.value||'選擇日期'));
+      trigger.setAttribute('aria-expanded',String(!pop.hidden));
       const today=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Taipei'});
       $('.self-cal-days').innerHTML='<span class="self-cal-blank"></span>'.repeat(start)+Array.from({length:total},(_,i)=>{
         const date=`${cursor}-${String(i+1).padStart(2,'0')}`;
-        return `<button type="button" class="self-cal-day ${date===input.value?'is-selected':''} ${date===today?'is-today':''}" data-date="${date}">${i+1}${(window.__twReportAnnouncementDates||[]).includes(date)?'<i aria-label="有財報公告"></i>':''}</button>`;
+        return `<button type="button" class="self-cal-day ${date===input.value?'is-selected':''} ${date===today?'is-today':''}" data-date="${date}" aria-label="${date}" aria-pressed="${date===input.value}">${i+1}${(window.__twReportAnnouncementDates||[]).includes(date)?'<i aria-label="有財報公告"></i>':''}</button>`;
       }).join('');
     }
     function close(){pop.hidden=true;trigger.setAttribute('aria-expanded','false');}
@@ -1868,7 +1851,7 @@ window.refreshQuarterlyReports =
     $('.self-cal-reset').onclick=()=>{input.value='';input.dispatchEvent(new Event('change',{bubbles:true}));paint();close();};
     $('.self-cal-close').onclick=close;
     document.addEventListener('pointerdown',e=>{if(!wrap.contains(e.target))close();});
-    document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+    document.addEventListener('keydown',e=>{if(!pop.hidden && e.key==='Escape'){close();trigger.focus();}});
     document.addEventListener('tw-report-dates-updated',paint);
     input.addEventListener('earnings-calendar-sync',paint);
     new MutationObserver(paint).observe(input,{attributes:true,attributeFilter:['value']});

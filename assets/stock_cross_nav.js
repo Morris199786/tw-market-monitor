@@ -59,6 +59,14 @@ async function navigate(kind,code,name){
   if(target===source.page)history.pushState({twPage:target},'',oldURL);
   const destinationId='stock-nav-'+(++sequence);
   const promise=destination(kind,code);
+  // Returning between these two views must consume the entry the page
+  // router just pushed, otherwise the next Back lands on the same view.
+  const betweenViews=(source.page==='etfFlow'&&target==='selfReports') ||
+    (source.page==='selfReports'&&target==='etfFlow');
+  if(betweenViews && history.state?.twPreviousPage===source.page &&
+     history.state.twPage===target && history.state.stockNavEntry!==from){
+    backStack.at(-1).browserEntry=true;
+  }
   history.replaceState({...history.state,stockNavEntry:destinationId,stockNavContext:context},'');
   notice(context,'正在載入…');await promise;if(thisToken!==token)return;
   snapshots.set(destinationId,pageState());notice(context);mount();

@@ -28,7 +28,9 @@
     btn.type = 'button';
     btn.className = 'earnings-mode';
     btn.id = 'srForecastTab';
-    btn.textContent = '盤後可能公布自結';
+    btn.textContent = '盤後預測';
+    btn.setAttribute('aria-label', '盤後預測，可能公布自結的公司');
+    btn.setAttribute('aria-pressed', 'false');
 
     const upcoming = tabs.querySelector(
       '[data-earnings-mode="upcoming"]'
@@ -46,28 +48,18 @@
       <div class="sr-forecast-head">
         <div>
           <h2>盤後可能公布自結</h2>
-          <p>
-            注意交易觸發型自結｜
-            上市、上櫃分別預測｜
-            上市、上櫃各 0～10 檔
-          </p>
+          <span id="srForecastDate"></span>
         </div>
-
-        <span id="srForecastDate">尚未更新</span>
+        <p>僅預測因注意交易而公布自結的公司，上市、上櫃各選 0 至 10 檔。</p>
       </div>
-
-      <div
-        id="srForecastStatus"
-        class="earnings-status">
-      </div>
+      <div id="srForecastStatus" class="earnings-status" role="status"></div>
 
       <div id="srForecastPicks"></div>
 
       <details class="sr-forecast-history">
 
         <summary>
-          正式預測績效（10/21 起）
-          <small>點擊展開</small>
+          正式預測績效<small>自 2026/10/21 起</small>
         </summary>
 
         <div id="srForecastMetrics"></div>
@@ -108,9 +100,12 @@
 
     btn.addEventListener('click', () => {
       active = true;
+      page.dataset.earningsView = 'forecast';
+      earningsStamp('forecast');
 
       tabs.querySelectorAll('.earnings-mode').forEach(x => {
         x.classList.toggle('active', x === btn);
+        x.setAttribute('aria-pressed', String(x === btn));
       });
 
       const q = $('#quarterlyEarningsPanel');
@@ -149,21 +144,29 @@
       render();
     });
 
-    tabs.querySelectorAll(
-      '[data-earnings-mode]'
-    ).forEach(x => {
-      x.addEventListener('click', () => {
-        active = false;
+    const reload = $('#earningsReload');
+    reload?.addEventListener('click', async (e) => {
+      if (!active) return;
+      e.stopImmediatePropagation();
+      reload.disabled = true;
+      reload.setAttribute('aria-busy', 'true');
+      try { await render(true); }
+      finally {
+        reload.disabled = false;
+        reload.removeAttribute('aria-busy');
+      }
+    }, true);
 
-        btn.classList.remove('active');
-
-        panel.hidden = true;
-        panel.style.display = 'none';
-      });
+    page.addEventListener('tw-earnings-mode', () => {
+      active = false;
+      btn.classList.remove('active');
+      btn.setAttribute('aria-pressed', 'false');
+      panel.hidden = true;
+      panel.style.display = 'none';
     });
   }
 
-  async function render() {
+  async function render(force = false) {
     if (!active) return;
 
     const status = $('#srForecastStatus');
@@ -173,7 +176,8 @@
     if (!status || !picks || !metrics) return;
 
     try {
-      if (!data || Date.now() - lastFetch > 60000) {
+      if (force || !data || Date.now() - lastFetch > 60000) {
+        if (!data) status.textContent = '讀取預測中…';
         const r = await fetch(
           './data/self_report_forecast.json?v=' + Date.now(),
           {
@@ -200,15 +204,8 @@
         ? data.picks
         : [];
 
-      status.textContent =
-        '資料更新：' +
-        (data.updated_at || '尚未更新') +
-        '｜' +
-        (
-          data.prediction_date
-            ? '推薦 ' + a.length + ' 檔'
-            : '尚未設定自動排程'
-        );
+      earningsStamp('forecast', data.updated_at || '');
+      status.textContent = data.prediction_date ? '預測名單 · ' + a.length + ' 檔' : '尚未設定自動排程';
 
       if (!data.prediction_date) {
         picks.innerHTML = `
@@ -221,8 +218,7 @@
       } else if (!a.length) {
         picks.innerHTML = `
           <div class="earnings-empty">
-            本次符合條件 0 檔，
-            不強制湊滿10檔。
+            本次沒有符合條件的公司。
           </div>
         `;
       } else {
@@ -323,7 +319,9 @@
       `;
 
     } catch (e) {
-      status.textContent = '資料讀取失敗';
+      earningsStamp('forecast', '', '讀取失敗，請重新載入');
+      status.textContent = '';
+      metrics.replaceChildren();
 
       picks.innerHTML = `
         <div class="earnings-empty">

@@ -1,0 +1,323 @@
+/* Active ETF: scoped presentation for all four views. */
+html #etfFlow.page {
+  --ef-ink:var(--mv-ink);
+  --ef-muted:var(--mv-muted);
+  --ef-border:var(--mv-line);
+  --ef-surface:var(--mv-card);
+  --ef-selected:var(--mv-main);
+  --ef-selected-text:#fff;
+  --ef-soft:var(--mv-soft);
+  --ef-up:#b92238;
+  --ef-down:#007150;
+  --ef-up-bg:#fff0f2;
+  --ef-down-bg:#e7f7f1;
+  --ef-up-mark:#df4858;
+  --ef-down-mark:#10a278;
+}
+html[data-theme=dark] #etfFlow.page {
+  --ef-up:#ff9da9;
+  --ef-down:#71e2bf;
+  --ef-up-bg:#402637;
+  --ef-down-bg:#14392f;
+  --ef-up-mark:#f97f90;
+  --ef-down-mark:#43cdaa;
+}
+#etfFlow.page :is(.ef-card,.ef-buy-top,.ef-fund-summary) {
+  background:var(--mv-card);
+  border:1px solid var(--mv-line);
+  border-radius:15px;
+  margin:0 0 14px;
+  padding:16px;
+  min-width:0;
+  box-shadow:var(--mv-shadow);
+}
+#etfFlow.page .ef-card-heading {display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:7px}
+#etfFlow.page .ef-card-heading h3 {margin:0;min-width:0;flex:1;font-size:17px;font-weight:750;color:var(--mv-ink)}
+#etfFlow.page :is(.ef-method-note,.ef-asof) {font-size:12px;line-height:1.55;color:var(--mv-muted);margin:0}
+#etfFlow.page summary {cursor:pointer}
+#etfFlow.page :is(.ef-method-note,.ef-asof) summary {list-style:none}
+#etfFlow.page :is(.ef-method-note,.ef-asof) summary::-webkit-details-marker {display:none}
+#etfFlow.page .ef-asof summary {display:inline;vertical-align:middle;line-height:1.6}
+#etfFlow.page .ef-asof summary::after {content:"";display:inline-block;vertical-align:3px;width:6px;height:6px;margin-left:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+#etfFlow.page .ef-asof[open] summary::after {transform:rotate(225deg);vertical-align:0}
+#etfFlow.page .ef-asof[open] div {margin-top:3px}
+#etfFlow.page .ef-card-heading .ef-method-note>summary {display:grid;place-items:center;min-width:38px;height:38px;font-size:18px;color:var(--mv-muted);margin:-2px 0}
+#etfFlow.page .ef-card-heading .ef-method-note[open] {flex:1 0 100%;border-top:1px solid var(--mv-line)}
+#etfFlow.page .ef-method-note p {margin:2px 0 5px;overflow-wrap:anywhere;white-space:normal}
+#etfFlow.page .ef-note {color:var(--mv-muted);font-size:13px;line-height:1.55;margin:7px 0 10px}
+#etfFlow.page .ef-negative {color:var(--ef-down)}
+#etfFlow.page .ef-positive {color:var(--ef-up)}
+#etfFlow.page .ef-link {color:var(--mv-blue);font-weight:650;overflow-wrap:anywhere}
+#etfFlow.page .ef-empty {background:var(--mv-soft);color:var(--mv-muted);margin:7px 0;padding:15px}
+#etfFlow.page .ef-warning {color:#754406}
+#etfFlow.page input,#etfFlow.page select {background:var(--mv-card);color:var(--mv-ink);font-size:16px;min-width:0}
+#etfFlow.page :is(input,select):focus-visible {outline:2px solid var(--mv-blue) !important;outline-offset:-2px !important}
+#etfFlow.page input::placeholder {color:var(--mv-muted);opacity:1}
+#etfFlow.page .ef-search {margin:0 0 10px;gap:7px}
+#etfFlow.page .ef-search input {height:44px;padding-right:38px;border-radius:10px}
+#etfFlow.page .ef-search label {color:var(--mv-muted);min-width:0}
+#etfFlow.page .ef-finder {
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr) auto;
+  align-items:center;
+  max-width:760px;
+  margin-bottom:7px;
+}
+#etfFlow.page .ef-scope {
+  position:relative;
+  display:flex;
+  flex-flow:row nowrap;
+  align-items:center;
+  justify-content:center;
+  gap:11px;
+  color:var(--mv-ink);
+  background:var(--mv-card);
+  border:1px solid var(--mv-line);
+  border-radius:10px;
+  min-height:44px;
+  font-size:15px;
+  font-weight:650;
+  padding:0 13px;
+}
+#etfFlow .ef-scope::after {content:"";width:6px;height:6px;border:solid var(--mv-muted);border-width:0 1.6px 1.6px 0;transform:rotate(45deg);margin-top:-3px}
+#etfFlow .ef-scope:focus-within {outline:2px solid var(--mv-blue)}
+#etfFlow #efRegion {position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;padding:0}
+#etfFlow .ef-finder .ef-input-wrap svg {position:absolute;left:12px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--mv-muted);pointer-events:none}
+#etfFlow .ef-finder input {padding-left:37px;font-weight:600}
+#etfFlow .ef-finder input::placeholder {font-size:14px;font-weight:400}
+#etfFlow .ef-search input::-webkit-calendar-picker-indicator {display:none !important}
+#etfFlow .ef-search .ef-clear-input {display:grid;place-items:center;height:38px;min-height:38px;width:36px;right:2px;padding:0;font-size:22px;font-weight:400}
+html body #etfFlow.page #efContent .ef-search>button[type=submit],#etfFlow.page .ef-stock-dates button {
+  padding:0 16px;
+  min-height:44px;
+  background:var(--mv-main) !important;
+  border:0;
+  border-radius:10px;
+  color:#fff !important;
+  font-weight:700;
+  font-size:15px;
+}
+#etfFlow.page .ef-quick-funds {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;max-width:760px;margin:0 0 12px}
+html body #etfFlow.page #efContent .ef-quick-funds button {
+  padding:4px 0;
+  min-height:36px;
+  font-size:clamp(12px,3.16vw,14px) !important;
+  color:var(--mv-muted);
+  background:transparent;
+  font-weight:600;
+  letter-spacing:-.02em;
+}
+html body #etfFlow.page #efContent .ef-quick-funds button:is(:hover,[aria-pressed=true]){
+  color:var(--mv-blue) !important;
+  background:var(--mv-tint) !important;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--mv-blue) 25%,transparent);
+  border-radius:8px;
+}
+#etfFlow.page .ef-fund-summary {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  border-radius:15px 15px 0 0;
+  border-bottom:0;
+  margin:0;
+  padding-bottom:12px;
+  box-shadow:none;
+}
+#etfFlow.page .ef-fund-summary h2 {font-size:20px;font-weight:750;line-height:1.45;letter-spacing:.01em;margin:0 0 4px;color:var(--mv-ink);overflow-wrap:anywhere}
+#etfFlow .ef-fund-summary h2 span {color:var(--mv-blue);margin-right:2px}
+#etfFlow .ef-fund-summary .ef-asof {font-size:13px}
+#etfFlow .ef-jumps {display:flex;gap:6px;flex:none}
+#etfFlow .ef-jumps button {color:var(--mv-blue);font-weight:650;line-height:1.4;border:0;background:var(--mv-soft);padding:6px 10px;border-radius:8px;min-height:36px;font-size:13px}
+#etfFlow .ef-jumps button svg {display:inline-block;width:14px;height:14px;color:inherit;vertical-align:-2px;margin-left:4px}
+#etfFlow #efMovements {border-radius:0 0 15px 15px;padding-top:11px}
+#etfFlow #efMovements .ef-card-heading {margin-bottom:6px}
+#etfFlow.page #efContent .ef-card .ef-buttons {display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:4px;padding:3px;background:var(--mv-soft);border-radius:10px;margin:6px 0 10px}
+#etfFlow.page #efContent .ef-card .ef-buttons button {
+  font-size:13px !important;
+  min-height:36px;
+  border-radius:8px;
+  color:var(--mv-muted) !important;
+  padding:5px 1px;
+  min-width:0;
+  white-space:normal;
+  line-height:1.3;
+  font-weight:600;
+}
+#etfFlow.page #efContent .ef-card .ef-buttons button[aria-pressed=true] {
+  background:var(--mv-card) !important;
+  color:var(--mv-blue) !important;
+  box-shadow:0 1px 4px #2138551a,0 0 0 1px var(--mv-line);
+  font-weight:750;
+}
+#etfFlow #efMovements .ef-windows {max-width:465px}
+#etfFlow .ef-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+#etfFlow .ef-side {--tone:var(--ef-up);--mark:var(--ef-up-mark);--shade:var(--ef-up-bg);min-width:0}
+#etfFlow .ef-side.ef-negative {--tone:var(--ef-down);--mark:var(--ef-down-mark);--shade:var(--ef-down-bg)}
+#etfFlow .ef-side h4 {display:flex;align-items:center;flex-wrap:wrap;gap:4px;background:var(--shade);color:var(--tone);padding:9px 10px;border-radius:9px;font-size:14px;line-height:1.35;margin:0}
+#etfFlow .ef-side h4>span {font-size:17px;line-height:1.1}
+#etfFlow .ef-side h4>b {margin-left:auto;font-size:13px;font-weight:650}
+#etfFlow .ef-pair .ef-change {
+  display:grid;
+  width:100%;
+  border:0;
+  border-radius:0;
+  background:none;
+  padding:13px 7px;
+  gap:3px 8px;
+  color:var(--mv-ink);
+  align-items:baseline;
+  text-align:right;
+  font-size:15px;
+  grid-template-columns:minmax(0,1fr) auto;
+  line-height:1.4;
+  border-bottom:1px solid var(--mv-line);
+}
+#etfFlow .ef-change:last-child {border-bottom:none;padding-bottom:5px}
+#etfFlow .ef-pair .ef-change:hover {background:var(--mv-soft);border-radius:9px}
+#etfFlow .ef-pair .ef-change b {white-space:normal;font-size:16px;overflow-wrap:anywhere}
+#etfFlow .ef-pair .ef-change small {color:var(--mv-muted);font-size:13px;font-weight:500}
+#etfFlow .ef-change .ef-identity {text-align:left;grid-row:span 2;align-self:center;color:var(--mv-blue);overflow-wrap:anywhere}
+#etfFlow .ef-change .ef-identity strong {font-size:16px}
+#etfFlow .ef-change .ef-identity small {display:block}
+#etfFlow .ef-size {grid-column:1/-1;display:block;margin-top:5px;background:var(--mv-soft);height:4px;border-radius:4px;overflow:hidden}
+#etfFlow .ef-size i {display:block;height:100%;background:var(--mark);border-radius:4px}
+#etfFlow .ef-side .ef-empty {color:var(--mv-muted);background:transparent;text-align:center;padding:18px 0;margin:0}
+#etfFlow.page .ef-pair b.ef-unpriced {color:var(--mv-muted);font-weight:500;font-size:13px}
+
+
+/* Stock view, rankings, chart controls and disclosure of incomplete snapshots. */
+#etfFlow.page .ef-buy-top {padding:8px 16px 10px}
+#etfFlow.page .ef-buy-top-head {gap:7px;color:var(--mv-ink);min-height:42px}
+#etfFlow.page .ef-buy-top-head strong {flex:1 1 120px;color:var(--mv-ink);line-height:1.35}
+#etfFlow.page .ef-buy-top-head .ef-buy-top-action {color:var(--mv-blue)}
+#etfFlow.page .ef-buy-top-desc {margin:0 0 7px;color:var(--mv-muted)}
+#etfFlow.page .ef-buy-top-item {gap:10px;color:var(--mv-ink);min-width:0;padding:8px 0}
+#etfFlow.page .ef-buy-top-item .ef-buy-top-rank {flex-basis:25px;border-radius:7px !important;background:var(--mv-soft) !important;font-weight:700}
+#etfFlow.page .ef-buy-top-item .ef-buy-top-rank-1 {color:var(--mv-blue) !important;background:var(--mv-tint) !important}
+#etfFlow.page .ef-buy-top-stock strong {color:var(--mv-blue);font-size:14px}
+#etfFlow.page .ef-buy-top-method summary {display:inline-flex;align-items:center;min-height:34px;color:var(--mv-blue);font-weight:600}
+#etfFlow.page .ef-buy-top-method summary::after {content:'＋';padding-left:4px}
+#etfFlow.page .ef-buy-top-method[open] summary::after {content:'－'}
+#etfFlow #efStockOverview {margin-top:12px}
+#etfFlow #efStockOverview .ef-stock-net {padding:12px;background:var(--mv-soft);border-radius:10px;margin:12px 0;font-size:13px}
+#etfFlow #efStockOverview .ef-stock-net>strong {font-size:23px}
+#etfFlow #efStockOverview .ef-stock-totals {gap:7px;padding-top:8px}
+#etfFlow #efStockOverview .ef-stock-totals strong {font-size:16px}
+#etfFlow.page .ef-stock-entry {border-color:var(--mv-line)}
+#etfFlow.page .ef-stock-dates {gap:5px}
+#etfFlow.page .ef-stock-dates input {font-size:16px;min-width:0;max-width:100%;padding-inline:4px}
+#etfFlow.page .ef-stock-dates button {padding:0 12px}
+#etfFlow.page .ef-rank-scope {display:flex;gap:10px;margin:0 0 10px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--mv-muted)}
+#etfFlow .ef-rank-scope small {margin-left:auto;font-size:12px}
+#etfFlow.page .ef-card .ef-table-scroll {border-radius:10px}
+#etfFlow.page .ef-table-scroll th {padding:11px 7px;background:var(--mv-soft);color:var(--mv-muted);font-size:13px}
+#etfFlow.page .ef-table-scroll td {padding:9px 7px;color:var(--mv-ink);font-size:14px;background:var(--mv-card)}
+#etfFlow.page .ef-table-scroll tbody tr:hover td {background:var(--mv-soft)}
+#etfFlow.page .ef-table-scroll td .ef-link {background:none;color:var(--mv-blue)}
+#etfFlow .ef-ranking-table table tr>:first-child {text-align:center;width:13%}
+#etfFlow .ef-ranking-table table tr>:last-child {width:28%}
+#etfFlow .ef-ranking-table td:nth-child(2) {text-align:left;white-space:normal}
+#etfFlow .ef-ranking-table th:nth-child(2) {text-align:left}
+#etfFlow .ef-ranking-table td:first-child {color:var(--mv-muted);font-weight:600}
+#etfFlow .ef-ranking-table tr:nth-child(-n+3) td:first-child {color:var(--mv-blue);font-weight:800}
+#etfFlow .ef-ranking-table .ef-ranking-fund {padding:0;gap:3px 9px;line-height:1.35}
+#etfFlow .ef-ranking-table .ef-ranking-fund strong {font-size:15px}
+#etfFlow .ef-ranking-table .ef-ranking-fund span {color:var(--mv-ink);font-weight:550;font-size:14px}
+#etfFlow .ef-ranking-table .ef-ranking-return {font-size:15px}
+#etfFlow.page .ef-chart svg {display:block;max-width:810px;margin:auto}
+#etfFlow.page .ef-chart svg text {font-size:18px !important}
+#etfFlow .ef-chart-selection strong {overflow-wrap:anywhere}
+#etfFlow.page .ef-chart-selection {gap:7px 14px;justify-content:space-between}
+#etfFlow.page .ef-history-summary,#etfFlow.page .ef-stats {border:1px solid var(--mv-line);background:var(--mv-soft);border-radius:10px}
+#etfFlow.page .ef-history-metric strong,#etfFlow.page .ef-stat strong {font-size:16px;line-height:1.3}
+#etfFlow.page #efContent .ef-range-buttons {grid-template-columns:repeat(6,minmax(0,1fr)) !important}
+#etfFlow #efMovements .ef-empty {grid-column:1/-1;text-align:center}
+#etfFlow #efStockSearch{margin-bottom:12px}
+@media (min-width:960px){
+  #etfFlow #efContent:has(>#efFundSearch){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:16px}
+  #etfFlow #efContent:has(>:where(#efFundSearch))>* {grid-column:1/-1}
+  #etfFlow #efContent #efFundSearch {grid-column:1;width:100%;margin:0 0 14px}
+  #etfFlow #efContent .ef-quick-funds {grid-column:2;width:100%;align-items:center;margin:0 0 14px}
+  #etfFlow.page #efContent #efNavFlow,#etfFlow.page #efContent #efStockHistoryAnchor {grid-column:auto}
+  #etfFlow #efMovements,#etfFlow .ef-fund-summary {padding-inline:22px}
+  #etfFlow .ef-pair {gap:32px}
+  #etfFlow #efMovements {display:grid;grid-template-columns:auto minmax(0,400px) minmax(0,1fr);gap:14px;align-items:center}
+  #etfFlow.page #efContent #efMovements>div,#etfFlow.page #efContent #efMovements>.ef-note {margin:0}
+  #etfFlow #efMovements .ef-pair {grid-column:1/-1}
+  #etfFlow #efMovements .ef-note {text-align:right}
+  #etfFlow #efMovements:has(details[open]) .ef-card-heading {grid-column:1/-1}
+  #etfFlow #efMovements:has(details[open]) .ef-windows {grid-column:1/3;width:100%}
+  #etfFlow.page .ef-buy-top-list {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+  #etfFlow.page .ef-buy-top-item {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:start;align-content:start;padding:12px;gap:9px;background:var(--mv-soft) !important;border-radius:10px !important;border:0 !important}
+  #etfFlow.page .ef-buy-top-item .ef-buy-top-lots {grid-column:2;max-width:none;text-align:left}
+  #etfFlow.page .ef-buy-top-stock {min-width:0}
+}
+@media (max-width:760px){
+  #etfFlow.page :is(.ef-card,.ef-buy-top,.ef-fund-summary){padding:13px;margin-bottom:12px}
+  #etfFlow.page .ef-buy-top {padding-block:6px}
+  #etfFlow.page .ef-fund-summary {display:block;margin:0;padding-bottom:10px}
+  #etfFlow.page .ef-fund-summary h2 {font-size:18px}
+  #etfFlow.page .ef-jumps {margin-top:10px;gap:7px}
+  #etfFlow.page .ef-jumps button {flex:1;min-width:0;padding-inline:1px}
+  #etfFlow #efMovements {padding-top:8px}
+  #etfFlow .ef-pair {gap:14px}
+  #etfFlow .ef-pair .ef-change {display:flex;align-items:flex-start;flex-direction:column;gap:2px;padding:11px 4px 10px;text-align:left}
+  #etfFlow .ef-pair .ef-change:last-child {padding-bottom:3px}
+  #etfFlow .ef-pair .ef-identity {align-self:stretch;display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 6px}
+  #etfFlow .ef-pair .ef-identity small {font-size:12px}
+  #etfFlow .ef-pair .ef-change b {font-size:16px}
+  #etfFlow .ef-pair .ef-size {width:100%}
+  #etfFlow.page .ef-ranking-table :is(th,td) {padding:9px 4px}
+  #etfFlow .ef-ranking-table .ef-ranking-fund {display:grid}
+  #etfFlow .ef-ranking-table .ef-ranking-fund span {font-size:13px;white-space:normal}
+  #etfFlow.page .ef-note {font-size:12px}
+  #etfFlow.page .ef-rank-scope{gap:7px}
+  #etfFlow.page .ef-chart-selection strong {font-size:15px}
+}
+@media(max-width:370px){
+  #etfFlow.page .ef-search {gap:5px}
+  #etfFlow.page .ef-scope {padding:0 8px;gap:6px}
+  html body #etfFlow.page #efContent .ef-search>button[type=submit]{padding:0 10px}
+  #etfFlow .ef-finder .ef-input-wrap svg {display:none}
+  #etfFlow .ef-finder input {padding-left:9px}
+  #etfFlow.page .ef-jumps button svg {display:none}
+  #etfFlow .ef-side h4 {padding:8px 5px;gap:3px;font-size:13px}
+  #etfFlow .ef-side h4>span {display:none}
+  #etfFlow .ef-pair {gap:10px}
+  #etfFlow .ef-pair .ef-change b {font-size:14px}
+  #etfFlow.page #efContent .ef-card .ef-buttons button {font-size:12px !important}
+  #etfFlow.page .mv-meta .ef-total {display:none}
+  #etfFlow.page #efContent .ef-card .ef-range-buttons {grid-template-columns:repeat(3,minmax(0,1fr)) !important;grid-auto-flow:row}
+  #etfFlow.page .ef-rank-scope>span {display:none}
+  #etfFlow .ef-ranking-table .ef-ranking-return {font-size:13px}
+  #etfFlow .ef-ranking-table table tr>:first-child {width:16%}
+  #etfFlow.page .ef-ranking-table th {white-space:normal}
+  #etfFlow .ef-stock-dates {grid-template-columns:1fr 1fr}
+  #etfFlow .ef-stock-dates button {grid-column:1/-1}
+}
+
+
+#etfFlow .ef-card .ef-stock-method summary {display:inline-flex;align-items:center;gap:6px;color:var(--mv-blue);font-weight:600;min-height:36px}
+#etfFlow .ef-card .ef-stock-method summary::after {content:"＋"}
+#etfFlow .ef-card .ef-stock-method[open] summary::after {content:"－"}
+#etfFlow .ef-stock-net>small, #etfFlow .ef-stock-net>span {font-size:13px}
+#etfFlow .ef-stock-day>summary .ef-stock-day-value {max-width:50%;overflow-wrap:anywhere}
+#etfFlow .ef-stock-entry-value strong {font-size:15px}
+#etfFlow .ef-card .ef-table-scroll {scrollbar-color:var(--mv-line) transparent}
+#etfFlow .ef-card .ef-table-scroll:focus-visible {outline:2px solid var(--mv-blue)}
+@media(min-width:960px) {
+ #etfFlow .ef-card .ef-range-buttons {max-width:670px}
+ #etfFlow .ef-rank-scope,#etfFlow .ef-stock-totals {max-width:780px}
+}
+@media(max-width:760px) {
+ #etfFlow.page #efContent .ef-card .ef-range-buttons button {font-size:12px !important}
+ #etfFlow.page .ef-chart svg text {font-size:20px !important}
+}
+
+#etfFlow.page .ef-stock-day small,
+#etfFlow.page .ef-stock-entry-detail dt {color:var(--mv-muted);opacity:1}
+#etfFlow.page .stock-cross-card .ef-card-heading {padding-right:105px;min-height:42px}
+#etfFlow.page .stock-cross-card .ef-card-heading h3 {overflow-wrap:anywhere}
+#etfFlow.page .ef-chart-selection label {max-width:100%;min-width:0}
+#etfFlow.page .ef-chart-selection select {flex-shrink:1}

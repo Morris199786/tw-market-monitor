@@ -1,0 +1,531 @@
+/* 財報追蹤。沿用已有的公告、來源和個股選單。 */
+#selfReports :is(#selfWeekTabs, #selfReportSearchMeta:empty, #selfStatus:empty) {
+  display: none !important;
+}
+#selfReports #earningsReload:disabled { opacity: .55; cursor: progress; }
+#selfReports :is(.self-report-search-card, #earningsCompanySearchWrap):not([hidden]) {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 10px !important;
+  margin: 0 !important;
+  padding: 13px !important;
+  border: 1px solid var(--mv-line) !important;
+  background: var(--mv-card) !important;
+  border-radius: 14px !important;
+  box-shadow: var(--mv-shadow);
+  overflow: visible;
+}
+#selfReports #selfReportDateFilter:not([hidden]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: stretch;
+  gap: 7px;
+  min-width: 0;
+}
+#selfReports :is(.self-report-search-wrap, .earnings-search-field) {
+  display: block;
+  position: relative;
+  min-width: 0;
+  width: 100% !important;
+}
+#selfReports :is(.self-report-search-wrap, .earnings-search-field)::before,
+#selfReports :is(.self-report-search-wrap, .earnings-search-field)::after {
+  content: "";
+  position: absolute;
+  left: 13px;
+  top: calc(50% - 9px);
+  width: 14px;
+  height: 14px;
+  border: 1.8px solid var(--mv-muted);
+  box-sizing: border-box;
+  border-radius: 50%;
+  pointer-events: none;
+}
+#selfReports :is(.self-report-search-wrap, .earnings-search-field)::after {
+  left: 24px;
+  top: calc(50% + 2px);
+  width: 7px;
+  height: 2px;
+  border: 0;
+  border-radius: 1px;
+  background: var(--mv-muted);
+  transform-origin: left center;
+  transform: rotate(45deg);
+}
+#selfReports.page :is(#selfReportSearchInput, #earningsCompanySearch) {
+  display: block;
+  appearance: none;
+  background: var(--mv-soft) !important;
+  border: 1px solid var(--mv-line) !important;
+  border-radius: 10px !important;
+  color: var(--mv-ink) !important;
+  -webkit-text-fill-color: var(--mv-ink) !important;
+  width: 100% !important;
+  min-height: 46px;
+  padding: 10px 52px 10px 39px !important;
+  line-height: 1.4;
+  font-size: 16px !important;
+  margin: 0;
+}
+#selfReports.page :is(#selfReportSearchInput, #earningsCompanySearch)::placeholder {
+  color: var(--mv-muted) !important;
+  -webkit-text-fill-color: var(--mv-muted) !important;
+  opacity: 1;
+}
+#selfReports #earningsCompanySearch::-webkit-search-cancel-button { display: none; }
+#selfReports :is(#selfReportSearchClear, #earningsCompanySearchClear) {
+  position: absolute !important;
+  top: 50% !important;
+  right: 4px !important;
+  transform: translateY(-50%) !important;
+  min-height: 38px;
+  min-width: 40px;
+  padding: 0 5px !important;
+  align-items: center;
+  justify-content: center;
+  background: var(--mv-soft) !important;
+  color: var(--mv-blue) !important;
+  border: 0 !important;
+  font-size: 13px !important;
+  font-weight: 650 !important;
+}
+#selfReports :is(#selfReportCalendarWidget, #earningsFinanceCalendar) {
+  display: block;
+  min-width: 0;
+  width: 100%;
+}
+#selfReports :is(#selfReportCalendarWidget, #earningsFinanceCalendar) .self-cal-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px !important;
+  width: 100%;
+  min-height: 44px !important;
+  min-width: 0;
+  padding: 8px 11px !important;
+  background: var(--mv-card);
+  border-radius: 10px;
+  border: 1px solid var(--mv-line);
+  color: var(--mv-ink);
+  font-size: 15px !important;
+  font-weight: 700;
+}
+#selfReports .self-cal-trigger :is(svg, [aria-hidden]) { color: var(--mv-blue); flex: none; }
+#selfReports :is(#selfReportCalendarWidget, #earningsFinanceCalendar) .self-cal-pop {
+  left: 0;
+  right: auto;
+  transform: none;
+  color: var(--mv-ink);
+  background: var(--mv-card);
+  border: 1px solid var(--mv-line);
+  border-radius: 14px;
+  padding: 12px;
+  width: min(330px, calc(100vw - 50px));
+}
+#selfReports :is(#selfReportCalendarWidget, #earningsFinanceCalendar) .self-cal-day {
+  padding: 0;
+  min-width: 0;
+}
+#selfReports :is(#selfReportCalendarWidget, #earningsFinanceCalendar) :is(.is-selected, .self-cal-close) {
+  background: var(--mv-main);
+  border-color: var(--mv-main);
+  color: white;
+}
+#selfReports :is(#selfReportDateFilter > button, .earnings-quick button) {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--mv-muted);
+  padding: 7px 12px;
+  min-height: 42px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: var(--mv-soft);
+  cursor: pointer;
+}
+#selfReports :is(#selfReportDateFilter > button, .earnings-quick button):is(:hover, .active, [aria-pressed=true]) {
+  color: var(--mv-blue);
+  background: var(--mv-tint);
+  border-color: color-mix(in srgb, var(--mv-blue) 22%, transparent);
+}
+#selfReports #selfReportSearchMeta:not(:empty) {
+  grid-column: 1 / -1;
+  display: block;
+  margin: 0 !important;
+  white-space: normal !important;
+  font-size: 13px !important;
+  color: var(--mv-muted);
+  opacity: 1 !important;
+}
+#selfReports #selfStatus:not([hidden]):not(:empty) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin: 10px 3px 13px;
+  font-size: 12px;
+  color: var(--mv-muted);
+}
+#selfReports #selfStatus span:last-child::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin: 0 7px 1px 0;
+  background: #10936d;
+}
+#selfReports #selfStatus.self-source-issue { color: var(--red); }
+#selfReports #selfStatus.self-source-issue span:last-child::before { background: currentColor; }
+
+/* 查無公告時可以前往最近三個有公告的日期。 */
+#selfReports #selfReportCards .self-empty,
+#selfReports .earnings-empty {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 9px;
+  min-height: 0;
+  padding: 22px 16px;
+  text-align: center;
+  background: var(--mv-card);
+  border-radius: 14px;
+  border: 1px solid var(--mv-line);
+  color: var(--mv-muted);
+  font-size: 14px;
+  line-height: 1.6;
+  box-shadow: var(--mv-shadow);
+}
+#selfReports #selfReportCards .self-empty b,
+#selfReports .earnings-empty b {
+  color: var(--mv-ink);
+  font-size: 16px;
+}
+#selfReports #selfReportCards .self-empty:has(.self-recent) { padding: 0; gap: 0; }
+#selfReports .self-empty-heading {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 10px;
+  color: var(--mv-blue);
+  background: var(--mv-tint);
+  border-radius: 13px 13px 0 0;
+  padding: 15px 16px;
+  text-align: left;
+}
+#selfReports .self-recent { padding: 14px 16px 4px; }
+#selfReports .self-recent h2 {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--mv-muted);
+  text-align: left;
+  margin: 0 0 4px;
+}
+#selfReports .self-recent button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  width: 100%;
+  align-items: center;
+  text-align: left;
+  padding: 14px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--mv-blue);
+  font-size: 15px;
+  gap: 9px;
+  cursor: pointer;
+}
+#selfReports .self-recent button + button { border-top: 1px solid var(--mv-line); }
+#selfReports .self-recent button:hover { background: var(--mv-soft); }
+#selfReports .self-recent time { font-weight: 750; }
+#selfReports .self-recent button span {
+  overflow-wrap: anywhere;
+  white-space: normal;
+  color: var(--mv-ink);
+  font-size: 14px;
+  line-height: 1.55;
+  font-weight: 500;
+  text-wrap: pretty;
+}
+#selfReports .self-recent strong { font-size: 13px; }
+#selfReports #selfReportCards .self-report-card {
+  border-radius: 14px;
+  border: 1px solid var(--mv-line);
+  background: var(--mv-card);
+  box-shadow: var(--mv-shadow);
+}
+#selfReports #selfReportCards .self-report-card .card-accent { display: none; }
+#selfReports #selfReportCards .self-report-card .eyebrow {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--mv-muted);
+  letter-spacing: normal;
+}
+/* 各分頁共用輸入元件和看板樣式。 */
+#selfReports #selfReportCards .self-report-card .metric-box {
+  background: var(--mv-soft) !important;
+  border: 1px solid var(--mv-line);
+  border-radius: 10px;
+  min-height: 0;
+  padding: 11px;
+}
+#selfReports .self-report-card .metric-box > small {
+  color: var(--mv-muted);
+  font-size: 12px;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+#selfReports .self-report-card .metric-box strong { color: var(--mv-ink); }
+#selfReports .self-report-card .metric-box > small b { font-size: 14px; }
+#selfReports .self-report-card .titleline > span { font-size: 13px; }
+#selfReports #quarterlyEarningsPanel #earningsCompanySearchWrap:not([hidden]) {
+  display: grid !important;
+  grid-template-columns: minmax(0,1fr) minmax(135px, 42%);
+  padding: 13px !important;
+  margin: 0 !important;
+  border-radius: 14px !important;
+  background: var(--mv-card) !important;
+}
+#selfReports #earningsFinanceCalendar .self-cal-pop { left: auto; right: 0; }
+#selfReports.page :is(#selfReportSearchInput, #earningsCompanySearch):placeholder-shown {
+  padding-right: 9px !important;
+}
+#selfReports #quarterlyEarningsPanel #earningsFilters {
+  margin: 9px 0 12px !important;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+#selfReports #earningsFilters .earnings-quick:not([hidden]) {
+  display: grid !important;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+  max-width: 520px;
+}
+#selfReports #earningsFilters .earnings-quick button { min-width: 0; padding: 6px 4px; }
+#selfReports #earningsFilters .earnings-quick button:not(:hover, .active) {
+  border-color: var(--mv-line);
+  background: var(--mv-card);
+}
+#selfReports #quarterlyEarningsPanel .earnings-view-toolbar {
+  margin: 0 1px 10px;
+  align-items: center;
+}
+#selfReports #quarterlyEarningsStatus {
+  font-size: 13px;
+  color: var(--mv-muted);
+  gap: 2px 9px;
+}
+#selfReports #quarterlyEarningsStatus b { font-size: 15px; color: var(--mv-ink); }
+#selfReports #earningsMetricOrder .emo-trigger {
+  min-height: 40px;
+  font-size: 13px;
+  border-color: var(--mv-line);
+  color: var(--mv-blue);
+  background: var(--mv-card);
+}
+#selfReports #quarterlyEarningsCards .earnings-lookup-row {
+  padding: 12px 15px;
+  background: var(--mv-card);
+  border: 1px solid var(--mv-line);
+  border-radius: 14px;
+}
+#selfReports #quarterlyEarningsCards .earnings-reconcile {
+  margin: 0;
+  padding: 0 14px;
+  background: var(--mv-card);
+  border-radius: 14px;
+  border: 1px solid var(--mv-line);
+}
+#selfReports #quarterlyEarningsCards .earnings-reconcile-summary {
+  min-height: 48px;
+  color: var(--mv-blue);
+  flex-wrap: wrap;
+  gap: 5px;
+}
+#selfReports #quarterlyEarningsCards .earnings-comparison-card {
+  background: var(--mv-card);
+  border-radius: 14px;
+  box-shadow: var(--mv-shadow);
+  min-width: 0;
+  margin: 0;
+}
+#selfReports .earnings-comparison-card :is(.ec-signal,.ec-footnote,.earnings-period) {
+  font-size: 12px;
+}
+#selfReports #quarterlyEarningsCards .ec-table th {
+  color: var(--mv-muted) !important;
+  font-size: 12px;
+}
+#selfReports #quarterlyEarningsCards .ec-table-wrap .ec-table thead small {
+  color: var(--mv-muted);
+  opacity: 1;
+  font-size: 11px;
+}
+#selfReports #quarterlyEarningsCards .ec-table .ec-previous {
+  color: var(--mv-muted);
+  font-size: 13px;
+}
+#selfReports #quarterlyEarningsCards .ec-table .ec-delta > span { font-size: 14px; }
+#selfReports #quarterlyEarningsCards .ec-table td > small { font-size: 11px; }
+#selfReports #quarterlyEarningsCards .ec-improved { color: var(--red); }
+#selfReports #quarterlyEarningsCards .ec-declined { color: var(--green); }
+#selfReports #quarterlyEarningsCards .ec-table thead th {
+  background: var(--mv-soft);
+  color: var(--mv-muted);
+}
+#selfReports #quarterlyEarningsCards .ec-table .broker-compact-source {
+  color: var(--mv-muted);
+}
+#selfReports #quarterlyEarningsCards .ec-table td.ec-current {
+  background: var(--mv-tint);
+  color: var(--mv-ink);
+}
+#selfReports #quarterlyEarningsCards .earnings-source > summary {
+  font-size: 13px;
+  min-height: 40px;
+  color: var(--mv-blue);
+  text-align: left;
+}
+#selfReports .earnings-empty span { text-wrap: pretty; }
+#selfReports #srForecastPanel .sr-forecast-head {
+  display: block;
+  margin: 18px 3px 12px;
+}
+#selfReports #srForecastPanel .sr-forecast-head > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+#selfReports #srForecastPanel .sr-forecast-head h2 {
+  color: var(--mv-ink);
+  font-size: 17px;
+  margin: 0;
+}
+#selfReports #srForecastPanel .sr-forecast-head p {
+  color: var(--mv-muted);
+  margin: 7px 0 0;
+  text-wrap: pretty;
+  font-size: 13px;
+}
+#selfReports #srForecastDate {
+  padding: 5px 9px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--mv-blue);
+  background: var(--mv-tint);
+  border: 0;
+}
+#selfReports #srForecastStatus {
+  margin: 14px 3px 8px;
+  color: var(--mv-ink);
+  font-weight: 650;
+  font-size: 14px;
+}
+#selfReports #srForecastPicks:not(:empty) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(340px,100%), 1fr));
+  gap: 1px;
+  background: var(--mv-line);
+  border-radius: 14px;
+  border: 1px solid var(--mv-line);
+  overflow: hidden;
+  box-shadow: var(--mv-shadow);
+}
+#selfReports #srForecastPicks .sr-forecast-pick {
+  background: var(--mv-card);
+  padding: 13px 15px !important;
+  margin: 0 !important;
+  border: 0;
+  border-radius: 0;
+}
+#selfReports #srForecastPicks .sr-forecast-pick span {
+  font-size: 13px;
+  min-width: 25px;
+  padding: 4px;
+  text-align: center;
+  font-weight: 700;
+  background: var(--mv-tint);
+  color: var(--mv-blue);
+  border-radius: 7px;
+}
+#selfReports #srForecastPicks .sr-forecast-pick strong { font-size: 16px; color: var(--mv-ink); }
+#selfReports #srForecastPicks .sr-forecast-pick small { font-size: 14px; margin-left: auto; }
+#selfReports #srForecastPanel .sr-forecast-history {
+  background: var(--mv-card);
+  border: 1px solid var(--mv-line);
+  margin-top: 14px;
+  padding: 0 14px;
+}
+#selfReports #srForecastPanel .sr-forecast-history summary {
+  padding: 16px 0;
+  font-size: 15px;
+  color: var(--mv-blue);
+}
+#selfReports #srForecastPanel .sr-forecast-scroll td {
+  color: var(--mv-ink);
+  background: var(--mv-card);
+}
+#selfReports #srForecastPanel .sr-forecast-scroll th {
+  background: var(--mv-soft);
+  color: var(--mv-muted);
+}
+@media (min-width: 760px) {
+  #selfReports :is(.self-report-search-card, #earningsCompanySearchWrap):not([hidden]) {
+    grid-template-columns: minmax(335px, 40%) minmax(0, 1fr);
+  }
+  #selfReports #quarterlyEarningsPanel #earningsCompanySearchWrap:not([hidden]) {
+    grid-template-columns: minmax(0,1fr) 220px;
+  }
+  #selfReports .self-empty:has(.self-recent) .self-recent button {
+    gap: 20px;
+  }
+  #selfReports .self-recent h2 { font-size: 16px; }
+  #selfReports .self-recent button span { font-size: 15px; }
+  #selfReports :is(#selfReportCards,#quarterlyEarningsCards):not([hidden]) {
+    display: grid;
+    gap: 14px;
+    align-items: start;
+    grid-template-columns: repeat(auto-fit,minmax(min(465px,100%),1fr));
+  }
+  #selfReports #selfReportCards:not([hidden]) {
+    grid-template-columns: repeat(auto-fit,minmax(min(355px,100%),1fr));
+  }
+  #selfReports #quarterlyEarningsCards :is(.earnings-reconcile, .earnings-load-more-wrap, .earnings-day) { grid-column: 1/-1; }
+}
+@media (max-width: 450px) {
+  #selfReports #quarterlyEarningsPanel #earningsCompanySearchWrap:not([hidden]) {
+    grid-template-columns: minmax(0,1fr) 139px;
+    padding: 11px !important;
+    gap: 7px !important;
+  }
+  #selfReports #quarterlyEarningsPanel #earningsFinanceCalendar .self-cal-trigger {
+    padding: 8px 9px !important;
+  }
+}
+@media (max-width: 374px) {
+  #selfReports :is(.self-report-search-card, #earningsCompanySearchWrap):not([hidden]) {
+    padding: 10px !important;
+  }
+  #selfReports #selfReportDateFilter:not([hidden]) { gap: 4px; }
+  #selfReports #selfReportDateFilter > button { font-size: 13px; padding: 6px 7px; }
+  #selfReports #selfReportCalendarWidget .self-cal-trigger { padding: 8px 7px !important; font-size: 14px !important; }
+  #selfReports .self-recent { padding: 12px 12px 3px; }
+  #selfReports .self-recent button { gap: 6px; }
+  #selfReports #quarterlyEarningsPanel #earningsCompanySearchWrap:not([hidden]) {
+    grid-template-columns: minmax(0,1fr);
+  }
+  #selfReports #quarterlyEarningsCards .earnings-comparison-card { padding: 10px; }
+  #selfReports #quarterlyEarningsCards .ec-table :is(th, td) { padding: 9px 3px; white-space: normal; }
+  #selfReports #selfReportCards .self-report-card { padding: 12px; }
+  #selfReports #selfReportCards .self-report-card .metric-box { padding: 8px; }
+  #selfReports #selfReportCards .self-report-card .metric-grid { gap: 6px !important; }
+}
+

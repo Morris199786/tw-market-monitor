@@ -1922,6 +1922,19 @@
     const date = params.get("date") || "";
     const time = params.get("time") || "";
 
+    // A direct visit has no notification target. Do not scroll to the first
+    // company if the user picks a different announcement date during startup.
+    if (requestedPage === "selfReports" && !ticker && !date && !time) return;
+    if (requestedPage === "selfReports" && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      // Open dated notifications on their actual day, including older links.
+      const day = new Date(date + "T00:00:00Z");
+      if (Number.isFinite(day.getTime()) && day.toISOString().slice(0,10) === date) {
+        document.getElementById("selfReports")?.dispatchEvent(
+          new CustomEvent("tw-self-date", {bubbles:true, detail:{date}})
+        );
+      }
+    }
+
     let tries = 0;
 
     const timer = setInterval(() => {

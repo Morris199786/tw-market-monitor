@@ -20,20 +20,29 @@
     const back = document.getElementById('backHomeBtn');
     if (!back || !head || nav?.parentNode !== head) return;
 
-    // Keep the original button above a stock dialog. It returns through StockCrossNav.
-    function dock() {
-      const overChart = document.getElementById('stockDetailModal')?.classList.contains('open');
-      if (smallScreen.matches && !overChart) {
-        if (back.parentElement !== head) {
-          head.insertBefore(back, nav);
-          for (const key of ['position', 'top', 'right', 'bottom', 'left']) {
-            back.style.removeProperty(key);
-          }
-        }
-      } else if (back.parentElement === head) {
-        document.body.appendChild(back);
+    // Keep both existing controls clear of ETF amounts and earnings tables.
+    // When leaving these views, return the controls to their original locations.
+    const actions = head.querySelector('.header-actions');
+    const views = document.querySelectorAll('#etfFlow, #selfReports');
+    function place(btn, target) {
+      if (!btn || !target || btn.parentElement === target) return;
+      if (target === document.body) {
+        target.appendChild(btn);
+        return;
+      }
+      target.insertBefore(btn, target === head ? nav : target.firstChild);
+      for (const key of ['position', 'top', 'right', 'bottom', 'left']) {
+        btn.style.removeProperty(key);
       }
     }
+    function dock() {
+      const overChart = document.getElementById('stockDetailModal')?.classList.contains('open');
+      const inView = !overChart && actions && [...views].some(view => view.classList.contains('active'));
+      place(document.getElementById('toTop'), inView ? actions : document.body);
+      place(back, smallScreen.matches && !overChart ? head : inView ? actions : document.body);
+    }
+    const onView = new MutationObserver(dock);
+    for (const view of views) onView.observe(view, {attributes:true, attributeFilter:['class']});
 
     function watchChart() {
       const chart = document.getElementById('stockDetailModal');
