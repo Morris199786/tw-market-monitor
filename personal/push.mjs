@@ -1,4 +1,4 @@
-import {flexMessage} from './flex.mjs';
+import {flexMessage,marketLabel,reboundStatus,reboundOrder} from './flex.mjs';
 import {isTradingDay,nextTradingDay} from './calendar.mjs';
 import {plan} from './engine.mjs';
 import {withHeldQuotes} from './held-quotes.mjs';
@@ -11,8 +11,24 @@ export function pushSession(slot,time){
 export function eligible(a,state,session){return !a.archived&&a.tracking==='manual'&&!!a.enabled&&!state.pending_close&&(!state.positions.length||state.last_close===session)&&(!state.last_close||state.last_close===session)}
 const n=x=>Math.round(x).toLocaleString('zh-TW');
 export function message(a,p,session,url){
- const rows=p.orders.map(x=>(x.side==='buy'?'買入':'賣出')+' '+x.ticker+' '+(x.name||'')+' '+(x.shares/1000).toLocaleString('zh-TW',{maximumFractionDigits:3})+'張｜'+(x.side==='sell'||a.mode==='margin'?'開盤價':Number.isFinite(x.limit_price)?'委託價 '+x.limit_price+'元':'委託價待確認'));
- return ['個人操作計畫｜'+session,a.label+'｜'+(a.mode==='cash'?'F-H2.5 現金':'融資 '+p.model_version), '訊號 '+p.signal_date+'｜風險 '+p.score.toFixed(2)+'｜目標 '+p.target.toFixed(2)+'%', '預估淨值 '+n(p.before.equity)+' 元',...(rows.length?rows:['今日無買賣']), '預估剩餘現金 '+n(p.projected.cash)+' 元','前日收盤估算；先確認賣出、可用資金及實際成交，不自動下單。',url].filter(Boolean).join('\n');
+ const r=reboundStatus(p);
+ const rows=p.orders.flatMap(x=>{
+  const etf=reboundOrder(x);
+  const price=etf?.price??(x.side==='sell'||a.mode==='margin'?'開盤價':Number.isFinite(x.limit_price)?'委託價 '+x.limit_price+'元':'委託價待確認');
+  const lot=(x.shares/1000).toLocaleString('zh-TW',{maximumFractionDigits:3});
+  const line=(x.side==='buy'?'買入':'賣出')+' '+x.ticker+' '+(x.name||'')+' '+(etf?.conditional?'最多 ':'')+lot+'張｜'+price;
+  return etf?[line,etf.title,etf.note]:[line];
+ });
+ const etfOrder=p.orders.some(o=>!!reboundOrder(o));
+ const held=(p.holds||[]).map(reboundOrder).find(Boolean);
+ return [
+  '個人操作計畫｜'+session,a.label+'｜'+(a.mode==='cash'?'F-H2.5 現金':'融資 '+p.model_version),
+  '訊號 '+p.signal_date+'｜風險 '+p.score.toFixed(2)+'｜目標 '+p.target.toFixed(2)+'%',
+  '大盤燈號 '+marketLabel(p)+'｜反彈訊號 '+r.label,
+  '預估淨值 '+n(p.before.equity)+' 元',...(rows.length?rows:['今日無買賣']),
+  ...(!etfOrder?[r.note,held?.title,held?.note]:[]),
+  '預估剩餘現金 '+n(p.projected.cash)+' 元','依前一日收盤估算。請先核對賣出成交及可用資金，系統不自動下單。',url
+ ].filter(Boolean).join('\n');
 }
 export async function daily(env,slot='morning',scheduledTime=Date.now()){
  if(env.ENABLE_PUSH!=='true')return {status:'disabled'};

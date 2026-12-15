@@ -1,3 +1,4 @@
+import {tradeInput} from './rebound-fills.mjs';
 import {initial,applyFill} from './ledger.mjs';
 import {costs,normalizeFill} from './costs.mjs';
 import {valuation,performanceFlow} from './accounting.mjs';
@@ -38,7 +39,7 @@ export function replay(target,history,evidence){
   for(const r of events.filter(r=>r.day===day)){
    const p=r.p;
    try{
-    if(trade(r)){const f=normalizeFill(state,p);const next=applyFill(state,f);state=appendEvent(state,next,day,{kind:'fill',id:r.id,fill:f});fills.push(f);}
+    if(trade(r)){const f=normalizeFill(state,p);const next=applyFill(state,f,fills,true);state=appendEvent(state,next,day,{kind:'fill',id:r.id,fill:f});fills.push(f);}
     else if(r.kind==='deposit'||r.kind==='withdraw')state=appendEvent(state,performanceFlow(state,p.amount),day,{kind:'flow',amount:p.amount});
     else if(r.kind==='corporate_action')state=appendEvent(state,receiveDividend(state,p.claimId,p.amount,day),day,{kind:'dividend',claimId:p.claimId,amount:p.amount});
     else if(p.phase==='cost_settings')state=appendEvent(state,{...state,costs:costs(p.after),revision:state.revision+1},day,{kind:'costs',costs:p.after});
@@ -46,7 +47,7 @@ export function replay(target,history,evidence){
   }
   if(history.closes.has(day)){
    const proof=evidence.get(day);if(!proof)throw Error('缺少官方歷史收盤資料 '+day);
-   try{state=closeConfirmed({...state,pending_close:{session:day,confirmed:true,terms:history.closes.get(day).terms||[]}},proof,fills)}catch(e){throw Error(day+'：'+e.message)}
+   try{state=closeConfirmed({...state,pending_close:{session:day,confirmed:true,terms:history.closes.get(day).terms||[]}},{...proof,rebound_signal:history.closes.get(day).rebound_signal??proof.rebound_signal},fills)}catch(e){throw Error(day+'：'+e.message)}
   }
  }
  return state;
@@ -69,7 +70,11 @@ export function historicalChange(target,history,evidence,change){
   if(!['buy','sell'].includes(fill.side)||fill.session!==session||!/^\d{4,6}$/.test(fill.ticker)||!Number.isSafeInteger(fill.shares)||fill.shares<=0||!Number.isFinite(fill.price)||fill.price<=0)throw Error('成交資料不正確');
   if(old&&(old.p.ticker!==fill.ticker||old.p.side!==fill.side))throw Error('修改僅限原股票及方向');
   const all=[...history.events.values()];const historicCost=old?.p.costs||all.filter(r=>r.day<=session&&r.p.phase==='cost_settings').at(-1)?.p.after||all.find(r=>r.p.phase==='cost_settings')?.p.before||all.find(trade)?.p.costs||target.costs;
-  after=normalizeFill({...target,costs:historicCost},{...fill,source:old?old.p.source:'manual_'+fill.side,tactical:old?.p.tactical===true});
+  const position=fill.ticker==='0050'&&fill.side==='sell'
+   ?all.filter(r=>r.kind==='buy'&&r.day<=session&&r.p.ticker==='0050')
+     .sort((a,b)=>a.day.localeCompare(b.day)).at(-1)?.p:null;
+  const input=tradeInput({...fill,source:'manual_'+fill.side},{original:old?.p,position});
+  after=normalizeFill({...target,costs:historicCost},input);
   nextHistory.events.set(targetId||requestId,{...(old||{id:requestId}),kind:fill.side,day:session,p:after});
  }else nextHistory.events.delete(targetId);
  const rebuilt=replay(target,nextHistory,evidence);

@@ -19,6 +19,22 @@ export function validateSignal(s,execution){
   for(const [k,v] of Object.entries(s.margin_stocks))if(!/^\d{4,6}$/.test(k)||!Number.isFinite(v.close)||v.close<=0||typeof v.eligible!=='boolean'||(v.eligible&&(!Number.isFinite(v.score)||typeof v.vc_eligible!=='boolean')))throw Error('invalid D500 quote');
  }
  if(s.holding_rank_version==='R-full-v1')for(const group of [s.stocks,s.margin_stocks||{}])for(const v of Object.values(group))if(v.valid===true&&(!Number.isFinite(v.hold_score)||v.hold_score<0||v.hold_score>100))throw Error('full holding score incomplete');
+ // Pre-rollout snapshots have neither field. New ones carry a separately dated
+ // ETF quote, never an extra member of either stock selection pool.
+ if('rebound' in s || 'etf0050' in s){
+  const r=s.rebound,q=s.etf0050;
+  const positive=n=>Number.isFinite(n)&&n>0;
+  if(!r||r.date!==s.date||!['confirm','active','warning','failed','watch','unknown'].includes(r.state)||
+     ![0,1,2,3].includes(r.level)||!positive(r.close)||s.stocks['0050']||s.margin_stocks?.['0050'])throw Error('invalid dated rebound');
+  if(['confirm','active','warning','failed'].includes(r.state)){
+   if(!positive(r.low)||!iso(r.lowDate)||!iso(r.episode)||r.lowDate>=r.episode||r.episode>s.date||
+      !Number.isInteger(r.day)||r.day<0||r.day>20||(r.state==='confirm')!==(r.episode===s.date)||
+      (r.day===0)!==(r.episode===s.date)||(r.state==='failed')!==(r.close<r.low))throw Error('invalid rebound episode');
+   if(r.state==='confirm'&&(r.level===3||r.close<r.low*1.03-1e-7||r.close>r.low*1.05+1e-7))throw Error('invalid rebound confirmation');
+  }
+  if(q!==null&&(!q||q.date!==s.date||!positive(q.close)||!q.name||!positive(q.previousClose)||!positive(q.reference)||
+     q.corporateAction!==(Math.abs(q.reference-q.previousClose)>Math.max(.011,q.previousClose*.00001))))throw Error('invalid 0050 quote');
+ }
  return true;
 }
 export async function internal(req,env){

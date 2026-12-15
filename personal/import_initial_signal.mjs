@@ -28,6 +28,14 @@ const rows=(await query('SELECT session,execution_session,payload FROM signals W
 if(rows.length!==1||rows[0].session!==signal.date||rows[0].execution_session!==execution)throw Error('Immutable signal conflict');
 if(rows[0].payload!==payload){
  const stored=JSON.parse(rows[0].payload),legacy=structuredClone(signal);
+ // Re-running the release on an already imported date must not rewrite
+ // a snapshot or recreate an order. Only the two new fields are exempt.
+ const {rebound,etf0050,...withoutOverlay}=signal;
+ if(rebound && !('rebound' in stored) && !('etf0050' in stored) &&
+    JSON.stringify(withoutOverlay)===rows[0].payload){
+  console.log('PRESERVED_PRE_ROLLOUT_SIGNAL',signal.date,execution);
+  process.exit(0);
+ }
  delete legacy.margin_model;
  for(const v of Object.values(legacy.stocks))delete v.vc_eligible;
  if(JSON.stringify(stored)===JSON.stringify(legacy)){

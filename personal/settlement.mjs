@@ -1,3 +1,4 @@
+import {reboundTrigger} from './engine.mjs';
 import {effectiveFills} from './day-edit.mjs';
 import {prepareCorporateClose} from './corporate.mjs';
 import {settleClose,valuation} from './accounting.mjs';
@@ -26,7 +27,25 @@ export function closeConfirmed(state,evidence,fills){
  if(state.last_close&&(nextTradingDay(state.last_close)!==p.session||evidence.previousSession!==state.last_close))throw Error('missing historical close');
  const prepared=prepareCorporateClose(state,fills,evidence,p.terms);
  const a=settleClose(prepared.account,p.session,prepared.quotes,{session:p.session,previousSession:state.last_close,complete:true,fillsReconciled:true,taiex:evidence.taiex,previousTaiex:evidence.previousTaiex});
+ // Full exits are sticky even when a planned sale never filled or filled
+ // only in part. A liquidity trim alone is not an exit.
+ const etf=a.positions.find(x=>x.ticker==='0050'&&x.rebound===true);
+ if(etf&&!etf.rebound_exit){
+  const signal=evidence.rebound_signal;
+  if(signal?.date!==p.session||signal.rebound?.date!==p.session||
+     !Array.isArray(signal.scores)||signal.score_dates?.at(-1)!==p.session)
+   throw Error('缺少當日 0050 反彈與大盤訊號');
+  const reason=reboundTrigger(etf,signal);
+  if(reason)etf.rebound_exit=reason;
+ }
  delete a.pending_close;delete a.editDay;return a;
+}
+// Freeze the market inputs used to latch an exit alongside this close.
+export async function settlementSignal(db,session){
+ const row=await db.prepare('SELECT payload FROM signals WHERE session=?').bind(session).first();
+ if(!row)return null;
+ const {date,scores,score_dates,rebound}=JSON.parse(row.payload);
+ return {date,scores,score_dates,rebound};
 }
 export async function processPending(db,a){
  const state=JSON.parse(a.state),p=state.pending_close;
@@ -34,12 +53,17 @@ export async function processPending(db,a){
  const row=await db.prepare('SELECT payload FROM close_evidence WHERE session=?').bind(p.session).first();
  if(!row)return {status:'waiting'};
  const fills=await effectiveFills(db,a.id,p.session);
+ const evidence=JSON.parse(row.payload);
+ if(state.positions.some(x=>x.ticker==='0050'&&x.rebound===true&&!x.rebound_exit)){
+  evidence.rebound_signal=await settlementSignal(db,p.session);
+  if(!evidence.rebound_signal)return {status:'waiting'};
+ }
  let next;
- try{next=closeConfirmed(state,JSON.parse(row.payload),fills)}catch(e){return {status:'blocked',reason:e.message}}
+ try{next=closeConfirmed(state,evidence,fills)}catch(e){return {status:'blocked',reason:e.message}}
  const id=crypto.randomUUID();
  const before=structuredClone(state);delete before.pending_close;
  const r=await db.batch([
- db.prepare("INSERT INTO ledger(id,account_id,kind,payload,revision) SELECT ?,id,'reconcile',?,? FROM accounts WHERE id=? AND revision=?").bind(id,JSON.stringify({session:p.session,phase:'settled',confirmed:true,terms:p.terms,valuation:valuation(next),beforeClose:before}),next.revision,a.id,a.revision),
+ db.prepare("INSERT INTO ledger(id,account_id,kind,payload,revision) SELECT ?,id,'reconcile',?,? FROM accounts WHERE id=? AND revision=?").bind(id,JSON.stringify({session:p.session,phase:'settled',confirmed:true,terms:p.terms,rebound_signal:evidence.rebound_signal,valuation:valuation(next),beforeClose:before}),next.revision,a.id,a.revision),
  db.prepare('UPDATE accounts SET state=?,revision=? WHERE id=? AND revision=? AND EXISTS(SELECT 1 FROM ledger WHERE id=? AND account_id=?)').bind(JSON.stringify(next),next.revision,a.id,a.revision,id,a.id)]);
  return {status:r.every(x=>x.meta.changes===1)?'settled':'changed'};
 }

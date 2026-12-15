@@ -1,3 +1,4 @@
+import {tradeInput} from './rebound-fills.mjs';
 import {effectiveEvents,historicalChange,withinWeek} from './historical-replay.mjs';
 import {legacyBeforeClose} from './legacy-reopen.mjs';
 import {verifiedOpening} from './opening.mjs';
@@ -6,7 +7,7 @@ import {flexMessage} from './flex.mjs';
 import {appendEvent,revise,effectiveLedger,effectiveFills} from './day-edit.mjs';
 import {costs,normalizeFill} from './costs.mjs';
 import {receiveDividend} from './corporate.mjs';
-import {taipeiClock,reportingSession,confirmClose,processPending} from './settlement.mjs';
+import {taipeiClock,reportingSession,confirmClose,processPending,settlementSignal} from './settlement.mjs';
 import {remainingOrders,validatePlannedFill} from './progress.mjs';
 import {isTradingDay,nextTradingDay} from './calendar.mjs';
 import {plan} from './engine.mjs';
@@ -140,7 +141,7 @@ export async function handle(req,env){
    return json({price:price?.price??null,session,source:price?.source??null});
   }
   if(action==='names'&&m==='GET'){
-   const sig=await db.prepare('SELECT payload FROM signals ORDER BY session DESC LIMIT 1').first();const v=sig?JSON.parse(sig.payload):{};const stocks={...(v.stocks||{}),...(v.margin_stocks||{})};return json(Object.fromEntries(Object.entries(stocks).map(([k,v])=>[k,v.name||k])));
+   const sig=await db.prepare('SELECT payload FROM signals ORDER BY session DESC LIMIT 1').first();const v=sig?JSON.parse(sig.payload):{};const stocks={...(v.stocks||{}),...(v.margin_stocks||{}),'0050':{name:v.etf0050?.name||'元大台灣50'}};return json(Object.fromEntries(Object.entries(stocks).map(([k,v])=>[k,v.name||k])));
   }
   if(action==='intraday-notifications'&&m==='GET'){
    const row=await db.prepare('SELECT enabled FROM intraday_preferences WHERE account_id=?').bind(id).first();
@@ -174,7 +175,16 @@ export async function handle(req,env){
    const history=effectiveEvents(rows),evidence=new Map();
    for(const day of history.closes.keys()){
     const row=await db.prepare('SELECT payload FROM close_evidence WHERE session=?').bind(day).first();
-    if(row)evidence.set(day,JSON.parse(row.payload));
+    if(row){
+     const proof=JSON.parse(row.payload);
+     // Deleting an ETF sale can extend a holding beyond old snapshots.
+     const qty=[...history.events.values()].reduce((n,r)=>r.day<=day&&r.p.rebound===true?
+      n+(r.kind==='buy'?r.p.shares:-r.p.shares):n,0);
+     if((qty>0||b.targetId&&history.events.get(b.targetId)?.p.ticker==='0050'&&day>=b.session)&&
+        !history.closes.get(day).rebound_signal)
+      proof.rebound_signal=await settlementSignal(db,day);
+     evidence.set(day,proof);
+    }
    }
    let result;
    try{result=historicalChange(state,history,evidence,{...b,today:today(),reportSession:reportingSession(taipeiClock())||today()})}catch(e){throw fail(e.message,409)}
@@ -264,20 +274,36 @@ export async function handle(req,env){
     if(state.last_close&&state.last_close>=session)throw fail('今日已結算，不可再新增成交',409);
     if(b.fill?.session!==session||!isTradingDay(session))throw fail('僅能回報當日交易日實際成交');
     const frozen=await db.prepare('SELECT id,payload FROM plans WHERE account_id=? AND execution_session=? ORDER BY revision DESC LIMIT 1').bind(id,session).first();
+    try{
+    if(typeof b.fill.ticker!=='string')throw fail('股票代號格式不正確');
     if(b.fill.source==='manual_buy'){
      if(b.fill.side!=='buy'||a.tracking!=='manual'||!/^\d{4,6}$/.test(b.fill.ticker)||!Number.isSafeInteger(b.fill.shares)||b.fill.shares<=0)throw fail('自主買入資料不正確',409);
-     b.fill=normalizeFill(state,{...b.fill,tactical:false});planId=null;
+     const position=state.positions.find(p=>p.ticker===b.fill.ticker);
+     b.fill=normalizeFill(state,tradeInput(b.fill,{position}));planId=null;
     }else if(b.fill.source==='manual_sell'){
      if(b.fill.side!=='sell'||a.tracking!=='manual'||!state.positions.some(p=>p.ticker===b.fill.ticker&&p.shares>=b.fill.shares)||!Number.isSafeInteger(b.fill.shares)||b.fill.shares<=0)throw fail('自主賣出須為實際持股且不得超賣',409);
-     b.fill=normalizeFill(state,{...b.fill,tactical:false});planId=null;
+     const position=state.positions.find(p=>p.ticker===b.fill.ticker);
+     b.fill=normalizeFill(state,tradeInput(b.fill,{position}));planId=null;
     }else{
     if(!frozen)throw fail('請先取得並鎖定當日交易計畫，再回報實際成交',409);
-    try{validatePlannedFill(JSON.parse(frozen.payload),await fillsFor(db,id,session),b.fill)}catch(e){throw fail(e.message,409)}
-    const planned=JSON.parse(frozen.payload).orders.find(o=>o.ticker===b.fill.ticker&&o.side===b.fill.side);
-    b.fill=normalizeFill(state,{...b.fill,tactical:b.fill.side==='buy'&&planned?.tactical===true});planId=frozen.id;
+    const current=JSON.parse(frozen.payload);
+    const order=current.orders.find(o=>o.ticker===b.fill.ticker&&o.side===b.fill.side);
+    b.fill=normalizeFill(state,tradeInput(b.fill,{order}));
+    validatePlannedFill(current,await fillsFor(db,id,session),b.fill);
+    if(b.fill.rebound===true&&b.fill.side==='buy'){
+     const evidence=await db.prepare('SELECT payload FROM close_evidence WHERE session=?').bind(session).first();
+     const official=evidence&&JSON.parse(evidence.payload).taiexOpen;
+     if(Number.isFinite(official)&&official>0&&Math.abs(b.fill.index_open-official)>.005)
+      throw fail('開盤點位與官方加權指數資料不一致，請核對',409);
     }
+    planId=frozen.id;
+    }
+    }catch(e){throw fail(e.message,409)}
    }
-   let next=action==='dividend'?receiveDividend(state,b.claimId,b.amount,session||today()):['reconcile','cancelclose'].includes(action)?confirmedState:action==='fill'?applyFill(state,b.fill):performanceFlow(state,b.amount);
+   let next;
+   try{
+    next=action==='dividend'?receiveDividend(state,b.claimId,b.amount,session||today()):['reconcile','cancelclose'].includes(action)?confirmedState:action==='fill'?applyFill(state,b.fill):performanceFlow(state,b.amount);
+   }catch(e){if(action==='fill'&&b.fill.rebound===true)throw fail(e.message,409);throw e}
    if(action==='fill'){
     if(next.last_close!==state.last_close||next.pending_close!==undefined)throw fail('單筆成交不可改變結算狀態',409);
     next=appendEvent(state,next,session,{kind:'fill',id:b.requestId,fill:b.fill});

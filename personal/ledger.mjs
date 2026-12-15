@@ -1,4 +1,5 @@
 import {costs,normalizeFill} from './costs.mjs';
+import {checkReboundFill,checkExposure} from './rebound-fills.mjs';
 const positive=v=>typeof v==='number'&&Number.isFinite(v)&&v>0;
 const nonnegative=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0;
 export function initial(mode,capital){
@@ -6,7 +7,8 @@ export function initial(mode,capital){
  return {mode,initialCapital:capital,cash:capital,positions:[],receivables:0,contributions:capital,realized:0,revision:0};
 }
 // Pure transition. Caller commits ledger row and account revision atomically.
-export function applyFill(account,fill){
+export function applyFill(account,fill,prior,replaying=false){
+ const priorFills=prior??(account.editDay?.events||[]).filter(x=>x.kind==='fill'&&!x.deleted).map(x=>x.fill);
  fill=normalizeFill(account,fill);
  const a=structuredClone(account),{ticker,side,shares,price,session}=fill;
  if(!/^\d{4,6}$/.test(ticker)||!['buy','sell'].includes(side)||!Number.isSafeInteger(shares)||shares<=0||!positive(price)||!/^\d{4}-\d{2}-\d{2}$/.test(session))throw Error('invalid fill');
@@ -14,14 +16,24 @@ export function applyFill(account,fill){
  const gross=shares*price,commission=fill.fee,tax=fill.tax;
  if(!nonnegative(commission)||!nonnegative(tax)||(side==='buy'&&tax!==0))throw Error('invalid costs');
  let p=a.positions.find(x=>x.ticker===ticker);
+ const rebound=fill.rebound===true;
+ if(p&&rebound!==(p.rebound===true))throw Error('0050 反彈部位不可與既有持股混用');
+ if(rebound){
+  checkReboundFill(fill,priorFills);
+  checkExposure(a,fill);
+  if(p&&(p.rebound_date!==fill.rebound_date||p.rebound_low!==fill.rebound_low||
+    p.principal!==0||p.interest!==0))throw Error('0050 持股與原始訊號不符');
+ }
  if(side==='buy'){
+  if(ticker==='0050'&&!rebound&&!replaying&&fill.source!=='manual_buy')
+   throw Error('0050 需選擇自主買入或使用已鎖定反彈計畫');
   if(a.mode==='margin'&&shares%1000)throw Error('margin whole lots');
   if(p&&p.entry_date!==session&&fill.source!=='manual_buy')throw Error('existing position requires reconciliation');
-  if(fill.source!=='manual_buy'&&!p&&a.positions.length>=(a.mode==='cash'?10:6))throw Error('持股檔數已達上限');
+  if(!rebound&&fill.source!=='manual_buy'&&!p&&a.positions.filter(x=>x.rebound!==true).length>=(a.mode==='cash'?10:6))throw Error('持股檔數已達上限');
   const principal=a.mode==='margin'?fill.principal:0;
   if(!nonnegative(principal)||principal>gross||gross-principal+commission>a.cash+1e-8)throw Error('cash or principal invalid');
   a.cash-=gross-principal+commission;
-  if(!p){p={ticker,shares:0,entry_date:session,entry_adjusted:price,mark:price,principal:0,interest:0,cost_basis:0,tactical:fill.tactical===true};a.positions.push(p)}
+  if(!p){p={ticker,shares:0,entry_date:session,entry_adjusted:price,mark:price,principal:0,interest:0,cost_basis:0,tactical:fill.tactical===true,...(rebound?{rebound:true,rebound_low:fill.rebound_low,rebound_date:fill.rebound_date}: {})};a.positions.push(p)}
   if(p.interest_through&&p.interest_through!==session&&a.mode==='margin'){const days=(Date.parse(session+'T00:00:00Z')-Date.parse(p.interest_through+'T00:00:00Z'))/86400000;if(!Number.isFinite(days)||days<0)throw Error('invalid interest date');p.interest+=p.principal*costs(a.costs).interestRate*days/365;}
   p.interest_through=session;
   p.entry_adjusted=(p.entry_adjusted*p.shares+price*shares)/(p.shares+shares);
