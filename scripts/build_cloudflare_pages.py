@@ -9,7 +9,7 @@ OUT = ROOT / '.pages-output'
 LIMIT = 25 * 1024 * 1024
 CHUNK = 8 * 1024 * 1024
 # The broker inbox is a processing ledger, not a website data source.
-BACKEND_ONLY = {'data/report_inbox.json'}
+BACKEND_ONLY = {'data/report_inbox.json', 'data/shared_financial_archive.json'}
 TOP = {'assets', 'data', 'config', 'research'}
 
 def write(path, obj):
