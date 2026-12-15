@@ -131,3 +131,22 @@ test('actual cash, ETF 10% and portfolio 50% limits, conditional trims',()=>{
  const full=applyFill(c,{...stock,shares:50000});
  assert.equal(applyFill(full,sale).positions.length,1);
 });
+
+for(const mode of ['cash','margin'])test('independent manual 0050 '+mode+' preserves funding without consuming a strategy order',()=>{
+ const a=initial(mode,6000000);
+ const input=tradeInput({...entry,source:'manual_buy',index_open:undefined,rebound_low:1});
+ const f=normalizeFill(a,input),b=record(a,f,'ordinary'),p=b.positions[0];
+ assert.equal(f.rebound,undefined);
+ assert.equal(p.rebound,undefined);
+ assert.equal(p.rebound_low,undefined);
+ assert.equal(p.principal,mode==='margin'?60000:0);
+ assert.equal(remainingOrders(plan,[f])[0].remaining,order.shares);
+ assert.equal(validatePlannedFill(plan,[f],buy(a,{shares:2000})),true);
+ assert.throws(()=>applyFill(b,buy(a)),/混用/);
+ const edited=revise(b,session,'ordinary',{...entry,price:101},plan);
+ assert.equal(edited.next.positions[0].principal,mode==='margin'?60600:0);
+ assert.equal(edited.after.rebound,undefined);
+ const sale=normalizeFill(b,tradeInput({...entry,side:'sell',source:'manual_sell'},{position:p}));
+ assert.equal(sale.tax,100);
+ assert.equal(applyFill(b,sale).positions.length,0);
+});

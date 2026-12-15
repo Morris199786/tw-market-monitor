@@ -278,7 +278,8 @@ export async function handle(req,env){
     if(typeof b.fill.ticker!=='string')throw fail('股票代號格式不正確');
     if(b.fill.source==='manual_buy'){
      if(b.fill.side!=='buy'||a.tracking!=='manual'||!/^\d{4,6}$/.test(b.fill.ticker)||!Number.isSafeInteger(b.fill.shares)||b.fill.shares<=0)throw fail('自主買入資料不正確',409);
-     b.fill=normalizeFill(state,tradeInput(b.fill));planId=null;
+     const position=state.positions.find(p=>p.ticker===b.fill.ticker);
+     b.fill=normalizeFill(state,tradeInput(b.fill,{position}));planId=null;
     }else if(b.fill.source==='manual_sell'){
      if(b.fill.side!=='sell'||a.tracking!=='manual'||!state.positions.some(p=>p.ticker===b.fill.ticker&&p.shares>=b.fill.shares)||!Number.isSafeInteger(b.fill.shares)||b.fill.shares<=0)throw fail('自主賣出須為實際持股且不得超賣',409);
      const position=state.positions.find(p=>p.ticker===b.fill.ticker);

@@ -42,6 +42,10 @@ for(const [name,engine] of Object.entries({personal,paper}))for(const mode of ['
   for(const indexOpen of [10000,10500])assert.equal(run({indexOpen}).price,94);
   assert.equal(run({etfOpen:120}).shares,4000);
   assert.equal(run({maxShares:2000}).shares,2000);
+  // A near-boundary price must leave room for the entire ETF commission.
+  const capped=run({etfOpen:99.99});
+  assert.equal(capped.shares,5000);
+  assert.ok(capped.gross+capped.fee<=capped.reason_detail.budget);
   for(const x of [{maxShares:0},{buyable:false},{etfOpen:null}])assert.equal(run(x),undefined);
   for(const partial of [{scores:[76]},{scores:[30]},{etf0050:null},{etf0050:{date:'2026-12-11',close:80}},
     {rebound:{...s.rebound,close:10501}},{rebound:{...s.rebound,state:'active'}},

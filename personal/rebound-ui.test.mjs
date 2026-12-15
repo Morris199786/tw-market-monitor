@@ -24,7 +24,7 @@ function fixture() {
     }
   };
   return new Function('document', '"use strict";\n' + moduleSource.slice(0, boot) +
-    '\nreturn { $, checkReboundEntry, reboundLabel, orderReasonText, planOrderPrice, liquidationEstimate, updateEstimate, chooseOrder, set(mode, p){current={mode,state:{},reportSession:p.execution_session};latestPlan=p} };'
+    '\nreturn { $, checkReboundEntry, reboundLabel, orderReasonText, planOrderPrice, liquidationEstimate, updateEstimate, chooseOrder, reportMode, set(mode, p, positions=[]){current={mode,state:{positions},reportSession:p.execution_session};latestPlan=p} };'
   )(document);
 }
 
@@ -65,6 +65,18 @@ for (const mode of ['cash','margin']) {
     f.index_open.value = '28000';
     ui.updateEstimate();
     assert.equal(ui.$('fillsubmit').disabled, false);
+    ui.set(mode, plan, [{ ticker:'0050' }]);
+    ui.updateEstimate();
+    assert.equal(ui.$('fillsubmit').disabled, true);
+    ui.set(mode, plan);
+    ui.reportMode('buy');
+    ui.updateEstimate();
+    assert.equal(ui.$('fillsubmit').disabled, false);
+    assert.equal(f.index_open.disabled, true);
+    assert.equal(ui.$('principalfield').classList.hidden, mode === 'cash');
+    ui.set(mode, plan, [{ ticker:'0050', rebound:true }]);
+    ui.updateEstimate();
+    assert.equal(ui.$('fillsubmit').disabled, true);
     f.ticker.value = '2330';
     ui.updateEstimate();
     assert.equal(f.index_open.disabled, true);

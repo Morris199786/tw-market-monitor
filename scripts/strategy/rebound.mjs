@@ -131,14 +131,14 @@ export function overlay(account,signal,stockPlan,risk){
   if(p.core.length!==5||p.orders.some(o=>['market_trim','maintenance','opening_cap'].includes(o.reason))
      ||(account.prior_maintenance!=null&&account.prior_maintenance<1.2))
     return finish('優先處理核心選股及風險調整，略過 0050。');
-  const rate=.001425*costs(a.costs).discount/10;
-  const budget=Math.max(0,Math.min(.10*z.equity,.50*z.equity-z.stock,z.cash-costs(a.costs).minFee,z.cash/(1+rate)));
+  // One all-in budget for preview, the paper portfolio and split personal fills.
+  const budget=Math.max(0,Math.min(.10*z.equity,.50*z.equity-z.stock,z.cash));
   const cap=x?(Number.isSafeInteger(x.maxShares)&&x.maxShares>0?x.maxShares:0):Infinity;
   let qty=LOT*Math.floor(Math.min(budget/tradePx,cap)/LOT);
   // Respect the caps after commission as well as before it.
   while(qty>0){
     const g=qty*tradePx,c=fee(g);
-    if(g+c<=z.cash&&g<=.10*(z.equity-c)&&z.stock+g<=.50*(z.equity-c))break;
+    if(g+c<=budget&&g<=.10*(z.equity-c)&&z.stock+g<=.50*(z.equity-c))break;
     qty-=LOT;
   }
   if(!qty)return finish(cap===0?'前一日無核准試單。':'保留個股預算後，現金或水位不足一張 0050。');

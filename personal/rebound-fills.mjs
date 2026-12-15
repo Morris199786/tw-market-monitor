@@ -17,8 +17,17 @@ export function tradeInput(input,{order,position,original}={}){
   throw Error('0050 更正僅限原成交的價格及數量');
  if(ticker!=='0050')return f;
  const trusted=original||order||(side==='sell'?position:null);
- if(side==='buy'&&!original&&(!order||order.rebound!==true||order.reason!=='rebound_buy'))
-  throw Error('0050 限使用當日已鎖定的反彈計畫，不可自主加碼');
+ if(side==='buy'&&!original){
+  if(source==='manual_buy'){
+   // The API separately checks manual tracking. An independent buy can
+   // never adopt a signal's conditional terms or merge into its position.
+   if(input.rebound===true||position?.rebound===true)
+    throw Error('自主買入不得使用 0050 反彈標記或混入反彈部位');
+   return f;
+  }
+  if(!order||order.rebound!==true||order.reason!=='rebound_buy')
+   throw Error('0050 反彈買入需有已鎖定計畫');
+ }
  // Preserve pre-existing manual 0050 trades and their historical funding.
  if(trusted?.rebound!==true){
   if(order?.rebound===true)throw Error('0050 計畫與原成交不符');
@@ -43,7 +52,8 @@ export function checkReboundFill(f,prior=[]){
   throw Error('0050 反彈單資料不完整或含融資');
  if(f.side==='sell'&&f.source==='manual_sell')return;
  const t=f.rebound_terms;
- const matches=prior.filter(x=>x.ticker==='0050'&&x.session===f.session&&x.side===f.side);
+ const matches=prior.filter(x=>x.ticker==='0050'&&x.rebound===true&&!manual(x.source)&&
+   x.session===f.session&&x.side===f.side);
  const used=matches.reduce((sum,x)=>sum+x.shares,0);
  if(!Number.isSafeInteger(t?.shares)||t.shares<=0||used+f.shares>t.shares)
   throw Error('0050 累計成交股數超出原計畫');

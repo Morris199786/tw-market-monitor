@@ -66,7 +66,8 @@ jobs:
           const hist=Object.values(JSON.parse(fs.readFileSync('fz14_research_signals.json')));
           validateSignal(s,nextTradingDay(s.date));
           for(const row of hist){
-            const rebound={...row.rebound,date:s.date};
+            const rr={...row.rebound};
+            if(rr.date>='2026-01-05' && rr.date<=s.date && ['active','confirm','warning','failed'].includes(rr.state))validateSignal({...s,date:rr.date,score_dates:s.score_dates.filter(d=>d<=rr.date),scores:s.scores.slice(0,s.score_dates.filter(d=>d<=rr.date).length),rebound:rr,etf0050:null},nextTradingDay(rr.date));
             if(row.rebound.state==='confirm')assert.ok(row.rebound.day===0&&row.rebound.episode===row.rebound.date);
           }
           for(const mode of ['cash','margin']){
@@ -96,5 +97,7 @@ jobs:
           assert verified_open(obj,'2026-12-14',37028.17)==37000
           assert verified_open(obj,'2026-12-15',37028.17)==None
           assert verified_open(obj,'2026-12-14',37000)==None
-          print('OFFICIAL_OPEN_SOURCE',taiex_open('2026-12-14',37028.17))
+          op=taiex_open('2026-12-14',37028.17)
+          print('OFFICIAL_OPEN_SOURCE',op)
+          assert op==37321.96
           PY
