@@ -209,10 +209,13 @@ function joinTwBreadth(current,history){
 
     const categories = [...new Set(rows.map(r => r.foreign_basis).filter(Boolean))];
     const scope = '融資：上市＋上櫃｜基準：加權指數｜外資：上市' + (categories.length ? '（' + categories.join('、') + '）' : '');
-    root.querySelector('[data-mm-status]').textContent =
+    const status = root.querySelector('[data-mm-status]');
+    const legacyTable = root.querySelector('.mb-flow-original tbody');
+    if (!status || !legacyTable) return;
+    status.textContent =
       `資料截至 ${dataset.as_of_date || '尚無資料'}｜${scope || ''}｜${coverage}｜更新 ${dataset.updated_at || '—'}${dataset.archiveWarning || ''}`;
 
-    root.querySelector('.mb-flow-original tbody').innerHTML = rows.length
+    legacyTable.innerHTML = rows.length
       ? rows.map(r => {
 
           // 大盤融資變化（億元）
@@ -1674,6 +1677,16 @@ function joinTwBreadth(current,history){
     const b=h('button','',label);
     b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',String(i===0));b.tabIndex=i===0?0:-1;
     b.addEventListener('click',()=>select(i));nav.append(b);
+  });
+  nav.addEventListener('keydown',event=>{
+    const i=[...nav.children].indexOf(event.target);
+    if(i<0||event.altKey||event.ctrlKey||event.metaKey)return;
+    const n=nav.children.length;
+    const target={ArrowLeft:(i+n-1)%n,ArrowRight:(i+1)%n,Home:0,End:n-1}[event.key];
+    if(!Number.isInteger(target))return;
+    event.preventDefault();
+    nav.children[target].focus({preventScroll:true});
+    nav.children[target].click();
   });
   function metric(label,value,note,cls=''){
     const card=h('div','mb-kpi '+cls);

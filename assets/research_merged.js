@@ -465,7 +465,7 @@ function matchedSummary(r) {
   const chunks=summary(r).split(/\n+|[；;]/).filter(t=>names.some(n=>t.includes(n)));
   return chunks.length ? chunks.join('\n\n') : '本報告涵蓋 '+[...codes].map(c=>(companyNames.get(c)||'')+' '+c).join('、')+'，請開啟全文查看相關段落。';
 }
-function render() {
+function render(linkedBroker = null) {
   panel.querySelectorAll('[data-category]').forEach(b => b.classList.toggle('active',b.dataset.category===category));
   if (!loaded) { meta.textContent='載入研究報告中…'; return; }
   const found = rows.filter(matching);
@@ -476,6 +476,12 @@ function render() {
   cards.replaceChildren();
   const grouped = new Map();
   for (const m of found) {const day=m.date||'日期未明';if(!grouped.has(day))grouped.set(day,[]);grouped.get(day).push(m)}
+  // A notification can refer to a day beyond the initial 30 groups.
+  // Keep intervening dates collapsed and render only the linked day and the first day.
+  if (linkedBroker) {
+    const index = [...grouped.keys()].indexOf(linkedBroker.date || '日期未明');
+    limit = Math.max(limit, index + 1);
+  }
   let n=0;
   for (const [day, group] of grouped) {
     if (n >= limit) break;
@@ -484,7 +490,7 @@ function render() {
     if (broker()) group.sort((a,b) => Number(b.source_kind==='broker')-Number(a.source_kind==='broker') || compareReportDate(a,b));
     if (category==='全部') group.sort((a,b) => allReportPriority(a)-allReportPriority(b) || compareReportDate(a,b));
     const details=document.createElement('details');details.className='report-date-group rm-date-group';
-    if (query || selectedDay || n===0) details.open=true;
+    if (query || selectedDay || n===0 || (linkedBroker && group.includes(linkedBroker))) details.open=true;
     const head=document.createElement('summary');head.className='report-date-head';
     head.innerHTML=`<span><b>${esc(dateLabel(day))}</b> <small>${group.length} 份報告</small></span><span class="report-date-arrow">⌄</span>`;
     details.appendChild(head);
@@ -501,6 +507,7 @@ function render() {
       if (m.source_kind === 'broker' && m._liveBroker) {
         card.classList.add('rm-broker-card');
         const b=m._liveBroker;
+        card.dataset.reportId = String(b.id ?? '');
         const bullet=Array.isArray(b.summary)?b.summary:[];
         const finance=window.MergedBusinessReports?.financialHtml?.(b)||'';
         const forecastNotes=Array.isArray(b.forecast_changes)?b.forecast_changes:[];
@@ -1404,8 +1411,27 @@ function loadResearchSources(){
   task.catch(()=>{if(researchPrefetch?.promise===task)researchPrefetch=null;});
   return task;
 }
+
+function showLinkedBroker(linked) {
+  const card = [...cards.querySelectorAll('.rm-broker-card')].find(
+    el => el.dataset.reportId === String(linked._liveBroker.id)
+  );
+  if (!card) return;
+  const detail = card.querySelector('.report-details');
+  if (detail) detail.open = true;
+  card.classList.add('report-deep-highlight');
+  requestAnimationFrame(() => {
+    if (!card.isConnected || !card.getClientRects().length) return;
+    const header = document.querySelector('body > header');
+    card.style.scrollMarginTop = ((header?.offsetHeight || 0) + 12) + 'px';
+    card.scrollIntoView({block:'start', behavior:'instant'});
+  });
+  setTimeout(() => card.classList.remove('report-deep-highlight'), 4500);
+}
+
 async function init(){
   if(loaded||loading)return;loading=true;
+  meta.textContent='載入研究索引中…';
   try{
     const businessLoad=window.MergedBusinessReports?.load?.().catch(e=>console.warn('Business preload failed',e));
     const [mf,idx,live,registry]=await loadResearchSources();
@@ -1432,19 +1458,38 @@ async function init(){
     // Publish the initial list only after business metadata and analysis have joined.
     await businessLoad;
     await mergeBusiness(false);
-    loaded=true;render();drawCalendar();if(query)fullTextSearch();
+    // Keep both notification formats. An old broker ID belongs to reports.json,
+    // not to the research shard reader. Do not override an in-progress search.
+    const params = new URLSearchParams(window.location.search);
+    const linkedId = params.get('research_id');
+    const brokerId = !linkedId && !query && !selectedDay && category === '全部' && params.get('report');
+    const linkedBroker = brokerId && rows.find(r => r._liveBroker && String(r._liveBroker.id) === brokerId);
+    loaded=true;render(linkedBroker);drawCalendar();if(query)fullTextSearch();
     if(!businessMerged)meta.textContent+='｜業務報告尚未完整載入';
     // Homepage memo metric counts 法說會 / call memo, not all reports.
     // 首頁三項統計由 index.html 統一讀取來源資料，不在此覆寫。
 
-    // Telegram links use an independent parameter; legacy broker links keep working.
-    const linkedId=new URLSearchParams(window.location.search).get('research_id');
     if(linkedId){
       const linked=rows.find(r=>String(r.id)===linkedId && r.source_kind!=='broker');
       if(linked) await openReader(linked);
       else meta.textContent='連結的報告尚未發布，請稍後重新整理。';
+    } else if (linkedBroker) {
+      showLinkedBroker(linkedBroker);
+    } else if (brokerId) {
+      meta.textContent += '｜暫時找不到連結的券商報告，請稍後重新整理。';
     }
-  }catch(e){meta.textContent='研究索引載入失敗：'+e.message}
+  } catch (error) {
+    console.warn('Research index unavailable', error);
+    loaded = false;
+    researchPrefetch = null;
+    meta.textContent = '暫時無法取得研究報告，請稍後再試。';
+    const retry = document.createElement('button');
+    retry.type = 'button';
+    retry.className = 'rm-chip';
+    retry.textContent = '重試';
+    retry.addEventListener('click', init);
+    meta.appendChild(retry);
+  }
   finally{loading=false}
 }
 function sync(){const rating=document.getElementById('twRatingsPanel');const visual=document.getElementById('brokerResearch');const active=root.classList.contains('active');const ratingOn=Boolean(rating&&!rating.hidden);const visualOn=Boolean(visual&&!visual.hidden);const brokerMode=false;panel.hidden=!active||ratingOn||visualOn;legacy.hidden=visualOn || (active&&!ratingOn?!brokerMode:Boolean(ratingOn));cards.hidden=brokerMode;panel.querySelector('.rm-search').hidden=brokerMode;panel.querySelector('.rm-date-tools').hidden=brokerMode;panel.querySelector('#rmCalendar').hidden=brokerMode || panel.querySelector('#rmCalendar').hidden;meta.hidden=brokerMode;more.hidden=brokerMode || cards.querySelectorAll('.rm-date-group').length < limit;if(active&&!ratingOn&&!visualOn)init()}
@@ -1471,8 +1516,30 @@ window.StockNavResearch={
 };
 sync();
 const prefetchResearch=()=>{if(!loaded&&!loading&&!document.hidden&&!navigator.connection?.saveData){loadResearchSources().catch(()=>{});window.MergedBusinessReports?.load?.().catch(()=>{});}};
-if(typeof requestIdleCallback==='function')requestIdleCallback(prefetchResearch,{timeout:4000});
-else setTimeout(prefetchResearch,1800);
+// Leave bandwidth for the current page. Recheck the page at idle time because
+// the user may have moved on while the browser was busy.
+const home = document.getElementById('home');
+let preloadScheduled = false;
+function prepareFromHome() {
+  if (preloadScheduled || !home.classList.contains('active') || loaded || loading) return;
+  preloadScheduled = true;
+  const warm = () => {
+    preloadScheduled = false;
+    if (home.classList.contains('active')) prefetchResearch();
+  };
+  if (typeof requestIdleCallback === 'function') requestIdleCallback(warm, {timeout:2800});
+  else setTimeout(warm, 600);
+}
+if (home) {
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', prepareFromHome, {once:true});
+  else prepareFromHome();
+  new MutationObserver(prepareFromHome).observe(home, {attributes:true, attributeFilter:['class']});
+}
+for (const event of ['pointerover', 'focusin']) {
+  document.addEventListener(event, e => {
+    if (e.target.closest?.('[data-p="reports"],[data-feature="reports"],[data-mobile-page="reports"]')) prefetchResearch();
+  }, {passive:true});
+}
 })();
 
 

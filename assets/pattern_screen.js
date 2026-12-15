@@ -13,10 +13,10 @@ async function load(){
  try{const m=await json('./data/pattern_screen.json');if(ticket!==request)return;
   if(m.schema!==1||!Array.isArray(m.items)||!m.coverage)throw Error('資料格式不符');
   model=m;loaded=true;const c=m.coverage;
-  $('#psStatus').textContent=`行情截至 ${m.as_of} · 掃描 ${m.generated_at.replace('T',' ').slice(0,16)} · ${c.complete_history?'歷史覆蓋完整':'歷史覆蓋尚未完整'}`;
+  $('#psStatus').textContent=`行情截至 ${m.as_of} · 掃描 ${m.generated_at.replace('T',' ').slice(0,16)} · ${c.complete_history?'歷史覆蓋完整':'歷史覆蓋尚未完整'} · 可判讀 ${fmt(c.eligible,0)} 家中有 ${fmt(c.candidate_stocks,0)} 家符合條件`;
   $('#psCoverage').innerHTML=`<div class="ps-coverage">${[[c.registered,'上市櫃股票池'],[c.eligible,'可完整判讀'],[c.trend_pass,'趨勢樣板通過'],[c.candidate_stocks,'符合條件'],[c.observation_stocks??0,'觀察公司']].map(([n,l])=>`<div><strong>${fmt(n,0)}</strong><span>${l}</span></div>`).join('')}</div><p class="ps-note ps-warning">${esc(Object.entries(c.excluded).map(([k,v])=>({missing_history:'尚無歷史',stale_history:'行情非當日',short_history:'歷史不足253日',price_discontinuity:'價格不連續待核對',invalid_history:'歷史異常'}[k]||k)+' '+v+' 家').join(' · ')||'所有公司均具足夠當日資料')}。缺資料不會當作「沒有型態」。</p>`;
   $('#psBasis').textContent=m.price_note;selected=null;$('#psDetail').hidden=true;renderList();
- }catch(e){if(ticket!==request)return;$('#psStatus').innerHTML=`尚無可用掃描結果：${esc(e.message)}。請執行 Pattern screen 工作流程產生資料。`;}
+ }catch(e){if(ticket!==request)return;$('#psStatus').textContent=(model?'更新失敗，顯示上次行情 '+model.as_of:'暫時無法取得掃描資料')+'。請重新整理此頁資料。';}
  finally{if(ticket===request)$('#psReload').disabled=false;}
 }
 function renderList(){if(!model)return;const q=$('#psSearch').value.trim().toLowerCase();const items=model.items.filter(s=>(s.bucket||'qualified')===bucket&&(!q||(s.ticker+s.name).toLowerCase().includes(q))&&(!$('#psPattern').value||s.pattern===$('#psPattern').value)&&(!$('#psMarket').value||s.market===$('#psMarket').value)&&(!$('#psState').value||s.status===$('#psState').value));

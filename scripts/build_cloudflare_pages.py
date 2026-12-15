@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Prepare Cloudflare Pages assets without changing the tracked source data."""
+import gzip
 import json
 import shutil
+import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,6 +17,55 @@ TOP = {'assets', 'data', 'config', 'research'}
 def write(path, obj):
     path.write_text(json.dumps(obj, ensure_ascii=False, separators=(',', ':'), allow_nan=False), encoding='utf-8')
 
+def build_insider_note_pool(folder):
+    """Add an optional wire format to the Pages copy only. Keep both existing fallbacks."""
+    manifest_path = folder / 'ui_manifest.json'
+    source = folder / 'ui_latest.json.gz'
+    if not manifest_path.is_file() or not source.is_file():
+        return
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
+        with gzip.open(source, 'rb') as stream:
+            # Bound the optional optimization's memory cost as history grows.
+            max_bytes = 192 * 1024 * 1024
+            raw = stream.read(max_bytes + 1)
+            if len(raw) > max_bytes:
+                return
+            snapshot = json.loads(raw)
+            del raw
+        if (not manifest.get('version') or snapshot.get('ui_version') != manifest['version']
+                or 'ui_row_shards' in snapshot or 'note_pool_v1' in snapshot
+                or 'note_pool_v1' in manifest or not snapshot.get('prices')):
+            return
+        # Replacing the strings in place keeps row order, repeated notes and all other fields.
+        indices = {}
+        counts = {}
+        for name in ('transactions', 'sales'):
+            rows = snapshot[name]
+            if not isinstance(rows, list):
+                return
+            counts[name] = len(rows)
+            for row in rows:
+                for field in ('filing_footnotes', 'footnotes'):
+                    notes = row[field]
+                    if not isinstance(notes, list) or not all(isinstance(note, str) for note in notes):
+                        return
+                    row[field] = [indices.setdefault(note, len(indices)) for note in notes]
+        if not indices:
+            return
+        snapshot['note_pool_v1'] = list(indices)
+        raw = json.dumps(snapshot, ensure_ascii=False, separators=(',', ':'), allow_nan=False)
+        packed = gzip.compress(raw.encode('utf-8'), compresslevel=6, mtime=0)
+    except (ValueError, TypeError, KeyError, AttributeError, OSError, EOFError, zlib.error) as error:
+        print(f'Optional insider note pool skipped ({type(error).__name__})')
+        return
+    if len(packed) >= min(source.stat().st_size, LIMIT):
+        return
+    (folder / 'notes_pooled_v1.json.gz').write_bytes(packed)
+    manifest['note_pool_v1'] = {**counts, 'size': len(indices)}
+    write(manifest_path, manifest)
+    print(f'Insider note pool: {len(indices):,} unique notes, {len(packed):,} bytes')
+
 def main():
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -26,6 +77,7 @@ def main():
             shutil.copy2(src, OUT / src.name)
     for name in BACKEND_ONLY:
         (OUT / name).unlink(missing_ok=True)
+    build_insider_note_pool(OUT / 'data/us_insider')
     # Byte splitting preserves the complete ledger (all fields, all history),
     # including future schema changes, without splitting UTF-8 incorrectly.
     source = OUT / 'data/ai_portfolio.json'

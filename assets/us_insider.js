@@ -409,6 +409,50 @@ function bindStockChart(){
  svg.onpointerup=release;svg.onpointercancel=release;svg.onlostpointercapture=release;
  svg.addEventListener("wheel",e=>{e.preventDefault();zoom(e.deltaY>0?1.15:1/1.15,e.clientX)},{passive:false});svg.oncontextmenu=e=>e.preventDefault();
 }
+// Pages may publish a compact copy of the same snapshot. Restore both arrays
+// before any filters, sorts or calculations run. Older deployments omit the marker.
+function expandInsiderNotes(snapshot, manifest) {
+  const pool = snapshot.note_pool_v1;
+  const counts = manifest.note_pool_v1;
+  if (snapshot.ui_version !== manifest.version || snapshot.ui_row_shards || !snapshot.prices ||
+      !Array.isArray(pool) || pool.length !== counts.size || !pool.every(s => typeof s === "string")) {
+    throw Error("Invalid insider note dictionary");
+  }
+  function lookup(index) {
+    if (!Number.isInteger(index) || index < 0 || index >= pool.length) {
+      throw Error("Invalid insider note index");
+    }
+    return pool[index];
+  }
+  for (const key of ["transactions", "sales"]) {
+    const rows = snapshot[key];
+    if (!Array.isArray(rows) || rows.length !== counts[key]) throw Error("Insider row count mismatch");
+    for (const row of rows) {
+      for (const field of ["filing_footnotes", "footnotes"]) {
+        if (!Array.isArray(row[field])) throw Error("Invalid insider note list");
+        row[field] = row[field].map(lookup);
+      }
+    }
+  }
+  delete snapshot.note_pool_v1;
+  return snapshot;
+}
+async function loadVersionedSnapshot(manifest, v) {
+  if (manifest.note_pool_v1 && typeof DecompressionStream === "function") {
+    try {
+      const snapshot = await getJson("./data/us_insider/notes_pooled_v1.json.gz" + v, "force-cache");
+      return expandInsiderNotes(snapshot, manifest);
+    } catch (error) {
+      // A stale or incomplete compact asset must not block the normal load path.
+      console.warn("Insider snapshot fallback", error.message);
+    }
+  }
+  try {
+    return await getJson("./data/us_insider/ui_latest.json.gz" + v, "force-cache");
+  } catch {
+    return getJson("./data/us_insider/ui_latest.json" + v, "force-cache");
+  }
+}
 async function load(){
  if(loading||data)return;loading=true;loadError="";render();
  try{
@@ -416,7 +460,7 @@ async function load(){
   let d;
   if(manifest?.version){
    const v="?v="+encodeURIComponent(manifest.version);
-   try{d=await getJson("./data/us_insider/ui_latest.json.gz"+v,"force-cache")}catch(e){d=await getJson("./data/us_insider/ui_latest.json"+v,"force-cache")}
+   d=await loadVersionedSnapshot(manifest,v);
    if(d.ui_version!==manifest.version){d=await getJson("./data/us_insider/ui_latest.json"+v,"reload");if(d.ui_version!==manifest.version)throw Error("資料版本不同步")}
   }else{
    try{d=await getJson("./data/us_insider/latest.json.gz")}catch(e){d=await getJson("./data/us_insider/latest.json")}

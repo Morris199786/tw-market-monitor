@@ -729,36 +729,19 @@
     observer =
       new MutationObserver(
         mutations => {
-          mutations.forEach(
-            mutation => {
-              mutation
-                .addedNodes
-                .forEach(
-                  node => {
-                    if (
-                      node.nodeType ===
-                      1
-                    ) {
-                      applyToRoot(
-                        node,
-                        currentScale
-                      );
-                    }
-
-                    if (
-                      node.nodeType ===
-                        Node.TEXT_NODE &&
-                      node.parentElement
-                    ) {
-                      applyToRoot(
-                        node.parentElement,
-                        currentScale
-                      );
-                    }
-                  }
-                );
+          // 同一批新增的內容，只從最外層走訪一次。保留純文字更新及原本的字級基準。
+          const roots = new Set();
+          for (const mutation of mutations) {
+            for (const node of mutation.addedNodes) {
+              const el = node.nodeType === Node.TEXT_NODE ? node.parentElement : node;
+              if (el?.nodeType === Node.ELEMENT_NODE && el.isConnected) roots.add(el);
             }
-          );
+          }
+          for (const root of roots) {
+            let parent = root.parentElement;
+            while (parent && !roots.has(parent)) parent = parent.parentElement;
+            if (!parent) applyToRoot(root, currentScale);
+          }
         }
       );
 

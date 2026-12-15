@@ -176,7 +176,30 @@ function draw(){
  root.querySelectorAll('.m7-chart').forEach(chart=>{const obj=live,rr=bench.rows,base=rr.find(x=>x.date===obj.start),pts=[{date:base.date,equity:obj.initial},...(obj.curve||[]).filter(p=>p.date>base.date&&p.date<=obj.date)],map=new Map(rr.map(r=>[r.date,r]));const move=e=>{const rect=chart.getBoundingClientRect(),v=(e.clientX-rect.left)/rect.width*640,i=Math.max(0,Math.min(pts.length-1,Math.round((v-62)/566*(pts.length-1)))),p=pts[i],b=map.get(p.date),line=chart.querySelector('#m7-cross'),x=62+i/(pts.length-1)*566;line.setAttribute('x1',x);line.setAttribute('x2',x);line.setAttribute('visibility','visible');chart.parentElement.querySelector('.m7-chart-readout').textContent=p.date+' ｜ '+(obj.model_version||'M7')+' '+pct((p.equity/obj.initial-1)*100)+' ｜ 加權 '+pct(b?.taiex>0?(b.taiex/base.taiex-1)*100:null)+' ｜ 櫃買 '+pct(b?.otc>0?(b.otc/base.otc-1)*100:null)};chart.addEventListener('pointermove',move);chart.addEventListener('pointerdown',move)});
  root.querySelectorAll('[data-m7-tab]').forEach(b=>b.onclick=async()=>{tab=b.dataset.m7Tab;if(tab==='history'&&!history){try{history=await get('./data/ai_n7_c6_history.json')}catch{}}if((tab==='history'||tab==='performance')&&!bench){try{bench=await get('./data/ai_m7_benchmarks.json')}catch{}}draw()});
 }
-function load(){if(!pending)pending=Promise.all([get('./data/ai_m7_live.json'),get('./data/ai_m7_benchmarks.json').catch(()=>null)]).then(([a,b])=>{if(a.model!=='M7'||a.schema!==7)throw Error('invalid M7 ledger');live=a;bench=b||bench;draw()}).catch(()=>{const root=document.getElementById('aiPortfolioRoot');if(root&&!live)root.innerHTML='<p class="m7-empty">融資帳本暫時無法讀取，請重新整理。</p>'}).finally(()=>pending=null);return pending;}
+function load(){
+ if(pending)return pending;
+ const host=document.getElementById('aiPortfolioRoot');
+ const prior=document.getElementById('aiLedgerNotice');
+ if(prior)prior.querySelector('button').disabled=true;
+ pending=Promise.all([get('./data/ai_m7_live.json'),get('./data/ai_m7_benchmarks.json').catch(()=>null)])
+   .then(([a,b])=>{
+     if(a.model!=='M7'||a.schema!==7)throw Error('invalid M7 ledger');
+     live=a;bench=b||bench;draw();prior?.remove();
+   }).catch(()=>{
+     if(!host)return;
+     const notice=prior||document.createElement('div');
+     notice.id='aiLedgerNotice';
+     notice.className='market-data-notice';
+     notice.setAttribute('role','status');
+     notice.textContent=live?'融資帳本更新失敗，仍顯示上次資料。':'融資帳本暫時無法讀取。';
+     const retry=document.createElement('button');
+     retry.type='button';retry.className='market-retry';retry.textContent='重試';
+     retry.onclick=()=>load().then(()=>window.setupPageUpdateMeta?.('ai'));
+     notice.append(retry);
+     if(!prior)host.before(notice);
+   }).finally(()=>pending=null);
+ return pending;
+}
 window.renderAiPortfolio=force=>{if(live)draw();return force||!live?load():Promise.resolve()};
 load();
 })();

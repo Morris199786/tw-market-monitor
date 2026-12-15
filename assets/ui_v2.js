@@ -21,6 +21,7 @@ const featureItems = [
   ["reports", "產業資料庫", "report", "amber", "memo 讀取中…"],
   ["holders", "大戶籌碼", "holders", "violet", "週更"],
   ["marketMonitor", "大盤監控", "revenue", "blue", "外資／融資燈號"],
+  ["patterns", "型態選股", "chart", "blue", "型態掃描"],
   ["ai", "AI選股", "spark", "green", "每天18:00"]
 ];
 
@@ -335,10 +336,10 @@ function ensureMarketPulse() {
         </h2>
       </div>
 
-      <span class="pulse-live">
-        <i></i>
-        LIVE
-      </span>
+      <span class="pulse-live" role="status">讀取行情中</span>
+    </div>
+    <div class="market-data-notice" data-pulse-error role="status" hidden>
+      <span></span> <button class="market-retry" type="button">重試</button>
     </div>
 
     <div class="market-overview-grid">
@@ -499,6 +500,10 @@ function ensureMarketPulse() {
     </div>
   `;
 
+  pulse.insertAdjacentHTML("beforeend",
+    '<div class="market-data-notice" data-counts-error role="status" hidden>部分研究或財報統計暫時無法取得 <button type="button" data-counts-retry class="market-retry">重試</button></div>');
+  pulse.querySelector("[data-pulse-error] button").onclick = () => buildMarketPulse(true);
+
   rail.insertAdjacentElement(
     "afterend",
     pulse
@@ -521,6 +526,7 @@ function ensureMarketPulse() {
   return pulse;
 }
 
+let pulseRevision = 0;
 async function buildMarketPulse(force = false) {
   const pulse =
     ensureMarketPulse();
@@ -529,13 +535,36 @@ async function buildMarketPulse(force = false) {
     return;
   }
 
-  J(
-    "./data/heatmap.json",
-    { force }
-  )
-    .then(
-      heatData => {
-
+  const revision = ++pulseRevision;
+  const notice = pulse.querySelector("[data-pulse-error]");
+  const retry = notice.querySelector("button");
+  const stamp = pulse.querySelector(".pulse-live");
+  retry.disabled = true;
+  const missing = new Set();
+  const updateNotice = () => {
+    if (revision !== pulseRevision) return;
+    notice.hidden = missing.size === 0;
+    notice.querySelector("span").textContent = missing.size
+      ? [...missing].join("、") + "暫時無法更新" : "";
+  };
+  const heatPath = "./data/heatmap.json";
+  const volumePath = "./data/volume.json";
+  const heatTask = J(heatPath, {force}).then(heatData => {
+        if (revision !== pulseRevision) return;
+        const available = Array.isArray(heatData?.sectors) && heatData.sectors.length > 0;
+        const stale = window.isJsonStale?.(heatPath) || !available;
+        if (stale) missing.add("族群行情");
+        const date = String(heatData?.updated_at || "").trim();
+        stamp.textContent = available && date
+          ? (stale ? "上次資料 " : "資料 ") + date.replace(/^\d{4}\//, "")
+          : (available ? "未提供資料時間" : "行情待更新");
+        updateNotice();
+        if (!available) {
+          pulse.querySelector("[data-pulse-leader-name]").textContent = "暫無行情";
+          pulse.querySelector("[data-pulse-leader-pct]").textContent = "—";
+          pulse.querySelector("[data-pulse-strong]").textContent = "族群資料暫時無法取得";
+          return;
+        }
         const sectors =
           [
             ...(heatData.sectors || [])
@@ -650,33 +679,20 @@ async function buildMarketPulse(force = false) {
               `;
         }
 
-      }
-    );
+  });
 
-  J(
-    "./data/volume.json",
-    { force }
-  )
-    .then(
-      d => {
-
-        const el =
-          pulse.querySelector(
-            "[data-pulse-volume]"
-          );
-
-        if (el) {
-          el.textContent =
-            (
-              d.items ||
-              []
-            ).length;
-        }
-
-      }
-    );
-
-
+  const volumeTask = J(volumePath, {force}).then(d => {
+    if (revision !== pulseRevision) return;
+    const valid = Array.isArray(d?.items) && !window.isJsonStale?.(volumePath);
+    pulse.querySelector("[data-pulse-volume]").textContent = valid ? d.items.length : "—";
+    if (!valid) missing.add("突然放量");
+    updateNotice();
+  });
+  try {
+    await Promise.all([heatTask, volumeTask]);
+  } finally {
+    if (revision === pulseRevision) retry.disabled = false;
+  }
 }
 
 /* -------------------------------------------------
@@ -2735,7 +2751,7 @@ console.log(
     const bottom = offsetTop + visibleHeight;
     for (const id of ["backHomeBtn", "toTop"]) {
       const button = document.getElementById(id);
-      if (!button) continue;
+      if (!button || button.closest("header")) continue;
       const rect = button.getBoundingClientRect();
       const height = rect.height || button.offsetHeight;
       const width = rect.width || button.offsetWidth;

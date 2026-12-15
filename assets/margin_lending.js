@@ -272,14 +272,16 @@ function mlRawDetail(x) {
 }
 
 async function marginLending() {
-  const d = await J(
-    "./data/margin_lending.json"
-  );
+  const path = "./data/margin_lending.json";
+  const d = await J(path);
+  const rows = d?.[mlState.kind]?.[mlState.market];
+  const ready = Boolean(d?.date) && Array.isArray(rows);
+  const stale = window.isJsonStale?.(path);
 
   if ($("#mlDate")) {
     $("#mlDate").textContent =
-      d.date
-        ? `截至 ${d.date}`
+      d?.date
+        ? (stale ? "上次資料 " : "截至 ") + d.date
         : "尚無資料";
   }
 
@@ -290,14 +292,25 @@ async function marginLending() {
     status.className =
       "status" +
       (
-        d.complete
+        ready && !stale && d.complete
           ? ""
           : " warn"
       );
 
-    if (!d.date) {
-      status.textContent =
-        "尚未產生融資／借券賣出資料，先手動執行 Margin lending update";
+    status.setAttribute("role", "status");
+    if (!ready || stale) {
+      status.textContent = ready ? "更新失敗，以下為上次取得的資料。" : "暫時無法取得融資／借券資料。";
+      const retry = document.createElement("button");
+      retry.type = "button";
+      retry.className = "market-retry";
+      retry.textContent = "重試";
+      retry.onclick = async () => {
+        retry.disabled = true;
+        window.invalidateJson(path);
+        await marginLending();
+        if (typeof setupPageUpdateMeta === "function") setupPageUpdateMeta("marginLending");
+      };
+      status.append(retry);
     } else {
       status.textContent =
         `${
@@ -314,12 +327,13 @@ async function marginLending() {
     }
   }
 
+  if (!ready) {
+    $("#mlCards")?.replaceChildren();
+    $("#mlLogic")?.replaceChildren();
+    return;
+  }
   renderMlLogic(d);
-
-  const arr =
-    d[mlState.kind]?.[
-      mlState.market
-    ] || [];
+  const arr = rows;
 
   const box =
     $("#mlCards");
@@ -331,7 +345,7 @@ async function marginLending() {
   if (!arr.length) {
     box.innerHTML = `
       <div class="card empty">
-        目前沒有符合條件的資料
+        ${stale ? "上次更新時沒有符合條件的資料" : d.complete ? "目前沒有符合條件的資料" : "歷史資料尚未完整，暫無可顯示項目"}
       </div>
     `;
 

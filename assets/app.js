@@ -30,6 +30,8 @@ const shortNames = {};
 
 const jsonCache = new Map();
 const jsonInflight = new Map();
+const failedJsonPaths = new Set();
+window.isJsonStale = path => failedJsonPaths.has(path);
 // Share only concurrent downloads, not mutable parsed objects or stale responses.
 const sharedJsonDownloads = new Map();
 window.fetchSharedJson = async function(path) {
@@ -58,7 +60,7 @@ async function J(p, options = {}) {
   const now = Date.now();
   const hit = jsonCache.get(p);
 
-  if (!force && hit && now - hit.at < jsonTtl(p)) {
+  if (!force && hit && !failedJsonPaths.has(p) && now - hit.at < jsonTtl(p)) {
     return hit.data;
   }
 
@@ -68,15 +70,22 @@ async function J(p, options = {}) {
 
   const promise = (async () => {
     try {
-      const url = p + (p.includes("?") ? "&" : "?") + "v=" + Date.now();
-      const r = await fetch(url, { cache: "no-store" });
-
-      if (!r.ok) throw new Error("HTTP " + r.status);
-
-      const data = await r.json();
+      // The merged report index and page metadata can request this file
+      // together. Share only a pending download, never a forced refresh.
+      let data;
+      if (!force && p === "./data/reports.json" && window.fetchSharedJson) {
+        data = await window.fetchSharedJson(p);
+      } else {
+        const url = p + (p.includes("?") ? "&" : "?") + "v=" + Date.now();
+        const r = await fetch(url, { cache: "no-store" });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        data = await r.json();
+      }
+      failedJsonPaths.delete(p);
       jsonCache.set(p, { data, at: Date.now() });
       return data;
     } catch (e) {
+      failedJsonPaths.add(p);
       console.error("JSON load failed:", p, e);
       return hit?.data || {};
     } finally {

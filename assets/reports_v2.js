@@ -1999,6 +1999,20 @@
     reorderNavigation();
     setupNotificationDeepLink();
 
+    // 合併清單自行顯示券商報告及處理舊連結。保留舊頁面的完整備援流程。
+    if (document.getElementById("researchMergedPanel") && window.StockNavResearch) {
+      const root = document.getElementById("reports");
+      const prepareNames = () => {
+        if (!root.classList.contains("active")) return;
+        observer.disconnect();
+        loadStockNameIndex().catch(error => console.warn("Report names unavailable", error));
+      };
+      const observer = new MutationObserver(prepareNames);
+      observer.observe(root, { attributes: true, attributeFilter: ["class"] });
+      prepareNames();
+      return;
+    }
+
     protectReportRenderer();// 立即載入，不等待 900ms
     renderReportsV3()
       .then(() => {

@@ -49,9 +49,12 @@
     toTop:{top:'auto',bottom:'calc(16px + env(safe-area-inset-bottom, 0px))',left:'auto',right:'calc(16px + env(safe-area-inset-right, 0px))'}
   };
   function anchor(btn,id){
-    if(!mobile())return;
+    // The same back button moves into the phone header, except over a stock dialog.
+    if(!mobile()||btn.closest('header'))return;
     const style=btn.style;
-    style.setProperty('position','fixed','important');
+    if(style.position!=='fixed'||style.getPropertyPriority('position')!=='important'){
+      style.setProperty('position','fixed','important');
+    }
     for(const [prop,val] of Object.entries(targets[id])){
       if(style.getPropertyValue(prop)!==val||style.getPropertyPriority(prop)!=='important'){
         style.setProperty(prop,val,'important');
