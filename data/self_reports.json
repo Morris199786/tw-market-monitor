@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-15T08:36+08:00",
+  "updated_at": "2026-12-15T13:06+08:00",
   "monitor_start_date": "2026-09-26",
   "filter_version": "2026-11-23-v42-mops-blocks-and-corrections",
   "source_mode": "MOPS daily broad primary + direct self-report keyword + official feed ticker company-rescue additive fallback; Telegram only",
@@ -3484,28 +3484,28 @@
   "source_status": {
     "mops": {
       "ok": true,
-      "rows": 0,
+      "rows": 1,
       "self_reports": 0,
       "debug": [
         {
           "mode": "daily_broad",
           "base": "https://mopsov.twse.com.tw",
           "payload": 1,
-          "rows": 5,
+          "rows": 15,
+          "hits": 1
+        },
+        {
+          "mode": "direct_self_report_keyword",
+          "base": "https://mopsov.twse.com.tw",
+          "keyword": "自行結算",
+          "rows": 15,
           "hits": 0
         },
         {
           "mode": "direct_self_report_keyword",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自行結算",
-          "rows": 5,
-          "hits": 0
-        },
-        {
-          "mode": "direct_self_report_keyword",
-          "base": "https://mopsov.twse.com.tw",
-          "keyword": "自行結算",
-          "rows": 5,
+          "rows": 15,
           "hits": 0
         },
         {
@@ -3540,14 +3540,14 @@
           "mode": "direct_self_report_keyword",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自行結算損益",
-          "rows": 5,
+          "rows": 15,
           "hits": 0
         },
         {
           "mode": "direct_self_report_keyword",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自行結算損益",
-          "rows": 5,
+          "rows": 15,
           "hits": 0
         },
         {
@@ -3886,7 +3886,7 @@
           "mode": "company_rescue",
           "ticker": "3593",
           "base": "https://mopsov.twse.com.tw",
-          "rows": 0,
+          "rows": 3,
           "hits": 0,
           "error": ""
         },
@@ -3982,7 +3982,7 @@
           "mode": "company_rescue",
           "ticker": "5215",
           "base": "https://mopsov.twse.com.tw",
-          "rows": 0,
+          "rows": 4,
           "hits": 0,
           "error": ""
         },
@@ -4118,7 +4118,7 @@
           "mode": "company_rescue",
           "ticker": "7835",
           "base": "https://mopsov.twse.com.tw",
-          "rows": 1,
+          "rows": 0,
           "hits": 0,
           "error": ""
         },
@@ -4126,7 +4126,7 @@
           "mode": "company_rescue",
           "ticker": "8114",
           "base": "https://mopsov.twse.com.tw",
-          "rows": 1,
+          "rows": 0,
           "hits": 0,
           "error": ""
         },
@@ -4185,7 +4185,13 @@
           "rescued_tickers": []
         }
       ],
-      "rejected": [],
+      "rejected": [
+        {
+          "keyword": "daily_broad",
+          "reason": "candidate_row_rejected",
+          "text": "6434 達輝光電 115/12/15 10:23:12 公告本公司115年11月份自結報表之流動比率、速動比率、 負債比率、預估未來三個月現金收支情形及銀行可使用融資額 度情形"
+        }
+      ],
       "error": ""
     },
     "twse": {
