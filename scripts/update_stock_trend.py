@@ -1,4 +1,4 @@
-"""Update only the 5/10/20-day trend; never write shared market/chip/AI files."""
+"""Update the 5/10/20-day trend and its VC-P2 widget feed."""
 from __future__ import annotations
 
 import sys
@@ -210,6 +210,46 @@ def build_trends(rows, benchmark_prices=None, margin_preview=False):
     }
 
 
+def export_vcp2_top5(data):
+    """Match the website's all-sector VC-P2 score ranking, official closes only."""
+    import math
+
+    model = data.get('margin_strength_model') or {}
+    day = data.get('as_of_date')
+    pool = data.get('margin_stocks')
+    if (data.get('price_mode') != 'completed_close' or not day
+            or model.get('ready') is not True or model.get('as_of_date') != day
+            or not pool or len(pool) != model.get('universe')):
+        print('VC-P2 ranking incomplete; keeping previous top five', flush=True)
+        return
+
+    def finite(value):
+        return type(value) in (int, float) and math.isfinite(value)
+
+    def complete(values, length):
+        return isinstance(values, list) and len(values) == length and all(map(finite, values))
+
+    ranked = []
+    for ticker, stock in pool.items():
+        strength = stock.get('strength') or {}
+        score = strength.get('score')
+        if (strength.get('eligible') is not True or not finite(score)
+                or (strength.get('vc_p2') or {}).get('eligible') is not True):
+            continue
+        periods = stock.get('returns_by_period') or {}
+        if not all(complete(periods.get(str(n)), n) for n in (5, 10, 20)):
+            continue
+        ranked.append({'ticker': ticker, 'name': stock['name'], 'score': score,
+                       'close': stock['raw_close']})
+
+    ranked.sort(key=lambda row: (-row['score'], row['ticker']))
+    top5 = [dict(rank=i, **row) for i, row in enumerate(ranked[:5], 1)]
+    save_json(ROOT / 'data/vcp2_top5.json', {
+        'as_of_date': day, 'updated_at': data['updated_at'], 'top5': top5,
+    })
+    print('VC-P2 top five:', day, [row['ticker'] for row in top5], flush=True)
+
+
 def input_fingerprint(rows, benchmark):
     """A cache is reusable only with identical dated quote inputs, config and code."""
     import hashlib, json
@@ -249,6 +289,7 @@ def main():
             data = build_trends(rows, benchmark_prices=benchmark)
             data['input_fingerprint'] = fingerprint
             save_json(ROOT / 'data/stock_trend.json', data)
+        export_vcp2_top5(data)
         print('Trend only:', data['as_of_date'], len(data['stocks']), 'stocks', flush=True)
     except Exception as exc:
         errors.append(str(exc))
