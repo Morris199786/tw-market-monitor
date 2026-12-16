@@ -1,6 +1,303 @@
 {
-  "updated_at": "2026-12-15T10:50+08:00",
+  "updated_at": "2026-12-16T09:03+08:00",
   "items": [
+    {
+      "visualizations": [
+        {
+          "type": "bar",
+          "title": "緯創與 Lenovo 剩餘利益估值假設比較（%）",
+          "labels": [
+            "股權成本",
+            "中期成長率",
+            "終值成長率"
+          ],
+          "series": [
+            {
+              "name": "緯創",
+              "values": [
+                8.7,
+                5,
+                3
+              ]
+            },
+            {
+              "name": "Lenovo",
+              "values": [
+                9.3,
+                2,
+                1
+              ]
+            }
+          ],
+          "note": "Morgan Stanley 於 2026 年 12 月 15 日報告採用的基準情境模型假設，非特定年度營運成長率預測。"
+        },
+        {
+          "type": "flow",
+          "title": "Dell NVL72 運算托盤製造關係",
+          "note": "報告明確記載的製造合作關係，未揭露訂單規模、出貨量或確定延遲時程。",
+          "nodes": [
+            {
+              "id": "wistron",
+              "label": "緯創（3231）",
+              "description": "Dell NVL72 運算托盤主要製造夥伴。"
+            },
+            {
+              "id": "dell",
+              "label": "Dell NVL72 專案",
+              "description": "相關美國資料中心部署若延後，可能影響緯創 VR200 出貨展望。"
+            }
+          ],
+          "links": [
+            {
+              "from": "wistron",
+              "to": "dell",
+              "label": "主要運算托盤製造夥伴"
+            }
+          ]
+        }
+      ],
+      "emphasis": [
+        "緯創為 Dell NVL72 運算托盤的主要製造夥伴",
+        "VR200 出貨展望可能面臨下行風險",
+        "目前尚難量化影響幅度與時間",
+        "Lenovo 對美國潛在延遲專案的曝險相對有限",
+        "個別專案曝險與整體新興雲端服務商（neocloud）曝險",
+        "近期股價表現落後的程度過大"
+      ],
+      "id": "1guBDymt2MTBjdbEHsdyMV-9z-mBP_-BW",
+      "source_file_id": "1guBDymt2MTBjdbEHsdyMV-9z-mBP_-BW",
+      "source_name": "261215_ms_ODM-OEMs.pdf",
+      "source_url": "https://drive.google.com/file/d/1guBDymt2MTBjdbEHsdyMV-9z-mBP_-BW/view?usp=drivesdk",
+      "group_date": "2026-12-16",
+      "received_at": "2026-12-16T08:21:42+08:00",
+      "date": "2026-12-15",
+      "broker": "Morgan Stanley",
+      "report_type": "sector",
+      "title": "AI Infrastructure Deployment Risks: Differentiated Implications for ODMs/OEMs",
+      "action": "sector",
+      "ticker": "",
+      "name": "",
+      "rating": "In-Line",
+      "target_price_old": null,
+      "target_price_new": null,
+      "stock_views": [
+        {
+          "ticker": "3231",
+          "name": "緯創",
+          "rating": "Overweight",
+          "action": "none",
+          "target_price_old": null,
+          "target_price_new": null
+        },
+        {
+          "ticker": "0992.HK",
+          "name": "Lenovo",
+          "rating": "Overweight",
+          "action": "none",
+          "target_price_old": null,
+          "target_price_new": null
+        }
+      ],
+      "recommendation_headlines": [
+        "緯創既有評等為 Overweight，惟美國 AI 基礎建設若延後部署，VR200 出貨展望可能面臨下行風險。",
+        "Lenovo 既有評等為 Overweight，供應鏈調查顯示其對美國潛在延遲專案的曝險較低，Morgan Stanley 認為近期股價反應過度。"
+      ],
+      "reference_close": null,
+      "implied_upside_pct": null,
+      "upside_basis": null,
+      "push_reason": "美國部分 AI 基礎建設若延後部署，Dell NVL72 主要運算托盤代工廠的 VR200 出貨展望恐承壓，實際影響幅度及時間仍難量化。",
+      "summary": [
+        "Morgan Stanley 對大中華科技硬體產業的觀點為 In-Line，緯創與 Lenovo 在研究覆蓋表中的既有評等均為 Overweight，本期未明示評等調整或目標價。",
+        "下一代 AI 伺服器可能面臨部署延遲，對 ODM 與 OEM 的影響將因客戶組合及個別專案曝險而有顯著差異。",
+        "緯創為 Dell NVL72 運算托盤的主要製造夥伴，若美國部分 AI 基礎建設部署延後，其 VR200 出貨展望可能面臨下行風險，目前尚難量化影響幅度與時間。",
+        "最新供應鏈調查顯示 Lenovo 對美國潛在延遲專案的曝險相對有限，Morgan Stanley 認為其近期股價表現落後的程度過大。"
+      ],
+      "key_points": [
+        "Morgan Stanley 認為應密切關注 ODM 出貨時程，以評估下一代 AI 伺服器部署可能延後的影響。",
+        "緯創的主要風險來自 Dell NVL72 專案及美國資料中心部署進度，報告未提供 VR200 出貨量調降數字或具體延遲期間。",
+        "評估 Lenovo 的 AI 伺服器業務時，應區分個別專案曝險與整體新興雲端服務商（neocloud）曝險。",
+        "緯創基準情境採剩餘利益估值法，股權成本假設為 8.7%、中期成長率為 5.0%、終值成長率為 3.0%。",
+        "Lenovo 基準情境採剩餘利益模型，股權成本假設為 9.3%、Beta 為 1.1、無風險利率為 2.0%、中期成長率為 2.0%、終值成長率為 1.0%。",
+        "研究覆蓋表列示緯創與 Lenovo 於 2026 年 12 月 14 日的股價分別為新台幣 146.50 元及港幣 17.04 元，均為參考股價。"
+      ],
+      "beneficiaries": [],
+      "risks": [
+        "若美國部分 AI 基礎建設部署延遲，緯創供應 Dell NVL72 專案的 VR200 出貨可能受到影響，衝擊幅度及發生時間仍不確定。",
+        "緯創消費性電子業務處分進度若慢於預期、筆電需求疲弱或 AI 伺服器滲透速度不如預期，均可能造成營運下行壓力。",
+        "緯創若面臨銷售未達預期及激烈競爭，利潤率可能收縮。",
+        "Lenovo 智慧型手機及資料中心業務轉型若慢於預期，或中國 PC 需求復甦偏弱，可能影響營運表現。",
+        "Lenovo 若成本節省成效及產品組合惡化，或記憶體價格漲幅高於預期，將面臨獲利壓力。"
+      ],
+      "forecast_changes": [],
+      "detail": "AI 基礎建設部署延遲對供應鏈的差異化影響\n近期 AI 基礎建設市場發展引發投資人對下一代 AI 伺服器部署可能延後的疑慮。Morgan Stanley 認為，應依各家 ODM 與 OEM 的客戶組合及參與專案評估實際影響，並密切關注 ODM 出貨時程。目前報告尚未確認整體產業已發生部署延遲，也未提出量化的出貨或獲利調整。\n\n緯創承擔 Dell NVL72 專案的出貨風險\n緯創是 Dell NVL72 運算托盤的主要製造夥伴，因此部分 AI 基礎建設專案若延後部署，尤其是美國資料中心專案，可能使其 VR200 出貨低於原先預期。Morgan Stanley 目前仍難判斷影響規模與發生時間，本期僅提出潛在下行風險，未明確下修出貨量或財測。\n\nLenovo 個別專案曝險較低，股價反應可能過度\nMorgan Stanley 最新供應鏈調查顯示，Lenovo 對美國可能延遲的部署專案曝險相對有限。評估其 AI 伺服器業務時，應將特定專案的直接影響與整體新興雲端服務商業務曝險分開考量。基於此項差異，分析師認為 Lenovo 近期股價表現落後的程度過大，但未指出公司將因其他專案延遲而取得新增訂單。\n\n剩餘利益估值與營運敏感因素\n兩家公司基準情境均採剩餘利益估值法。緯創採用較高的中期與終值成長率假設，其上行因素包括消費性電子業務加速處分、筆電需求優於預期、產品組合改善帶動利潤率擴張，以及 AI 伺服器滲透速度加快；反之，業務處分延後、需求不足、競爭加劇及 AI 伺服器滲透放緩均可能形成壓力。\n\nLenovo 的估值敏感因素包括智慧型手機及資料中心業務轉型速度、中國 PC 需求復甦、成本節省與產品組合，以及記憶體價格漲幅。若業務改善較快、需求較強或記憶體漲幅低於預期，可能帶來上行空間；相反情境則構成下行風險。",
+      "research_sections": [
+        {
+          "heading": "AI 伺服器部署風險取決於客戶及專案組合",
+          "paragraphs": [
+            "Morgan Stanley 對大中華科技硬體產業的觀點為 In-Line。近期市場開始擔心下一代 AI 伺服器部署可能延後，分析師認為有必要密切關注 ODM 出貨時程，並依各家廠商的客戶及專案曝險分別評估衝擊。",
+            "本期研究聚焦緯創與 Lenovo 的風險差異，兩家公司在研究覆蓋表中的既有評等均為 Overweight，未明示評等變動、目標價或財測調整。"
+          ]
+        },
+        {
+          "heading": "緯創的 VR200 出貨展望面臨下行風險",
+          "paragraphs": [
+            "緯創是 Dell NVL72 運算托盤的主要製造夥伴。若部分 AI 基礎建設部署延後，尤其是美國資料中心專案，緯創的 VR200 出貨可能低於預期。",
+            "目前仍難量化可能受到影響的出貨規模及時間，報告未提出具體出貨量調降或獲利損失估計。"
+          ]
+        },
+        {
+          "heading": "Lenovo 對潛在延遲專案的曝險相對有限",
+          "paragraphs": [
+            "最新供應鏈調查顯示，Lenovo 對美國潛在部署延遲的直接曝險較低。Morgan Stanley 認為，評估其 AI 伺服器業務時，應區分個別專案曝險與整體新興雲端服務商業務曝險。",
+            "考量上述差異，分析師認為 Lenovo 近期股價表現落後的程度過大。此觀點反映其相對有限的直接曝險，報告未指出 Lenovo 已取得轉單或新增訂單。"
+          ]
+        },
+        {
+          "heading": "兩家公司剩餘利益估值假設與營運風險",
+          "paragraphs": [
+            "緯創基準情境採用 8.7% 股權成本、5.0% 中期成長率與 3.0% 終值成長率。消費性電子業務加速處分、筆電需求增強、產品組合改善及 AI 伺服器滲透加快，均可能帶來上行空間；若處分進度落後、需求疲弱或競爭加劇，則可能壓縮利潤率。",
+            "Lenovo 基準情境採用 9.3% 股權成本，計算假設包括 Beta 1.1 及無風險利率 2.0%，中期與終值成長率分別為 2.0% 及 1.0%。智慧型手機及資料中心業務轉型速度、中國 PC 需求、成本節省與產品組合，以及記憶體漲價幅度，均可能使實際表現優於或低於預期。"
+          ]
+        }
+      ],
+      "industry_sections": [
+        {
+          "heading": "AI 基礎建設部署時程牽動 ODM 出貨",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Morgan Stanley 對大中華科技硬體產業的觀點為 In-Line。近期 AI 基礎建設市場發展引發投資人擔心下一代 AI 伺服器部署可能延後，分析師認為應密切關注 ODM 出貨時程。"
+            },
+            {
+              "type": "paragraph",
+              "text": "各家 ODM 與 OEM 參與的客戶及專案不同，可能承受的衝擊也有顯著差異。報告尚未確認整體產業已發生部署延遲，亦未量化出貨或獲利影響。"
+            }
+          ]
+        },
+        {
+          "heading": "緯創與 Lenovo 的美國專案曝險差異",
+          "blocks": [
+            {
+              "type": "table",
+              "title": "AI 基礎建設潛在部署延遲對個股的影響",
+              "headers": [
+                "公司",
+                "既有評等",
+                "專案曝險依據",
+                "本期研究觀點"
+              ],
+              "rows": [
+                [
+                  "緯創（3231）",
+                  "Overweight",
+                  "Dell NVL72 運算托盤主要製造夥伴",
+                  "美國資料中心若延後部署，VR200 出貨展望可能承壓。"
+                ],
+                [
+                  "Lenovo（0992.HK）",
+                  "Overweight",
+                  "最新供應鏈調查顯示對美國潛在延遲專案曝險較低",
+                  "近期股價表現落後的程度可能過大。"
+                ]
+              ],
+              "note": "評等來自報告研究覆蓋表，本期未明示評等調整或目標價。"
+            },
+            {
+              "type": "paragraph",
+              "text": "緯創的風險來自其在 Dell NVL72 專案中的主要製造角色。若美國部分 AI 基礎建設部署延後，相關需求可能影響 VR200 出貨安排，但現階段尚難判斷影響幅度與時間。"
+            },
+            {
+              "type": "paragraph",
+              "text": "Lenovo 的情況則須區分個別專案曝險與整體新興雲端服務商業務曝險。Morgan Stanley 依供應鏈調查判斷，其直接受到美國潛在延遲專案影響的程度較低，因此認為市場反應過度，並未預期其因此取得新增訂單。"
+            }
+          ]
+        },
+        {
+          "heading": "剩餘利益估值的基準情境",
+          "blocks": [
+            {
+              "type": "table",
+              "title": "Morgan Stanley 基準情境估值假設",
+              "headers": [
+                "估值參數",
+                "緯創",
+                "Lenovo"
+              ],
+              "rows": [
+                [
+                  "股權成本",
+                  "8.7%",
+                  "9.3%"
+                ],
+                [
+                  "中期成長率",
+                  "5.0%",
+                  "2.0%"
+                ],
+                [
+                  "終值成長率",
+                  "3.0%",
+                  "1.0%"
+                ],
+                [
+                  "Beta",
+                  null,
+                  "1.1"
+                ],
+                [
+                  "無風險利率",
+                  null,
+                  "2.0%"
+                ]
+              ],
+              "note": "兩家公司均採剩餘利益估值法。數值為模型假設，未指定財務年度；緯創的 Beta 與無風險利率未揭露。"
+            }
+          ]
+        },
+        {
+          "heading": "影響估值的營運上行與下行因素",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "除 AI 基礎建設部署時程外，兩家公司各自的業務轉型、終端需求及成本結構，也可能使營運表現偏離基準情境。"
+            },
+            {
+              "type": "table",
+              "title": "個股營運敏感因素",
+              "headers": [
+                "公司",
+                "上行情境",
+                "下行情境"
+              ],
+              "rows": [
+                [
+                  "緯創",
+                  "消費性電子業務處分加快、筆電需求強於預期、產品組合改善帶動利潤率擴張、AI 伺服器滲透加速。",
+                  "消費性電子業務處分延後、筆電需求疲弱、銷售未達預期及激烈競爭壓縮利潤率、AI 伺服器滲透放緩。"
+                ],
+                [
+                  "Lenovo",
+                  "智慧型手機及資料中心業務轉型加快、中國 PC 需求復甦較強、成本節省與產品組合改善、記憶體漲幅低於預期。",
+                  "智慧型手機及資料中心業務轉型較慢、中國 PC 需求復甦疲弱、成本節省與產品組合惡化、記憶體漲幅高於預期。"
+                ]
+              ],
+              "note": "上述為報告列舉的可能情境，未提供發生機率或量化獲利影響。"
+            }
+          ]
+        }
+      ],
+      "ai_layout_version": "ai-directed-v2",
+      "ai_model": "gpt-5.6-luna",
+      "ai_processed_at": "2026-12-16T08:52+08:00",
+      "quarterly_eps": [],
+      "financial_forecasts": [],
+      "validation_status": "verified",
+      "audit_version": "codex-structural-v1",
+      "source_text_hash": "a00667d63c16338763ad704fe53cf5cb87122cbf09005be546114346168acd7e",
+      "telegram_attempted_at": "2026-12-16T09:02+08:00",
+      "telegram_sent_at": "2026-12-16T09:03+08:00",
+      "target_price_action": "unknown"
+    },
     {
       "visualizations": [
         {
@@ -148115,301 +148412,6 @@
       "source_text_hash": "17deeea279896b8d7da1a59ac65c11828870a30700acee2442a544544386fcb7",
       "target_price_action": "unknown",
       "push_reason": "PCB上游材料於2026年第四季至2027年維持供不應求，玻纖布、T-Glass及高階材料漲價仍是產業主旋律。"
-    },
-    {
-      "visualizations": [
-        {
-          "type": "bar",
-          "title": "緯創與 Lenovo 剩餘利益估值假設比較（%）",
-          "labels": [
-            "股權成本",
-            "中期成長率",
-            "終值成長率"
-          ],
-          "series": [
-            {
-              "name": "緯創",
-              "values": [
-                8.7,
-                5,
-                3
-              ]
-            },
-            {
-              "name": "Lenovo",
-              "values": [
-                9.3,
-                2,
-                1
-              ]
-            }
-          ],
-          "note": "Morgan Stanley 於 2026 年 12 月 15 日報告採用的基準情境模型假設，非特定年度營運成長率預測。"
-        },
-        {
-          "type": "flow",
-          "title": "Dell NVL72 運算托盤製造關係",
-          "note": "報告明確記載的製造合作關係，未揭露訂單規模、出貨量或確定延遲時程。",
-          "nodes": [
-            {
-              "id": "wistron",
-              "label": "緯創（3231）",
-              "description": "Dell NVL72 運算托盤主要製造夥伴。"
-            },
-            {
-              "id": "dell",
-              "label": "Dell NVL72 專案",
-              "description": "相關美國資料中心部署若延後，可能影響緯創 VR200 出貨展望。"
-            }
-          ],
-          "links": [
-            {
-              "from": "wistron",
-              "to": "dell",
-              "label": "主要運算托盤製造夥伴"
-            }
-          ]
-        }
-      ],
-      "emphasis": [
-        "緯創為 Dell NVL72 運算托盤的主要製造夥伴",
-        "VR200 出貨展望可能面臨下行風險",
-        "目前尚難量化影響幅度與時間",
-        "Lenovo 對美國潛在延遲專案的曝險相對有限",
-        "個別專案曝險與整體新興雲端服務商（neocloud）曝險",
-        "近期股價表現落後的程度過大"
-      ],
-      "id": "1guBDymt2MTBjdbEHsdyMV-9z-mBP_-BW",
-      "source_file_id": "1guBDymt2MTBjdbEHsdyMV-9z-mBP_-BW",
-      "source_name": "261215_ms_ODM-OEMs.pdf",
-      "source_url": "https://drive.google.com/file/d/1guBDymt2MTBjdbEHsdyMV-9z-mBP_-BW/view?usp=drivesdk",
-      "group_date": "2026-12-16",
-      "received_at": "2026-12-16T08:21:42+08:00",
-      "date": "2026-12-15",
-      "broker": "Morgan Stanley",
-      "report_type": "sector",
-      "title": "AI Infrastructure Deployment Risks: Differentiated Implications for ODMs/OEMs",
-      "action": "sector",
-      "ticker": "",
-      "name": "",
-      "rating": "In-Line",
-      "target_price_old": null,
-      "target_price_new": null,
-      "stock_views": [
-        {
-          "ticker": "3231",
-          "name": "緯創",
-          "rating": "Overweight",
-          "action": "none",
-          "target_price_old": null,
-          "target_price_new": null
-        },
-        {
-          "ticker": "0992.HK",
-          "name": "Lenovo",
-          "rating": "Overweight",
-          "action": "none",
-          "target_price_old": null,
-          "target_price_new": null
-        }
-      ],
-      "recommendation_headlines": [
-        "緯創既有評等為 Overweight，惟美國 AI 基礎建設若延後部署，VR200 出貨展望可能面臨下行風險。",
-        "Lenovo 既有評等為 Overweight，供應鏈調查顯示其對美國潛在延遲專案的曝險較低，Morgan Stanley 認為近期股價反應過度。"
-      ],
-      "reference_close": null,
-      "implied_upside_pct": null,
-      "upside_basis": null,
-      "push_reason": "美國部分 AI 基礎建設若延後部署，Dell NVL72 主要運算托盤代工廠的 VR200 出貨展望恐承壓，實際影響幅度及時間仍難量化。",
-      "summary": [
-        "Morgan Stanley 對大中華科技硬體產業的觀點為 In-Line，緯創與 Lenovo 在研究覆蓋表中的既有評等均為 Overweight，本期未明示評等調整或目標價。",
-        "下一代 AI 伺服器可能面臨部署延遲，對 ODM 與 OEM 的影響將因客戶組合及個別專案曝險而有顯著差異。",
-        "緯創為 Dell NVL72 運算托盤的主要製造夥伴，若美國部分 AI 基礎建設部署延後，其 VR200 出貨展望可能面臨下行風險，目前尚難量化影響幅度與時間。",
-        "最新供應鏈調查顯示 Lenovo 對美國潛在延遲專案的曝險相對有限，Morgan Stanley 認為其近期股價表現落後的程度過大。"
-      ],
-      "key_points": [
-        "Morgan Stanley 認為應密切關注 ODM 出貨時程，以評估下一代 AI 伺服器部署可能延後的影響。",
-        "緯創的主要風險來自 Dell NVL72 專案及美國資料中心部署進度，報告未提供 VR200 出貨量調降數字或具體延遲期間。",
-        "評估 Lenovo 的 AI 伺服器業務時，應區分個別專案曝險與整體新興雲端服務商（neocloud）曝險。",
-        "緯創基準情境採剩餘利益估值法，股權成本假設為 8.7%、中期成長率為 5.0%、終值成長率為 3.0%。",
-        "Lenovo 基準情境採剩餘利益模型，股權成本假設為 9.3%、Beta 為 1.1、無風險利率為 2.0%、中期成長率為 2.0%、終值成長率為 1.0%。",
-        "研究覆蓋表列示緯創與 Lenovo 於 2026 年 12 月 14 日的股價分別為新台幣 146.50 元及港幣 17.04 元，均為參考股價。"
-      ],
-      "beneficiaries": [],
-      "risks": [
-        "若美國部分 AI 基礎建設部署延遲，緯創供應 Dell NVL72 專案的 VR200 出貨可能受到影響，衝擊幅度及發生時間仍不確定。",
-        "緯創消費性電子業務處分進度若慢於預期、筆電需求疲弱或 AI 伺服器滲透速度不如預期，均可能造成營運下行壓力。",
-        "緯創若面臨銷售未達預期及激烈競爭，利潤率可能收縮。",
-        "Lenovo 智慧型手機及資料中心業務轉型若慢於預期，或中國 PC 需求復甦偏弱，可能影響營運表現。",
-        "Lenovo 若成本節省成效及產品組合惡化，或記憶體價格漲幅高於預期，將面臨獲利壓力。"
-      ],
-      "forecast_changes": [],
-      "detail": "AI 基礎建設部署延遲對供應鏈的差異化影響\n近期 AI 基礎建設市場發展引發投資人對下一代 AI 伺服器部署可能延後的疑慮。Morgan Stanley 認為，應依各家 ODM 與 OEM 的客戶組合及參與專案評估實際影響，並密切關注 ODM 出貨時程。目前報告尚未確認整體產業已發生部署延遲，也未提出量化的出貨或獲利調整。\n\n緯創承擔 Dell NVL72 專案的出貨風險\n緯創是 Dell NVL72 運算托盤的主要製造夥伴，因此部分 AI 基礎建設專案若延後部署，尤其是美國資料中心專案，可能使其 VR200 出貨低於原先預期。Morgan Stanley 目前仍難判斷影響規模與發生時間，本期僅提出潛在下行風險，未明確下修出貨量或財測。\n\nLenovo 個別專案曝險較低，股價反應可能過度\nMorgan Stanley 最新供應鏈調查顯示，Lenovo 對美國可能延遲的部署專案曝險相對有限。評估其 AI 伺服器業務時，應將特定專案的直接影響與整體新興雲端服務商業務曝險分開考量。基於此項差異，分析師認為 Lenovo 近期股價表現落後的程度過大，但未指出公司將因其他專案延遲而取得新增訂單。\n\n剩餘利益估值與營運敏感因素\n兩家公司基準情境均採剩餘利益估值法。緯創採用較高的中期與終值成長率假設，其上行因素包括消費性電子業務加速處分、筆電需求優於預期、產品組合改善帶動利潤率擴張，以及 AI 伺服器滲透速度加快；反之，業務處分延後、需求不足、競爭加劇及 AI 伺服器滲透放緩均可能形成壓力。\n\nLenovo 的估值敏感因素包括智慧型手機及資料中心業務轉型速度、中國 PC 需求復甦、成本節省與產品組合，以及記憶體價格漲幅。若業務改善較快、需求較強或記憶體漲幅低於預期，可能帶來上行空間；相反情境則構成下行風險。",
-      "research_sections": [
-        {
-          "heading": "AI 伺服器部署風險取決於客戶及專案組合",
-          "paragraphs": [
-            "Morgan Stanley 對大中華科技硬體產業的觀點為 In-Line。近期市場開始擔心下一代 AI 伺服器部署可能延後，分析師認為有必要密切關注 ODM 出貨時程，並依各家廠商的客戶及專案曝險分別評估衝擊。",
-            "本期研究聚焦緯創與 Lenovo 的風險差異，兩家公司在研究覆蓋表中的既有評等均為 Overweight，未明示評等變動、目標價或財測調整。"
-          ]
-        },
-        {
-          "heading": "緯創的 VR200 出貨展望面臨下行風險",
-          "paragraphs": [
-            "緯創是 Dell NVL72 運算托盤的主要製造夥伴。若部分 AI 基礎建設部署延後，尤其是美國資料中心專案，緯創的 VR200 出貨可能低於預期。",
-            "目前仍難量化可能受到影響的出貨規模及時間，報告未提出具體出貨量調降或獲利損失估計。"
-          ]
-        },
-        {
-          "heading": "Lenovo 對潛在延遲專案的曝險相對有限",
-          "paragraphs": [
-            "最新供應鏈調查顯示，Lenovo 對美國潛在部署延遲的直接曝險較低。Morgan Stanley 認為，評估其 AI 伺服器業務時，應區分個別專案曝險與整體新興雲端服務商業務曝險。",
-            "考量上述差異，分析師認為 Lenovo 近期股價表現落後的程度過大。此觀點反映其相對有限的直接曝險，報告未指出 Lenovo 已取得轉單或新增訂單。"
-          ]
-        },
-        {
-          "heading": "兩家公司剩餘利益估值假設與營運風險",
-          "paragraphs": [
-            "緯創基準情境採用 8.7% 股權成本、5.0% 中期成長率與 3.0% 終值成長率。消費性電子業務加速處分、筆電需求增強、產品組合改善及 AI 伺服器滲透加快，均可能帶來上行空間；若處分進度落後、需求疲弱或競爭加劇，則可能壓縮利潤率。",
-            "Lenovo 基準情境採用 9.3% 股權成本，計算假設包括 Beta 1.1 及無風險利率 2.0%，中期與終值成長率分別為 2.0% 及 1.0%。智慧型手機及資料中心業務轉型速度、中國 PC 需求、成本節省與產品組合，以及記憶體漲價幅度，均可能使實際表現優於或低於預期。"
-          ]
-        }
-      ],
-      "industry_sections": [
-        {
-          "heading": "AI 基礎建設部署時程牽動 ODM 出貨",
-          "blocks": [
-            {
-              "type": "paragraph",
-              "text": "Morgan Stanley 對大中華科技硬體產業的觀點為 In-Line。近期 AI 基礎建設市場發展引發投資人擔心下一代 AI 伺服器部署可能延後，分析師認為應密切關注 ODM 出貨時程。"
-            },
-            {
-              "type": "paragraph",
-              "text": "各家 ODM 與 OEM 參與的客戶及專案不同，可能承受的衝擊也有顯著差異。報告尚未確認整體產業已發生部署延遲，亦未量化出貨或獲利影響。"
-            }
-          ]
-        },
-        {
-          "heading": "緯創與 Lenovo 的美國專案曝險差異",
-          "blocks": [
-            {
-              "type": "table",
-              "title": "AI 基礎建設潛在部署延遲對個股的影響",
-              "headers": [
-                "公司",
-                "既有評等",
-                "專案曝險依據",
-                "本期研究觀點"
-              ],
-              "rows": [
-                [
-                  "緯創（3231）",
-                  "Overweight",
-                  "Dell NVL72 運算托盤主要製造夥伴",
-                  "美國資料中心若延後部署，VR200 出貨展望可能承壓。"
-                ],
-                [
-                  "Lenovo（0992.HK）",
-                  "Overweight",
-                  "最新供應鏈調查顯示對美國潛在延遲專案曝險較低",
-                  "近期股價表現落後的程度可能過大。"
-                ]
-              ],
-              "note": "評等來自報告研究覆蓋表，本期未明示評等調整或目標價。"
-            },
-            {
-              "type": "paragraph",
-              "text": "緯創的風險來自其在 Dell NVL72 專案中的主要製造角色。若美國部分 AI 基礎建設部署延後，相關需求可能影響 VR200 出貨安排，但現階段尚難判斷影響幅度與時間。"
-            },
-            {
-              "type": "paragraph",
-              "text": "Lenovo 的情況則須區分個別專案曝險與整體新興雲端服務商業務曝險。Morgan Stanley 依供應鏈調查判斷，其直接受到美國潛在延遲專案影響的程度較低，因此認為市場反應過度，並未預期其因此取得新增訂單。"
-            }
-          ]
-        },
-        {
-          "heading": "剩餘利益估值的基準情境",
-          "blocks": [
-            {
-              "type": "table",
-              "title": "Morgan Stanley 基準情境估值假設",
-              "headers": [
-                "估值參數",
-                "緯創",
-                "Lenovo"
-              ],
-              "rows": [
-                [
-                  "股權成本",
-                  "8.7%",
-                  "9.3%"
-                ],
-                [
-                  "中期成長率",
-                  "5.0%",
-                  "2.0%"
-                ],
-                [
-                  "終值成長率",
-                  "3.0%",
-                  "1.0%"
-                ],
-                [
-                  "Beta",
-                  null,
-                  "1.1"
-                ],
-                [
-                  "無風險利率",
-                  null,
-                  "2.0%"
-                ]
-              ],
-              "note": "兩家公司均採剩餘利益估值法。數值為模型假設，未指定財務年度；緯創的 Beta 與無風險利率未揭露。"
-            }
-          ]
-        },
-        {
-          "heading": "影響估值的營運上行與下行因素",
-          "blocks": [
-            {
-              "type": "paragraph",
-              "text": "除 AI 基礎建設部署時程外，兩家公司各自的業務轉型、終端需求及成本結構，也可能使營運表現偏離基準情境。"
-            },
-            {
-              "type": "table",
-              "title": "個股營運敏感因素",
-              "headers": [
-                "公司",
-                "上行情境",
-                "下行情境"
-              ],
-              "rows": [
-                [
-                  "緯創",
-                  "消費性電子業務處分加快、筆電需求強於預期、產品組合改善帶動利潤率擴張、AI 伺服器滲透加速。",
-                  "消費性電子業務處分延後、筆電需求疲弱、銷售未達預期及激烈競爭壓縮利潤率、AI 伺服器滲透放緩。"
-                ],
-                [
-                  "Lenovo",
-                  "智慧型手機及資料中心業務轉型加快、中國 PC 需求復甦較強、成本節省與產品組合改善、記憶體漲幅低於預期。",
-                  "智慧型手機及資料中心業務轉型較慢、中國 PC 需求復甦疲弱、成本節省與產品組合惡化、記憶體漲幅高於預期。"
-                ]
-              ],
-              "note": "上述為報告列舉的可能情境，未提供發生機率或量化獲利影響。"
-            }
-          ]
-        }
-      ],
-      "ai_layout_version": "ai-directed-v2",
-      "ai_model": "gpt-5.6-luna",
-      "ai_processed_at": "2026-12-16T08:52+08:00",
-      "quarterly_eps": [],
-      "financial_forecasts": [],
-      "validation_status": "verified",
-      "audit_version": "codex-structural-v1",
-      "source_text_hash": "a00667d63c16338763ad704fe53cf5cb87122cbf09005be546114346168acd7e",
-      "telegram_attempted_at": "2026-12-16T09:02+08:00"
     }
   ],
   "_help": "由 Google Drive 券商報告自動整理。group_date 使用 Drive 收到日期做網站分組；date 保留報告本身日期。公司身分與目標價經來源驗證，僅 Telegram 推播；每個 Drive File ID 僅嘗試一次 AI 分析；Telegram 在發送前持久化一次性 claim，失敗不自動重送。",
