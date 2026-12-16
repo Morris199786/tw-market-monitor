@@ -1,98 +1,599 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VC-P2 / F-H2.5 Personal</title><style>:root{color-scheme:dark;--bg:#0b111b;--panel:#162233;--line:#2a3b51;--muted:#a4b4c9;--blue:#91b9e8}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#e5edf7;font:15px/1.65 system-ui,sans-serif}main{max-width:820px;margin:auto;padding:24px 18px}h1{font-size:28px;margin:4px 0}h2{font-size:19px;margin:20px 0 10px}small,.muted{color:var(--muted)}section{border-top:1px solid var(--line);padding:18px 0}label{display:block;margin:8px 0;color:var(--muted)}input,select,textarea,button{font:inherit;border:1px solid var(--line);border-radius:6px;padding:10px;background:var(--panel);color:#e5edf7;width:100%}button{cursor:pointer;background:#355b87;margin:6px 0}button:disabled{opacity:.5}nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}nav button{background:var(--panel)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.metric{padding:12px;border:1px solid var(--line);border-radius:6px}.metric b{display:block;font-size:20px;font-variant-numeric:tabular-nums}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap}td,th{padding:9px;text-align:left;border-bottom:1px solid var(--line)}.notice{border-left:3px solid #cfaf77;background:#28251e;padding:12px;margin:14px 0}.hidden{display:none}.positive{color:#8fcac1}a{color:var(--blue)}/* Compact mobile portfolio workspace */
-:root{--bg:#0c131e;--panel:#152131;--line:#263548;--muted:#a4b4c9;--blue:#a2c8f5;--up:#f38e91;--down:#72c9b1}
-body{font-size:14px;line-height:1.5}main{padding:14px 14px 36px;max-width:900px}h1{font-size:24px;letter-spacing:-.6px;margin:2px 0}h2{font-size:17px;margin:14px 0 10px}p{margin:6px 0}section{padding:12px 0}label{margin:8px 0}input,select,textarea,button{min-height:42px;padding:8px 11px;border-radius:8px;font-size:14px}input,select,textarea{font-size:16px}button{margin:3px 0}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}.notice{padding:8px 10px;margin:10px 0;border-left:2px solid #cfaf77;background:#18212d;font-size:13px}.notice:empty{display:none}.accountbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}.accountbar label{margin:0}.accountbar button{width:auto;white-space:nowrap;background:var(--panel);margin:0}.account-settings{margin-top:8px;border-bottom:1px solid var(--line);padding-bottom:8px}.account-settings summary{font-size:12px;color:var(--muted);cursor:pointer}.account-settings button{width:auto;font-size:12px;min-height:36px}.account-settings input{min-height:0}.grid{gap:8px}.metric{border:0;border-radius:0;padding:8px 4px;border-bottom:1px solid var(--line)}.metric b{font-size:20px;letter-spacing:-.5px}.metric small{font-size:11px}.metric.hero{grid-column:1/-1}.metric.hero b{font-size:32px;letter-spacing:-1px}.summary-grid{margin:6px 0 12px}nav{display:flex;overflow:auto;gap:2px;border-bottom:1px solid var(--line);scrollbar-width:none;position:sticky;top:0;background:var(--bg);z-index:3;padding:4px 0}nav::-webkit-scrollbar{display:none}nav button{flex:0 0 auto;width:auto;border:0;border-radius:0;background:transparent;padding:10px 12px;color:var(--muted);font-size:13px;white-space:nowrap;margin:0}nav button.active{color:var(--blue);border-bottom:2px solid var(--blue);font-weight:700}.view{border-top:0}.section-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.section-head button{width:auto;background:var(--panel);font-size:12px;min-height:34px}.plan-meta{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin:8px 0 10px}.plan-meta small{display:block;font-size:11px}.plan-meta b{display:block;font-size:17px}.plan-meta .date{font-size:15px}.order{padding:12px 0;border-bottom:1px solid var(--line)}.order-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.order-top strong{font-size:16px}.side-buy,.gain{color:var(--up)}.side-sell,.loss{color:var(--down)}.order-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}.order-grid small{display:block;font-size:11px}.order-grid b{font-size:15px;font-variant-numeric:tabular-nums}.order button{width:auto;min-height:35px;font-size:12px;background:var(--panel)}.order-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--muted);font-size:12px}.empty{padding:20px 0;text-align:center;color:var(--muted)}.filterbar{display:flex;gap:8px;margin:8px 0}.filterbar>*{min-width:0;flex:1}.scroll{margin:4px 0}td,th{padding:9px 8px;font-variant-numeric:tabular-nums}th{font-size:11px;color:var(--muted);font-weight:500}td:first-child,th:first-child{position:sticky;left:0;background:var(--bg);z-index:1}details{margin:8px 0}details summary{cursor:pointer;color:var(--muted)}.chart-frame{padding:8px 0}.chart-frame svg{display:block;width:100%;height:auto}.muted{font-size:12px}.hidden{display:none!important}@media(min-width:650px){main{padding:22px 24px}.summary-grid{grid-template-columns:repeat(4,1fr)}.metric.hero{grid-column:span 2}.order-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0a111d"><title>個人策略｜LINE</title><style>
+/* Shared surfaces and controls */
+:root {
+ color-scheme:dark;
+ --bg:#0a111d; --panel:#131f30; --inset:#0d1828; --edge:#243449; --line:#30435a;
+ --text:#f1f6ff; --muted:#adbed5; --blue:#94caff; --action:#80bdff;
+ --up:#ff9399; --down:#58ddbd; --amber:#ffd288;
+ --pad:clamp(12px,4vw,20px); --gap:12px; --radius:16px;
+}
+* {box-sizing:border-box;min-width:0}
+html {scroll-padding:14px 0 calc(90px + env(safe-area-inset-bottom));background:var(--bg)}
+body {margin:0;color:var(--text);font:15px/1.55 system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;
+ font-variant-numeric:tabular-nums;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}
+main {max-width:900px;margin:auto;padding:calc(10px + env(safe-area-inset-top)) var(--pad) calc(96px + env(safe-area-inset-bottom))}
+h1,h2,h3,p {margin:0}
+h1 {font-size:20px;letter-spacing:.02em}
+h2 {font-size:18px;line-height:1.4;margin:18px 0 10px}
+h2:first-child {margin-top:0}
+h3 {font-size:16px}
+p {margin-block:7px}
+small,.muted,.report-help,.report-deadline,.perf-chart-hint {color:var(--muted);font-size:13px}
+a {color:var(--blue)}
+button,input,select,textarea {width:100%;font:inherit;font-size:16px;min-height:46px;border:1px solid var(--line);border-radius:11px;
+ color:var(--text);padding:9px 11px;background:var(--inset);margin:0}
+input::placeholder,textarea::placeholder {color:#899bb4}
+label,.quantity-field {display:block;font-size:14px;color:var(--muted)}
+label>input:not([type=checkbox]),label>select,textarea,.quantity-field>div {margin-top:5px}
+input[type=checkbox],input[type=range] {accent-color:var(--action);cursor:pointer}
+button,summary {cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button {background:#1b304a;color:#bedcff;font-weight:630;font-size:14px;min-height:44px;line-height:1.4}
+button:enabled:active {filter:brightness(1.28)}
+:disabled {cursor:default;opacity:.57}
+:focus-visible {outline:2px solid var(--blue);outline-offset:2px}
+button svg,.ledger-search svg,.brand svg {width:21px;height:21px;stroke:currentColor;stroke-width:1.8;
+ stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none;vertical-align:middle}
+[hidden],.hidden,.notice:empty,p:empty,small:empty {display:none!important}
+.side-buy,.gain {color:var(--up)}
+.side-sell,.loss,.positive {color:var(--down)}
+.notice,.reference-note,#gapnotice:not(:empty),#ledgernotice:not(:empty),.warning {
+ margin:12px 0;padding:12px 14px;border:1px solid #645137;border-radius:13px;color:var(--amber);background:#29251f;font-size:14px}
+.notice {position:sticky;top:6px;z-index:5;box-shadow:0 4px 14px #0003}
+.notice.success {background:#123532;border-color:#25534c;color:#99ebd7}
+.empty,#claims:empty:before {display:block;border:1px dashed var(--line);border-radius:var(--radius);padding:24px 12px;color:var(--muted);text-align:center}
+.grid,.holding-details {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap)}
+.wide,.quantity-field,#rebound-gate,#principalfield,#historyprincipal {grid-column:1/-1}
+.status-line,.section-head,.topline,.report-head,.holding-tools,.order-top,.order-foot,.ledger-caption,.ledger-main,.plan-context {
+ display:flex;align-items:center;justify-content:space-between;gap:8px}
+.section-head,.report-head,.holding-tools {margin:0 0 10px;flex-wrap:wrap}
+:is(.section-head,.report-head,.holding-tools) h2 {margin:0;flex:auto}
+:is(.section-head,.report-head,.inventory-toolbar,.order-foot,.overview-plan-card .status-line,.session-fill-row) button {width:auto;flex:none}
+:where(.report-block,.overview-plan-card,.order,.ledger-card,.inventory-list,.inventory-summary,.perf-interactive,.perf-comparison,
+ .summary-grid,.plan-meta,.report-session,.setting-card,#flowform,#newform,#manageout>div,#claims>div) {
+ padding:var(--pad);background:var(--panel);border-radius:var(--radius);border:1px solid var(--edge);margin-bottom:var(--gap)}
+details:not(.inventory-row,.account-settings) {border-top:1px solid var(--line);margin-top:12px}
+summary {display:flex;align-items:center;justify-content:space-between;min-height:46px;gap:6px;color:var(--blue);font-weight:550;font-size:14px;list-style:none}
+summary::-webkit-details-marker {display:none}
+summary:not(.inventory-columns)::after {content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;
+ transform:rotate(45deg);margin:0 4px 4px 0;flex:none}
+details[open]>summary:not(.inventory-columns)::after {transform:rotate(225deg);margin-bottom:-4px}
+form>label+label,form>button,#settleform button,#historypreview button,.report-block>button,#manageout button,#claims button {margin-top:10px}
+:is(form button:not([type=button]),#historyconfirm,#quickhistory,#historyadd,#nextstrategy,#reconcileclose,.overview-plan-card .status-line button,.order-foot button) {
+ background:var(--action);color:#081d35;border-color:transparent}
+@media(hover:hover) {button:enabled:hover,summary:hover {filter:brightness(1.15)}}
 
-/* M7 mobile workspace v3 */
-:root{--bg:#0b111b;--panel:#141e2b;--line:#283546;--muted:#a1b0c4;--blue:#85afe8;--up:#ef737d;--down:#42c6a0}
-body{color:#e8edf5;font-variant-numeric:tabular-nums}main{padding:16px 16px calc(92px + env(safe-area-inset-bottom));max-width:820px}
-h1{font-size:22px;font-weight:650}h2{font-size:18px;letter-spacing:-.25px}small,.muted{color:var(--muted)}
-button{background:#34577f;min-height:44px}input,select,textarea{min-height:46px}input[type=checkbox]{min-height:0;accent-color:var(--blue)}
-.topline{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.topline small{font-size:10px;letter-spacing:2px}.topline button{width:auto;background:transparent;border:0;font-size:22px;padding:6px 12px}
-.accountbar{margin-bottom:8px}.account-settings:not([open]){display:none}.account-settings{padding:12px;background:var(--panel);border-radius:10px}.account-settings summary{font-size:14px}.account-settings label{margin:10px 0}
-#accountpanel{border:0;padding:0}.summary-grid{gap:4px 16px;margin:8px 0 12px}.metric{padding:8px 0}.metric.hero{border-bottom:0;padding:12px 0 6px}.metric.hero b{font-size:36px;letter-spacing:-1.2px;line-height:1.25}.metric b{font-size:19px}.metric small{font-size:12px}.quick-actions{display:flex;gap:8px;margin:12px 0}.quick-actions button{background:transparent;color:var(--blue);font-size:13px;flex:1}
-nav#nav{position:fixed;top:auto;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;padding:8px max(8px,calc((100vw - 820px)/2)) calc(8px + env(safe-area-inset-bottom));background:#111b28;border-top:1px solid var(--line);border-bottom:0;z-index:10;overflow:visible}
-nav#nav button{width:100%;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:5px 0;font-size:11px;border:0;border-radius:8px;min-height:52px}nav#nav button.active{background:#20334b;color:var(--blue);border:0}nav#nav button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}nav svg{pointer-events:none;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
-.view{padding-top:6px}.section-head h2{margin:8px 0}.plan-meta{background:var(--panel);padding:12px;border-radius:10px;gap:12px}.order{padding:14px 0}.order-grid{gap:8px}.order-grid b{font-size:14px}.order button{color:var(--blue);min-height:40px}.progress-track{height:5px;background:var(--line);border-radius:5px;overflow:hidden;margin:8px 0 12px}.progress-track i{display:block;height:100%;background:var(--blue)}
-.holding-row{border-bottom:1px solid var(--line);padding:10px 0}.holding-row summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;color:#e8edf5;padding:4px 0;min-height:48px}.holding-row summary::-webkit-details-marker{display:none}.holding-row small{display:block}.holding-row strong{font-size:16px}.holding-row .right{text-align:right}.holding-details{padding:10px 0;display:grid;grid-template-columns:1fr 1fr;gap:10px}.holding-details b{display:block}.holding-tools{display:flex;align-items:center;justify-content:space-between;gap:8px}.holding-tools select{width:auto;max-width:55%;font-size:14px}
-#fillform .grid{gap:8px 12px}#fillform label{font-size:13px}#fillform input,#fillform select{margin-top:4px}#openinghint{color:var(--blue)}#fillestimate{padding:10px 0;color:var(--muted)}#fillsubmit{font-weight:650;min-height:48px}#openprice{width:auto;background:transparent;color:var(--blue);font-size:12px;min-height:36px}.status-line{display:flex;align-items:center;justify-content:space-between;gap:8px}.perf-hero{padding:12px 0}.perf-hero strong{font-size:30px;display:block}.periods{display:flex;gap:4px}.periods button{background:transparent;font-size:12px;padding:6px;min-height:36px}.periods button.active{background:#20334b;color:var(--blue)}
-@media(min-width:650px){.summary-grid{grid-template-columns:repeat(2,1fr)}.metric.hero{grid-column:1/-1}main{padding-bottom:100px}}
+/* Header, account and primary navigation */
+.topline {margin-bottom:10px}
+.brand,.brand-mark,.quick-actions button,#refresh,#settingsopen {display:flex;align-items:center;justify-content:center;gap:10px}
+.brand-mark {width:34px;height:34px;border-radius:11px;background:linear-gradient(145deg,#91d7ff,#589af8);color:#081e39}
+.brand-mark svg {stroke-width:2.2;width:24px;height:24px}
+#settingsopen,#refresh {width:46px;height:46px;border-color:var(--edge);background:var(--panel);color:var(--muted)}
+#settingsopen {background:transparent;border:0}
+#settingsopen[aria-expanded=true] {background:#1d3654;color:var(--blue)}
+.accountbar {display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin-bottom:16px}
+#accounts {margin:0;background:var(--panel);border-color:var(--edge);font-weight:560}
+#nav {position:fixed;z-index:10;bottom:0;inset-inline:0;display:grid;grid-template-columns:repeat(5,1fr);
+ border-top:1px solid var(--line);background:#0e1929;box-shadow:0 -6px 22px #050b1733;
+ padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:3px}
+#nav button {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;border:0;
+ background:transparent;color:var(--muted);padding:6px 0;min-height:54px;font-weight:500}
+#nav button.active {background:#1c3654;color:#a6d3ff;font-weight:700}
 
-/* Ledger: single mobile-friendly record with inline actions */
-#ledgerout{display:grid;gap:0}.ledger-day{font-size:12px;color:var(--muted);padding:15px 0 6px;font-weight:600;letter-spacing:.3px}.ledger-card{border-bottom:1px solid var(--line);padding:13px 0}.ledger-main{display:flex;align-items:center;justify-content:space-between;gap:8px}.ledger-name{min-width:0;flex:1}.ledger-name strong{font-size:15px;overflow-wrap:anywhere;display:block}.ledger-name small{display:block;font-size:12px;margin-top:3px}.ledger-actions{display:flex;align-items:center;gap:5px;flex-shrink:0;padding:4px;background:#101925;border:1px solid #29384a;border-radius:13px}.ledger-actions button{width:44px;height:44px;min-height:44px;margin:0;padding:11px;display:grid;place-items:center;background:rgba(133,175,232,.12);border:1px solid rgba(133,175,232,.16);color:#9bc2f4;border-radius:9px;transition:background .15s,transform .15s;touch-action:manipulation}.ledger-actions button:active{background:rgba(133,175,232,.25);transform:scale(.95)}.ledger-actions button.ledger-delete{color:#f28b94;background:rgba(239,115,125,.10);border-color:rgba(239,115,125,.17)}.ledger-actions button.ledger-delete:active{background:rgba(239,115,125,.24)}.ledger-actions svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.ledger-values{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:8px;margin-top:10px}.ledger-values small{display:block;font-size:11px}.ledger-values b{display:block;font-size:14px;font-weight:600;overflow-wrap:anywhere}.ledger-values>div:last-child{text-align:right}.ledger-card details{margin:8px 0 0;font-size:12px}.ledger-card details summary{font-size:11px}.ledger-costs{display:flex;gap:16px;flex-wrap:wrap;margin-top:5px;color:var(--muted)}.ledger-day .ledger-editable{font-weight:400;color:var(--blue);margin-left:8px}
-#filleditmessage:not(:empty){color:#cfaf77;padding:8px 0}#editpreview:not(.hidden){padding:12px;border:1px solid var(--line);border-radius:8px;margin:8px 0;background:var(--panel)}
-/* Scoped mobile execution-report redesign */
-#fill .report-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0 14px}#fill .report-head h2{font-size:22px;margin:0}#fill .report-head button{width:auto;background:transparent;color:var(--blue);font-size:13px;padding:6px 12px}
-#fill .report-session{border:1px solid var(--line);border-radius:14px;padding:14px;background:var(--panel);margin-bottom:16px}#fill .report-session p{margin:0}#fill #reportdate{font-size:22px;font-weight:700;letter-spacing:.3px;color:#e8edf5}#fill .report-session .status-line{margin:5px 0}
-#fill #reportstate{font-size:12px;font-weight:600;color:#d8bd85}#fill #reportstate[data-state="settled"]{color:var(--down)}
-#fill .report-block{border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}#fill .report-block h2{font-size:16px;margin:0 0 10px}#fill .report-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:4px;background:#101925;border-radius:10px;border:1px solid var(--line);margin:10px 0}#fill .report-tabs button{margin:0;background:transparent;border:1px solid transparent;color:var(--muted);font-weight:600;min-height:44px}#fill .report-tabs button[aria-pressed="true"]{background:#294364;color:#e8edf5;border-color:#426187}
-#fill #fillstatus:not(:empty){padding:10px 12px;background:#152131;border-radius:8px;margin:10px 0;line-height:1.6}#fill #fillform .grid{gap:8px 12px}#fill #fillform label{margin:5px 0}#fill #fillform select[name="side"]{font-weight:700}#fill #fillform select[name="side"][data-side="buy"]{color:var(--up)}#fill #fillform select[name="side"][data-side="sell"]{color:var(--down)}#fill #fillreference:not(:empty){padding:8px 0;line-height:1.6}#fill #fillestimate:not(:empty){background:var(--panel);border-radius:9px;padding:12px;margin:10px 0;font-size:13px;color:#e8edf5}#fill #fillcost{border-top:1px solid var(--line);padding-top:10px}#fill #fillsubmit{min-height:48px;border-radius:10px}#fill #reconcileclose{min-height:48px;background:transparent;border-color:#54769e;color:var(--blue);font-weight:650;border-radius:10px}#fill #cancelclose,#fill #canceledit{background:transparent;color:var(--muted)}#fill .report-deadline{font-size:12px;color:var(--muted);margin-top:6px!important}#fill .report-help{font-size:12px;color:var(--muted);line-height:1.6}#fill #closestatus{font-size:12px;margin-top:8px}
-/* Broker-style inventory, scoped to holdings */
-#holding .inventory-toolbar{display:flex;justify-content:flex-end;margin:4px 0 12px}#holding .inventory-toolbar button{width:auto;min-height:36px;padding:5px 12px;background:transparent;color:var(--blue);font-size:12px}
-#holding .inventory-summary{display:grid;grid-template-columns:minmax(94px,34%) minmax(0,1fr);align-items:center;gap:14px;padding:14px 2px 16px}#holding .inventory-ring{width:min(100%,132px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;margin:auto}#holding .inventory-ring-center{width:78%;height:78%;border-radius:50%;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}#holding .inventory-ring-center small{font-size:11px}#holding .inventory-ring-center strong{font-size:clamp(14px,4.4vw,22px);letter-spacing:-.5px;white-space:nowrap}
-#holding .inventory-metrics{display:grid;gap:11px;min-width:0}#holding .inventory-metrics>div{display:flex;align-items:baseline;justify-content:space-between;gap:6px}#holding .inventory-metrics span{font-size:12px;color:var(--muted);white-space:nowrap}#holding .inventory-metrics b{font-size:clamp(14px,4.5vw,21px);font-weight:650;letter-spacing:-.4px;text-align:right;overflow-wrap:anywhere}
-#holding .inventory-basis{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:10px;color:var(--muted);padding:4px 0}#holding .inventory-legend{display:flex;align-items:center;flex-wrap:wrap;gap:9px;font-size:10px;color:var(--muted);margin:3px 0 12px}#holding .inventory-legend>span{display:flex;align-items:center;gap:4px}#holding .inventory-legend i{width:7px;height:7px;border-radius:2px;background:var(--line)}#holding .inventory-legend i.gain{background:var(--up)}#holding .inventory-legend i.loss{background:var(--down)}#holding .inventory-legend small{font-size:10px;margin-left:auto}
-#holding .inventory-list{margin:0 -5px}#holding .inventory-columns{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.78fr) minmax(0,.78fr) minmax(0,1fr);gap:5px;align-items:center;padding:10px 5px}#holding .inventory-columns>div{min-width:0;text-align:right}#holding .inventory-columns>div:first-child{text-align:left}#holding .inventory-header{background:#1b2b40;border-radius:6px 6px 0 0;color:#d6e1ef;font-size:12px;padding-top:8px;padding-bottom:8px}#holding .inventory-columns small{display:block;font-size:11px;line-height:1.6}#holding .inventory-row{margin:0;border-bottom:1px solid var(--line)}#holding .inventory-row summary{list-style:none;cursor:pointer;min-height:70px;color:#e8edf5}#holding .inventory-row summary::-webkit-details-marker{display:none}#holding .inventory-row strong{display:block;font-size:clamp(11px,3.55vw,16px);font-weight:600;letter-spacing:-.25px;overflow-wrap:anywhere}#holding .inventory-row .inventory-name{font-size:14px;line-height:1.35;letter-spacing:0}#holding .inventory-result{position:relative;padding-right:10px}#holding .inventory-result:after{content:'⌄';position:absolute;right:-2px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:12px}#holding .inventory-row[open] .inventory-result:after{transform:translateY(-50%) rotate(180deg)}#holding .inventory-header>div:last-child{padding-right:10px}#holding .inventory-details{background:var(--panel);padding:12px;border-radius:8px;margin:0 4px 8px}
-/* Compact dashboard and plan UX; accounting and execution unchanged */
-.topline{margin-bottom:5px;min-height:44px}.topline h1{font-size:20px;margin:0}.topline button,#refresh{display:grid;place-items:center;width:44px;height:44px;padding:10px;margin:0}.topline svg,#refresh svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.accountbar{align-items:center;margin-bottom:12px}.accountbar select{font-size:15px}.view h2{font-size:17px}.overview-total{display:block;font-size:13px;margin-top:5px}.exposure-track{position:relative;overflow:visible}.exposure-marker{position:absolute;top:-4px;width:2px;height:13px;background:#e0bc7d}.exposure-target{display:block;text-align:right;color:#e0bc7d;font-size:11px}.overview-plan-card{background:var(--panel);border-radius:12px;padding:13px;margin:10px 0}.overview-plan-card button{background:transparent;color:var(--blue);margin-top:6px}.plan-meta{gap:8px 12px;padding:10px}.plan-meta b{font-size:15px}.plan-group-title{margin:16px 0 7px!important;font-size:14px!important}.plan-group .order,.plan-done .order{border:1px solid var(--line);border-radius:10px;padding:10px;margin:7px 0}.plan-group .order-grid,.plan-done .order-grid{gap:5px;margin:6px 0}.plan-group .order-grid small,.plan-done .order-grid small{font-size:10px}.plan-group .order-grid b,.plan-done .order-grid b{font-size:13px}.plan-group .order-top strong{font-size:15px}.plan-group .order-foot button{min-height:38px;padding:5px 9px}.plan-done{padding:8px 0}.settled-check{color:var(--down);font-size:28px;text-align:center}#settledreport{text-align:center}#settledreport #reopenprimary{background:transparent;color:var(--blue)}#settledreport #nextstrategy{font-weight:600}#reopenmessage:not(:empty){color:#e0bc7d;text-align:left}.session-fill-row{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:8px 0}.session-fill-row:last-child{border:0}.session-fill-row small{display:block}.session-fill-row .ledger-actions{padding:2px}.session-fill-row .ledger-actions button{width:38px;height:38px;min-height:38px;padding:9px}
-/* Single compact holdings toolbar: no separate empty action row. */
-#holding .holding-tools{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:6px 0 8px}
-#holding .holding-tools h2{margin:0;flex-shrink:0;font-size:16px;white-space:nowrap}
-#holding .inventory-toolbar{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin:0;min-width:0}
-#holding .inventory-toolbar select{width:auto;max-width:none;min-width:0;min-height:40px;font-size:12px;padding:6px}
-#holding .inventory-toolbar button{flex-shrink:0;white-space:nowrap;margin:0;min-height:40px;padding:6px 9px;font-size:12px}
-#holding .inventory-summary{padding-top:4px;padding-bottom:10px}
-@media(max-width:340px){#holding .holding-tools{flex-wrap:wrap}#holding .inventory-toolbar{margin-left:auto}}
-#performance .perf-asof{margin:0 0 4px;font-size:11px}#performance .perf-hero{padding:6px 0 12px}#performance .perf-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:11px;color:var(--muted);margin:4px 0 8px}#performance .perf-legend>span{display:flex;align-items:center;gap:5px}#performance .perf-legend i{display:inline-block;width:13px;height:3px;border-radius:2px}
-/* Compact mobile refinement, scoped to individual views. */
-.overview-debt{grid-column:1/-1;padding:6px 0;border-bottom:1px solid var(--line)}#exposurelabel{justify-content:flex-start;gap:8px;margin-top:7px}#exposurelabel b{margin-left:auto}#exposurelabel .exposure-target{margin:0;white-space:nowrap}.exposure-ticks{display:flex;justify-content:space-between;margin-top:-6px}.exposure-ticks small{font-size:10px}.overview-plan-card{padding:10px 12px}.overview-plan-card button{width:auto;min-height:40px;border:0;padding:5px 6px;margin:0;font-size:12px}.overview-plan-card .progress-track{margin:6px 0 0}.plan-context{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:6px 0;font-size:13px}.plan-context small{font-size:10px;text-align:right}.compact-meta{gap:6px 12px}.compact-meta>div:last-child{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:7px}.compact-meta b{font-size:19px}.compact-meta>div:last-child b{font-size:15px}.order-top .order-quantity{font-size:19px}.plan-group .order-grid,.plan-done .order-grid{grid-template-columns:repeat(2,minmax(0,1fr));margin:4px 0}.order-foot>div small{display:block;font-size:10px}.plan-group .order,.plan-done .order{padding:8px 10px}.order-foot{gap:6px}.order-foot button{flex-shrink:0}
-#fill .report-session{padding:9px 12px;margin-bottom:8px}#fill #reportdate{font-size:19px}#fill .report-block{padding:10px;margin:8px 0}#fill .report-block h2{margin-bottom:5px}#fill .report-tabs{margin:5px 0}#fill #fillstatus:not(:empty){padding:6px 8px;margin:5px 0}#fill #fillform .grid{gap:4px 9px}#fill #fillform label{margin:3px 0;font-size:12px}#fill #fillform input,#fill #fillform select{margin-top:2px;min-height:44px}#fill #fillestimate:not(:empty){padding:7px;margin:5px 0}#fill #fillreference:not(:empty){padding:2px 0;font-size:11px}#fill #fillcost{padding-top:5px;margin:5px 0}#fill .report-head{margin:4px 0 8px}#fill .report-deadline{margin-top:3px!important}
-#performance .perf-comparison{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:9px 0 12px}#performance .perf-comparison small{display:block;font-size:11px}#performance .perf-comparison strong{display:block;font-size:clamp(17px,5vw,25px);letter-spacing:-.5px;white-space:nowrap}#performance #perfout>svg{display:block}#performance #perfout>.grid{margin:12px 0}
-.order-name-info{display:flex;align-items:center;gap:7px;min-width:0;flex:1}.order-name-info strong{min-width:0;overflow-wrap:anywhere}.order-reason-icon{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;min-width:28px;min-height:28px;line-height:1;color:var(--muted,#94a3b8);font-size:20px;flex:none}.order-reason-panel{background:rgba(126,164,216,.10);border:1px solid rgba(126,164,216,.18);border-radius:10px;padding:10px 12px;margin:6px 0;font-size:13px;line-height:1.55}.order-reason-panel[hidden]{display:none!important}.order-reason-panel strong{font-size:13px}.order-reason-panel p{margin:4px 0 0;white-space:normal}#ledger [hidden]{display:none!important}#ledger .section-head{gap:8px}#ledger #historyadd{background:#20364c;color:#b7d4f4;border-color:#45617e;min-height:40px;font-size:13px;padding:8px 13px;font-weight:600;white-space:nowrap}.ledger-filter{display:grid;gap:9px;margin:10px 0 6px}.ledger-search{position:relative;display:flex;align-items:center}.ledger-search svg{position:absolute;left:12px;width:17px;height:17px;stroke:var(--muted);fill:none;stroke-width:1.7;pointer-events:none}.ledger-search input{width:100%;padding-left:38px;padding-right:44px;min-height:43px;margin:0}.ledger-search button{position:absolute;right:4px;top:1px;width:38px;min-height:40px;margin:0;padding:0;background:transparent;border:0;color:var(--muted);font-size:22px}#ledgertabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) minmax(62px,1.35fr);gap:4px}#ledgertabs button{padding:7px 2px;margin:0;min-height:38px;font-size:12px;white-space:nowrap;border:1px solid transparent;background:transparent;color:var(--muted)}#ledgertabs button[aria-pressed=true]{background:#203247;color:#a8caf1;border-color:#354e68;font-weight:600}.ledger-caption{display:flex;justify-content:space-between;color:var(--muted);margin:8px 0 2px}.ledger-caption small{font-size:11px}#ledgerout{gap:0}.ledger-day{display:flex;align-items:center;justify-content:space-between;padding:14px 2px 6px;font-size:12px}.ledger-day strong{font-weight:600}.ledger-day .ledger-editable{font-size:11px;margin:0;color:var(--blue)}.ledger-group{border:1px solid var(--line);border-radius:12px;padding:0 12px;background:rgba(25,38,54,.25)}.ledger-card{padding:11px 0}.ledger-card:last-child{border-bottom:0}.ledger-name-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ledger-name-line strong{font-size:15px}.ledger-side{font-size:11px;font-weight:600;padding:2px 6px;border-radius:5px;background:rgba(125,154,192,.10)}.ledger-name small{margin-top:3px;font-size:11px}.ledger-actions{padding:0;border:0;background:none;gap:3px}.ledger-actions button{width:42px;height:42px;min-height:42px;padding:11px;border-radius:8px}.ledger-values{margin-top:9px;grid-template-columns:1fr 1fr 1.2fr;gap:5px}.ledger-values b{font-size:15px;font-variant-numeric:tabular-nums}.ledger-values small{font-size:10px}.ledger-card details{margin:5px 0 0}.ledger-card details summary{font-size:11px;color:var(--muted)}.ledger-cash{display:flex;justify-content:space-between;align-items:center;margin-top:8px}.ledger-cash b{font-size:16px;font-variant-numeric:tabular-nums}.ledger-empty{padding:35px 0}#historyeditor{margin-top:12px}#historypreview .status-line{padding:8px 0;border-bottom:1px solid var(--line)}#historypreview .status-line b{font-variant-numeric:tabular-nums;text-align:right}#historypreview>button{margin-top:12px}#ledger .ledger-filter{gap:8px;margin:10px 0 5px}.ledger-date-label{display:grid;gap:4px;margin:0;color:var(--muted);font-size:12px}.ledger-date-label select{margin:0;font-size:15px;min-height:43px;color:var(--text);width:100%}#ledgertabs{grid-template-columns:repeat(3,minmax(0,1fr));padding:3px;border:1px solid var(--line);border-radius:9px;gap:3px}#ledgertabs button{min-height:38px;font-size:13px;border-radius:6px}#ledger .ledger-caption{margin:9px 1px 7px}#ledger .ledger-group{margin-bottom:10px}#ledger #historyadd:disabled{opacity:.45}#ledger .ledger-name-line{gap:6px}#ledger .ledger-values b{font-size:14px}@media(max-width:360px){#ledger .ledger-group{padding:0 9px}#ledger .ledger-values{gap:3px}#ledger .ledger-values b{font-size:13px}#ledger .ledger-actions button{width:40px;height:40px;min-height:40px;padding:10px}}.perf-interactive{min-width:0}.perf-interactive svg{display:block;width:100%;height:auto;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;outline-offset:2px}.perf-chart-tools{display:flex;align-items:center;gap:5px;margin:8px 0 1px}.perf-chart-tools .perf-range{flex:1;min-width:0;font-size:10px;line-height:1.35;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.perf-chart-tools button{width:auto;min-width:35px;min-height:36px;padding:3px 9px;margin:0;background:var(--panel);color:var(--blue);font-size:16px;touch-action:manipulation}.perf-chart-tools button:last-child{font-size:12px}.perf-chart-detail{padding:9px 12px;background:var(--panel);border-radius:8px;font-variant-numeric:tabular-nums;min-height:53px}.perf-chart-detail strong{display:block;font-size:12px;color:var(--muted);font-weight:500}.perf-selected-values{display:flex;gap:15px;flex-wrap:wrap;font-size:13px;font-weight:600}.perf-chart-hint{font-size:10px;text-align:center;margin:5px 0 10px}.perf-chart-nav{padding:3px 0}.perf-chart-nav[hidden]{display:none!important}.perf-chart-nav input{display:block;width:100%;min-height:28px;height:28px;padding:0;margin:0;background:transparent;border:0;accent-color:var(--blue)}
-.compact-meta .rebound-row{grid-column:1/-1;padding-top:6px;border-top:1px solid var(--line)}
-.compact-meta .rebound-row b{font-size:15px;color:var(--blue)}
-.compact-meta .rebound-row>small{line-height:1.5;margin-top:4px;font-size:12px}
-.rebound-order{font-size:13px;color:var(--blue);margin:3px 0 8px;line-height:1.6;overflow-wrap:anywhere}
-#rebound-gate{grid-column:1/-1;padding:10px;border-radius:8px;background:var(--panel)}
-#rebound-index-note{display:block;line-height:1.55;color:var(--blue);font-size:12px;margin-top:4px}
-/* Accessible mobile controls for trade entry and reconciliation. */
-.quantity-field{display:grid;gap:3px;margin:4px 0;grid-column:1/-1}
-.quantity-field>div{display:grid;grid-template-columns:minmax(0,1fr) 88px;gap:6px}
-.quantity-field input,.quantity-field select,.quantity-field label{margin:0!important}
-.quantity-field small,#historydetail{color:var(--blue);font-size:13px;overflow-wrap:anywhere}
-#fill .report-head{flex-wrap:wrap}
-#fill .report-head #quickhistory{background:#20364c;border-color:#45617e;min-height:42px;font-weight:600}
-#historyeditor{border:1px solid var(--line);padding:12px;border-radius:12px;background:var(--panel);scroll-margin-top:8px}
-#historyeditor select,#historyeditor input{min-width:0;font-size:16px}
-#historyeditor .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px}
-#historyeditor .wide{grid-column:1/-1}
-#historyeditor .grid label{margin:2px 0}
-#historyhint,.reference-note strong,#historyerror{color:#f0c882}
-#historypreview .status-line{gap:6px;flex-wrap:wrap}
-#historyback,#historycancel,#ledgerback{background:transparent;color:var(--blue)}
-#ledgerback{padding:0 4px;width:auto;margin:0;min-height:40px}
-#ledger.editing>:not(#historyeditor){display:none}
-.reference-note,#gapnotice:not(:empty),#ledgernotice:not(:empty){background:#1d2938;border-left:3px solid #dcb772;border-radius:6px;padding:10px 12px;margin:8px 0 12px;font-size:14px}
-.reference-note button,#gapnotice button,#ledgernotice button{width:auto;margin:4px 6px 0 0;padding:6px 10px}
-#historyform button[type=submit],#historyconfirm{margin-top:10px;background:#346697;font-weight:600}
-#app button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-#fillform .wide,#historyform .wide{grid-column:1/-1}
-#historyeditor .grid>label{min-width:0}
-</style><script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script></head><body><main><header class="topline"><div><h1>個人策略</h1></div><button id="settingsopen" aria-label="帳戶與通知設定" title="帳戶與通知設定"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z M10 3h4l.7 2.6 2 .9 2.4-1.2 2.8 2.8-1.2 2.4.9 2L24 14" /><path d="M20.7 13.5l.9 2-1.2 2.4-2.8 2.8-2.4-1.2-2 .9L14 23h-4l-.7-2.6-2-.9-2.4 1.2-2.8-2.8 1.2-2.4-.9-2L0 14v-4l2.4-.7.9-2-1.2-2.4 2.8-2.8 2.4 1.2 2-.9L10 3"/></svg></button></header><div id="status" role="status" class="notice">正在檢查服務設定…</div><div id="app" class="hidden"><section id="accountpanel"><div class="accountbar"><label><select id="accounts" aria-label="選擇帳戶"></select></label><button id="refresh" type="button" aria-label="更新帳戶" title="更新帳戶"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5.5 8a7.5 7.5 0 0 1 12.7-2L20 9M4 15l1.8 3A7.5 7.5 0 0 0 18.5 16"/></svg></button></div><div id="summary" class="grid summary-grid"></div><div id="overviewplan" class="hidden"></div><div id="overviewactions" class="quick-actions"><button data-jump="flow">資金異動</button><button data-jump="new">新增帳戶</button><button data-jump="ledger">交易紀錄</button></div><details class="account-settings" id="settings"><summary>帳戶與LINE通知設定</summary><button type="button" id="manageaccounts">帳戶管理／封存與刪除</button><label><input type="checkbox" id="notify" style="width:auto"> 啟用 LINE 交易計畫推播</label><div>推播時間（台灣時間，可複選）</div><label><input type="checkbox" id="pushmorning" style="width:auto"> 交易日當天 08:30</label><label><input type="checkbox" id="pushevening" style="width:auto"> 交易日前一晚 23:00</label><small id="notifyhint"></small><div style="margin-top:12px;border-top:1px solid #344258;padding-top:10px"><label><input type="checkbox" id="intradaynotify" style="width:auto" disabled> 13:20 高風險停損預警（選用）</label><small id="intradayhint">獨立設定；持股較停損成本跌達15%，且當日跌達8%才通知。不自動下單。</small></div><div style="margin:8px 0"><a href="https://line.me/R/ti/p/%40809vajpm" id="addbot" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:9px 14px;border:1px solid #397f69;border-radius:7px;color:#79d6b3;font-weight:600;text-decoration:none">＋ 加入LINE官方帳號好友</a><p id="friendstatus" class="muted" aria-live="polite">首次使用請先加入「券商報告」官方帳號，才能接收個人策略。</p><button type="button" id="checkfriend">重新檢查好友狀態</button></div><button id="testnotify">測試LINE交易計畫卡片</button><details id="profilesettings"><summary>帳戶名稱與初始本金</summary><form id="profileform"><label>帳戶名稱<input name="label" required maxlength="60"></label><label>初始本金（元）<input name="capital" type="number" min="1" step="1" inputmode="numeric" disabled></label><p id="profilehint" class="muted">展開後檢查本金是否可修改。</p><button id="profilesave" disabled>儲存帳戶設定</button></form></details><details id="costsettings"><summary>交易成本設定</summary><form id="costform"><div class="grid"><label>手續費折扣（折）<input name="discount" type="number" min="0" max="10" step=".01" required></label><label>最低手續費（元）<input name="minFee" type="number" min="0" max="1000" step="1" required></label><label>個股賣出證交稅（%）<input name="taxRate" type="number" min="0" max="1" step=".001" required></label><label id="ratefield">融資年利率（%）<input name="interestRate" type="number" min="0" max="30" step=".01" required></label></div><p class="muted">反彈試單使用現股。0050 賣出證交稅預設 0.1%。儲存後套用新成交，既有成交不變。當日成交可單筆更正。</p><button>儲存交易成本</button></form></details></details></section><nav id="nav"><button data-view="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>總覽</button><button data-view="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h12M9 12h12M9 19h12M3 5l1 1 2-2M3 12l1 1 2-2M3 19l1 1 2-2"/></svg>策略</button><button data-view="fill"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M8 13l3 3 5-6"/></svg>成交</button><button data-view="holding"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18M15 14h3"/></svg>持股</button><button data-view="performance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M6 15l5-5 4 3 6-7"/></svg>績效</button></nav><section id="plan" class="view"><div class="section-head"><h2>交易計畫</h2><button id="getplan">取得交易策略</button></div><p class="muted">前日收盤價估算・不會自動下單</p><div id="planout"></div></section><section id="holding" class="view hidden"><div class="holding-tools"><h2>持股明細</h2><div class="inventory-toolbar"><select id="holdsort" aria-label="持股排序"><option value="value">市值排序</option><option value="pnl">損益排序</option><option value="return">報酬率排序</option></select><button type="button" data-jump="ledger">交易紀錄</button></div></div><div id="positions"></div></section><section id="fill" class="view hidden"><div class="report-head"><h2>成交回報</h2><button type="button" id="quickhistory">＋ 補登成交</button><button type="button" data-jump="ledger">交易紀錄</button></div><div id="gapnotice" role="status"></div><div class="report-session"><p class="muted">回報交易日</p><div class="status-line"><p id="reportdate"></p><span id="reportstate" role="status"></span></div><p class="report-deadline">回報期限：下一交易日 09:00 前</p></div><div id="settledreport" class="report-block hidden"><div class="settled-check" aria-hidden="true">✓</div><h2>交易日已完成結算</h2><p class="muted">如有漏登，可直接補登成交。重新開啟回報後需再次結算。</p><button type="button" id="reopenprimary">重新開啟回報</button><button type="button" id="nextstrategy">查看下一交易日策略</button><p id="reopenmessage" class="muted" role="status"></p></div><div class="report-block" id="reportentryblock"><h2 id="reportentryheading">登錄成交</h2><div class="report-tabs" role="group" aria-label="成交回報模式"><button type="button" id="planfill" aria-pressed="true">策略買賣</button><button type="button" id="manualbuy" aria-pressed="false">自主買入</button><button type="button" id="manualsell" aria-pressed="false">自主賣出</button></div><p id="fillstatus" class="muted" role="status"></p><form id="fillform" class="hidden"><div class="grid"><label id="fillchoicelabel" style="grid-column:1/-1">選擇股票<select id="fillchoice" required><option value="">從交易計畫選取</option></select></label><label id="manualtickerlabel" class="hidden" style="grid-column:1/-1">股票代號<input id="manualticker" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{4,6}" placeholder="例如 2330" autocomplete="off" disabled></label><input name="ticker" type="hidden"><label class="hidden" id="rebound-gate">加權指數開盤（點）<input name="index_open" type="number" step=".01" min=".01" inputmode="decimal" disabled placeholder="請填當日大盤開盤點數" aria-describedby="rebound-index-note"><small id="rebound-index-note" aria-live="polite"></small></label><label id="fillsidelabel">交易方向<select name="side"><option value="buy">買入</option><option value="sell">賣出</option></select></label><div class="quantity-field"><label for="fillquantity">成交數量</label>
+/* Account overview */
+.summary-grid {gap:12px;padding:0 var(--pad) 12px;background:linear-gradient(135deg,#192f4c 0,#131f30 60%);border-color:#2b4463}
+.metric b,.plan-meta b,.order-grid b,.ledger-values b,.inventory-details b {display:block;font-size:clamp(16px,4.6vw,19px);line-height:1.4;letter-spacing:-.02em}
+.metric.hero {grid-column:1/-1;border-bottom:1px solid #95c1f72e;padding:16px 0 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;column-gap:8px}
+.hero>* {grid-column:1}
+.hero b {font-size:clamp(30px,8.3vw,40px);letter-spacing:-.035em;line-height:1.3;margin:3px 0}
+.hero .overview-total {font-size:14px;font-weight:600}
+.hero>small:first-child {color:#c6dbf5}
+.trend {grid-column:2;grid-row:1/4;display:grid;justify-items:end;color:var(--blue);font-size:11px;gap:3px;width:min(24vw,110px)}
+.trend svg {width:100%;max-width:145px;overflow:visible}
+.overview-debt {grid-column:1/-1;border-top:1px solid var(--edge);padding-top:9px}
+#exposurelabel {justify-content:flex-start;font-size:14px}
+.exposure-target {margin-left:auto;color:var(--amber)}
+.progress-track {height:6px;border-radius:6px;background:#2b3c54;margin:9px 0}
+.progress-track i {display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#438aea,#89cbff)}
+.exposure-track {position:relative;margin-bottom:5px}
+.exposure-marker {position:absolute;top:-3px;bottom:-3px;width:3px;background:var(--amber);border-radius:2px;transform:translateX(-50%)}
+.exposure-ticks {display:flex;justify-content:space-between}
+.exposure-ticks small {font-size:11px}
+.overview-plan-card {padding-top:12px}
+.overview-plan-card .status-line:first-child strong {font-size:18px}
+.overview-plan-card .status-line:last-child {font-size:14px}
+.overview-plan-card .reference-note {margin-bottom:0}
+.quick-actions {display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.quick-actions button {flex-direction:column;padding:10px 1px;gap:6px;background:var(--panel);border-color:var(--edge);color:var(--text);font-size:13px}
+.quick-actions svg {color:var(--blue)}
+
+/* Trade plan and reasons */
+.plan-context {margin-top:12px;flex-wrap:wrap}
+.plan-context strong {font-size:17px}
+.plan-context small {color:var(--blue)}
+.plan-counts {display:flex;gap:7px;margin:10px 0}
+.plan-counts>* {display:flex;align-items:center;justify-content:center;flex:1;gap:6px;
+ background:#20324a;border:0;border-radius:10px;font-size:14px;padding:8px 2px}
+.plan-counts .side-sell {background:#113534}
+.plan-counts .side-buy {background:#382630}
+.plan-counts b {font-size:17px}
+.reference-note button,#gapnotice button,#ledgernotice button {color:#ffe0a9;background:#413424;border-color:#705837}
+#planout>details {border:1px solid var(--edge);background:var(--panel);border-radius:13px;padding:0 13px;margin:12px 0}
+#planout>details[open] {padding-bottom:12px}
+#planout>details>summary {font-weight:600}
+.plan-meta {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:0;border:0;gap:12px;margin:6px 0}
+.plan-meta b {font-size:15px}
+.rebound-row {grid-column:1/-1;border-top:1px solid var(--line);padding-top:10px;order:1}
+.plan-group-title {display:flex;align-items:center;gap:8px;font-size:17px}
+.plan-group-title::before {content:"";height:17px;width:4px;background:currentColor;border-radius:4px}
+.order-name-info {display:flex;align-items:center;gap:4px}
+.order-top {font-size:17px}
+.order-quantity {flex:none;max-width:52%;text-align:right}
+.order-reason-icon {padding:0;width:44px;flex:none;border:0;background:none;color:var(--blue);font-size:18px}
+.order-reason-panel,.rebound-order,#fillestimate:not(:empty),#editpreview {font-size:14px;background:var(--inset);padding:11px;border-radius:10px;margin:9px 0;color:#caddf4}
+.rebound-order {color:var(--amber)}
+.order-grid,.ledger-values {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+:is(.order-grid,.ledger-values) div:nth-child(3n+3) {text-align:right}
+:is(.order-grid,.ledger-values) div:nth-child(3n+2) {text-align:center}
+.order-grid b,.ledger-values b {font-size:15px}
+.order-foot {border-top:1px solid var(--line);margin-top:13px;padding-top:12px;font-size:13px;color:var(--muted)}
+.order-foot small,.session-fill-row small {display:block}
+.plan-done .order {background:var(--inset);margin-top:8px}
+
+/* Reports, backfill, review and trade history */
+.report-head {gap:6px}
+.report-head button,.inventory-toolbar button {padding-inline:9px}
+#gapnotice:not(:empty),#ledgernotice:not(:empty) {display:flex;flex-wrap:wrap;gap:8px}
+:is(#gapnotice,#ledgernotice)>:not(button) {width:100%;margin:0}
+:is(#gapnotice,#ledgernotice) button {flex:1 1 auto;width:auto}
+.report-session {padding-block:12px}
+.report-session p {margin:0}
+#reportdate {font-size:21px;font-weight:700}
+#reportstate,.ledger-side,.ledger-editable {display:inline-block;font-size:13px;line-height:1.5;font-weight:600;border-radius:7px;padding:3px 8px}
+#reportstate {color:var(--amber);background:#433624}
+#reportstate[data-state=settled],.ledger-editable {color:var(--down);background:#113736}
+.report-tabs,#ledgertabs {display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:4px;background:var(--inset);border-radius:12px;margin:10px 0}
+:is(.report-tabs,#ledgertabs) button {background:transparent;border:0;color:var(--muted);padding-inline:2px}
+:is(.report-tabs,#ledgertabs) button[aria-pressed=true] {background:#223f60;color:#c1e2ff}
+:is(#manualbuy,[data-kind=buy])[aria-pressed=true] {background:#422b35;color:var(--up)}
+:is(#manualsell,[data-kind=sell])[aria-pressed=true] {background:#173c3b;color:var(--down)}
+.report-block h2 {font-size:17px}
+#reportentryheading:before,#sessionfillsblock h2:before,#closeheading:before {
+ display:inline-grid;place-items:center;margin-right:9px;width:24px;height:24px;border-radius:8px;background:#203e60;color:var(--blue);font-size:14px}
+#reportentryheading:before {content:"1"}
+#sessionfillsblock h2:before {content:"2"}
+#closeheading:before {content:"3"}
+#settledreport {text-align:center}
+.settled-check {background:#153e3b;color:var(--down);font-size:24px;border-radius:50%;width:42px;line-height:42px;margin:auto}
+.session-fill-row {display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-top:1px solid var(--line);gap:8px}
+.quantity-field>div {display:grid;grid-template-columns:minmax(0,1fr) 80px;gap:8px}
+.quantity-field small,#historydetail,#historyhint,#fillreference {color:var(--blue)}
+#ledger.editing>:not(#historyeditor) {display:none}
+#ledgerback {width:auto;color:var(--blue);background:none;border:none;padding:0;margin-top:-10px}
+#historypreview .status-line {font-size:14px;padding:8px 0;border-bottom:1px solid var(--line)}
+#historypreview .status-line b {text-align:right}
+#historypreview .status-line small {flex:none}
+#historyerror {color:var(--up)}
+#historypreview>strong {color:var(--blue)}
+.ledger-filter {display:grid;gap:10px}
+.ledger-search {position:relative;display:flex;align-items:center}
+.ledger-search svg {position:absolute;left:12px;color:var(--muted)}
+#ledgerfilter {padding-inline:40px 47px}
+#ledgerclear {position:absolute;right:0;background:none;border:0;width:44px;font-size:20px}
+#ledgertabs {margin:0;border:1px solid var(--edge)}
+.ledger-caption {margin:12px 0}
+.ledger-day,.ledger-name-line,.ledger-actions,.ledger-costs {display:flex;align-items:center;gap:7px}
+.ledger-day {margin:12px 0 8px}
+.ledger-name-line {font-size:17px;flex-wrap:wrap}
+.ledger-side {background:var(--inset)}
+.ledger-actions {flex:none}
+.ledger-actions button {width:44px;padding:0}
+.ledger-delete,#historyconfirm.danger {color:var(--up);background:#382630;border-color:#57323c}
+.ledger-costs {flex-wrap:wrap;font-size:14px}
+.ledger-card details:not([open]) {margin-bottom:-8px}
+
+/* Positions */
+.inventory-toolbar {display:flex;gap:6px;align-items:center}
+#holdsort {width:auto;background:var(--panel);font-size:15px;padding-inline:8px}
+.inventory-summary {display:grid;grid-template-columns:min(29vw,130px) 1fr;gap:var(--pad);align-items:center}
+.inventory-ring,.inventory-ring-center {display:grid;place-content:center;justify-items:center;aspect-ratio:1;border-radius:50%}
+.inventory-ring {padding:8px;display:flex}
+.inventory-ring-center {background:var(--panel);width:100%;font-size:clamp(15px,4vw,22px)}
+.inventory-ring-center small {font-size:12px}
+.inventory-metrics div {display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:0 5px;padding-block:5px}
+.inventory-metrics span {font-size:13px;color:var(--muted)}
+.inventory-metrics b {font-size:16px;margin-left:auto}
+.inventory-basis,.inventory-legend,.perf-legend,.perf-selected-values {display:flex;flex-wrap:wrap;gap:2px 12px;font-size:13px;color:var(--muted)}
+.inventory-basis {justify-content:space-between}
+.inventory-legend {margin:10px 0}
+.inventory-legend>span,.perf-legend>span {display:flex;align-items:center;gap:5px}
+.inventory-legend i,.perf-legend i {background:currentColor;width:9px;height:9px;border-radius:50%}
+.inventory-list {padding:0}
+.inventory-columns {display:grid;grid-template-columns:1.08fr .92fr 1fr 1.2fr;gap:5px;padding:12px;align-items:center;
+ font-size:14px;color:var(--text);font-weight:500;text-align:right}
+.inventory-columns>div:first-child {text-align:left}
+.inventory-columns small {display:block;font-size:12px}
+.inventory-header {font-size:13px;color:var(--muted);padding-block:8px}
+.inventory-row {border-top:1px solid var(--line)}
+.inventory-name:after {content:"⌄";color:var(--blue);margin-left:4px;position:absolute}
+.inventory-row[open] .inventory-name:after {content:"⌃"}
+.inventory-details {padding:var(--pad);background:var(--inset)}
+.inventory-details b {font-size:15px}
+
+/* Returns and history */
+.perf-comparison {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;gap:4px;padding-inline:6px}
+.perf-comparison strong {display:block;font-size:clamp(16px,4.7vw,24px)}
+.perf-legend i {width:16px;border-radius:2px;height:3px}
+.perf-chart-tools {display:flex;align-items:center;gap:5px;margin-top:10px}
+.perf-chart-tools button {width:auto;min-width:44px}
+.perf-range {flex:auto;font-size:12px}
+.perf-interactive svg {display:block;touch-action:pan-y;user-select:none;max-width:560px;margin:auto}
+.perf-chart-detail {padding:10px 12px;border-radius:10px;background:var(--inset);color:var(--text)}
+.perf-selected-values {justify-content:space-between;font-size:14px;font-weight:600}
+.perf-chart-nav input {padding:0}
+.perf-chart-hint {margin-bottom:0;text-align:center}
+#perfout .metric {border-bottom:1px solid var(--line);padding:6px 0}
+#perfout .metric b {font-size:16px}
+.scroll {overflow:auto;border:1px solid var(--edge);border-radius:12px;max-height:420px}
+table {border-collapse:separate;border-spacing:0;width:100%;font-size:14px;background:var(--panel);white-space:nowrap}
+td,th {text-align:right;padding:10px;border-bottom:1px solid var(--edge)}
+th {font-size:12px;color:var(--muted);position:sticky;top:0;z-index:2;background:#192b43}
+td:first-child,th:first-child {position:sticky;left:0;background:#18283c;text-align:left}
+th:first-child {z-index:3}
+#claims:empty:before {content:"目前沒有應收股利紀錄"}
+
+/* Account preferences */
+#settings:not([open]),#accountpanel:has(#settings[open])>:is(#summary,#overviewplan,#overviewactions),
+#accountpanel:has(#settings[open])~.view {display:none}
+#settings>summary {font-size:19px;color:var(--text);margin:0 0 10px}
+#settings>summary::after {content:"關閉";font-size:14px;width:auto;height:auto;transform:none;border:0;color:var(--blue)}
+#settings label:has(input[type=checkbox]) {display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;
+ gap:10px;min-height:50px;color:var(--text);font-size:15px;cursor:pointer}
+#settings input[type=checkbox] {appearance:none;flex:none;min-height:0;height:26px;width:46px;
+ border-radius:20px;background:var(--line);padding:3px;border:none}
+#settings input[type=checkbox]::before {content:"";display:block;background:white;width:20px;height:20px;border-radius:50%}
+#settings input[type=checkbox]:checked {background:#307ed3}
+#settings input[type=checkbox]:checked::before {transform:translateX(20px)}
+#settings .slots {padding:10px 0 0;border-top:1px solid var(--line);margin-top:5px}
+#settings .slots label {min-height:44px}
+#settings .setting-card h3 {margin-bottom:4px}
+#settings .setting-card button+button {margin-top:9px}
+#settings #addbot {display:block;padding:10px 12px;border-radius:11px;color:#83ebc4;background:#123831;text-align:center;text-decoration:none;margin:12px 0}
+#manageout .quick-actions {grid-template-columns:1fr 1fr}
+#manageout .quick-actions button {background:var(--inset);border-color:var(--line)}
+#manageout .quick-actions button:first-child {color:var(--blue)}
+#app.no-account :is(.accountbar,#nav,#settings .setting-card:not(:last-child),#profilesettings,#costsettings) {display:none}
+#app.no-account #settings .account-tools {grid-template-columns:1fr}
+#app.no-account #settings [data-jump=new] {display:none}
+#app.no-account #settings .setting-card:last-child {display:block}
+#settingsopen:disabled {visibility:hidden}
+#manageout>div>button {margin-top:9px}
+#overviewplan .overview-plan-card .progress-track {margin-bottom:12px}
+#settings .account-tools {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+#settings .account-tools button {margin:0}
+#flowform,#newform {max-width:600px}
+#flowform button,#newform button {margin-top:18px}
+
+@media(max-width:374px) {
+ :root {--gap:9px}
+ .report-head button,.inventory-toolbar button {font-size:13px;padding-inline:7px}
+ .report-head h2,.holding-tools h2 {font-size:16px}
+ .trend {display:none}
+ .metric b:not(.hero b) {font-size:16px}
+ .inventory-columns {font-size:12px;padding:10px 7px;gap:3px}
+ .inventory-columns small,.inventory-ring-center small {font-size:11px}
+ .inventory-metrics div {padding-block:2px}
+ .order-grid b,.ledger-values b {font-size:13px}
+ .order-top {font-size:15px}
+ .order-name-info {gap:0}
+ .plan-counts>* {gap:4px;font-size:13px}
+ .perf-range {font-size:11px}
+}
+@media(min-width:640px) {
+ html {scroll-padding:92px 0 24px}
+ main {padding-bottom:42px}
+ #app {display:flex;flex-direction:column}
+ #nav {position:sticky;top:0;order:-1;border:1px solid var(--edge);border-radius:14px;padding:5px;margin-bottom:16px}
+ #nav button {flex-direction:row;min-height:46px;font-size:15px;gap:9px}
+ .notice {top:72px}
+ .summary-grid,#perfout .grid {grid-template-columns:repeat(4,minmax(0,1fr))}
+ .hero b {font-size:40px}
+ .trend {display:flex;align-items:flex-end;justify-content:end;gap:16px;width:clamp(170px,31vw,310px);font-size:13px}
+ .quick-actions button {flex-direction:row;min-height:58px;gap:12px;font-size:15px}
+ .plan-meta {grid-template-columns:repeat(3,minmax(0,1fr))}
+ .inventory-columns {font-size:16px;padding-inline:20px}
+ .inventory-details {grid-template-columns:repeat(3,minmax(0,1fr))}
+ .inventory-metrics b {font-size:20px}
+ .ledger-filter {grid-template-columns:1fr 1fr;align-items:end}
+ #ledgertabs {grid-column:1/-1}
+ .order-grid b,.ledger-values b {font-size:17px}
+ .report-block,#settings,.report-session,#gapnotice,.ledger-filter,.ledger-caption,#ledgerout,#ledgernotice {max-width:680px;margin-inline:auto}
+}
+</style><script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script></head><body><main>
+<header class="topline">
+<div class="brand"><span class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9m5 10v-5m5 5v-8m5 8V7M3 6l6 4 6-6h5"/></svg></span>
+<h1>個人策略</h1>
+</div>
+<button id="settingsopen" disabled aria-controls="settings" aria-expanded="false" aria-label="帳戶與通知設定" title="帳戶與通知設定"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z M10 3h4l.7 2.6 2 .9 2.4-1.2 2.8 2.8-1.2 2.4.9 2L24 14" /><path d="M20.7 13.5l.9 2-1.2 2.4-2.8 2.8-2.4-1.2-2 .9L14 23h-4l-.7-2.6-2-.9-2.4 1.2-2.8-2.8 1.2-2.4-.9-2L0 14v-4l2.4-.7.9-2-1.2-2.4 2.8-2.8 2.4 1.2 2-.9L10 3"/></svg></button>
+</header>
+<div id="status" role="status" class="notice">正在檢查服務設定…</div>
+<div id="app" class="hidden">
+<section id="accountpanel">
+<div class="accountbar">
+<label><select id="accounts" aria-label="選擇帳戶"></select></label>
+<button id="refresh" type="button" aria-label="更新帳戶" title="更新帳戶"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5.5 8a7.5 7.5 0 0 1 12.7-2L20 9M4 15l1.8 3A7.5 7.5 0 0 0 18.5 16"/></svg></button>
+</div>
+<div id="summary" class="grid summary-grid">
+</div>
+<div id="overviewplan" class="hidden">
+</div>
+<div id="overviewactions" class="quick-actions">
+<button data-jump="fill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v17H5z M9 2v4h6V2z M8 13l3 3 5-6"/></svg>成交回報</button>
+<button data-jump="ledger"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V3m0 5h5M4 8a9 9 0 1 1 0 8M12 7v6l3 2"/></svg>交易紀錄</button>
+<button data-jump="flow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h17l-4-4M3 17h17M7 13l-4 4 4 4"/></svg>資金異動</button>
+<button data-jump="new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0"/></svg>新增帳戶</button>
+</div>
+<details class="account-settings" id="settings">
+<summary>帳戶與通知設定</summary>
+<div class="setting-card"><h3>LINE 通知</h3>
+<label><input type="checkbox" id="notify" style="width:auto"> 啟用 LINE 交易計畫推播</label>
+<div class="slots"><small>推播時間（台灣時間，可複選）</small>
+<label><input type="checkbox" id="pushmorning" style="width:auto"> 交易日當天 08:30</label>
+<label><input type="checkbox" id="pushevening" style="width:auto"> 交易日前一晚 23:00</label><small id="notifyhint"></small>
+</div>
+<div class="slots">
+<label><input type="checkbox" id="intradaynotify" disabled> 13:20 高風險停損預警（選用）</label><small id="intradayhint">獨立設定；持股較停損成本跌達15%，且當日跌達8%才通知。不自動下單。</small>
+</div>
+</div>
+<div class="setting-card"><h3>LINE 官方帳號</h3><a href="https://line.me/R/ti/p/%40809vajpm" id="addbot" target="_blank" rel="noopener noreferrer">＋ 加入 LINE 官方帳號</a>
+<p id="friendstatus" class="muted" aria-live="polite">首次使用請先加入「券商報告」官方帳號，才能接收個人策略。</p>
+<button type="button" id="checkfriend">重新檢查好友狀態</button>
+<button id="testnotify">發送測試卡片給自己</button>
+</div>
+<div class="setting-card"><h3>帳戶設定</h3>
+<details id="profilesettings">
+<summary>帳戶名稱與初始本金</summary>
+<form id="profileform">
+<label>帳戶名稱<input name="label" required maxlength="60"></label>
+<label>初始本金（元）<input name="capital" type="number" min="1" step="1" inputmode="numeric" disabled></label>
+<p id="profilehint" class="muted">展開後檢查本金是否可修改。</p>
+<button id="profilesave" disabled>儲存帳戶設定</button>
+</form>
+</details>
+<details id="costsettings">
+<summary>交易成本設定</summary>
+<form id="costform">
+<div class="grid">
+<label>手續費折扣（折）<input name="discount" type="number" min="0" max="10" step=".01" required></label>
+<label>最低手續費（元）<input name="minFee" type="number" min="0" max="1000" step="1" required></label>
+<label>個股賣出證交稅（%）<input name="taxRate" type="number" min="0" max="1" step=".001" required></label>
+<label id="ratefield">融資年利率（%）<input name="interestRate" type="number" min="0" max="30" step=".01" required></label>
+</div>
+<p class="muted">反彈試單使用現股。0050 賣出證交稅預設 0.1%。儲存後套用新成交，既有成交不變。當日成交可單筆更正。</p>
+<button>儲存交易成本</button>
+</form>
+</details>
+<div class="account-tools">
+<button data-jump="new">新增帳戶</button>
+<button type="button" id="manageaccounts">管理帳戶</button>
+</div>
+</div>
+</details>
+</section>
+<nav id="nav" aria-label="主要功能">
+<button data-view="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>總覽</button>
+<button data-view="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h12M9 12h12M9 19h12M3 5l1 1 2-2M3 12l1 1 2-2M3 19l1 1 2-2"/></svg>策略</button>
+<button data-view="fill"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2h6v2M8 13l3 3 5-6"/></svg>成交</button>
+<button data-view="holding"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 9h18M15 14h3"/></svg>持股</button>
+<button data-view="performance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M6 15l5-5 4 3 6-7"/></svg>績效</button>
+</nav>
+<section id="plan" class="view">
+<div class="section-head">
+<h2>交易計畫</h2>
+<button id="getplan">更新策略</button>
+</div>
+<p class="muted">依前一交易日收盤價估算，不會自動下單</p>
+<div id="planout">
+</div>
+</section>
+<section id="holding" class="view hidden">
+<div class="holding-tools">
+<h2>持股明細</h2>
+<div class="inventory-toolbar"><select id="holdsort" aria-label="持股排序"><option value="value">市值排序</option><option value="pnl">損益排序</option><option value="return">報酬率排序</option></select>
+<button type="button" data-jump="ledger">交易紀錄</button>
+</div>
+</div>
+<div id="positions">
+</div>
+</section>
+<section id="fill" class="view hidden">
+<div class="report-head">
+<h2>成交回報</h2>
+<button type="button" id="quickhistory">＋ 補登成交</button>
+<button type="button" data-jump="ledger">交易紀錄</button>
+</div>
+<div id="gapnotice" role="status">
+</div>
+<div class="report-session">
+<p class="muted">回報交易日</p>
+<div class="status-line">
+<p id="reportdate"></p><span id="reportstate" role="status"></span>
+</div>
+<p class="report-deadline">回報期限：下一交易日 09:00 前</p>
+</div>
+<div id="settledreport" class="report-block hidden">
+<div class="settled-check" aria-hidden="true">✓</div>
+<h2>交易日已完成結算</h2>
+<p class="muted">如有漏登，可直接補登成交。重新開啟回報後需再次結算。</p>
+<button type="button" id="reopenprimary">重新開啟回報</button>
+<button type="button" id="nextstrategy">查看下一交易日策略</button>
+<p id="reopenmessage" class="muted" role="status"></p>
+</div>
+<div class="report-block" id="reportentryblock">
+<h2 id="reportentryheading">登錄成交</h2>
+<div class="report-tabs" role="group" aria-label="成交回報模式">
+<button type="button" id="planfill" aria-pressed="true">策略買賣</button>
+<button type="button" id="manualbuy" aria-pressed="false">自主買入</button>
+<button type="button" id="manualsell" aria-pressed="false">自主賣出</button>
+</div>
+<p id="fillstatus" class="muted" role="status"></p>
+<form id="fillform" class="hidden">
+<div class="grid">
+<label id="fillchoicelabel" style="grid-column:1/-1">選擇股票<select id="fillchoice" required><option value="">從交易計畫選取</option></select></label>
+<label id="manualtickerlabel" class="hidden" style="grid-column:1/-1">股票代號<input id="manualticker" type="text" inputmode="numeric" maxlength="6" pattern="[0-9]{4,6}" placeholder="例如 2330" autocomplete="off" disabled></label><input name="ticker" type="hidden">
+<label class="hidden" id="rebound-gate">加權指數開盤（點）<input name="index_open" type="number" step=".01" min=".01" inputmode="decimal" disabled placeholder="請填當日大盤開盤點數" aria-describedby="rebound-index-note"><small id="rebound-index-note" aria-live="polite"></small></label>
+<label id="fillsidelabel">交易方向<select name="side"><option value="buy">買入</option><option value="sell">賣出</option></select></label>
+<div class="quantity-field">
+<label for="fillquantity">成交數量</label>
 <div><input name="shares" id="fillquantity" type="number" min=".001" step=".001" inputmode="decimal" required aria-describedby="fillconverted">
-<select id="fillunit" aria-label="成交數量單位"><option value="1">股</option><option value="1000" selected>張</option></select></div>
-<small id="fillconverted" aria-live="polite"></small></div><label class="wide">實際成交價（元）<span id="openingtag" class="hidden" style="color:var(--blue);font-size:12px">（開盤價）</span><input name="price" type="number" min=".01" step=".01" inputmode="decimal" placeholder="請輸入成交價" required></label></div><button type="button" id="openprice" class="hidden">使用開盤價</button><p id="openinghint" class="muted" aria-live="polite"></p><p id="fillreference" class="muted" role="status"></p><p id="fillestimate" class="muted"></p><details id="fillcost"><summary>交易費用（選填）</summary><div class="grid"><label>實際手續費（選填）<input name="fee" type="number" min="0" step="any"></label><label>實際證交稅（選填）<input name="tax" type="number" min="0" step="any"></label><label id="principalfield">融資本金（預設60%，選填）<input name="principal" type="number" min="0" step="any"></label></div></details><p id="filleditmessage" role="status" aria-live="polite" class="muted"></p><div id="editpreview" class="hidden"></div><button id="fillsubmit" type="submit">儲存成交</button><button type="button" id="canceledit" class="hidden">取消修改</button></form></div><div class="report-block" id="sessionfillsblock"><h2>本日成交紀錄</h2><div id="sessionfills"></div></div><div class="report-block" id="reportcloseblock"><h2 id="closeheading">交易日結算</h2><p class="report-help">核對所有實際成交後完成結算，沒有成交也可直接確認。交易日 14:30 後開放結算。</p><details><summary>現金股利（有除息才填）</summary><label>券商已核對的現金股利條款（每行：代號,每股現金股利,發放日）<textarea id="divterms" rows="3" placeholder="2330,5,2027-01-15"></textarea></label><p class="muted">資料必須來自實際公告或券商，不可用估算。其他公司行動暫停結算。</p></details><button type="button" id="reconcileclose">完成交易日結算</button><button type="button" id="cancelclose" class="hidden">取消結算確認</button><button type="button" id="reopenclose" class="hidden">重新開啟回報</button><p id="closestatus" class="muted"></p></div></section><section id="flow" class="view hidden"><h2>資金異動</h2><form id="flowform"><label>金額（入金正數，出金負數）<input name="amount" type="number" step=".01" required></label><button>確認資金異動</button></form></section><section id="ledger" class="view hidden"><button id="ledgerback" data-jump="fill">‹ 回成交回報</button><div class="section-head"><h2>交易紀錄</h2><button type="button" id="historyadd" disabled>＋ 補登成交</button><button id="getledger" type="button" hidden>更新</button></div><div id="ledgernotice" role="status"></div><div id="historyeditor" class="report-block hidden"><div class="section-head"><h2 id="historytitle">補登交易</h2><button type="button" id="historycancel">取消</button></div><form id="historyform">
+<select id="fillunit" aria-label="成交數量單位"><option value="1">股</option><option value="1000" selected>張</option></select>
+</div>
+<small id="fillconverted" aria-live="polite"></small>
+</div>
+<label class="wide">實際成交價（元）<span id="openingtag" class="hidden" style="color:var(--blue);font-size:12px">（開盤價）</span><input name="price" type="number" min=".01" step=".01" inputmode="decimal" placeholder="請輸入成交價" required></label>
+</div>
+<button type="button" id="openprice" class="hidden">使用開盤價</button>
+<p id="openinghint" class="muted" aria-live="polite"></p>
+<p id="fillreference" class="muted" role="status"></p>
+<p id="fillestimate" class="muted"></p>
+<details id="fillcost">
+<summary>交易費用（選填）</summary>
+<div class="grid">
+<label>實際手續費（選填）<input name="fee" type="number" min="0" step="any"></label>
+<label>實際證交稅（選填）<input name="tax" type="number" min="0" step="any"></label>
+<label id="principalfield">融資本金（預設60%，選填）<input name="principal" type="number" min="0" step="any"></label>
+</div>
+</details>
+<p id="filleditmessage" role="status" aria-live="polite" class="muted"></p>
+<div id="editpreview" class="hidden">
+</div>
+<button id="fillsubmit" type="submit">儲存成交</button>
+<button type="button" id="canceledit" class="hidden">取消修改</button>
+</form>
+</div>
+<div class="report-block" id="sessionfillsblock">
+<h2>核對本日成交</h2>
+<div id="sessionfills">
+</div>
+</div>
+<div class="report-block" id="reportcloseblock">
+<h2 id="closeheading">核對與結算</h2>
+<p class="report-help">核對所有實際成交後完成結算，沒有成交也可直接確認。交易日 14:30 後開放結算。</p>
+<details>
+<summary>現金股利（有除息才填）</summary>
+<label>券商已核對的現金股利條款（每行：代號,每股現金股利,發放日）<textarea id="divterms" rows="3" placeholder="2330,5,2027-01-15"></textarea></label>
+<p class="muted">資料必須來自實際公告或券商，不可用估算。其他公司行動暫停結算。</p>
+</details>
+<button type="button" id="reconcileclose">完成交易日結算</button>
+<button type="button" id="cancelclose" class="hidden">取消結算確認</button>
+<button type="button" id="reopenclose" class="hidden">重新開啟回報</button>
+<p id="closestatus" class="muted"></p>
+</div>
+</section>
+<section id="flow" class="view hidden">
+<h2>資金異動</h2>
+<form id="flowform">
+<label>異動金額（元）<input placeholder="入金填正數，出金填負數" name="amount" type="number" step=".01" required></label>
+<p class="muted">入金 1 萬元請填 10000，出金 1 萬元請填 -10000。</p>
+<button>確認資金異動</button>
+</form>
+</section>
+<section id="ledger" class="view hidden">
+<button id="ledgerback" data-jump="fill">‹ 回成交回報</button>
+<div class="section-head">
+<h2>交易紀錄</h2>
+<button type="button" id="historyadd" disabled>＋ 補登成交</button>
+<button id="getledger" type="button" hidden>更新</button>
+</div>
+<div id="ledgernotice" role="status">
+</div>
+<div id="historyeditor" class="report-block hidden">
+<div class="section-head">
+<h2 id="historytitle">補登交易</h2>
+<button type="button" id="historycancel">取消</button>
+</div>
+<form id="historyform">
 <p class="muted">最近 7 個日曆日內的實際成交，請依券商紀錄填寫。</p>
-<div class="grid"><label class="wide">成交日期<select name="session" required></select></label><label>交易方向<select name="side"><option value="buy">買入</option><option value="sell">賣出</option></select></label><label>股票代號<input name="ticker" maxlength="6" inputmode="numeric" pattern="[0-9]{4,6}" placeholder="例如 2330" required autocomplete="off"></label><small id="historydetail" class="wide" aria-live="polite"></small><div class="quantity-field"><label for="historyquantity">成交數量</label>
+<div class="grid">
+<label class="wide">成交日期<select name="session" required></select></label>
+<label>交易方向<select name="side"><option value="buy">買入</option><option value="sell">賣出</option></select></label>
+<label>股票代號<input name="ticker" maxlength="6" inputmode="numeric" pattern="[0-9]{4,6}" placeholder="例如 2330" required autocomplete="off"></label><small id="historydetail" class="wide" aria-live="polite"></small>
+<div class="quantity-field">
+<label for="historyquantity">成交數量</label>
 <div><input name="shares" id="historyquantity" type="number" min=".001" step=".001" inputmode="decimal" required aria-describedby="historyconverted">
-<select id="historyunit" aria-label="成交數量單位"><option value="1">股</option><option value="1000" selected>張</option></select></div>
-<small id="historyconverted" aria-live="polite"></small></div><label class="wide">實際成交價（元）<input name="price" type="number" min=".01" step=".01" inputmode="decimal" required></label></div><details><summary>交易費用（選填）</summary><div class="grid"><label>實際手續費<input name="fee" type="number" min="0" step="any"></label><label id="historytax">實際證交稅<input name="tax" type="number" min="0" step="any"></label><label id="historyprincipal">實際融資本金<input name="principal" type="number" min="0" step="any"></label></div></details><p id="historyhint" class="muted" role="status"></p><button type="submit">預覽並核對</button></form><div id="settleform" class="hidden"></div><div id="historypreview" class="hidden" aria-live="polite"></div></div><div class="ledger-filter"><label class="ledger-date-label" for="ledgerdate">交易日期<select id="ledgerdate" aria-label="交易日期"></select></label><div class="ledger-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input id="ledgerfilter" placeholder="搜尋股票名稱或代號" aria-label="搜尋股票名稱或代號"><button id="ledgerclear" type="button" aria-label="清除搜尋" hidden>×</button></div><div id="ledgertabs" role="group" aria-label="交易類型"><button type="button" data-kind="" aria-pressed="true">全部成交</button><button type="button" data-kind="buy" aria-pressed="false">買入</button><button type="button" data-kind="sell" aria-pressed="false">賣出</button></div><select id="ledgerkind" hidden aria-hidden="true" tabindex="-1"><option value="">全部成交</option><option value="buy">買入</option><option value="sell">賣出</option></select></div><div class="ledger-caption"><small id="ledgerdayhint">最近 7 日交易可更正</small><small id="ledgercount"></small></div><div id="ledgerout"></div></section><section id="performance" class="view hidden"><h2>個人績效</h2><div id="perfout" aria-live="polite"></div><h2>應收股利</h2><div id="claims"></div></section><section id="manage" class="view hidden"><h2>帳戶管理</h2><p class="muted">封存保留歷史資料並停止推播。僅無交易及帳務紀錄的帳戶可永久刪除。</p><div id="manageout"></div><button type="button" data-jump="overview">返回總覽</button></section><section id="new" class="view hidden"><h2>新增個人帳戶</h2><form id="newform"><label>帳戶名稱<input name="label" required maxlength="60" placeholder="我的策略"></label><label>初始本金<input name="capital" type="number" min="1" step=".01" required></label><label>策略<select name="mode"><option value="cash">F-H2.5 純現金／每 100 股</option><option value="margin">VC-P2 融資 60%／整張</option></select></label><label>帳戶模式<select name="tracking"><option value="manual">實際交易・手動回報</option><option value="paper">模擬帳戶・手動測試（自動成交尚未啟用）</option></select></label><button>建立空手帳戶</button></form></section></div></main><script type="module">
-const $=id=>document.getElementById(id),fmt=n=>Number(n).toLocaleString('zh-TW',{maximumFractionDigits:2}),money=n=>Number.isFinite(Number(n))?Math.round(Number(n)).toLocaleString('zh-TW'):'—',lots=n=>(n/1000).toLocaleString('zh-TW',{maximumFractionDigits:3}),status=t=>{$('status').textContent=t};
+<select id="historyunit" aria-label="成交數量單位"><option value="1">股</option><option value="1000" selected>張</option></select>
+</div>
+<small id="historyconverted" aria-live="polite"></small>
+</div>
+<label class="wide">實際成交價（元）<input name="price" type="number" min=".01" step=".01" inputmode="decimal" required></label>
+</div>
+<details>
+<summary>交易費用（選填）</summary>
+<div class="grid">
+<label>實際手續費<input name="fee" type="number" min="0" step="any"></label>
+<label id="historytax">實際證交稅<input name="tax" type="number" min="0" step="any"></label>
+<label id="historyprincipal">實際融資本金<input name="principal" type="number" min="0" step="any"></label>
+</div>
+</details>
+<p id="historyhint" class="muted" role="status"></p>
+<button type="submit">預覽並核對</button>
+</form>
+<div id="settleform" class="hidden">
+</div>
+<div id="historypreview" class="hidden" aria-live="polite">
+</div>
+</div>
+<div class="ledger-filter">
+<label class="ledger-date-label" for="ledgerdate">交易日期<select id="ledgerdate" aria-label="交易日期"></select></label>
+<div class="ledger-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input id="ledgerfilter" placeholder="搜尋股票名稱或代號" aria-label="搜尋股票名稱或代號">
+<button id="ledgerclear" type="button" aria-label="清除搜尋" hidden>×</button>
+</div>
+<div id="ledgertabs" role="group" aria-label="交易類型">
+<button type="button" data-kind="" aria-pressed="true">全部成交</button>
+<button type="button" data-kind="buy" aria-pressed="false">買入</button>
+<button type="button" data-kind="sell" aria-pressed="false">賣出</button>
+</div><select id="ledgerkind" hidden aria-hidden="true" tabindex="-1"><option value="">全部成交</option><option value="buy">買入</option><option value="sell">賣出</option></select>
+</div>
+<div class="ledger-caption"><small id="ledgerdayhint">最近 7 日交易可更正</small><small id="ledgercount"></small>
+</div>
+<div id="ledgerout">
+</div>
+</section>
+<section id="performance" class="view hidden">
+<h2>個人績效</h2>
+<div id="perfout" aria-live="polite">
+</div>
+<h2>應收股利</h2>
+<div id="claims">
+</div>
+</section>
+<section id="manage" class="view hidden">
+<h2>帳戶管理</h2>
+<p class="muted">封存保留歷史資料並停止推播。僅無交易及帳務紀錄的帳戶可永久刪除。</p>
+<div id="manageout">
+</div>
+<button type="button" data-jump="overview">返回總覽</button>
+</section>
+<section id="new" class="view hidden">
+<h2>新增個人帳戶</h2>
+<form id="newform">
+<label>帳戶名稱<input name="label" required maxlength="60" placeholder="我的策略"></label>
+<label>初始本金<input name="capital" type="number" min="1" step=".01" required></label>
+<label>策略<select name="mode"><option value="cash">F-H2.5 純現金／每 100 股</option><option value="margin">VC-P2 融資 60%／整張</option></select></label>
+<label>帳戶模式<select name="tracking"><option value="manual">實際交易・手動回報</option><option value="paper">模擬帳戶・手動測試（自動成交尚未啟用）</option></select></label>
+<button>建立空手帳戶</button>
+</form>
+</section>
+</div></main><script type="module">
+const $=id=>document.getElementById(id),fmt=n=>Number(n).toLocaleString('zh-TW',{maximumFractionDigits:2}),money=n=>Number.isFinite(Number(n))?Math.round(Number(n)).toLocaleString('zh-TW'):'—',lots=n=>(n/1000).toLocaleString('zh-TW',{maximumFractionDigits:3}),status=t=>{const node=$('status');node.textContent=t;node.classList.toggle('success',/^(已補|已完成|已儲存|已建立|已重新|成交已|交易日結算已|股利已|LINE已接受)/.test(t))};
 let token=null,accounts=[],current=null,busy=false,pushReady=false,view='plan',latestPlan=null,ledgerRows=[],stockNames={},editTarget=null;
 let queuedNavigation=false;
-function navigate(id){if(view===id)return;status('');show(id);queuedNavigation=true;drainNavigation()}
+function navigate(id){
+ if(!current&&id==='overview')id='new';
+ if(view===id){$('settings').open=false;window.scrollTo(0,0);return}
+ status('');show(id);queuedNavigation=true;drainNavigation()}
 function drainNavigation(){if(busy||!queuedNavigation)return;queuedNavigation=false;guarded(refreshView)}
-function show(id){if(view==='ledger'&&id!=='ledger')closeHistory();view=id;$('summary').classList.toggle('hidden',id!=='overview');$('overviewactions').classList.toggle('hidden',id!=='overview');$('overviewplan').classList.toggle('hidden',id!=='overview');$('settings').open=false;document.querySelectorAll('.view').forEach(x=>x.classList.toggle('hidden',x.id!==id));document.querySelectorAll('#nav button').forEach(x=>{x.classList.toggle('active',x.dataset.view===(id==='ledger'?'fill':['flow','new'].includes(id)?'overview':id));x.setAttribute('aria-pressed',String(x.dataset.view===(id==='ledger'?'fill':['flow','new'].includes(id)?'overview':id)))})}
-$('settingsopen').onclick=()=>{$('settings').open=!$('settings').open;if($('settings').open)$('settings').scrollIntoView({block:'nearest'})};
+function show(id){if(view==='ledger'&&id!=='ledger')closeHistory();view=id;window.scrollTo(0,0);$('summary').classList.toggle('hidden',id!=='overview');$('overviewactions').classList.toggle('hidden',id!=='overview');$('overviewplan').classList.toggle('hidden',id!=='overview');$('settings').open=false;document.querySelectorAll('.view').forEach(x=>x.classList.toggle('hidden',x.id!==id));document.querySelectorAll('#nav button').forEach(x=>{x.classList.toggle('active',x.dataset.view===(id==='ledger'?'fill':['flow','new'].includes(id)?'overview':id));x.setAttribute('aria-pressed',String(x.dataset.view===(id==='ledger'?'fill':['flow','new'].includes(id)?'overview':id)))})}
+$('settingsopen').onclick=()=>{$('settings').open=!$('settings').open;window.scrollTo(0,0)};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-jump]');if(b)navigate(b.dataset.jump)});
 function el(tag,text){const x=document.createElement(tag);if(text!==undefined)x.textContent=text;return x}
 function table(target,headers,rows){target.replaceChildren();const wrap=el('div');wrap.className='scroll';const t=el('table'),head=el('tr');headers.forEach(x=>head.append(el('th',x)));t.append(head);rows.forEach(r=>{const tr=el('tr');r.forEach(x=>tr.append(el('td',String(x??'—'))));t.append(tr)});wrap.append(t);target.append(wrap)}
@@ -107,8 +608,27 @@ async function guarded(fn){
  try{await fn()}catch(e){status(friendlyError(e))}
  finally{busy=false;$('accounts').disabled=false;drainNavigation()}
 }
-async function load(){accounts=await api('accounts');const old=current?.id;$('accounts').replaceChildren();for(const a of accounts.filter(a=>!a.archived)){const o=el('option',a.label+' · '+(a.mode==='cash'?'現金 F-H2.5':'融資 VC-P2'));o.value=a.id;$('accounts').append(o)}if(accounts.some(a=>a.id===old&&!a.archived))$('accounts').value=old;select();if(view==='manage')renderManage();else if(!current)show('new');else await refreshView()}
-function select(){closeHistory();historyInfo=null;historySessions=[];$('gapnotice').replaceChildren();manualBuy=false;manualSell=false;$('fillform').elements.side.disabled=false;clearEditPreview();++openingSeq;lastOpening=null;$('openprice').classList.add('hidden');$('openinghint').textContent='';$('profilesettings').open=false;$('profilesave').disabled=true;$('profileform').elements.capital.disabled=true;$('fillreference').textContent='';editTarget=null;$('fillchoice').disabled=false;$('canceledit').classList.add('hidden');$('fillsubmit').textContent='儲存成交';$('fillcost').open=false;latestPlan=null;ledgerRows=[];stockNames={};$('fillchoice').replaceChildren(new Option('從交易計畫選取',''));$('fillform').reset();$('fillform').elements.ticker.value='';setQuantity('fill');$('divterms').value='';current=accounts.find(a=>a.id===$('accounts').value)||null;$('summary').replaceChildren();$('planout').replaceChildren();$('ledgerout').replaceChildren();$('perfout').replaceChildren();$('claims').replaceChildren();$('notify').checked=!!current?.enabled;$('notify').disabled=!current||current.tracking!=='manual'||(!pushReady&&!current.enabled);syncPushSlots();syncIntradayPreference();$('notifyhint').textContent=pushReady?'依個別帳戶設定發送':'服務尚未啟用推播';if(!current){$('positions').replaceChildren();return}const a=current.state;syncReportHeader();$('overviewplan').replaceChildren();const c=accountCosts();for(const [k,v] of Object.entries(c))$('costform').elements[k].value=k.endsWith('Rate')?v*100:v;$('ratefield').classList.toggle('hidden',current.mode!=='margin');updateEstimate();$('cancelclose').classList.toggle('hidden',!a.pending_close);$('closestatus').textContent=a.pending_close?'已確認 '+a.pending_close.session+' 成交，等待正式資料或公司行動核對。':'最後結算：'+(a.last_close||'尚未結算');const mv=a.positions.reduce((s,p)=>s+p.shares*p.mark,0),debt=a.positions.reduce((s,p)=>s+p.principal+p.interest,0);for(const [k,v] of [['預估出清淨值 · 末次記帳價',a.cash+mv+a.receivables-debt-liquidationCosts(a,c)],['帳面現金',a.cash],['股票市值',mv],['已實現損益',a.realized],['預估賣出損益',a.positions.reduce((s,p)=>s+liquidationEstimate(p,c).pnl,0)]]){const d=el('div');d.className='metric'+(k.startsWith('預估出清淨值')?' hero':'');const b=el('b',money(v));if(k.includes('損益')&&v!==0)b.className=v>0?'gain':'loss';d.append(el('small',k),b);if(k.startsWith('預估出清淨值')){const total=v-a.contributions;const t=el('small',(total>0?'+':'')+money(total)+' 預估出清總損益');t.className='overview-total '+(total>0?'gain':total<0?'loss':'');d.append(t)}$('summary').append(d)}if(current.mode==='margin'){const debtRow=el('div');debtRow.className='status-line overview-debt';debtRow.append(el('small','融資餘額'),el('b',money(a.positions.reduce((s,p)=>s+Number(p.principal||0),0))));$('summary').append(debtRow)}const exposure=el('div');exposure.style.gridColumn='1/-1';const eq=a.cash+mv+a.receivables-debt;const pct=eq>0?mv/eq*100:0;const label=el('div');label.className='status-line';label.append(el('small','持股水位'),el('b',eq>0?fmt(pct)+'%':'—'));label.id='exposurelabel';const track=el('div');track.className='progress-track exposure-track';const fill=el('i');const scale=Math.max(current.mode==='margin'?200:100,Math.ceil(pct/25)*25);fill.style.width=Math.min(100,Math.max(0,pct/scale*100))+'%';track.append(fill);track.id='overviewexposure';track.dataset.scale=scale;const ticks=el('div');ticks.className='exposure-ticks';for(let i=0;i<=4;i++)ticks.append(el('small',fmt(scale*i/4)+'%'));exposure.append(label,track,ticks);$('summary').append(exposure);renderHoldings();for(const c of a.claims||[]){const d=el('div');d.append(el('p',c.ticker+'｜除息 '+c.session+'｜應收 '+Math.round(c.amount).toLocaleString('zh-TW')+' 元｜'+(c.status==='paid'?'已收 '+fmt(c.received):'預定 '+c.payDate)));if(c.status==='receivable'){const btn=el('button','確認實際股利入帳');btn.onclick=()=>guarded(async()=>{const raw=prompt('輸入券商實際入帳淨額（元）',String(c.amount));if(raw===null||!raw.trim())return;await api(path('dividend'),'POST',{requestId:crypto.randomUUID(),revision:current.revision,claimId:c.id,amount:Number(raw)});await load();status('股利已入帳')});d.append(btn)}$('claims').append(d)}}
+async function load(){accounts=await api('accounts');const old=current?.id;$('accounts').replaceChildren();for(const a of accounts.filter(a=>!a.archived)){const o=el('option',a.label+' · '+(a.mode==='cash'?'現金 F-H2.5':'融資 VC-P2'));o.value=a.id;$('accounts').append(o)}if(accounts.some(a=>a.id===old&&!a.archived))$('accounts').value=old;$('settingsopen').disabled=false;select();$('app').classList.toggle('no-account',!current);if(view==='manage')renderManage();else if(!current)show('new');else await refreshView()}
+// Use settled account returns only. Do not interpolate missing sessions.
+function appendTrend(hero,state){
+ const data=state.performance?.curve?.slice(-20);
+ if(!data||data.length<2||data.some(p=>!Number.isFinite(p.return)))return;
+ const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');
+ svg.setAttribute('viewBox','0 0 110 42');svg.setAttribute('aria-hidden','true');
+ const values=data.map(p=>p.return),min=Math.min(...values),max=Math.max(...values);
+ const path=values.map((n,i)=>(i?'L':'M')+(i*110/(data.length-1))+','+(max===min?21:38-(n-min)/(max-min)*34)).join(' ');
+ for(const area of [true,false]){
+  const line=document.createElementNS(ns,'path');
+  line.setAttribute('d',path+(area?' L110,42 H0 Z':''));
+  line.setAttribute('fill',area?'#79bcff20':'none');
+  if(!area){line.setAttribute('stroke','currentColor');line.setAttribute('stroke-width','2');line.setAttribute('stroke-linejoin','round')}
+  svg.append(line);
+ }
+ const chart=el('div');chart.className='trend';chart.append(svg,el('span','近 '+data.length+' 期報酬走勢'));
+ hero.append(chart);
+}
+function select(){$('flowform').reset();closeHistory();historyInfo=null;historySessions=[];$('gapnotice').replaceChildren();manualBuy=false;manualSell=false;$('fillform').elements.side.disabled=false;clearEditPreview();++openingSeq;lastOpening=null;$('openprice').classList.add('hidden');$('openinghint').textContent='';$('profilesettings').open=false;$('profilesave').disabled=true;$('profileform').elements.capital.disabled=true;$('fillreference').textContent='';editTarget=null;$('fillchoice').disabled=false;$('canceledit').classList.add('hidden');$('fillsubmit').textContent='儲存成交';$('fillcost').open=false;latestPlan=null;ledgerRows=[];stockNames={};$('fillchoice').replaceChildren(new Option('從交易計畫選取',''));$('fillform').reset();$('fillform').elements.ticker.value='';setQuantity('fill');$('divterms').value='';current=accounts.find(a=>a.id===$('accounts').value)||null;$('summary').replaceChildren();$('planout').replaceChildren();$('ledgerout').replaceChildren();$('perfout').replaceChildren();$('claims').replaceChildren();$('notify').checked=!!current?.enabled;$('notify').disabled=!current||current.tracking!=='manual'||(!pushReady&&!current.enabled);syncPushSlots();syncIntradayPreference();$('notifyhint').textContent=pushReady?'依個別帳戶設定發送':'服務尚未啟用推播';if(!current){$('positions').replaceChildren();$('overviewplan').replaceChildren();return}const a=current.state;syncReportHeader();$('overviewplan').replaceChildren();const c=accountCosts();for(const [k,v] of Object.entries(c))$('costform').elements[k].value=k.endsWith('Rate')?v*100:v;$('ratefield').classList.toggle('hidden',current.mode!=='margin');updateEstimate();$('cancelclose').classList.toggle('hidden',!a.pending_close);$('closestatus').textContent=a.pending_close?'已確認 '+a.pending_close.session+' 成交，等待正式資料或公司行動核對。':'最後結算：'+(a.last_close||'尚未結算');const mv=a.positions.reduce((s,p)=>s+p.shares*p.mark,0),debt=a.positions.reduce((s,p)=>s+p.principal+p.interest,0);for(const [k,v] of [['預估出清淨值 · 新台幣',a.cash+mv+a.receivables-debt-liquidationCosts(a,c)],['帳面現金',a.cash],['股票市值',mv],['已實現損益',a.realized],['預估賣出損益',a.positions.reduce((s,p)=>s+liquidationEstimate(p,c).pnl,0)]]){const d=el('div');d.className='metric'+(k.startsWith('預估出清淨值')?' hero':'');const b=el('b',money(v));if(k.includes('損益')&&v!==0)b.className=v>0?'gain':'loss';d.append(el('small',k),b);if(k.startsWith('預估出清淨值')){const total=v-a.contributions;const t=el('small','預估出清總損益 '+(total>0?'+':'')+money(total));t.className='overview-total '+(total>0?'gain':total<0?'loss':'');d.append(t);appendTrend(d,a)}$('summary').append(d)}if(current.mode==='margin'){const debtRow=el('div');debtRow.className='status-line overview-debt';debtRow.append(el('small','融資餘額'),el('b',money(a.positions.reduce((s,p)=>s+Number(p.principal||0),0))));$('summary').append(debtRow)}const exposure=el('div');exposure.style.gridColumn='1/-1';const eq=a.cash+mv+a.receivables-debt;const pct=eq>0?mv/eq*100:0;const label=el('div');label.className='status-line';label.append(el('small','持股水位'),el('b',eq>0?fmt(pct)+'%':'—'));label.id='exposurelabel';const track=el('div');track.className='progress-track exposure-track';const fill=el('i');const scale=Math.max(current.mode==='margin'?200:100,Math.ceil(pct/25)*25);fill.style.width=Math.min(100,Math.max(0,pct/scale*100))+'%';track.append(fill);track.id='overviewexposure';track.dataset.scale=scale;const ticks=el('div');ticks.className='exposure-ticks';for(let i=0;i<=4;i++)ticks.append(el('small',fmt(scale*i/4)+'%'));exposure.append(label,track,ticks);
+ const basis=el('small','以末次記帳價估算 · '+(a.last_close?'上次結算 '+a.last_close:'尚未結算'));exposure.append(basis);$('summary').append(exposure);renderHoldings();for(const c of a.claims||[]){const d=el('div');d.append(el('p',c.ticker+'｜除息 '+c.session+'｜應收 '+Math.round(c.amount).toLocaleString('zh-TW')+' 元｜'+(c.status==='paid'?'已收 '+fmt(c.received):'預定 '+c.payDate)));if(c.status==='receivable'){const btn=el('button','確認實際股利入帳');btn.onclick=()=>guarded(async()=>{const raw=prompt('輸入券商實際入帳淨額（元）',String(c.amount));if(raw===null||!raw.trim())return;await api(path('dividend'),'POST',{requestId:crypto.randomUUID(),revision:current.revision,claimId:c.id,amount:Number(raw)});await load();status('股利已入帳')});d.append(btn)}$('claims').append(d)}}
 function renderHoldings(){
  const out=$('positions');if(!current)return;const a=current.state;out.replaceChildren();
  const c=accountCosts();const positions=a.positions.map(p=>{const net=liquidationEstimate(p,c);return {...p,...net,value:net.gross,ret:p.cost_basis>0?net.pnl/p.cost_basis:0}});
@@ -125,30 +645,32 @@ function renderHoldings(){
  const metrics=el('div');metrics.className='inventory-metrics';
  for(const [label,val,cls] of [['股票市值',money(value),''],['總持股成本',money(basis),''],['預估賣出損益',signed(total),sign(total)]]){const row=el('div');const amount=el('b',val);amount.className=cls;row.append(el('span',label),amount);metrics.append(row);}
  summary.append(ring,metrics);out.append(summary);
- const foot=el('div');foot.className='inventory-basis';foot.append(el('span',a.last_close?'價格基準：'+a.last_close+' 已核對收盤':'價格基準：末次記帳價'),el('span',current.mode==='margin'?'已預扣賣出費稅及應計利息':'已預扣賣出手續費及證交稅'));out.append(foot);
+ const foot=el('div');foot.className='inventory-basis';foot.append(el('span',a.last_close?'末次記帳價 · 上次結算 '+a.last_close:'價格基準：末次記帳價'),el('span',current.mode==='margin'?'已預扣賣出費稅及應計利息':'已預扣賣出手續費及證交稅'));out.append(foot);
  const legend=el('div');legend.className='inventory-legend';for(const [label,cls] of [['獲利','gain'],['虧損','loss'],['持平','']]){const item=el('span');const dot=el('i');dot.className=cls;item.append(dot,el('span',label));legend.append(item)}const hint=el('small','市值占比');legend.append(hint);out.append(legend);
  if(!positions.length){const empty=el('p','目前沒有持股');empty.className='empty';out.append(empty);return;}
+ const guide=el('p',positions.length+' 檔持股 · 點選個股查看成本和費用');
+ guide.className='muted';out.append(guide);
  const list=el('div');list.className='inventory-list';const header=el('div');header.className='inventory-columns inventory-header';
- for(const [top,bottom] of [['名稱',''],['市價','均價'],['張數',''],['淨損益','報酬率']]){const c=el('div');c.append(el('span',top));if(bottom)c.append(el('small',bottom));header.append(c);}list.append(header);
+ for(const [top,bottom] of [['名稱',''],['記帳價','均價'],['數量',''],['淨損益','報酬率']]){const c=el('div');c.append(el('span',top));if(bottom)c.append(el('small',bottom));header.append(c);}list.append(header);
  for(const p of positions){
   const d=el('details');d.className='inventory-row';const row=el('summary');row.className='inventory-columns';
   const name=el('div'),price=el('div'),shares=el('div'),result=el('div');
   const title=el('strong',stockNames[p.ticker]||p.name||p.ticker);title.className='inventory-name';
   name.append(title,el('small',(stockNames[p.ticker]||p.name?p.ticker+' · ':'')+(p.rebound?'反彈現股':p.principal>0?'資買':'現股')));
   price.append(el('strong',Number(p.mark).toFixed(2)),el('small',Number(p.cost_basis/p.shares).toFixed(2)));
-  shares.append(el('strong',lots(p.shares)+' 張'));
+  shares.append(el('strong',quantityText(p.shares)));
   const pnl=el('strong',signed(p.pnl));pnl.className=sign(p.pnl);const rate=el('small',pct(p.ret*100));rate.className=sign(p.pnl);result.append(pnl,rate);result.className='inventory-result';
   row.append(name,price,shares,result);d.append(row);
   const detail=el('div');detail.className='holding-details inventory-details';
-  for(const [k,v] of [...(p.rebound?[['反彈確認日',p.rebound_date||'—'],['固定前低',p.rebound_low>0?fmt(p.rebound_low)+' 點':'待核對']]:[]),['市值',money(p.value)],['持股成本',money(p.cost_basis)],['預估賣出手續費',money(p.fee)],['預估證交稅',money(p.tax)],['預估賣出入帳',money(p.netProceeds)],['融資本金',money(p.principal)],['應計利息',money(p.interest)],['買入日期',p.entry_date||'—'],['持有日曆天數',p.entry_date&&Number.isFinite(Date.parse(p.entry_date))?String(Math.max(0,Math.floor((Date.parse(date())-Date.parse(p.entry_date))/86400000)))+' 天':'—']]){const x=el('div');x.append(el('small',k),el('b',v));detail.append(x)}d.append(detail);list.append(d);
+  for(const [k,v] of [...(p.rebound?[['反彈確認日',p.rebound_date||'—'],['固定前低',p.rebound_low>0?fmt(p.rebound_low)+' 點':'待核對']]:[]),['市值',money(p.value)],['持股成本',money(p.cost_basis)],['預估賣出手續費',money(p.fee)],['預估證交稅',money(p.tax)],['預估賣出入帳',money(p.netProceeds)],...(current.mode==='margin'?[['融資本金',money(p.principal)],['應計利息',money(p.interest)]]:[]),['買入日期',p.entry_date||'—'],['持有日曆天數',p.entry_date&&Number.isFinite(Date.parse(p.entry_date))?String(Math.max(0,Math.floor((Date.parse(date())-Date.parse(p.entry_date))/86400000)))+' 天':'—']]){const x=el('div');x.append(el('small',k),el('b',v));detail.append(x)}d.append(detail);list.append(d);
  }out.append(list);
 }
 $('holdsort').onchange=renderHoldings;
 async function refreshView(){if(view==='manage'){renderManage();return}if(!current)return;try{if(view==='fill'&&editTarget)return;if(view==='fill')await renderReport();else if(view==='overview')await renderOverviewPlan();else if(view==='plan')await renderPlan();else if(view==='ledger')await loadLedger();else if(view==='performance')await renderPerformance();else if(view==='holding'){renderHoldings();if(!current.state.positions.length)return;if(Object.keys(stockNames).length)return;const data=await api(path('names'));stockNames=data;renderHoldings()}}catch(e){status(friendlyError(e))}}
 $('profilesettings').ontoggle=()=>{if(!$('profilesettings').open)return;$('profilesave').disabled=true;guarded(async()=>{const p=await api(path('profile')),f=$('profileform').elements;f.label.value=p.label;f.capital.value=p.initialCapital??'';f.capital.disabled=!p.capitalEditable;$('profilehint').textContent=p.capitalEditable?'尚無交易或結算紀錄，可直接更正本金；儲存後重新取得策略。':'已有帳務紀錄，本金已鎖定；新增或提領資金請使用資金異動。';$('profilesave').disabled=false})};
 $('profileform').onsubmit=e=>{e.preventDefault();const f=e.target.elements;guarded(async()=>{const b={requestId:crypto.randomUUID(),revision:current.revision,label:f.label.value};if(!f.capital.disabled&&Number(f.capital.value)!==(current.state.initialCapital??current.state.contributions)){b.capital=Number(f.capital.value);if(!confirm('確認更正初始本金為 '+money(b.capital)+' 元？未成交、未發送的策略將重新計算。'))return}await api(path('profile'),'POST',b);await load();$('profilesettings').open=false;$('settings').open=false;status('帳戶設定已儲存')})};
-function quantityText(shares){
- return current?.mode==='cash'?money(shares)+' 股':lots(shares)+' 張';
+function quantityText(shares,mode=current?.mode){
+ return mode==='cash'?money(shares)+' 股':lots(shares)+' 張';
 }
 function rawQuantity(prefix){
  return Number($(prefix+'form').elements.shares.value)*Number($(prefix+'unit').value||1000);
@@ -202,7 +724,7 @@ function renderManage(){
    btn.onclick=()=>guarded(async()=>{if(!confirm((archived?'還原':'封存')+'「'+a.label+'」？'+(archived?'還原後請重新設定推播。':'將停止推播，保留歷史資料。')))return;await api('accounts/'+a.id+'/lifecycle','POST',{operation:op,revision:a.revision});await load();status(archived?'帳戶已還原，推播預設關閉':'帳戶已封存')});actions.append(btn);
    const del=el('button','永久刪除');del.style.color='var(--up)';
    del.onclick=()=>guarded(async()=>{if(!confirm('永久刪除「'+a.label+'」？此操作無法復原，僅適用未使用帳戶。'))return;const confirmation=prompt('請輸入完整帳戶名稱以確認永久刪除');if(confirmation===null)return;if(confirmation!==a.label)throw Error('帳戶名稱不符');await api('accounts/'+a.id+'/lifecycle','POST',{operation:'delete',revision:a.revision,confirmation});await load();status('帳戶已永久刪除')});actions.append(del);row.append(actions);
-   if(archived){const history=el('button','查看歷史績效');history.onclick=()=>guarded(async()=>{const data=await api('accounts/'+a.id+'/performance');const v=data.valuation,r=data.performance;const box=el('div');box.append(el('p','最後結算：'+(data.asOf||'尚未結算')),el('p','帳面淨值：'+money(v.equity)),el('p','已實現損益：'+money(v.realized)),el('p','累計報酬：'+(r?fmt((r.unit-1)*100)+'%':'—')));row.append(box);history.disabled=true});row.append(history);const ledger=el('button','查看交易紀錄');ledger.onclick=()=>guarded(async()=>{const rows=await api('accounts/'+a.id+'/ledger');const box=el('div');table(box,['日期','類型','股票','張數','成交價'],rows.map(r=>[r.payload.session||r.created_at.slice(0,10),kindNames[r.kind]||r.kind,r.payload.ticker||'—',r.payload.shares?lots(r.payload.shares):'—',r.payload.price??'—']));row.append(box);ledger.disabled=true});row.append(ledger)}
+   if(archived){const history=el('button','查看歷史績效');history.onclick=()=>guarded(async()=>{const data=await api('accounts/'+a.id+'/performance');const v=data.valuation,r=data.performance;const box=el('div');box.append(el('p','最後結算：'+(data.asOf||'尚未結算')),el('p','帳面淨值：'+money(v.equity)),el('p','已實現損益：'+money(v.realized)),el('p','累計報酬：'+(r?fmt((r.unit-1)*100)+'%':'—')));row.append(box);history.disabled=true});row.append(history);const ledger=el('button','查看交易紀錄');ledger.onclick=()=>guarded(async()=>{const rows=await api('accounts/'+a.id+'/ledger');const box=el('div');table(box,['日期','類型','股票','數量','成交價'],rows.map(r=>[r.payload.session||r.created_at.slice(0,10),kindNames[r.kind]||r.kind,r.payload.ticker||'—',r.payload.shares?quantityText(r.payload.shares,a.mode):'—',r.payload.price??'—']));row.append(box);ledger.disabled=true});row.append(ledger)}
    out.append(row);
   }
  }
@@ -213,11 +735,13 @@ const reportDate=()=>current?.reportSession||date();
 const date=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 $('nav').onclick=e=>{const b=e.target.closest('button[data-view]');if(b&&$('nav').contains(b))navigate(b.dataset.view)};
 async function checkFriend(){
- try{const f=await liff.getFriendship();$('friendstatus').textContent=f.friendFlag?'已加入LINE官方帳號好友，可接收推播。':'尚未加入好友或已封鎖；請點上方按鈕加入或解除封鎖。';return f.friendFlag===true}
- catch{$('friendstatus').textContent='無法自動確認好友狀態，請先加入「券商報告」官方帳號，再測試接收。';return null}
+ try{const f=await liff.getFriendship();$('addbot').hidden=f.friendFlag===true;$('friendstatus').textContent=f.friendFlag?'已加入LINE官方帳號好友，可接收推播。':'尚未加入好友或已封鎖；請點上方按鈕加入或解除封鎖。';return f.friendFlag===true}
+ catch{$('addbot').hidden=false;$('friendstatus').textContent='無法自動確認好友狀態，請先加入「券商報告」官方帳號，再測試接收。';return null}
 }
 $('checkfriend').onclick=()=>guarded(checkFriend);
-$('settings').addEventListener('toggle',()=>{if($('settings').open)checkFriend()});
+$('settings').addEventListener('toggle',()=>{const open=$('settings').open;
+ $('settingsopen').setAttribute('aria-expanded',String(open));
+ if(open)checkFriend()});
 $('testnotify').onclick=()=>guarded(async()=>{if(await checkFriend()===false)throw Error('請先加入LINE官方帳號好友，或解除封鎖後再測試');if(!confirm('以目前帳戶交易計畫發送一則LINE卡片測試？'))return;if(!current)throw Error('請先選擇帳戶');await api('notifications/test','POST',{accountId:current.id});status('LINE已接受測試訊息，請確認是否收到；可再次測試。')});
 async function syncIntradayPreference(){const id=current?.id,box=$('intradaynotify');box.disabled=true;box.checked=false;if(!id||current.tracking!=='manual')return;try{const p=await api('accounts/'+id+'/intraday-notifications');if(current?.id!==id)return;box.checked=p.enabled;box.disabled=false;$('intradayhint').textContent=p.ready?'持股跌達15%且當日跌達8%才通知；以有效即時成交價判斷，不自動下單。':'預警尚在驗證；可先選擇是否接收。'}catch{if(current?.id===id)$('intradayhint').textContent='預警設定尚未開放'}}
 $('intradaynotify').onchange=function(){const id=current?.id,enabled=this.checked;return guarded(async()=>{try{await api('accounts/'+id+'/intraday-notifications','POST',{enabled});status(enabled?'已開啟13:20高風險停損預警':'已關閉13:20高風險停損預警')}finally{await syncIntradayPreference()}})};
@@ -258,11 +782,14 @@ async function renderReport(){
  f.classList.toggle('hidden',!orders.length||!!current.state.pending_close);$('fillsubmit').disabled=true;updateEstimate();
 }
 $('planfill').onclick=()=>guarded(renderReport);
-async function renderOverviewPlan(){const out=$('overviewplan'),account=current?.id;out.replaceChildren();if(!account)return;const box=el('div');box.className='overview-plan-card';const top=el('div');top.className='status-line';top.append(el('strong','交易計畫'));const b=el('button','查看策略 ›');b.type='button';b.onclick=()=>navigate('plan');top.append(b);box.append(top);const msg=el('p','讀取策略狀態…');msg.className='muted';box.append(msg);out.append(box);try{const p=await api(path('plan')+'?summary=1');if(current?.id!==account||view!=='overview')return;const orders=p.progress||p.orders||[],done=orders.filter(o=>(o.remaining??o.shares)<=0).length;if(p.referenceOnly){
-  msg.textContent=p.execution_session+' · 訊號 '+p.signal_date;
+async function renderOverviewPlan(){const out=$('overviewplan'),account=current?.id;out.replaceChildren();if(!account)return;const box=el('div');box.className='overview-plan-card';const top=el('div');top.className='status-line';const title=el('strong','交易計畫');top.append(title);const b=el('button','查看策略 ›');b.type='button';b.onclick=()=>navigate('plan');top.append(b);box.append(top);const msg=el('p','讀取策略狀態…');msg.className='muted';box.append(msg);out.append(box);try{const p=await api(path('plan')+'?summary=1');if(current?.id!==account||view!=='overview')return;const orders=p.progress||p.orders||[],done=orders.filter(o=>(o.remaining??o.shares)<=0).length;title.textContent=p.referenceOnly?'參考試算':p.locked?'正式交易計畫':'盤前預覽';
+ msg.textContent=p.execution_session+' · 訊號 '+p.signal_date;
+ if(p.referenceOnly){
   referenceWarning(box,p);return;
  }
- msg.textContent=p.execution_session+' · '+done+' / '+orders.length+' 筆已回報';const progress=el('div');progress.className='progress-track';const fill=el('i');fill.style.width=(orders.length?done/orders.length*100:100)+'%';progress.append(fill);box.append(progress);const daily=el('div');daily.className='status-line';daily.append(el('small','大盤 '+marketLabel(p)),el('strong',reboundLabel(p)));box.append(daily);const track=$('overviewexposure');if(track&&Number.isFinite(p.target)){const mark=el('span');mark.className='exposure-marker';mark.style.left=Math.min(100,Math.max(0,p.target/Number(track.dataset.scale)*100))+'%';track.append(mark);const cap=el('small','模型目標 '+fmt(p.target)+'%');cap.className='exposure-target';$('exposurelabel').querySelector('.exposure-target')?.remove();$('exposurelabel').append(cap)}}catch(e){if(current?.id===account)msg.textContent=friendlyError(e)}}
+ const partial=orders.filter(o=>o.filled>0&&o.remaining>0).length;
+ msg.textContent=p.execution_session+' · '+(orders.length?'完成 '+done+' / '+orders.length+' 筆':'無新增買賣')+(partial?' · 部分成交 '+partial+' 筆':'');
+ const progress=el('div');progress.className='progress-track';const fill=el('i');fill.style.width=(orders.length?done/orders.length*100:100)+'%';progress.append(fill);box.append(progress);const daily=el('div');daily.className='status-line';daily.append(el('small','大盤 '+marketLabel(p)),el('strong',reboundLabel(p).startsWith('反彈')?reboundLabel(p):'反彈'+reboundLabel(p)));box.append(daily);const track=$('overviewexposure');if(track&&Number.isFinite(p.target)){const mark=el('span');mark.className='exposure-marker';mark.style.left=Math.min(100,Math.max(0,p.target/Number(track.dataset.scale)*100))+'%';track.append(mark);const cap=el('small','模型目標 '+fmt(p.target)+'%');cap.className='exposure-target';$('exposurelabel').querySelector('.exposure-target')?.remove();$('exposurelabel').append(cap)}}catch(e){if(current?.id===account)msg.textContent=friendlyError(e)}}
 // Rebound is a separate cash ETF order in both strategies. Older frozen plans may have no signal.
 function reboundLabel(plan){
  const r=plan?.rebound;
@@ -341,21 +868,48 @@ function strategyLabel(p){return p.defensive?'防禦中（'+(Number.isInteger(p.
 function planOrderPrice(o,mode){if(o.rebound&&o.ticker==='0050')return o.side==='buy'?'核對開盤後':o.reason==='rebound_trim'?'收盤減碼':'開盤價';if(o.side==='sell')return '開盤價';if(o.side==='buy'&&mode==='cash')return Number.isFinite(o.limit_price)&&o.limit_price>0?String(o.limit_price)+'元':'待確認';return '開盤價';}
 function referenceWarning(out,p){
  const note=el('div');note.className='reference-note';
- note.append(el('strong','參考試算 · 尚未鎖定'),el('p',p.referenceNote));
+ note.append(el('strong','尚未鎖定，請勿據此下單'),el('p',p.referenceNote));
  const go=el('button','核對成交與結算');go.type='button';go.dataset.jump='fill';note.append(go);
  out.append(note);
 }
+function planCounts(out,orders,held){
+ const counts=el('div');counts.className='plan-counts';
+ for(const [side,label] of [['sell','賣出'],['buy','買入'],['hold','續抱']]){
+  const n=side==='hold'?held.length:new Set(orders.filter(o=>o.side===side&&(o.remaining??o.shares)>0).map(o=>o.ticker)).size;
+  const item=el(n?'button':'span');
+  item.append(el('span',label),el('b',String(n)));
+  if(n){
+   item.className='side-'+side;item.type='button';
+   item.setAttribute('aria-label','前往'+label+'清單，共 '+n+' 檔');
+   item.onclick=()=>{const heading=out.querySelector('#plan-'+side);if(heading){heading.focus({preventScroll:true});heading.scrollIntoView({block:'start'})}};
+  }
+  counts.append(item);
+ }
+ out.append(counts);
+}
 async function renderPlan(){const out=$('planout');latestPlan=null;out.replaceChildren(el('p','讀取最新計畫…'));$('fillchoice').replaceChildren(new Option('從交易計畫選取',''));let p;try{p=await api(path('plan'))}catch(e){out.replaceChildren(el('p',friendlyError(e)));$('fillstatus').textContent=friendlyError(e);$('fillform').classList.add('hidden');throw e}latestPlan=p;out.replaceChildren();const reasons={early_exit:'前5交易日跌逾10%且低於20日均線',entry:'新進持股',exit:'退出名單',stop:'停損',maintenance:'維持率調整',market_trim:'市場風險降水位',opening_cap:'持股上限調整'};const context=el('div');context.className='plan-context';context.append(el('strong',p.execution_session),el('small',(p.referenceOnly?'參考試算':p.locked?'正式交易計畫':'盤前預覽')+' · 訊號 '+p.signal_date));out.append(context);
  if(p.referenceOnly)referenceWarning(out,p);
+ const orders=p.progress||p.orders;
+ const planned=new Set(orders.map(o=>o.ticker));const held=(current.state.positions||[]).filter(h=>!planned.has(h.ticker)&&(!Array.isArray(p.desired)||p.desired.includes(h.ticker)));const unresolved=(current.state.positions||[]).filter(h=>!planned.has(h.ticker)&&!held.includes(h));
+ planCounts(out,orders,held);
+ const analysis=el('details');
+ analysis.append(el('summary',marketLabel(p)+' · 目標水位 '+fmt(p.target)+'% · 策略詳情'));
+ out.append(analysis);
  if(current.mode==='cash'&&p.model_version==='F-H2.5'&&p.orders.every(o=>o.side!=='buy'||o.shares%100===0)){
-  out.append(el('p','現金個股買入以 100 股為單位，餘額保留現金。'));
+  const unit=el('p','現金個股買入以 100 股為單位，餘額保留現金。');unit.className='muted';out.append(unit);
  }
- const meta=el('div');meta.className='plan-meta compact-meta';for(const [k,v] of [['大盤燈號',marketLabel(p)],['風險分數',fmt(p.score)],['策略狀態',strategyLabel(p)],['目標水位',fmt(p.target)+'%'],['預估剩餘現金',money(p.projected.cash)+' 元']]){const d=el('div');d.append(el('small',k),el('b',v));meta.append(d)}reboundMeta(meta,p);out.append(meta);if(p.account_changed)out.append(el('p','帳戶已有異動；請核對剩餘張數，不要重複下單。'));const orders=p.progress||p.orders;$('fillform').classList.toggle('hidden',!orders.length&&!editTarget);$('fillstatus').textContent=orders.length?(orders.some(o=>(o.remaining??o.shares)>0)?'':'計畫交易已全部回報，請核對實際成交。'):'策略已生成，無須回報成交';const completed=orders.filter(o=>(o.remaining??o.shares)<=0).length;const progress=el('div');progress.className='status-line';progress.append(el('small','交易完成進度'),el('b',completed+' / '+orders.length));if(orders.length&&!p.referenceOnly)out.append(progress);const track=el('div');track.className='progress-track';const bar=el('i');bar.style.width=(orders.length?completed/orders.length*100:0)+'%';track.append(bar);if(orders.length&&!p.referenceOnly)out.append(track);const done=el('details');done.className='plan-done';done.append(el('summary','已完成 '+completed+' 筆交易'));const sellGroup=el('div'),buyGroup=el('div');sellGroup.className='plan-group';buyGroup.className='plan-group';for(const [i,o] of orders.entries()){stockNames[o.ticker]=o.name||o.ticker;const row=el('article');row.className='order';const top=el('div');top.className='order-top';const side=el('b',(o.rebound&&o.side==='buy'?'最多 ':'')+quantityText(o.shares));side.className='order-quantity '+(o.side==='buy'?'side-buy':'side-sell');top.append(el('strong',o.ticker+' '+(o.name||'')),side);row.append(top);if(o.rebound){const tag=el('p',reboundOrderLabel(o)+(o.side==='buy'?' · 加權開盤 '+(reboundRange(o)?.text||'待核對')+'，不符就略過。':o.reason==='rebound_trim'?' · 先核對，收盤只減 0050 超額部位':' · 退出 0050 反彈部位'));tag.className='rebound-order';row.append(tag)}attachOrderReason(top,row,o);const g=el('div');g.className='order-grid';for(const [k,v] of [['委託價',planOrderPrice(o,current.mode)],['預估金額',money(o.gross)],['前收參考價',Number(o.reference_price??o.price).toFixed(2)],...(o.filled&&Number.isFinite(o.averagePrice)?[['實際均價',Number(o.averagePrice).toFixed(2)]]:[]),...(o.excess?[['超出建議',lots(o.excess)]]:[])]){const d=el('div');d.append(el('small',k),el('b',v));g.append(d)}row.append(g);const foot=el('div');foot.className='order-foot';const progressText=el('div');progressText.append(el('span','已成交 '+quantityText(o.filled||0)+' / '+quantityText(o.shares)),el('small',(o.remaining??o.shares)>0?'剩餘 '+quantityText(o.remaining??o.shares):''));foot.append(progressText);if(!p.referenceOnly){const opt=new Option((o.rebound?'反彈現股 · ':'')+(o.side==='buy'?'買入 ':'賣出 ')+o.ticker+' '+(o.name||'')+((o.remaining??o.shares)<=0?'（已完成，可補登）':''),String(i));$('fillchoice').append(opt);const b=el('button',p.locked&&p.execution_session===reportDate()?((o.remaining??o.shares)>0?(o.side==='buy'?'回報買入':'回報賣出'):'補登成交'):'前往成交回報');b.onclick=()=>guarded(async()=>{show('fill');await renderReport();if(latestPlan?.execution_session===p.execution_session&&!current.state.pending_close&&!(current.state.last_close>=reportDate())){const idx=(latestPlan.progress||latestPlan.orders||[]).findIndex(x=>x.ticker===o.ticker&&x.side===o.side);if(idx>=0)chooseOrder(idx)}$('fill').scrollIntoView({block:'start'})});foot.append(b);row.append(foot)}if((o.remaining??o.shares)>0)(o.side==='sell'?sellGroup:buyGroup).append(row);else done.append(row)}for(const [group,title,cls] of [[sellGroup,'賣出清單','side-sell'],[buyGroup,'買入清單','side-buy']])if(group.childElementCount){const heading=el('h2',title);if(p.referenceOnly)heading.textContent=title.replace('清單','試算');heading.className='plan-group-title '+cls;out.append(heading,group)}if(completed)out.append(done);if(current.mode==='cash'&&p.unallocated?.length){
+ const meta=el('div');meta.className='plan-meta compact-meta';for(const [k,v] of [['大盤燈號',marketLabel(p)],['風險分數',fmt(p.score)],['策略狀態',strategyLabel(p)],['目標水位',fmt(p.target)+'%'],['預估剩餘現金',money(p.projected.cash)+' 元']]){const d=el('div');d.append(el('small',k),el('b',v));meta.append(d)}reboundMeta(meta,p);analysis.append(meta);if(p.account_changed){
+  const updated=el('p','帳戶已有異動，請核對剩餘數量，避免重複下單。');updated.className='warning';out.append(updated);
+ }
+ $('fillform').classList.toggle('hidden',!orders.length&&!editTarget);$('fillstatus').textContent=orders.length?(orders.some(o=>(o.remaining??o.shares)>0)?'':'計畫交易已全部回報，請核對實際成交。'):'策略已生成，無須回報成交';const completed=orders.filter(o=>(o.remaining??o.shares)<=0).length;const progress=el('div');progress.className='status-line';progress.append(el('small','交易完成進度'),el('b',completed+' / '+orders.length));if(orders.length&&!p.referenceOnly)out.append(progress);const track=el('div');track.className='progress-track';const bar=el('i');bar.style.width=(orders.length?completed/orders.length*100:0)+'%';track.append(bar);if(orders.length&&!p.referenceOnly)out.append(track);const done=el('details');done.className='plan-done';done.append(el('summary','已完成 '+completed+' 筆交易'));const sellGroup=el('div'),buyGroup=el('div');sellGroup.className='plan-group';buyGroup.className='plan-group';for(const [i,o] of orders.entries()){stockNames[o.ticker]=o.name||o.ticker;const row=el('article');row.className='order';const top=el('div');top.className='order-top';const partial=o.remaining>0&&o.filled>0;
+  const label=(partial?'剩餘 ':'')+(o.rebound&&o.side==='buy'?'最多 ':'');
+  const side=el('b',label+quantityText(partial?o.remaining:o.shares));
+  side.className='order-quantity '+(o.side==='buy'?'side-buy':'side-sell');top.append(el('strong',o.ticker+' '+(o.name||'')),side);row.append(top);if(o.rebound){const tag=el('p',reboundOrderLabel(o)+(o.side==='buy'?' · 加權開盤 '+(reboundRange(o)?.text||'待核對')+'，不符就略過。':o.reason==='rebound_trim'?' · 先核對，收盤只減 0050 超額部位':' · 退出 0050 反彈部位'));tag.className='rebound-order';row.append(tag)}attachOrderReason(top,row,o);const g=el('div');g.className='order-grid';for(const [k,v] of [['委託價',planOrderPrice(o,current.mode)],[partial?'原計畫金額':'預估金額',money(o.gross)],['前收參考價',Number(o.reference_price??o.price).toFixed(2)],...(o.filled&&Number.isFinite(o.averagePrice)?[['實際均價',Number(o.averagePrice).toFixed(2)]]:[]),...(o.excess?[['超出建議',quantityText(o.excess)]]:[])]){const d=el('div');d.append(el('small',k),el('b',v));g.append(d)}row.append(g);const foot=el('div');foot.className='order-foot';const progressText=el('div');progressText.append(el('span','已成交 '+quantityText(o.filled||0)+' / '+quantityText(o.shares)),el('small',partial?'已部分成交，請核對剩餘股數':''));foot.append(progressText);if(!p.referenceOnly){const opt=new Option((o.rebound?'反彈現股 · ':'')+(o.side==='buy'?'買入 ':'賣出 ')+o.ticker+' '+(o.name||'')+((o.remaining??o.shares)<=0?'（已完成，可補登）':''),String(i));$('fillchoice').append(opt);const b=el('button',p.locked&&p.execution_session===reportDate()?((o.remaining??o.shares)>0?(o.side==='buy'?'回報買入':'回報賣出'):'補登成交'):'前往成交回報');b.onclick=()=>guarded(async()=>{show('fill');await renderReport();if(latestPlan?.execution_session===p.execution_session&&!current.state.pending_close&&!(current.state.last_close>=reportDate())){const idx=(latestPlan.progress||latestPlan.orders||[]).findIndex(x=>x.ticker===o.ticker&&x.side===o.side);if(idx>=0)chooseOrder(idx)}$('fill').scrollIntoView({block:'start'})});foot.append(b);row.append(foot)}if((o.remaining??o.shares)>0)(o.side==='sell'?sellGroup:buyGroup).append(row);else done.append(row)}for(const [group,title,cls] of [[sellGroup,'賣出清單','side-sell'],[buyGroup,'買入清單','side-buy']])if(group.childElementCount){const heading=el('h2',title);if(p.referenceOnly)heading.textContent=title.replace('清單','試算');heading.className='plan-group-title '+cls;heading.id=group===sellGroup?'plan-sell':'plan-buy';heading.tabIndex=-1;out.append(heading,group)}if(completed)out.append(done);if(current.mode==='cash'&&p.unallocated?.length){
   const list=el('details');list.append(el('summary','未配置 '+p.unallocated.length+' 檔'));
   for(const x of p.unallocated)list.append(el('p',x.ticker+' '+(x.name||'')+' · '+x.reason));
   out.append(list);
  }
- const planned=new Set(orders.map(o=>o.ticker));const held=(current.state.positions||[]).filter(h=>!planned.has(h.ticker)&&(!Array.isArray(p.desired)||p.desired.includes(h.ticker)));const unresolved=(current.state.positions||[]).filter(h=>!planned.has(h.ticker)&&!held.includes(h));if(held.length){const heading=el('h2',(p.referenceOnly?'續抱試算':'續抱計畫')+' · '+held.length+' 檔');heading.style.color='var(--blue)';out.append(heading);let names={};try{names=await api(path('names'))}catch{}for(const h of held){const row=el('article');row.className='order';const top=el('div');top.className='order-top';const label=el('b','續抱 '+quantityText(h.shares));label.style.color='var(--blue)';top.append(el('strong',(names[h.ticker]||stockNames[h.ticker]||h.ticker)+' '+(names[h.ticker]||stockNames[h.ticker]?h.ticker:'')),label);row.append(top,el('small',h.rebound?'0050 反彈現股 · 繼續追蹤'+(h.rebound_low>0?' · 固定前低 '+fmt(h.rebound_low)+' 點':''):'原持股維持不變，無須回報成交'));out.append(row)}}if(unresolved.length)out.append(el('p','下列持股未安排交易且不在續抱名單，請核對：'+unresolved.map(h=>h.ticker).join('、')));if(!orders.length){const d=el('div',p.referenceOnly?'試算無新增買賣，請先核對實際持股。':held.length?'策略已生成 · 本次續抱，無須新增買賣':unresolved.length?'策略已生成 · 持股待核對':'策略已生成 · 空手觀望，維持現金');d.className='empty';out.append(d)}renderHoldings()}
+ if(held.length){const heading=el('h2',(p.referenceOnly?'續抱試算':'續抱計畫')+' · '+held.length+' 檔');heading.style.color='var(--blue)';heading.id='plan-hold';heading.tabIndex=-1;out.append(heading);let names={};try{names=await api(path('names'))}catch{}for(const h of held){const row=el('article');row.className='order';const top=el('div');top.className='order-top';const label=el('b','續抱 '+quantityText(h.shares));label.style.color='var(--blue)';top.append(el('strong',(names[h.ticker]||stockNames[h.ticker]||h.ticker)+' '+(names[h.ticker]||stockNames[h.ticker]?h.ticker:'')),label);row.append(top,el('small',h.rebound?'0050 反彈現股 · 繼續追蹤'+(h.rebound_low>0?' · 固定前低 '+fmt(h.rebound_low)+' 點':''):'原持股維持不變，無須回報成交'));out.append(row)}}if(unresolved.length)out.append(el('p','下列持股未安排交易且不在續抱名單，請核對：'+unresolved.map(h=>h.ticker).join('、')));if(!orders.length){const d=el('div',p.referenceOnly?'試算無新增買賣，請先核對實際持股。':held.length?'策略已生成 · 本次續抱，無須新增買賣':unresolved.length?'策略已生成 · 持股待核對':'策略已生成 · 空手觀望，維持現金');d.className='empty';out.append(d)}renderHoldings()}
 let openingSeq=0,lastOpening=null; $('openprice').onclick=()=>{if(lastOpening!==null){$('fillform').elements.price.value=String(lastOpening);updateEstimate()}};
 async function prefillOpening(o){const seq=++openingSeq,account=current?.id,f=$('fillform').elements;lastOpening=null;$('openprice').classList.add('hidden');updateEstimate();
  if(o.rebound&&(o.side==='buy'||o.reason==='rebound_trim')){
@@ -372,23 +926,26 @@ async function prefillOpening(o){const seq=++openingSeq,account=current?.id,f=$(
  }catch{if(seq===openingSeq)$('openinghint').textContent=limit+' 開盤價暫時無法取得，請自行輸入。'}
 }
 let manualSell=false,manualBuy=false;
-function chooseOrder(i){reportMode('plan');$('fillchoice').required=true;$('fillform').classList.remove('hidden');manualSell=false;$('fillform').elements.side.disabled=false;editTarget=null;$('fillchoice').disabled=false;$('canceledit').classList.add('hidden');$('fillsubmit').textContent='儲存成交';$('fillcost').open=false;const o=(latestPlan?.progress||latestPlan?.orders||[])[i];if(!o)return;const f=$('fillform').elements;f.ticker.value=o.ticker;f.side.value=o.side;setQuantity('fill',o.remaining??o.shares);f.price.value='';f.fee.value='';f.tax.value='';f.principal.value='';f.index_open.value='';$('fillchoice').value=String(i);$('fillreference').textContent=(o.name||o.ticker)+'｜已帶入計畫剩餘 '+quantityText(o.remaining??o.shares)+'。'+'委託價：'+planOrderPrice(o,current.mode)+'；前收參考價 '+fmt(o.reference_price??o.price)+' 元（非成交價）。'+(latestPlan.execution_session===reportDate()&&latestPlan.locked?'請核對實際成交。':'此為 '+latestPlan.execution_session+' 盤前預填，尚不可記帳。');if(o.rebound){
+function chooseOrder(i){reportMode('plan');$('fillchoice').required=true;$('fillform').classList.remove('hidden');manualSell=false;$('fillform').elements.side.disabled=false;editTarget=null;$('fillchoice').disabled=false;$('canceledit').classList.add('hidden');$('fillsubmit').textContent='儲存成交';$('fillcost').open=false;const o=(latestPlan?.progress||latestPlan?.orders||[])[i];if(!o)return;const f=$('fillform').elements;f.ticker.value=o.ticker;f.side.value=o.side;setQuantity('fill',o.remaining??o.shares);clearTradeAmounts(f);f.index_open.value='';$('fillchoice').value=String(i);$('fillreference').textContent=(o.name||o.ticker)+'｜已帶入計畫剩餘 '+quantityText(o.remaining??o.shares)+'。'+'委託價：'+planOrderPrice(o,current.mode)+'；前收參考價 '+fmt(o.reference_price??o.price)+' 元（非成交價）。'+(latestPlan.execution_session===reportDate()&&latestPlan.locked?'請核對實際成交。':'此為 '+latestPlan.execution_session+' 盤前預填，尚不可記帳。');if(o.rebound){
   const d=o.reason_detail||{};
-  $('fillreference').textContent=reboundOrderLabel(o)+' · '+lots(o.remaining??o.shares)+' 張待回報。'+(o.side==='buy'?'僅用現金，預留原個股買款。'+(Number.isFinite(d.budget)?'含手續費預算上限 '+money(Math.floor(d.budget))+' 元。':''):'核對券商賣出淨額後，再配置個股。');
+  $('fillreference').textContent=reboundOrderLabel(o)+' · '+quantityText(o.remaining??o.shares)+' 待回報。'+(o.side==='buy'?'僅用現金，預留原個股買款。'+(Number.isFinite(d.budget)?'含手續費預算上限 '+money(Math.floor(d.budget))+' 元。':''):'核對券商賣出淨額後，再配置個股。');
  }
  updateEstimate();prefillOpening(o)}
 $('manualbuy').onclick=()=>guarded(async()=>{if(!current||current.tracking!=='manual'||current.state.pending_close||current.state.last_close>=reportDate())throw Error('目前帳戶不可新增成交');reportMode('buy');manualSell=false;editTarget=null;++openingSeq;lastOpening=null;const form=$('fillform');form.reset();form.elements.ticker.value='';setQuantity('fill');form.classList.remove('hidden');$('fillchoice').required=false;$('fillchoice').disabled=true;form.elements.side.value='buy';form.elements.side.disabled=true;$('openprice').classList.add('hidden');$('openinghint').textContent='';$('fillreference').textContent='';$('fillstatus').textContent='直接輸入股票代號，填寫實際買入數量與價格。';$('canceledit').classList.add('hidden');updateEstimate();$('manualticker').focus()});
-$('manualticker').oninput=()=>{if(!manualBuy)return;const f=$('fillform').elements;f.ticker.value=$('manualticker').value.trim();++openingSeq;lastOpening=null;$('openprice').classList.add('hidden');$('openinghint').textContent='';f.price.value='';$('fillreference').textContent=f.ticker.value==='0050'?(activeRebound()?'現有 0050 反彈部位，不能合併自主買入。':'自主買入 0050 不列入反彈試單，請按實際交易回報。'):stockNames[f.ticker.value]||'';updateEstimate();};
+function clearTradeAmounts(f){
+ for(const key of ['price','fee','tax','principal'])f[key].value='';
+}
+$('manualticker').oninput=()=>{if(!manualBuy)return;const f=$('fillform').elements;f.ticker.value=$('manualticker').value.trim();++openingSeq;lastOpening=null;$('openprice').classList.add('hidden');$('openinghint').textContent='';clearTradeAmounts(f);f.shares.value='';$('fillreference').textContent=f.ticker.value==='0050'?(activeRebound()?'現有 0050 反彈部位，不能合併自主買入。':'自主買入 0050 不列入反彈試單，請按實際交易回報。'):stockNames[f.ticker.value]||'';updateEstimate();};
 $('manualticker').onchange=async()=>{if(!manualBuy)return;const f=$('fillform').elements,ticker=f.ticker.value;if((ticker==='0050'&&activeRebound())||!/^\d{4,6}$/.test(ticker))return;const seq=++openingSeq;try{const q=await api(path('opening')+'?ticker='+ticker+'&session='+reportDate()+'&manual=1');if(seq!==openingSeq||!manualBuy||f.ticker.value!==ticker)return;if(q.price>0&&q.session===reportDate()){lastOpening=q.price;if(!f.price.value)f.price.value=String(q.price);$('openprice').classList.remove('hidden');$('openinghint').textContent='開盤價 '+fmt(q.price)+' 元僅供參考，請核對實際成交。';updateEstimate();}}catch{}};
-$('manualsell').onclick=()=>guarded(async()=>{if(!current||current.tracking!=='manual'||current.state.pending_close||current.state.last_close>=reportDate())throw Error('目前帳戶不可新增成交');if(!current.state.positions.length)throw Error('目前沒有持股');reportMode('sell');$('fillchoice').required=true;manualSell=true;editTarget=null;++openingSeq;lastOpening=null;$('fillform').reset();$('fillform').elements.ticker.value='';setQuantity('fill');$('fillform').classList.remove('hidden');$('fillchoice').disabled=false;$('fillchoice').replaceChildren(new Option('選擇實際持股',''));for(const p of current.state.positions)$('fillchoice').append(new Option(p.ticker+' '+(stockNames[p.ticker]||'')+'（'+lots(p.shares)+'張）',p.ticker));$('fillform').elements.side.value='sell';$('fillform').elements.side.disabled=true;$('openprice').classList.add('hidden');$('openinghint').textContent='';$('fillreference').textContent='自主賣出：請填券商實際成交價與數量';$('fillstatus').textContent='';$('canceledit').classList.add('hidden');$('fillsubmit').textContent='儲存賣出成交';updateEstimate()});
-$('fillchoice').onchange=()=>{if(manualSell){const f=$('fillform').elements,p=current.state.positions.find(p=>p.ticker===$('fillchoice').value);f.ticker.value=p?.ticker||'';setQuantity('fill',p?.shares);f.price.value='';f.side.value='sell';updateEstimate();return}if($('fillchoice').value!=='')chooseOrder(Number($('fillchoice').value));else{++openingSeq;lastOpening=null;$('openprice').classList.add('hidden');$('fillform').reset();$('fillform').elements.ticker.value='';setQuantity('fill');$('openinghint').textContent='';$('fillreference').textContent='';updateEstimate()}};
+$('manualsell').onclick=()=>guarded(async()=>{if(!current||current.tracking!=='manual'||current.state.pending_close||current.state.last_close>=reportDate())throw Error('目前帳戶不可新增成交');if(!current.state.positions.length)throw Error('目前沒有持股');reportMode('sell');$('fillchoice').required=true;manualSell=true;editTarget=null;++openingSeq;lastOpening=null;$('fillform').reset();$('fillform').elements.ticker.value='';setQuantity('fill');$('fillform').classList.remove('hidden');$('fillchoice').disabled=false;$('fillchoice').replaceChildren(new Option('選擇實際持股',''));for(const p of current.state.positions)$('fillchoice').append(new Option(p.ticker+' '+(stockNames[p.ticker]||'')+'（'+quantityText(p.shares)+'）',p.ticker));$('fillform').elements.side.value='sell';$('fillform').elements.side.disabled=true;$('openprice').classList.add('hidden');$('openinghint').textContent='';$('fillreference').textContent='自主賣出：請填券商實際成交價與數量';$('fillstatus').textContent='';$('canceledit').classList.add('hidden');$('fillsubmit').textContent='儲存賣出成交';updateEstimate()});
+$('fillchoice').onchange=()=>{if(manualSell){const f=$('fillform').elements,p=current.state.positions.find(p=>p.ticker===$('fillchoice').value);f.ticker.value=p?.ticker||'';setQuantity('fill',p?.shares);clearTradeAmounts(f);f.side.value='sell';updateEstimate();return}if($('fillchoice').value!=='')chooseOrder(Number($('fillchoice').value));else{++openingSeq;lastOpening=null;$('openprice').classList.add('hidden');$('fillform').reset();$('fillform').elements.ticker.value='';setQuantity('fill');$('openinghint').textContent='';$('fillreference').textContent='';updateEstimate()}};
 const fillTicker=$('fillform').elements.ticker;
 fillTicker.addEventListener('input',()=>{
  if(editTarget)return;
  const f=$('fillform').elements,k=f.ticker.value.trim(),orders=latestPlan?.progress||latestPlan?.orders||[];
  const matches=orders.map((o,i)=>({o,i})).filter(({o})=>o.ticker===k&&(o.remaining??o.shares)>0);
  if(matches.length===1){chooseOrder(matches[0].i);return}
- $('fillchoice').value='';f.shares.value='';f.price.value='';f.fee.value='';f.tax.value='';f.principal.value='';
+ $('fillchoice').value='';f.shares.value='';clearTradeAmounts(f);
  $('fillreference').textContent=matches.length>1?'此代號有多筆方向，請從計畫股票選擇。':k.length>=4?'尚無符合且未完成的計畫股票。':'';
  updateEstimate();
 });
@@ -406,7 +963,7 @@ $('fillform').onsubmit=e=>{e.preventDefault();if(busy){$('filleditmessage').text
    fill.index_open=Number(f.index_open);
   }
  }else if(current.mode==='margin'&&fill.side==='buy'&&fill.shares%1000)throw Error('融資買入須為整張');if(editTarget){const old=ledgerRows.find(r=>r.id===editTarget)?.payload;if(old&&old.price===fill.price&&old.shares===fill.shares&&old.side===fill.side&&old.ticker===fill.ticker&&['fee','tax','principal'].every(k=>fill[k]===undefined||fill[k]===old[k])){$('filleditmessage').textContent='成交資料未變更。';return}if(old&&(old.price!==fill.price||old.shares!==fill.shares||old.side!==fill.side)){for(const k of ['fee','tax','principal'])if(fill[k]===old[k])delete fill[k]}try{await submitEdit(editTarget,fill)}catch(e){$('filleditmessage').textContent=editError(e);throw e}return}if(manualSell){fill.side='sell';fill.source='manual_sell';if(!current.state.positions.some(p=>p.ticker===fill.ticker&&p.shares>=fill.shares))throw Error('不得超過實際持股');}if(manualBuy){fill.side='buy';fill.source='manual_buy';if(!/^\d{4,6}$/.test(fill.ticker))throw Error('請輸入正確股票代號');}if(!manualSell&&!manualBuy&&(!latestPlan?.locked||latestPlan.execution_session!==reportDate()||current.state.pending_close||current.state.last_close>=reportDate()))throw Error('僅能記帳該回報交易日已鎖定且未結算的交易計畫');const planned=(latestPlan?.progress||latestPlan?.orders||[]).find(o=>o.ticker===fill.ticker&&o.side===fill.side);const extra=!(manualBuy&&planned?.rebound)&&planned&&fill.shares>(planned.remaining??planned.shares);if(!confirm((extra?'本次成交超出策略剩餘建議張數，仍依實際成交記帳。\n':'')+'確認已實際成交 '+fill.ticker+' '+quantityText(fill.shares)+' @ '+fill.price+' 元？'))return;const wasManualBuy=manualBuy;await api(path('fill'),'POST',{requestId:crypto.randomUUID(),revision:current.revision,fill});await load();if(wasManualBuy){status('已儲存自主買入，尚未結算');return;}e.target.reset();setQuantity('fill');updateEstimate();const next=(latestPlan?.progress||latestPlan?.orders||[]).findIndex(o=>(o.remaining??o.shares)>0);if(next>=0)chooseOrder(next);status(next>=0?'已儲存單筆成交，請繼續回報':'已儲存單筆成交。尚未結算，請核對所有成交後自行完成結算')})};
-$('flowform').onsubmit=e=>{e.preventDefault();const f=form(e);guarded(async()=>{if(!confirm('確認資金異動 '+f.amount+' 元？'))return;await api(path('flow'),'POST',{requestId:crypto.randomUUID(),revision:current.revision,amount:+f.amount});await load();status('資金異動已記帳')})};
+$('flowform').onsubmit=e=>{e.preventDefault();const f=form(e);guarded(async()=>{if(!confirm('確認「'+current.label+'」'+(+f.amount>0?'入金':'出金')+' '+fmt(Math.abs(+f.amount))+' 元？'))return;await api(path('flow'),'POST',{requestId:crypto.randomUUID(),revision:current.revision,amount:+f.amount});await load();status('資金異動已記帳')})};
 const kindNames={buy:'買入',sell:'賣出',deposit:'入金',withdraw:'出金',reconcile:'結算',corporate_action:'現金股利',interest:'利息'};
 let historySessions=[],historyTarget=null,historyRequest=null,ledgerAccount=null;
 function ledgerDay(r){return r.payload.session||String(r.created_at||"").slice(0,10)}
@@ -549,7 +1106,7 @@ async function historyPreview(r,fill,settle=null){
  if(r)out.append(el('p',(fill?'原成交 ':'將刪除 ')+tradeSummary(r.payload)));
  if(fill)out.append(el('p',(r?'修正為 ':'')+tradeSummary(fill)),el('p','成交金額 '+money(fill.price*fill.shares)+' 元'));
  if(!r&&fill&&(p.duplicate||ledgerRows.some(row=>['session','ticker','side','shares','price'].every(k=>row.payload[k]===fill[k])))){
-  out.append(el('p','已有相同日期、股票、方向、數量和價格的成交，請核對是否重複。'));
+  const warning=el('p','已有相同日期、股票、方向、數量和價格的成交，請核對是否重複。');warning.className='warning';out.append(warning);
  }
  out.append(el('h2','帳務變化'));
  for(const [label,before,after] of [['持股檔數',p.holdingsBefore,p.holdingsAfter],['帳面現金',p.cashBefore,p.cashAfter],['股票市值',p.stockBefore,p.stockAfter],['已實現損益',p.realizedBefore,p.realizedAfter],['未實現損益',p.unrealizedBefore,p.unrealizedAfter],['融資利息',p.interestBefore,p.interestAfter],['淨值',p.equityBefore,p.equityAfter],['總報酬率',p.returnBefore,p.returnAfter]]){
@@ -573,7 +1130,7 @@ async function historyPreview(r,fill,settle=null){
   }
   status(session+(settle?' 已補結算':fill?(r?' 成交已修改':' 成交已補登'):' 成交已刪除'));
  });
- commit.id='historyconfirm';
+ commit.id='historyconfirm';if(!fill&&!settle)commit.className='danger';
  const back=actionButton('返回修改',()=>{
   historyRequest=null;out.classList.add('hidden');out.replaceChildren();editor.classList.remove('hidden');
   $('historyeditor').scrollIntoView({block:'start'});
@@ -612,13 +1169,13 @@ async function historyDelete(r){
 }
 function clearEditPreview(){$('editpreview').replaceChildren();$('editpreview').classList.add('hidden');$('filleditmessage').textContent='';}
 function editError(e){const m=String(e?.message||'');return ({'fill exceeds plan':'修正後的成交張數超出原始策略計畫，請核對實際成交。','fill outside plan':'修改方向或股票不在原始策略計畫內。','invalid fill quantity':'成交張數不正確。'}[m]||friendlyError(e))}
-async function submitEdit(id,fill){const account=current.id,req={requestId:crypto.randomUUID(),revision:current.revision,session:reportDate(),targetId:id,fill};if(fill)$('filleditmessage').textContent='正在核對修改後帳務…';const p=await api(path('edit'),'POST',{...req,preview:true});const msg=(p.excess>0?'修正後超出策略建議 '+lots(p.excess)+' 張，仍依實際成交記帳。\n':'')+'現金 '+money(p.cashBefore)+' → '+money(p.cashAfter)+'；淨值 '+money(p.equityBefore)+' → '+money(p.equityAfter);
+async function submitEdit(id,fill){const account=current.id,req={requestId:crypto.randomUUID(),revision:current.revision,session:reportDate(),targetId:id,fill};if(fill)$('filleditmessage').textContent='正在核對修改後帳務…';const p=await api(path('edit'),'POST',{...req,preview:true});const msg=(p.excess>0?'修正後超出策略建議 '+quantityText(p.excess)+'，仍依實際成交記帳。\n':'')+'現金 '+money(p.cashBefore)+' → '+money(p.cashAfter)+'；淨值 '+money(p.equityBefore)+' → '+money(p.equityAfter);
 if(!fill){if(!confirm('確認刪除？\n'+msg))return;await api(path('edit'),'POST',req);show('ledger');await load();status('當日成交已修正，帳務已重算');return}
 if(current.id!==account||editTarget!==id||view!=='fill')return;const out=$('editpreview');out.replaceChildren();out.classList.remove('hidden');out.append(el('p','請確認成交修正'),el('p',msg));const b=el('button','確認送出修正');b.type='button';b.onclick=()=>guarded(async()=>{if(current.id!==account||editTarget!==id||current.revision!==req.revision||view!=='fill'||!out.contains(b))return;b.disabled=true;$('filleditmessage').textContent='正在儲存修正…';try{await api(path('edit'),'POST',req)}catch(e){$('filleditmessage').textContent=editError(e);b.disabled=false;return}show('ledger');await load();status('當日成交已修正，帳務已重算')});out.append(b);$('filleditmessage').textContent='核對完成，請點選確認送出修正。';out.scrollIntoView({block:'nearest'});
 }
 function openEdit(r){reportMode('edit');$('fillchoice').required=false;manualSell=false;$('fillform').elements.side.disabled=false;queuedNavigation=false;status('');clearEditPreview();$('fillform').classList.remove('hidden');$('fillstatus').textContent='';++openingSeq;lastOpening=null;$('openprice').classList.add('hidden');$('openinghint').textContent='';$('fillreference').textContent='修改該交易日成交：'+r.payload.ticker+' '+(stockNames[r.payload.ticker]||'');editTarget=r.id;const f=$('fillform').elements,p=r.payload;f.ticker.value=p.ticker;f.side.value=p.side;setQuantity('fill',p.shares);f.price.value=p.price;f.fee.value=p.fee??'';f.tax.value=p.tax??'';f.principal.value='';$('fillchoice').value='';$('fillchoice').disabled=true;$('fillcost').open=false;$('fillsubmit').textContent='儲存成交修改';$('canceledit').classList.remove('hidden');show('fill');updateEstimate();window.scrollTo(0,0);$('fill').scrollIntoView({block:'start'});}
 $('canceledit').onclick=()=>guarded(async()=>{show('ledger');await load()});
-function ledgerIconButton(label,remove,handler){const b=el('button');b.type='button';b.title=label;b.setAttribute('aria-label',label);if(remove)b.className='ledger-delete';const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');const p=document.createElementNS(ns,'path');p.setAttribute('d',remove?'M6 12h12':'M4 20l4.5-1 11-11a2.12 2.12 0 0 0-3-3l-11 11L4 20Z M14.5 7l3 3');svg.append(p);b.append(svg);b.onclick=handler;return b}
+function ledgerIconButton(label,remove,handler){const b=el('button');b.type='button';b.title=label;b.setAttribute('aria-label',label);if(remove)b.className='ledger-delete';const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');const p=document.createElementNS(ns,'path');p.setAttribute('d',remove?'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7':'M4 20l4.5-1 11-11a2.12 2.12 0 0 0-3-3l-11 11L4 20Z M14.5 7l3 3');svg.append(p);b.append(svg);b.onclick=handler;return b}
 function renderLedger(){
  const q=$('ledgerfilter').value.trim().toLowerCase(),kind=$('ledgerkind').value;
  const allowed=new Set(["buy","sell"]);const selectedDay=$("ledgerdate").value;syncLedgerSelection();
@@ -751,16 +1308,16 @@ function buildPerformanceChart(points){
 }
 async function renderPerformance(){
  const account=current?.id,out=$('perfout');out.replaceChildren(el('p','讀取最新績效…'));const p=await api(path('performance'));if(current?.id!==account||view!=='performance')return;out.replaceChildren();
- const v=p.valuation,r=p.performance,rows=r?.curve||[];const hero=el('div');hero.className='perf-comparison';const total=r?(r.unit-1)*100:null,bench=rows.at(-1)?.benchmarkReturn;for(const [label,n,suffix] of [['個人報酬',total,'%'],['同期加權',bench,'%'],['超額報酬',Number.isFinite(total)&&Number.isFinite(bench)?total-bench:null,' 個百分點']]){const item=el('div'),b=el('strong',Number.isFinite(n)?(n>0?'+':'')+n.toFixed(2)+(suffix==='%'?'%':''):'—');b.className=n>0?'gain':n<0?'loss':'';item.append(el('small',label),b);if(suffix!=='%')item.append(el('small','百分點'));hero.append(item)}out.append(hero);const basisNote=el('p','歷史報酬及回撤沿用已結算帳面淨值；下方預估出清金額已扣賣出費稅。');basisNote.className='muted';out.append(basisNote);
+ const v=p.valuation,r=p.performance,rows=r?.curve||[];const hero=el('div');hero.className='perf-comparison';const total=r?(r.unit-1)*100:null,bench=rows.at(-1)?.benchmarkReturn;for(const [label,n,suffix] of [['個人報酬',total,'%'],['同期加權',bench,'%'],['超額報酬',Number.isFinite(total)&&Number.isFinite(bench)?total-bench:null,' 個百分點']]){const item=el('div'),b=el('strong',Number.isFinite(n)?(n>0?'+':'')+n.toFixed(2)+(suffix==='%'?'%':''):'—');b.className=n>0?'gain':n<0?'loss':'';item.append(el('small',label),b);if(suffix!=='%')item.append(el('small','百分點'));hero.append(item)}out.append(hero);const basisNote=el('p','報酬與回撤依日結淨值計算。預估出清金額已扣賣出費稅。');basisNote.className='muted';out.append(basisNote);
  const asof=el('p',p.asOf?'資料截至 '+p.asOf.replaceAll('-','/')+' 收盤':'尚未完成首次結算');asof.className='muted perf-asof';out.prepend(asof);
  const grid=el('div');grid.className='grid';const exitCost=liquidationCosts(current.state,accountCosts()),netEquity=v.equity-exitCost;
  for(const [k,value] of [['最大回撤',r?fmt(r.mdd*100)+'%':'—'],['預估出清總損益',money(netEquity-p.contributions)+' 元'],['預估出清淨值',money(netEquity)+' 元'],['預估賣出費稅',money(exitCost)+' 元'],...(current.mode==='margin'?[['融資應計利息',money(v.interest)+' 元']]:[])]){const d=el('div');d.className='metric';const b=el('b',value);const n=k==='已實現損益'?v.realized:k==='未實現損益'?v.unrealized:k==='預估出清總損益'?netEquity-p.contributions:null;if(n!==null)b.className=n>0?'gain':n<0?'loss':'';d.append(el('small',k),b);grid.append(d)}
- if(!rows.length){out.append(grid,el('p','尚無已核對的日結資料，不顯示虛構績效。'));return}
+ if(!rows.length){out.append(grid,el('p','完成首次結算後，就能在此查看績效走勢。'));return}
  const points=[{session:'起始基準',return:0,benchmarkReturn:0},...rows];
  const chart=buildPerformanceChart(points);
  out.append(el('h2','累計報酬曲線'),chart,grid);
  const monthly=new Map();for(const x of rows)monthly.set(x.session.slice(0,7),x);let prev=1;const ms=[];for(const [m,x] of monthly){const u=1+x.return/100;ms.push([m,fmt((u/prev-1)*100)+'%',money(x.equity)]);prev=u}const mdiv=el('div');table(mdiv,['月份','月報酬（已記錄期間）','期末淨值'],ms.reverse());out.append(el('h2','月績效'),mdiv);
- const d=el('div');table(d,['日期','淨值','報酬率','加權報酬','回撤','持股水位'],rows.slice(-60).reverse().map(x=>[x.session,money(x.equity),fmt(x.return)+'%',Number.isFinite(x.benchmarkReturn)?fmt(x.benchmarkReturn)+'%':'—',fmt(x.drawdown)+'%',fmt(x.exposure)+'%']));out.append(el('h2','最近60筆日結'),d)
+ const d=el('div');table(d,['日期','淨值','報酬率','加權報酬','回撤','持股水位'],rows.slice(-60).reverse().map(x=>[x.session,money(x.equity),fmt(x.return)+'%',Number.isFinite(x.benchmarkReturn)?fmt(x.benchmarkReturn)+'%':'—',fmt(x.drawdown)+'%',fmt(x.exposure)+'%']));out.append(el('h2','最近 60 筆日結'),d)
 }
 
 show('overview');
