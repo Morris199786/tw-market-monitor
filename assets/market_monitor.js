@@ -885,17 +885,24 @@ function joinTwBreadth(current,history){
     const valsM=dates.flatMap(d=>both?[metricData[d],extraData[d]]:momBars?[metricData[d],finraMomBars[d],0]:[metricData[d]]).filter(Number.isFinite);
     if(valsP.length<2||(!isRebound&&valsM.length<2)){groups.append(el('p','us-empty','所選指標沒有足夠數據'));return;}
     const bounds=(vals,floorZero=false)=>{let mn=Math.min(...vals),mx=Math.max(...vals);if(floorZero)mn=0;else{const pad=(mx-mn||mx*.02||1)*.1;mn-=pad;mx+=pad;}mx+=(mx-mn||1)*.1;return [mn,mx];};
-    const [pMin,pMax]=bounds(valsP),[mMin,mMax]=isRebound?[0,1]:metricKey==='cnn_fear_greed'?[0,100]:bounds(isSOXL?[...valsM,metricKey==='soxl26'?3:4]:valsM);
+    let [pMin,pMax]=bounds(valsP),[mMin,mMax]=isRebound?[0,1]:metricKey==='cnn_fear_greed'?[0,100]:bounds(isSOXL?[...valsM,metricKey==='soxl26'?3:4]:valsM);
     const time=d=>Date.parse(d+'T00:00:00Z'), t0=time(dates[0]),span=time(dates.at(-1))-t0||1;
     const xp=i=>L+(time(dates[i])-t0)*plotW/span;
     const yp=v=>T+(pMax-v)*plotH/(pMax-pMin);
     const ym=v=>T+(mMax-v)*plotH/(mMax-mMin);
-    const axisLabel=(v,metric)=>metric?num(v,metricDigits)+(momBars?'':metricUnit||''):num(v,0);
-    for(let n=0;n<=5;n++){
-      const y=T+n*plotH/5;
+    let tickDigits=metricDigits;
+    const axisLabel=(v,metric)=>metric?num(v,tickDigits)+(momBars?'%':metricUnit||''):num(v,0);
+    let divs=5;
+    if(momBars){
+      const lo=Math.min(0,...valsM),hi=Math.max(0,...valsM),raw=(hi-lo||1)/5,mag=10**Math.floor(Math.log10(raw));
+      const step=[1,2,2.5,5,10].map(k=>k*mag).find(k=>k>=raw);
+      mMin=Math.floor(lo/step)*step;mMax=Math.ceil(hi/step)*step;divs=Math.round((mMax-mMin)/step);tickDigits=Number.isInteger(step)?0:1;
+    }
+    for(let n=0;n<=divs;n++){
+      const y=T+n*plotH/divs;
       svg.append(svgEl('line',{x1:L,x2:W-R,y1:y,y2:y,class:'us-overlay-gridline'}));
-      const pTick=svgEl('text',{x:L-9,y:y+5,'text-anchor':'end',class:'us-overlay-axis'});pTick.textContent=axisLabel(pMax-n*(pMax-pMin)/5,false);svg.append(pTick);
-      const mTick=svgEl('text',{x:W-R+10,y:y+5,'text-anchor':'start',class:'us-overlay-axis'});mTick.textContent=axisLabel(mMax-n*(mMax-mMin)/5,true);if(!isRebound)svg.append(mTick);
+      const pTick=svgEl('text',{x:L-9,y:y+5,'text-anchor':'end',class:'us-overlay-axis'});pTick.textContent=axisLabel(pMax-n*(pMax-pMin)/divs,false);svg.append(pTick);
+      const mTick=svgEl('text',{x:W-R+10,y:y+5,'text-anchor':'start',class:'us-overlay-axis'});mTick.textContent=axisLabel(mMax-n*(mMax-mMin)/divs,true);if(!isRebound)svg.append(mTick);
     }
     for(const n of [0,1,2,3,4]){
       const ix=Math.round(n*(dates.length-1)/4);
