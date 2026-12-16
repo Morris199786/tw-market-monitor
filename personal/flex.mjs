@@ -1,10 +1,13 @@
 // Shared LINE Flex renderer. No external calls, account mutation or order placement.
-const C={bg:'#101B2B',white:'#F0F5FC',muted:'#A6B8CE',line:'#344258',buy:'#F38E91',sell:'#72C9B1',blue:'#527EAE'};
+const C={
+ bg:'#0B1220',panel:'#152236',white:'#F4F7FC',muted:'#B1C2D8',line:'#334660',
+ buy:'#FF858D',sell:'#4CDBB1',blue:'#83BBFF',amber:'#F8C873',button:'#275CA1'
+};
 const money=x=>Math.round(x).toLocaleString('en-US');
+const lots=shares=>(shares/1000).toLocaleString('en-US',{maximumFractionDigits:3})+'張';
 export function quantityLabel(mode,shares){
- const lots=(shares/1000).toLocaleString('en-US',{maximumFractionDigits:3})+'張';
- if(mode!=='cash'||shares%1000===0)return lots;
- return money(shares)+'股'+(shares>1000?'（'+lots+'）':'');
+ if(mode!=='cash'||shares%1000===0)return lots(shares);
+ return money(shares)+'股'+(shares>1000?'（'+lots(shares)+'）':'');
 }
 export function cashBudgetNote(p){
  if(p.model_version!=='F-H2.5')return '';
@@ -13,8 +16,13 @@ export function cashBudgetNote(p){
 }
 const t=(text,options={})=>({type:'text',text:String(text),size:'sm',color:C.white,wrap:true,...options});
 const box=(contents,options={})=>({type:'box',layout:'vertical',contents,spacing:'sm',...options});
-const sep=()=>({type:'separator',color:C.line,margin:'md'});
-const pair=(label,value)=>box([t(label,{color:C.muted,size:'xs',flex:5}),t(value,{align:'end',weight:'bold',flex:5})],{layout:'horizontal',alignItems:'center'});
+const panel=(contents,options={})=>box(contents,{backgroundColor:C.panel,cornerRadius:'12px',paddingAll:'12px',...options});
+const row=(contents,options={})=>box(contents,{layout:'horizontal',alignItems:'center',...options});
+const sep=()=>({type:'separator',color:C.line});
+const pair=(label,value,options={})=>row([
+ t(label,{color:C.muted,size:'xs',flex:5}),
+ t(value,{align:'end',weight:'bold',flex:5,...options})
+]);
 const num=(x)=>Number.isFinite(x)?money(x):'—';
 function marketLevel(p){if(Number.isInteger(p.market_level)&&p.market_level>=0&&p.market_level<=3)return p.market_level;const s=p.score;if(!Number.isFinite(s)||(s>=60&&s<65))return null;return s>=65?3:s>=52?2:s>=38?1:0;}
 export function marketLabel(p){const l=marketLevel(p);return l===null?'待核對':['🟢 綠燈','🟡 黃燈','🟠 橘燈','🔴 紅燈'][l];}
@@ -64,60 +72,111 @@ export function reboundOrder(o){
   title:'0050 反彈部位・現金續抱',
   note:valid?'本波固定前低 '+indexQuote(low)+' 點。':'前低待核對。'};
 }
+// Keep column widths identical for every section, even for mixed lots and long names.
+function orderRows(o,kind,color,mode,compact){
+ const etf=reboundOrder(o);
+ const name=o.name||(etf?'元大台灣50':'');
+ const price=etf?.price??(kind==='hold'?String(o.price):kind==='buy'&&mode==='cash'?
+  (Number.isFinite(o.limit_price)?o.limit_price+'元':'待確認'):'開盤價');
+ if(compact&&!etf)return [t([o.ticker,name,quantityLabel(mode,o.shares),price].filter(Boolean).join('　'))];
+ const mixed=mode==='cash'&&o.shares>1000&&o.shares%1000!==0;
+ const qty=(etf?.conditional?'最多 ':'')+(mixed?money(o.shares)+'股':quantityLabel(mode,o.shares));
+ const line=row([
+  box([t(o.ticker,{weight:'bold'}),...(name&&name!==o.ticker?[t(name,{size:'xs',color:C.muted})]:[])],{flex:4,spacing:'xs'}),
+  box([t(qty,{color,weight:'bold',align:'end'}),
+   ...(mixed?[t(lots(o.shares),{size:'xs',align:'end',color:C.muted})]:[])
+  ],{flex:3,spacing:'xs'}),
+  t(price,{flex:3,align:'end',color:price==='待確認'?C.amber:C.white})
+ ]);
+ if(!etf)return [line];
+ return [line,box([
+  t(etf.title,{weight:'bold',size:'xs',color:etf.conditional?C.amber:C.blue}),
+  t(etf.note,{size:'xs'})
+ ],{backgroundColor:C.bg,cornerRadius:'8px',paddingAll:'10px',spacing:'xs'})];
+}
+function section(rows,kind,label,color,a,p){
+ if(!rows.length)return [];
+ // Many manually entered positions can exceed the normal strategy's ten
+ // holdings. Use fewer Flex components to stay under the 30 KB bubble limit.
+ const compact=(p.orders?.length||0)+(p.holds?.length||0)>24;
+ return [panel([
+  row([
+   t(label+(p.referenceOnly?'試算':'計畫'),{weight:'bold',color,flex:4}),
+   t('數量',{size:'xs',color:C.muted,align:'end',flex:3}),
+   t(kind==='hold'?'參考價':'委託價',{size:'xs',color:C.muted,align:'end',flex:3})
+  ]),
+  ...rows.flatMap(o=>[sep(),...orderRows(o,kind,color,a.mode,compact)])
+ ])];
+}
+function emptySummary(p){
+ if(p.referenceOnly)return '試算無新增買賣，請先核對實際持股。';
+ if(p.unresolved?.length)return '本次無新增買賣，持股待核對。';
+ if(p.holds?.length)return '本次續抱，無須交易。';
+ return Array.isArray(p.holds)?'本次空手觀望。':'本次無新增買賣。';
+}
 export function flexMessage(a,p,session,url,{test=false,correction=false}={}){
  const orders=p.orders||[],buys=orders.filter(o=>o.side==='buy'),sells=orders.filter(o=>o.side==='sell');
- const holds=p.holds||[];
+ const holds=p.holds||[],hasHolds=Array.isArray(p.holds);
  const gross=o=>o.shares*o.price,sum=(rows,fn)=>rows.reduce((v,o)=>v+fn(o),0);
  const market=marketLabel(p),rebound=reboundStatus(p);
  const etfOrder=orders.map(reboundOrder).find(Boolean);
  const principal=o=>reboundOrder(o)?0:o.principal??gross(o)*.6;
  const title=p.referenceOnly?'參考試算':'每日交易計畫';
  const tag=test?'測試':correction||p.correction?'更正版':'';
- const warning=p.referenceOnly?[t(p.referenceNote,{size:'sm',weight:'bold',color:'#FFDE95'})]:[];
- const header=box([t('MY PERSONAL · '+(a.mode==='cash'?'現金 '+(p.model_version||'C6'):'融資 '+(p.model_version||'N7')),{size:'xs',color:C.muted,weight:'bold'}),t(title+(tag?'｜'+tag:''),{size:'xl',weight:'bold'}),t(session,{size:'sm',color:C.muted}),...warning,sep(),t(a.label+'｜預估帳戶淨值',{size:'xs',color:C.muted}),t('NT$ '+num(p.before.equity),{size:'xxl',weight:'bold'}),pair('大盤燈號',market),pair('風險分數',p.score.toFixed(2)),pair('反彈訊號',rebound.label),pair('策略狀態',strategyLabel(p)),pair(buys.some(o=>reboundOrder(o))?'個股目標水位':'目標持股水位',Number(p.target.toFixed(2))+'%'),box([box([{type:'filler'}],{width:Math.min(100,Math.max(0,p.target))+'%',height:'6px',backgroundColor:p.defensive?C.buy:C.blue,cornerRadius:'3px'})],{height:'6px',backgroundColor:C.line,cornerRadius:'3px'})],{backgroundColor:C.bg,paddingAll:'18px'});
- const orderRows=(o,kind)=>{
-  const etf=reboundOrder(o);
-  const orderPrice=etf?.price??(kind==='buy'?(a.mode==='cash'?(Number.isFinite(o.limit_price)?o.limit_price+'元':'待確認'):'開盤價'):kind==='sell'?'開盤價':String(o.price));
-  const row=box([
-   t(o.ticker+' '+(o.name||(etf?'元大台灣50':'')),{flex:4,size:'sm'}),
-   t((etf?.conditional?'最多 ':'')+quantityLabel(a.mode,o.shares),{flex:3,align:'end'}),
-   t(orderPrice,{flex:3,align:'end',color:C.muted})
-  ],{layout:'horizontal',alignItems:'center',margin:'md'});
-  if(!etf)return [row];
-  const detail=box([
-   t(etf.title,{weight:'bold',size:'xs'}),
-   t(etf.note,{size:'xs',color:C.white})
-  ],{backgroundColor:'#21364D',cornerRadius:'8px',paddingAll:'10px',spacing:'xs'});
-  return [row,detail];
- };
- const section=(rows,title,color,kind)=>[
-  box([t(title,{weight:'bold',color,flex:4}),t(rows.length+' 檔',{color:C.muted,size:'xs',align:'end',flex:2})],{layout:'horizontal'}),
-  ...(rows.length?[
-   box([t('標的',{size:'xs',color:C.muted,flex:4}),t('數量',{size:'xs',color:C.muted,align:'end',flex:3}),t(kind==='buy'||kind==='sell'?'委託價':'參考價',{size:'xs',color:C.muted,align:'end',flex:3})],{layout:'horizontal'}),
-   ...rows.flatMap(o=>orderRows(o,kind))
-  ]:[t('無',{size:'xs',color:C.muted})])
- ];
+ const model=a.mode==='cash'?'現金 '+(p.model_version||'C6'):'融資 '+(p.model_version||'N7');
+ const count=rows=>new Set(rows.map(o=>o.ticker)).size;
+ const summary=(label,rows,color)=>t(label+' '+count(rows)+' 檔',{align:'center',flex:1,weight:'bold',color:rows.length?color:C.muted});
+ const header=box([
+  row([t(title,{weight:'bold',size:'xl',flex:1}),t(session,{weight:'bold',color:C.blue,flex:0})]),
+  t((tag?'【'+tag+'】':'')+a.label+' · '+model,{color:tag?C.amber:C.muted}),
+  ...(p.referenceOnly?[box([t(p.referenceNote,{color:C.amber,weight:'bold'})],{
+   backgroundColor:'#302719',cornerRadius:'8px',paddingAll:'10px'
+  })]:[]),
+  row([
+   summary('賣出',sells,C.sell),summary('買入',buys,C.buy),
+   ...(hasHolds?[summary('續抱',holds,C.blue)]:[])
+  ],{backgroundColor:C.panel,cornerRadius:'10px',paddingAll:'10px'}),
+  row([
+   t('大盤燈號 '+market,{size:'xs',flex:1}),
+   t('風險分數 '+p.score.toFixed(2),{size:'xs',align:'end',flex:1})
+  ]),
+  row([
+   t('反彈訊號 '+rebound.label,{size:'xs',flex:1}),
+   t(strategyLabel(p),{size:'xs',align:'end',flex:1,color:p.defensive?C.amber:C.white})
+  ])
+ ],{backgroundColor:C.bg,paddingAll:'16px',paddingBottom:'4px',spacing:'md'});
  const hasStockBuy=buys.some(o=>!reboundOrder(o));
  const budgetNote=cashBudgetNote(p);
  const stockInstruction=p.model_version==='F-H2.5'?'個股採當日限價，未成交保留現金。':'個股按開盤價買入，金額依前收估算。';
- const body=box([
-  ...section(sells,p.referenceOnly?'賣出試算':'賣出計畫',C.sell,'sell'),sep(),
-  ...section(buys,p.referenceOnly?'買入試算':'買入計畫',C.buy,'buy'),
-  ...(hasStockBuy?[t(stockInstruction,{size:'xs',color:C.muted})]:[]),
-  ...(budgetNote?[t(budgetNote,{size:'xs',color:C.muted})]:[]),
-  ...(rebound.note&&!etfOrder?[t(rebound.note,{size:'xs',color:C.muted})]:[]),
+ const totals=panel([
+  pair('預估帳戶淨值','NT$ '+num(p.before.equity)),
+  pair(buys.some(o=>reboundOrder(o))?'個股目標水位':'目標持股水位',Number(p.target.toFixed(2))+'%'),
+  ...((a.mode==='margin'||etfOrder)&&Number.isFinite(p.projected.exposure)?[pair('預估持股水位',Number(p.projected.exposure.toFixed(2))+'%')]:[]),
   sep(),
-  ...(Array.isArray(p.holds)?section(holds,p.referenceOnly?'續抱試算':'續抱計畫',C.blue):[t('續抱明細請開啟 Tool 核對',{color:C.muted})]),
-  ...(!orders.length?[t(p.referenceOnly?'試算結果無新增買賣，請先核對實際持股。':holds.length?'策略已生成・本次續抱，無須交易':p.unresolved?.length?'策略已生成・持股待核對':Array.isArray(p.holds)?'策略已生成・空手觀望':'策略已生成・無新增買賣',{color:C.muted})]:[]),
-  ...(p.unresolved?.length?[t('持股待核對：'+p.unresolved.join('、'),{color:C.muted})]:[]),
-  sep(),
-  ...(etfOrder?.conditional?[t('下列金額按試單計畫估算，請核對實際成交。',{size:'xs',color:C.muted})]:[]),
+  ...(etfOrder?.conditional?[t('下列金額按試單計畫估算，請核對實際成交。',{size:'xs',color:C.amber})]:[]),
   pair('預估賣出金額',money(sum(sells,gross))),
   pair('預估買入金額',money(sum(buys,gross))),
   ...(a.mode==='margin'?[pair('預估新增融資本金',money(sum(buys,principal))),pair('買入自備款（含費）',money(sum(buys,o=>gross(o)-principal(o)+(o.fee||0))))]:[]),
-  ...((a.mode==='margin'||etfOrder)&&Number.isFinite(p.projected.exposure)?[pair('預估持股水位',Number(p.projected.exposure.toFixed(2))+'%')]:[]),
-  pair('預估剩餘現金',num(p.projected.cash))
- ],{backgroundColor:C.bg,paddingAll:'18px',spacing:'md'});
- const footer=box([{type:'button',style:'primary',color:C.blue,height:'sm',action:{type:'uri',label:p.referenceOnly?'查看試算與核對帳務':'查看完整交易計畫',uri:url}},t('依 '+p.signal_date+' 收盤估算・非實際成交',{size:'xxs',color:C.muted,align:'center'}),...(test?[t('測試訊息・不建立成交或正式推播紀錄',{size:'xxs',color:C.muted,align:'center'})]:[])],{backgroundColor:C.bg,paddingAll:'16px'});
- return {type:'flex',altText:(tag?'【'+tag+'】':'')+(p.referenceOnly?'【參考試算・待核對】':'')+'My Personal｜'+session+'｜'+a.label+'｜'+rebound.label+(etfOrder?'・0050 '+etfOrder.action:'')+'｜買 '+buys.length+' 賣 '+sells.length+(Array.isArray(p.holds)?' 續抱 '+holds.length:''),contents:{type:'bubble',size:'mega',header,body,footer}};
+  sep(),
+  pair('預估剩餘現金','NT$ '+num(p.projected.cash),{color:C.blue,size:'md'})
+ ]);
+ const body=box([
+  ...(!orders.length?[t(emptySummary(p),{weight:'bold'})]:[]),
+  ...(p.unresolved?.length?[t('持股待核對：'+p.unresolved.join('、'),{color:C.amber})]:[]),
+  ...section(sells,'sell','賣出',C.sell,a,p),
+  ...section(buys,'buy','買入',C.buy,a,p),
+  ...(hasStockBuy?[t(stockInstruction,{size:'xs',color:C.muted})]:[]),
+  ...(budgetNote?[t(budgetNote,{size:'xs',color:C.amber})]:[]),
+  ...(rebound.note&&!etfOrder?[t(rebound.note,{size:'xs',color:C.muted})]:[]),
+  ...(hasHolds?section(holds,'hold','續抱',C.blue,a,p):[t('請開啟工具核對續抱明細。',{size:'xs',color:C.muted})]),
+  totals
+ ],{backgroundColor:C.bg,paddingAll:'14px',paddingBottom:'4px',spacing:'md'});
+ const footer=box([
+  {type:'button',style:'primary',color:C.button,height:'md',action:{type:'uri',label:p.referenceOnly?'查看試算與核對帳務':'查看完整交易計畫',uri:url}},
+  t('依 '+p.signal_date+' 收盤估算・非實際成交',{size:'xs',color:C.muted,align:'center'}),
+  ...(test?[t('測試訊息・不建立成交或正式推播紀錄',{size:'xs',color:C.amber,align:'center'})]:[])
+ ],{backgroundColor:C.bg,paddingAll:'16px'});
+ const altText=(tag?'【'+tag+'】':'')+(p.referenceOnly?'【參考試算・待核對】':'')+session+'｜'+a.label+
+  '｜賣 '+count(sells)+' 買 '+count(buys)+(hasHolds?' 續抱 '+count(holds):'')+'｜'+rebound.label+(etfOrder?'・0050 '+etfOrder.action:'');
+ return {type:'flex',altText,contents:{type:'bubble',size:'mega',header,body,footer}};
 }

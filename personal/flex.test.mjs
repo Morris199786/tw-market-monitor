@@ -7,3 +7,45 @@ test('margin has financing, cash excludes it, empty orders valid',()=>{const f=f
 test('explicit opening execution and cash limit displayed, never prior close as order price',()=>{const buy={...p.orders[0],price:500,limit_price:512.5};const cash=JSON.stringify(flexMessage(a,{...p,model_version:'F-H2.5',orders:[buy]},'2026-12-08',url));assert.match(cash,/委託價/);assert.match(cash,/512\.5元/);const margin=JSON.stringify(flexMessage({...a,mode:'margin'},{...p,model_version:'VC-P2',orders:[p.orders[0]]},'2026-12-08',url));assert.match(margin,/委託價/);assert.match(margin,/開盤價/);assert.doesNotMatch(margin,/"text":"500"/);});
 
 test('FZ14 light and defense are independent for both strategies',()=>{for(const mode of ['cash','margin']){const render=(v)=>JSON.stringify(flexMessage({...a,mode},{...p,...v},'2026-12-11',url));const orange=render({score:54.515,defensive:true,confirmation:0,target:25});assert.match(orange,/橘燈/);assert.match(orange,/防禦中（0\/3 日）/);assert.doesNotMatch(orange,/紅燈/);assert.match(render({score:62,market_level:3,defensive:false}),/紅燈/);assert.match(render({score:62,market_level:2}),/橘燈/);assert.match(render({score:62}),/待核對/);assert.match(render({score:45,defensive:true,confirmation:2}),/黃燈/);}});
+
+function components(item){
+ return [item,...(item.contents||[]).flatMap(components)];
+}
+test('Flex highlights the execution day, pending report, clear stock quantities and one account action',()=>{
+ const trade={...p.orders[0],limit_price:512.5};
+ const pending={...p,referenceOnly:true,referenceNote:'2026-12-04 尚未結算（上次結算 2026-12-03）',
+  orders:[trade,{...trade,side:'sell',shares:200,ticker:'2308',name:'台達電'}],holds:[]};
+ const {header,body,footer}=flexMessage(a,pending,'2026-12-07',url).contents;
+ const head=components(header),details=components(body);
+ assert.equal(head.find(c=>c.text==='2026-12-07').weight,'bold');
+ assert.equal(head.find(c=>c.text===pending.referenceNote).color,'#F8C873');
+ assert.ok(head.some(c=>c.text==='續抱 0 檔'));
+ assert.ok(!details.some(c=>c.text==='續抱試算'||c.text==='無'));
+ for(const [quantity,color] of [['200股','#4CDBB1'],['1,200股','#FF858D']]){
+  const cell=details.find(c=>c.text===quantity);
+  assert.equal(cell.color,color);
+  assert.equal(cell.weight,'bold');
+ }
+ assert.ok(details.some(c=>c.text==='1.2張'));
+ assert.deepEqual(components(footer).filter(c=>c.action).map(c=>c.action),[
+  {type:'uri',label:'查看試算與核對帳務',uri:url}
+ ]);
+});
+
+test('large cards keep every quantity, price and ETF condition under the LINE bubble limit',()=>{
+ const etf={ticker:'0050',name:'元大台灣50',shares:2000,price:105,fee:84,rebound:true,side:'buy',
+  reason:'rebound_buy',reason_detail:{low:27000.15,ceiling:28350.1575,budget:300000}};
+ for(const n of [20,100]){
+  const orders=Array.from({length:n},(_,i)=>({...p.orders[0],ticker:String(1000+i),name:'元大台灣50正2',side:i%2?'sell':'buy',limit_price:512.5}));
+  const card=flexMessage({...a,label:'帳戶'.repeat(30)},{...p,model_version:'F-H2.5',referenceOnly:true,
+   referenceNote:'2026-12-04 尚未結算（上次結算 2026-12-03）。依已登錄持股與現金試算，未登錄的成交未計入。請先核對帳務。',
+   orders:[etf,...orders],holds:[]},'2026-12-07',url,{test:true});
+  const content=JSON.stringify(card.contents);
+  assert.ok(new TextEncoder().encode(content).length<30000);
+  for(const o of orders)assert.ok(content.includes(o.ticker));
+  assert.equal(content.match(/1,200股/g).length,n);
+  assert.equal(content.match(/512\.5元/g).length,n/2);
+  assert.match(content,/27,000\.15～28,350\.15/);
+  assert.match(content,/區間外不買/);
+ }
+});
