@@ -359,6 +359,8 @@ jobs:
         run: |
           set -euo pipefail
           python scripts/export_tw_widget.py
+          # FZ14 light, score and daily tags, from the site's own assets/fz14-core.js
+          node scripts/export_tw_risk.cjs || echo 'TW_RISK_FAILED'
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -- data/tw_widget.json
