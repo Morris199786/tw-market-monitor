@@ -824,7 +824,7 @@ function joinTwBreadth(current,history){
     const picker=us.querySelector('[data-us-compare-metric]'),toggle=us.querySelector('[data-us-advanced]');
     const selected=picker.value;
     for(const group of picker.querySelectorAll('optgroup'))group.remove();
-    if(on){const group=el('optgroup');group.label='進階指標';for(const [key,label] of [['soxl26','SOXL 半年成交量強度'],['soxl200','SOXL 四年成交量強度'],['ig_oas_pct','IG OAS 投資級債利差'],['cftc_both','CFTC 槓桿基金多空'],['finra_balance','FINRA 融資餘額']]){const opt=el('option','',label);opt.value=key;group.append(opt);}picker.append(group);}
+    if(on){const group=el('optgroup');group.label='進階指標';for(const [key,label] of [['soxl26','SOXL 半年成交量強度'],['soxl200','SOXL 四年成交量強度'],['ig_oas_pct','IG OAS 投資級債利差'],['cftc_both','CFTC 槓桿基金多空'],['finra_balance','FINRA 融資餘額'],['finra_mom','FINRA 融資月增率']]){const opt=el('option','',label);opt.value=key;group.append(opt);}picker.append(group);}
     picker.value=Array.from(picker.options).some(o=>o.value===selected)?selected:'rebound';
     toggle.setAttribute('aria-pressed',String(on));toggle.textContent=on?'收合進階指標':'進階指標';
   }
@@ -834,7 +834,7 @@ function joinTwBreadth(current,history){
     const s=sentiment.series||{};
     const priceKey=us.querySelector('[data-us-compare-price]').value;
     const metricKey=us.querySelector('[data-us-compare-metric]').value;
-    us.querySelector('[data-us-chart-hint]').textContent=metricKey==='rebound'?'黃點：爆量預警；綠點：反彈確認。點擊圓點查看明細。':metricKey==='soxl26'||metricKey==='soxl200'?'以完整交易週計算；虛線為爆量門檻。':metricKey==='finra_relative'||metricKey==='finra_balance'?'月度資料，不補每日數值。':metricKey.startsWith('cftc')?'週度持倉資料，不等同現貨買賣。':'';
+    us.querySelector('[data-us-chart-hint]').textContent=metricKey==='rebound'?'黃點：爆量預警；綠點：反彈確認。點擊圓點查看明細。':metricKey==='soxl26'||metricKey==='soxl200'?'以完整交易週計算；虛線為爆量門檻。':metricKey==='finra_relative'?'月度資料，不補每日數值。柱狀為 FINRA 融資原始月增率，橘線為月增率減 S&P 500 月漲跌（兩者共用右軸）。':metricKey==='finra_balance'||metricKey==='finra_mom'?'月度資料，不補每日數值。':metricKey.startsWith('cftc')?'週度持倉資料，不等同現貨買賣。':'';
     const cftcField={cftc_net_pct:"leveraged_net_pct",cftc_net:"leveraged_net",cftc_both:"leveraged_long"}[metricKey];
     const finraField={finra_balance:'balance',finra_mom:'mom_pct',finra_yoy:'yoy_pct',finra_relative:'relative_pp'}[metricKey];
     const priceData=priceKey==='sox'?Object.fromEntries((soxArchive?.rows||[]).map(r=>[r.date,r.close])):s[priceKey]||{};
@@ -847,19 +847,23 @@ function joinTwBreadth(current,history){
     const spMonth={};
     for(const [d,v] of sortedEntries(s.sp500))spMonth[d.slice(0,7)]=v;
     const pct=(v,b)=>Number.isFinite(v)&&Number.isFinite(b)&&b>0?(v/b-1)*100:null;
-    const finraData={};
+    const finraData={},finraMomBars={};
     if(finraField)for(const [m,v] of Object.entries(monthly)){
       if(!/^\d{4}-\d{2}$/.test(m)||!Number.isFinite(v))continue;
       const row=monthRows.get(m),mom=pct(v,monthly[monthShift(m,-1)]),yoy=pct(v,monthly[monthShift(m,-12)]),sp=pct(spMonth[m],spMonth[monthShift(m,-1)]);
       const val=finraField==='balance'?v/100:finraField==='mom_pct'?(row?.mom_pct??mom):finraField==='yoy_pct'?(row?.yoy_pct??yoy):(row?.relative_pp??(Number.isFinite(mom)&&Number.isFinite(sp)?mom-sp:null));
       if(Number.isFinite(val))finraData[monthEnd(m)]=val;
+      const momVal=row?.mom_pct??mom;
+      if(finraField==='relative_pp'&&Number.isFinite(momVal))finraMomBars[monthEnd(m)]=momVal;
     }
+    const momBars=finraField==='relative_pp';
     const isRebound=metricKey==='rebound',isSOXL=metricKey==='soxl26'||metricKey==='soxl200';
     const metricData=isRebound?{}:isSOXL?Object.fromEntries((rebound?.weekly||[]).map(r=>[r.date,r[metricKey==='soxl26'?'z26':'z200']])):cftcField?Object.fromEntries(cr.map(r=>[r.date,r[cftcField]])):finraField?finraData:s[metricKey]||{};
     const both=metricKey==='cftc_both', extraData=both?Object.fromEntries(cr.map(r=>[r.date,r.leveraged_short])):{};
     const priceName=priceKey==='sox'?'費半':priceKey==='nasdaq_composite'?'Nasdaq':'S&P 500';
     const metricName=({rebound:'半導體反彈訊號',soxl26:'SOXL 26週',soxl200:'SOXL 200週',cnn_fear_greed:'CNN Fear & Greed',vix:'VIX',hy_oas_pct:'HY OAS',ig_oas_pct:'IG OAS',cftc_net_pct:'槓桿基金淨部位占比',cftc_net:'槓桿基金淨部位',cftc_both:'槓桿基金多單',finra_balance:'FINRA 融資餘額',finra_mom:'FINRA 融資月增率',finra_yoy:'FINRA 融資年增率',finra_relative:'FINRA 融資相對 S&P 500'})[metricKey];
     const metricUnit=isSOXL?'σ':metricKey==='finra_balance'?' 億美元':metricKey==='finra_relative'?'pp':metricKey==='hy_oas_pct'||metricKey==='ig_oas_pct'||metricKey==='cftc_net_pct'||finraField?'%':cftcField?' 口':'';
+    const momBarColor='#378da6';
     const metricDigits=both||metricKey==='cftc_net'||metricKey==='finra_balance'?0:metricKey==='cnn_fear_greed'?1:2;
     const metricColor=both?'#258653':chartColors[metricKey]||'#b77928';
     const latestDates=[...Object.keys(priceData),...Object.keys(metricData)].sort();
@@ -871,14 +875,14 @@ function joinTwBreadth(current,history){
     const legend=el('div','us-overlay-legend');
     const leftLegend=el('span');leftLegend.style.color=chartColors[priceKey];leftLegend.textContent='● '+priceName+'｜左軸（指數點）';
     const rightLegend=el('span');rightLegend.style.color=metricColor;rightLegend.textContent='● '+metricName+'｜右軸'+(metricUnit?'（'+metricUnit.trim()+'）':'');
-    legend.append(leftLegend);if(isRebound){for(const [label,color] of [['爆量預警','#bc7a22'],['反彈確認','#258653']]){const item=el('span','','● '+label);item.style.color=color;legend.append(item);}}else legend.append(rightLegend);if(both){const z=el('span','','● 槓桿基金空單｜右軸（口）');z.style.color='#c54848';legend.append(z);}chart.append(legend);
+    legend.append(leftLegend);if(isRebound){for(const [label,color] of [['爆量預警','#bc7a22'],['反彈確認','#258653']]){const item=el('span','','● '+label);item.style.color=color;legend.append(item);}}else legend.append(rightLegend);if(both){const z=el('span','','● 槓桿基金空單｜右軸（口）');z.style.color='#c54848';legend.append(z);}if(momBars){const z=el('span','','▮ FINRA 融資月增率｜右軸（%）');z.style.color=momBarColor;legend.append(z);}chart.append(legend);
     const cursor=el('div','us-overlay-cursor');chart.append(cursor);
     const frame=el('div','us-overlay-frame');
     const W=960,H=490,L=75,R=82,T=23,B=46,plotW=W-L-R,plotH=H-T-B;
     const svg=svgEl('svg',{viewBox:`0 0 ${W} ${H}`,preserveAspectRatio:'none',role:'img','aria-label':priceName+' 與 '+metricName+' 雙 Y 軸疊合圖，拖曳可查詢日期'});
     frame.append(svg);chart.append(frame);
     const valsP=dates.map(d=>priceData[d]).filter(v=>Number.isFinite(v));
-    const valsM=dates.flatMap(d=>both?[metricData[d],extraData[d]]:[metricData[d]]).filter(Number.isFinite);
+    const valsM=dates.flatMap(d=>both?[metricData[d],extraData[d]]:momBars?[metricData[d],finraMomBars[d],0]:[metricData[d]]).filter(Number.isFinite);
     if(valsP.length<2||(!isRebound&&valsM.length<2)){groups.append(el('p','us-empty','所選指標沒有足夠數據'));return;}
     const bounds=(vals,floorZero=false)=>{let mn=Math.min(...vals),mx=Math.max(...vals);if(floorZero)mn=0;else{const pad=(mx-mn||mx*.02||1)*.1;mn-=pad;mx+=pad;}mx+=(mx-mn||1)*.1;return [mn,mx];};
     const [pMin,pMax]=bounds(valsP),[mMin,mMax]=isRebound?[0,1]:metricKey==='cnn_fear_greed'?[0,100]:bounds(isSOXL?[...valsM,metricKey==='soxl26'?3:4]:valsM);
@@ -886,7 +890,7 @@ function joinTwBreadth(current,history){
     const xp=i=>L+(time(dates[i])-t0)*plotW/span;
     const yp=v=>T+(pMax-v)*plotH/(pMax-pMin);
     const ym=v=>T+(mMax-v)*plotH/(mMax-mMin);
-    const axisLabel=(v,metric)=>metric?num(v,metricDigits)+(metricUnit||''):num(v,0);
+    const axisLabel=(v,metric)=>metric?num(v,metricDigits)+(momBars?'':metricUnit||''):num(v,0);
     for(let n=0;n<=5;n++){
       const y=T+n*plotH/5;
       svg.append(svgEl('line',{x1:L,x2:W-R,y1:y,y2:y,class:'us-overlay-gridline'}));
@@ -913,6 +917,12 @@ function joinTwBreadth(current,history){
       });
       svg.append(svgEl('path',{d:path,fill:'none',stroke:color,'stroke-width':2.4,'stroke-linecap':'round','stroke-linejoin':'round','vector-effect':'non-scaling-stroke'}));
     };
+    if(momBars){
+      const barW=Math.max(2,Math.min(24,plotW*30*86400000/span*.62));
+      const y0=ym(0);
+      svg.append(svgEl('line',{x1:L,x2:W-R,y1:y0,y2:y0,class:'us-overlay-zero',stroke:'#8a949e','stroke-width':1,'vector-effect':'non-scaling-stroke'}));
+      dates.forEach((date,i)=>{const v=finraMomBars[date];if(!Number.isFinite(v))return;const y=ym(v);svg.append(svgEl('rect',{x:(xp(i)-barW/2).toFixed(2),y:Math.min(y,y0).toFixed(2),width:barW.toFixed(2),height:Math.max(1,Math.abs(y-y0)).toFixed(2),fill:momBarColor,'fill-opacity':v>=0?.55:.3,stroke:momBarColor,'stroke-width':1,'vector-effect':'non-scaling-stroke'}));});
+    }
     addPath(priceData,yp,chartColors[priceKey],true);if(!isRebound)addPath(metricData,ym,metricColor,!!(cftcField||finraField||isSOXL));if(both)addPath(extraData,ym,'#c54848',true);
     const line=svgEl('line',{y1:T,y2:H-B,class:'us-overlay-crosshair'});svg.append(line);
     const dotP=svgEl('circle',{r:5.8,fill:chartColors[priceKey],stroke:'white','stroke-width':2,'vector-effect':'non-scaling-stroke'});
@@ -925,7 +935,7 @@ function joinTwBreadth(current,history){
       const d=dates[at],pv=priceData[d],mv=metricData[d];
       line.setAttribute('x1',xp(at));line.setAttribute('x2',xp(at));
       for(const [dot,v,fn] of [[dotP,pv,yp],[dotM,mv,ym],[dotS,both?extraData[d]:null,ym]]){dot.style.display=Number.isFinite(v)?'':'none';if(Number.isFinite(v)){dot.setAttribute('cx',xp(at));dot.setAttribute('cy',fn(v));}}
-      cursor.replaceChildren(el('strong','us-overlay-date',d),el('span','',priceName+'：'+(Number.isFinite(pv)?num(pv,2):'無當日資料')),el('span','',isRebound?((rebound?.events||[]).filter(x=>x.date===d).map(x=>x.kind==='confirmed'?'反彈確認':'爆量預警').join('／')||'無當日訊號'):metricName+'：'+(Number.isFinite(mv)?num(mv,metricDigits)+metricUnit:'無當日資料')));if(both)cursor.append(el('span','','槓桿基金空單：'+(Number.isFinite(extraData[d])?num(extraData[d],0)+' 口':'無當日資料')));
+      cursor.replaceChildren(el('strong','us-overlay-date',d),el('span','',priceName+'：'+(Number.isFinite(pv)?num(pv,2):'無當日資料')),el('span','',isRebound?((rebound?.events||[]).filter(x=>x.date===d).map(x=>x.kind==='confirmed'?'反彈確認':'爆量預警').join('／')||'無當日訊號'):metricName+'：'+(Number.isFinite(mv)?num(mv,metricDigits)+metricUnit:'無當日資料')));if(momBars)cursor.append(el('span','','FINRA 融資月增率：'+(Number.isFinite(finraMomBars[d])?signed(finraMomBars[d],2,'%'):'無當月資料')));if(both)cursor.append(el('span','','槓桿基金空單：'+(Number.isFinite(extraData[d])?num(extraData[d],0)+' 口':'無當日資料')));
     };
     const seek=e=>{const bounds=svg.getBoundingClientRect();if(!bounds.width)return;const sx=(e.clientX-bounds.left)/bounds.width*W;const target=t0+(sx-L)/plotW*span;let lo=0,hi=dates.length-1;while(lo<hi){const mid=(lo+hi)>>1;if(time(dates[mid])<target)lo=mid+1;else hi=mid;}setAt(lo>0&&Math.abs(time(dates[lo-1])-target)<Math.abs(time(dates[lo])-target)?lo-1:lo);};
     hit.addEventListener('pointerdown',e=>{hit.setPointerCapture?.(e.pointerId);seek(e);});
