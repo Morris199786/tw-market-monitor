@@ -17,14 +17,14 @@ function fixture() {
     addEventListener() {},
     getElementById(id) {
       if (!nodes.has(id)) nodes.set(id, {
-        elements: fields(), setAttribute() {}, addEventListener() {},
+        elements: fields(), dataset: {}, setAttribute() {}, addEventListener() {}, replaceChildren() {},
         classList: { toggle(cls, hide) { this[cls] = hide; }, add() {}, remove() {} }
       });
       return nodes.get(id);
     }
   };
   return new Function('document', '"use strict";\n' + moduleSource.slice(0, boot) +
-    '\nreturn { $, checkReboundEntry, reboundLabel, orderReasonText, planOrderPrice, liquidationEstimate, updateEstimate, chooseOrder, reportMode, set(mode, p, positions=[]){current={mode,state:{positions},reportSession:p.execution_session};latestPlan=p} };'
+    '\nreturn { $, checkReboundEntry, reboundLabel, orderReasonText, planOrderPrice, liquidationEstimate, updateEstimate, chooseOrder, reportMode, setQuantity, readQuantity, set(mode, p, positions=[]){current={mode,state:{positions},reportSession:p.execution_session};latestPlan=p} };'
   )(document);
 }
 
@@ -37,6 +37,45 @@ const plan = {
   locked: true, execution_session: '2026-12-15', signal_date: '2026-12-14',
   rebound: { date: '2026-12-14', state: 'confirm' }, orders: [entry]
 };
+
+test('cash entry keeps exact execution quantities when switching units', () => {
+  const ui = fixture();
+  ui.set('cash', plan);
+  const unit = ui.$('fillunit'), input = ui.$('fillform').elements.shares;
+  ui.setQuantity('fill', 243);
+  assert.equal(unit.value, '1');
+  assert.equal(input.value, '243');
+  assert.equal(input.step, '1');
+  unit.value = '1000';
+  unit.onchange();
+  assert.equal(input.value, '0.243');
+  assert.equal(input.step, '.001');
+  assert.equal(ui.readQuantity('fill'), 243);
+  input.value = '1.001';
+  unit.value = '1';
+  unit.onchange();
+  assert.equal(input.value, '1001');
+  assert.equal(ui.readQuantity('fill'), 1001);
+});
+
+test('backfill accepts whole shares only and defaults margin accounts to lots', () => {
+  const ui = fixture();
+  ui.set('cash', plan);
+  ui.setQuantity('history', 243);
+  assert.equal(ui.readQuantity('history'), 243);
+  const input = ui.$('historyform').elements.shares;
+  for (const value of ['', '0', '-1', '1.5']) {
+    input.value = value;
+    assert.throws(() => ui.readQuantity('history'));
+  }
+  ui.set('margin', plan);
+  ui.setQuantity('history', 3000);
+  assert.equal(ui.$('historyunit').value, '1000');
+  assert.equal(input.value, '3');
+  assert.equal(ui.readQuantity('history'), 3000);
+  input.value = '1.0025';
+  assert.throws(() => ui.readQuantity('history'));
+});
 
 test('conditional 0050 buys require an opening inside the inclusive index band and whole lots', () => {
   const {checkReboundEntry: check} = fixture();
