@@ -61,7 +61,7 @@ def format_messages(r,label):
     for name,events in zip(names,groups):
         for j,e in enumerate(events):
             n+=1
-            who='\n'.join(esc(x) for x in us_companies.lines(e))
+            who='\n'.join(esc(x) for x in us_companies.lines(e,icons=False))
             title=f"<b>{n:02d}｜{esc(e['title'])}</b>"+('\n'+who if who else '')
             analysis=us_companies.annotate(' '.join(e['analysis'].split()),e)
             sentences=re.findall(r'[^。！？；]+[。！？；]?',analysis)

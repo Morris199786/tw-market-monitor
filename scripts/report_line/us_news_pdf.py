@@ -435,7 +435,7 @@ def line_text(data, report, pdf_url):
         if len(title) > 90:
             title = title[:89] + '…'
         # Headline first, then who benefits and who may be hurt, each with its Chinese name.
-        items.append('\n'.join([f'{i}. {icon[impact_class(e["impact"])]} {title}'] + us_companies.lines(e)))
+        items.append('\n'.join([f'{i}. {icon[impact_class(e["impact"])]} {title}'] + us_companies.lines(e, icons=False)))
     # A blank line between items keeps each news item apart in LINE.
     lines += ['\n\n'.join(items), '', '📄 完整報告 PDF（含分析、圖表與來源）', pdf_url]
     text = '\n'.join(lines)
