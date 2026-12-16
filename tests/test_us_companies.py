@@ -20,6 +20,12 @@ class UsCompanies(unittest.TestCase):
             '⚠️ 可能受衝擊：Coherent COHR、Lumentum LITE（訂單可能被分走）',
             '👀 連帶觀察：亞馬遜 AMZN'])
 
+    def test_chat_lines_use_plain_marks(self):
+        self.assertEqual(uc.lines(EVENT, chat=True), [
+            '▲ 受惠：意法半導體 STM（拿到長約）',
+            '▼ 受衝擊：Coherent COHR、Lumentum LITE（訂單可能被分走）',
+            '○ 觀察：亞馬遜 AMZN'])
+
     def test_old_entries_fall_back_to_named_tickers(self):
         self.assertEqual(uc.lines({'tickers': ['MU', '000660.KS', 'META']}, icons=False),
                          ['相關公司：美光 MU、SK海力士 韓股、Meta'])

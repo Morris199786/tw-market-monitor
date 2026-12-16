@@ -24,6 +24,8 @@ NAMES_PATH = ROOT / 'assets' / 'us_ticker_names.json'
 ROLES = ('benefit', 'hurt', 'related')
 ROLE_LABEL = {'benefit': '受惠', 'hurt': '可能受衝擊', 'related': '連帶觀察'}
 ROLE_ICON = {'benefit': '👍', 'hurt': '⚠️', 'related': '👀'}
+# Chat messages (LINE, Telegram) use plain marks and short labels so the three lines line up.
+CHAT_MARK = {'benefit': ('▲', '受惠'), 'hurt': ('▼', '受衝擊'), 'related': ('○', '觀察'), None: ('○', '相關')}
 LEGACY_LABEL = '相關公司'
 MARKET = {'KS': '韓股', 'KQ': '韓股', 'T': '日股', 'TW': '台股', 'TWO': '台股', 'HK': '港股'}
 # Short tickers that are also everyday words; they are only annotated when the event lists them.
@@ -117,10 +119,14 @@ def joined(items, with_notes=True):
     return ('；' if with_notes and any(c['note'] for c in items) else '、').join(parts)
 
 
-def lines(event, icons=True):
-    """One line per role for chat messages."""
+def lines(event, icons=True, chat=False):
+    """One line per role. chat=True gives 「▲ 受惠：」「▼ 受衝擊：」「○ 觀察：」 for LINE and Telegram."""
     out = []
     for role, title, items in groups(event):
+        if chat:
+            mark, short_title = CHAT_MARK[role]
+            out.append(f'{mark} {short_title}：{joined(items)}')
+            continue
         icon = (ROLE_ICON.get(role, '🏷️') + ' ') if icons else ''
         out.append(f'{icon}{title}：{joined(items)}')
     return out

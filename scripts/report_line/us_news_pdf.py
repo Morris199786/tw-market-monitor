@@ -427,7 +427,7 @@ def line_text(data, report, pdf_url):
     c = counts(report)
     lines = [f'🇺🇸 美股{label}新聞｜{report["date"]}',
              f'本場 {len(report["events"])} 則：🟢 利多 {c["good"]}　🔴 風險 {c["bad"]}　⚪ 觀察 {c["watch"]}',
-             '燈號是整則新聞偏多或偏空；每則下面分開列出受惠、可能受衝擊的公司。', '']
+             '燈號是整則新聞偏多或偏空；▲ 受惠　▼ 可能受衝擊　○ 連帶觀察', '']
     icon = {'good': '🟢', 'bad': '🔴', 'watch': '⚪'}
     items = []
     for i, e in enumerate(report['events'], 1):
@@ -435,7 +435,7 @@ def line_text(data, report, pdf_url):
         if len(title) > 90:
             title = title[:89] + '…'
         # Headline first, then who benefits and who may be hurt, each with its Chinese name.
-        items.append('\n'.join([f'{i}. {icon[impact_class(e["impact"])]} {title}'] + us_companies.lines(e, icons=False)))
+        items.append('\n'.join([f'{i}. {icon[impact_class(e["impact"])]} {title}'] + us_companies.lines(e, chat=True)))
     # A blank line between items keeps each news item apart in LINE.
     lines += ['\n\n'.join(items), '', '📄 完整報告 PDF（含分析、圖表與來源）', pdf_url]
     text = '\n'.join(lines)
