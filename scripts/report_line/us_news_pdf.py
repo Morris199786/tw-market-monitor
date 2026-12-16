@@ -11,6 +11,8 @@ import math
 import re
 from datetime import datetime, timezone, timedelta
 
+import us_companies
+
 TPE = timezone(timedelta(hours=8))
 SESSION_LABEL = {'pre': '盤前', 'post': '盤後'}
 # name, text colour, soft background, accent
@@ -159,7 +161,18 @@ def timeline(chart):
     return f'<ol class="timeline">{rows}</ol>'
 
 
-def render_chart(chart):
+def named_chart(chart, event):
+    """Chart labels that are a bare ticker get the company name (「JBL」→「捷普 JBL」)."""
+    if not event:
+        return chart
+    chart = dict(chart)
+    chart['points'] = [dict(p, label=us_companies.annotate(p.get('label', ''), event), detail=us_companies.annotate(p.get('detail', ''), event))
+                       if isinstance(p, dict) else p for p in chart.get('points', [])]
+    return chart
+
+
+def render_chart(chart, event=None):
+    chart = named_chart(chart, event)
     kind = chart.get('type')
     body = {'bar': bar_chart, 'line': line_chart, 'donut': donut_chart, 'timeline': timeline}.get(kind, lambda c: '')(chart)
     if not body:
@@ -170,18 +183,19 @@ def render_chart(chart):
 
 def render_tables(event):
     out = []
+    name = lambda v: us_companies.annotate(v, event) if isinstance(v, str) else v
     for table in event.get('tables', []) or []:
-        head = ''.join(f'<th>{esc(c)}</th>' for c in table.get('columns', []))
-        rows = ''.join('<tr>' + ''.join(f'<td>{esc(c)}</td>' for c in row) + '</tr>' for row in table.get('rows', []))
+        head = ''.join(f'<th>{esc(name(c))}</th>' for c in table.get('columns', []))
+        rows = ''.join('<tr>' + ''.join(f'<td>{esc(name(c))}</td>' for c in row) + '</tr>' for row in table.get('rows', []))
         out.append(f'<figure class="chart"><figcaption>{esc(table.get("title", ""))}</figcaption><table class="data"><thead><tr>{head}</tr></thead><tbody>{rows}</tbody></table></figure>')
     metrics = event.get('metrics') or []
     if metrics:
         cells = ''.join(f'<div class="metric"><div class="m-val">{fmt(m.get("value", ""))}<small>{esc(m.get("unit", ""))}</small></div>'
-                        f'<div class="m-lab">{esc(m.get("label", ""))}</div><div class="m-ctx">{esc(m.get("context", ""))}</div></div>' for m in metrics)
+                        f'<div class="m-lab">{esc(name(m.get("label", "")))}</div><div class="m-ctx">{esc(name(m.get("context", "")))}</div></div>' for m in metrics)
         out.append(f'<div class="metrics">{cells}</div>')
     comparison = event.get('comparison') or []
     if comparison:
-        rows = ''.join(f'<tr><td>{esc(c.get("label", ""))}</td><td class="num">{fmt(c.get("before", ""))}{esc(c.get("unit", ""))}</td>'
+        rows = ''.join(f'<tr><td>{esc(name(c.get("label", "")))}</td><td class="num">{fmt(c.get("before", ""))}{esc(c.get("unit", ""))}</td>'
                        f'<td class="num arrow">→</td><td class="num strong">{fmt(c.get("after", ""))}{esc(c.get("unit", ""))}</td></tr>' for c in comparison)
         out.append(f'<figure class="chart"><figcaption>前後比較</figcaption><table class="data compare"><tbody>{rows}</tbody></table></figure>')
     return ''.join(out)
@@ -208,8 +222,8 @@ def paragraphs(text, per=2):
     return [''.join(sents[i:i + per]) for i in range(0, len(sents), per)] or [text]
 
 
-def render_analysis(text):
-    text = ' '.join(str(text).split())
+def render_analysis(text, event=None):
+    text = us_companies.annotate(' '.join(str(text).split()), event)
     marks = [m for m in LABEL_RE.finditer(text)]
     segments = []
     if not marks or marks[0].start() > 0:
@@ -319,6 +333,17 @@ td.num { text-align: right; white-space: nowrap; } td.arrow { color: #98a2b3; } 
 .sources { margin-top: 5mm; padding-top: 3mm; border-top: 0.3mm solid #eaecf0; break-inside: avoid; }
 .sources .s-h { font-size: 7pt; font-weight: 800; color: #667085; margin-bottom: 1.2mm; }
 .sources a { display: block; color: #175cd3; text-decoration: none; font-size: 7.2pt; line-height: 1.55; margin-bottom: 1.4mm; }
+.who { margin: 0 0 4mm; border-radius: 2.5mm; overflow: hidden; border: 0.3mm solid #eaecf0; break-inside: avoid; }
+.who-row { padding: 2mm 3mm 1.6mm; border-top: 0.3mm solid #eaecf0; }
+.who-row:first-child { border-top: 0; }
+.who-h { font-size: 7.2pt; font-weight: 800; margin-bottom: 0.8mm; }
+.who-row.benefit { background: #ecfdf3; } .who-row.benefit .who-h { color: #047857; }
+.who-row.hurt { background: #fef3f2; } .who-row.hurt .who-h { color: #b42318; }
+.who-row.related, .who-row.legacy { background: #f8fafc; } .who-row.related .who-h, .who-row.legacy .who-h { color: #475467; }
+.who-c { font-size: 8pt; line-height: 1.55; margin-bottom: 0.8mm; }
+.who-c b { color: #101828; } .who-c span { color: #667085; font-size: 7.2pt; }
+.toc-who { font-size: 6.8pt; line-height: 1.5; color: #475467; margin-top: 0.8mm; }
+.toc-who b.benefit { color: #047857; } .toc-who b.hurt { color: #b42318; } .toc-who b.related, .toc-who b.legacy { color: #475467; }
 .notes { break-before: page; font-size: 7.8pt; }
 .notes .box { background: #f8fafc; border-radius: 2.5mm; padding: 3mm; margin-bottom: 3mm; }
 .notes .box b { display: block; font-size: 7.4pt; color: #0b1f3a; margin-bottom: 1mm; }
@@ -345,21 +370,26 @@ def build_html(data, report, pdf_url=''):
     for i, e in enumerate(report['events'], 1):
         cls = impact_class(e['impact'])
         accent = TAGS[cls][3]
-        tickers = list(e.get('tickers') or [])
-        chips = ''.join(f'<span class="chip">{esc(t)}</span>' for t in tickers)
-        toc.append(f'<a class="toc-item" href="#e{i}" style="border-left-color:{accent}"><div class="toc-top"><span class="no">{i:02d}</span>{pill(cls)}{chips}</div>'
-                   f'<div class="toc-title">{esc(e["title"])}</div></a>')
-        charts = ''.join(render_chart(ch) for ch in e.get('charts', []) or [])
+        groups = us_companies.groups(e)
+        toc_who = '<br>'.join(f'<b class="{role or "legacy"}">{esc(title)}</b>：{esc(us_companies.joined(items, with_notes=False))}' for role, title, items in groups)
+        toc.append(f'<a class="toc-item" href="#e{i}" style="border-left-color:{accent}"><div class="toc-top"><span class="no">{i:02d}</span>{pill(cls)}</div>'
+                   f'<div class="toc-title">{esc(e["title"])}</div><div class="toc-who">{toc_who}</div></a>')
+        who = ''.join(
+            f'<div class="who-row {role or "legacy"}"><div class="who-h">{us_companies.ROLE_ICON.get(role, "🏷️")} {esc(title)}</div>'
+            + ''.join(f'<div class="who-c"><b>{esc(c["label"])}</b>' + (f'<span>　{esc(c["note"])}</span>' if c['note'] else '') + '</div>' for c in items)
+            + '</div>' for role, title, items in groups)
+        who = f'<div class="who">{who}</div>' if who else ''
+        charts = ''.join(render_chart(ch, e) for ch in e.get('charts', []) or [])
         sources = ''.join(f'<a href="{esc(s["url"])}">↗ {esc(s.get("title") or s["url"])}</a>' for s in e.get('sources', []))
         meta = '・'.join(esc(x) for x in (e.get('sector', ''), e.get('kind', '')) if x)
         sections.append(
-            f'<section class="event" id="e{i}"><div class="ev-head" data-tickers="{esc(" ・ ".join(tickers))}">'
-            f'<div class="ev-top"><span class="ev-no">{i:02d} / {n:02d}</span>{pill(cls)}{chips}</div>'
+            f'<section class="event" id="e{i}"><div class="ev-head" data-tickers="{esc(us_companies.short(e))}">'
+            f'<div class="ev-top"><span class="ev-no">{i:02d} / {n:02d}</span>{pill(cls)}</div>'
             f'<h3>{esc(e["title"])}</h3><div class="meta">{meta}</div></div>'
-            f'{render_analysis(e["analysis"])}{charts}{render_tables(e)}'
+            f'{who}{render_analysis(e["analysis"], e)}{charts}{render_tables(e)}'
             f'<div class="sources"><div class="s-h">來源</div>{sources}</div></section>')
     coverage = report.get('coverage') or {}
-    limits = f'<div class="box"><b>研究範圍與限制</b>{esc(coverage["limitations"])}</div>' if coverage.get('limitations') else ''
+    limits = f'<div class="box"><b>研究範圍與限制</b>{esc(us_companies.annotate(coverage["limitations"]))}</div>' if coverage.get('limitations') else ''
     updated = report.get('updated_at', '')
     try:
         updated = datetime.strptime(updated, '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc).astimezone(TPE).strftime('%Y-%m-%d %H:%M')
@@ -377,7 +407,7 @@ def build_html(data, report, pdf_url=''):
 {''.join(sections)}
 <section class="notes"><h2>資料來源與說明</h2>
 <div class="box"><b>資料</b>內容與網站「美股每日新聞」同一份資料，每則的來源連結列在該則最後。</div>
-<div class="box"><b>怎麼讀</b>標籤分成利多、風險、觀察三種。內文中的「解讀」「推論」是本站看法，不是公司或媒體說法；橘色框是風險與尚未證實的部分。</div>
+<div class="box"><b>怎麼讀</b>每則開頭的標籤（利多、風險、觀察）是整則新聞偏多或偏空。標籤下方的框分開列出公司：👍 受惠是這則新聞的直接好處；⚠️ 可能受衝擊是可能被分走訂單、成本上升或估值受壓的公司；👀 連帶觀察是同族群或交易對手，影響方向還不確定。內文中的「解讀」「推論」是本站看法，不是公司或媒體說法；橘色框是風險與尚未證實的部分。</div>
 {limits}{link}
 <div class="disclaimer">報告更新時間：{esc(updated)}（台灣時間）<br>僅供研究參考，不構成投資建議。</div></section>
 </body></html>"""
@@ -396,14 +426,16 @@ def line_text(data, report, pdf_url):
     label = SESSION_LABEL[report['session']]
     c = counts(report)
     lines = [f'🇺🇸 美股{label}新聞｜{report["date"]}',
-             f'本場 {len(report["events"])} 則：🟢 利多 {c["good"]}　🔴 風險 {c["bad"]}　⚪ 觀察 {c["watch"]}', '']
+             f'本場 {len(report["events"])} 則：🟢 利多 {c["good"]}　🔴 風險 {c["bad"]}　⚪ 觀察 {c["watch"]}',
+             '燈號是整則新聞偏多或偏空；每則下面分開列出受惠、可能受衝擊的公司。', '']
     icon = {'good': '🟢', 'bad': '🔴', 'watch': '⚪'}
     items = []
     for i, e in enumerate(report['events'], 1):
         title = ' '.join(str(e['title']).split())
         if len(title) > 90:
             title = title[:89] + '…'
-        items.append(f'{i}. {icon[impact_class(e["impact"])]} {"・".join(e["tickers"])}｜{title}')
+        # Headline first, then who benefits and who may be hurt, each with its Chinese name.
+        items.append('\n'.join([f'{i}. {icon[impact_class(e["impact"])]} {title}'] + us_companies.lines(e)))
     # A blank line between items keeps each news item apart in LINE.
     lines += ['\n\n'.join(items), '', '📄 完整報告 PDF（含分析、圖表與來源）', pdf_url]
     text = '\n'.join(lines)

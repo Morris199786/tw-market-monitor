@@ -167,7 +167,9 @@ def us_news():
     else:
         raw = git_show(os.environ.get('NEWS_BEFORE', ''), path)
         before = {key_of(r): r for r in (json.loads(raw)['reports'] if raw else [])}
-        new = [r for r in current['reports'] if key_of(r) not in before or r['events'] != before[key_of(r)]['events']]
+        # A change to the companies list only (names, 受惠／受衝擊) is a label fix, not new news: no new PDF or LINE push.
+        from us_companies import strip_presentation as plain
+        new = [r for r in current['reports'] if key_of(r) not in before or plain(r['events']) != plain(before[key_of(r)]['events'])]
     if not new:
         log('No new US news report')
         return

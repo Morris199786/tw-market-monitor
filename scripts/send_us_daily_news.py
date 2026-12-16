@@ -1,4 +1,6 @@
 import html, re, json, os, pathlib, subprocess, urllib.request, sys
+sys.path.insert(0,str(pathlib.Path(__file__).resolve().parent/'report_line'))
+import us_companies
 
 def read(ref):
     if not ref or set(ref)=={'0'}: return {'reports':[]}
@@ -26,7 +28,9 @@ def main():
         new=[r for r in current['reports'] if '/'.join(key(r))==target]
         if len(new)!=1: raise ValueError('Target report not found')
     else:
-        new=[r for r in current['reports'] if key(r) not in old or r['events']!=old_reports[key(r)]['events']]
+        # A change to the companies list only (names, 受惠／受衝擊) is a label fix: do not send again.
+        plain=us_companies.strip_presentation
+        new=[r for r in current['reports'] if key(r) not in old or plain(r['events'])!=plain(old_reports[key(r)]['events'])]
     if not new: print('No new report'); return
     if len(new)!=1: raise ValueError('Expected one new session per commit')
     r=new[0]; label='盤前' if r['session']=='pre' else '盤後'
@@ -57,8 +61,9 @@ def format_messages(r,label):
     for name,events in zip(names,groups):
         for j,e in enumerate(events):
             n+=1
-            title=f"<b>{n:02d}｜{esc('・'.join(e['tickers']))}</b>\n<b>{esc(e['title'])}</b>"
-            analysis=' '.join(e['analysis'].split())
+            who='\n'.join(esc(x) for x in us_companies.lines(e))
+            title=f"<b>{n:02d}｜{esc(e['title'])}</b>"+('\n'+who if who else '')
+            analysis=us_companies.annotate(' '.join(e['analysis'].split()),e)
             sentences=re.findall(r'[^。！？；]+[。！？；]?',analysis)
             selected=[]
             for sentence in sentences:

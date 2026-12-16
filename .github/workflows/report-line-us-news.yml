@@ -41,6 +41,7 @@ jobs:
           sparse-checkout: |
             data/us_daily_news.json
             scripts/report_line
+            assets/us_ticker_names.json
           sparse-checkout-cone-mode: false
       - name: Fetch previous commit
         env:
