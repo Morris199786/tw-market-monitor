@@ -20,7 +20,9 @@ function stockPlan(account,signal,reservedExposure=0){
  if(fh25&&signal.cash_model!=="F-H2.5")throw Error("現金 F-H2.5 訊號尚未同步，禁止使用舊版策略");
  const mode=account.mode,cost=costs(account.costs),fee=g=>commission(g,cost),rate=.001425*cost.discount/10;
  if(!["cash","margin"].includes(mode))throw Error("invalid mode");
- const lot=mode==="cash"?1:1000,finance=mode==="cash"?0:.6;
+ // Only new orders and proportional trims are rounded. A full exit must
+ // still clear odd balances from actual fills or corporate actions.
+ const lot=fh25?100:1000,finance=mode==="cash"?0:.6;
  let cash=Number(account.cash),positions=new Map(),orders=[],excluded=new Set();
  if(!Number.isFinite(cash))throw Error("invalid cash");
  if(!signal.date||!Array.isArray(signal.scores)||!signal.scores.length||!signal.stocks)throw Error("missing market signal");
@@ -86,7 +88,9 @@ function stockPlan(account,signal,reservedExposure=0){
  const trigger=!defensive&&recoveryAge<20&&e-before.stock/before.equity>=.2-1e-10&&(positions.size>0||account.last_close);
  const tacticalOrder=[...extras].filter(k=>positions.has(k)).sort((a,b)=>full?weakest(a,b):mode==='cash'?String(positions.get(a).entry_date||'').localeCompare(String(positions.get(b).entry_date||''))||a.localeCompare(b):(rank.get(b)??999999)-(rank.get(a)??999999)||b.localeCompare(a));
  for(const k of tacticalOrder){
-  const pending=[...core].filter(j=>!positions.has(j)&&!excluded.has(j)&&stocks[j].buyable!==false);
+  // Do not liquidate a tactical holding to fund an unaffordable minimum order.
+  const pending=[...core].filter(j=>!positions.has(j)&&!excluded.has(j)&&stocks[j].buyable!==false
+   &&(!fh25||(stocks[j].close>0&&lot*fh25Limit(stocks[j].close)<=e*eq()/5)));
   const need=pending.length*e*eq()/5*(mode==='cash'?.75:1);
   const trim=mode==='margin'&&target<previousTarget-1e-10;
   const grossGap=(pending.length||trim)?Math.max(0,mv()+need-e*eq()):0;
@@ -125,10 +129,15 @@ function stockPlan(account,signal,reservedExposure=0){
  let lo=0,hi=total>0&&ratio()>=1.2?Math.min(1,(mode==='cash'?Math.min(room,cash):room)/total):0;
  const budget=mode==='cash'?Math.min(room,cash):cash;
  for(let i=0;i<40;i++){const mid=(lo+hi)/2;if([...requests.values()].reduce((s,g)=>s+g*mid*(1-finance)+fee(g*mid),0)<=budget)lo=mid;else hi=mid}
+ const unallocated=[];
  for(const [k,v] of requests){
   const ref=stocks[k].close;const p=fh25?fh25Limit(ref):ref;let q=Math.floor(v*lo/p/lot+1e-9)*lot;
   while(q>0&&(q*p*(1-finance)+fee(q*p)>cash+1e-8||(mode==="margin"&&mv()+reservedExposure+q*p>2.5*(eq()-fee(q*p))+1e-8)))q-=lot;
-  if(q<=0)continue;
+  if(q<=0){
+   const reason=v*lo<p*lot?(fh25?'依限價不足 100 股，保留現金':'整張配置預算不足'):'資金或曝險限制';
+   unallocated.push({ticker:k,name:stocks[k].name,price:ref,budget:v*lo,reason,...(fh25?{limit_price:p}:{})});
+   continue;
+  }
   const tactical=!core.has(k),g=q*p,c=fee(g);cash-=g*(1-finance)+c;
   positions.set(k,{ticker:k,shares:q,mark:p,entry_adjusted:p,entry_date:signal.date,principal:g*finance,interest:0,tactical});
   orders.push({ticker:k,name:stocks[k].name,side:"buy",shares:q,price:p,gross:g,fee:c,tax:0,principal:g*finance,interest:0,reason:tactical?"tactical_entry":"entry",...(fh25?{limit_price:p,order_type:"day_limit",reference_price:ref}:{}),tactical});
@@ -141,7 +150,6 @@ function stockPlan(account,signal,reservedExposure=0){
  const traded=new Set(orders.map(o=>o.ticker));
  const holds=[...positions].filter(([k])=>desired.has(k)&&!traded.has(k)).map(([k,p])=>({ticker:k,name:stocks[k].name,shares:p.shares,price:p.mark}));
  const unresolved=[...positions].filter(([k])=>!desired.has(k)).map(([k])=>k);
- const unallocated=[...requests].filter(([k])=>!positions.has(k)).map(([k,v])=>({ticker:k,name:stocks[k].name,price:stocks[k].close,budget:v*lo,reason:v*lo<stocks[k].close*lot?(mode==='margin'?'整張配置預算不足':'配置預算不足'):'資金或曝險限制'}));
  return {holds,unresolved,unallocated,model_version:fh25?'F-H2.5':vc?'VC-P2':'N7',core:[...core],tactical:[...extras].filter(k=>positions.has(k)),signal_date:signal.date,mode,score,market_level,target,defensive,confirmation,before,orders,projected:{cash,equity:eq(),stock:mv(),debt:debt(),exposure:mv()/eq()*100},desired:[...desired],price_basis:"prior close estimate; recalculate at execution"};
 }
 
