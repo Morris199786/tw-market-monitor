@@ -3,6 +3,465 @@
     {
       "visualizations": [
         {
+          "type": "kpi",
+          "title": "半導體設備需求與玻璃基板產能展望",
+          "items": [
+            {
+              "label": "2027年晶圓廠設備市場預期年增率",
+              "value": ">30",
+              "unit": "%"
+            },
+            {
+              "label": "Advantest 未來兩年 SoC 測試機目標出貨量相對目前水準",
+              "value": 2,
+              "unit": "倍"
+            },
+            {
+              "label": "TOPPAN 與 Broadcom 合資試產線2027年規劃月產能",
+              "value": 15000,
+              "unit": "片面板／月（約）"
+            }
+          ],
+          "note": "市場成長率為受訪設備廠預期，出貨量與試產線產能均為企業規劃，尚未實現。"
+        },
+        {
+          "type": "timeline",
+          "title": "玻璃核心基板試產與小量生產目標時程",
+          "note": "均為報告所述目標時程，試產與初期小量生產為不同階段。",
+          "events": [
+            {
+              "date": "2027年",
+              "label": "新加坡玻璃基板試產線預計啟用",
+              "description": "TOPPAN 與 Broadcom 合資企業規劃利用既有廠房建置試產線，月產能約15,000片面板。"
+            },
+            {
+              "date": "2028年第3至第4季",
+              "label": "日本主要業者目標開始小量生產",
+              "description": "NEG、AGC、TOPPAN 與 Shinko 等業者推進玻璃核心基板生產，仍須改善製程良率及缺陷檢測能力。"
+            }
+          ]
+        },
+        {
+          "type": "flow",
+          "title": "CPO 測試設備合作關係與產品布局",
+          "note": "僅呈現報告明確記載的合作及產品關係。鴻勁與致茂為潛在供應商，報告未確認其合作對象或訂單，因此未建立連線。",
+          "nodes": [
+            {
+              "id": "formfactor",
+              "label": "FormFactor",
+              "description": "Advantest 整合測試方案的關鍵合作夥伴。"
+            },
+            {
+              "id": "tel",
+              "label": "Tokyo Electron",
+              "description": "Advantest 整合測試方案的關鍵合作夥伴。"
+            },
+            {
+              "id": "advantest",
+              "label": "Advantest",
+              "description": "布局 CPO 與矽光子整合測試方案。"
+            },
+            {
+              "id": "triton",
+              "label": "TRITON",
+              "description": "主要對應 insertion-1 的高產量矽光子測試平台。"
+            },
+            {
+              "id": "ha1210",
+              "label": "HA1210",
+              "description": "新推出的晶粒級探針台，潛在市場為 insertion-3。"
+            },
+            {
+              "id": "teradyne",
+              "label": "Teradyne",
+              "description": "CPO 測試潛在供應商。"
+            },
+            {
+              "id": "ficontec",
+              "label": "ficonTEC",
+              "description": "與 Teradyne 合作布局相關測試。"
+            }
+          ],
+          "links": [
+            {
+              "from": "formfactor",
+              "to": "advantest",
+              "label": "整合測試方案合作"
+            },
+            {
+              "from": "tel",
+              "to": "advantest",
+              "label": "整合測試方案合作"
+            },
+            {
+              "from": "advantest",
+              "to": "triton",
+              "label": "主要對應 insertion-1"
+            },
+            {
+              "from": "advantest",
+              "to": "ha1210",
+              "label": "潛在應用為 insertion-3"
+            },
+            {
+              "from": "teradyne",
+              "to": "ficontec",
+              "label": "CPO 測試合作"
+            }
+          ]
+        }
+      ],
+      "emphasis": [
+        "2027年晶圓廠設備市場年增逾30%",
+        "未來兩年將 SoC 測試機出貨量提高至目前的兩倍",
+        "零組件採購持續構成多家設備供應商的擴產瓶頸",
+        "2028年第3至第4季開始小量生產",
+        "規劃月產能約15,000片面板",
+        "鴻勁與致茂則被列為潛在供應商",
+        "潛在應用為 CPO 測試的 insertion-3"
+      ],
+      "date": "2026-12-15",
+      "broker": "GF Securities (Hong Kong) Brokerage Limited",
+      "report_type": "sector",
+      "title": "SEMICON Japan Takeaways",
+      "action": "sector",
+      "ticker": "",
+      "name": "",
+      "rating": "",
+      "target_price_old": null,
+      "target_price_new": null,
+      "push_reason": "主要設備廠預期2027年晶圓廠設備市場年增逾30%，但零組件採購仍限制擴產，CPO測試則為台灣設備業者帶來潛在商機。",
+      "summary": [
+        "Tokyo Electron 與 Advantest 看好2027年半導體設備需求，預期全球晶圓廠設備（WFE）市場年增逾30%，產業焦點轉向訂單交付能力。",
+        "Advantest 計畫未來兩年將 SoC 測試機出貨量提高至目前的兩倍，但關鍵設備交期偏長及零組件採購困難仍限制多家廠商擴產。",
+        "CPO 測試成為測試設備業者的新商機，Advantest 已推出晶粒級測試設備，鴻勁與致茂則被列為潛在供應商，報告未確認取得訂單。",
+        "日本主要玻璃核心基板業者以2028年第3至第4季開始小量生產為目標，惟玻璃通孔、填銅、面板級製程良率及缺陷檢測仍待突破。",
+        "TOPPAN 與 Broadcom 的合資企業規劃於2027年啟用新加坡玻璃基板試產線，預計月產能約1.5萬片面板。"
+      ],
+      "key_points": [
+        "2027年晶圓廠設備市場成長動能涵蓋蝕刻、沉積、清洗及測試等領域。",
+        "Advantest 正積極擴充產能，未來兩年的 SoC 測試機出貨目標為報告發布時出貨量的兩倍。",
+        "主要生產設備交期仍長，零組件採購持續構成多家設備供應商的擴產瓶頸。",
+        "NEG、AGC、TOPPAN 與 Shinko 等日本業者布局玻璃材料、加工後的玻璃通孔（TGV）基板、金屬化化學品及下游重布線層（RDL）服務。",
+        "TOPPAN 與 Broadcom 合資企業規劃利用新加坡既有廠房設置半導體玻璃基板試產線，目標2027年運作，規劃月產能約15,000片面板。",
+        "日本主要玻璃核心基板參與者目標於2028年第3至第4季展開初期小量生產，仍須改善 TGV 製作、金屬化填銅與面板級加工良率。",
+        "玻璃核心基板的檢測環節目前尚缺乏能有效辨識所有缺陷的方法。",
+        "Advantest 新推出的 HA1210 晶粒級探針台擴大既有 V93000 等產品的測試涵蓋範圍，潛在應用為 CPO 測試的 insertion-3。",
+        "Advantest 的 TRITON 平台主要對應 insertion-1，支援高產量矽光子測試，整合方案仰賴 FormFactor 與 Tokyo Electron 等合作夥伴。",
+        "Teradyne 與 ficonTEC 合作布局 CPO 測試，鴻勁及致茂亦被點名為潛在供應商。"
+      ],
+      "beneficiaries": [
+        {
+          "ticker": "8035 JP",
+          "name": "Tokyo Electron",
+          "reason": "列入大型半導體設備關注名單，2027年晶圓廠設備需求成長提供商機，同時為 Advantest 整合測試方案的重要合作夥伴，實際交付仍受設備交期及供應限制影響。"
+        },
+        {
+          "ticker": "6857 JP",
+          "name": "Advantest",
+          "reason": "同時布局大型半導體設備與 CPO 測試，正擴充 SoC 測試機產能，並透過 TRITON 與 HA1210 拓展不同測試環節，其中 HA1210 在 insertion-3 的應用仍屬潛在市場。"
+        },
+        {
+          "ticker": "6146 JP",
+          "name": "Disco",
+          "reason": "報告將其列入大型半導體設備關注名單，潛在受惠於2027年設備市場需求擴張，未提供個別訂單或出貨預測。"
+        },
+        {
+          "ticker": "7911 JP",
+          "name": "TOPPAN",
+          "reason": "參與玻璃核心基板供應鏈，與 Broadcom 的合資企業規劃2027年啟用新加坡試產線，後續小量生產仍取決於製程良率與檢測技術改善。"
+        },
+        {
+          "ticker": "5201 JP",
+          "name": "AGC",
+          "reason": "參與玻璃核心基板及 TGV 玻璃面板布局，若製程與檢測瓶頸獲改善，有望受惠於玻璃核心基板進入小量生產。"
+        },
+        {
+          "ticker": "7912 JP",
+          "name": "DNP",
+          "reason": "報告將其列入玻璃核心基板供應鏈關注名單，潛在商機取決於產業克服良率與缺陷檢測問題並推進生產，未提供個別產能或訂單資料。"
+        },
+        {
+          "ticker": "TER US",
+          "name": "Teradyne",
+          "reason": "與 ficonTEC 合作布局 CPO 測試，報告列為潛在供應商，未確認訂單或量產規模。"
+        },
+        {
+          "ticker": "FORM US",
+          "name": "FormFactor",
+          "reason": "為 Advantest 整合測試方案的重要合作夥伴，有望受惠於 CPO 與矽光子測試需求發展。"
+        },
+        {
+          "ticker": "7769",
+          "name": "鴻勁",
+          "reason": "報告點名為 CPO 測試設備的潛在供應商，若能參與相關測試設備供應，有望受惠於新增測試需求，尚未確認取得訂單。"
+        },
+        {
+          "ticker": "2360",
+          "name": "致茂",
+          "reason": "報告點名為 CPO 測試設備的潛在供應商，受惠程度取決於相關測試需求發展及實際供應機會，尚未確認取得訂單。"
+        }
+      ],
+      "risks": [
+        "AI 需求成長放緩。",
+        "基礎設施部署進度存在不確定性。",
+        "供應限制、關鍵設備交期偏長及零組件採購瓶頸可能影響擴產與訂單交付。",
+        "產業競爭風險。",
+        "玻璃核心基板的 TGV 製作、金屬化填銅與面板級加工仍存在良率問題，可能影響小量生產時程。",
+        "玻璃核心基板尚缺乏有效檢出所有缺陷的方法。",
+        "鴻勁及致茂目前僅被列為 CPO 測試潛在供應商，實際供應機會尚未確認。"
+      ],
+      "forecast_changes": [],
+      "detail": "2027年半導體設備需求與交付瓶頸\nGF Securities 走訪 SEMICON Japan 多家設備及材料廠商後指出，Tokyo Electron 與 Advantest 均看好2027年需求，預期晶圓廠設備市場年增逾30%，成長動能遍及蝕刻、沉積、清洗與測試。需求強勁之下，設備廠能否如期交付訂單成為主要焦點。Advantest 正積極擴產，計畫未來兩年將 SoC 測試機出貨量提高至目前的兩倍。然而，關鍵生產設備交期仍長，零組件採購也持續限制多家供應商擴產。報告將 Tokyo Electron、Advantest 與 Disco 列為大型設備關注公司。\n\n玻璃核心基板從試產走向小量生產\n日本業者在玻璃核心基板技術發展中居於領先群體，NEG、AGC、TOPPAN 與 Shinko 等公司共同涵蓋玻璃材料、TGV 基板加工、金屬化化學品及下游 RDL 服務。TOPPAN 與 Broadcom 的合資企業規劃在新加坡既有廠房設置試產線，目標2027年投入運作，規劃月產能約1.5萬片面板。日本主要參與者則以2028年第3至第4季開始小量生產為目標，兩者代表不同生產階段。\n\n玻璃製程良率與檢測能力仍待改善\n玻璃核心基板的技術難題分布於 TGV 製作、金屬化填銅及面板級加工等環節，且現行檢測方式尚無法有效辨識所有缺陷。業者正設法改善相關問題，因此小量生產時程仍具不確定性。報告列出的玻璃核心基板關注公司為 TOPPAN、AGC 與 DNP。\n\nCPO 測試拓展晶粒級設備商機\n主要測試廠商已展示 CPO 測試設備。Advantest 新推出的 HA1210 晶粒級探針台在既有 V93000 等產品涵蓋範圍上增加晶粒級測試功能，潛在市場為 insertion-3；TRITON 平台則主要對應 insertion-1，支援高產量矽光子測試。這套整合方案仰賴 FormFactor 與 Tokyo Electron 等關鍵合作夥伴。\n\nCPO 測試供應商與台廠參與機會\n除 Advantest 的整合方案外，Teradyne 與 ficonTEC 合作布局相關測試市場。報告將 Advantest、Teradyne、FormFactor、鴻勁及致茂列入 CPO 測試關注名單，其中鴻勁與致茂屬潛在供應商，未揭露客戶訂單、供應規模或營收貢獻。報告另列 AI 需求放緩、基礎設施部署、供應限制及競爭為整體產業風險。",
+      "research_sections": [
+        {
+          "heading": "2027年設備需求強勁，交付能力成為焦點",
+          "paragraphs": [
+            "SEMICON Japan 訪查顯示，Tokyo Electron 與 Advantest 均看好2027年半導體設備需求，預期晶圓廠設備市場年增逾30%，蝕刻、沉積、清洗與測試均具成長動能。",
+            "Advantest 正積極擴產，計畫未來兩年將 SoC 測試機出貨量提高至目前的兩倍。由於關鍵生產設備交期仍長，零組件採購也持續限制多家廠商擴產，訂單能否如期交付成為重要課題。報告關注 Tokyo Electron、Advantest 與 Disco。"
+          ]
+        },
+        {
+          "heading": "玻璃核心基板試產與小量生產時程",
+          "paragraphs": [
+            "NEG、AGC、TOPPAN 與 Shinko 等日本業者涵蓋玻璃材料、加工後的 TGV 基板、金屬化化學品及下游 RDL 服務，日本廠商是推動相關技術發展的領先群體之一。",
+            "TOPPAN 與 Broadcom 的合資企業規劃在新加坡既有廠房建置半導體玻璃基板試產線，目標2027年啟用，規劃月產能約15,000片面板。日本主要參與者則以2028年第3至第4季開始初期小量生產為目標。",
+            "TGV 製作、金屬化填銅及面板級加工仍面臨良率問題，檢測環節也缺乏能有效辨識所有缺陷的方法，生產時程仍取決於技術改善進度。報告關注 TOPPAN、AGC 與 DNP。"
+          ]
+        },
+        {
+          "heading": "CPO 測試設備與台灣潛在供應商",
+          "paragraphs": [
+            "Advantest 新推出的 HA1210 晶粒級探針台拓展既有 V93000 等產品的測試能力，增加晶粒級測試功能，潛在應用為 CPO 測試 insertion-3。TRITON 平台則主要對應 insertion-1，支援高產量矽光子測試，整合方案仰賴 FormFactor 與 Tokyo Electron 等合作夥伴。",
+            "Teradyne 與 ficonTEC 合作布局 CPO 測試。報告將 Advantest、Teradyne、FormFactor、鴻勁與致茂列為相關關注公司，其中兩家台廠僅被視為潛在供應商，未確認訂單或營收貢獻。",
+            "整體產業仍面臨 AI 需求放緩、基礎設施部署不確定性、供應限制及競爭風險。"
+          ]
+        }
+      ],
+      "industry_sections": [
+        {
+          "heading": "2027年晶圓廠設備需求看增逾30%，供應能力決定交付進度",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "GF Securities 在 SEMICON Japan 走訪半導體設備與材料廠商後指出，Tokyo Electron 與 Advantest 均預期2027年晶圓廠設備（WFE）市場較2026年成長逾30%，蝕刻、沉積、清洗及測試需求均具支撐。"
+            },
+            {
+              "type": "paragraph",
+              "text": "設備廠面臨的主要課題是如何滿足強勁需求。Advantest 正積極擴充產能，計畫在未來兩年將 SoC 測試機出貨量提高至報告發布時的兩倍，但關鍵生產設備交期仍長，零組件採購也持續限制多家廠商擴產。"
+            },
+            {
+              "type": "paragraph",
+              "text": "報告將 Tokyo Electron、Advantest 與 Disco 列為大型設備關注公司。上述市場成長率來自受訪設備廠的展望，實際訂單交付仍受供應能力影響。"
+            }
+          ]
+        },
+        {
+          "heading": "玻璃核心基板預計2027年試產，2028年下半年挑戰小量生產",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "日本廠商是推動玻璃核心基板技術的領先群體之一。NEG、AGC、TOPPAN 與 Shinko 等業者的布局涵蓋玻璃材料、加工後的玻璃通孔（TGV）基板、金屬化化學品與下游重布線層（RDL）服務。"
+            },
+            {
+              "type": "table",
+              "title": "玻璃核心基板生產規劃",
+              "headers": [
+                "參與者",
+                "目標時間",
+                "生產階段",
+                "規劃產能"
+              ],
+              "rows": [
+                [
+                  "TOPPAN 與 Broadcom 合資企業",
+                  "2027年",
+                  "新加坡既有廠房內的半導體玻璃基板試產線投入運作",
+                  "約15,000片面板／月"
+                ],
+                [
+                  "NEG、AGC、TOPPAN、Shinko 等日本主要參與者",
+                  "2028年第3至第4季",
+                  "初期小量生產",
+                  null
+                ]
+              ],
+              "note": "均為規劃或目標時程。報告未提供2028年初期小量生產的合計產能。"
+            },
+            {
+              "type": "paragraph",
+              "text": "進入小量生產前仍須處理多個製程問題。TGV 製作、金屬化填銅及面板級加工均存在良率挑戰，現行檢測方式也無法有效找出所有缺陷。相關改善進度將影響生產目標能否達成。"
+            },
+            {
+              "type": "paragraph",
+              "text": "報告將 TOPPAN、AGC 與 DNP 列為玻璃核心基板供應鏈關注公司，其中 TOPPAN 已有合資試產線規劃，AGC 展示 TGV 玻璃面板，報告未提供 DNP 的個別量產或訂單資訊。"
+            }
+          ]
+        },
+        {
+          "heading": "CPO 測試擴大設備需求，鴻勁與致茂具潛在參與機會",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "主要測試公司已展示 CPO 測試設備。Advantest 透過不同平台布局矽光子與晶粒級測試，整合方案仰賴 FormFactor 及 Tokyo Electron 等關鍵合作夥伴。"
+            },
+            {
+              "type": "table",
+              "title": "Advantest 的 CPO 測試設備布局",
+              "headers": [
+                "產品",
+                "測試環節",
+                "功能與應用狀態"
+              ],
+              "rows": [
+                [
+                  "TRITON",
+                  "insertion-1",
+                  "主要對應此測試環節，支援高產量矽光子測試。"
+                ],
+                [
+                  "HA1210 Die-Level Prober",
+                  "insertion-3",
+                  "新推出的晶粒級探針台，擴大既有 V93000 等產品的測試涵蓋範圍，該環節仍屬潛在市場。"
+                ]
+              ],
+              "note": "測試環節依報告原文標示，HA1210 的潛在應用尚未被確認為量產訂單。"
+            },
+            {
+              "type": "paragraph",
+              "text": "其他潛在供應商包括與 ficonTEC 合作的 Teradyne，以及台灣的鴻勁與致茂。報告將上述三家公司連同 Advantest、FormFactor 列入 CPO 測試關注名單，但未揭露鴻勁及致茂的客戶訂單、出貨規模或營收貢獻。"
+            }
+          ]
+        },
+        {
+          "heading": "AI 需求、基礎設施部署與供應限制仍具不確定性",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "報告列出的整體產業風險包括 AI 需求放緩、基礎設施部署、供應限制及競爭。設備市場即使維持強勁需求，零組件取得與設備交期仍可能干擾擴產及訂單履行，玻璃核心基板則另受製程良率與缺陷檢測能力制約。"
+            }
+          ]
+        }
+      ],
+      "ai_layout_version": "ai-directed-v2",
+      "ai_processed_at": "2026-12-16T15:52+08:00",
+      "quarterly_eps": [],
+      "financial_forecasts": [
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 15000.0,
+          "unit": "片面板／月",
+          "type": "guidance",
+          "source": "company",
+          "scope": "TOPPAN 與 Broadcom 合資企業新加坡半導體玻璃基板試產線",
+          "evidence": "within its existing Singapore facility, targeted for operation in 2027 with a monthly capacity of ~15k panels.",
+          "metric_name": "半導體玻璃基板試產線規劃月產能（約）"
+        }
+      ],
+      "recommendation_headlines": [
+        "大型半導體設備廠關注 Tokyo Electron、Advantest、Disco。",
+        "玻璃核心基板供應鏈關注 TOPPAN、AGC、DNP。",
+        "CPO 測試供應鏈關注 Advantest、Teradyne、FormFactor、鴻勁及致茂，其中鴻勁與致茂屬潛在供應商。"
+      ],
+      "stock_views": [
+        {
+          "ticker": "8035 JP",
+          "name": "Tokyo Electron",
+          "rating": "",
+          "action": "none",
+          "target_price_old": null,
+          "target_price_new": null
+        },
+        {
+          "ticker": "6857 JP",
+          "name": "Advantest",
+          "rating": "",
+          "action": "none",
+          "target_price_old": null,
+          "target_price_new": null
+        },
+        {
+          "ticker": "6146 JP",
+          "name": "Disco",
+          "rating": "",
+          "action": "none",
+          "target_price_old": null,
+          "target_price_new": null
+        },
+        {
+          "ticker": "7911 JP",
+          "name": "TOPPAN",
+          "rating": "",
+          "action": "none",
+          "target_price_old": null,
+          "target_price_new": null
+        },
+        {
+          "ticker": "5201 JP",
+          "name": "AGC",
+          "rating": "",
+          "action": "none",
+          "target_price_old": null,
+          "target_price_new": null
+        },
+        {
+          "ticker": "7912 JP",
+          "name": "DNP",
+          "rating": "",
+          "action": "none",
+          "target_price_old": null,
+          "target_price_new": null
+        },
+        {
+          "ticker": "TER US",
+          "name": "Teradyne",
+          "rating": "",
+          "action": "none",
+          "target_price_old": null,
+          "target_price_new": null
+        },
+        {
+          "ticker": "FORM US",
+          "name": "FormFactor",
+          "rating": "",
+          "action": "none",
+          "target_price_old": null,
+          "target_price_new": null
+        },
+        {
+          "ticker": "7769",
+          "name": "鴻勁",
+          "rating": "",
+          "action": "none",
+          "target_price_old": null,
+          "target_price_new": null
+        },
+        {
+          "ticker": "2360",
+          "name": "致茂",
+          "rating": "",
+          "action": "none",
+          "target_price_old": null,
+          "target_price_new": null
+        }
+      ],
+      "implied_upside_pct": null,
+      "upside_basis": null,
+      "reference_close": null,
+      "validation_status": "verified",
+      "audit_version": "codex-structural-v1",
+      "id": "1y9msFIzbrNncyfUFhfXec8NI3qv_7r54",
+      "source_fingerprint": "19f6eb3d58b86f63afe936f3c24d807a",
+      "status": "ready",
+      "group_date": "2026-12-16",
+      "source_name": "GFHK - Semicon Japan Takeaways.pdf",
+      "source_url": "https://drive.google.com/file/d/1y9msFIzbrNncyfUFhfXec8NI3qv_7r54/view",
+      "provider": "codex-plan"
+    },
+    {
+      "visualizations": [
+        {
           "type": "bar",
           "title": "2026至2028年EPS預估調整",
           "labels": [
