@@ -5,7 +5,7 @@
 兩份報告都用同一套手機尺寸版面（108 × 192 mm）。
 
 - `us-news/YYYY-MM-DD-pre.pdf`、`us-news/YYYY-MM-DD-post.pdf`：美股盤前／盤後新聞。由 `.github/workflows/report-line-us-news.yml` 從 `data/us_daily_news.json` 用 `scripts/report_line/us_news_pdf.py` 自動產生並提交，排程不用上傳。
-- `tw-limit-up/YYYY-MM-DD.json`：台股漲停說明。排程只要把這個 JSON 推上 main；`.github/workflows/report-line-tw-limit-up.yml` 用 `scripts/report_line/tw_limit_up_pdf.py` 產生 `tw-limit-up/YYYY-MM-DD.pdf`、提交，等連結打得開後推 LINE。
+- `tw-limit-up/YYYY-MM-DD.json`：台股盤中漲停說明（週一到週五 13:00 前的盤中快照，只算當下鎖漲停的股票）。排程只要把這個 JSON 推上 main；`.github/workflows/report-line-tw-limit-up.yml` 用 `scripts/report_line/tw_limit_up_pdf.py` 產生 `tw-limit-up/YYYY-MM-DD.pdf`、提交，等連結打得開後推 LINE。
 
 `tw-limit-up/YYYY-MM-DD.json` 格式：
 
@@ -36,6 +36,8 @@
   "generated_at": "2026-12-15 18:00"
 }
 ```
+
+盤中版的 `close` 填快照當下的價格（即漲停價），`index.close` 填快照當下的指數點位，版面會標成「盤中」；欄位名稱沿用不變。
 
 查不到原因的個股放在一組，加上 `"unverified": true`（例如族群名「原因未核實」），版面會改成灰色精簡卡片。
 

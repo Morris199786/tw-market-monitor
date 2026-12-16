@@ -1,5 +1,6 @@
-"""Build the 台股漲停說明 PDF from assets/reports/tw-limit-up/<date>.json.
+"""Build the 台股盤中漲停說明 PDF from assets/reports/tw-limit-up/<date>.json.
 
+Intraday snapshot before 13:00: stocks locked at limit-up at that moment.
 Same phone-sized style as the US news PDF. Taiwan colours: red is up, green is down.
 The JSON schema is described in assets/reports/README.md.
 """
@@ -110,7 +111,7 @@ def stock_card(s):
     sources = ''.join(f'<a href="{esc(x["url"])}">↗ {esc(x["title"])}</a>' for x in s.get('sources', []))
     sign = '+' if s['change_pct'] >= 0 else ''
     return (f'<div class="stock"><div class="s-top"><span class="s-name">{esc(s["name"])}</span><span class="s-code">{esc(s["code"])}</span>'
-            f'<span class="s-mkt">{esc(s["market"])}</span><span class="s-px">收 {num(s["close"])}<b>{sign}{s["change_pct"]:.2f}%</b></span></div>'
+            f'<span class="s-mkt">{esc(s["market"])}</span><span class="s-px">盤中 {num(s["close"])}<b>{sign}{s["change_pct"]:.2f}%</b></span></div>'
             f'{streak_html}<div class="s-why">{esc(s["reason"])}</div>'
             + (f'<div class="s-src">{sources}</div>' if sources else '') + '</div>')
 
@@ -123,9 +124,9 @@ def build_html(meta):
     if index:
         cls = 'up' if index['change'] >= 0 else 'down'
         arrow = '▲' if index['change'] >= 0 else '▼'
-        index_html = (f'<div class="index">{esc(index["name"])}<b>{num(index["close"])}</b>'
+        index_html = (f'<div class="index">{esc(index["name"])}（盤中）<b>{num(index["close"])}</b>'
                       f'<span class="{cls}">{arrow} {num(abs(index["change"]))}（{index["change_pct"]:+.2f}%）</span></div>')
-    stats = (f'<div class="stat total"><div class="n">{total}</div><div class="l">收盤漲停</div></div>'
+    stats = (f'<div class="stat total"><div class="n">{total}</div><div class="l">盤中漲停</div></div>'
              f'<div class="stat listed"><div class="n">{meta["listed"]}</div><div class="l">上市</div></div>'
              f'<div class="stat otc"><div class="n">{meta["otc"]}</div><div class="l">上櫃</div></div>')
     highlights = ''
@@ -147,16 +148,16 @@ def build_html(meta):
         pages.append(f'<section class="group{unv}" id="g{i}"><div class="g-head">{esc(g["name"])}</div>'
                      f'<div class="g-count"><b>{g["count"]}</b> 檔</div>{why}{leaders}<div class="cards{compact}">{cards}</div></section>')
     notes = ''.join(f'<div class="box">{esc(n)}</div>' for n in meta.get('notes', []))
-    gen = f'產出時間：{esc(meta["generated_at"])}（台灣時間）<br>' if meta.get('generated_at') else ''
-    title = '台股漲停說明'
+    gen = '資料時間：13:00 前盤中快照<br>' + (f'產出時間：{esc(meta["generated_at"])}（台灣時間）<br>' if meta.get('generated_at') else '')
+    title = '台股盤中漲停說明'
     return f"""<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><title>{title}｜{esc(date)}</title><style>{BASE_CSS}{TW_CSS}
 .g-head {{ font-size: 12pt; font-weight: 800; color: #101828; line-height: 1.5; margin-bottom: 1mm; }}</style></head><body>
 <section class="cover">
-<div class="hero"><div class="kicker">TAIWAN LIMIT-UP</div><h1>{title}</h1>
-<div class="sub">{esc(date)}（台灣日期）・上市＋上櫃普通股收盤漲停</div>{index_html}</div>
+<div class="hero"><div class="kicker">TAIWAN INTRADAY LIMIT-UP</div><h1>{title}</h1>
+<div class="sub">{esc(date)}（台灣日期）・上市＋上櫃普通股盤中鎖漲停・13:00 前快照</div>{index_html}</div>
 <div class="cover-body"><div class="stats">{stats}</div>
 <h2 style="margin-top:4mm">族群一覽<small>點族群可跳到該頁</small></h2>{''.join(rows)}
-<h2 style="margin-top:4mm">今天市場在紅什麼</h2>{highlights}</div>
+<h2 style="margin-top:4mm">盤中市場在紅什麼</h2>{highlights}</div>
 </section>
 {''.join(pages)}
 <section class="notes"><h2>資料來源與說明</h2>{notes}

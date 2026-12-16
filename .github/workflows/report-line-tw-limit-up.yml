@@ -1,5 +1,5 @@
 name: TW limit-up PDF to LINE
-# The 台股漲停說明 routine commits assets/reports/tw-limit-up/<date>.json. When the
+# The 台股盤中漲停說明 routine (weekdays 12:52, intraday snapshot) commits assets/reports/tw-limit-up/<date>.json. When the
 # JSON lists every stock, this builds <date>.pdf in the shared phone layout
 # (scripts/report_line/tw_limit_up_pdf.py) and commits it; a summary-only JSON
 # still uses the <date>.pdf the routine committed next to it. It waits until the PDF opens at

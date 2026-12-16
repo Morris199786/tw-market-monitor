@@ -1,7 +1,7 @@
 """Publish report PDFs on the site and push a LINE summary through the Worker.
 
   python scripts/report_line/run.py us-news      # 美股盤前／盤後新聞
-  python scripts/report_line/run.py tw-limit-up  # 台股漲停說明
+  python scripts/report_line/run.py tw-limit-up  # 台股盤中漲停說明
 
 PDFs live under assets/reports/ on main and are linked through jsDelivr:
 https://cdn.jsdelivr.net/gh/Morris199786/tw-market-monitor@<commit>/assets/reports/... . The LINE push only
@@ -194,12 +194,13 @@ def us_news():
 
 
 def tw_text(meta, url):
-    lines = [f'📈 台股漲停說明｜{meta["date"]}',
-             f'收盤漲停 {meta["listed"] + meta["otc"]} 檔（上市 {meta["listed"]}、上櫃 {meta["otc"]}）']
+    lines = [f'📈 台股盤中漲停說明｜{meta["date"]}',
+             f'盤中鎖漲停 {meta["listed"] + meta["otc"]} 檔（上市 {meta["listed"]}、上櫃 {meta["otc"]}）',
+             '13:00 前盤中快照，盤中曾漲停但已打開的不算']
     if meta.get('groups'):
         lines += ['', '族群：'] + [f'・{g["name"]} {g["count"]} 檔' for g in meta['groups']]
     if meta.get('highlights'):
-        lines += ['', '今天市場在紅什麼：', '\n\n'.join(f'・{h}' for h in meta['highlights'])]
+        lines += ['', '盤中市場在紅什麼：', '\n\n'.join(f'・{h}' for h in meta['highlights'])]
     lines += ['', '📄 完整報告 PDF（含每檔原因與原文連結）', url]
     return '\n'.join(lines)
 
@@ -230,7 +231,7 @@ def tw_limit_up():
             changed = subprocess.check_output(['git', 'show', '--name-only', '--diff-filter=AM', '--format=', after, '--', TW_DIR], cwd=ROOT, text=True).split()
         dates = sorted({Path(p).stem for p in changed if DATE_RE.match(Path(p).stem)})
     if not dates:
-        log('No new 台股漲停說明 report')
+        log('No new 台股盤中漲停說明 report')
         return
     for date in dates[-1:]:
         if not DATE_RE.match(date):
@@ -252,7 +253,7 @@ def tw_limit_up():
             if os.environ.get('PUBLISH', 'true').lower() != 'true':
                 log(tw_text(meta, '<PDF link>'))
                 return
-            url = CDN.format(sha=publish(rel, data, f'reports: 台股漲停說明 PDF {date}'), path=rel)
+            url = CDN.format(sha=publish(rel, data, f'reports: 台股盤中漲停說明 PDF {date}'), path=rel)
         else:
             # Summary-only JSON: use the PDF the routine committed next to it.
             validate_tw(meta, date)
