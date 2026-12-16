@@ -43,6 +43,14 @@ jobs:
         env:
           FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
         run: python scripts/update_us_sentiment_daily.py
+      - name: Refresh VIX term structure (VIX / VIX3M)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: python scripts/update_vix_term.py
+      - name: Export US widget snapshot (small file for the iPhone widget)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: python scripts/export_us_widget.py
       - name: Refresh SOX daily close (incremental only)
         if: ${{ !cancelled() }}
         continue-on-error: true
@@ -149,7 +157,7 @@ jobs:
           set -euo pipefail
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          for f in data/history/foreign-futures-tx.json data/market_monitor.json data/market_breadth.json data/us_market_monitor.json data/twse_credit_dashboard.json data/us_sentiment_history.json data/history/sox-history.json data/history/soxl-volume.json data/soxl_rebound.json; do
+          for f in data/history/foreign-futures-tx.json data/market_monitor.json data/market_breadth.json data/us_market_monitor.json data/twse_credit_dashboard.json data/us_sentiment_history.json data/history/vix-term.json data/us_widget.json data/history/sox-history.json data/history/soxl-volume.json data/soxl_rebound.json; do
             if test -f "$f"; then git add -- "$f"; fi
           done
           if git diff --cached --quiet; then echo 'MARKET_DATA_UNCHANGED'; exit 0; fi
@@ -343,3 +351,23 @@ jobs:
               data = json.loads(Path(path).read_text())
               print('SOURCE_PRESENT', path, 'as_of=', data.get('as_of_date', 'per-date records'))
           PYCODE
+      # Small snapshot for the iPhone widget; runs after TPEx so listed+OTC margin is complete.
+      - name: Export and publish Taiwan widget snapshot
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -euo pipefail
+          python scripts/export_tw_widget.py
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- data/tw_widget.json
+          if git diff --cached --quiet; then echo 'TW_WIDGET_UNCHANGED'; exit 0; fi
+          git commit -m 'data: Taiwan widget snapshot'
+          for attempt in 1 2 3 4 5; do
+            git fetch origin main
+            git -c rebase.autoStash=true rebase origin/main
+            if git push origin HEAD:main; then echo 'TW_WIDGET_PUBLISHED'; exit 0; fi
+            sleep "$attempt"
+          done
+          exit 1
