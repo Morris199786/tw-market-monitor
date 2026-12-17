@@ -1,5 +1,5 @@
 import {tradeInput} from './rebound-fills.mjs';
-import {referencePlan} from './push.mjs';
+import {referencePlan,checkedSignal} from './push.mjs';
 import {historyAccess,replayInputs} from './history-access.mjs';
 import {catchUpClose,historicalChange} from './historical-replay.mjs';
 import {legacyBeforeClose} from './legacy-reopen.mjs';
@@ -33,6 +33,20 @@ async function body(req){const t=await req.text();if(t.length>32000)throw fail('
 async function own(db,id,owner){const a=await db.prepare('SELECT * FROM accounts WHERE id=? AND owner=?').bind(id,owner).first();if(!a)throw fail('account not found',404);return a}
 const unpack=a=>({id:a.id,label:a.label,mode:a.mode,tracking:a.tracking,enabled:!!a.enabled,archived:!!a.archived,pushSlot:a.push_both?'both':a.push_slot,revision:a.revision,state:JSON.parse(a.state),reportSession:reportingSession(taipeiClock())});
 function today(){return new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
+// A close can be confirmed before the strategy feed arrives. Never advance
+// a plan or lock yesterday's orders while waiting for the matching signal.
+function waitingForSignal(state,clock){
+ const day=reportingSession({...clock,minute:clock.minute>=13*60+30?clock.minute:0});
+ const execution=day&&nextTradingDay(day);
+ if(!execution)throw fail('無法確認下一個交易日，暫不提供計畫。',409);
+ const pending=state.pending_close;
+ if((state.last_close&&(!isTradingDay(state.last_close)||state.last_close>day))||
+    (pending&&(!isTradingDay(pending.session)||pending.session>day||pending.session<=state.last_close)))
+  throw fail('帳務日期超出可結算範圍，請核對成交紀錄。',409);
+ const confirmed=state.last_close===day||(pending?.session===day&&pending.confirmed===true);
+ const message=day.slice(5).replace('-','/')+' 收盤策略尚未發布，請稍後更新。'+(confirmed?'無需重複確認成交。':'');
+ return {waitingSignal:true,signal_date:day,execution_session:execution,confirmed,message,orders:[],progress:[],locked:false};
+}
 async function fillsFor(db,account,session){return effectiveFills(db,account,session)}
 async function lockedResult(db,a,saved,session,{reportOnly=false}={}){
  const p=JSON.parse(saved.payload);
@@ -252,14 +266,17 @@ export async function handle(req,env){
     if(saved)return json(await lockedResult(db,a,saved,session,{reportOnly:true}));
     return json({execution_session:session,noPlan:true,orders:[],progress:[]});
    }
-   const s=await db.prepare('SELECT * FROM signals WHERE execution_session>=? AND session<=? ORDER BY session DESC LIMIT 1').bind(today(),today()).first();
-   if(!s||!isTradingDay(s.execution_session)||nextTradingDay(s.session)!==s.execution_session)throw fail('尚無已驗證的下一個交易日計畫，請勿依舊訊號交易',409);
+   const clock=taipeiClock();
+   const s=await db.prepare('SELECT * FROM signals WHERE execution_session>=? AND session<=? ORDER BY session DESC LIMIT 1').bind(clock.session,clock.session).first();
+   const signal=s&&checkedSignal(s);
+   if(!s||state.last_close>s.session||state.pending_close?.session>s.session)
+    return json(waitingForSignal(state,clock));
    const saved=await db.prepare('SELECT * FROM plans WHERE account_id=? AND execution_session=? ORDER BY revision DESC LIMIT 1').bind(id,s.execution_session).first();
    // Preview before the execution session. Freeze on the first trading-day request.
-   const preview=await referencePlan(db,state,s,{saved});
+   const preview=await referencePlan(db,state,s,{signal,saved});
    if(preview)return json({...preview,execution_session:s.execution_session,revision:a.revision,locked:false,account_changed:false,progress:remainingOrders(preview,[])});
    if(saved&&!(state.invalidatedPlanThrough<s.execution_session&&saved.revision<(state.planInvalidationRevision||0)))return json(await lockedResult(db,a,saved,s.execution_session));
-   const p=plan(state,await withHeldQuotes(db,state,JSON.parse(s.payload)));
+   const p=plan(state,await withHeldQuotes(db,state,signal));
    if(today()===s.execution_session&&u.searchParams.get('summary')!=='1'){
     await db.prepare('INSERT INTO plans(id,account_id,session,execution_session,revision,payload) SELECT ?,id,?,?,revision,? FROM accounts WHERE id=? AND owner=? AND revision=? AND NOT EXISTS(SELECT 1 FROM plans WHERE account_id=? AND execution_session=? AND revision>=?)').bind(crypto.randomUUID(),s.session,s.execution_session,JSON.stringify(p),id,owner,a.revision,id,s.execution_session,state.planInvalidationRevision||0).run();
     const frozen=await db.prepare('SELECT * FROM plans WHERE account_id=? AND execution_session=? ORDER BY revision DESC LIMIT 1').bind(id,s.execution_session).first();

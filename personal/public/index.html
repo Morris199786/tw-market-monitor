@@ -124,6 +124,10 @@ select {text-overflow:ellipsis;-webkit-appearance:none;appearance:none;padding-r
 .plan-counts .side-buy {background:#382630}
 .plan-counts b {font-size:17px}
 .reference-note button,#gapnotice button,#ledgernotice button {color:#ffe0a9;background:#413424;border-color:#705837}
+.signal-wait {padding:var(--pad);border-radius:var(--radius);background:var(--panel);border:1px solid var(--edge)}
+.signal-wait strong {display:flex;align-items:center;gap:8px;color:var(--blue);font-size:16px}
+.signal-wait strong::before {content:"";width:14px;height:14px;border:1.5px solid currentColor;border-radius:50%;background:linear-gradient(currentColor 0 0) 50% 32% / 1.5px 5px no-repeat,linear-gradient(currentColor 0 0) 65% 55% / 4px 1.5px no-repeat}
+.signal-wait p {margin:7px 0 0;color:var(--muted);font-size:14px}
 #planout>details {border:1px solid var(--edge);background:var(--panel);border-radius:13px;padding:0 13px;margin:12px 0}
 #planout>details[open] {padding-bottom:12px}
 #planout>details>summary {font-weight:600}
@@ -441,7 +445,7 @@ body:has(#removeaccount[open]) {overflow:hidden}
 <h2>交易計畫</h2>
 <button id="getplan">更新策略</button>
 </div>
-<p class="muted">依前一交易日收盤價估算，不會自動下單</p>
+<p id="planbasis" class="muted">依前一交易日收盤價估算，不會自動下單</p>
 <div id="planout">
 </div>
 </section>
@@ -970,7 +974,7 @@ $('pushmorning').onchange=$('pushevening').onchange=$('notify').onchange=functio
   }finally{syncPushSlots()}
  });
 };
-$('accounts').onchange=()=>guarded(async()=>{status('');select();await refreshView()});$('refresh').onclick=()=>guarded(load);
+$('accounts').onchange=()=>guarded(async()=>{status('');select();await refreshView()});$('refresh').onclick=()=>guarded(()=>{status('');return load()});
 $('newform').onsubmit=e=>{e.preventDefault();const f=form(e);guarded(async()=>{const created=await api('accounts','POST',{...f,capital:+f.capital});e.target.reset();current={id:created.id};show('plan');await load();status('帳戶已建立；推播尚未啟用')})};
 function syncReportHeader(){if(!current)return;const a=current.state,d=reportDate(),settled=!!a.last_close&&a.last_close>=d,pending=!!a.pending_close;$('reportdate').textContent=d.replaceAll('-','/');$('reportstate').textContent=settled?'已結算':pending?'已確認，待結算':'待確認';$('reportstate').dataset.state=settled?'settled':pending?'pending':'open';$('reconcileclose').textContent=settled?'已完成 '+d.slice(5).replace('-','/')+' 結算':pending?'等待正式資料結算':'完成 '+d.slice(5).replace('-','/')+' 結算';$('reconcileclose').disabled=settled||pending;$('reopenclose').classList.toggle('hidden',!settled||a.last_close!==d);$('manualsell').disabled=settled||pending||current.tracking!=='manual'||!a.positions.length;$('manualbuy').disabled=settled||pending||current.tracking!=='manual';$('settledreport').classList.toggle('hidden',!settled);$('reportentryblock').classList.toggle('hidden',settled);$('reportcloseblock').classList.toggle('hidden',settled);$('reopenprimary').classList.toggle('hidden',a.last_close!==d);$('sessionfillsblock').classList.toggle('hidden',settled);}
 function reportMode(mode){manualBuy=mode==='buy';$('manualbuy').setAttribute('aria-pressed',String(manualBuy));$('manualtickerlabel').classList.toggle('hidden',!manualBuy);$('manualticker').disabled=!manualBuy;$('manualticker').required=manualBuy;$('fillchoicelabel').classList.toggle('hidden',manualBuy);$('planfill').setAttribute('aria-pressed',String(mode==='plan'));$('manualsell').setAttribute('aria-pressed',String(mode==='sell'));$('reportentryheading').textContent=mode==='edit'?'修改成交':'登錄成交';}
@@ -1005,7 +1009,17 @@ async function renderReport(){
  f.classList.toggle('hidden',!orders.length||!!current.state.pending_close);$('fillsubmit').disabled=true;updateEstimate();
 }
 $('planfill').onclick=()=>guarded(renderReport);
-async function renderOverviewPlan(){const out=$('overviewplan'),account=current?.id;out.replaceChildren();if(!account)return;const box=el('div');box.className='overview-plan-card';const top=el('div');top.className='status-line';const title=el('strong','交易計畫');top.append(title);const b=el('button','查看策略 ›');b.type='button';b.onclick=()=>navigate('plan');top.append(b);box.append(top);const msg=el('p','讀取策略狀態…');msg.className='muted';box.append(msg);out.append(box);try{const p=await api(path('plan')+'?summary=1');if(current?.id!==account||view!=='overview')return;const orders=p.progress||p.orders||[],done=orders.filter(o=>(o.remaining??o.shares)<=0).length;title.textContent=p.referenceOnly?'參考試算':p.locked?'正式交易計畫':'盤前預覽';
+function waitingPlanTitle(p){
+ return p.execution_session?p.execution_session.slice(5).replace('-','/')+' 交易計畫':'交易計畫';
+}
+async function renderOverviewPlan(){const out=$('overviewplan'),account=current?.id;out.replaceChildren();if(!account)return;const box=el('div');box.className='overview-plan-card';const top=el('div');top.className='status-line';const title=el('strong','交易計畫');top.append(title);const b=el('button','查看策略 ›');b.type='button';b.onclick=()=>navigate('plan');top.append(b);box.append(top);const msg=el('p','讀取策略狀態…');msg.className='muted';box.append(msg);out.append(box);try{const p=await api(path('plan')+'?summary=1');if(current?.id!==account||view!=='overview')return;
+ if(p.waitingSignal){
+  title.textContent=waitingPlanTitle(p);msg.textContent=p.message;
+  $('exposurelabel')?.querySelector('.exposure-target')?.remove();
+  $('overviewexposure')?.querySelectorAll('.exposure-marker').forEach(n=>n.remove());
+  return;
+ }
+ const orders=p.progress||p.orders||[],done=orders.filter(o=>(o.remaining??o.shares)<=0).length;title.textContent=p.referenceOnly?'參考試算':p.locked?'正式交易計畫':'盤前預覽';
  msg.textContent=p.execution_session+' · 訊號 '+p.signal_date;
  if(p.referenceOnly){
   referenceWarning(box,p);return;
@@ -1166,7 +1180,15 @@ function planCounts(out,orders,held){
  }
  out.append(counts);
 }
-async function renderPlan(){const out=$('planout');latestPlan=null;out.replaceChildren(el('p','讀取最新計畫…'));$('fillchoice').replaceChildren(new Option('從交易計畫選取',''));let p;try{p=await api(path('plan'))}catch(e){out.replaceChildren(el('p',friendlyError(e)));$('fillstatus').textContent=friendlyError(e);$('fillform').classList.add('hidden');throw e}latestPlan=p;out.replaceChildren();const reasons={early_exit:'前5交易日跌逾10%且低於20日均線',entry:'新進持股',exit:'退出名單',stop:'停損',maintenance:'維持率調整',market_trim:'市場風險降水位',opening_cap:'持股上限調整'};const context=el('div');context.className='plan-context';context.append(el('strong',p.execution_session),el('small',(p.referenceOnly?'參考試算':p.locked?'正式交易計畫':'盤前預覽')+' · 訊號 '+p.signal_date));out.append(context);
+async function renderPlan(){const out=$('planout');latestPlan=null;$('planbasis').hidden=false;out.replaceChildren(el('p','讀取最新計畫…'));$('fillchoice').replaceChildren(new Option('從交易計畫選取',''));let p;try{p=await api(path('plan'))}catch(e){out.replaceChildren(el('p',friendlyError(e)));$('fillstatus').textContent=friendlyError(e);$('fillform').classList.add('hidden');throw e}
+ if(p.waitingSignal){
+  $('planbasis').hidden=true;
+  const wait=el('div');wait.className='signal-wait';wait.setAttribute('role','status');
+  wait.append(el('strong',waitingPlanTitle(p)),el('p',p.message));
+  out.replaceChildren(wait);
+  return;
+ }
+ latestPlan=p;out.replaceChildren();const reasons={early_exit:'前5交易日跌逾10%且低於20日均線',entry:'新進持股',exit:'退出名單',stop:'停損',maintenance:'維持率調整',market_trim:'市場風險降水位',opening_cap:'持股上限調整'};const context=el('div');context.className='plan-context';context.append(el('strong',p.execution_session),el('small',(p.referenceOnly?'參考試算':p.locked?'正式交易計畫':'盤前預覽')+' · 訊號 '+p.signal_date));out.append(context);
  if(p.referenceOnly)referenceWarning(out,p);
  const orders=p.progress||p.orders;
  const planned=new Set(orders.map(o=>o.ticker));const held=(current.state.positions||[]).filter(h=>!planned.has(h.ticker)&&(!Array.isArray(p.desired)||p.desired.includes(h.ticker)||h.rebound&&(p.holds||[]).some(x=>x.ticker===h.ticker&&x.rebound)));const unresolved=(current.state.positions||[]).filter(h=>!planned.has(h.ticker)&&!held.includes(h));
@@ -1236,7 +1258,7 @@ fillTicker.addEventListener('input',()=>{
  updateEstimate();
 });
 
-$('getplan').onclick=()=>guarded(renderPlan);
+$('getplan').onclick=()=>guarded(()=>{status('');return renderPlan()});
 $('fillform').onsubmit=e=>{e.preventDefault();if(busy){$('filleditmessage').textContent='正在處理資料，請再試一次。';return}const f=form(e);guarded(async()=>{const fill={ticker:f.ticker,side:manualSell?'sell':manualBuy?'buy':f.side,shares:readQuantity('fill'),price:+f.price,session:editTarget?(ledgerRows.find(r=>r.id===editTarget)?.payload.session||reportDate()):reportDate()};for(const k of ['fee','tax','principal'])if(f[k]!=='')fill[k]=+f[k];if(manualBuy&&activeRebound(fill.ticker))throw Error('不能將自主買入與 '+fill.ticker+' 反彈部位合併。');
  if(reboundReport($('fillform').elements)){
   delete fill.principal;

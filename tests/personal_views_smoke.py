@@ -316,6 +316,34 @@ def walk(browser, width, height, failures):
             '剩餘 9,000 股' if mode == 'cash' else '剩餘 9 張')
         expect(find('#plan-sell + .plan-group')).to_contain_text('原計畫金額')
         inspect('plan')
+        # A confirmed close can precede publication of the next plan.
+        route = f'/api/accounts/{mode}/plan'
+        published = api[route]
+        waiting = '12/15 收盤策略尚未發布，請稍後更新。無需重複確認成交。'
+        api[route] = dict(waitingSignal=True, confirmed=True, signal_date=LAST, execution_session=TODAY,
+                          message=waiting, locked=False, orders=[], progress=[])
+        find('#getplan').click()
+        expect(find('#planout .signal-wait')).to_contain_text(waiting)
+        expect(find('#planout .signal-wait')).to_contain_text('12/16 交易計畫')
+        expect(find('#status')).to_be_hidden()
+        expect(find('#planbasis')).to_be_hidden()
+        expect(find('#planout .order')).to_have_count(0)
+        expect(find('#planout')).not_to_contain_text('2317')
+        inspect('plan-wait')
+        navigate('overview')
+        expect(find('#overviewplan')).to_contain_text(waiting)
+        expect(find('#overviewplan')).not_to_contain_text('無新增買賣')
+        expect(find('#overviewplan .progress-track')).to_have_count(0)
+        expect(find('#exposurelabel .exposure-target')).to_have_count(0)
+        expect(find('#status')).to_be_hidden()
+        find('#overviewplan button').click()
+        expect(find('#planout .signal-wait')).to_contain_text(waiting)
+        expect(selector).to_be_enabled()
+        api[route] = published
+        find('#getplan').click()
+        expect(find('#planout')).to_contain_text('2317')
+        expect(find('#planbasis')).to_be_visible()
+        expect(find('#planout .signal-wait')).to_have_count(0)
         find('#planout details > summary').first.click()
         expect(find('#planout .plan-meta')).to_contain_text('預估剩餘現金')
         inspect('plan-details')

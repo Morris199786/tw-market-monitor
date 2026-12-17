@@ -17,16 +17,22 @@ function needsReview(state,session){
 }
 // Corrections and tradeable plans still require a reconciled account.
 export function eligible(a,state,session){return subscribed(a)&&!needsReview(state,session)}
+export function checkedSignal(row,signal){
+ const sig=signal??JSON.parse(row.payload);
+ if(sig?.date!==row.session||sig.schema!==1||!isTradingDay(row.session)||
+    !isTradingDay(row.execution_session)||nextTradingDay(row.session)!==row.execution_session)
+  throw Object.assign(Error('策略訊號格式或日期不符，已暫停提供計畫。'),{status:409});
+ return sig;
+}
 export async function referencePlan(db,state,row,{signal,saved}={}){
  if(!needsReview(state,row.session))return null;
  // First trading day: fills against an already frozen plan are progress on
  // that plan, not evidence that the previous trading day was missed.
  if(saved&&!state.last_close&&!state.pending_close&&state.editDay?.session===row.execution_session&&
     state.editDay.baseline&&!needsReview(state.editDay.baseline,row.session))return null;
- const sig=signal??JSON.parse(row.payload);
- if(sig.date!==row.session||sig.schema!==1||!isTradingDay(row.session)||nextTradingDay(row.session)!==row.execution_session||
-    state.last_close>row.session||state.pending_close?.session>row.session)
-  throw Object.assign(Error('帳務與訊號日期不符，請等待最新收盤訊號'),{status:409});
+ const sig=checkedSignal(row,signal);
+ if(state.last_close>row.session||state.pending_close?.session>row.session)
+  throw Object.assign(Error('最新收盤策略尚未發布，請稍後更新。'),{status:409});
  const p=plan(state,await withHeldQuotes(db,state,sig));
  const status=state.pending_close?state.pending_close.session+' 已確認，待結算':row.session+' 尚未結算';
  const last=state.last_close?'（上次結算 '+state.last_close+'）':'';
