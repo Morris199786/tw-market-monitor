@@ -1,0 +1,60 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+
+const ui=readFileSync(new URL('../assets/research_merged.js',import.meta.url),'utf8');
+const registry={
+  6285:{name:'啟碁',aliases:['WNC','啟碁科技股份有限公司']},
+  2645:{name:'長榮航太'},2618:{name:'長榮航'},2603:{name:'長榮'},
+  6274:{name:'台燿',aliases:['TUC']},2382:{name:'廣達'},
+  2027:{name:'大成鋼'},5287:{name:'數字'},3081:{name:'聯亞'},3105:{name:'穩懋'}
+};
+// Run the actual search predicates without a network or browser.
+const search=runInNewContext(`
+  let query='',category='全部',selectedDay='',rows=[];
+  const clean=x=>String(x??'').trim();
+  ${ui.slice(ui.indexOf('const marketOf ='),ui.indexOf('function heading('))}
+  ${ui.slice(ui.indexOf('const normalizeSearch ='),ui.indexOf('function appendCoverage('))}
+  buildCompanyAliases(registry);
+  (q,row,tab='全部')=>{query=q;category=tab;return matching(row)}
+`,{registry});
+const broker=b=>({source_kind:'broker',ticker:b.ticker,_liveBroker:b});
+const business=ai=>({source_kind:'business',_business:{ai}});
+const sector=data=>broker({report_type:'sector',...data});
+
+test('Other issuers stay excluded even with the same number, issuer or peer in body',()=>{
+  const other={report_type:'company',name:'長榮航太',ticker:'2645',summary:['供應商啟碁 6285 TT'],
+    stock_views:[{ticker:'6285'}],financial_forecasts:[{value:16285}]};
+  for(const r of [business(other),broker(other),{ticker:'2645.TW',story:'啟碁 6285'}]){
+    for(const q of ['6285','啟碁','WNC','長榮','長榮航'])assert.equal(search(q,r),false,q);
+    assert.equal(search('2645',r),true);
+  }
+  assert.equal(search('2382',{ticker:'2382.HK',company:'舜宇光學科技'}),false);
+});
+test('Exact numeric values, years and ordinary words cannot identify stocks',()=>{
+  const r=sector({summary:['營收為 6285，目標價 6285 元，2027 年數字，另有 16285 和 6.6285。']});
+  for(const term of ['6285','啟碁','2027','5287'])assert.equal(search(term,r),false);
+  assert.equal(search('6285',business({report_type:'theme',visualizations:[{rows:[[16285,6285]]}]})),false);
+  assert.equal(search('長榮航',sector({summary:'長榮航太新增訂單'})),false);
+  assert.equal(search('6274',sector({summary:'UMC'})),false);
+  assert.equal(search('6274',sector({summary:'TUC'})),true);
+});
+test('Aliases find same issuer including named sections, shared tables and confirmed source coverage',()=>{
+  const cases=[broker({report_type:'company',ticker:'6285'}),business({report_type:'sector',summary:['啟碁訂單']}),
+    sector({financial_forecasts:[{scope:'啟碁',evidence:'啟碁 6285 TT'}]}),
+    sector({covered_tickers:['6285']}),sector({stock_views:[{ticker:'6285'}]}),
+    {ticker:'2330.TW;2454.TW',story:'WNC 出貨增加',is_multi_company:true},
+    {company:'論壇(產業主題場)',ticker:'2330.TW',story:'6285.TW 物料需求增加'}];
+  for(const r of cases)for(const q of ['6285','６２８５','6285.TW','啟碁','啟碁科技股份有限公司','WNC'])
+    assert.equal(search(q,r),true,q);
+  const pair={source_kind:'business',ticker:'3081、3105',company:'聯亞、穩懋',_business:{}};
+  assert.ok(search('聯亞',pair)&&search('3105',pair)&&!search('6285',pair));
+});
+test('Industry filter and normal keyword search remain usable',()=>{
+  const r=business({report_type:'sector',summary:['啟碁 低軌衛星']});
+  assert.equal(search('6285 低軌衛星',r,'產業報告'),true);
+  assert.equal(search('6285 伺服器',r),false);
+  assert.equal(search('低軌衛星',r,'券商報告'),true);
+  assert.equal(search('6285',business({report_type:'company',ticker:'6285'}),'產業報告'),false);
+});

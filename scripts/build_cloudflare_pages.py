@@ -77,6 +77,8 @@ def main():
             shutil.copy2(src, OUT / src.name)
     for name in BACKEND_ONLY:
         (OUT / name).unlink(missing_ok=True)
+    from report_coverage import index_public
+    index_public(ROOT / 'data', OUT / 'data', write)
     build_insider_note_pool(OUT / 'data/us_insider')
     # Byte splitting preserves the complete ledger (all fields, all history),
     # including future schema changes, without splitting UTF-8 incorrectly.

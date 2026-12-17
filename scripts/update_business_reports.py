@@ -373,6 +373,8 @@ def sync_texts(rows, files):
         documents[fid] = meta
         row.update(text_status=meta['status'], has_original_text=current and bool(record.get('full_text')),
                    text_characters=meta.get('characters', 0))
+    from report_coverage import index_business
+    index_business(rows, records, OUTPUT.parent)
     # Immutable content-addressed shards prevent partial publication from changing old text.
     shards, chunk, size = [], [], 0
     def flush():
@@ -472,7 +474,7 @@ def main():
         for row in rows:
             previous = old.get(row['id'], {})
             if previous.get('modified_time') == row.get('modified_time'):
-                for key in ('text_status', 'has_original_text', 'text_characters'):
+                for key in ('text_status', 'has_original_text', 'text_characters', 'industry_report', 'covered_tickers'):
                     if key in previous:
                         row[key] = previous[key]
 
@@ -484,8 +486,29 @@ def main():
     if text_error:
         raise SystemExit('PDF index updated; private text sync failed. Check Worker deployment and admin secret, then rerun.')
 
+def refresh_coverage():
+    """Recompute stock links for already-indexed documents, with no Drive writes or AI."""
+    from report_coverage import index_business
+    payload = json.loads(OUTPUT.read_text(encoding='utf-8'))
+    rows = payload['items']
+    _, records = load_text_cache()
+    if not records:
+        raise RuntimeError('No cached PDF documents available')
+    for row in rows:
+        if (row.get('source_fingerprint') and
+                records.get(row['id'], {}).get('source_fingerprint') == row['source_fingerprint']):
+            row.pop('industry_report', None)
+            row.pop('covered_tickers', None)
+    index_business(rows, records, OUTPUT.parent)
+    write_json(OUTPUT, payload)
+    print('BUSINESS_COVERAGE_INDEXED', sum(bool(r.get('covered_tickers')) for r in rows))
+
+
 if __name__ == '__main__':
-    main()
+    if os.environ.get('BUSINESS_COVERAGE_ONLY','').lower() == 'true':
+        refresh_coverage()
+    else:
+        main()
 
 
 

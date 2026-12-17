@@ -246,7 +246,7 @@ const marketOf = r => String(r.market || 'TW').toUpperCase();
 const originalType = r => clean(r.original_type).toLowerCase();
 function reportCategory(r) {
   if (marketOf(r) === 'US') return '美股';
-  if(r.source_kind==='business')return '券商報告';
+  if(r.source_kind==='business')return isIndustryReport(r) ? '產業報告' : '券商報告';
   if (r.source_kind === 'broker') {
     const type=clean(r._liveBroker?.report_type || r.report_type).toLowerCase();
     return ['sector','theme'].includes(type) || (!type && clean(r.category)==='產業研究')
@@ -350,6 +350,11 @@ function highlight(t) {
   const regex=new RegExp(patterns.join('|'),'gi');
   let result='',offset=0;
   for(const match of text.matchAll(regex)) {
+    if(/^\d{4,6}$/.test(match[0]) && companyNames.has(match[0])){
+      const left=text.slice(0,match.index).replace(/[\s(（]+$/,'');
+      const right=text.slice(match.index+match[0].length);
+      if(!left.endsWith(companyNames.get(match[0])) && !/^(?:\.TWO?|\s+TT)\b/i.test(right))continue;
+    }
     result+=esc(text.slice(offset,match.index))+`<mark class="rm-hit">${esc(match[0])}</mark>`;
     offset=match.index+match[0].length;
   }
@@ -358,34 +363,112 @@ function highlight(t) {
 const normalizeSearch = x => clean(x).normalize('NFKC').toLowerCase().replace(/臺/g,'台').trim();
 const companyAliases = new Map();
 const companyNames = new Map();
+// Only parse ticker fields here. A number in a price, date or revenue table
+// is never evidence that the report covers that issuer.
 function stockCodes(value) {
-  return [...normalizeSearch(value).matchAll(/(?:^|[^a-z0-9])(\d{4,6})(?:\.(?:tw|two)|\s+tt)?(?=$|[^a-z0-9])/g)].map(m=>m[1]);
+  const codes=normalizeSearch(value).split(/[、,;/|，；\n]+/).flatMap(part=>{
+    const match=part.trim().match(/^(\d{4,6})(?:\s*\.?\s*(?:two?|tt))?$/);
+    return match ? [match[1]] : [];
+  });
+  return [...new Set(codes)];
 }
 function registerCompany(code,name,aliases=[]) {
   if (!/^\d{4,6}$/.test(code)) return;
   if (name) companyNames.set(code,clean(name));
-  for (const alias of [code,code+'.TW',code+'.TWO',name,...aliases]) {
+  for (const alias of [code,code+'.TW',code+'.TWO',code+' TT',name,...aliases]) {
     const key=normalizeSearch(alias);if (!key) continue;
     if (!companyAliases.has(key)) companyAliases.set(key,new Set());
     companyAliases.get(key).add(code);
   }
 }
+function reportData(r) {return r._business?.ai || r._liveBroker || r;}
+function isIndustryReport(r) {
+  const type=normalizeSearch(reportData(r).report_type);
+  if(type==='company')return false;
+  return ['sector','theme','industry'].includes(type) ||
+    r.category==='產業研究' || r._business?.industry_report===true;
+}
+function isSharedReport(r) {
+  const b=reportData(r);
+  if(isIndustryReport(r) || r.is_multi_company || b.is_multi_company ||
+     ['multi','multi_company','composite'].includes(normalizeSearch(b.report_type)))return true;
+  if(b.report_type==='company')return false;
+  return stockCodes(b.ticker||r.ticker).length>1 ||
+    /產業主題場|產業論壇|產業展望|產業\(專家座談\)|多檔聚合|^\(產業\)/.test(normalizeSearch(r.company));
+}
+let coverageCache=new WeakMap();
+const mentionPatterns=new Map();
 function buildCompanyAliases(registry) {
-  companyAliases.clear();companyNames.clear();
-  for (const [code,entry] of Object.entries(registry||{})) registerCompany(code,entry.name,entry.aliases||[]);
+  companyAliases.clear();companyNames.clear();coverageCache=new WeakMap();mentionPatterns.clear();
+  for (const [code,entry] of Object.entries(registry||{})) {
+    const aliases=entry.aliases||[];
+    registerCompany(code,entry.name,[...aliases,...aliases.filter(a=>a.endsWith('股份有限公司')).map(a=>a.slice(0,-6))]);
+  }
   for (const r of rows) {
-    const codes=stockCodes(r.ticker);
-    if (codes.length===1 && !r.is_multi_company && !/多檔|[、;]/.test(clean(r.company))) {
-      registerCompany(codes[0],companyNames.get(codes[0])||r.company,[r.company]);
-    }
+    if(marketOf(r)!=='TW'||isSharedReport(r))continue;
+    const b=reportData(r), codes=stockCodes(b.ticker||r.ticker), name=clean(b.name||r.company);
+    if (codes.length===1 && name && !companyNames.has(codes[0]) && !/[、;；]/.test(name)) registerCompany(codes[0],name);
   }
 }
-function reportCompanies(r) {
-  const result=new Set(stockCodes(r.ticker));
-  for (const part of clean(r.company).split(/[、;；]/)) {
-    for (const code of companyAliases.get(normalizeSearch(part))||[]) result.add(code);
+// The same name can be an ordinary word, e.g. 數字 (5287), or a broker.
+// Require a structured issuer, full name or exchange-qualified ticker then.
+const ambiguousNames=new Set('數字 大量 世界 三星 統一 新產 新興 台南 互動 全新 精確 全國 中華 國產 冠軍 兆豐 永豐金 國泰金 巨大 新鋼 大成 合一 百一 資通 至上 第一 金融'.split(' '));
+function issuerPattern(code) {
+  if(mentionPatterns.has(code))return mentionPatterns.get(code);
+  const escape=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const patterns=['(?<![a-z0-9.,])'+code+'(?:\\.|[ \\t]+)(?:two?|tt)(?![a-z0-9])'];
+  for(const [name,ids] of companyAliases){
+    if(ids.size!==1 || !ids.has(code) || /^\d/.test(name) || ambiguousNames.has(name))continue;
+    if(/^[a-z]/.test(name)){
+      if(name.length>2)patterns.push('(?<![a-z0-9])'+escape(name)+'(?![a-z0-9])');
+    }else if(name.length>=2){
+      // Searching 長榮 or 長榮航 must not match 長榮航太.
+      const longer=[...companyNames].filter(([k,n])=>k!==code && normalizeSearch(n).startsWith(name))
+        .map(([,n])=>escape(normalizeSearch(n).slice(name.length))).filter(Boolean);
+      patterns.push(escape(name)+(longer.length?'(?!'+longer.join('|')+')':''));
+    }
   }
-  return result;
+  const pattern=new RegExp(patterns.join('|'));
+  mentionPatterns.set(code,pattern);
+  return pattern;
+}
+function coversCompany(r,code) {
+  if(!coverageCache.has(r))coverageCache.set(r,reportCompanies(r));
+  const {subjects,body}=coverageCache.get(r);
+  return subjects.has(code) || !!body && issuerPattern(code).test(body);
+}
+function reportCompanies(r) {
+  const b=reportData(r), shared=isSharedReport(r);
+  const ticker=clean(b.ticker||r.ticker);
+  const subjects=new Set(stockCodes(ticker));
+  let body='';
+  const name=clean(b.name||r.company);
+  // Never expand a single-stock report to its peers or customers.
+  function addName(name){
+    const ids=companyAliases.get(normalizeSearch(name));
+    if(ids?.size===1)subjects.add([...ids][0]);
+  }
+  if(!ticker || shared)name.split(/[、,;；]/).forEach(addName);
+  if(shared){
+    for(const code of r._business?.covered_tickers || b.covered_tickers || [])subjects.add(code);
+    const list=value=>Array.isArray(value)?value:[];
+    for(const entry of [...list(b.stock_views),...list(b.beneficiaries)]){
+      if(entry?.ticker)stockCodes(entry.ticker).forEach(code=>subjects.add(code));
+      else if(entry?.name)addName(entry.name);
+    }
+    body=normalizeSearch(searchValue([b.title,b.summary,b.story,b.full_text,b.full_text_2,b.full_text_3,
+      b.industry_sections,b.research_sections,b.detail,b.key_points,b.beneficiaries,b.stock_views,
+      b.recommendation_headlines,b.visualizations,list(b.financial_forecasts).map(f=>[f?.scope,f?.evidence])]));
+  }else if(!ticker && !subjects.size && r._business && !r._business.ai){
+    // A few older PDF filenames have an empty ticker because their ticker
+    // looks like a year, such as 華南投顧-2002-中鋼 or 中鋼(2002).
+    const title=normalizeSearch(r.title);
+    for(const [,code] of title.matchAll(/(?<!\d)(\d{4})(?!\d)/g)){
+      const company=normalizeSearch(companyNames.get(code));
+      if(company && title.includes(company))subjects.add(code);
+    }
+  }
+  return {subjects,body};
 }
 function searchTerms() {
   const q=normalizeSearch(query);
@@ -416,35 +499,34 @@ function topicText(r) {
 function matching(r) {
   if (!inCategory(r) || (selectedDay && r.date!==selectedDay)) return false;
   if (!query.trim()) return true;
-  if(r._business){const b=r._business;const hay=normalizeSearch([b.company,b.ticker,b.title,b.filename,b.broker,JSON.stringify(b.ai||{})].join(' '));return searchTerms().every(t=>hay.includes(t)||[...(companyAliases.get(t)||[])].some(code=>hay.includes(code)));}
-  const subjects=reportCompanies(r);
-  const metadata=topicText(r);
   return searchTerms().every(term=>{
-    const codes=companyAliases.get(term);
-    if(codes) {
-      if (marketOf(r)!=='TW') return false;
-      if ([...codes].some(code=>subjects.has(code))) return true;
-      // 產業報告可能在正文提及公司，但 ticker/company 僅記錄主題。
-      // 僅搜尋本篇實際摘要／內文，不將同業名單推論成涵蓋公司。
-      const body=normalizeSearch(reportSearchText(r)+' '+(topicBodies.get(r.id)||''));
-      return [...codes].some(code=>{
-        const aliases=[code,companyNames.get(code),term];
-        // TUC 是台燿的英文股票簡稱；不能誤認為 UMC（聯電）。
-        if(code==='6274') aliases.push('TUC','Taiwan Union Technology');
-        return aliases.filter(Boolean).some(alias=>{
-          const needle=normalizeSearch(alias);
-          if(!needle)return false;
-          if(/^[a-z0-9 .-]+$/.test(needle)) {
-            const escaped=needle.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-            return new RegExp('(^|[^a-z0-9])'+escaped+'(?=$|[^a-z0-9])','i').test(body);
-          }
-          return body.includes(needle);
-        });
-      });
+    if(isCompanyTerm(term)){
+      if(marketOf(r)!=='TW')return false;
+      const codes=companyAliases.get(term)||[term.split('.')[0]];
+      return [...codes].some(code=>coversCompany(r,code));
     }
-    if(/^\d{4,6}(?:\.(?:tw|two))?$/.test(term)) return subjects.has(term.split('.')[0]);
-    return metadata.includes(term);
+    if(r._business){
+      const b=r._business;
+      return normalizeSearch([b.company,b.ticker,b.title,b.filename,b.broker,searchValue(b.ai)].join(' ')).includes(term);
+    }
+    return topicText(r).includes(term);
   });
+}
+function appendCoverage(card,r) {
+  if(!query || !isSharedReport(r))return;
+  const matched=new Set();
+  for(const term of searchTerms()){
+    if(!isCompanyTerm(term))continue;
+    for(const code of companyAliases.get(term)||[term.split('.')[0]]){
+      if(coversCompany(r,code))matched.add([companyNames.get(code),code].filter(Boolean).join(' '));
+    }
+  }
+  if(!matched.size)return;
+  const note=document.createElement('div');
+  note.className='rm-coverage';
+  note.textContent=(isIndustryReport(r)?'產業報告':'多檔報告')+' · 涵蓋 '+[...matched].join('、');
+  const header=card.querySelector('.report-meta,.rm-sub');
+  if(header)header.after(note);else card.prepend(note);
 }
 function topicSnippet(r) {
   const terms=searchTerms().filter(t=>!isCompanyTerm(t));
@@ -500,7 +582,7 @@ function render(linkedBroker = null) {
     body.dataset.rendered='1';
     for (const m of group) {
       const card=document.createElement('article');card.className='rm-card report-v2-card';
-      if(m._business){window.MergedBusinessReports.renderCard(card,m._business);body.appendChild(card);continue;}
+      if(m._business){window.MergedBusinessReports.renderCard(card,m._business);appendCoverage(card,m);body.appendChild(card);continue;}
       const story=readableText(matchedSummary(m),m);
       const snippet=topicSnippet(m);
       const hitHTML=snippet?`<div class="rm-story"><strong>關鍵字相關內文</strong><br>${highlight(snippet)}</div>`:'';
@@ -524,10 +606,10 @@ function render(linkedBroker = null) {
           disclosure.addEventListener('toggle',draw);draw();
         }
         if(hitHTML)card.insertAdjacentHTML('beforeend',hitHTML);
-        attachReportSpeech(card,m);body.appendChild(card);continue;
+        appendCoverage(card,m);attachReportSpeech(card,m);body.appendChild(card);continue;
       }
       card.innerHTML=`<div class="rm-title">${highlight(heading(m))}</div><div class="rm-sub">${esc(m.date)} · ${highlight(m.source)} · <span class="rm-type">${esc(classify(m))}</span></div>${companyList(m)}<div class="rm-story">${highlight(story)}</div>${hitHTML}<button type="button" class="rm-open">閱讀全文 →</button>`;
-      card.querySelector('button').addEventListener('click',()=>openReader(m));attachReportSpeech(card,m);body.appendChild(card);
+      card.querySelector('button').addEventListener('click',()=>openReader(m));appendCoverage(card,m);attachReportSpeech(card,m);body.appendChild(card);
     }
     };
     if(details.open)fillGroup();
@@ -1382,6 +1464,7 @@ function compareReportDate(a,b) {
 function dateLabel(day) {
   return day.replaceAll('-','/')+(/^\d{4}-\d{2}$/.test(day)?'（日期未詳）':'');
 }
+let companyRegistry={};
 let businessMerged=false;
 let businessMergeTask=null;
 async function mergeBusiness(publish=true){
@@ -1392,7 +1475,7 @@ async function mergeBusiness(publish=true){
    await window.MergedBusinessReports.load();
    rows=rows.filter(r=>r.source_kind!=='business').concat(window.MergedBusinessReports.rows()).sort(compareReportDate);
    businessMerged=true;
-   if(publish&&loaded){render();drawCalendar();sync();}
+   if(publish&&loaded){buildCompanyAliases(companyRegistry);render();drawCalendar();sync();}
   }catch(e){console.warn('Business reports unavailable',e);if(publish&&loaded)meta.textContent+='｜部分 PDF 報告載入失敗';}
  })();
  try{await businessMergeTask;}finally{businessMergeTask=null;}
@@ -1454,10 +1537,11 @@ async function init(){
     } else {rows=idx;}
     rows=rows.map(r=>({...r,original_date:r.original_date||r.date,date:r.source_kind==='broker'&&!r._liveBroker?window.ReportDates.group(r):brokerDay(r.date)}));
     rows.sort(compareReportDate);
-    buildCompanyAliases(registry);
+    companyRegistry=registry;
     // Publish the initial list only after business metadata and analysis have joined.
     await businessLoad;
     await mergeBusiness(false);
+    buildCompanyAliases(companyRegistry);
     // Keep both notification formats. An old broker ID belongs to reports.json,
     // not to the research shard reader. Do not override an in-progress search.
     const params = new URLSearchParams(window.location.search);

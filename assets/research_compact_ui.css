@@ -27,6 +27,44 @@ html[data-theme="dark"] #reports{--research-rule:#414a55;--research-surface:#222
 #reports #researchMergedPanel .report-meta{gap:8px!important}
 #reports #researchMergedPanel .rm-sub,#reports #researchMergedPanel .report-broker{color:var(--research-muted)!important}
 #reports #researchMergedPanel .rm-open{box-shadow:none!important}
+
+/* Narrative tables in expanded industry reports and business PDFs. Keep
+   financial matrices and chart tables on their own numeric layouts. */
+#researchMergedPanel section > :is(.industry-table, .br-ai-scroll:not(.br-fin-scroll)) {
+  max-width:100%;
+  margin:12px 0;
+  overflow-x:auto;
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
+}
+#researchMergedPanel section > :is(.industry-table, .br-ai-scroll:not(.br-fin-scroll)) table {
+  width:100%;
+  min-width:0;
+  font-size:14px;
+  line-height:1.6;
+  font-variant-numeric:tabular-nums;
+}
+#researchMergedPanel section > :is(.industry-table, .br-ai-scroll:not(.br-fin-scroll)) :is(th, td) {
+  min-width:6em;
+  padding:9px 7px;
+  vertical-align:top;
+  font-size:inherit;
+  color:var(--research-text);
+  white-space:normal;
+  overflow-wrap:anywhere;
+  word-break:normal;
+  border:0;
+  border-bottom:1px solid var(--research-rule);
+}
+#researchMergedPanel section > :is(.industry-table, .br-ai-scroll:not(.br-fin-scroll)) :is(th, td):first-child {
+  min-width:4.25em;
+  font-weight:600;
+}
+#researchMergedPanel section > :is(.industry-table, .br-ai-scroll:not(.br-fin-scroll)) th {
+  background:var(--soft);
+  color:var(--research-text)!important;
+  font-weight:700;
+}
 #reports #usDailyNews .usn-metrics{gap:0!important;border-block:1px solid var(--research-rule)}
 #reports #usDailyNews .usn-metrics>div{border:0!important;border-radius:0!important;background:transparent!important;padding:10px!important}
 #reports #usDailyNews .usn-comparison{border:0!important;border-top:1px solid var(--research-rule)!important;border-radius:0!important;padding:10px 0!important}
@@ -64,3 +102,10 @@ html[data-theme="dark"] #rmReader .rm-ai-quote{background:#272e36!important}
 /* Fixed-size icon controls: never wrap or inherit oversized text spacing. */
 #reports #researchMergedPanel #rmClear,#reports #researchMergedPanel #usnClear{display:grid!important;place-items:center!important;height:40px!important;max-height:40px!important;line-height:1!important;white-space:nowrap!important;writing-mode:horizontal-tb!important;letter-spacing:0!important;overflow:hidden!important;box-sizing:border-box!important}
 #reports #researchMergedPanel #usnLatest{background:transparent!important;border-color:transparent!important}
+
+#reports #researchMergedPanel .rm-coverage {
+  margin:6px 0 10px;
+  font-size:13px;
+  font-weight:600;
+  color:var(--research-text);
+}
