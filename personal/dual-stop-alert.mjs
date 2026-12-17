@@ -1,3 +1,4 @@
+import {exchangeEvents,splitPosition,suspension} from './exchange-events.mjs';
 import {isTradingDay,nextTradingDay} from './calendar.mjs';
 const fmt=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
 const local=n=>fmt.format(new Date(n));
@@ -18,7 +19,8 @@ export function quoteFromMIS(row,day,now){
 // Dedicated 0050 trades exit on the rebound plan, outside stock-specific stop alerts.
 const legacyETF=p=>p.ticker==='0050'&&p.rebound===true;
 export function dualStop(position,q,{day}){
- if(legacyETF(position))return null;
+ if(legacyETF(position)||suspension(position.ticker,day))return null;
+ position=splitPosition(position,day);
  if(!q||q.ticker!==position.ticker||!valid(q.price)||!valid(q.reference)||!valid(position.entry_adjusted)||!Number.isSafeInteger(position.shares)||position.shares<=0||position.entry_date>day)return null;
  if(position.ticker==='00992A'&&position.rebound===true){
   const cost=position.entry_price;
@@ -30,7 +32,9 @@ export function dualStop(position,q,{day}){
  }
  // Previous verified closing mark must agree with today's exchange reference:
  // skip unresolved ex-dividend/split/reference changes rather than issue false alerts.
- if(position.entry_date!==day&&(!valid(position.mark)||Math.abs(position.mark-q.reference)>Math.max(.011,position.mark*.00001)))return null;
+ const split=exchangeEvents.find(e=>e.ticker===position.ticker&&e.resume===day&&
+  position.splitEffective===day&&position.mark===e.price/e.split);
+ if(position.entry_date!==day&&(!valid(position.mark)||Math.abs(position.mark-q.reference)>(split ? .251 : Math.max(.011,position.mark*.00001))))return null;
  const cost=position.entry_adjusted,holdReturn=(q.price/cost-1)*100,dayReturn=(q.price/q.reference-1)*100;
  if(q.price>cost*.85+1e-8||q.price>q.reference*.92+1e-8)return null;
  return {...q,cost,holdReturn,dayReturn,shares:position.shares};

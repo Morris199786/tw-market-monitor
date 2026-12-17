@@ -1,3 +1,4 @@
+import {sessionUnits,suspension} from './exchange-events.mjs';
 import {reboundTicker} from './costs.mjs';
 import {reboundTrigger} from './engine.mjs';
 import {effectiveFills} from './day-edit.mjs';
@@ -26,7 +27,24 @@ export function closeConfirmed(state,evidence,fills){
  const p=state.pending_close;
  if(!p||p.confirmed!==true||!evidence||evidence.session!==p.session)throw Error('missing confirmation or evidence');
  if(state.last_close&&(nextTradingDay(state.last_close)!==p.session||evidence.previousSession!==state.last_close))throw Error('missing historical close');
- const prepared=prepareCorporateClose(state,fills,evidence,p.terms);
+ // An exchange-announced suspension has no official daily trade. Carry the
+ // last verified valuation only for this account's confirmed close, without
+ // inserting a synthetic market quote or editing the original evidence.
+ state=sessionUnits(state,p.session);
+ const marks={};
+ for(const position of state.positions){
+  const ticker=position.ticker,event=suspension(ticker,p.session);
+  if(!event)continue;
+  if(evidence.quotes[ticker]||!(position.entry_date<event.from)||fills.some(f=>f.ticker===ticker))
+   throw Error('停牌期間資料不一致，請核對 '+ticker);
+  marks[ticker]={session:p.session,close:event.price,corporateAction:false,valuationAsOf:event.asOf};
+ }
+ const prepared=prepareCorporateClose(state,fills,{...evidence,quotes:{...evidence.quotes,...marks}},p.terms);
+ for(const position of prepared.account.positions){
+  const mark=marks[position.ticker];
+  if(mark)position.valuationAsOf=mark.valuationAsOf;
+  else delete position.valuationAsOf;
+ }
  const a=settleClose(prepared.account,p.session,prepared.quotes,{session:p.session,previousSession:state.last_close,complete:true,fillsReconciled:true,taiex:evidence.taiex,previousTaiex:evidence.previousTaiex});
  // Full exits are sticky even when a planned sale never filled or filled
  // only in part. A liquidity trim alone is not an exit.

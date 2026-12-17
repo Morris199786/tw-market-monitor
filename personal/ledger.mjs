@@ -1,3 +1,4 @@
+import {sessionUnits,suspension} from './exchange-events.mjs';
 import {costs,normalizeFill,reboundTicker} from './costs.mjs';
 import {checkReboundFill,checkExposure} from './rebound-fills.mjs';
 const positive=v=>typeof v==='number'&&Number.isFinite(v)&&v>0;
@@ -8,6 +9,8 @@ export function initial(mode,capital){
 }
 // Pure transition. Caller commits ledger row and account revision atomically.
 export function applyFill(account,fill,prior,replaying=false){
+ if(suspension(fill.ticker,fill.session))throw Error(fill.ticker+' 當日暫停交易，請核對成交日期。');
+ account=sessionUnits(account,fill.session);
  const priorFills=prior??(account.editDay?.events||[]).filter(x=>x.kind==='fill'&&!x.deleted).map(x=>x.fill);
  fill=normalizeFill(account,fill);
  const a=structuredClone(account),{ticker,side,shares,price,session}=fill;

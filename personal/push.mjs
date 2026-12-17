@@ -1,4 +1,4 @@
-import {flexMessage,marketLabel,reboundStatus,reboundOrder,quantityLabel,cashBudgetNote} from './flex.mjs';
+import {flexMessage,marketLabel,reboundStatus,reboundOrder,quantityLabel,cashBudgetNote,valuationNotice} from './flex.mjs';
 import {isTradingDay,nextTradingDay} from './calendar.mjs';
 import {plan} from './engine.mjs';
 import {withHeldQuotes} from './held-quotes.mjs';
@@ -25,7 +25,19 @@ export function checkedSignal(row,signal){
  return sig;
 }
 export async function referencePlan(db,state,row,{signal,saved}={}){
- if(!needsReview(state,row.session))return null;
+ if(saved&&state.invalidatedPlanThrough<row.execution_session&&saved.revision<(state.planInvalidationRevision||0))saved=null;
+ if(!needsReview(state,row.session)){
+  // An unexplained gap may be a feed error. It can support a labelled
+  // estimate only, never a newly frozen plan or an automatic settlement.
+  if(saved||!state.positions.length)return null;
+  const sig=checkedSignal(row,signal);
+  const universe=state.mode==='margin'&&sig.margin_stocks?sig.margin_stocks:sig.stocks;
+  if(!state.positions.some(p=>!p.rebound&&!universe[p.ticker]))return null;
+  const augmented=await withHeldQuotes(db,state,sig,{allowUnquoted:true});
+  const stocks=state.mode==='margin'&&augmented.margin_stocks?augmented.margin_stocks:augmented.stocks;
+  if(!state.positions.some(p=>stocks[p.ticker]?.valuationOnly?.reason==='unquoted'))return null;
+  return {...plan(state,augmented),referenceOnly:true,referenceNote:'部分持股缺少當日報價，僅供試算。請核對行情後再操作。'};
+ }
  // First trading day: fills against an already frozen plan are progress on
  // that plan, not evidence that the previous trading day was missed.
  if(saved&&!state.last_close&&!state.pending_close&&state.editDay?.session===row.execution_session&&
@@ -33,7 +45,7 @@ export async function referencePlan(db,state,row,{signal,saved}={}){
  const sig=checkedSignal(row,signal);
  if(state.last_close>row.session||state.pending_close?.session>row.session)
   throw Object.assign(Error('最新收盤策略尚未發布，請稍後更新。'),{status:409});
- const p=plan(state,await withHeldQuotes(db,state,sig));
+ const p=plan(state,await withHeldQuotes(db,state,sig,{allowUnquoted:true}));
  const status=state.pending_close?state.pending_close.session+' 已確認，待結算':row.session+' 尚未結算';
  const last=state.last_close?'（上次結算 '+state.last_close+'）':'';
  const referenceNote=status+last+'。依已登錄持股與現金試算，未登錄的成交未計入。請先核對帳務。';
@@ -59,7 +71,9 @@ export function message(a,p,session,url){
   '預估淨值 '+n(p.before.equity)+' 元',...(rows.length?rows:['今日無買賣']),
   cashBudgetNote(p),
   ...(!etfOrder?[r.note,held?.title,held?.note]:[]),
-  '預估剩餘現金 '+n(p.projected.cash)+' 元','依前一日收盤估算。請先核對賣出成交及可用資金，系統不自動下單。',url
+  ...valuationNotice(p),
+  '預估剩餘現金 '+n(p.projected.cash)+' 元',
+  (p.valuationHolds?.length?'':'依前一日收盤估算。')+'請先核對賣出成交及可用資金，系統不自動下單。',url
  ].filter(Boolean).join('\n');
 }
 

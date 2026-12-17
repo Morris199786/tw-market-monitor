@@ -14,6 +14,24 @@ export function cashBudgetNote(p){
  const skipped=(p.unallocated||[]).filter(o=>Number.isFinite(o.limit_price)&&o.budget<100*o.limit_price);
  return skipped.length?skipped.map(o=>o.ticker).join('、')+' 依限價不足 100 股，保留現金。':'';
 }
+// Keep stale marks separate from trade instructions and today's prices.
+export function valuationNotice(p){
+ const rows=p.valuationHolds||[];
+ if(!rows.length)return [];
+ const lines=rows.slice(0,5).map(h=>{
+  const name=h.name&&h.name!==h.ticker?' '+h.name:'';
+  const suspended=h.reason==='suspended',resuming=h.reason==='resuming';
+  const reason=suspended?'暫停交易':resuming?'復牌日':'尚無當日收盤價';
+  const resume=suspended&&h.resume?'預計 '+h.resume+' 復牌。':'';
+  const split=(suspended||resuming)&&h.split>1?'1 股換 '+h.split+' 股，請核對換股後股數。':'';
+  const adjusted=h.splitAdjusted===true;
+  const quantity=(adjusted?'換股後 ':split?'換股前 ':'')+money(h.shares)+' 股';
+  const basis=adjusted?'收盤價換算每股':'收盤價';
+  return h.ticker+name+' · '+reason+'\n'+quantity+'，依 '+h.asOf+' '+basis+' '+h.price+' 元暫估。'+resume+split;
+ });
+ if(rows.length>lines.length)lines.push('另有 '+(rows.length-lines.length)+' 檔，請開啟工具查看。');
+ return ['以下持股僅供估值，暫不提供買賣建議',...lines];
+}
 const t=(text,options={})=>({type:'text',text:String(text),size:'sm',color:C.white,wrap:true,...options});
 const box=(contents,options={})=>({type:'box',layout:'vertical',contents,spacing:'sm',...options});
 const panel=(contents,options={})=>box(contents,{backgroundColor:C.panel,cornerRadius:'12px',paddingAll:'12px',...options});
@@ -127,7 +145,7 @@ function section(rows,kind,label,color,a,p){
  if(!rows.length)return [];
  // Many manually entered positions can exceed the normal strategy's ten
  // holdings. Use fewer Flex components to stay under the 30 KB bubble limit.
- const compact=(p.orders?.length||0)+(p.holds?.length||0)>24;
+ const compact=(p.orders?.length||0)+(p.holds?.length||0)>(p.valuationHolds?.length?18:24);
  return [panel([
   row([
    t(label+(p.referenceOnly?'試算':'計畫'),{weight:'bold',color,flex:4}),
@@ -140,6 +158,7 @@ function section(rows,kind,label,color,a,p){
 function emptySummary(p){
  if(p.referenceOnly)return '試算無新增買賣，請先核對實際持股。';
  if(p.unresolved?.length)return '本次無新增買賣，持股待核對。';
+ if(p.valuationHolds?.length)return '本次無新增買賣。';
  if(p.holds?.length)return '本次續抱，無須交易。';
  return Array.isArray(p.holds)?'本次空手觀望。':'本次無新增買賣。';
 }
@@ -177,6 +196,7 @@ export function flexMessage(a,p,session,url,{test=false,correction=false}={}){
  ],{backgroundColor:C.bg,paddingAll:'16px',paddingBottom:'4px',spacing:'md'});
  const hasStockBuy=buys.some(o=>!reboundOrder(o));
  const budgetNote=cashBudgetNote(p);
+ const [valuationTitle,...valuationRows]=valuationNotice(p);
  const stockInstruction=p.model_version==='F-H2.5'?'個股採當日限價，未成交保留現金。':'個股按開盤價買入，金額依前收估算。';
  const totals=panel([
   pair('預估帳戶淨值','NT$ '+num(p.before.equity)),
@@ -193,6 +213,10 @@ export function flexMessage(a,p,session,url,{test=false,correction=false}={}){
  const body=box([
   ...(!orders.length?[t(emptySummary(p),{weight:'bold'})]:[]),
   ...(p.unresolved?.length?[t('持股待核對：'+p.unresolved.join('、'),{color:C.amber})]:[]),
+  ...(valuationTitle?[panel([
+   t(valuationTitle,{color:C.amber,weight:'bold'}),
+   ...valuationRows.map(line=>t(line))
+  ])]:[]),
   ...section(sells,'sell','賣出',C.sell,a,p),
   ...section(buys,'buy','買入',C.buy,a,p),
   ...(hasStockBuy?[t(stockInstruction,{size:'xs',color:C.muted})]:[]),
@@ -203,10 +227,10 @@ export function flexMessage(a,p,session,url,{test=false,correction=false}={}){
  ],{backgroundColor:C.bg,paddingAll:'14px',paddingBottom:'4px',spacing:'md'});
  const footer=box([
   {type:'button',style:'primary',color:C.button,height:'md',action:{type:'uri',label:p.referenceOnly?'查看試算與核對帳務':'查看完整交易計畫',uri:url}},
-  t('依 '+p.signal_date+' 收盤估算・非實際成交',{size:'xs',color:C.muted,align:'center'}),
+  t((valuationTitle?'訊號日 '+p.signal_date+'・部分持股採先前收盤價暫估':'依 '+p.signal_date+' 收盤估算')+'・非實際成交',{size:'xs',color:C.muted,align:'center'}),
   ...(test?[t('測試訊息・不建立成交或正式推播紀錄',{size:'xs',color:C.amber,align:'center'})]:[])
  ],{backgroundColor:C.bg,paddingAll:'16px'});
  const altText=(tag?'【'+tag+'】':'')+(p.referenceOnly?'【參考試算・待核對】':'')+session+'｜'+a.label+
-  '｜賣 '+count(sells)+' 買 '+count(buys)+(hasHolds?' 續抱 '+count(holds):'')+'｜FZ14 '+rebound.label+(etfOrder?'・'+(etfOrder.ticker||'0050')+' '+etfOrder.action:'');
+  '｜賣 '+count(sells)+' 買 '+count(buys)+(hasHolds?' 續抱 '+count(holds):'')+(valuationTitle?' 僅估值 '+p.valuationHolds.length:'')+'｜FZ14 '+rebound.label+(etfOrder?'・'+(etfOrder.ticker||'0050')+' '+etfOrder.action:'');
  return {type:'flex',altText,contents:{type:'bubble',size:'mega',header,body,footer}};
 }

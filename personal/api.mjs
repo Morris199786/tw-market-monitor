@@ -1,3 +1,4 @@
+import {sessionUnits} from './exchange-events.mjs';
 import {tradeInput} from './rebound-fills.mjs';
 import {referencePlan,checkedSignal} from './push.mjs';
 import {historyAccess,replayInputs} from './history-access.mjs';
@@ -31,7 +32,7 @@ async function auth(req,env){
 }
 async function body(req){const t=await req.text();if(t.length>32000)throw fail('request too large',413);try{return JSON.parse(t)}catch{throw fail('invalid JSON')}}
 async function own(db,id,owner){const a=await db.prepare('SELECT * FROM accounts WHERE id=? AND owner=?').bind(id,owner).first();if(!a)throw fail('account not found',404);return a}
-const unpack=a=>({id:a.id,label:a.label,mode:a.mode,tracking:a.tracking,enabled:!!a.enabled,archived:!!a.archived,pushSlot:a.push_both?'both':a.push_slot,revision:a.revision,state:JSON.parse(a.state),reportSession:reportingSession(taipeiClock())});
+const unpack=a=>({id:a.id,label:a.label,mode:a.mode,tracking:a.tracking,enabled:!!a.enabled,archived:!!a.archived,pushSlot:a.push_both?'both':a.push_slot,revision:a.revision,state:sessionUnits(JSON.parse(a.state),today()),reportSession:reportingSession(taipeiClock())});
 function today(){return new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
 // A close can be confirmed before the strategy feed arrives. Never advance
 // a plan or lock yesterday's orders while waiting for the matching signal.
@@ -317,7 +318,7 @@ export async function handle(req,env){
      const position=state.positions.find(p=>p.ticker===b.fill.ticker);
      b.fill=normalizeFill(state,tradeInput(b.fill,{position}));planId=null;
     }else if(b.fill.source==='manual_sell'){
-     if(b.fill.side!=='sell'||a.tracking!=='manual'||!state.positions.some(p=>p.ticker===b.fill.ticker&&p.shares>=b.fill.shares)||!Number.isSafeInteger(b.fill.shares)||b.fill.shares<=0)throw fail('自主賣出須為實際持股且不得超賣',409);
+     if(b.fill.side!=='sell'||a.tracking!=='manual'||!sessionUnits(state,session).positions.some(p=>p.ticker===b.fill.ticker&&p.shares>=b.fill.shares)||!Number.isSafeInteger(b.fill.shares)||b.fill.shares<=0)throw fail('自主賣出須為實際持股且不得超賣',409);
      const position=state.positions.find(p=>p.ticker===b.fill.ticker);
      b.fill=normalizeFill(state,tradeInput(b.fill,{position}));planId=null;
     }else{

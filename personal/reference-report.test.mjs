@@ -142,3 +142,46 @@ test('a historical correction supersedes an invalidated plan without replacing t
  assert.equal(cards.length,2);
  assert.deepEqual(sql.prepare('SELECT plan_id FROM delivery_slots ORDER BY slot').all().map(r=>r.plan_id),rows.map(r=>r.id));
 });
+
+test('6870 suspension allows both a pending evening report and a settled morning plan without trading the holding',async t=>{
+ const asOf='2026-12-16',session='2026-12-17',tradeDay='2026-12-18',ticker='6870';
+ const position={ticker,shares:200,entry_date:prior,entry_adjusted:500,mark:531,cost_basis:100000};
+ const state={...initial('cash',1000000),cash:900000,positions:[position],last_close:asOf,
+  pending_close:{session,confirmed:true,terms:[]}};
+ const {sql,cards,env}=fixture(t,state);
+ const signal={...sig,date:session,score_dates:[session]};
+ sql.prepare('INSERT INTO signals(session,execution_session,payload) VALUES(?,?,?)').run(session,tradeDay,JSON.stringify(signal));
+ const close=sql.prepare('INSERT INTO close_evidence(session,payload) VALUES(?,?)');
+ close.run(asOf,JSON.stringify({session:asOf,previousSession:'2026-12-15',quotes:{
+  [ticker]:{session:asOf,close:531,previousClose:530,reference:530,corporateAction:false}}}));
+ close.run(session,JSON.stringify({session,previousSession:asOf,quotes:{
+  '2330':{session,close:100,previousClose:99,reference:99,corporateAction:false}}}));
+ const night=Date.parse(session+'T23:00:00+08:00'),next=Date.parse(tradeDay+'T08:30:00+08:00');
+ Date.now.mock.mockImplementation(()=>night);
+ assert.deepEqual(await daily(env,'evening',night),sent);
+ assert.equal(sql.prepare('SELECT count(*) AS n FROM plans').get().n,0);
+ assert.equal(sql.prepare('SELECT status FROM reference_deliveries').get().status,'sent');
+ assert.equal(sql.prepare('SELECT state FROM accounts').get().state,JSON.stringify(state));
+
+ const settled={...state,last_close:session,revision:1};
+ delete settled.pending_close;
+ sql.prepare('UPDATE accounts SET state=?,revision=1').run(JSON.stringify(settled));
+ Date.now.mock.mockImplementation(()=>next);
+ assert.deepEqual(await daily(env,'morning',next),sent);
+ assert.deepEqual(await daily(env,'morning',next),skipped);
+ assert.equal(cards.length,2);
+ assert.match(cards[0].altText,/參考試算/);
+ assert.doesNotMatch(cards[1].altText,/參考試算/);
+ for(const card of cards){
+  const body=JSON.stringify(card.contents);
+  for(const text of [tradeDay,'2330',ticker,'暫停交易',asOf,'531','2026-12-28'])assert.ok(body.includes(text),text);
+ }
+ const frozen=JSON.parse(sql.prepare('SELECT payload FROM plans WHERE execution_session=?').get(tradeDay).payload);
+ assert.deepEqual(frozen.valuationHolds,[{ticker,name:'騰雲',shares:200,price:531,asOf,
+  reason:'suspended',resume:'2026-12-28',split:4}]);
+ assert.equal(frozen.before.stock,106200);
+ assert.deepEqual(frozen.orders.map(o=>o.ticker),['2330']);
+ assert.ok(!frozen.holds.some(h=>h.ticker===ticker));
+ assert.equal(sql.prepare('SELECT count(*) AS n FROM ledger').get().n,0);
+ assert.equal(sql.prepare('SELECT state FROM accounts').get().state,JSON.stringify(settled));
+});
