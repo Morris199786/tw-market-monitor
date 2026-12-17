@@ -1,6 +1,375 @@
 {
   "reports": [
     {
+      "date": "2026-12-17",
+      "session": "post",
+      "updated_at": "2026-12-17T00:10:07Z",
+      "coverage": {
+        "verified_events": 6,
+        "limitations": "今天台灣日期10篇上限，盤前尚未發布，本場6篇，剩4篇。美東12/16無BLS主要數據公布；Fed理事Bowman談話只讀到快訊，未讀到講稿原文，不收錄。美光FQ1 FY27財報（美東12/17盤後）與商務部長Lutnick參院出口管制聽證（美東12/17）尚未發生，未預填。富途自選股正常時段大漲、未單獨成篇：ICHR +18.5%（Oppenheimer升評至跑贏大盤、目標價由80降至50美元）、CBRS +17.1%（Susquehanna首評正向、目標價150美元）、CIEN +13.7%（Susquehanna首評正向、目標價350美元），漲幅不能全部歸因於評級；CRWV +14.4%（未找到個別消息；12/21起移出那指100）、AEHR +12.2%、MXL +12.0%、TTMI +12.0% 原因未核實；盤後無股票池成分漲跌達3%。SpaceX與博通合作自研AI晶片、谷歌資安模型等消息未讀到官方原文，不收錄。本場未逐檔查核108檔IR頁面。"
+      },
+      "events": [
+        {
+          "dedup_key": "2026-12-16-aapl-mu-lpddr5x-8p5b",
+          "tickers": [
+            "MU",
+            "AAPL"
+          ],
+          "companies": [
+            {
+              "ticker": "MU",
+              "name": "美光",
+              "role": "benefit",
+              "note": "蘋果85億美元直接採購承諾"
+            },
+            {
+              "ticker": "AAPL",
+              "name": "蘋果",
+              "role": "related",
+              "note": "記憶體供應在地化，成本未揭露"
+            }
+          ],
+          "sector": "記憶體／儲存",
+          "kind": "重大訂單",
+          "impact": "利多",
+          "title": "蘋果與美光簽約：約85億美元直接採購承諾，向維吉尼亞廠採購美國製LPDDR5X供自研5G數據機，2028年起量產",
+          "analysis": "蘋果美東12/16於官方新聞室公布與美光擴大合作。重要新增事實：蘋果承諾向美光直接採購約85億美元的LPDDR5X記憶體（1α製程），由美光維吉尼亞州Manassas廠生產，用於蘋果自研5G數據機晶片；公司稱這是美國首次量產LPDDR5X。時程：2028年開始生產，供貨延續到2030年以後。美光將再投入超過10億美元擴建Manassas，維吉尼亞累計投資超過35億美元，新增超過3,100個工作機會；美光並加入蘋果「美國製造計畫」（AMP，蘋果總承諾6,000億美元），美光在美國的整體投資承諾為超過2,500億美元。管理層說法：蘋果執行長John Ternus表示蘋果致力於「在美國建立端到端的晶片供應鏈」；美光執行長Sanjay Mehrotra稱此為「決定性的時刻」。新聞稿同時提到消費性記憶體供給仍然吃緊。股價（富途，12/16正常時段）：美光 MU +7.87%、蘋果 AAPL -0.34%；族群03（富途自選股中可取得報價的成分）中位數+10.35%，美光比族群弱約2.5個百分點，當天記憶體股普漲，美光漲幅不能全部歸因於這份合約。基本面影響（本站解讀）：85億美元是多年期採購承諾，2028年才開始出貨，屬於未來營收能見度，不是本季或本年度營收；以美光上季財測的單季營收規模來看，年化貢獻占比有限，意義在於長約鎖定價格與產能、以及美國產能的客戶背書。供應鏈影響（推論）：蘋果把數據機記憶體改向美國廠採購，對蘋果自研數據機的量產規劃是一個佐證；行動用DRAM的其他供應商在蘋果這部分份額可能被分走，但新聞稿未說明是否取代現有供應商，不推論為確定的轉單。風險與未確認事項：每年採購量、價格條款與是否含調價機制未揭露；2028年量產時程依賴擴廠進度；美光FQ1 FY27財報美東12/17盤後才公布，本篇不預填。",
+          "sources": [
+            {
+              "title": "Apple Newsroom｜美光與蘋果擴大美國製記憶體合作",
+              "url": "https://www.apple.com/newsroom/2026/12/micron-and-apple-expand-partnership-with-american-made-memory/"
+            },
+            {
+              "title": "9to5Mac｜蘋果5G數據機記憶體改由美光維吉尼亞廠供應",
+              "url": "https://9to5mac.com/2026/12/16/apple-5g-modem-memory-micron-virginia/"
+            }
+          ],
+          "charts": [
+            {
+              "type": "bar",
+              "orientation": "vertical",
+              "title": "蘋果與美光合作的已揭露金額",
+              "unit": "億美元",
+              "points": [
+                {
+                  "label": "蘋果直接採購承諾（約）",
+                  "value": 85
+                },
+                {
+                  "label": "Manassas新增擴產（下限）",
+                  "value": 10
+                },
+                {
+                  "label": "美光維吉尼亞累計投資（下限）",
+                  "value": 35
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-16-trump-xi-chip-cooperation",
+          "tickers": [
+            "NVDA",
+            "AMD",
+            "MU",
+            "QCOM"
+          ],
+          "companies": [
+            {
+              "ticker": "NVDA",
+              "name": "輝達",
+              "role": "related",
+              "note": "可能放寬出口，但傳暫停4款出貨"
+            },
+            {
+              "ticker": "AMD",
+              "name": "超微",
+              "role": "related",
+              "note": "對中出口政策方向未定"
+            },
+            {
+              "ticker": "MU",
+              "name": "美光",
+              "role": "related",
+              "note": "對中出口政策方向未定"
+            },
+            {
+              "ticker": "QCOM",
+              "name": "高通",
+              "role": "related",
+              "note": "中國營收占比高，政策未定"
+            }
+          ],
+          "sector": "AI 運算／AI 晶片",
+          "kind": "政策／貿易",
+          "impact": "觀察",
+          "title": "新華社：川習G20晚宴同意在晶片領域「互利合作」，川普表示願出口更多晶片；白宮未發布紀要、未點名晶片類型",
+          "analysis": "事件：美東12/15晚間川普與習近平在佛州Doral的G20場邊私人晚宴後，中國官方新華社12/16報導雙方「同意在晶片領域開展互利合作」，並稱川普表示美國願意向中國出口更多晶片（ABC、Benzinga轉述，ABC稱未能獨立證實）。截至本場執行時，白宮未發布會談紀要，也未說明涉及哪些晶片、是否包含AI加速器、是否需要新的出口許可。相反方向的訊息：Benzinga引述週二報導，輝達已暫停對中國出貨4款產品（L20、RTX Pro 5000、RTX Pro 6000D及一款未具名產品），並取消12月RTX Pro 5500的試出貨；國會跨黨派議員近期持續要求收緊出口許可（本站12/14盤前已報導參議員要求撤銷許可）。商務部長Lutnick已表示將於美東12/17出席參議院銀行委員會公開聽證（Benzinga 12/2報導），議題涉及輝達晶片出口管制，內容尚未發生，本篇不預填。股價（富途，12/16正常時段）：SOXX +6.57%、超微 AMD +9.30%、美光 MU +7.87%、高通 QCOM +7.69%、輝達 NVDA +3.41%；當天同時有蘋果與美光合約等其他消息，半導體上漲不能全部歸因於川習會。基本面影響（本站解讀）：目前只有中方單方面說法，沒有可執行的政策文件，對任何公司營收都不能當成確定利多；若最後放寬，受影響最大的是在中國有大量營收、受出口限制的AI晶片與通用晶片公司，但輝達自身暫停部分出貨顯示實際出貨仍受美方規定約束。供應鏈影響（推論）：政策方向不明時，客戶下單與庫存決策可能延後，短期以觀察為主。風險與未確認事項：新華社說法未獲美方證實；暫停出貨消息來自媒體轉述，輝達未公開回應；聽證會與國會立法可能朝收緊方向走。",
+          "sources": [
+            {
+              "title": "ABC News｜川普告訴習近平美國將出口晶片",
+              "url": "https://abcnews.com/Politics/trump-tells-xi-us-export-chips-china-chinese/story?id=138974735"
+            },
+            {
+              "title": "Benzinga｜川習G20同意晶片合作、輝達暫停部分對中出貨",
+              "url": "https://www.benzinga.com/markets/tech/26/12/64197712/trump-xi-agree-to-chip-cooperation-at-g20-as-us-signals-more-semiconductor-exports-to-china-says-chinese-state-media"
+            },
+            {
+              "title": "Benzinga（富途轉載）｜Lutnick同意12/17出席參院銀行委員會聽證",
+              "url": "https://news.futunn.com/post/1006346902"
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-16-samsung-texas-133b",
+          "tickers": [
+            "AMAT",
+            "LRCX",
+            "KLAC",
+            "ASML",
+            "005930.KS",
+            "TSM"
+          ],
+          "companies": [
+            {
+              "ticker": "AMAT",
+              "name": "應用材料",
+              "role": "benefit",
+              "note": "三座新廠設備需求（推論）"
+            },
+            {
+              "ticker": "LRCX",
+              "name": "科林研發",
+              "role": "benefit",
+              "note": "三座新廠設備需求（推論）"
+            },
+            {
+              "ticker": "KLAC",
+              "name": "科磊",
+              "role": "benefit",
+              "note": "三座新廠設備需求（推論）"
+            },
+            {
+              "ticker": "ASML",
+              "name": "艾司摩爾",
+              "role": "benefit",
+              "note": "2奈米以下需曝光設備（推論）"
+            },
+            {
+              "ticker": "TSM",
+              "name": "台積電ADR",
+              "role": "hurt",
+              "note": "美國先進製程代工競爭"
+            },
+            {
+              "ticker": "005930.KS",
+              "name": "三星電子",
+              "role": "related",
+              "note": "資本支出大增，回收期長"
+            }
+          ],
+          "sector": "半導體設備／測試",
+          "kind": "產能擴張",
+          "impact": "利多",
+          "title": "三星把美國德州投資承諾提高到最多1,330億美元：泰勒再建3座2奈米以下邏輯廠（750億美元），含HBM基底晶片與先進封裝",
+          "analysis": "事件：三星電子與美國商務部美東12/16（韓國時間12/17）宣布，三星在德州的投資承諾提高到最多1,330億美元。重要新增事實：原承諾為超過370億美元（泰勒與奧斯汀），新增960億美元，其中750億美元用於在泰勒興建3座新晶圓廠，生產2奈米及以下邏輯晶片，包含HBM基底晶片（base die），並設先進封裝；新增金額中其餘約210億美元（本站以960減750推算）用於其他專案與基礎設施，細項未揭露。時程：泰勒一廠已運轉，目標2027年量產；二廠興建中，目標2030年。管理層說法：三星DS部門負責人全永鉉與商務部長Lutnick均發表聲明，強調美國先進製造與AI晶片供應（Korea Times報導）。基本面影響（本站解讀）：這是投資承諾的「上限」，不是已簽約的設備訂單；三座新廠的設備採購時點與金額未公布，對設備商屬於中長期潛在需求。供應鏈影響（推論）：2奈米以下邏輯與HBM基底晶片需要先進曝光、蝕刻、沉積與量測檢測設備，應用材料 AMAT、科林研發 LRCX、科磊 KLAC、艾司摩爾 ASML可能間接受惠；台積電 TSM在美國先進製程代工的競爭會增加，但三星良率與客戶尚待證明，不推論為客戶轉單。股價（富途，12/16正常時段）：AMAT +5.09%、LRCX +7.94%、KLAC +6.18%、ASML +4.52%、TSM +5.04%，族群06（富途自選股中可取得報價的成分）中位數+6.36%，設備股當天未明顯強於族群，漲幅不能歸因於此事件。風險與未確認事項：投資以「最多」計，可能依需求與補貼調整；3座新廠興建時程未公布；三星先進製程客戶名單未揭露。",
+          "sources": [
+            {
+              "title": "Korea Times｜三星德州再建3座廠，投資增至1,330億美元",
+              "url": "https://koreatimes.co.kr/business/companies/20261217/samsung-to-add-3-more-fabs-in-texas-investment-increases-to-133-bil"
+            },
+            {
+              "title": "富途快訊（CNBC）｜三星德州投資增至最多1,330億美元",
+              "url": "https://news.futunn.com/flash/1007565781"
+            }
+          ],
+          "charts": [
+            {
+              "type": "bar",
+              "orientation": "vertical",
+              "title": "三星德州投資承諾：原承諾、新增與合計",
+              "unit": "億美元",
+              "points": [
+                {
+                  "label": "原承諾（下限）",
+                  "value": 370
+                },
+                {
+                  "label": "新增：泰勒3座新廠",
+                  "value": 750
+                },
+                {
+                  "label": "新增：其他（推算）",
+                  "value": 210
+                },
+                {
+                  "label": "合計（上限）",
+                  "value": 1330
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-16-gev-dividend-double",
+          "tickers": [
+            "GEV"
+          ],
+          "companies": [
+            {
+              "ticker": "GEV",
+              "name": "GE Vernova",
+              "role": "benefit",
+              "note": "季配息翻倍至1美元"
+            }
+          ],
+          "sector": "電力／儲能／資料中心能源",
+          "kind": "股利／資本配置",
+          "impact": "利多",
+          "title": "GE Vernova季配息從0.50美元翻倍到1.00美元，執行長Strazik明年1月1日兼任董事長；股價漲8.6%、強於族群約5.6個百分點",
+          "analysis": "事件：GE Vernova美東12/15收盤後公布兩項公司決議（Dow Jones、MT Newswires轉述），12/16為公布後第一個交易日。重要新增事實：季度股利由每股0.50美元提高到1.00美元，2027年2月9日發放，股權登記日2027年1月12日；執行長Scott Strazik自2027年1月1日起兼任董事長，接替Steve Angel，Angel改任首席獨立董事。Barron's引述Strazik聲明：公司進入第四季時現金約170億美元，本季以來流通股數已減少超過2%；Barron's並提到公司正執行200億美元的庫藏股，股價約為未來12個月預估本益比27倍，週三前股價距52週高點（近1,200美元）約低40%。股價（富途，12/16正常時段）：GE Vernova GEV +8.63%；族群13（富途自選股中可取得報價的成分）中位數+3.05%，強約5.6個百分點。Barron's將漲幅連結到配息與資本回饋，但當天大盤與AI相關股普漲，漲幅不能全部歸因於配息。基本面影響（本站解讀）：配息翻倍後年化股利為4美元，以現金部位與自由現金流看負擔不大，代表管理層對燃氣渦輪與電網訂單的現金流有信心；配息屬於資本配置訊號，不改變營收預估。供應鏈影響：本事件不涉及訂單或產能，無直接供應鏈影響。風險與未確認事項：200億美元回購的期間與執行進度未讀到公司原文；Barron's的現金與股數數字依媒體轉述；董事長與執行長合一會減少董事會制衡，部分機構投資人可能有疑慮。",
+          "sources": [
+            {
+              "title": "Dow Jones（富途轉載）｜GE Vernova季配息提高至1美元",
+              "url": "https://news.futunn.com/post/1007465463"
+            },
+            {
+              "title": "MT Newswires（富途轉載）｜更正：Strazik將兼任董事長",
+              "url": "https://news.futunn.com/post/1007522868"
+            },
+            {
+              "title": "Barron's（富途轉載）｜GE Vernova配息翻倍後股價大漲",
+              "url": "https://news.futunn.com/post/1007561257"
+            }
+          ],
+          "charts": [
+            {
+              "type": "bar",
+              "orientation": "vertical",
+              "title": "GE Vernova季度股利：調整前後",
+              "unit": "美元／股",
+              "points": [
+                {
+                  "label": "調整前",
+                  "value": 0.5
+                },
+                {
+                  "label": "調整後",
+                  "value": 1.0
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-16-rklb-fcc-iridium",
+          "tickers": [
+            "RKLB",
+            "IRDM"
+          ],
+          "companies": [
+            {
+              "ticker": "IRDM",
+              "name": "銥星通訊",
+              "role": "benefit",
+              "note": "監管核准齊備，即將交割"
+            },
+            {
+              "ticker": "RKLB",
+              "name": "Rocket Lab",
+              "role": "related",
+              "note": "取得星系但股本稀釋疑慮"
+            }
+          ],
+          "sector": "太空／國防／無人系統",
+          "kind": "併購",
+          "impact": "觀察",
+          "title": "Rocket Lab收購銥星通訊取得FCC核准、監管程序全部完成，預計12/17交割；股價收跌5.7%、弱於族群約5.2個百分點",
+          "analysis": "事件：Rocket Lab美東12/15以8-K附件新聞稿公布，美國聯邦通訊委員會（FCC）已核准其收購銥星通訊（IRDM），收購案所需監管核准全部取得，預計於12/17前後完成交割（SEC原文）。交易條件：每股銥星股票換27美元現金，加上依換股比率（設有上下限）計算的Rocket Lab股票，名目價值每股54美元（9/24雙方新聞稿）；Benzinga稱企業價值約80億美元。股價（富途，12/16正常時段）：Rocket Lab RKLB收跌5.66%，盤中一度跌約11%；族群15（富途自選股中可取得報價的成分）中位數約-0.4%，弱約5.2個百分點。Barron's指出當天沒有降評或財報利空，並提到這是現金加股票交易、股價下跌時要發行更多股票；這是媒體的歸因，公司未評論股價。基本面影響（本站解讀）：交割後Rocket Lab從發射與衛星製造延伸到擁有營運中的低軌通訊星系與經常性服務營收，營收結構會明顯改變；但以股票支付一半對價，會增加流通股數，短期每股數字可能被稀釋，實際影響要看交割後公布的合併財務。供應鏈影響（推論）：銥星後續的衛星替換與新服務若由Rocket Lab自製，屬於集團內部訂單，對外部衛星製造供應商可能是減少訂單的因素，但公司未說明。風險與未確認事項：交割完成要以公司正式公告為準；新發行股數與交割後財測未讀到；Viasat 5.91億美元、160個衛星平台的訂單本站12/14盤前已報導，不重複計入。",
+          "sources": [
+            {
+              "title": "SEC｜Rocket Lab 8-K附件99.1（FCC核准收購銥星）",
+              "url": "https://www.sec.gov/Archives/edgar/data/0001819994/000175392626002424/g086076_ex99-1.htm"
+            },
+            {
+              "title": "Benzinga（富途轉載）｜Rocket Lab取得FCC核准",
+              "url": "https://news.futunn.com/post/1007576085"
+            },
+            {
+              "title": "Barron's（富途轉載）｜Rocket Lab股價下跌原因",
+              "url": "https://news.futunn.com/post/1007573487"
+            },
+            {
+              "title": "道瓊斯（富途轉載）｜9/24銥星股東通過併購案（交易條件）",
+              "url": "https://news.futunn.com/post/1000190541"
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-16-anthropic-17b-nvda-financing",
+          "tickers": [
+            "NVDA",
+            "ANT",
+            "GS",
+            "APO",
+            "BX"
+          ],
+          "companies": [
+            {
+              "ticker": "NVDA",
+              "name": "輝達",
+              "role": "benefit",
+              "note": "潛在GPU採購資金，但擔殘值"
+            },
+            {
+              "ticker": "ANT",
+              "name": "Anthropic",
+              "role": "related",
+              "note": "以債務融資取得算力"
+            },
+            {
+              "ticker": "GS",
+              "name": "高盛",
+              "role": "related",
+              "note": "安排融資，承擔信用風險"
+            },
+            {
+              "ticker": "APO",
+              "name": "阿波羅",
+              "role": "related",
+              "note": "安排融資，承擔信用風險"
+            },
+            {
+              "ticker": "BX",
+              "name": "黑石",
+              "role": "related",
+              "note": "安排融資，承擔信用風險"
+            }
+          ],
+          "sector": "AI 運算／AI 晶片",
+          "kind": "融資／資本支出",
+          "impact": "觀察",
+          "title": "Bloomberg：Anthropic洽談約170億美元債務融資購買輝達晶片，高盛、阿波羅、黑石安排；屬輝達5,000億美元融資框架首例，仍在初期",
+          "analysis": "事件：Bloomberg美東12/16報導（華爾街見聞、MT Newswires轉述，本站未讀到Bloomberg原文），Anthropic正洽談約170億美元的債務融資，用來購買輝達晶片，由高盛、阿波羅與黑石安排。重要新增事實：談判仍在初期，規模與結構可能改變；若完成，將是輝達與六家資產管理公司建立的5,000億美元融資框架下的第一筆交易，該框架中輝達提供最多25%的殘值支持。另據The Information，阿波羅與高盛正為輝達這個融資框架研究分層結構：低風險層以GPU作擔保，中間層用輝達的擔保，風險最高的一層無擔保；報導未說明是否用於本案。背景：Anthropic 10月已從美銀、黑石、花旗、摩根士丹利取得630億美元融資，用於購買博通晶片；輝達在Anthropic上市的私募配售中投入約100億美元；Anthropic揭露的各項承諾合計約8,954億美元。基本面影響（本站解讀）：融資若完成，代表Anthropic有資金向輝達採購GPU，是潛在訂單而不是確定營收；輝達提供殘值支持，等於承擔部分GPU跌價風險，屬於或有負債，要看合約如何揭露。供應鏈影響（推論）：GPU以債務融資購買的模式擴大，會讓AI資本支出更依賴信用市場，利率上升時成本與續借風險增加。股價（富途，12/16正常時段）：輝達 NVDA +3.41%、Anthropic ANT +1.69%，當天不能歸因於此報導。風險與未確認事項：消息來自匿名人士，Anthropic、高盛、阿波羅、黑石拒絕置評，輝達未回應；融資金額、利率、期限與採購晶片數量未知；輝達殘值支持的會計處理未揭露。",
+          "sources": [
+            {
+              "title": "華爾街見聞（富途）｜Anthropic洽談170億美元融資購買輝達晶片",
+              "url": "https://news.futunn.com/post/1007579828"
+            },
+            {
+              "title": "環球市場播報（富途）｜The Information：阿波羅與高盛設計分層融資結構",
+              "url": "https://news.futunn.com/post/1007594521"
+            },
+            {
+              "title": "MT Newswires（富途轉載）｜彭博：Anthropic洽談170億美元債務融資",
+              "url": "https://news.futunn.com/post/1007571064"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "date": "2026-12-16",
       "session": "pre",
       "updated_at": "2026-12-16T13:51:35Z",
@@ -4667,6 +5036,12 @@
     "2026-12-16-stm-aws-inp-laser-lta",
     "2026-12-16-us-retail-sales-nov",
     "2026-12-16-ms-mu-hbm-reprice",
-    "2026-12-16-gs-tsm-target-700"
+    "2026-12-16-gs-tsm-target-700",
+    "2026-12-16-aapl-mu-lpddr5x-8p5b",
+    "2026-12-16-trump-xi-chip-cooperation",
+    "2026-12-16-samsung-texas-133b",
+    "2026-12-16-gev-dividend-double",
+    "2026-12-16-rklb-fcc-iridium",
+    "2026-12-16-anthropic-17b-nvda-financing"
   ]
 }
