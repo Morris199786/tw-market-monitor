@@ -11,7 +11,8 @@
 html {scroll-padding:14px 0 calc(90px + env(safe-area-inset-bottom));background:var(--bg)}
 body {margin:0;color:var(--text);font:15px/1.55 system-ui,"PingFang TC","Microsoft JhengHei",sans-serif;
  font-variant-numeric:tabular-nums;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}
-main {max-width:900px;margin:auto;padding:calc(10px + env(safe-area-inset-top)) var(--pad) calc(96px + env(safe-area-inset-bottom))}
+main {max-width:900px;margin:auto;padding:calc(10px + env(safe-area-inset-top)) max(var(--pad),env(safe-area-inset-right))
+ calc(96px + env(safe-area-inset-bottom)) max(var(--pad),env(safe-area-inset-left))}
 h1,h2,h3,p {margin:0}
 h1 {font-size:20px;letter-spacing:.02em}
 h2 {font-size:18px;line-height:1.4;margin:18px 0 10px}
@@ -27,11 +28,11 @@ label,.quantity-field {display:block;font-size:14px;color:var(--muted)}
 label>input:not([type=checkbox]),label>select,textarea,.quantity-field>div {margin-top:5px}
 input[type=checkbox],input[type=range] {accent-color:var(--action);cursor:pointer}
 button,summary {cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-button {background:#1b304a;color:#bedcff;font-weight:630;font-size:14px;min-height:44px;line-height:1.4}
+button {-webkit-appearance:none;appearance:none;text-align:center;background:#1b304a;color:#bedcff;font-weight:630;font-size:14px;min-height:44px;line-height:1.4}
 button:enabled:active {filter:brightness(1.28)}
 :disabled {cursor:default;opacity:.57}
 :focus-visible {outline:2px solid var(--blue);outline-offset:2px}
-button svg,.ledger-search svg,.brand svg {width:21px;height:21px;stroke:currentColor;stroke-width:1.8;
+button svg,.ledger-search svg,.brand svg {width:22px;height:22px;stroke:currentColor;stroke-width:1.8;
  stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none;vertical-align:middle}
 [hidden],.hidden,.notice:empty,p:empty,small:empty {display:none!important}
 .side-buy,.gain {color:var(--up)}
@@ -64,17 +65,23 @@ form>label+label,form>button,#settleform button,#historypreview button,.report-b
 
 /* Header, account and primary navigation */
 .topline {margin-bottom:10px}
-.brand,.brand-mark,.quick-actions button,#refresh,#settingsopen {display:flex;align-items:center;justify-content:center;gap:10px}
+.brand,.brand-mark,.quick-actions button {display:flex;align-items:center;justify-content:center;gap:10px}
 .brand-mark {width:34px;height:34px;border-radius:11px;background:linear-gradient(145deg,#91d7ff,#589af8);color:#081e39}
 .brand-mark svg {stroke-width:2.2;width:24px;height:24px}
+#settingsopen,#refresh,.ledger-actions button,.order-reason-icon,#ledgerclear {
+ display:grid;place-items:center;flex:none;padding:0;line-height:1}
 #settingsopen,#refresh {width:46px;height:46px;border-color:var(--edge);background:var(--panel);color:var(--muted)}
-#settingsopen {background:transparent;border:0}
+#settingsopen {background:transparent;color:#c1d3ea}
+#settingsopen[aria-expanded=false] {border-color:transparent}
 #settingsopen[aria-expanded=true] {background:#1d3654;color:var(--blue)}
-.accountbar {display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin-bottom:16px}
-#accounts {margin:0;background:var(--panel);border-color:var(--edge);font-weight:560}
+.accountbar {display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:8px;align-items:center;margin-bottom:16px}
+#accounts {height:46px;margin:0;min-width:0;background-color:var(--panel);border-color:var(--edge);font-weight:560}
+select {text-overflow:ellipsis;-webkit-appearance:none;appearance:none;padding-right:32px;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m5 8 5 5 5-5' stroke='%23bedcff' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+ background-repeat:no-repeat;background-size:18px 18px;background-position:right 9px center}
 #nav {position:fixed;z-index:10;bottom:0;inset-inline:0;display:grid;grid-template-columns:repeat(5,1fr);
  border-top:1px solid var(--line);background:#0e1929;box-shadow:0 -6px 22px #050b1733;
- padding:6px 6px calc(6px + env(safe-area-inset-bottom));gap:3px}
+ padding:6px max(6px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));gap:3px}
 #nav button {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;border:0;
  background:transparent;color:var(--muted);padding:6px 0;min-height:54px;font-weight:500}
 #nav button.active {background:#1c3654;color:#a6d3ff;font-weight:700}
@@ -141,7 +148,7 @@ form>label+label,form>button,#settleform button,#historypreview button,.report-b
 
 /* Reports, backfill, review and trade history */
 .report-head {gap:6px}
-.report-head button,.inventory-toolbar button {padding-inline:9px}
+.report-head button,.inventory-toolbar button {padding-inline:9px;white-space:nowrap}
 #gapnotice:not(:empty),#ledgernotice:not(:empty) {display:flex;flex-wrap:wrap;gap:8px}
 :is(#gapnotice,#ledgernotice)>:not(button) {width:100%;margin:0}
 :is(#gapnotice,#ledgernotice) button {flex:1 1 auto;width:auto}
@@ -192,8 +199,9 @@ form>label+label,form>button,#settleform button,#historypreview button,.report-b
 .ledger-card details:not([open]) {margin-bottom:-8px}
 
 /* Positions */
-.inventory-toolbar {display:flex;gap:6px;align-items:center}
-#holdsort {width:auto;background:var(--panel);font-size:15px;padding-inline:8px}
+.inventory-toolbar {display:flex;gap:6px;align-items:stretch}
+#holdsort {width:auto;background-color:var(--panel);font-size:16px;padding-left:9px}
+.inventory-toolbar button {min-height:46px}
 .inventory-summary {display:grid;grid-template-columns:min(29vw,130px) 1fr;gap:var(--pad);align-items:center}
 .inventory-ring,.inventory-ring-center {display:grid;place-content:center;justify-items:center;aspect-ratio:1;border-radius:50%}
 .inventory-ring {padding:8px;display:flex}
@@ -208,14 +216,16 @@ form>label+label,form>button,#settleform button,#historypreview button,.report-b
 .inventory-legend>span,.perf-legend>span {display:flex;align-items:center;gap:5px}
 .inventory-legend i,.perf-legend i {background:currentColor;width:9px;height:9px;border-radius:50%}
 .inventory-list {padding:0}
-.inventory-columns {display:grid;grid-template-columns:1.08fr .92fr 1fr 1.2fr;gap:5px;padding:12px;align-items:center;
+.inventory-columns {display:grid;grid-template-columns:minmax(calc(5em + 13px),1.17fr) .84fr 1fr 1.24fr;gap:5px;padding:12px;align-items:center;
  font-size:14px;color:var(--text);font-weight:500;text-align:right}
 .inventory-columns>div:first-child {text-align:left}
 .inventory-columns small {display:block;font-size:12px}
 .inventory-header {font-size:13px;color:var(--muted);padding-block:8px}
 .inventory-row {border-top:1px solid var(--line)}
-.inventory-name:after {content:"⌄";color:var(--blue);margin-left:4px;position:absolute}
-.inventory-row[open] .inventory-name:after {content:"⌃"}
+.inventory-name {position:relative;display:inline-block;padding-right:12px;text-wrap:balance}
+.inventory-name::after {content:"";position:absolute;right:1px;top:calc(50% - 4px);width:5px;height:5px;
+ border:solid var(--blue);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.inventory-row[open] .inventory-name::after {transform:rotate(225deg);top:calc(50% - 1px)}
 .inventory-details {padding:var(--pad);background:var(--inset)}
 .inventory-details b {font-size:15px}
 
@@ -224,8 +234,8 @@ form>label+label,form>button,#settleform button,#historypreview button,.report-b
 .perf-comparison strong {display:block;font-size:clamp(16px,4.7vw,24px)}
 .perf-legend i {width:16px;border-radius:2px;height:3px}
 .perf-chart-tools {display:flex;align-items:center;gap:5px;margin-top:10px}
-.perf-chart-tools button {width:auto;min-width:44px}
-.perf-range {flex:auto;font-size:12px}
+.perf-chart-tools button {flex:none;width:auto;min-width:44px;white-space:nowrap;padding-inline:9px}
+.perf-range {flex:1;font-size:12px}
 .perf-interactive svg {display:block;touch-action:pan-y;user-select:none;max-width:560px;margin:auto}
 .perf-chart-detail {padding:10px 12px;border-radius:10px;background:var(--inset);color:var(--text)}
 .perf-selected-values {justify-content:space-between;font-size:14px;font-weight:600}
@@ -245,14 +255,18 @@ th:first-child {z-index:3}
 #settings:not([open]),#accountpanel:has(#settings[open])>:is(#summary,#overviewplan,#overviewactions),
 #accountpanel:has(#settings[open])~.view {display:none}
 #settings>summary {font-size:19px;color:var(--text);margin:0 0 10px}
-#settings>summary::after {content:"關閉";font-size:14px;width:auto;height:auto;transform:none;border:0;color:var(--blue)}
-#settings label:has(input[type=checkbox]) {display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;
- gap:10px;min-height:50px;color:var(--text);font-size:15px;cursor:pointer}
-#settings input[type=checkbox] {appearance:none;flex:none;min-height:0;height:26px;width:46px;
- border-radius:20px;background:var(--line);padding:3px;border:none}
-#settings input[type=checkbox]::before {content:"";display:block;background:white;width:20px;height:20px;border-radius:50%}
-#settings input[type=checkbox]:checked {background:#307ed3}
-#settings input[type=checkbox]:checked::before {transform:translateX(20px)}
+#settings>summary::after {content:"關閉";font-size:14px;width:auto;height:auto;transform:none;border:0;color:var(--blue);margin:0}
+#notificationoptions {padding:0;margin:0;border:0;min-inline-size:0}
+.switch-row {display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:12px;align-items:center;
+ min-height:50px;padding:5px 0;color:var(--text);font-size:15px;cursor:pointer}
+/* Paint the thumb on the native checkbox. WebKit need not size a pseudo-element inside a form control. */
+.switch-row input[type=checkbox] {
+ -webkit-appearance:none;appearance:none;box-sizing:border-box;width:46px;height:26px;min-height:26px;
+ padding:0;margin:0;border:0;border-radius:14px;background-color:#476079;
+ background-image:radial-gradient(circle,#fff 67%,transparent 72%);background-size:20px 20px;
+ background-repeat:no-repeat;background-position:3px center}
+.switch-row input:checked {background-color:#307ed3;background-position:right 3px center}
+#costform .grid,#fillcost .grid,#historyform details .grid {align-items:end}
 #settings .slots {padding:10px 0 0;border-top:1px solid var(--line);margin-top:5px}
 #settings .slots label {min-height:44px}
 #settings .setting-card h3 {margin-bottom:4px}
@@ -261,6 +275,25 @@ th:first-child {z-index:3}
 #manageout .quick-actions {grid-template-columns:1fr 1fr}
 #manageout .quick-actions button {background:var(--inset);border-color:var(--line)}
 #manageout .quick-actions button:first-child {color:var(--blue)}
+#manageout .quick-actions button:last-child {color:var(--up);background:#332530;border-color:#573440}
+#manageout .quick-actions button {min-height:46px;font-size:14px}
+#manageout .account-name {display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:17px}
+.current-account {flex:none;padding:2px 8px;border-radius:7px;background:#1c3955;color:#a6d3ff}
+#manageout .order>p {font-size:14px;color:var(--muted);margin-bottom:0}
+#manage {max-width:680px;margin-inline:auto}
+body:has(#removeaccount[open]) {overflow:hidden}
+#removeaccount {width:min(390px,calc(100% - 32px));max-width:none;max-height:calc(100% - 40px);overflow-y:auto;
+ margin:auto;border:1px solid var(--line);border-radius:20px;padding:20px;background:var(--panel);color:var(--text)}
+#removeaccount::backdrop {background:#030b17ca}
+#removeaccount h2 {font-size:20px}
+#removetarget {padding:12px;margin:14px 0;background:var(--inset);border-radius:12px}
+#removetarget strong,#removetarget small {display:block}
+#removetarget small {margin-top:4px}
+#removewarning {font-size:15px}
+#removeaccount .dialog-actions {display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.dialog-actions button {padding-inline:4px;min-height:48px;font-size:15px}
+#confirmdelete {background:#ffa1a6;color:#420d1a;border-color:transparent}
+#removeerror {color:var(--amber);font-size:14px}
 #app.no-account :is(.accountbar,#nav,#settings .setting-card:not(:last-child),#profilesettings,#costsettings) {display:none}
 #app.no-account #settings .account-tools {grid-template-columns:1fr}
 #app.no-account #settings [data-jump=new] {display:none}
@@ -276,6 +309,8 @@ th:first-child {z-index:3}
 @media(max-width:374px) {
  :root {--gap:9px}
  .report-head button,.inventory-toolbar button {font-size:13px;padding-inline:7px}
+ #holdsort {padding-right:25px;background-position:right 4px center}
+ .inventory-toolbar {gap:5px}
  .report-head h2,.holding-tools h2 {font-size:16px}
  .trend {display:none}
  .metric b:not(.hero b) {font-size:16px}
@@ -286,7 +321,8 @@ th:first-child {z-index:3}
  .order-top {font-size:15px}
  .order-name-info {gap:0}
  .plan-counts>* {gap:4px;font-size:13px}
- .perf-range {font-size:11px}
+ .perf-chart-tools {display:grid;grid-template-columns:1fr 1fr 1.3fr}
+ .perf-range {grid-column:1/-1;text-align:center;margin-bottom:3px}
 }
 @media(min-width:640px) {
  html {scroll-padding:92px 0 24px}
@@ -313,14 +349,17 @@ th:first-child {z-index:3}
 <div class="brand"><span class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9m5 10v-5m5 5v-8m5 8V7M3 6l6 4 6-6h5"/></svg></span>
 <h1>個人策略</h1>
 </div>
-<button id="settingsopen" disabled aria-controls="settings" aria-expanded="false" aria-label="帳戶與通知設定" title="帳戶與通知設定"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z M10 3h4l.7 2.6 2 .9 2.4-1.2 2.8 2.8-1.2 2.4.9 2L24 14" /><path d="M20.7 13.5l.9 2-1.2 2.4-2.8 2.8-2.4-1.2-2 .9L14 23h-4l-.7-2.6-2-.9-2.4 1.2-2.8-2.8 1.2-2.4-.9-2L0 14v-4l2.4-.7.9-2-1.2-2.4 2.8-2.8 2.4 1.2 2-.9L10 3"/></svg></button>
+<button id="settingsopen" type="button" disabled aria-controls="settings" aria-expanded="false" aria-label="帳戶與通知設定" title="帳戶與通知設定">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<path d="M10 2h4l.5 2.4 1.6.7 2.1-1.4 2.1 2.1-1.4 2.1.7 1.6L22 10v4l-2.4.5-.7 1.6 1.4 2.1-2.1 2.1-2.1-1.4-1.6.7L14 22h-4l-.5-2.4-1.6-.7-2.1 1.4-2.1-2.1 1.4-2.1-.7-1.6L2 14v-4l2.4-.5.7-1.6-1.4-2.1 2.1-2.1 2.1 1.4 1.6-.7Z"/>
+<circle cx="12" cy="12" r="3.5"/></svg></button>
 </header>
 <div id="status" role="status" class="notice">正在檢查服務設定…</div>
 <div id="app" class="hidden">
 <section id="accountpanel">
 <div class="accountbar">
 <label><select id="accounts" aria-label="選擇帳戶"></select></label>
-<button id="refresh" type="button" aria-label="更新帳戶" title="更新帳戶"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5M5.5 8a7.5 7.5 0 0 1 12.7-2L20 9M4 15l1.8 3A7.5 7.5 0 0 0 18.5 16"/></svg></button>
+<button id="refresh" type="button" aria-label="更新帳戶" title="更新帳戶"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4v6h-6M3 20v-6h6M3.8 8a9 9 0 0 1 14.5-2.4L21 10M3 14l2.7 4.4A9 9 0 0 0 20.2 16"/></svg></button>
 </div>
 <div id="summary" class="grid summary-grid">
 </div>
@@ -334,15 +373,18 @@ th:first-child {z-index:3}
 </div>
 <details class="account-settings" id="settings">
 <summary>帳戶與通知設定</summary>
-<div class="setting-card"><h3>LINE 通知</h3>
-<label><input type="checkbox" id="notify" style="width:auto"> 啟用 LINE 交易計畫推播</label>
+<div class="setting-card"><h3 id="notificationtitle">LINE 通知</h3>
+<fieldset id="notificationoptions" aria-labelledby="notificationtitle">
+<label class="switch-row"><span>啟用 LINE 交易計畫推播</span><input type="checkbox" role="switch" id="notify"></label>
 <div class="slots"><small>推播時間（台灣時間，可複選）</small>
-<label><input type="checkbox" id="pushmorning" style="width:auto"> 交易日當天 08:30</label>
-<label><input type="checkbox" id="pushevening" style="width:auto"> 交易日前一晚 23:00</label><small id="notifyhint"></small>
-</div>
+<label class="switch-row"><span>交易日當天 08:30</span><input type="checkbox" role="switch" id="pushmorning"></label>
+<label class="switch-row"><span>交易日前一晚 23:00</span><input type="checkbox" role="switch" id="pushevening"></label>
+<small id="notifyhint"></small></div>
 <div class="slots">
-<label><input type="checkbox" id="intradaynotify" disabled> 13:20 高風險停損預警（選用）</label><small id="intradayhint">獨立設定；持股較停損成本跌達15%，且當日跌達8%才通知。不自動下單。</small>
+<label class="switch-row"><span>13:20 高風險停損預警（選用）</span><input type="checkbox" role="switch" id="intradaynotify" disabled></label>
+<small id="intradayhint">持股較停損成本跌達 15%，且當日跌達 8% 才通知。不自動下單。</small>
 </div>
+</fieldset>
 </div>
 <div class="setting-card"><h3>LINE 官方帳號</h3><a href="https://line.me/R/ti/p/%40809vajpm" id="addbot" target="_blank" rel="noopener noreferrer">＋ 加入 LINE 官方帳號</a>
 <p id="friendstatus" class="muted" aria-live="polite">首次使用請先加入「券商報告」官方帳號，才能接收個人策略。</p>
@@ -353,7 +395,7 @@ th:first-child {z-index:3}
 <details id="profilesettings">
 <summary>帳戶名稱與初始本金</summary>
 <form id="profileform">
-<label>帳戶名稱<input name="label" required maxlength="60"></label>
+<label>帳戶名稱<input name="label" required maxlength="60" disabled></label>
 <label>初始本金（元）<input name="capital" type="number" min="1" step="1" inputmode="numeric" disabled></label>
 <p id="profilehint" class="muted">展開後檢查本金是否可修改。</p>
 <button id="profilesave" disabled>儲存帳戶設定</button>
@@ -568,7 +610,7 @@ th:first-child {z-index:3}
 </section>
 <section id="manage" class="view hidden">
 <h2>帳戶管理</h2>
-<p class="muted">封存保留歷史資料並停止推播。僅無交易及帳務紀錄的帳戶可永久刪除。</p>
+<p class="muted">封存會保留紀錄並停止推播。永久刪除會清除此策略帳戶的所有資料，無法復原。</p>
 <div id="manageout">
 </div>
 <button type="button" data-jump="overview">返回總覽</button>
@@ -583,8 +625,20 @@ th:first-child {z-index:3}
 <button>建立空手帳戶</button>
 </form>
 </section>
-</div></main><script type="module">
-const $=id=>document.getElementById(id),fmt=n=>Number(n).toLocaleString('zh-TW',{maximumFractionDigits:2}),money=n=>Number.isFinite(Number(n))?Math.round(Number(n)).toLocaleString('zh-TW'):'—',lots=n=>(n/1000).toLocaleString('zh-TW',{maximumFractionDigits:3}),status=t=>{const node=$('status');node.textContent=t;node.classList.toggle('success',/^(已補|已完成|已儲存|已建立|已重新|成交已|交易日結算已|股利已|LINE已接受)/.test(t))};
+</div></main>
+<dialog id="removeaccount" aria-labelledby="removetitle" aria-describedby="removetarget removewarning">
+<h2 id="removetitle">永久刪除此策略帳戶？</h2>
+<div id="removetarget"><strong id="removename"></strong><small id="removedetails"></small></div>
+<p id="removewarning">持股、成交、資金、股利、績效、交易計畫及通知紀錄都會一併刪除，無法復原。</p>
+<p class="muted">不會在券商賣出股票，也不影響其他帳戶。</p>
+<p id="removeerror" role="alert"></p>
+<div class="dialog-actions">
+<button type="button" id="canceldelete" autofocus>取消</button>
+<button type="button" id="confirmdelete">確認刪除</button>
+</div>
+</dialog>
+<script type="module">
+const $=id=>document.getElementById(id),fmt=n=>Number(n).toLocaleString('zh-TW',{maximumFractionDigits:2}),money=n=>Number.isFinite(Number(n))?Math.round(Number(n)).toLocaleString('zh-TW'):'—',lots=n=>(n/1000).toLocaleString('zh-TW',{maximumFractionDigits:3}),status=t=>{const node=$('status');node.textContent=t;node.classList.toggle('success',/^(已補|已完成|已永久刪除|已儲存|已建立|已重新|成交已|交易日結算已|股利已|LINE已接受)/.test(t))};
 let token=null,accounts=[],current=null,busy=false,pushReady=false,view='plan',latestPlan=null,ledgerRows=[],stockNames={},editTarget=null;
 let queuedNavigation=false;
 function navigate(id){
@@ -599,16 +653,41 @@ function el(tag,text){const x=document.createElement(tag);if(text!==undefined)x.
 function table(target,headers,rows){target.replaceChildren();const wrap=el('div');wrap.className='scroll';const t=el('table'),head=el('tr');headers.forEach(x=>head.append(el('th',x)));t.append(head);rows.forEach(r=>{const tr=el('tr');r.forEach(x=>tr.append(el('td',String(x??'—'))));t.append(tr)});wrap.append(t);target.append(wrap)}
 async function api(path,method='GET',data){const r=await fetch('/api/'+path,{method,headers:{authorization:'Bearer '+token,'content-type':'application/json'},...(data?{body:JSON.stringify(data)}:{})});const j=await r.json();if(!r.ok)throw Error(j.error||'讀取失敗');return j}
 function friendlyError(e){const m=String(e?.message||'');
- const messages={'cash or principal invalid':'可用現金不足或融資本金有誤，請核對股數、價格與手續費。','oversell':'賣出股數超過當時持股，請核對日期與數量。','invalid costs':'請核對手續費與證交稅。','account changed; refresh':'帳戶已變更，請更新後重試。','invalid fill':'請核對股票代號、成交數量與成交價。'};
+ const messages={'account not found':'找不到此帳戶，請重新整理。','cash or principal invalid':'可用現金不足或融資本金有誤，請核對股數、價格與手續費。','oversell':'賣出股數超過當時持股，請核對日期與數量。','invalid costs':'請核對手續費與證交稅。','account changed; refresh':'帳戶已變更，請更新後重試。','invalid fill':'請核對股票代號、成交數量與成交價。'};
  if(Object.hasOwn(messages,m))return messages[m];
  return /[\u3400-\u9fff]/.test(m)?m:'暫時無法完成操作，請稍後重試或點選更新。'}
 async function guarded(fn){
  if(busy)return;
- busy=true;$('accounts').disabled=true;
+ busy=true;$('accounts').disabled=true;$('notificationoptions').disabled=true;
  try{await fn()}catch(e){status(friendlyError(e))}
- finally{busy=false;$('accounts').disabled=false;drainNavigation()}
+ finally{busy=false;$('accounts').disabled=false;$('notificationoptions').disabled=false;drainNavigation()}
 }
-async function load(){accounts=await api('accounts');const old=current?.id;$('accounts').replaceChildren();for(const a of accounts.filter(a=>!a.archived)){const o=el('option',a.label+' · '+(a.mode==='cash'?'現金 F-H2.5':'融資 VC-P2'));o.value=a.id;$('accounts').append(o)}if(accounts.some(a=>a.id===old&&!a.archived))$('accounts').value=old;$('settingsopen').disabled=false;select();$('app').classList.toggle('no-account',!current);if(view==='manage')renderManage();else if(!current)show('new');else await refreshView()}
+function accountMode(a){
+ return a.mode==='cash'?'現金 F-H2.5':'融資 VC-P2';
+}
+function accountTitle(a){
+ const duplicate=accounts.some(other=>other.id!==a.id&&other.label===a.label);
+ return duplicate?'['+a.id.slice(-6)+'] '+a.label:a.label;
+}
+async function load(){
+ await updateAccounts(await api('accounts'));
+}
+async function updateAccounts(list){
+ const old=current?.id;
+ accounts=list;
+ const selector=$('accounts');
+ selector.replaceChildren();
+ for(const a of accounts.filter(a=>!a.archived)){
+  selector.append(new Option(accountTitle(a)+' · '+accountMode(a),a.id));
+ }
+ if(accounts.some(a=>a.id===old&&!a.archived))selector.value=old;
+ $('settingsopen').disabled=false;
+ select();
+ $('app').classList.toggle('no-account',!current);
+ if(view==='manage')renderManage();
+ else if(!current)show('new');
+ else await refreshView();
+}
 // Use settled account returns only. Do not interpolate missing sessions.
 function appendTrend(hero,state){
  const data=state.performance?.curve?.slice(-20);
@@ -627,7 +706,12 @@ function appendTrend(hero,state){
  const chart=el('div');chart.className='trend';chart.append(svg,el('span','近 '+data.length+' 期報酬走勢'));
  hero.append(chart);
 }
-function select(){$('flowform').reset();closeHistory();historyInfo=null;historySessions=[];$('gapnotice').replaceChildren();manualBuy=false;manualSell=false;$('fillform').elements.side.disabled=false;clearEditPreview();++openingSeq;lastOpening=null;$('openprice').classList.add('hidden');$('openinghint').textContent='';$('profilesettings').open=false;$('profilesave').disabled=true;$('profileform').elements.capital.disabled=true;$('fillreference').textContent='';editTarget=null;$('fillchoice').disabled=false;$('canceledit').classList.add('hidden');$('fillsubmit').textContent='儲存成交';$('fillcost').open=false;latestPlan=null;ledgerRows=[];stockNames={};$('fillchoice').replaceChildren(new Option('從交易計畫選取',''));$('fillform').reset();$('fillform').elements.ticker.value='';setQuantity('fill');$('divterms').value='';current=accounts.find(a=>a.id===$('accounts').value)||null;$('summary').replaceChildren();$('planout').replaceChildren();$('ledgerout').replaceChildren();$('perfout').replaceChildren();$('claims').replaceChildren();$('notify').checked=!!current?.enabled;$('notify').disabled=!current||current.tracking!=='manual'||(!pushReady&&!current.enabled);syncPushSlots();syncIntradayPreference();$('notifyhint').textContent=pushReady?'依個別帳戶設定發送':'服務尚未啟用推播';if(!current){$('positions').replaceChildren();$('overviewplan').replaceChildren();return}const a=current.state;syncReportHeader();$('overviewplan').replaceChildren();const c=accountCosts();for(const [k,v] of Object.entries(c))$('costform').elements[k].value=k.endsWith('Rate')?v*100:v;$('ratefield').classList.toggle('hidden',current.mode!=='margin');updateEstimate();$('cancelclose').classList.toggle('hidden',!a.pending_close);$('closestatus').textContent=a.pending_close?'已確認 '+a.pending_close.session+' 成交，等待正式資料或公司行動核對。':'最後結算：'+(a.last_close||'尚未結算');const mv=a.positions.reduce((s,p)=>s+p.shares*p.mark,0),debt=a.positions.reduce((s,p)=>s+p.principal+p.interest,0);for(const [k,v] of [['預估出清淨值 · 新台幣',a.cash+mv+a.receivables-debt-liquidationCosts(a,c)],['帳面現金',a.cash],['股票市值',mv],['已實現損益',a.realized],['預估賣出損益',a.positions.reduce((s,p)=>s+liquidationEstimate(p,c).pnl,0)]]){const d=el('div');d.className='metric'+(k.startsWith('預估出清淨值')?' hero':'');const b=el('b',money(v));if(k.includes('損益')&&v!==0)b.className=v>0?'gain':'loss';d.append(el('small',k),b);if(k.startsWith('預估出清淨值')){const total=v-a.contributions;const t=el('small','預估出清總損益 '+(total>0?'+':'')+money(total));t.className='overview-total '+(total>0?'gain':total<0?'loss':'');d.append(t);appendTrend(d,a)}$('summary').append(d)}if(current.mode==='margin'){const debtRow=el('div');debtRow.className='status-line overview-debt';debtRow.append(el('small','融資餘額'),el('b',money(a.positions.reduce((s,p)=>s+Number(p.principal||0),0))));$('summary').append(debtRow)}const exposure=el('div');exposure.style.gridColumn='1/-1';const eq=a.cash+mv+a.receivables-debt;const pct=eq>0?mv/eq*100:0;const label=el('div');label.className='status-line';label.append(el('small','持股水位'),el('b',eq>0?fmt(pct)+'%':'—'));label.id='exposurelabel';const track=el('div');track.className='progress-track exposure-track';const fill=el('i');const scale=Math.max(current.mode==='margin'?200:100,Math.ceil(pct/25)*25);fill.style.width=Math.min(100,Math.max(0,pct/scale*100))+'%';track.append(fill);track.id='overviewexposure';track.dataset.scale=scale;const ticks=el('div');ticks.className='exposure-ticks';for(let i=0;i<=4;i++)ticks.append(el('small',fmt(scale*i/4)+'%'));exposure.append(label,track,ticks);
+function select(){
+ $('flowform').reset();$('profileform').reset();$('costform').reset();
+ $('profileform').elements.label.disabled=true;
+ $('profilehint').textContent='展開後檢查本金是否可修改。';
+ $('sessionfills').replaceChildren();$('historyform').reset();
+ closeHistory();historyInfo=null;historySessions=[];$('gapnotice').replaceChildren();manualBuy=false;manualSell=false;$('fillform').elements.side.disabled=false;clearEditPreview();++openingSeq;lastOpening=null;$('openprice').classList.add('hidden');$('openinghint').textContent='';$('profilesettings').open=false;$('profilesave').disabled=true;$('profileform').elements.capital.disabled=true;$('fillreference').textContent='';editTarget=null;$('fillchoice').disabled=false;$('canceledit').classList.add('hidden');$('fillsubmit').textContent='儲存成交';$('fillcost').open=false;latestPlan=null;ledgerRows=[];stockNames={};$('fillchoice').replaceChildren(new Option('從交易計畫選取',''));$('fillform').reset();$('fillform').elements.ticker.value='';setQuantity('fill');$('divterms').value='';current=accounts.find(a=>a.id===$('accounts').value)||null;$('summary').replaceChildren();$('planout').replaceChildren();$('ledgerout').replaceChildren();$('perfout').replaceChildren();$('claims').replaceChildren();syncPushSlots();syncIntradayPreference();$('notifyhint').textContent=current?.tracking==='paper'?'模擬帳戶不提供推播':pushReady?'依個別帳戶設定發送':'服務尚未啟用推播';if(!current){$('positions').replaceChildren();$('overviewplan').replaceChildren();return}const a=current.state;syncReportHeader();$('overviewplan').replaceChildren();const c=accountCosts();for(const [k,v] of Object.entries(c))$('costform').elements[k].value=k.endsWith('Rate')?v*100:v;$('ratefield').classList.toggle('hidden',current.mode!=='margin');updateEstimate();$('cancelclose').classList.toggle('hidden',!a.pending_close);$('closestatus').textContent=a.pending_close?'已確認 '+a.pending_close.session+' 成交，等待正式資料或公司行動核對。':'最後結算：'+(a.last_close||'尚未結算');const mv=a.positions.reduce((s,p)=>s+p.shares*p.mark,0),debt=a.positions.reduce((s,p)=>s+p.principal+p.interest,0);for(const [k,v] of [['預估出清淨值 · 新台幣',a.cash+mv+a.receivables-debt-liquidationCosts(a,c)],['帳面現金',a.cash],['股票市值',mv],['已實現損益',a.realized],['預估賣出損益',a.positions.reduce((s,p)=>s+liquidationEstimate(p,c).pnl,0)]]){const d=el('div');d.className='metric'+(k.startsWith('預估出清淨值')?' hero':'');const b=el('b',money(v));if(k.includes('損益')&&v!==0)b.className=v>0?'gain':'loss';d.append(el('small',k),b);if(k.startsWith('預估出清淨值')){const total=v-a.contributions;const t=el('small','預估出清總損益 '+(total>0?'+':'')+money(total));t.className='overview-total '+(total>0?'gain':total<0?'loss':'');d.append(t);appendTrend(d,a)}$('summary').append(d)}if(current.mode==='margin'){const debtRow=el('div');debtRow.className='status-line overview-debt';debtRow.append(el('small','融資餘額'),el('b',money(a.positions.reduce((s,p)=>s+Number(p.principal||0),0))));$('summary').append(debtRow)}const exposure=el('div');exposure.style.gridColumn='1/-1';const eq=a.cash+mv+a.receivables-debt;const pct=eq>0?mv/eq*100:0;const label=el('div');label.className='status-line';label.append(el('small','持股水位'),el('b',eq>0?fmt(pct)+'%':'—'));label.id='exposurelabel';const track=el('div');track.className='progress-track exposure-track';const fill=el('i');const scale=Math.max(current.mode==='margin'?200:100,Math.ceil(pct/25)*25);fill.style.width=Math.min(100,Math.max(0,pct/scale*100))+'%';track.append(fill);track.id='overviewexposure';track.dataset.scale=scale;const ticks=el('div');ticks.className='exposure-ticks';for(let i=0;i<=4;i++)ticks.append(el('small',fmt(scale*i/4)+'%'));exposure.append(label,track,ticks);
  const basis=el('small','以末次記帳價估算 · '+(a.last_close?'上次結算 '+a.last_close:'尚未結算'));exposure.append(basis);$('summary').append(exposure);renderHoldings();for(const c of a.claims||[]){const d=el('div');d.append(el('p',c.ticker+'｜除息 '+c.session+'｜應收 '+Math.round(c.amount).toLocaleString('zh-TW')+' 元｜'+(c.status==='paid'?'已收 '+fmt(c.received):'預定 '+c.payDate)));if(c.status==='receivable'){const btn=el('button','確認實際股利入帳');btn.onclick=()=>guarded(async()=>{const raw=prompt('輸入券商實際入帳淨額（元）',String(c.amount));if(raw===null||!raw.trim())return;await api(path('dividend'),'POST',{requestId:crypto.randomUUID(),revision:current.revision,claimId:c.id,amount:Number(raw)});await load();status('股利已入帳')});d.append(btn)}$('claims').append(d)}}
 function renderHoldings(){
  const out=$('positions');if(!current)return;const a=current.state;out.replaceChildren();
@@ -667,7 +751,22 @@ function renderHoldings(){
 }
 $('holdsort').onchange=renderHoldings;
 async function refreshView(){if(view==='manage'){renderManage();return}if(!current)return;try{if(view==='fill'&&editTarget)return;if(view==='fill')await renderReport();else if(view==='overview')await renderOverviewPlan();else if(view==='plan')await renderPlan();else if(view==='ledger')await loadLedger();else if(view==='performance')await renderPerformance();else if(view==='holding'){renderHoldings();if(!current.state.positions.length)return;if(Object.keys(stockNames).length)return;const data=await api(path('names'));stockNames=data;renderHoldings()}}catch(e){status(friendlyError(e))}}
-$('profilesettings').ontoggle=()=>{if(!$('profilesettings').open)return;$('profilesave').disabled=true;guarded(async()=>{const p=await api(path('profile')),f=$('profileform').elements;f.label.value=p.label;f.capital.value=p.initialCapital??'';f.capital.disabled=!p.capitalEditable;$('profilehint').textContent=p.capitalEditable?'尚無交易或結算紀錄，可直接更正本金；儲存後重新取得策略。':'已有帳務紀錄，本金已鎖定；新增或提領資金請使用資金異動。';$('profilesave').disabled=false})};
+$('profilesettings').ontoggle=async()=>{
+ const account=current,f=$('profileform').elements;
+ if(!$('profilesettings').open||!account||!f.label.disabled)return;
+ // A late response must never overwrite another account or a local edit.
+ $('profilehint').textContent='正在讀取帳戶設定…';
+ try{
+  const p=await api('accounts/'+account.id+'/profile');
+  if(current!==account||!f.label.disabled)return;
+  f.label.value=p.label;f.label.disabled=false;
+  f.capital.value=p.initialCapital??'';f.capital.disabled=!p.capitalEditable;
+  $('profilehint').textContent=p.capitalEditable?'尚無交易或結算紀錄，可直接更正本金；儲存後重新取得策略。':'已有帳務紀錄，本金已鎖定；新增或提領資金請使用資金異動。';
+  $('profilesave').disabled=false;
+ }catch(err){
+  if(current===account&&f.label.disabled)$('profilehint').textContent=friendlyError(err)+' 請收合後重新展開。';
+ }
+};
 $('profileform').onsubmit=e=>{e.preventDefault();const f=e.target.elements;guarded(async()=>{const b={requestId:crypto.randomUUID(),revision:current.revision,label:f.label.value};if(!f.capital.disabled&&Number(f.capital.value)!==(current.state.initialCapital??current.state.contributions)){b.capital=Number(f.capital.value);if(!confirm('確認更正初始本金為 '+money(b.capital)+' 元？未成交、未發送的策略將重新計算。'))return}await api(path('profile'),'POST',b);await load();$('profilesettings').open=false;$('settings').open=false;status('帳戶設定已儲存')})};
 function quantityText(shares,mode=current?.mode){
  return mode==='cash'?money(shares)+' 股':lots(shares)+' 張';
@@ -708,22 +807,82 @@ function liquidationEstimate(p,c){const gross=p.shares*p.mark,fee=gross>0?Math.m
 function liquidationCosts(a,c){return a.positions.reduce((s,p)=>s+liquidationEstimate(p,c).exitCost,0)}
 function updateEstimate(){describeQuantity('fill');const f=$('fillform').elements;$('openingtag').classList.toggle('hidden',editTarget!==null||lastOpening===null||!f.price.value||Number(f.price.value)!==lastOpening);f.side.dataset.side=f.side.value;$('fillsidelabel').classList.toggle('hidden',!editTarget);const submit=$('fillsubmit');submit.textContent=editTarget?'儲存成交修改':f.ticker.value?(f.side.value==='buy'?'儲存買入成交':'儲存賣出成交'):'儲存成交';submit.disabled=!/^\d{4,6}$/.test(f.ticker.value)||!(Number(f.shares.value)>0)||!(Number(f.price.value)>0);const c=accountCosts(),g=rawQuantity('fill')*Number(f.price.value),tagged=reboundReport(f),margin=current?.mode==='margin'&&f.side.value==='buy'&&!tagged;$('principalfield').classList.toggle('hidden',!margin);if(!margin)f.principal.value='';const fee=f.fee.value===''?Math.max(c.minFee,g*.001425*c.discount/10):Number(f.fee.value),tax=f.side.value==='sell'?(f.tax.value===''?g*(f.ticker.value==='0050'?.001:c.taxRate):Number(f.tax.value)):0,pr=margin?(f.principal.value===''?g*.6:Number(f.principal.value)):0;syncIndexOpen(f,submit);if(manualBuy&&f.ticker.value==='0050'&&activeRebound())submit.disabled=true;$('fillestimate').textContent=g>0?(tagged?'0050 反彈現股 · ':'')+'成交 '+money(g)+' 元｜手續費 '+money(fee)+' 元'+(tax?'｜證交稅 '+money(tax):'')+(margin?'｜融資 '+money(pr)+' 元｜自備款含費 '+money(g-pr+fee)+' 元':''):''}
 $('fillform').oninput=()=>{clearEditPreview();const f=$('fillform').elements,old=ledgerRows.find(r=>r.id===editTarget)?.payload;if(old&&(rawQuantity('fill')!==old.shares||Number(f.price.value)!==old.price||f.side.value!==old.side)){for(const k of ['fee','tax','principal'])if(f[k].value!==''&&Number(f[k].value)===old[k])f[k].value=''}updateEstimate()};
-$('fillform').addEventListener('invalid',e=>{const field=e.target;if(['fee','tax','principal'].includes(field.name))$('fillcost').open=true;$('filleditmessage').textContent='請檢查 '+({shares:'成交張數',price:'成交價',fee:'手續費',tax:'證交稅',principal:'融資本金'}[field.name]||'成交資料')+'：'+field.validationMessage;},true);
+$('fillform').addEventListener('invalid',e=>{const field=e.target;if(['fee','tax','principal'].includes(field.name))$('fillcost').open=true;$('filleditmessage').textContent='請檢查 '+({shares:'成交數量',price:'成交價',fee:'手續費',tax:'證交稅',principal:'融資本金'}[field.name]||'成交資料')+'：'+field.validationMessage;},true);
 $('costform').onsubmit=e=>{e.preventDefault();const f=form(e);guarded(async()=>{await api(path('costs'),'POST',{requestId:crypto.randomUUID(),revision:current.revision,costs:{discount:+f.discount,minFee:+f.minFee,taxRate:+f.taxRate/100,interestRate:+f.interestRate/100}});await load();$('costsettings').open=false;$('settings').open=false;status('交易成本已儲存，套用於新成交')})};
 $('manageaccounts').onclick=()=>navigate('manage');
+function accountDetails(a){
+ return [accountMode(a),a.tracking==='manual'?'實際交易':'模擬交易','持股 '+a.state.positions.length+' 檔',
+  ...(a.archived?['已封存']:a.state.pending_close?['待結算']:[])].join(' · ');
+}
+const removeDialog=$('removeaccount');
+$('canceldelete').onclick=()=>removeDialog.close();
+removeDialog.oncancel=event=>{if($('confirmdelete').disabled)event.preventDefault()};
+removeDialog.onclose=()=>{
+ if(removeDialog.open)return;
+ $('confirmdelete').onclick=null;
+ $('removename').textContent=$('removedetails').textContent=$('removeerror').textContent='';
+};
+function askToDelete(a){
+ if(busy||removeDialog.open)return;
+ status('');
+ if(typeof removeDialog.showModal!=='function'){
+  if(confirm('永久刪除「'+accountTitle(a)+'」？\\n'+accountDetails(a)+'\\n'+$('removewarning').textContent))deleteAccount(a);
+  return;
+ }
+ $('removename').textContent=accountTitle(a);
+ $('removedetails').textContent=accountDetails(a);
+ $('removeerror').textContent='';
+ $('confirmdelete').onclick=()=>deleteAccount(a);
+ removeDialog.showModal();
+}
+function deleteAccount(a){
+ return guarded(async()=>{
+  const send=$('confirmdelete'),cancel=$('canceldelete'),title=accountTitle(a);
+  cancel.disabled=send.disabled=true;
+  send.textContent='刪除中…';$('removeerror').textContent='';
+  try{
+   const result=await api('accounts/'+a.id+'/lifecycle','POST',{
+    operation:'delete',revision:a.revision,confirmed:true
+   });
+   if(!result.deleted)throw Error('未收到刪除確認，請更新帳戶清單。');
+  }catch(err){
+   if(!removeDialog.open)throw err;
+   $('removeerror').textContent=friendlyError(err);
+   return;
+  }finally{
+   cancel.disabled=send.disabled=false;send.textContent='確認刪除';
+  }
+  if(removeDialog.open)removeDialog.close();
+  // Remove the confirmed ID locally. A second network request must not turn a successful delete into a retry.
+  await updateAccounts(accounts.filter(other=>other.id!==a.id));
+  if(!accounts.length){$('newform').reset();show('new')}
+  status('已永久刪除「'+title+'」');
+  window.scrollTo(0,0);
+ });
+}
 function renderManage(){
  const out=$('manageout');out.replaceChildren();
+ $('manage').querySelector('[data-jump="overview"]').textContent=current?'返回總覽':'新增帳戶';
  for(const archived of [false,true]){
   out.append(el('h2',archived?'已封存帳戶':'使用中帳戶'));
   const list=accounts.filter(a=>!!a.archived===archived);
   if(!list.length)out.append(el('p','沒有帳戶'));
   for(const a of list){
-   const row=el('div');row.className='order';row.append(el('strong',a.label),el('p',(a.mode==='cash'?'現金 F-H2.5':'融資 VC-P2')+' · '+(archived?'已封存':'使用中')));
+   const row=el('div');row.className='order';
+   const title=el('div');title.className='account-name';
+   title.append(el('strong',accountTitle(a)));
+   if(a.id===current?.id){
+    const tag=el('small','目前帳戶');tag.className='current-account';title.append(tag);
+   }
+   row.append(title,el('p',accountDetails(a)));
    const actions=el('div');actions.className='quick-actions';
    const op=archived?'restore':'archive',btn=el('button',archived?'還原帳戶':'封存帳戶');
-   btn.onclick=()=>guarded(async()=>{if(!confirm((archived?'還原':'封存')+'「'+a.label+'」？'+(archived?'還原後請重新設定推播。':'將停止推播，保留歷史資料。')))return;await api('accounts/'+a.id+'/lifecycle','POST',{operation:op,revision:a.revision});await load();status(archived?'帳戶已還原，推播預設關閉':'帳戶已封存')});actions.append(btn);
-   const del=el('button','永久刪除');del.style.color='var(--up)';
-   del.onclick=()=>guarded(async()=>{if(!confirm('永久刪除「'+a.label+'」？此操作無法復原，僅適用未使用帳戶。'))return;const confirmation=prompt('請輸入完整帳戶名稱以確認永久刪除');if(confirmation===null)return;if(confirmation!==a.label)throw Error('帳戶名稱不符');await api('accounts/'+a.id+'/lifecycle','POST',{operation:'delete',revision:a.revision,confirmation});await load();status('帳戶已永久刪除')});actions.append(del);row.append(actions);
+   btn.onclick=()=>guarded(async()=>{if(!confirm((archived?'還原':'封存')+'「'+accountTitle(a)+'」？'+(archived?'還原後請重新設定推播。':'將停止推播，保留歷史資料。')))return;await api('accounts/'+a.id+'/lifecycle','POST',{operation:op,revision:a.revision});await load();status(archived?'帳戶已還原，推播預設關閉':'帳戶已封存')});actions.append(btn);
+   const del=el('button','永久刪除');del.type='button';
+   del.setAttribute('aria-haspopup','dialog');
+   del.setAttribute('aria-label','永久刪除 '+accountTitle(a));
+   del.onclick=()=>askToDelete(a);
+   actions.append(del);row.append(actions);
    if(archived){const history=el('button','查看歷史績效');history.onclick=()=>guarded(async()=>{const data=await api('accounts/'+a.id+'/performance');const v=data.valuation,r=data.performance;const box=el('div');box.append(el('p','最後結算：'+(data.asOf||'尚未結算')),el('p','帳面淨值：'+money(v.equity)),el('p','已實現損益：'+money(v.realized)),el('p','累計報酬：'+(r?fmt((r.unit-1)*100)+'%':'—')));row.append(box);history.disabled=true});row.append(history);const ledger=el('button','查看交易紀錄');ledger.onclick=()=>guarded(async()=>{const rows=await api('accounts/'+a.id+'/ledger');const box=el('div');table(box,['日期','類型','股票','數量','成交價'],rows.map(r=>[r.payload.session||r.created_at.slice(0,10),kindNames[r.kind]||r.kind,r.payload.ticker||'—',r.payload.shares?quantityText(r.payload.shares,a.mode):'—',r.payload.price??'—']));row.append(box);ledger.disabled=true});row.append(ledger)}
    out.append(row);
   }
@@ -743,12 +902,34 @@ $('settings').addEventListener('toggle',()=>{const open=$('settings').open;
  $('settingsopen').setAttribute('aria-expanded',String(open));
  if(open)checkFriend()});
 $('testnotify').onclick=()=>guarded(async()=>{if(await checkFriend()===false)throw Error('請先加入LINE官方帳號好友，或解除封鎖後再測試');if(!confirm('以目前帳戶交易計畫發送一則LINE卡片測試？'))return;if(!current)throw Error('請先選擇帳戶');await api('notifications/test','POST',{accountId:current.id});status('LINE已接受測試訊息，請確認是否收到；可再次測試。')});
-async function syncIntradayPreference(){const id=current?.id,box=$('intradaynotify');box.disabled=true;box.checked=false;if(!id||current.tracking!=='manual')return;try{const p=await api('accounts/'+id+'/intraday-notifications');if(current?.id!==id)return;box.checked=p.enabled;box.disabled=false;$('intradayhint').textContent=p.ready?'持股跌達15%且當日跌達8%才通知；以有效即時成交價判斷，不自動下單。':'預警尚在驗證；可先選擇是否接收。'}catch{if(current?.id===id)$('intradayhint').textContent='預警設定尚未開放'}}
+async function syncIntradayPreference(){const id=current?.id,box=$('intradaynotify');box.disabled=true;box.checked=false;if(!id||current.tracking!=='manual'){$('intradayhint').textContent='僅實際交易帳戶可啟用預警。';return}
+ $('intradayhint').textContent='讀取預警設定…';
+ try{const p=await api('accounts/'+id+'/intraday-notifications');if(current?.id!==id)return;box.checked=p.enabled;box.disabled=false;$('intradayhint').textContent=p.ready?'持股較停損成本跌達 15%，且當日跌達 8% 才通知。不自動下單。':'預警尚在驗證，可先選擇是否接收。'}catch{if(current?.id===id)$('intradayhint').textContent='預警設定尚未開放'}}
 $('intradaynotify').onchange=function(){const id=current?.id,enabled=this.checked;return guarded(async()=>{try{await api('accounts/'+id+'/intraday-notifications','POST',{enabled});status(enabled?'已開啟13:20高風險停損預警':'已關閉13:20高風險停損預警')}finally{await syncIntradayPreference()}})};
-function syncPushSlots(){const slot=current?.pushSlot||'morning';$('pushmorning').checked=!!current?.enabled&&['morning','both'].includes(slot);$('pushevening').checked=!!current?.enabled&&['evening','both'].includes(slot);for(const key of ['pushmorning','pushevening'])$(key).disabled=!current||current.tracking!=='manual'||(!pushReady&&!current.enabled)}
-$('pushmorning').onchange=$('pushevening').onchange=$('notify').onchange=function(){const master=this.id==='notify';const m=$('pushmorning'),e=$('pushevening');if(master){const slot=current?.pushSlot||'morning';m.checked=this.checked&&['morning','both'].includes(slot);e.checked=this.checked&&['evening','both'].includes(slot)}const enabled=m.checked||e.checked;$('notify').checked=enabled;const pushSlot=m.checked&&e.checked?'both':e.checked?'evening':m.checked?'morning':current?.pushSlot||'morning';return guarded(async()=>{try{await api(path('notifications'),'POST',{enabled,pushSlot});await load();status(enabled?'已儲存推播時間':'已暫停自動推播')}catch(err){$('notify').checked=!!current?.enabled;syncPushSlots();throw err}})};
-$('accounts').onchange=()=>guarded(async()=>{select();await refreshView()});$('refresh').onclick=()=>guarded(load);
-$('newform').onsubmit=e=>{e.preventDefault();const f=form(e);guarded(async()=>{const created=await api('accounts','POST',{...f,capital:+f.capital});current={id:created.id};show('plan');await load();status('帳戶已建立；推播尚未啟用')})};
+function syncPushSlots(){
+ $('notify').checked=!!current?.enabled;
+ $('notify').disabled=!current||current.tracking!=='manual'||(!pushReady&&!current.enabled);
+ const slot=current?.pushSlot||'morning';$('pushmorning').checked=!!current?.enabled&&['morning','both'].includes(slot);$('pushevening').checked=!!current?.enabled&&['evening','both'].includes(slot);for(const key of ['pushmorning','pushevening'])$(key).disabled=!current||current.tracking!=='manual'||(!pushReady&&!current.enabled)}
+$('pushmorning').onchange=$('pushevening').onchange=$('notify').onchange=function(){
+ const m=$('pushmorning'),e=$('pushevening'),slot=current?.pushSlot||'morning';
+ if(this.id==='notify'){
+  m.checked=this.checked&&['morning','both'].includes(slot);
+  e.checked=this.checked&&['evening','both'].includes(slot);
+ }
+ const enabled=m.checked||e.checked;
+ const pushSlot=m.checked&&e.checked?'both':e.checked?'evening':m.checked?'morning':slot;
+ $('notify').checked=enabled;
+ return guarded(async()=>{
+  try{
+   const saved=await api(path('notifications'),'POST',{enabled,pushSlot});
+   // Toggling push preferences should preserve unsaved edits in other settings.
+   current.enabled=saved.enabled;current.pushSlot=saved.pushSlot;
+   status(enabled?'已儲存推播時間':'已暫停自動推播');
+  }finally{syncPushSlots()}
+ });
+};
+$('accounts').onchange=()=>guarded(async()=>{status('');select();await refreshView()});$('refresh').onclick=()=>guarded(load);
+$('newform').onsubmit=e=>{e.preventDefault();const f=form(e);guarded(async()=>{const created=await api('accounts','POST',{...f,capital:+f.capital});e.target.reset();current={id:created.id};show('plan');await load();status('帳戶已建立；推播尚未啟用')})};
 function syncReportHeader(){if(!current)return;const a=current.state,d=reportDate(),settled=!!a.last_close&&a.last_close>=d,pending=!!a.pending_close;$('reportdate').textContent=d.replaceAll('-','/');$('reportstate').textContent=settled?'已結算':pending?'等待結算':'待結算';$('reportstate').dataset.state=settled?'settled':pending?'pending':'open';$('reconcileclose').textContent=settled?'已完成 '+d.slice(5).replace('-','/')+' 結算':pending?'等待正式資料結算':'完成 '+d.slice(5).replace('-','/')+' 結算';$('reconcileclose').disabled=settled||pending;$('reopenclose').classList.toggle('hidden',!settled||a.last_close!==d);$('manualsell').disabled=settled||pending||current.tracking!=='manual'||!a.positions.length;$('manualbuy').disabled=settled||pending||current.tracking!=='manual';$('settledreport').classList.toggle('hidden',!settled);$('reportentryblock').classList.toggle('hidden',settled);$('reportcloseblock').classList.toggle('hidden',settled);$('reopenprimary').classList.toggle('hidden',a.last_close!==d);$('sessionfillsblock').classList.toggle('hidden',settled);}
 function reportMode(mode){manualBuy=mode==='buy';$('manualbuy').setAttribute('aria-pressed',String(manualBuy));$('manualtickerlabel').classList.toggle('hidden',!manualBuy);$('manualticker').disabled=!manualBuy;$('manualticker').required=manualBuy;$('fillchoicelabel').classList.toggle('hidden',manualBuy);$('planfill').setAttribute('aria-pressed',String(mode==='plan'));$('manualsell').setAttribute('aria-pressed',String(mode==='sell'));$('reportentryheading').textContent=mode==='edit'?'修改成交':'登錄成交';}
 async function renderSessionFills(){const out=$('sessionfills'),account=current?.id,day=reportDate();out.replaceChildren(el('p','讀取成交紀錄…'));try{const [rows,names]=await Promise.all([api(path('ledger')),api(path('names'))]);if(current?.id!==account||reportDate()!==day)return;ledgerRows=rows;stockNames={...stockNames,...names};out.replaceChildren();const fills=rows.filter(r=>['buy','sell'].includes(r.kind)&&r.payload.session===day);if(!fills.length){
@@ -962,8 +1143,8 @@ $('fillform').onsubmit=e=>{e.preventDefault();if(busy){$('filleditmessage').text
    if(error)throw Error(error);
    fill.index_open=Number(f.index_open);
   }
- }else if(current.mode==='margin'&&fill.side==='buy'&&fill.shares%1000)throw Error('融資買入須為整張');if(editTarget){const old=ledgerRows.find(r=>r.id===editTarget)?.payload;if(old&&old.price===fill.price&&old.shares===fill.shares&&old.side===fill.side&&old.ticker===fill.ticker&&['fee','tax','principal'].every(k=>fill[k]===undefined||fill[k]===old[k])){$('filleditmessage').textContent='成交資料未變更。';return}if(old&&(old.price!==fill.price||old.shares!==fill.shares||old.side!==fill.side)){for(const k of ['fee','tax','principal'])if(fill[k]===old[k])delete fill[k]}try{await submitEdit(editTarget,fill)}catch(e){$('filleditmessage').textContent=editError(e);throw e}return}if(manualSell){fill.side='sell';fill.source='manual_sell';if(!current.state.positions.some(p=>p.ticker===fill.ticker&&p.shares>=fill.shares))throw Error('不得超過實際持股');}if(manualBuy){fill.side='buy';fill.source='manual_buy';if(!/^\d{4,6}$/.test(fill.ticker))throw Error('請輸入正確股票代號');}if(!manualSell&&!manualBuy&&(!latestPlan?.locked||latestPlan.execution_session!==reportDate()||current.state.pending_close||current.state.last_close>=reportDate()))throw Error('僅能記帳該回報交易日已鎖定且未結算的交易計畫');const planned=(latestPlan?.progress||latestPlan?.orders||[]).find(o=>o.ticker===fill.ticker&&o.side===fill.side);const extra=!(manualBuy&&planned?.rebound)&&planned&&fill.shares>(planned.remaining??planned.shares);if(!confirm((extra?'本次成交超出策略剩餘建議張數，仍依實際成交記帳。\n':'')+'確認已實際成交 '+fill.ticker+' '+quantityText(fill.shares)+' @ '+fill.price+' 元？'))return;const wasManualBuy=manualBuy;await api(path('fill'),'POST',{requestId:crypto.randomUUID(),revision:current.revision,fill});await load();if(wasManualBuy){status('已儲存自主買入，尚未結算');return;}e.target.reset();setQuantity('fill');updateEstimate();const next=(latestPlan?.progress||latestPlan?.orders||[]).findIndex(o=>(o.remaining??o.shares)>0);if(next>=0)chooseOrder(next);status(next>=0?'已儲存單筆成交，請繼續回報':'已儲存單筆成交。尚未結算，請核對所有成交後自行完成結算')})};
-$('flowform').onsubmit=e=>{e.preventDefault();const f=form(e);guarded(async()=>{if(!confirm('確認「'+current.label+'」'+(+f.amount>0?'入金':'出金')+' '+fmt(Math.abs(+f.amount))+' 元？'))return;await api(path('flow'),'POST',{requestId:crypto.randomUUID(),revision:current.revision,amount:+f.amount});await load();status('資金異動已記帳')})};
+ }else if(current.mode==='margin'&&fill.side==='buy'&&fill.shares%1000)throw Error('融資買入須為整張');if(editTarget){const old=ledgerRows.find(r=>r.id===editTarget)?.payload;if(old&&old.price===fill.price&&old.shares===fill.shares&&old.side===fill.side&&old.ticker===fill.ticker&&['fee','tax','principal'].every(k=>fill[k]===undefined||fill[k]===old[k])){$('filleditmessage').textContent='成交資料未變更。';return}if(old&&(old.price!==fill.price||old.shares!==fill.shares||old.side!==fill.side)){for(const k of ['fee','tax','principal'])if(fill[k]===old[k])delete fill[k]}try{await submitEdit(editTarget,fill)}catch(e){$('filleditmessage').textContent=editError(e);throw e}return}if(manualSell){fill.side='sell';fill.source='manual_sell';if(!current.state.positions.some(p=>p.ticker===fill.ticker&&p.shares>=fill.shares))throw Error('不得超過實際持股');}if(manualBuy){fill.side='buy';fill.source='manual_buy';if(!/^\d{4,6}$/.test(fill.ticker))throw Error('請輸入正確股票代號');}if(!manualSell&&!manualBuy&&(!latestPlan?.locked||latestPlan.execution_session!==reportDate()||current.state.pending_close||current.state.last_close>=reportDate()))throw Error('僅能記帳該回報交易日已鎖定且未結算的交易計畫');const planned=(latestPlan?.progress||latestPlan?.orders||[]).find(o=>o.ticker===fill.ticker&&o.side===fill.side);const extra=!(manualBuy&&planned?.rebound)&&planned&&fill.shares>(planned.remaining??planned.shares);if(!confirm((extra?'本次成交超出策略剩餘建議數量，仍依實際成交記帳。\n':'')+'確認「'+accountTitle(current)+'」已實際'+(fill.side==='buy'?'買入':'賣出')+' '+fill.ticker+' '+quantityText(fill.shares)+' @ '+fill.price+' 元？'))return;const wasManualBuy=manualBuy;await api(path('fill'),'POST',{requestId:crypto.randomUUID(),revision:current.revision,fill});await load();if(wasManualBuy){status('已儲存自主買入，尚未結算');return;}e.target.reset();setQuantity('fill');updateEstimate();const next=(latestPlan?.progress||latestPlan?.orders||[]).findIndex(o=>(o.remaining??o.shares)>0);if(next>=0)chooseOrder(next);status(next>=0?'已儲存單筆成交，請繼續回報':'已儲存單筆成交。尚未結算，請核對所有成交後自行完成結算')})};
+$('flowform').onsubmit=e=>{e.preventDefault();const f=form(e);guarded(async()=>{if(!confirm('確認「'+accountTitle(current)+'」'+(+f.amount>0?'入金':'出金')+' '+fmt(Math.abs(+f.amount))+' 元？'))return;await api(path('flow'),'POST',{requestId:crypto.randomUUID(),revision:current.revision,amount:+f.amount});await load();status('資金異動已記帳')})};
 const kindNames={buy:'買入',sell:'賣出',deposit:'入金',withdraw:'出金',reconcile:'結算',corporate_action:'現金股利',interest:'利息'};
 let historySessions=[],historyTarget=null,historyRequest=null,ledgerAccount=null;
 function ledgerDay(r){return r.payload.session||String(r.created_at||"").slice(0,10)}
@@ -1036,8 +1217,10 @@ function closeHistory(){
 }
 function historicalFields(){
  const f=$('historyform').elements,sale=f.side.value==='sell',ticker=f.ticker.value;
+ const margin=!sale&&current?.mode==='margin'&&!historyTarget?.payload?.rebound;
  $('historytax').classList.toggle('hidden',!sale);
- $('historyprincipal').classList.toggle('hidden',sale||current?.mode!=='margin'||historyTarget?.payload?.rebound===true);
+ $('historyprincipal').classList.toggle('hidden',!margin);
+ f.tax.disabled=!sale;f.principal.disabled=!margin;
  describeQuantity('history');
  const name=stockNames[ticker]||'',unsettled=historyInfo?.unsettled?.includes(f.session.value);
  const value=rawQuantity('history')*Number(f.price.value);
@@ -1142,9 +1325,16 @@ async function historyPreview(r,fill,settle=null){
 $('quickhistory').onclick=()=>guarded(()=>startHistory());
 $('historyadd').onclick=()=>guarded(()=>openHistory());
 $('historycancel').onclick=()=>{closeHistory();window.scrollTo(0,0)};
+$('historyform').addEventListener('invalid',e=>{
+ const details=e.target.closest('details');
+ if(details)details.open=true;
+},true);
 $('historyform').oninput=e=>{
  ++historyVersion;$('historyhint').textContent='';
  const f=e.currentTarget.elements,p=historyTarget?.payload;
+ if(!p&&['side','ticker','session'].includes(e.target.name)){
+  for(const k of ['fee','tax','principal'])f[k].value='';
+ }
  if(p&&['shares','price'].includes(e.target.name)&&(rawQuantity('history')!==p.shares||Number(f.price.value)!==p.price)){
   for(const k of ['fee','tax','principal'])if(f[k].value!==''&&Number(f[k].value)===p[k])f[k].value='';
  }

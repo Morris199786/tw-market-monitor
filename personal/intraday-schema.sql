@@ -10,3 +10,11 @@ CREATE TABLE IF NOT EXISTS reference_deliveries (
  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
  PRIMARY KEY(account_id,execution_session,slot)
 );
+
+-- import_initial_signal.mjs also creates this table on the first correction.
+-- Provision it up front so deleting an account can always clean up its plan copies.
+CREATE TABLE IF NOT EXISTS correction_plans (
+ correction_id TEXT NOT NULL, account_id TEXT NOT NULL, plan_id TEXT NOT NULL,
+ old_payload TEXT NOT NULL, new_payload TEXT NOT NULL, retry_key TEXT NOT NULL UNIQUE,
+ status TEXT NOT NULL, PRIMARY KEY(correction_id,account_id)
+);
