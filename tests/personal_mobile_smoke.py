@@ -62,6 +62,7 @@ def exercise(browser, width, *, settle_only=False):
                     '/api/accounts/sample/names': {'2330': '台積電'},
                     '/api/accounts/sample/opening': dict(session=SESSION, price=None),
                     '/api/accounts/sample/intraday-notifications': dict(ready=True, enabled=False),
+                    '/api/accounts/sample/rank-notifications': dict(ready=True, enabled=False),
                     '/api/accounts/sample/ledger': rows,
                     '/api/accounts/sample/history': dict(
                         sessions=[MISSED, CLOSED], available=True,

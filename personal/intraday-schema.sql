@@ -18,3 +18,20 @@ CREATE TABLE IF NOT EXISTS correction_plans (
  old_payload TEXT NOT NULL, new_payload TEXT NOT NULL, retry_key TEXT NOT NULL UNIQUE,
  status TEXT NOT NULL, PRIMARY KEY(correction_id,account_id)
 );
+
+-- Rankings are informational. They require separate consent, never a position
+-- or a reconciled balance, and cannot take a stop alert's delivery slot.
+CREATE TABLE IF NOT EXISTS rank_preferences (
+ account_id TEXT PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,
+ enabled INTEGER NOT NULL DEFAULT 0 CHECK(enabled IN (0,1))
+);
+CREATE TABLE IF NOT EXISTS rank_deliveries (
+ account_id TEXT NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+ session TEXT NOT NULL, retry_key TEXT NOT NULL UNIQUE,
+ status TEXT NOT NULL CHECK(status IN ('claimed','sent','failed','uncertain')),
+ PRIMARY KEY(account_id,session)
+);
+CREATE TABLE IF NOT EXISTS rank_base (
+ id INTEGER PRIMARY KEY CHECK(id=1),
+ session TEXT NOT NULL, payload TEXT NOT NULL CHECK(json_valid(payload))
+);

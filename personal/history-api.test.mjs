@@ -161,11 +161,13 @@ function setupLifecycle(t){
     SELECT id,'${day}','evening',revision,id,'claimed' FROM accounts;
   INSERT INTO intraday_preferences SELECT id,1 FROM accounts;
   INSERT INTO intraday_deliveries SELECT id,'${day}',id,'sent' FROM accounts;
+  INSERT INTO rank_preferences(account_id,enabled) SELECT id,1 FROM accounts;
+  INSERT INTO rank_deliveries(account_id,session,retry_key,status) SELECT id,'${day}',id,'sent' FROM accounts;
   INSERT INTO correction_plans SELECT 'fix',id,'p-'||id,'{}','{}',id,'pending' FROM accounts;
  `);
  function checkRows(expected){
   const scoped=sql.prepare("SELECT DISTINCT m.name FROM sqlite_master m,pragma_table_info(m.name) p WHERE m.type='table' AND p.name='account_id'").all();
-  assert.equal(scoped.length,8);
+  assert.equal(scoped.length,10);
   for(const {name} of [...scoped,{name:'accounts'}]){
    const key=name==='accounts'?'id':'account_id';
    const ids=sql.prepare('SELECT '+key+' AS id FROM '+name+' ORDER BY id').all().map(x=>x.id);

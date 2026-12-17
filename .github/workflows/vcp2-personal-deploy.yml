@@ -10,6 +10,10 @@ on:
       - 'personal/ingest.mjs'
       - 'personal/api.mjs'
       - 'personal/worker.mjs'
+      - 'personal/dual-stop-alert.mjs'
+      - 'personal/intraday-rank.mjs'
+      - 'personal/rank-quotes.mjs'
+      - 'personal/rank-push.mjs'
       - 'personal/flex.mjs'
       - 'personal/push.mjs'
       - 'personal/intraday-schema.sql'
@@ -59,6 +63,7 @@ jobs:
           node --check personal/api.mjs
           node --check personal/intraday-push.mjs
           node --check personal/dual-stop-alert.mjs
+          node --check personal/rank-push.mjs
           node --check personal/worker.mjs
           node --input-type=module <<'JS'
           import fs from 'node:fs';

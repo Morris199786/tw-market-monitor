@@ -385,8 +385,12 @@ body:has(#removeaccount[open]) {overflow:hidden}
 <label class="switch-row"><span>交易日前一晚 23:00</span><input type="checkbox" role="switch" id="pushevening"></label>
 <small id="notifyhint"></small></div>
 <div class="slots">
-<label class="switch-row"><span>13:20 高風險停損預警（選用）</span><input type="checkbox" role="switch" id="intradaynotify" disabled></label>
-<small id="intradayhint">個股須同時較成本跌 15%、當日跌 8%。00992A 反彈單另看買入均價跌 10%。僅於 13:20 檢查，不會自動下單。</small>
+<label class="switch-row"><span>13:20 高風險停損預警（選用）</span><input type="checkbox" role="switch" id="intradaynotify" aria-describedby="intradayhint" disabled></label>
+<small id="intradayhint">個股須同時較成本跌達 15%、當日跌達 8%。00992A 反彈單另看買入均價跌 10%。僅於 13:20 檢查，不會自動下單。</small>
+</div>
+<div class="slots">
+<label class="switch-row"><span>13:20 次日預估前五名（選用）</span><input type="checkbox" role="switch" id="ranknotify" aria-describedby="rankhint" disabled></label>
+<small id="rankhint">依盤中價量預估下一交易日買進候選股，實際建議以收盤後計畫為準。</small>
 </div>
 </fieldset>
 </div>
@@ -911,10 +915,39 @@ $('settings').addEventListener('toggle',()=>{const open=$('settings').open;
  $('settingsopen').setAttribute('aria-expanded',String(open));
  if(open)checkFriend()});
 $('testnotify').onclick=()=>guarded(async()=>{if(await checkFriend()===false)throw Error('請先加入LINE官方帳號好友，或解除封鎖後再測試');if(!confirm('以目前帳戶交易計畫發送一則LINE卡片測試？'))return;if(!current)throw Error('請先選擇帳戶');await api('notifications/test','POST',{accountId:current.id});status('LINE已接受測試訊息，請確認是否收到；可再次測試。')});
-async function syncIntradayPreference(){const id=current?.id,box=$('intradaynotify');box.disabled=true;box.checked=false;if(!id||current.tracking!=='manual'){$('intradayhint').textContent='僅實際交易帳戶可啟用預警。';return}
- $('intradayhint').textContent='讀取預警設定…';
- try{const p=await api('accounts/'+id+'/intraday-notifications');if(current?.id!==id)return;box.checked=p.enabled;box.disabled=false;$('intradayhint').textContent=p.ready?'個股須同時較成本跌 15%、當日跌 8%。00992A 反彈單另看買入均價跌 10%。僅於 13:20 檢查，不會自動下單。':'預警尚在驗證，可先選擇是否接收。'}catch{if(current?.id===id)$('intradayhint').textContent='預警設定尚未開放'}}
-$('intradaynotify').onchange=function(){const id=current?.id,enabled=this.checked;return guarded(async()=>{try{await api('accounts/'+id+'/intraday-notifications','POST',{enabled});status(enabled?'已開啟13:20高風險停損預警':'已關閉13:20高風險停損預警')}finally{await syncIntradayPreference()}})};
+function intradaySetting(key,title){
+ const box=$(key+'notify'),hint=$(key+'hint'),help=hint.textContent;
+ const endpoint=id=>'accounts/'+id+'/'+key+'-notifications';
+ let version=0;
+ async function sync(){
+  const id=current?.id,request=++version;
+  box.disabled=true;
+  box.checked=false;
+  if(!id||current.tracking!=='manual'){hint.textContent='僅實際交易帳戶可啟用盤中通知。';return}
+  hint.textContent='讀取設定…';
+  try{
+   const saved=await api(endpoint(id));
+   if(current?.id!==id||request!==version)return;
+   box.checked=saved.enabled;
+   box.disabled=false;
+   const model=key==='rank'?accountMode(current)+'｜':'';
+   hint.textContent=saved.ready?model+help:'服務尚未啟用，可先選擇是否接收。';
+  }catch{if(current?.id===id&&request===version)hint.textContent='無法讀取設定，請重新整理。'}
+ }
+ box.onchange=()=>{
+  const id=current?.id,enabled=box.checked;
+  return guarded(async()=>{
+   try{
+    await api(endpoint(id),'POST',{enabled});
+    if(current?.id===id)status((enabled?'已開啟':'已關閉')+' 13:20 '+title);
+   }finally{if(current?.id===id)await sync()}
+  });
+ };
+ return sync;
+}
+const syncStops=intradaySetting('intraday','高風險停損預警');
+const syncRanking=intradaySetting('rank','次日預估前五名');
+function syncIntradayPreference(){syncStops();syncRanking()}
 function syncPushSlots(){
  $('notify').checked=!!current?.enabled;
  $('notify').disabled=!current||current.tracking!=='manual'||(!pushReady&&!current.enabled);
@@ -933,7 +966,7 @@ $('pushmorning').onchange=$('pushevening').onchange=$('notify').onchange=functio
    const saved=await api(path('notifications'),'POST',{enabled,pushSlot});
    // Toggling push preferences should preserve unsaved edits in other settings.
    current.enabled=saved.enabled;current.pushSlot=saved.pushSlot;
-   status(enabled?'已儲存推播時間':'已暫停自動推播');
+   status(enabled?'已儲存交易計畫推播時間':'已暫停交易計畫推播');
   }finally{syncPushSlots()}
  });
 };

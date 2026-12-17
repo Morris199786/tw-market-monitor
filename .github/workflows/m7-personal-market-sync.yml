@@ -15,6 +15,8 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/m7-personal-market-sync.yml'
+      - 'personal/export_rank_base.py'
+      - 'personal/import_rank_base.mjs'
 permissions:
   contents: read
 concurrency:
@@ -104,6 +106,7 @@ jobs:
           PY
           node --test personal/*.test.mjs
       - name: Import independent close evidence to isolated D1
+        id: close_checked
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.M7_PERSONAL_CF_TOKEN }}
@@ -159,5 +162,22 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.M7_PERSONAL_CF_TOKEN }}
         run: node personal/import_initial_signal.mjs
+
+      # Do not gate tonight's official strategy or settlement on a preview.
+      - name: Build previous-session history for the next 13:20 ranking
+        id: rank_base
+        if: ${{ !cancelled() && steps.close_checked.outcome == 'success' && !(github.event_name == 'workflow_dispatch' && inputs.close_only) }}
+        env:
+          PYTHONPATH: scripts
+        run: |
+          python personal/test_export_rank_base.py
+          next=$(node --input-type=module -e "import {nextTradingDay} from './personal/calendar.mjs'; const d=nextTradingDay(process.env.PERSONAL_CLOSE_SESSION); if(!d) throw Error('calendar unavailable'); console.log(d)")
+          python personal/export_rank_base.py --previous "$PERSONAL_CLOSE_SESSION" --date "$next"
+      - name: Verify 13:20 ranking inputs in isolated D1
+        if: ${{ !cancelled() && steps.rank_base.outcome == 'success' }}
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.M7_PERSONAL_CF_TOKEN }}
+        run: node personal/import_rank_base.mjs
 
 # Revalidate explicit blocked-ticker fixture.

@@ -73,7 +73,7 @@ export async function handle(req,env){
     return json({id,state,revision:0},201)
    }
   }
-  const match=path.match(/^\/api\/accounts\/([a-zA-Z0-9_-]+)(?:\/(plan|fill|flow|ledger|performance|reconcile|dividend|cancelclose|notifications|intraday-notifications|names|costs|edit|profile|opening|lifecycle|reopenclose|history))?$/);
+  const match=path.match(/^\/api\/accounts\/([a-zA-Z0-9_-]+)(?:\/(plan|fill|flow|ledger|performance|reconcile|dividend|cancelclose|notifications|intraday-notifications|rank-notifications|names|costs|edit|profile|opening|lifecycle|reopenclose|history))?$/);
   if(!match)throw fail('not found',404);
   const [,id,action]=match,a=await own(db,id,owner),state=JSON.parse(a.state);
   if(!action&&m==='GET')return json(unpack(a));
@@ -85,7 +85,7 @@ export async function handle(req,env){
     // Recheck ownership and revision on every statement in the same D1 transaction.
     // Delivery and ledger rows can reference plans. Intraday and correction rows have no cascading FK.
     const gate='SELECT id FROM accounts WHERE id=? AND owner=? AND revision=?';
-    const tables=['intraday_preferences','intraday_deliveries','reference_deliveries',
+    const tables=['intraday_preferences','intraday_deliveries','rank_preferences','rank_deliveries','reference_deliveries',
      'correction_plans','delivery_slots','deliveries','ledger','plans'];
     const result=await db.batch([
      ...tables.map(table=>db.prepare('DELETE FROM '+table+' WHERE account_id IN ('+gate+')').bind(id,owner,b.revision)),
@@ -150,18 +150,22 @@ export async function handle(req,env){
   if(action==='names'&&m==='GET'){
    const sig=await db.prepare('SELECT payload FROM signals ORDER BY session DESC LIMIT 1').first();const v=sig?JSON.parse(sig.payload):{};const stocks={...(v.stocks||{}),...(v.margin_stocks||{}),'0050':{name:v.etf0050?.name||'元大台灣50'},'00992A':{name:v.etf00992A?.name||'主動群益科技創新'}};return json(Object.fromEntries(Object.entries(stocks).map(([k,v])=>[k,v.name||k])));
   }
-  if(action==='intraday-notifications'&&m==='GET'){
-   const row=await db.prepare('SELECT enabled FROM intraday_preferences WHERE account_id=?').bind(id).first();
-   return json({enabled:!!row?.enabled,ready:env.ENABLE_INTRADAY_PUSH==='true'});
-  }
-  if(action==='intraday-notifications'&&m==='POST'){
-   const b=await body(req);if(typeof b.enabled!=='boolean'||a.archived||a.tracking!=='manual')throw fail('invalid preview notification setting');
+  if(['intraday-notifications','rank-notifications'].includes(action)&&['GET','POST'].includes(m)){
+   const ranking=action==='rank-notifications';
+   const table=ranking?'rank_preferences':'intraday_preferences';
+   const ready=env.ENABLE_INTRADAY_PUSH==='true';
+   if(ranking&&a.tracking!=='manual')throw fail('僅實際交易帳戶可設定盤中排名');
+   if(m==='GET'){
+    const row=await db.prepare('SELECT enabled FROM '+table+' WHERE account_id=?').bind(id).first();
+    return json({enabled:!!row?.enabled,ready});
+   }
+   const b=await body(req);if(typeof b?.enabled!=='boolean'||a.tracking!=='manual')throw fail('invalid preview notification setting');
    // An outstanding toggle must not recreate a preference after account deletion.
-   const saved=await db.prepare(`INSERT INTO intraday_preferences(account_id,enabled)
+   const saved=await db.prepare(`INSERT INTO ${table}(account_id,enabled)
     SELECT id,? FROM accounts WHERE id=? AND owner=? AND archived=0 AND tracking='manual'
     ON CONFLICT(account_id) DO UPDATE SET enabled=excluded.enabled`).bind(b.enabled?1:0,id,owner).run();
    if(saved.meta.changes!==1)throw fail('帳戶狀態已變更，請重新整理',409);
-   return json({enabled:b.enabled,ready:env.ENABLE_INTRADAY_PUSH==='true'});
+   return json({enabled:b.enabled,ready});
   }
   if(action==='notifications'&&m==='POST'){
    const b=await body(req);if(typeof b.enabled!=='boolean'||a.tracking!=='manual')throw fail('invalid notification setting');

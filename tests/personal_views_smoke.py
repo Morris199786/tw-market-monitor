@@ -79,6 +79,7 @@ def fixture(mode):
     return account, {
         'plan': plan, 'ledger': [trade], 'names': NAMES,
         'intraday-notifications': dict(ready=True, enabled=margin),
+        'rank-notifications': dict(ready=True, enabled=not margin),
         'profile': dict(label=account['label'], initialCapital=capital, capitalEditable=False),
         'history': dict(available=True, sessions=[LAST], unsettled=[], catchUp=None),
         'opening': dict(price=199, session=TODAY),
@@ -98,7 +99,7 @@ def check_settings(page):
         const a = node.getBoundingClientRect(), b = node.closest('label').getBoundingClientRect();
         return [a.width, a.height, a.right, b.right, b.height, (a.top+a.bottom-b.top-b.bottom)/2];
     })""")
-    assert len(switches) == 4
+    assert len(switches) == 5
     for w, h, right, edge, touch, offset in switches:
         assert (w, h) == (46, 26) and right == switches[0][2] == edge, switches
         assert touch >= 44 and abs(offset) <= 1, switches
@@ -220,6 +221,9 @@ def walk(browser, width, height, failures):
             return route.fulfill(content_type='text/javascript', body=LIFF)
         if req.method == 'GET' and req.url.startswith(ORIGIN + '/') and path in api:
             return route.fulfill(json=api[path])
+        if req.method == 'POST' and req.url == ORIGIN + f'/api/accounts/{mode}/rank-notifications':
+            api[path]['enabled'] = req.post_data_json['enabled']
+            return route.fulfill(json=api[path])
         failures.append(f'Unexpected request {req.method} {req.url}')
         route.abort()
 
@@ -277,6 +281,15 @@ def walk(browser, width, height, failures):
         expect(find('#pushmorning')).to_be_checked()
         expect(find('#pushevening')).to_be_checked()
         expect(find('#intradaynotify')).to_be_enabled()
+        ranking = find('#ranknotify')
+        expect(ranking).to_be_enabled()
+        expect(ranking).to_be_checked(checked=mode == 'cash')
+        expect(find('#rankhint')).to_contain_text('現金 F-H2.5' if mode == 'cash' else '融資 VC-P2')
+        ranking.click()
+        expect(ranking).to_be_enabled()
+        expect(ranking).to_be_checked(checked=mode == 'margin')
+        expect(find('#intradaynotify')).to_be_checked(checked=mode == 'margin')
+        expect(find('#notify')).to_be_checked()
         check_settings(page)
         inspect('settings')
         find('#profilesettings > summary').click()
