@@ -16,7 +16,7 @@ export function reportingSession(clock){
  for(let i=0;i<31;i++){d.setUTCDate(d.getUTCDate()-1);const p=d.toISOString().slice(0,10);if(isTradingDay(p))return p;}return null;
 }
 export function confirmClose(state,session,terms,clock){
- if(!isTradingDay(session)||session!==reportingSession(clock)||(session===clock.session&&clock.minute<14*60+30))throw Error('請於交易日14:30後至下一交易日09:00前確認全部成交');
+ if(!isTradingDay(session)||session!==reportingSession(clock)||(session===clock.session&&clock.minute<13*60+30))throw Error('交易日 13:30 起至下個交易日 09:00 前可確認成交。');
  if(state.last_close&&state.last_close>=session)throw Error('已結算');
  if(state.pending_close&&state.pending_close.session!==session)throw Error('尚有前日待結算');
  if(!Array.isArray(terms)||terms.length>20)throw Error('invalid terms');

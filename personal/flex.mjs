@@ -54,22 +54,22 @@ function activeETFOrder(o,d){
   const limit=Number.isFinite(o.limit_price)&&o.limit_price>0?o.limit_price.toFixed(2)+' 元':'待核對';
   const budget=Number.isFinite(d.budget)&&d.budget>0?'含費預算 '+money(Math.floor(d.budget))+' 元':'預算待核對';
   const lot=d.lot===100?'100 股':'1,000 股';
-  const cap=Number.isSafeInteger(d.shares_at_limit)?' 按上限委買最多 '+money(d.shares_at_limit)+' 股。':'';
+  const cap=Number.isSafeInteger(d.shares_at_limit)?'，最多 '+money(d.shares_at_limit)+' 股':'';
   return {ticker,action:'反彈單',price:'次日開盤',conditional:true,
    title:'00992A 現金反彈單・'+triggerLabel(d.trigger),
-   note:'委買價為次日開盤，預估上限 '+limit+'（依前收推算，除息以交易所漲停價為準）。'+cap+
-    '目標為淨值 15%，'+budget+'。優先保留個股資金，跳高時以 '+lot+'為單位縮量。'+
-    (d.lot===100?'零股按盤中零股實際成交價回報。':'')+'成交後跌 10% 停損，持滿 10 個交易日後於次日開盤賣出。'};
+   note:'委買價依次日開盤，預估上限 '+limit+cap+'。'+
+    '個股優先，淨值 15%，'+budget+'。每 '+lot+' 一單位。'+
+    (d.lot===100?'零股另撮合。':'')+'跌 10% 停損，滿 10 個交易日後次日開盤賣出。'};
  }
  if(o.side==='sell'){
   const label={reserve:'優先保留個股買款',stop:'觸及買入價下方 10% 停損',timeout:'已持滿 10 個交易日'}[d.trigger]||'出場原因待核對';
   return {ticker,action:'反彈出場',price:'開盤價',conditional:false,title:'00992A 反彈出場・'+label,
-   note:'核對剩餘股數，已賣出請勿重複下單。確認賣出款可用後，再買進個股。'};
+   note:'僅賣剩餘股數，確認賣款可用後再買個股。'};
  }
  const days=Number.isInteger(o.held_days)?'已持有 '+o.held_days+' 個交易日，':'';
  const stop=Number.isFinite(o.stop_price)&&o.stop_price>0?'（約 '+o.stop_price.toFixed(3)+' 元）':'';
  return {ticker,action:'反彈續抱',price:String(o.price),conditional:false,title:'00992A 反彈部位・現金續抱',
-  note:'買入原因為'+triggerLabel(o.rebound_trigger)+'。買入價下跌 10% 停損'+stop+'。'+days+'持滿 10 個交易日後於次日開盤賣出。'};
+  note:triggerLabel(o.rebound_trigger)+'。跌 10% 停損'+stop+'。'+days+'滿 10 個交易日後次日開盤賣出。'};
 }
 export function reboundOrder(o){
  const d=o.reason_detail||{},code=o.reason||d.code;
@@ -109,7 +109,7 @@ function orderRows(o,kind,color,mode,compact){
   (Number.isFinite(o.limit_price)?o.limit_price+'元':'待確認'):'開盤價');
  if(compact&&!etf)return [t([o.ticker,name,quantityLabel(mode,o.shares),price].filter(Boolean).join('　'))];
  const mixed=mode==='cash'&&o.shares>1000&&o.shares%1000!==0;
- const qty=(etf?.conditional?'最多 ':'')+(mixed||etf?.ticker==='00992A'&&mode==='cash'?money(o.shares)+'股':quantityLabel(mode,o.shares));
+ const qty=(etf?.conditional?(etf.ticker==='00992A'?'前收估算 ':'最多 '):'')+(mixed||etf?.ticker==='00992A'&&mode==='cash'?money(o.shares)+'股':quantityLabel(mode,o.shares));
  const line=row([
   box([t(o.ticker,{weight:'bold'}),...(name&&name!==o.ticker?[t(name,{size:'xs',color:C.muted})]:[])],{flex:4,spacing:'xs'}),
   box([t(qty,{color,weight:'bold',align:'end'}),

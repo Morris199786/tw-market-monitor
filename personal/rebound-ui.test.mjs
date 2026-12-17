@@ -188,9 +188,13 @@ test('00992A reason panel separates the triggers, funding and exit policy',()=>{
     const text=ui.orderReasonText(d,{...active,reason_detail:d});
     assert.equal(text.includes('FZ14 反彈確認'),trigger!=='rapid');
     assert.equal(text.includes('單日上漲至少 3%'),trigger!=='confirm');
-    assert.match(text,/15%.*13\.20.*100 股.*10% 停損.*10 個交易日/s);
+    assert.match(text,/個股優先.*15%.*24,500.*10% 停損.*10 個交易日/s);
+    assert.ok(text.length<110);
+    assert.equal(ui.planOrderPrice(active,'cash'),'次日開盤，預估上限 13.20 元');
     assert.doesNotMatch(text,/0050|50%|20 個交易日|前低/);
   }
+  const d={...active.reason_detail,drawdown:-.1413,dayReturn:.038};
+  assert.match(ui.orderReasonText(d,{...active,reason_detail:d}),/最多跌 14.13%，當日漲 3.80%/);
   for(const [trigger,label] of [['stop','停損'],['timeout','已持滿 10 個交易日'],['reserve','個股買款']]){
     const d={code:'rebound_exit',trigger};
     assert.ok(ui.orderReasonText(d,{...active,reason_detail:d,side:'sell'}).includes(label));

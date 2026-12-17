@@ -523,7 +523,7 @@ body:has(#removeaccount[open]) {overflow:hidden}
 </div>
 <div class="report-block" id="reportcloseblock">
 <h2 id="closeheading">核對與結算</h2>
-<p class="report-help">核對所有實際成交後完成結算，沒有成交也可直接確認。交易日 14:30 後開放結算。</p>
+<p class="report-help">交易日 13:30 起可確認，無成交也可確認。收盤資料到齊後自動結算。</p>
 <details>
 <summary>現金股利（有除息才填）</summary>
 <label>券商已核對的現金股利條款（每行：代號,每股現金股利,發放日）<textarea id="divterms" rows="3" placeholder="2330,5,2027-01-15"></textarea></label>
@@ -939,7 +939,7 @@ $('pushmorning').onchange=$('pushevening').onchange=$('notify').onchange=functio
 };
 $('accounts').onchange=()=>guarded(async()=>{status('');select();await refreshView()});$('refresh').onclick=()=>guarded(load);
 $('newform').onsubmit=e=>{e.preventDefault();const f=form(e);guarded(async()=>{const created=await api('accounts','POST',{...f,capital:+f.capital});e.target.reset();current={id:created.id};show('plan');await load();status('帳戶已建立；推播尚未啟用')})};
-function syncReportHeader(){if(!current)return;const a=current.state,d=reportDate(),settled=!!a.last_close&&a.last_close>=d,pending=!!a.pending_close;$('reportdate').textContent=d.replaceAll('-','/');$('reportstate').textContent=settled?'已結算':pending?'等待結算':'待結算';$('reportstate').dataset.state=settled?'settled':pending?'pending':'open';$('reconcileclose').textContent=settled?'已完成 '+d.slice(5).replace('-','/')+' 結算':pending?'等待正式資料結算':'完成 '+d.slice(5).replace('-','/')+' 結算';$('reconcileclose').disabled=settled||pending;$('reopenclose').classList.toggle('hidden',!settled||a.last_close!==d);$('manualsell').disabled=settled||pending||current.tracking!=='manual'||!a.positions.length;$('manualbuy').disabled=settled||pending||current.tracking!=='manual';$('settledreport').classList.toggle('hidden',!settled);$('reportentryblock').classList.toggle('hidden',settled);$('reportcloseblock').classList.toggle('hidden',settled);$('reopenprimary').classList.toggle('hidden',a.last_close!==d);$('sessionfillsblock').classList.toggle('hidden',settled);}
+function syncReportHeader(){if(!current)return;const a=current.state,d=reportDate(),settled=!!a.last_close&&a.last_close>=d,pending=!!a.pending_close;$('reportdate').textContent=d.replaceAll('-','/');$('reportstate').textContent=settled?'已結算':pending?'已確認，待結算':'待確認';$('reportstate').dataset.state=settled?'settled':pending?'pending':'open';$('reconcileclose').textContent=settled?'已完成 '+d.slice(5).replace('-','/')+' 結算':pending?'等待正式資料結算':'完成 '+d.slice(5).replace('-','/')+' 結算';$('reconcileclose').disabled=settled||pending;$('reopenclose').classList.toggle('hidden',!settled||a.last_close!==d);$('manualsell').disabled=settled||pending||current.tracking!=='manual'||!a.positions.length;$('manualbuy').disabled=settled||pending||current.tracking!=='manual';$('settledreport').classList.toggle('hidden',!settled);$('reportentryblock').classList.toggle('hidden',settled);$('reportcloseblock').classList.toggle('hidden',settled);$('reopenprimary').classList.toggle('hidden',a.last_close!==d);$('sessionfillsblock').classList.toggle('hidden',settled);}
 function reportMode(mode){manualBuy=mode==='buy';$('manualbuy').setAttribute('aria-pressed',String(manualBuy));$('manualtickerlabel').classList.toggle('hidden',!manualBuy);$('manualticker').disabled=!manualBuy;$('manualticker').required=manualBuy;$('fillchoicelabel').classList.toggle('hidden',manualBuy);$('planfill').setAttribute('aria-pressed',String(mode==='plan'));$('manualsell').setAttribute('aria-pressed',String(mode==='sell'));$('reportentryheading').textContent=mode==='edit'?'修改成交':'登錄成交';}
 async function renderSessionFills(){const out=$('sessionfills'),account=current?.id,day=reportDate();out.replaceChildren(el('p','讀取成交紀錄…'));try{const [rows,names]=await Promise.all([api(path('ledger')),api(path('names'))]);if(current?.id!==account||reportDate()!==day)return;ledgerRows=rows;stockNames={...stockNames,...names};out.replaceChildren();const fills=rows.filter(r=>['buy','sell'].includes(r.kind)&&r.payload.session===day);if(!fills.length){
  out.append(el('p','尚未登錄成交'));
@@ -1024,16 +1024,14 @@ function reboundOrderLabel(o,d=o.reason_detail||{}){
 }
 function reboundReason(d,o){
  if(o.ticker==='00992A'){
-  if(o.side==='sell')return reboundOrderLabel(o,d)+'。開盤先核對尚未賣出的股數，確認賣出款可用後再買進個股。';
-  const drop=Number.isFinite(d.drawdown)&&d.drawdown<0?'波段跌幅 '+(-d.drawdown*100).toFixed(2)+'%，':'';
-  const day=Number.isFinite(d.dayReturn)&&d.dayReturn>0&&['rapid','both'].includes(d.trigger)?'。'+drop+'當日漲 '+(d.dayReturn*100).toFixed(2)+'%':'';
-  const lot=d.lot===100?'100 股':'1,000 股';
-  const cap=Number.isSafeInteger(d.shares_at_limit)&&!o.filled?'按上限委買最多 '+money(d.shares_at_limit)+' 股。':'';
-  const budget=Number.isFinite(d.budget)&&d.budget>0?'含費預算上限 '+money(Math.floor(d.budget))+' 元。':'';
-  return triggerLabel(d.trigger||o.rebound_trigger)+day+'。\n每波只買一次。先保留個股買款，以額外現金買入 00992A，目標為淨值 15%。'+
-   '\n委買價為'+reboundBuyPrice(o)+'，除息以交易所漲停價為準。'+cap+budget+
-   '跳高時以 '+lot+'為單位縮量，不足一單位就略過。'+(d.lot===100?'零股按盤中零股實際成交價回報。':'')+
-   '\n成交後跌 10% 停損，持滿 10 個交易日後次日開盤賣出。個股需要資金時先賣反彈單。';
+  if(o.side==='sell')return reboundOrderLabel(o,d)+'。確認賣款可用後再買個股。';
+  const trigger=d.trigger||o.rebound_trigger;
+  const rapid=Number.isFinite(d.drawdown)&&d.drawdown<0&&Number.isFinite(d.dayReturn)
+    ?'大盤最多跌 '+(-100*d.drawdown).toFixed(2)+'%，當日漲 '+(100*d.dayReturn).toFixed(2)+'%'
+    :triggerLabel('rapid');
+  const reason=trigger==='rapid'?rapid:trigger==='both'?'FZ14 反彈確認，且'+rapid:triggerLabel(trigger);
+  const budget=Number.isFinite(d.budget)&&d.budget>0?'，含費最多 '+money(Math.floor(d.budget))+' 元':'';
+  return reason+'。\n個股優先，用現金加碼淨值 15%'+budget+'。\n跌 10% 停損，持滿 10 個交易日後次日開盤賣出。';
  }
  const range=reboundRange(o);
  if(o.side==='buy')return 'FZ14 確認反彈且策略仍在防禦，預留個股資金後，以現金買入 0050。'+
@@ -1150,7 +1148,7 @@ async function renderPlan(){const out=$('planout');latestPlan=null;out.replaceCh
   const updated=el('p','帳戶已有異動，請核對剩餘數量，避免重複下單。');updated.className='warning';out.append(updated);
  }
  $('fillform').classList.toggle('hidden',!orders.length&&!editTarget);$('fillstatus').textContent=orders.length?(orders.some(o=>(o.remaining??o.shares)>0)?'':'計畫交易已全部回報，請核對實際成交。'):'策略已生成，無須回報成交';const completed=orders.filter(o=>(o.remaining??o.shares)<=0).length;const progress=el('div');progress.className='status-line';progress.append(el('small','交易完成進度'),el('b',completed+' / '+orders.length));if(orders.length&&!p.referenceOnly)out.append(progress);const track=el('div');track.className='progress-track';const bar=el('i');bar.style.width=(orders.length?completed/orders.length*100:0)+'%';track.append(bar);if(orders.length&&!p.referenceOnly)out.append(track);const done=el('details');done.className='plan-done';done.append(el('summary','已完成 '+completed+' 筆交易'));const sellGroup=el('div'),buyGroup=el('div');sellGroup.className='plan-group';buyGroup.className='plan-group';for(const [i,o] of orders.entries()){stockNames[o.ticker]=o.name||o.ticker;const row=el('article');row.className='order';const top=el('div');top.className='order-top';const partial=o.remaining>0&&o.filled>0;
-  const label=(partial?'剩餘 ':'')+(o.rebound&&o.side==='buy'?'最多 ':'');
+  const label=(partial?'剩餘 ':o.ticker==='00992A'&&o.rebound&&o.side==='buy'?'前收估算 ':'')+(o.rebound&&o.side==='buy'&&(o.ticker!=='00992A'||partial)?'最多 ':'');
   const side=el('b',label+quantityText(partial?o.remaining:o.shares));
   side.className='order-quantity '+(o.side==='buy'?'side-buy':'side-sell');top.append(el('strong',o.ticker+' '+(o.name||'')),side);row.append(top);if(o.rebound){const tag=el('p',o.ticker==='00992A'?reboundOrderLabel(o):reboundOrderLabel(o)+(o.side==='buy'?' · 加權開盤 '+(reboundRange(o)?.text||'待核對')+'，不符就略過。':o.reason==='rebound_trim'?' · 先核對，收盤只減 0050 超額部位':' · 退出 0050 反彈部位'));tag.className='rebound-order';row.append(tag)}attachOrderReason(top,row,o);const g=el('div');
   const activeBuy=o.rebound&&o.ticker==='00992A'&&o.side==='buy';
@@ -1183,7 +1181,7 @@ async function prefillOpening(o){const seq=++openingSeq,account=current?.id,f=$(
 let manualSell=false,manualBuy=false;
 function chooseOrder(i){reportMode('plan');$('fillchoice').required=true;$('fillform').classList.remove('hidden');manualSell=false;$('fillform').elements.side.disabled=false;editTarget=null;$('fillchoice').disabled=false;$('canceledit').classList.add('hidden');$('fillsubmit').textContent='儲存成交';$('fillcost').open=false;const o=(latestPlan?.progress||latestPlan?.orders||[])[i];if(!o)return;const f=$('fillform').elements;f.ticker.value=o.ticker;f.side.value=o.side;setQuantity('fill',o.remaining??o.shares);clearTradeAmounts(f);f.index_open.value='';$('fillchoice').value=String(i);$('fillreference').textContent=(o.name||o.ticker)+'｜已帶入計畫剩餘 '+quantityText(o.remaining??o.shares)+'。'+'委託價：'+planOrderPrice(o,current.mode)+'；前收參考價 '+fmt(o.reference_price??o.price)+' 元（非成交價）。'+(latestPlan.execution_session===reportDate()&&latestPlan.locked?'請核對實際成交。':'此為 '+latestPlan.execution_session+' 盤前預填，尚不可記帳。');if(o.rebound){
   const d=o.reason_detail||{};
-  $('fillreference').textContent=reboundOrderLabel(o)+' · '+quantityText(o.remaining??o.shares)+' 待回報。'+(o.ticker==='00992A'&&o.side==='buy'?'委買價為'+reboundBuyPrice(o)+'。跳高時以 '+(d.lot===100?'100 股':'1,000 股')+'為單位縮量。':'')+(o.side==='buy'?'僅用現金，預留原個股買款。'+(Number.isFinite(d.budget)?'含手續費預算上限 '+money(Math.floor(d.budget))+' 元。':''):'核對券商賣出淨額後，再配置個股。');
+  $('fillreference').textContent=reboundOrderLabel(o)+' · '+quantityText(o.remaining??o.shares)+' 待回報。'+(o.ticker==='00992A'&&o.side==='buy'?'委買價為'+reboundBuyPrice(o)+'，每 '+(d.lot===100?'100 股':'1,000 股')+'一單位。':'')+(o.side==='buy'?'個股優先。'+(Number.isFinite(d.budget)?'含費上限 '+money(Math.floor(d.budget))+' 元。':''):'核對券商賣出淨額後，再配置個股。');
  }
  updateEstimate();prefillOpening(o)}
 $('manualbuy').onclick=()=>guarded(async()=>{if(!current||current.tracking!=='manual'||current.state.pending_close||current.state.last_close>=reportDate())throw Error('目前帳戶不可新增成交');reportMode('buy');manualSell=false;editTarget=null;++openingSeq;lastOpening=null;const form=$('fillform');form.reset();form.elements.ticker.value='';setQuantity('fill');form.classList.remove('hidden');$('fillchoice').required=false;$('fillchoice').disabled=true;form.elements.side.value='buy';form.elements.side.disabled=true;$('openprice').classList.add('hidden');$('openinghint').textContent='';$('fillreference').textContent='';$('fillstatus').textContent='直接輸入股票代號，填寫實際買入數量與價格。';$('canceledit').classList.add('hidden');updateEstimate();$('manualticker').focus()});
@@ -1472,7 +1470,7 @@ function renderLedger(){
  }
 }
 $('ledgerdate').onchange=()=>{closeHistory();renderLedger()};$('ledgerfilter').oninput=renderLedger;$('ledgerkind').onchange=renderLedger;$('getledger').onclick=()=>guarded(loadLedger);$('ledgerclear').onclick=()=>{$('ledgerfilter').value='';renderLedger()};$('ledgertabs').onclick=e=>{const b=e.target.closest('button[data-kind]');if(b){$('ledgerkind').value=b.dataset.kind;renderLedger()}};
-$('reconcileclose').onclick=()=>guarded(async()=>{if(!current)throw Error('請先建立帳戶');if(!confirm('確認 '+reportDate()+' 全部實際成交（含未成交及部分成交）均已核對券商紀錄？結算後如需更正，可使用補登成交。'))return;const terms=dividendTerms($('divterms').value);if(terms.length&&!confirm('確認輸入的股利條款均已核對正式公告或券商紀錄？'))return;const result=await api(path('reconcile'),'POST',{requestId:crypto.randomUUID(),revision:current.revision,session:reportDate(),confirmed:true,terms});$('divterms').value='';if(result.settlement==='settled')show('plan');await load();status(result.settlement==='settled'?'交易日結算已完成':result.settlement==='blocked'?'待人工核對：'+result.reason:'成交確認已保存，等待正式收盤資料');});
+$('reconcileclose').onclick=()=>guarded(async()=>{if(!current)throw Error('請先建立帳戶');if(!confirm('確認 '+reportDate()+' 全部實際成交（含未成交及部分成交）均已核對券商紀錄？結算後如需更正，可使用補登成交。'))return;const terms=dividendTerms($('divterms').value);if(terms.length&&!confirm('確認輸入的股利條款均已核對正式公告或券商紀錄？'))return;const result=await api(path('reconcile'),'POST',{requestId:crypto.randomUUID(),revision:current.revision,session:reportDate(),confirmed:true,terms});$('divterms').value='';if(result.settlement==='settled')show('plan');await load();status(result.settlement==='settled'?'交易日結算已完成':result.settlement==='blocked'?'待人工核對：'+result.reason:'已確認，待收盤資料到齊後自動結算');});
 $('reopenprimary').onclick=()=>{$('reopenclose').click()};$('nextstrategy').onclick=()=>navigate('plan');$('reopenclose').onclick=()=>guarded(async()=>{if(!current||!confirm('重新開啟 '+reportDate()+' 的回報？已儲存的成交會保留，完成補登後請重新結算。'))return;try{await api(path('reopenclose'),'POST',{requestId:crypto.randomUUID(),revision:current.revision,session:reportDate(),confirmed:true});await load();status('已重新開啟回報，既有成交保留；舊推播策略不再適用，請重新結算。')}catch(e){$('closestatus').textContent=friendlyError(e);$('reopenmessage').textContent=friendlyError(e);throw e}});
 $('cancelclose').onclick=()=>guarded(cancelPending);
 async function cancelPending(){const session=current?.state.pending_close?.session;if(!session||!confirm('取消 '+session+' 的結算確認，重新開放成交回報？'))return;await api(path('cancelclose'),'POST',{requestId:crypto.randomUUID(),revision:current.revision,session});await load();status('已取消待結算確認')}

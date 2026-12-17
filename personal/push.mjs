@@ -40,7 +40,7 @@ export function message(a,p,session,url){
   const etf=reboundOrder(x);
   const price=etf?.price??(x.side==='sell'||a.mode==='margin'?'開盤價':Number.isFinite(x.limit_price)?'委託價 '+x.limit_price+'元':'委託價待確認');
   const qty=etf?.ticker==='00992A'&&a.mode==='cash'?n(x.shares)+'股':quantityLabel(a.mode,x.shares);
-  const line=(x.side==='buy'?'買入':'賣出')+' '+x.ticker+' '+(x.name||'')+' '+(etf?.conditional?'最多 ':'')+qty+'｜'+price;
+  const line=(x.side==='buy'?'買入':'賣出')+' '+x.ticker+' '+(x.name||'')+' '+(etf?.conditional?(etf.ticker==='00992A'?'前收估算 ':'最多 '):'')+qty+'｜'+price;
   return etf?[line,etf.title,etf.note]:[line];
  });
  const etfOrder=p.orders.some(o=>!!reboundOrder(o));
