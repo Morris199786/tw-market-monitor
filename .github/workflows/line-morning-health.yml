@@ -1,0 +1,67 @@
+name: LINE morning delivery health
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/line-morning-health.yml'
+      - 'personal/morning-health.mjs'
+  schedule:
+    # Read-only check after the Cloudflare 08:30 Asia/Taipei dispatch.
+    - cron: '37 0 * * 1-5'
+permissions:
+  contents: read
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: personal
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ec3174c6a1c9eb12fd0c3de1908c2065ccf8c3d2
+          path: isolated-personal
+          sparse-checkout: personal
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test personal/morning-health.test.mjs
+      - name: Verify signal and aggregate LINE acceptance without sending messages
+        env:
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_TOKEN: ${{ secrets.M7_PERSONAL_CF_TOKEN }}
+        run: |
+          node --input-type=module <<'JS'
+          import {morningHealth} from './personal/morning-health.mjs';
+          import {isTradingDay,nextTradingDay} from './isolated-personal/personal/calendar.mjs';
+          const now=new Date();
+          const day=now.toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'});
+          if(!isTradingDay(day)){console.log('MORNING_CHECK market_closed',day);process.exit(0)}
+          const base='https://api.cloudflare.com/client/v4/accounts/'+process.env.CF_ACCOUNT+'/d1/database';
+          async function cf(path,body){
+            const response=await fetch(base+path,{method:body?'POST':'GET',
+              headers:{Authorization:'Bearer '+process.env.CF_TOKEN,'content-type':'application/json'},
+              body:body?JSON.stringify(body):undefined});
+            if(!response.ok)throw Error('D1 check failed '+response.status);
+            const data=await response.json();
+            if(!data.success)throw Error('D1 unavailable');
+            return data.result;
+          }
+          const db=(await cf('?name=m7-personal')).filter(d=>d.name==='m7-personal');
+          if(db.length!==1)throw Error('Missing personal database');
+          const query=async(sql,params)=>{
+            const [r]=await cf('/'+db[0].uuid+'/query',{sql,params});
+            if(!r.success||r.meta.changes!==0)throw Error('Read-only check failed');
+            return r.results;
+          };
+          const afterPush=now.getTime()>=Date.parse(day+'T08:35:00+08:00');
+          const result=await morningHealth(query,day,afterPush);
+          if(nextTradingDay(result.signal)!==day)throw Error('Invalid signal date');
+          console.log('MORNING_CHECK',JSON.stringify(result));
+          if(result.stage==='incomplete')throw Error('Morning delivery missing, duplicated, pending, or not accepted');
+          JS
