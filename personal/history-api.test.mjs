@@ -14,7 +14,7 @@ function setup(t){
  t.mock.timers.enable({apis:['Date'],now:Date.parse(day+'T15:00:00+08:00')});
  const sql=new DatabaseSync(':memory:');
  t.after(()=>sql.close());
- sql.exec(readFileSync(new URL('./schema.sql',import.meta.url),'utf8'));
+ for(const file of ['schema.sql','intraday-schema.sql'])sql.exec(readFileSync(new URL(file,import.meta.url),'utf8'));
  sql.exec('ALTER TABLE accounts ADD COLUMN archived INTEGER DEFAULT 0; ALTER TABLE accounts ADD COLUMN push_both INTEGER DEFAULT 0');
  const state={...initial('cash',125000),costs:costs()};
  sql.prepare("INSERT INTO accounts(id,owner,label,mode,tracking,state,created_at) VALUES('a','user','帳戶','cash','manual',?,'2026-12-13 17:00:00')").run(JSON.stringify(state));
@@ -42,8 +42,8 @@ function setup(t){
   assert.equal(url,'https://api.line.me/oauth2/v2.1/verify');
   return Response.json({iss:'https://access.line.me',aud:'local',sub:'user',exp:Date.now()/1000+600});
  });
- async function call(route,data,expected=200){
-  const req=new Request('https://example.test/api/accounts/a/'+route,{
+ async function call(route,data,expected=200,account='a'){
+  const req=new Request('https://example.test/api/accounts/'+account+'/'+route,{
    headers:{authorization:'Bearer fixture'},method:data?'POST':'GET',body:JSON.stringify(data)
   });
   const response=await handle(req,{DB,LINE_LOGIN_CHANNEL_ID:'local'});
@@ -52,7 +52,7 @@ function setup(t){
   return payload;
  }
  const count=table=>sql.prepare('SELECT count(*) AS n FROM '+table).get().n;
- return {sql,call,count};
+ return {sql,call,count,DB};
 }
 
 test('Taipei opening date, backfill an unclosed day, settle it and then correct a real fill',async t=>{
@@ -136,4 +136,92 @@ test('old pending close can be cancelled by exact session, missing prices block 
  const error=await call('history',{session:missed,revision:2,operation:'settle',requestId:'wait',confirmed:true},409);
  assert.match(error.error,/缺少官方/);
  assert.equal(count('ledger'),2);
+});
+
+const remove={operation:'delete',confirmed:true,revision:8};
+function setupLifecycle(t){
+ const fixture=setup(t),{sql}=fixture;
+ const state={...initial('cash',125000),positions:[{ticker:'2330',shares:243}],
+  pending_close:{session:missed},receivables:500,claims:[{status:'receivable'}],
+  last_close:prior,performance:{curve:[{session:prior,equity:125000}]},revision:8};
+ sql.prepare('UPDATE accounts SET state=?,enabled=1,revision=8').run(JSON.stringify(state));
+ // Use matching labels and revisions so only the account ID and owner distinguish the rows.
+ sql.exec(`
+  INSERT INTO accounts(id,owner,label,mode,tracking,state,revision,archived)
+    SELECT 'b',owner,label,mode,tracking,state,revision,1 FROM accounts WHERE id='a'
+    UNION ALL SELECT 'c','other',label,mode,tracking,state,revision,0 FROM accounts WHERE id='a';
+  INSERT INTO plans SELECT 'p-'||id,id,'${missed}','${day}',revision,'{}' FROM accounts;
+  INSERT INTO ledger(id,account_id,plan_id,kind,payload,revision)
+    SELECT 'l-'||id,id,'p-'||id,'buy','{"ticker":"2330","shares":243}',revision FROM accounts;
+  INSERT INTO deliveries(account_id,execution_session,retry_key,plan_id,status)
+    SELECT id,'${day}',id,'p-'||id,'sent' FROM accounts;
+  INSERT INTO delivery_slots(account_id,execution_session,slot,retry_key,plan_id,status)
+    SELECT id,'${day}','morning',id,'p-'||id,'sent' FROM accounts;
+  INSERT INTO reference_deliveries(account_id,execution_session,slot,revision,retry_key,status)
+    SELECT id,'${day}','evening',revision,id,'claimed' FROM accounts;
+  INSERT INTO intraday_preferences SELECT id,1 FROM accounts;
+  INSERT INTO intraday_deliveries SELECT id,'${day}',id,'sent' FROM accounts;
+  INSERT INTO correction_plans SELECT 'fix',id,'p-'||id,'{}','{}',id,'pending' FROM accounts;
+ `);
+ function checkRows(expected){
+  const scoped=sql.prepare("SELECT DISTINCT m.name FROM sqlite_master m,pragma_table_info(m.name) p WHERE m.type='table' AND p.name='account_id'").all();
+  assert.equal(scoped.length,8);
+  for(const {name} of [...scoped,{name:'accounts'}]){
+   const key=name==='accounts'?'id':'account_id';
+   const ids=sql.prepare('SELECT '+key+' AS id FROM '+name+' ORDER BY id').all().map(x=>x.id);
+   assert.deepEqual(ids,expected,name);
+  }
+  assert.equal(fixture.count('signals'),1);
+  assert.equal(fixture.count('close_evidence'),3);
+  assert.deepEqual(sql.prepare('PRAGMA foreign_key_check').all(),[]);
+ }
+ return {...fixture,checkRows};
+}
+
+test('one confirmation removes a populated or archived account and only its own records',async t=>{
+ const {call,checkRows}=setupLifecycle(t);
+ checkRows(['a','b','c']);
+ await call('lifecycle',{operation:'archive',revision:8},409);
+ await call('lifecycle',remove,404,'c');
+ await call('lifecycle',{...remove,revision:7},409);
+ for(const confirmed of [undefined,false,'true'])await call('lifecycle',{...remove,confirmed},400);
+ checkRows(['a','b','c']);
+ assert.deepEqual(await call('lifecycle',remove),{deleted:true});
+ checkRows(['b','c']);
+ await call('lifecycle',remove,404);
+ assert.deepEqual(await call('lifecycle',remove,200,'b'),{deleted:true});
+ checkRows(['c']);
+});
+
+test('a revision change between reading the account and running the batch preserves every row',async t=>{
+ const {call,sql,DB,checkRows}=setupLifecycle(t);
+ const batch=DB.batch;
+ DB.batch=statements=>{
+  sql.exec("UPDATE accounts SET revision=revision+1 WHERE id='a'");
+  return batch(statements);
+ };
+ await call('lifecycle',remove,409);
+ checkRows(['a','b','c']);
+});
+
+test('a database failure rolls back even the last step of account removal',async t=>{
+ const {call,sql,checkRows}=setupLifecycle(t);
+ sql.exec("CREATE TRIGGER reject_delete BEFORE DELETE ON accounts BEGIN SELECT RAISE(ABORT,'interrupted'); END");
+ await call('lifecycle',remove,400);
+ checkRows(['a','b','c']);
+});
+
+test('a delayed intraday preference write cannot recreate data after deletion',async t=>{
+ const {call,sql,count,DB}=setup(t);
+ for(const enabled of [false,true])assert.equal((await call('intraday-notifications',{enabled})).enabled,enabled);
+ const prepare=DB.prepare;
+ DB.prepare=query=>{
+  if(query.startsWith('INSERT INTO intraday_preferences')){
+   sql.exec("DELETE FROM intraday_preferences WHERE account_id='a'; DELETE FROM accounts WHERE id='a'");
+  }
+  return prepare(query);
+ };
+ await call('intraday-notifications',{enabled:true},409);
+ assert.equal(count('accounts'),0);
+ assert.equal(count('intraday_preferences'),0);
 });

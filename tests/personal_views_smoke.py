@@ -86,6 +86,113 @@ def fixture(mode):
     }
 
 
+def check_settings(page):
+    for button in ['#settingsopen', '#refresh']:
+        center = page.locator(button).evaluate("""button => {
+          const a = button.getBoundingClientRect(), b = button.querySelector('svg').getBoundingClientRect();
+          return a.width >= 44 && a.height >= 44 &&
+            Math.abs(a.left+a.right-b.left-b.right) <= 2 && Math.abs(a.top+a.bottom-b.top-b.bottom) <= 2;
+        }""")
+        assert center, f'{button} icon off-center or button too small'
+    switches = page.locator('.switch-row input').evaluate_all("""nodes => nodes.map(node => {
+        const a = node.getBoundingClientRect(), b = node.closest('label').getBoundingClientRect();
+        return [a.width, a.height, a.right, b.right, b.height, (a.top+a.bottom-b.top-b.bottom)/2];
+    })""")
+    assert len(switches) == 4
+    for w, h, right, edge, touch, offset in switches:
+        assert (w, h) == (46, 26) and right == switches[0][2] == edge, switches
+        assert touch >= 44 and abs(offset) <= 1, switches
+
+
+def check_account_actions(page, accounts, inspect):
+    find = page.locator
+    saved, deleted = [], []
+    accounts[1]['label'] = accounts[0]['label']
+    accounts[1]['state']['pending_close'] = TODAY
+    accounts.append(dict(accounts[0], id='old', label='舊帳戶', archived=True))
+
+    def toggle(route):
+        saved.append(route.request.post_data_json)
+        if len(saved) == 2:
+            return route.fulfill(status=503, json={'error': '暫時無法儲存'})
+        route.fulfill(json={**accounts[1], **saved[-1]})
+
+    def remove(route):
+        req = route.request
+        deleted.append((req.method, req.url.split('/')[-2], req.post_data_json))
+        if len(deleted) == 1:
+            return route.fulfill(status=503, json={'error': '暫時無法刪除'})
+        route.fulfill(json={'deleted': True})
+
+    page.route(ORIGIN + '/api/accounts/margin/notifications', toggle)
+    page.route(ORIGIN + '/api/accounts/*/lifecycle', remove)
+    page.reload()
+    selector = find('#accounts')
+    selector.select_option('margin')
+    expect(selector).to_be_enabled()
+    find('#settingsopen').click()
+    find('#profilesettings > summary').click()
+    label = find('#profileform [name=label]')
+    expect(label).to_be_enabled()
+    label.fill('未儲存的名稱')
+    morning = find('#pushmorning')
+    morning.click()
+    expect(morning).to_be_enabled()
+    expect(morning).not_to_be_checked()
+    expect(find('#notify')).to_be_checked()
+    check_settings(page)
+    find('#notify').click()
+    expect(find('#status')).to_contain_text('暫時無法儲存')
+    expect(find('#notify')).to_be_checked()
+    expect(find('#pushevening')).to_be_checked()
+    expect(label).to_have_value('未儲存的名稱')
+    assert saved == [dict(enabled=True, pushSlot='evening'), dict(enabled=False, pushSlot='evening')]
+
+    find('#manageaccounts').click()
+    delete = find('#manageout [aria-haspopup=dialog]')
+    expect(delete).to_have_count(3)
+    expect(find('.current-account')).to_have_count(1)
+    dialog = find('#removeaccount')
+    confirm = find('#confirmdelete')
+    delete.nth(1).click()
+    expect(dialog).to_be_visible()
+    expect(find('#removename')).to_contain_text('[margin]')
+    expect(find('#removedetails')).to_contain_text('持股 4 檔 · 待結算')
+    expect(dialog.locator('input')).to_have_count(0)
+    expect(find('#canceldelete')).to_be_focused()
+    inspect('confirm')
+    find('#canceldelete').click()
+    expect(dialog).to_be_hidden()
+    delete.first.click()
+    expect(find('#removename')).to_contain_text('[cash]')
+    page.keyboard.press('Escape')
+    expect(dialog).to_be_hidden()
+    assert not deleted
+    delete.nth(1).click()
+    confirm.click()
+    expect(find('#removeerror')).to_have_text('暫時無法刪除')
+    expect(delete).to_have_count(3)
+    expect(selector).to_have_value('margin')
+    confirm.evaluate('b => { b.click(); b.click(); }')
+    expect(dialog).to_be_hidden()
+    expect(selector).to_have_value('cash')
+    expect(delete).to_have_count(2)
+    expect(find('#manageout')).not_to_contain_text('[margin]')
+    delete.last.click()
+    expect(find('#removedetails')).to_contain_text('已封存')
+    confirm.click()
+    expect(delete).to_have_count(1)
+    expect(selector).to_have_value('cash')
+    delete.first.click()
+    confirm.click()
+    expect(find('#new')).to_be_visible()
+    expect(find('#nav')).to_be_hidden()
+    expect(find('#accounts option')).to_have_count(0)
+    expect(find('#status')).to_contain_text('已永久刪除')
+    assert deleted == [('POST', key, dict(operation='delete', confirmed=True, revision=8))
+                       for key in ['margin', 'margin', 'old', 'cash']]
+
+
 def walk(browser, width, height, failures):
     mobile = width < 600
     context = browser.new_context(
@@ -170,6 +277,7 @@ def walk(browser, width, height, failures):
         expect(find('#pushmorning')).to_be_checked()
         expect(find('#pushevening')).to_be_checked()
         expect(find('#intradaynotify')).to_be_enabled()
+        check_settings(page)
         inspect('settings')
         find('#profilesettings > summary').click()
         expect(find('#profileform [name=capital]')).to_be_disabled()
@@ -179,6 +287,9 @@ def walk(browser, width, height, failures):
         expect(find('#costform')).to_be_visible()
         expect(find('#ratefield')).to_be_visible(visible=mode == 'margin')
         find('#costform').scroll_into_view_if_needed()
+        if mode == 'margin':
+            fields = find('#costform input').evaluate_all('nodes => nodes.map(n => n.getBoundingClientRect().bottom)')
+            assert fields[0] == fields[1] and fields[2] == fields[3], fields
         inspect('costs')
         find('#costsettings > summary').click()
         find('#manageaccounts').click()
@@ -239,6 +350,8 @@ def walk(browser, width, height, failures):
         navigate('performance')
         chart = find('#perfout svg[tabindex]')
         expect(chart).to_be_visible()
+        heights = find('.perf-chart-tools button').evaluate_all('nodes => nodes.map(n => n.offsetHeight)')
+        assert len(set(heights)) == 1 and heights[0] >= 44, heights
         inspect('performance')
         chart.press('ArrowLeft')
         expect(find('#perfout')).to_contain_text('2026/12/14')
@@ -248,6 +361,7 @@ def walk(browser, width, height, failures):
         expect(find('#perfout')).to_contain_text('2026/12/15')
         inspect('zoom')
         print(f'{width}px {mode} walkthrough complete', flush=True)
+    check_account_actions(page, accounts, inspect)
     accounts.clear()
     page.reload()
     expect(find('#new')).to_be_visible()

@@ -80,18 +80,23 @@ export async function handle(req,env){
   if(action==='lifecycle'&&m==='POST'){
    const b=await body(req);
    if(b.revision!==a.revision||!['archive','restore','delete'].includes(b.operation))throw fail('帳戶已變更或操作無效，請重新整理',409);
-   const active=state.positions.length||state.pending_close||state.receivables||(state.claims||[]).some(c=>c.status==='receivable');
-   if(b.operation!=='restore'&&active)throw fail('請先清空持股、完成結算及股利入帳，再封存或刪除帳戶',409);
    if(b.operation==='delete'){
-    if(b.confirmation!==a.label)throw fail('請輸入正確帳戶名稱以確認刪除');
-    const activity=await db.prepare("SELECT id FROM ledger WHERE account_id=? AND (kind<>'reconcile' OR COALESCE(json_extract(payload,'$.phase'),'') NOT IN ('cost_settings','profile_settings')) LIMIT 1").bind(id).first();
-    if(!capitalEditable(state,!!activity))throw fail('已有交易或帳務紀錄的帳戶僅可封存，不可永久刪除',409);
-    const gate="SELECT id FROM accounts WHERE id=? AND owner=? AND revision=? AND NOT EXISTS(SELECT 1 FROM ledger WHERE account_id=accounts.id AND (kind<>'reconcile' OR COALESCE(json_extract(payload,'$.phase'),'') NOT IN ('cost_settings','profile_settings')))";
-    const result=await db.batch([...['delivery_slots','deliveries','ledger','plans'].map(t=>db.prepare('DELETE FROM '+t+' WHERE account_id IN ('+gate+')').bind(id,owner,a.revision)),db.prepare('DELETE FROM accounts WHERE id IN ('+gate+')').bind(id,owner,a.revision)]);
+    if(b.confirmed!==true)throw fail('請確認是否永久刪除此帳戶');
+    // Recheck ownership and revision on every statement in the same D1 transaction.
+    // Delivery and ledger rows can reference plans. Intraday and correction rows have no cascading FK.
+    const gate='SELECT id FROM accounts WHERE id=? AND owner=? AND revision=?';
+    const tables=['intraday_preferences','intraday_deliveries','reference_deliveries',
+     'correction_plans','delivery_slots','deliveries','ledger','plans'];
+    const result=await db.batch([
+     ...tables.map(table=>db.prepare('DELETE FROM '+table+' WHERE account_id IN ('+gate+')').bind(id,owner,b.revision)),
+     db.prepare('DELETE FROM accounts WHERE id=? AND owner=? AND revision=?').bind(id,owner,b.revision)
+    ]);
     if(result.at(-1).meta.changes!==1)throw fail('帳戶已變更，請重新整理',409);
     return json({deleted:true});
    }
    const archived=b.operation==='archive'?1:0;
+   const active=state.positions.length||state.pending_close||state.receivables||(state.claims||[]).some(c=>c.status==='receivable');
+   if(archived&&active)throw fail('請先清空持股、完成結算及股利入帳，再封存帳戶',409);
    const next={...state,revision:a.revision+1};
    const result=await db.prepare('UPDATE accounts SET archived=?,enabled=0,revision=?,state=? WHERE id=? AND owner=? AND revision=? AND archived<>?').bind(archived,next.revision,JSON.stringify(next),id,owner,a.revision,archived).run();
    if(result.meta.changes!==1)throw fail('帳戶狀態已變更，請重新整理',409);
@@ -151,7 +156,11 @@ export async function handle(req,env){
   }
   if(action==='intraday-notifications'&&m==='POST'){
    const b=await body(req);if(typeof b.enabled!=='boolean'||a.archived||a.tracking!=='manual')throw fail('invalid preview notification setting');
-   await db.prepare('INSERT INTO intraday_preferences(account_id,enabled) VALUES(?,?) ON CONFLICT(account_id) DO UPDATE SET enabled=excluded.enabled').bind(id,b.enabled?1:0).run();
+   // An outstanding toggle must not recreate a preference after account deletion.
+   const saved=await db.prepare(`INSERT INTO intraday_preferences(account_id,enabled)
+    SELECT id,? FROM accounts WHERE id=? AND owner=? AND archived=0 AND tracking='manual'
+    ON CONFLICT(account_id) DO UPDATE SET enabled=excluded.enabled`).bind(b.enabled?1:0,id,owner).run();
+   if(saved.meta.changes!==1)throw fail('帳戶狀態已變更，請重新整理',409);
    return json({enabled:b.enabled,ready:env.ENABLE_INTRADAY_PUSH==='true'});
   }
   if(action==='notifications'&&m==='POST'){
