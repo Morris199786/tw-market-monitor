@@ -3,6 +3,10 @@ name: Sync business reports index and Codex analysis
 on:
   workflow_dispatch:
     inputs:
+      coverage_only:
+        description: "Reindex company coverage from cached PDFs only (no analysis or notifications)"
+        type: boolean
+        default: false
       oidc_diagnostic:
         description: "Diagnose OIDC claims only (no report processing)"
         type: boolean
@@ -104,6 +108,7 @@ jobs:
           chmod +x "$RUNNER_TEMP/publish-business"
 
       - uses: google-github-actions/auth@v3
+        if: inputs.coverage_only != true
         id: auth
         with:
           workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
@@ -121,6 +126,7 @@ jobs:
         id: index
         continue-on-error: true
         env:
+          BUSINESS_COVERAGE_ONLY: ${{ inputs.coverage_only }}
           ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
           BUSINESS_TEXT_SERVICE_URL: https://tw-market-research.morris860910.workers.dev
           MARKET_ASSISTANT_ADMIN_PASSWORD: ${{ secrets.MARKET_ASSISTANT_ADMIN_PASSWORD }}
@@ -130,6 +136,7 @@ jobs:
         run: '"$RUNNER_TEMP/publish-business" "Update business reports index" data/business_reports.json'
 
       - name: Check for unparsed reports dated today in Taipei
+        if: inputs.coverage_only != true
         id: pending
         shell: bash
         run: |
@@ -192,9 +199,11 @@ jobs:
         run: python -u scripts/update_business_reports_ai.py
 
       - name: Publish successful AI summaries (no original full text)
+        if: inputs.coverage_only != true
         run: '"$RUNNER_TEMP/publish-business" "Update business report AI summaries" data/business_reports_ai.json'
 
       - name: Send grouped Telegram summary for newly analyzed reports
+        if: inputs.coverage_only != true
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
