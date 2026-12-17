@@ -4,6 +4,7 @@ from pathlib import Path
 from datetime import date
 from decimal import Decimal,ROUND_FLOOR,ROUND_CEILING
 from statistics import mean
+from verified_suspensions import SOURCE as SUSPENSION_SOURCE, verified_suspensions
 P=Path("data")
 def read(p):return json.loads(Path(p).read_text())
 def write(p,x):
@@ -158,6 +159,36 @@ def intraday_rebound_stop(a,pos,d,prices,plan,bar,result):
  apply_rebound_order(a,pos,d,order,prices,plan)
  result["note"]=f"00992A 觸及 10% 停損，模擬以 {price:g} 元賣出。"
 
+def carried_mark(position,day):
+ # Only a previously verified, contiguous suspension can carry a prior
+ # valuation past another session without a quoted close.
+ proof=position.get("suspension") or {}
+ if (proof.get("ticker")==position["ticker"] and proof.get("date")==day and
+     proof.get("source")==SUSPENSION_SOURCE and proof.get("market")=="tpex" and
+     isinstance(proof.get("mark_date"),str) and proof["mark_date"]<day and
+     positive(position.get("mark")) and proof.get("mark")==position["mark"]):
+  return position["mark"]
+ raise RuntimeError("missing held prior close "+position["ticker"])
+
+def mark_suspensions(positions,prior_quotes,quotes,previous,day):
+ # An absent quote alone is not a suspension. Do not synthesize a bar,
+ # a traded price, or a new ranking. Keep the position, debt and interest.
+ missing=set(positions)-REBOUND_ETFS-set(quotes)
+ proofs=verified_suspensions(day,missing)
+ for k in sorted(missing):
+  p=positions[k]
+  prior=prior_quotes.get(k) or {}
+  if k not in proofs:raise RuntimeError("missing held signal "+k)
+  if prior:
+   if prior.get("market")!="tpex" or not positive(prior.get("price")) or prior["price"]!=p["mark"]:
+    raise RuntimeError("unverified prior suspension valuation "+k)
+   mark_date=previous
+  else:
+   carried_mark(p,previous)
+   mark_date=p["suspension"]["mark_date"]
+  p["suspension"]={**proofs[k],"mark_date":mark_date,"mark":p["mark"]}
+  print("VERIFIED_TPEX_SUSPENSION",day,k,"valuation only",mark_date,p["mark"])
+
 def run():
  a=read(P/"ai_m7_live.json");t=read(P/"stock_trend.json");m=read(P/"market_monitor.json");signals=read("fz14_research_signals.json")
  universe={str(s["ticker"]) for g in read(P/"sectors.json")["sectors"] for s in g["stocks"]}
@@ -217,7 +248,11 @@ def run():
    prior_quote=prior_quotes.get(k,{})
    raw=prior_quote.get('price')
    if isinstance(raw,(int,float)) and math.isfinite(raw) and raw>0:prev[k]=raw
-   if k in pos and k not in prev and not pos[k].get("rebound"):raise RuntimeError("missing held prior close "+k)
+   if k in pos and k not in prev and not pos[k].get("rebound"):
+    prev[k]=carried_mark(pos[k],a["date"])
+    if k in quotes and (k not in bars or not positive(bars[k].get("volume")) or
+                       not isinstance(quotes[k].get("change"),(int,float)) or not math.isfinite(quotes[k]["change"])):
+     raise RuntimeError("unverified resumption price "+k)
    q=quotes.get(k,{})
    if k in pos and k in prev and q.get("price") and q.get("change") is not None:
     ref=q["price"]-q["change"]
@@ -229,6 +264,7 @@ def run():
      if kind=="stock":claims.append(dict(ticker=k,kind="stock",amount=oldshares*r,due=manual.get("stock_first_tradable") or "9999-12-31",mark=ref));r=1+r
      if kind in ("split","reduction"):p["shares"]*=r
      if kind!="rights_only":p["entry_adjusted"]*=(prev[k]-cash)/(prev[k]*r)
+  mark_suspensions(pos,prior_quotes,quotes,a["date"],d)
   pending=[]
   for c in claims:
    if c["due"]>d:pending.append(c);continue
@@ -264,6 +300,10 @@ def run():
     if k in REBOUND_ETFS:
      if held:
       execution_stocks[k]={**v,"close":pos[k]["mark"],"eligible":False,"buyable":False,"sellable":prices["sellable"]}
+     continue
+    if v.get("suspension") and held:
+     # Even on resumption the prior signal authorized no order for this ticker.
+     execution_stocks[k]={**v,"close":pos[k]["mark"],"buyable":False,"sellable":False}
      continue
     if not b and not held:
      execution_stocks[k]={**v,"buyable":False,"sellable":False}
@@ -334,7 +374,9 @@ def run():
     pos[k]=dict(ticker=k,name=name,shares=q,cost_basis=g+cost,mark=b["open"],principal=g*.6,accrued=0,entry_adjusted=b["open"],entry_date=d)
     a["journal"].append(dict(settlement=-(g*.4+cost),realized_pnl=None,date=d,ticker=k,name=name,kind="buy",shares=q,price=b["open"],gross=g,fee=cost,tax=0,principal=g*.6,interest=0))
   for k,p in pos.items():
-   if k in bars:p["mark"]=bars[k]["close"]
+   if k in bars:
+    p["mark"]=bars[k]["close"]
+    p.pop("suspension",None)
   for c in claims:
    if c["kind"]=="stock" and c["ticker"] in bars:c["mark"]=bars[c["ticker"]]["close"]
   a["date"]=d;a["status"]="active"
@@ -362,6 +404,12 @@ def run():
    px=etf.get("close") if etf and etf.get("date")==d else None
    stock_inputs[k]=dict(name=p["name"],close=px if positive(px) else p["mark"],eligible=False,valid=False,vc_eligible=False)
    continue
+  if p.get("suspension"):
+   px=carried_mark(p,d)
+   if k in stock_inputs:raise RuntimeError("conflicting suspension price "+k)
+   stock_inputs[k]=dict(name=p["name"],close=px,suspension=p["suspension"],buyable=False,sellable=False,
+                        eligible=False,valid=False,score=None,near_high=None,relative15=False,vc_eligible=False)
+   continue
   if k not in stock_inputs:
    from stock_trend_history import ensure_close_history
    q=ensure_close_history(dates=[d])[0]['stocks'].get(k,{})
@@ -379,6 +427,8 @@ def run():
   return
  preview=shared_plan(account,dict(date=d,scores=scores,stocks=stock_inputs,margin_model="VC-P2",
   holding_rank_version=t["strength_model"].get("holding_rank_version"),score_dates=score_dates,rebound=rebound,**etfs))
+ if any(pos.get(o["ticker"],{}).get("suspension") for o in preview["orders"]):
+  raise RuntimeError("attempt to trade suspended stock")
  a["next_decision"].update(score_dates=score_dates,rebound=rebound,**etfs)
  a["rules"]["etf_tax"]=ETF_TAX
  assert len(preview["core"])<=5 and len(preview["tactical"])<=1

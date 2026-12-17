@@ -78,3 +78,24 @@ test('strategy guides agree on 00992A sizing, execution, drawdown, stop and expi
     assert.doesNotMatch(content,/0050/);
   }
 });
+
+test('paper holdings and plan distinguish a verified suspension from a current price and a hold decision',async()=>{
+  const data=ledger();
+  const suspension={ticker:'6870',date,market:'tpex',name:'騰雲',mark_date:'2026-11-23',mark:531};
+  const position={ticker:'6870',name:'騰雲',shares:1000,mark:531,principal:366000,cost_basis:610000,suspension};
+  data.positions=[position];
+  data.next_decision.stocks={'6870':{suspension}};
+  const view=await render(data);
+  for(const tab of ['hold','plan']){
+    const html=await view(tab);
+    assert.match(html,/停牌/);
+    assert.match(html,/按 11\/23 收盤價 531\.00 元估值/);
+    assert.doesNotMatch(html,/<td>續抱<\/td>|<strong>531\.00<\/strong>/);
+  }
+  delete position.suspension;
+  delete data.next_decision.stocks['6870'].suspension;
+  assert.match(await view('plan'),/<td>續抱<\/td>/);
+  const html=await view('hold');
+  assert.match(html,/<strong>531\.00<\/strong>/);
+  assert.doesNotMatch(html,/停牌/);
+});

@@ -147,6 +147,10 @@ function tradeLedger(a){
  return h+'<p class="m7-muted m7-trade-note">幣別：新台幣（元）；股數為模擬成交股數。應收付已扣除費稅、融資本金及實付利息；已實現損益按成本比例計算，不含另列股利。</p></div>';
 }
 
+function haltValue(halt){
+ const day=/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(halt.mark_date)?halt.mark_date.slice(5).replace('-','/'):'';
+ return day&&Number.isFinite(halt.mark)&&halt.mark>0?'按 '+esc(day)+' 收盤價 '+price(halt.mark)+' 元估值':'估值待核對';
+}
 let inventoryInterest='with';
 function inventory(a){
  const items=(a.positions||[]).map(p=>{
@@ -160,8 +164,9 @@ function inventory(a){
  let h='<div class="m7-inventory"><div class="m7-trade-heading"><h3>目前庫存</h3><span class="m7-muted">'+items.filter(x=>!isRebound(x.p)).length+' / '+(['N7','VC-P2'].includes(a.model_version)?6:5)+' 檔個股'+items.filter(x=>isRebound(x.p)).map(x=>' ＋ '+esc(x.p.ticker)).join('')+'</span></div><div class="m7-inventory-overview"><div class="m7-inventory-ring" style="--ring-pct:'+ringPct+'%;--ring-color:'+ringColor+'"><div><small>持股報酬</small><strong class="'+tone(rate)+'">'+pct(rate)+'</strong></div></div><div class="m7-inventory-data"><div class="m7-inventory-tools"><div class="m7-trade-interest"><button data-m7-inv-interest="with" aria-pressed="'+(inventoryInterest==='with')+'">含息</button><button data-m7-inv-interest="without" aria-pressed="'+(inventoryInterest==='without')+'">不含息</button></div><small>新台幣</small></div><div><span>持股市值</span><strong>'+money(total)+'</strong></div><div><span>自備總成本</span><strong>'+amount(cost)+'</strong></div><div><span>未實現損益</span><strong class="'+tone(pnl)+'">'+signedMoney(pnl)+'</strong></div></div></div><div class="m7-inv-grid m7-trade-labels"><span>名稱</span><span>市價<br>均價</span><span>股數</span><span>損益<br>報酬率</span><span></span></div>';
  if(!items.length)h+='<p class="m7-empty">尚未建倉，等待下一交易日開盤模擬成交。</p>';
  for(const x of items){
-  const p=x.p,avg=x.basis!==null&&p.shares>0?x.basis/p.shares:null;
-  h+='<details class="m7-trade-row"><summary class="m7-inv-grid"><span class="m7-trade-stock"><strong>'+esc(p.name||p.ticker)+'</strong><small>'+esc(p.ticker)+'</small><span class="m7-up">'+(isRebound(p)?'現買 · 反彈':p.principal>0?'資買':'現買')+'</span></span><span class="m7-trade-numbers"><strong>'+price(p.mark)+'</strong><small>'+price(avg)+'</small></span><span class="m7-trade-numbers"><strong>'+shareText(p.shares)+'</strong></span><span class="m7-trade-numbers"><strong class="'+tone(x.pnl)+'">'+signedMoney(x.pnl)+'</strong><small class="'+tone(x.rate)+'">'+pct(x.rate)+'</small></span><span class="m7-trade-chevron">⌄</span></summary><div class="m7-trade-details">'+table(['項目','數值'],[['建倉日期',esc(p.entry_date)],...reboundPositionDetail(p),['股票市值',money(x.value)],['買入總成本（含手續費）',amount(x.basis)],['自備成本',amount(x.own)],['融資本金',money(p.principal)],['未支付融資利息',money(p.accrued)],['預估賣出費稅',money(x.exitFee+x.exitTax)],['個股維持率',p.principal>0?pct(x.value/p.principal*100):'—']])+'</div></details>';
+  const p=x.p,halt=p.suspension,avg=x.basis!==null&&p.shares>0?x.basis/p.shares:null;
+  h+='<details class="m7-trade-row"><summary class="m7-inv-grid"><span class="m7-trade-stock"><strong>'+esc(p.name||p.ticker)+'</strong><small>'+esc(p.ticker)+'</small><span class="m7-up">'+(isRebound(p)?'現買 · 反彈':p.principal>0?'資買':'現買')+'</span></span><span class="m7-trade-numbers"><strong>'+(halt?'停牌':price(p.mark))+'</strong><small>'+price(avg)+'</small></span><span class="m7-trade-numbers"><strong>'+shareText(p.shares)+'</strong></span><span class="m7-trade-numbers"><strong class="'+tone(x.pnl)+'">'+signedMoney(x.pnl)+'</strong><small class="'+tone(x.rate)+'">'+pct(x.rate)+'</small></span><span class="m7-trade-chevron">⌄</span></summary><div class="m7-trade-details">'+table(['項目','數值'],[['建倉日期',esc(p.entry_date)],...reboundPositionDetail(p),[halt?'停牌估值':'股票市值',money(x.value)],['買入總成本（含手續費）',amount(x.basis)],['自備成本',amount(x.own)],['融資本金',money(p.principal)],['未支付融資利息',money(p.accrued)],['預估賣出費稅',money(x.exitFee+x.exitTax)],['個股維持率',p.principal>0?pct(x.value/p.principal*100):'—']])+'</div></details>';
+  if(halt)h+='<p class="m7-muted m7-trade-note">'+esc(p.ticker)+' 停牌，'+haltValue(halt)+'。</p>';
  }
  return h+'<p class="m7-muted m7-trade-note">均價含買進手續費；未實現損益預扣賣出費稅，報酬率以自備成本計算。含息另扣未支付融資利息，不含另列股利。</p></div>';
 }
@@ -191,7 +196,13 @@ function draw(){
    const names=new Map([...positions,...candidates].map(x=>[x.ticker,x.name]));
    if(!names.has(etfCode))names.set(etfCode,n.etf00992A?.name||'主動群益科技創新');
    if(!names.has('0050'))names.set('0050',n.etf0050?.name||'元大台灣50');
-   const rows=[...new Set([...positions.map(x=>x.ticker),...p.desired,...actions.keys()])].map(k=>[esc(k+' '+(names.get(k)||n.stocks?.[k]?.name||'')),isRebound({ticker:k})?'反彈單':p.core.includes(k)?'核心':p.tactical.includes(k)?'戰術':'—',actions.get(k)?.join('／')||(state.get(k)>0?'續抱':'未建倉'),pct(p.projected.stock>0?Math.max(0,state.get(k)||0)/p.projected.stock*100:0)]);
+   const held=new Map(positions.map(x=>[x.ticker,x]));
+   const rows=[...new Set([...held.keys(),...p.desired,...actions.keys()])].map(k=>{
+    const halt=held.get(k)?.suspension||n.stocks?.[k]?.suspension;
+    const role=isRebound({ticker:k})?'反彈單':p.core.includes(k)?'核心':p.tactical.includes(k)?'戰術':'—';
+    const operation=halt?'停牌，暫不交易<br><small>'+haltValue(halt)+'</small>':actions.get(k)?.join('／')||(state.get(k)>0?'續抱':'未建倉');
+    return [esc(k+' '+(names.get(k)||n.stocks?.[k]?.name||'')),role,operation,pct(p.projected.stock>0?Math.max(0,state.get(k)||0)/p.projected.stock*100:0)];
+   });
    body='<h3>下一交易日交易計畫 · '+esc(p.model_version)+' 融資版</h3><p class="m7-muted">訊號日 '+esc(n.signal_date)+' · 收盤價預估，按成交條件重算</p><div class="m7-metrics">'+metric('預計買入',money(total))+metric('預計賣出／減碼',money(sales))+metric('新增自備款',money(down))+metric('新增融資',money(principal))+metric('交易前現金',money(cash))+metric('預估交易後現金',money(p.projected.cash))+'</div>'+table(['股票','角色','操作','持股占比'],rows)+'<p class="m7-muted">反彈單另用現金，先保留個股預算。委買價與預計股數不代表成交，模擬成交請見交易紀錄。</p>';
   }
  }
