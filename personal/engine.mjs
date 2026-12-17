@@ -1,3 +1,4 @@
+import {sessionUnits} from './exchange-events.mjs';
 import {costs,commission} from './costs.mjs';
 // Deterministic personal M7 planning; no orders or external side effects.
 export const fee=g=>g>0?Math.max(20,g*.000399):0;
@@ -14,7 +15,7 @@ export function risk(scores,mode){
 }
 import {overlay,trigger} from './rebound.mjs';
 export function reboundTrigger(position,signal){return trigger(position,signal,risk)}
-export function plan(account,signal){return overlay(account,signal,stockPlan,risk)}
+export function plan(account,signal){return overlay(sessionUnits(account,signal.date),signal,stockPlan,risk)}
 function stockPlan(account,signal,reservedExposure=0){
  const fh25=account.mode==="cash";
  if(fh25&&signal.cash_model!=="F-H2.5")throw Error("現金 F-H2.5 訊號尚未同步，禁止使用舊版策略");
@@ -45,20 +46,30 @@ function stockPlan(account,signal,reservedExposure=0){
  const vc=mode==="margin"&&signal.margin_model==="VC-P2";
  if(vc&&ranked.some(k=>typeof stocks[k].vc_eligible!=="boolean"))throw Error("VC-P2 eligibility incomplete");
  const entryOK=k=>!vc||stocks[k].vc_eligible===true;
+ // A paused position retains its capital and slot, but it is not ranked,
+ // trimmed, sold for liquidity, or treated as an exit/re-entry candidate.
+ const valuationHolds=[],frozen=new Set();
+ let coreLimit=5,pausedExtras=0;
  const earlyStopped=new Set(),stopped=new Set(),keep=[],extras=new Set(),tacticalExit=new Set();
  for(const [k,p] of positions){
   const s=stocks[k];
+  if(s.valuationOnly){
+   frozen.add(k);
+   if(p.tactical)pausedExtras++;else coreLimit=Math.max(0,coreLimit-1);
+   valuationHolds.push({...s.valuationOnly,shares:p.shares});
+   continue;
+  }
   if((s.signal_close??s.close)<(p.signal_entry_adjusted??p.entry_adjusted)*.85){stopped.add(k);continue}
   if(fh25&&!s.manualOutside){const dates=signal.score_dates||[],age=dates.indexOf(signal.date)-dates.indexOf(p.entry_date)+1;const close=s.signal_close??s.close,entry=p.signal_entry_adjusted??p.entry_adjusted;if(dates.includes(p.entry_date)&&age>=1&&age<=5&&close<entry*.90){if(!Number.isFinite(s.ma20))throw Error("F-H2.5 missing adjusted MA20");if(close<s.ma20){stopped.add(k);earlyStopped.add(k);continue}}}
   if(p.tactical===true){extras.add(k);continue}
   if(ranked.slice(0,5).includes(k)||(s.valid===true&&s.near_high>=.775&&s.relative15===true))keep.push(k);
  }
- if(full&&keep.length>5)keep.sort(strongest);else keep.sort((a,b)=>(rank.get(a)??999999)-(rank.get(b)??999999)||a.localeCompare(b));
- const desired=new Set([...keep,...ranked.filter(k=>!keep.includes(k)&&!stopped.has(k)&&(positions.has(k)||entryOK(k)))].slice(0,5));
+ if(full&&keep.length>coreLimit)keep.sort(strongest);else keep.sort((a,b)=>(rank.get(a)??999999)-(rank.get(b)??999999)||a.localeCompare(b));
+ const desired=new Set([...keep,...ranked.filter(k=>!keep.includes(k)&&!stopped.has(k)&&(positions.has(k)||entryOK(k)))].slice(0,coreLimit));
  const core=new Set(desired);
  for(const k of core)extras.delete(k);
  for(const k of [...extras]){const s=stocks[k];if(defensive||stopped.has(k)||!(ranked.slice(0,5).includes(k)||(s.valid===true&&s.near_high>=.775&&s.relative15===true))){extras.delete(k);tacticalExit.add(k)}else desired.add(k)}
- const overflow=new Set(keep.slice(5));
+ const overflow=new Set(keep.slice(coreLimit));
  const rankText=k=>rank.has(k)?rank.get(k)+1:null;
  const holdValue=k=>Number.isFinite(stocks[k]?.hold_score)?stocks[k].hold_score:null;
  const exitDetail=(k,reason)=>{const p=positions.get(k),v=stocks[k],d={code:reason};if(reason==="exit"){if(overflow.has(k)){d.code=full?"core_overflow_score":"core_overflow_legacy";d.count=keep.length;d.hold_score=holdValue(k)}else if(tacticalExit.has(k)&&defensive)d.code="defensive_exit";else{d.code="hold_failed";d.data_valid=v.valid===true;d.near_high=Number.isFinite(v.near_high)?v.near_high:null;d.relative15=v.relative15===true}}else if(reason==="core_reserve"||reason==="tactical_trim"){d.ordering=full?"full_score":mode==="cash"?"oldest":"entry_rank";d.hold_score=holdValue(k)}else if(reason==="stop"||reason==="early_exit"){d.loss_pct=((v.signal_close??v.close)/(p.signal_entry_adjusted??p.entry_adjusted)-1)*100;}return d;};
@@ -70,7 +81,7 @@ function stockPlan(account,signal,reservedExposure=0){
  const eq=()=>cash+mv()+recv-debt()-interest();
  const ratio=()=>debt()>0?mv()/debt():Infinity;
  const sell=(k,q,reason)=>{
-  let p=positions.get(k);if(!p||q<=0||stocks[k].sellable===false)return;
+  let p=positions.get(k);if(!p||q<=0||frozen.has(k)||stocks[k].sellable===false)return;
   q=Math.min(q,p.shares);const f=q/p.shares,g=q*p.mark,c=fee(g),tax=g*cost.taxRate,pr=p.principal*f,it=p.interest*f;
   cash+=g-c-tax-pr-it;
   orders.push({ticker:k,name:stocks[k].name,side:"sell",shares:q,price:p.mark,gross:g,fee:c,tax,principal:pr,interest:it,reason,reason_detail:exitDetail(k,reason)});
@@ -114,15 +125,15 @@ function stockPlan(account,signal,reservedExposure=0){
    sell(k,Math.ceil(Math.max(0,(mv()+reservedExposure-2.5*eq())/(p.mark*(1-2.5*(cost.taxRate+rate))))/lot-1e-9)*lot,"opening_cap");excluded.add(k)
   }
  }
- const candidates=[...core].sort().filter(k=>!positions.has(k)&&!excluded.has(k)&&stocks[k].buyable!==false&&stocks[k].close>0).slice(0,Math.max(0,5-[...positions.keys()].filter(k=>!extras.has(k)).length));
+ const candidates=[...core].sort().filter(k=>!positions.has(k)&&!excluded.has(k)&&stocks[k].buyable!==false&&stocks[k].close>0).slice(0,Math.max(0,5-[...positions.keys()].filter(k=>!extras.has(k)&&!(frozen.has(k)&&positions.get(k).tactical)).length));
  if(eq()<=0||cash<-.01)throw Error("cash or equity risk unresolved");
  const unit=eq()*e/5, requests=new Map(candidates.map(k=>[k,unit]));
  let room=Math.max(0,eq()*e-mv());
  if(mode==="margin")room=Math.min(room,Math.max(0,(2.5*eq()-mv()-reservedExposure)/(1+2.5*rate)));
  const remaining=Math.max(0,room-[...requests.values()].reduce((a,b)=>a+b,0));
- const maxExtra=mode==='cash'?5:1;
- if(trigger&&remaining>0&&new Set([...positions.keys()].filter(k=>core.has(k)).concat(candidates)).size===5){
-  const newNames=ranked.filter(k=>!desired.has(k)&&!positions.has(k)&&entryOK(k)&&!stopped.has(k)&&!excluded.has(k)&&!tacticalExit.has(k)&&stocks[k].buyable!==false).slice(0,Math.max(0,Math.min(maxExtra-extras.size,5+maxExtra-positions.size-candidates.length)));
+ const maxExtra=Math.max(0,(mode==='cash'?5:1)-pausedExtras);
+ if(trigger&&remaining>0&&coreLimit>0&&new Set([...positions.keys()].filter(k=>core.has(k)).concat(candidates)).size===coreLimit){
+  const newNames=ranked.filter(k=>!desired.has(k)&&!positions.has(k)&&entryOK(k)&&!stopped.has(k)&&!excluded.has(k)&&!tacticalExit.has(k)&&stocks[k].buyable!==false).slice(0,Math.max(0,Math.min(maxExtra-extras.size,5+maxExtra+pausedExtras-positions.size-candidates.length)));
   for(const k of newNames)requests.set(k,Math.min(remaining/newNames.length,mode==='cash'?Infinity:unit*1.25));
  }
  const total=[...requests.values()].reduce((a,b)=>a+b,0);
@@ -149,8 +160,8 @@ function stockPlan(account,signal,reservedExposure=0){
  for(const o of orders)if(o.side==="buy"){o.reason_detail={code:o.tactical?"tactical_entry":replaced?"core_replacement":"core_entry",rank:rankText(o.ticker),...(o.tactical?{before_count:beforeCount,after_count:positions.size,previous_target:previousTarget,target,recovery_age:recoveryAge}: {})};}
  const traded=new Set(orders.map(o=>o.ticker));
  const holds=[...positions].filter(([k])=>desired.has(k)&&!traded.has(k)).map(([k,p])=>({ticker:k,name:stocks[k].name,shares:p.shares,price:p.mark}));
- const unresolved=[...positions].filter(([k])=>!desired.has(k)).map(([k])=>k);
- return {holds,unresolved,unallocated,model_version:fh25?'F-H2.5':vc?'VC-P2':'N7',core:[...core],tactical:[...extras].filter(k=>positions.has(k)),signal_date:signal.date,mode,score,market_level,target,defensive,confirmation,before,orders,projected:{cash,equity:eq(),stock:mv(),debt:debt(),exposure:mv()/eq()*100},desired:[...desired],price_basis:"prior close estimate; recalculate at execution"};
+ const unresolved=[...positions].filter(([k])=>!desired.has(k)&&!frozen.has(k)).map(([k])=>k);
+ return {holds,unresolved,unallocated,...(valuationHolds.length?{valuationHolds}:{}),model_version:fh25?'F-H2.5':vc?'VC-P2':'N7',core:[...core],tactical:[...extras].filter(k=>positions.has(k)),signal_date:signal.date,mode,score,market_level,target,defensive,confirmation,before,orders,projected:{cash,equity:eq(),stock:mv(),debt:debt(),exposure:mv()/eq()*100},desired:[...desired],price_basis:"prior close estimate; recalculate at execution"};
 }
 
 export function fh25Limit(ref){if(!Number.isFinite(ref)||ref<=0)throw Error("invalid limit reference");const cents=Math.floor(ref*102.5+1e-7);const tick=cents<1000?1:cents<5000?5:cents<10000?10:cents<50000?50:cents<100000?100:500;return Math.floor(cents/tick)*tick/100}

@@ -316,9 +316,86 @@ def walk(browser, width, height, failures):
             '剩餘 9,000 股' if mode == 'cash' else '剩餘 9 張')
         expect(find('#plan-sell + .plan-group')).to_contain_text('原計畫金額')
         inspect('plan')
-        # A confirmed close can precede publication of the next plan.
         route = f'/api/accounts/{mode}/plan'
         published = api[route]
+        if mode == 'cash':
+            # A halted stock is valued separately, never an order or a hold recommendation.
+            state = accounts[0]['state']
+            positions = state['positions']
+            frozen = dict(ticker='6870', name='騰雲', shares=1000, price=531, asOf='2026-12-16',
+                          reason='suspended', resume='2026-12-28', split=4)
+            position = dict(positions[0], ticker='6870', name='騰雲', shares=1000, mark=531, cost_basis=400000,
+                            valuationAsOf=frozen['asOf'])
+            state['positions'] = positions + [position]
+            for preview in [False, True]:
+                api[route] = dict(published, valuationHolds=[frozen], referenceOnly=preview, locked=not preview,
+                                  referenceNote='尚未結算，請先核對帳務。', signal_date='2026-12-17',
+                                  execution_session='2026-12-18', rebound=dict(date='2026-12-17', state='watch'))
+                find('#refresh').click()
+                expect(selector).to_be_enabled()
+                card = find('#planout .valuation-holds')
+                expect(card).to_contain_text('6870 騰雲')
+                expect(card).to_contain_text('暫停交易')
+                expect(card).to_contain_text('2026/12/16 收盤價 531 元')
+                expect(card).to_contain_text('每 1 股換 4 股')
+                expect(card).to_contain_text('2026/12/28 恢復交易')
+                expect(find('#planout .order').filter(has_text='6870')).to_have_count(0)
+                expect(find('.plan-counts .side-hold b')).to_have_text('3')
+                expect(find('#planout')).not_to_contain_text('持股未安排交易')
+                expect(find('#planout')).to_contain_text('2317')
+                expect(find('#planout .reference-note')).to_be_visible(visible=preview)
+                expect(find('#status')).to_be_hidden()
+                inspect('suspended-preview' if preview else 'suspended')
+                navigate('overview')
+                expect(find('#overviewplan .valuation-holds')).to_contain_text('6870 騰雲')
+                expect(find('#overviewplan .reference-note')).to_be_visible(visible=preview)
+                inspect('overview-suspended-preview' if preview else 'overview-suspended')
+                navigate('plan')
+            navigate('holding')
+            expect(find('#positions .valuation-date')).to_have_text('依 2026/12/16 收盤價估值')
+            navigate('plan')
+            reopening = dict(frozen, reason='resuming')
+            api[route] = dict(published, valuationHolds=[reopening], execution_session=frozen['resume'])
+            find('#getplan').click()
+            expect(find('#planout .valuation-holds')).to_contain_text('復牌日')
+            expect(find('#planout .valuation-holds')).not_to_contain_text('預計')
+            expect(find('#planout .valuation-holds')).to_contain_text('換股前')
+            state['positions'] = [position]
+            unquoted = dict(ticker='6870', name='騰雲', shares=1000, price=531, asOf='2026-12-16', reason='unquoted')
+            api[route] = dict(published, valuationHolds=[unquoted], orders=[], progress=[])
+            find('#refresh').click()
+            expect(find('#planout .valuation-holds')).to_contain_text('尚無當日收盤價')
+            expect(find('#planout')).not_to_contain_text('空手')
+            expect(find('#planout .order')).to_have_count(0)
+            adjusted = dict(position, splitEffective=frozen['resume'], shares=4000, mark=132.75)
+            adjusted.pop('valuationAsOf')
+            state['positions'] = [adjusted]
+            navigate('holding')
+            find('#refresh').click()
+            expect(find('#positions .valuation-date')).to_have_count(0)
+            find('#positions details > summary').click()
+            expect(find('#positions details[open]')).to_contain_text('已換股，請核對券商股數')
+            expect(find('#positions details[open]')).to_contain_text('2026/12/28')
+            converted = dict(reopening, splitAdjusted=True, shares=4000, price=132.75)
+            api[route] = dict(published, valuationHolds=[converted], execution_session=frozen['resume'])
+            navigate('plan')
+            expect(find('#planout .valuation-holds')).to_contain_text('換股後 4,000 股')
+            expect(find('#planout .valuation-holds')).to_contain_text('收盤價換算，每股暫估 132.75 元')
+            expect(find('#planout .valuation-holds')).not_to_contain_text('換股前')
+            state['positions'] = positions
+            api[route] = published
+            find('#refresh').click()
+            expect(find('#planout')).to_contain_text('2317')
+            expect(selector).to_be_enabled()
+            expect(find('#planout .valuation-holds')).to_have_count(0)
+            # A genuinely missing quote must not also trigger the sticky header notice.
+            error = '持股 6870 缺少該日正式收盤價'
+            page.route(ORIGIN + route, lambda r: r.fulfill(status=409, json={'error': error}), times=1)
+            find('#getplan').click()
+            expect(find('#planout [role=alert]')).to_have_text(error)
+            expect(selector).to_be_enabled()
+            expect(find('#status')).to_be_hidden()
+        # A confirmed close can precede publication of the next plan.
         waiting = '12/15 收盤策略尚未發布，請稍後更新。無需重複確認成交。'
         api[route] = dict(waitingSignal=True, confirmed=True, signal_date=LAST, execution_session=TODAY,
                           message=waiting, locked=False, orders=[], progress=[])

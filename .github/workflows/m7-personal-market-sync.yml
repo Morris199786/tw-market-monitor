@@ -119,6 +119,11 @@ jobs:
           if(start<0||end<=start)throw Error('Importer contract changed');
           const {nextTradingDay}=await import('./personal/calendar.mjs');
           const close=JSON.parse(fs.readFileSync('personal/close_evidence.json','utf8'));
+          const {exchangeEvents,addResumptionQuotes}=await import('./personal/exchange-events.mjs');
+          if(exchangeEvents.some(e=>e.resume===close.session)){
+            const snapshot=JSON.parse(fs.readFileSync('data/history/stock-trend-market/'+close.session+'.json','utf8'));
+            addResumptionQuotes(close,snapshot);
+          }
           if(close.schema!==1||nextTradingDay(close.previousSession)!==close.session||Object.keys(close.quotes).length<800||!Number.isFinite(close.taiex))throw Error('invalid close evidence');
           const run=new Function('close','return (async()=>{'+original.slice(start,end)+`
             const value=JSON.stringify(close);

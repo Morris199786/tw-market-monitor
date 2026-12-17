@@ -265,3 +265,59 @@ test('00992A live API locks an ETF plan, validates the order, records actual par
  assert.equal(corrected.state.positions[0].entry_price,12);
  assert.equal(corrected.state.positions[0].rebound_exit,undefined);
 });
+
+test('6870 suspension keeps other stocks in the strategy, without locking a reference report or creating a fill',async t=>{
+ const {call,sql,count}=setup(t);
+ const session='2026-12-17',execution='2026-12-18',ticker='6870';
+ t.mock.timers.setTime(Date.parse(execution+'T09:15:00+08:00'));
+ const signal=JSON.parse(sql.prepare('SELECT payload FROM signals WHERE session=?').get(missed).payload);
+ signal.date=session;signal.score_dates=[session];
+ sql.prepare('INSERT INTO signals(session,execution_session,payload) VALUES(?,?,?)').run(session,execution,JSON.stringify(signal));
+ const last=JSON.parse(sql.prepare('SELECT payload FROM close_evidence WHERE session=?').get(day).payload);
+ last.quotes[ticker]={session:day,close:531,previousClose:530,reference:530,corporateAction:false};
+ sql.prepare('UPDATE close_evidence SET payload=? WHERE session=?').run(JSON.stringify(last),day);
+ sql.prepare('INSERT INTO close_evidence(session,payload) VALUES(?,?)').run(session,JSON.stringify({
+  session,previousSession:day,quotes:{'2330':{session,close:105,reference:105,previousClose:105,corporateAction:false}}}));
+ const state={...initial('cash',1000000),cash:840000,last_close:missed,positions:[
+  {ticker,shares:300,entry_date:prior,entry_adjusted:500,cost_basis:150000,mark:530},
+  {ticker:'2330',shares:100,entry_date:prior,entry_adjusted:100,cost_basis:10000,mark:100}
+ ]};
+ sql.prepare('UPDATE accounts SET state=?').run(JSON.stringify(state));
+ function check(p){
+  assert.equal(p.execution_session,execution);
+  assert.deepEqual(p.valuationHolds,[{ticker,name:'騰雲',shares:300,price:531,asOf:day,
+   reason:'suspended',resume:'2026-12-28',split:4}]);
+  assert.equal(p.before.stock,300*531+100*105);
+  assert.deepEqual(p.holds.map(h=>h.ticker),['2330']);
+  assert.deepEqual(p.orders.map(o=>o.ticker),['9999']);
+  assert.deepEqual(p.progress.map(o=>o.ticker),['9999']);
+  assert.equal(p.progress[0].filled,0);
+  const [buy]=p.orders;
+  assert.equal(buy.side,'buy');
+  assert.equal(p.projected.cash,state.cash-(buy.gross+buy.fee));
+  assert.equal(p.projected.stock,p.before.stock+buy.gross);
+ }
+ const preview=await call('plan');
+ check(preview);
+ assert.equal(preview.referenceOnly,true);
+ assert.equal(preview.locked,false);
+ assert.equal((await call('plan?report=1')).noPlan,true);
+ assert.equal(count('plans'),0);
+ assert.equal(sql.prepare('SELECT state FROM accounts').get().state,JSON.stringify(state));
+
+ const settled={...state,last_close:session,revision:1,
+  positions:state.positions.map(p=>({...p,mark:p.ticker===ticker?531:105}))};
+ sql.prepare('UPDATE accounts SET state=?,revision=1').run(JSON.stringify(settled));
+ const summary=await call('plan?summary=1');
+ check(summary);
+ assert.equal(summary.locked,false);
+ assert.equal(count('plans'),0);
+ const locked=await call('plan');
+ check(locked);
+ assert.ok(!locked.referenceOnly);
+ assert.equal(locked.locked,true);
+ check(await call('plan?report=1'));
+ assert.equal(count('plans'),1);
+ assert.equal(count('ledger'),0);
+ assert.equal(sql.prepare('SELECT state FROM accounts').get().state,JSON.stringify(settled));
+});
