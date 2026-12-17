@@ -114,6 +114,13 @@ jobs:
         if: steps.ready.outputs.ready == 'true'
         run: |
           export M7_END=$(python -c "import json;print(json.load(open('data/stock_trend.json'))['as_of_date'])")
+          PYTHONPATH=scripts python - <<'PY'
+          import json,os
+          from stock_trend_history import ensure_rebound_quote
+          rows=json.load(open('data/market_monitor.json'))['raw']
+          for d in sorted({r['date'] for r in rows if r.get('index') and r['date']<=os.environ['M7_END']})[-2:]:
+              ensure_rebound_quote(d)
+          PY
           node research/export_j1_fz14_signals.cjs
           python - <<'PY'
           import json,os,math

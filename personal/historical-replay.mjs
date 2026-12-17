@@ -1,6 +1,6 @@
 import {tradeInput} from './rebound-fills.mjs';
 import {initial,applyFill} from './ledger.mjs';
-import {costs,normalizeFill} from './costs.mjs';
+import {costs,normalizeFill,reboundTicker} from './costs.mjs';
 import {valuation,performanceFlow} from './accounting.mjs';
 import {receiveDividend} from './corporate.mjs';
 import {appendEvent} from './day-edit.mjs';
@@ -99,14 +99,14 @@ export function historicalChange(target,history,evidence,change){
  if(!targetId&&(!requestId||history.events.has(requestId)))throw Error('這筆補登已送出或缺少交易編號，請更新紀錄');
  let after=null;
  if(fill){
-  if(!['buy','sell'].includes(fill.side)||fill.session!==session||!/^\d{4,6}$/.test(fill.ticker)||!Number.isSafeInteger(fill.shares)||fill.shares<=0||!Number.isFinite(fill.price)||fill.price<=0)throw Error('成交資料不正確');
+  if(!['buy','sell'].includes(fill.side)||fill.session!==session||!/^(?:\d{4,6}|00992A)$/.test(fill.ticker)||!Number.isSafeInteger(fill.shares)||fill.shares<=0||!Number.isFinite(fill.price)||fill.price<=0)throw Error('成交資料不正確');
   if(old&&(old.p.ticker!==fill.ticker||old.p.side!==fill.side))throw Error('修改僅限原股票及方向');
   const all=[...history.events.values()];
   const settings=all.filter(r=>r.p.phase==='cost_settings');
   const historicCost=old?.p.costs||settings.filter(r=>r.day<session||r.day===session&&!postClose(r,history)).at(-1)?.p.after
    ||settings[0]?.p.before||all.find(trade)?.p.costs||target.costs;
-  const position=fill.ticker==='0050'&&fill.side==='sell'
-   ?all.filter(r=>r.kind==='buy'&&r.day<=session&&r.p.ticker==='0050')
+  const position=reboundTicker(fill.ticker)&&fill.side==='sell'
+   ?all.filter(r=>r.kind==='buy'&&r.day<=session&&r.p.ticker===fill.ticker)
      .sort((a,b)=>a.day.localeCompare(b.day)).at(-1)?.p:null;
   const input=tradeInput({...fill,source:'manual_'+fill.side},{original:old?.p,position});
   after=normalizeFill({...target,costs:historicCost},input);

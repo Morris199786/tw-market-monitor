@@ -1,4 +1,4 @@
-import {costs,normalizeFill} from './costs.mjs';
+import {costs,normalizeFill,reboundTicker} from './costs.mjs';
 import {checkReboundFill,checkExposure} from './rebound-fills.mjs';
 const positive=v=>typeof v==='number'&&Number.isFinite(v)&&v>0;
 const nonnegative=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0;
@@ -11,22 +11,27 @@ export function applyFill(account,fill,prior,replaying=false){
  const priorFills=prior??(account.editDay?.events||[]).filter(x=>x.kind==='fill'&&!x.deleted).map(x=>x.fill);
  fill=normalizeFill(account,fill);
  const a=structuredClone(account),{ticker,side,shares,price,session}=fill;
- if(!/^\d{4,6}$/.test(ticker)||!['buy','sell'].includes(side)||!Number.isSafeInteger(shares)||shares<=0||!positive(price)||!/^\d{4}-\d{2}-\d{2}$/.test(session))throw Error('invalid fill');
+ if((!/^\d{4,6}$/.test(ticker)&&!(ticker==='00992A'&&fill.rebound===true))||!['buy','sell'].includes(side)||!Number.isSafeInteger(shares)||shares<=0||!positive(price)||!/^\d{4}-\d{2}-\d{2}$/.test(session))throw Error('invalid fill');
  if(a.last_close&&session<=a.last_close)throw Error('session already settled');
  const gross=shares*price,commission=fill.fee,tax=fill.tax;
  if(!nonnegative(commission)||!nonnegative(tax)||(side==='buy'&&tax!==0))throw Error('invalid costs');
  let p=a.positions.find(x=>x.ticker===ticker);
  const rebound=fill.rebound===true;
- if(p&&rebound!==(p.rebound===true))throw Error('0050 反彈部位不可與既有持股混用');
+ if(p&&rebound!==(p.rebound===true))throw Error(ticker+' 反彈部位不可與既有持股混用');
  if(rebound){
   checkReboundFill(fill,priorFills);
+  if(side==='buy'&&ticker==='00992A'){
+   if(fill.rebound_terms.lot!==(a.mode==='cash'?100:1000))throw Error('00992A 買入單位與帳戶不符');
+   if(a.positions.some(x=>x.rebound===true&&x.ticker!==ticker))throw Error('已有其他反彈部位');
+   if(p&&p.rebound_trigger!==fill.rebound_trigger)throw Error('00992A 觸發條件不一致');
+  }
   checkExposure(a,fill);
   if(p&&(p.rebound_date!==fill.rebound_date||p.rebound_low!==fill.rebound_low||
-    p.principal!==0||p.interest!==0))throw Error('0050 持股與原始訊號不符');
+    p.principal!==0||p.interest!==0))throw Error(ticker+' 持股與原始訊號不符');
  }
  if(side==='buy'){
-  if(ticker==='0050'&&!rebound&&!replaying&&fill.source!=='manual_buy')
-   throw Error('0050 需選擇自主買入或使用已鎖定反彈計畫');
+  if(reboundTicker(ticker)&&!rebound&&!replaying&&fill.source!=='manual_buy')
+   throw Error(ticker+' 需選擇自主買入或使用已鎖定反彈計畫');
   if(a.mode==='margin'&&shares%1000)throw Error('margin whole lots');
   if(p&&p.entry_date!==session&&fill.source!=='manual_buy')throw Error('existing position requires reconciliation');
   if(!rebound&&fill.source!=='manual_buy'&&!p&&a.positions.filter(x=>x.rebound!==true).length>=(a.mode==='cash'?10:6))throw Error('持股檔數已達上限');
@@ -37,6 +42,12 @@ export function applyFill(account,fill,prior,replaying=false){
   if(p.interest_through&&p.interest_through!==session&&a.mode==='margin'){const days=(Date.parse(session+'T00:00:00Z')-Date.parse(p.interest_through+'T00:00:00Z'))/86400000;if(!Number.isFinite(days)||days<0)throw Error('invalid interest date');p.interest+=p.principal*costs(a.costs).interestRate*days/365;}
   p.interest_through=session;
   p.entry_adjusted=(p.entry_adjusted*p.shares+price*shares)/(p.shares+shares);
+  if(rebound&&ticker==='00992A'){
+   // Preserve the true weighted execution price across dividends, edits and partial exits.
+   p.entry_price=p.entry_adjusted;
+   p.rebound_trigger=fill.rebound_trigger;
+   p.rebound_terms=structuredClone(fill.rebound_terms);
+  }
   p.shares+=shares;p.cost_basis+=gross+commission;p.principal+=principal;p.mark=price;
  }else{
   if(!p||shares>p.shares)throw Error('oversell');

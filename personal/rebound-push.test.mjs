@@ -77,3 +77,34 @@ test('tagged rebound 0050 is excluded from the separate intraday stock stop',()=
  assert.ok(dualStop(pos,q,{day:session}));
  assert.equal(dualStop({...pos,rebound:true},q,{day:session}),null);
 });
+
+test('00992A LINE Flex and plain fallback use the same frozen trigger, cash budget and buy cap',()=>{
+ for(const mode of ['cash','margin']){
+  const lot=mode==='cash'?100:1000;
+  const order={ticker:'00992A',side:'buy',rebound:true,reason:'rebound_buy',
+    price:12,reference_price:12,limit_price:13.20,shares:lot*3,fee:20};
+  for(const trigger of ['confirm','rapid','both']){
+   const o={...order,reason_detail:{trigger,budget:45000,lot}};
+   const {card,flex,plain}=render(mode,{orders:[o],rebound:{date:day,state:trigger==='rapid'?'watch':'confirm'}});
+   if(trigger==='rapid'){
+    assert.match(card.altText,/FZ14 尚未確認/);
+    for(const body of [flex,plain])assert.match(body,/FZ14 反彈訊號 尚未確認/);
+   }
+   assert.match(card.altText,/00992A 反彈單/);
+   for(const body of [flex,plain]){
+    assert.match(body,/委買價.*次日開盤.*13\.20 元/);
+    assert.match(body,/淨值 15%.*45,000 元.*10% 停損.*10 個交易日/);
+    assert.equal(body.includes('大盤波段跌幅超過 10%'),trigger!=='confirm');
+    assert.equal(body.includes('FZ14 反彈確認'),trigger!=='rapid');
+    assert.match(body,mode==='cash'?/300股.*100 股.*零股/s:/3張.*1,000 股/s);
+    assert.doesNotMatch(body,/0050|20 個交易日|50%|區間外不買|前低/);
+   }
+   assert.ok(new TextEncoder().encode(flex).length<30000);
+  }
+  for(const [trigger,label] of [['timeout','已持滿 10 個交易日'],['reserve','優先保留個股買款'],['stop','10% 停損']]){
+   const o={...order,side:'sell',reason:'rebound_exit',reason_detail:{trigger}};
+   const {plain,flex}=render(mode,{orders:[o]});
+   for(const body of [plain,flex])assert.ok(body.includes(label));
+  }
+ }
+});

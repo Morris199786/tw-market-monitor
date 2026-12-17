@@ -37,19 +37,36 @@ def shared_plan(account,signal):
  result=subprocess.run(["node",str(Path(__file__).parent/"strategy"/"plan_cli.mjs")],input=json.dumps({"account":account,"signal":signal},allow_nan=False),text=True,capture_output=True,check=False)
  if result.returncode:raise RuntimeError('Strategy engine failed: '+result.stderr.strip())
  return json.loads(result.stdout)
-ETF="0050"
+ETF="00992A"
+LEGACY_ETF="0050"
+REBOUND_ETFS={ETF,LEGACY_ETF}
 ETF_TAX=.001
 
 def positive(value):
- return isinstance(value,(int,float)) and math.isfinite(value) and value>0
+ return isinstance(value,(int,float)) and not isinstance(value,bool) and math.isfinite(value) and value>0
 
-def rebound_execution(plan,day,index_close,quotes,bars):
- # Use only the previous close's authorized shares. Pre-upgrade previews cannot open a trade.
- cap=next((o["shares"] for o in (plan.get("preview") or {}).get("orders",[])
-           if o["ticker"]==ETF and o["side"]=="buy" and o.get("reason")=="rebound_buy"),0)
- quote=quotes.get(ETF) or {}
- bar=bars.get(ETF) or {}
- result=dict(indexOpen=None,etfOpen=None,etfClose=None,buyable=False,sellable=False,closeSellable=False,maxShares=cap)
+def rebound_execution(plan,day,index_close,quotes,bars,held=None):
+ # Never turn an unpriced or unapproved preview into a fill. Old 0050 orders
+ # are replayable only when explicitly authorized before the feed migration.
+ orders=(plan.get("preview") or {}).get("orders",[])
+ approved=next((o for o in orders if o.get("ticker") in REBOUND_ETFS and o.get("rebound") is True
+                and o.get("side")=="buy" and o.get("reason")=="rebound_buy"),None)
+ legacy=bool(approved and approved["ticker"]==LEGACY_ETF and "etf00992A" not in plan)
+ ticker=held or (LEGACY_ETF if legacy else ETF)
+ if held or not approved or approved["ticker"]!=ticker:approved=None
+ cap=approved["shares"] if approved else 0
+ quote=quotes.get(ticker) or {}
+ bar=bars.get(ticker) or {}
+ result=dict(date=day,ticker=ticker,indexOpen=None,etfOpen=None,etfClose=None,buyable=False,
+             sellable=False,closeSellable=False,maxShares=cap)
+ if ticker==LEGACY_ETF:
+  result["legacy0050"]=legacy and not held
+ else:
+  detail=(approved or {}).get("reason_detail") or {}
+  budget=detail.get("budget")
+  limit_price=(approved or {}).get("limit_price")
+  result.update(budget=budget if positive(budget) else 0,limitPrice=limit_price if positive(limit_price) else 0)
+  if not result["budget"] or not result["limitPrice"]:result["maxShares"]=0
  if not positive(bar.get("volume")) or not positive(bar.get("open")) or not positive(bar.get("close")):
   return result
  change=quote.get("change")
@@ -65,43 +82,81 @@ def rebound_execution(plan,day,index_close,quotes,bars):
  up=limit("1.1",ROUND_FLOOR);down=limit("0.9",ROUND_CEILING)
  result.update(etfOpen=bar["open"],etfClose=bar["close"],sellable=bar["open"]>down+1e-7,
                closeSellable=bar["close"]>down+1e-7,buyable=bar["open"]<up-1e-7)
- if cap>0 and result["buyable"] and positive(index_close):
+ if ticker==ETF:
+  result.update(lower=down,buyable=result["maxShares"]>0 and result["buyable"] and bar["open"]<=result["limitPrice"]+1e-7)
+ elif cap>0 and result["buyable"] and positive(index_close):
   from taiex_open import taiex_open
   result["indexOpen"]=taiex_open(day,index_close)
  return result
 
 def apply_rebound_order(a,pos,d,order,prices,plan):
- # Whole-lot cash sleeve. Neither financing, margin interest nor individual-stock tax applies.
- qty=order["shares"];px=order["price"];reason=order["reason"]
- buy=order["side"]=="buy"
- assert order["ticker"]==ETF and order.get("rebound") and isinstance(qty,int) and qty>0 and qty%1000==0
- assert positive(px) and px==prices["etfClose" if reason=="rebound_trim" else "etfOpen"]
+ # Cash-only sleeve. Neither financing, margin interest nor individual-stock tax applies.
+ ticker=order["ticker"];qty=order["shares"];px=order["price"];reason=order["reason"]
+ buy=order["side"]=="buy";legacy=ticker==LEGACY_ETF
+ detail=order.get("reason_detail") or {}
+ intraday=order.get("order_type")=="intraday_stop"
+ assert ticker in REBOUND_ETFS and ticker==prices["ticker"] and order.get("rebound") and isinstance(qty,int) and qty>0
+ assert positive(px)
+ if intraday:
+  assert not legacy and not buy and detail.get("trigger")=="stop" and px==prices["stopFill"]
+ else:assert px==prices["etfClose" if reason=="rebound_trim" else "etfOpen"]
  gross=qty*px;commission=fee(gross);tax=0 if buy else gross*ETF_TAX
  if buy:
-  assert reason=="rebound_buy" and ETF not in pos and prices["buyable"] and qty<=prices["maxShares"]
-  assert positive(prices["indexOpen"]) and positive(order["rebound_low"])
-  assert order["rebound_low"]<=prices["indexOpen"]<=1.05*order["rebound_low"]+1e-8
-  assert order["rebound_date"]==plan["signal_date"]
+  assert reason=="rebound_buy" and not REBOUND_ETFS.intersection(pos) and prices["buyable"] and qty<=prices["maxShares"]
+  assert order["rebound_date"]==plan["signal_date"] and gross+commission<=a["cash"]+1e-7
+  if legacy:
+   assert prices["legacy0050"] and qty%1000==0 and positive(prices["indexOpen"]) and positive(order["rebound_low"])
+   assert order["rebound_low"]<=prices["indexOpen"]<=1.05*order["rebound_low"]+1e-8
+  else:
+   lot=100 if plan["model_version"] in ("F-H2.5","C6") else 1000
+   assert qty%lot==0 and detail.get("trigger") in ("confirm","rapid","both")
+   assert px<=prices["limitPrice"]+1e-7 and gross+commission<=min(prices["budget"],detail["budget"])+1e-7
   settlement=-gross-commission;realized=None;kind="buy"
-  name=(plan.get("etf0050") or {}).get("name") or "元大台灣50"
-  p=pos[ETF]=dict(ticker=ETF,name=name,shares=qty,cost_basis=-settlement,mark=px,principal=0,accrued=0,
-   entry_adjusted=px,entry_date=d,tactical=False,rebound=True,rebound_date=order["rebound_date"],rebound_low=order["rebound_low"])
+  name=(plan.get("etf"+ticker) or {}).get("name") or ("元大台灣50" if legacy else "主動群益科技創新")
+  p=pos[ticker]=dict(ticker=ticker,name=name,shares=qty,cost_basis=-settlement,mark=px,principal=0,accrued=0,
+   entry_adjusted=px,entry_date=d,tactical=False,rebound=True,rebound_date=order["rebound_date"],rebound_low=order.get("rebound_low"))
+  if not legacy:p.update(entry_price=px,rebound_entry=px,rebound_trigger=detail["trigger"],rebound_wave=detail.get("wave"))
  else:
-  p=pos[ETF]
-  assert order["side"]=="sell" and reason in ("rebound_exit","rebound_trim") and p.get("rebound")
-  assert prices["closeSellable" if reason=="rebound_trim" else "sellable"]
+  p=pos[ticker]
+  assert order["side"]=="sell" and (reason=="rebound_exit" or legacy and reason=="rebound_trim") and p.get("rebound")
+  assert intraday or prices["closeSellable" if reason=="rebound_trim" else "sellable"]
   assert qty<=p["shares"] and not p["principal"] and not p["accrued"]
   settlement=gross-commission-tax
   basis=p["cost_basis"]*qty/p["shares"]
   realized=settlement-basis
   p["shares"]-=qty;p["cost_basis"]-=basis
   kind="trim" if p["shares"] else "sell"
-  if not p["shares"]:del pos[ETF]
+  if not p["shares"]:del pos[ticker]
  a["cash"]+=settlement
- a["journal"].append(dict(date=d,ticker=ETF,name=p["name"],kind=kind,reason=reason,shares=qty,price=px,gross=gross,
+ a["journal"].append(dict(date=d,ticker=ticker,name=p["name"],kind=kind,reason=reason,shares=qty,price=px,gross=gross,
   fee=commission,tax=tax,settlement=settlement,realized_pnl=realized,principal=0,interest=0,tactical=False,
-  rebound=True,rebound_low=p["rebound_low"],rebound_date=p["rebound_date"],reason_detail=order.get("reason_detail"),
-  price_basis="close" if reason=="rebound_trim" else "open",order_type=order.get("order_type"),model_version=plan["model_version"]))
+  rebound=True,rebound_low=p.get("rebound_low"),rebound_date=p["rebound_date"],reason_detail=detail,
+  price_basis="intraday" if intraday else "close" if reason=="rebound_trim" else "open",
+  order_type=order.get("order_type"),model_version=plan["model_version"]))
+ if not legacy:
+  a["journal"][-1].update(rebound_trigger=p["rebound_trigger"],entry_price=p["entry_price"])
+  if buy:a["journal"][-1]["limit_price"]=prices["limitPrice"]
+
+def intraday_rebound_stop(a,pos,d,prices,plan,bar,result):
+ # Evaluate session lows strictly AFTER the opening book balances. The stop can
+ # include today's buy, but its proceeds cannot fund today's opening stock orders.
+ p=pos.get(ETF)
+ if not p or not p.get("rebound") or not bar or not positive(prices.get("etfOpen")):return
+ entry=p["entry_price"]
+ stop=entry*.9
+ if bar["low"]>stop+1e-8:return
+ price=min(stop,prices["etfOpen"])
+ result["trigger"]="stop"
+ if price<=prices["lower"]+1e-7:
+  p["rebound_exit"]="stop"
+  result["note"]="00992A 觸及 10% 停損，跌停未假設成交，待下次可交易時退出。"
+  return
+ prices["stopFill"]=price
+ order=dict(ticker=ETF,rebound=True,side="sell",shares=p["shares"],price=price,
+            reason="rebound_exit",reason_detail=dict(trigger="stop",stop=stop,entry=entry),
+            order_type="intraday_stop")
+ apply_rebound_order(a,pos,d,order,prices,plan)
+ result["note"]=f"00992A 觸及 10% 停損，模擬以 {price:g} 元賣出。"
 
 def run():
  a=read(P/"ai_m7_live.json");t=read(P/"stock_trend.json");m=read(P/"market_monitor.json");signals=read("fz14_research_signals.json")
@@ -148,13 +203,13 @@ def run():
   from stock_trend_history import ensure_close_history
   from update_daily_k import valid_bar
   snapshots=ensure_close_history(dates=[a['date'],d]);snapshot=snapshots[-1]
-  prior_quotes=snapshots[0]['stocks']
+  prior_quotes={**snapshots[0]['stocks'],**snapshots[0].get('rebound_etfs',{})}
   assert snapshot['date']==d and snapshot['quote_schema']==2
-  quotes=snapshot['stocks']
+  quotes={**snapshot['stocks'],**snapshot.get('rebound_etfs',{})}
   bars={}
   for k,q in quotes.items():
    bar={'time':d,'open':q['open'],'high':q['high'],'low':q['low'],'close':q['price'],'volume':q['volume']}
-   if valid_bar(bar) and (k!=ETF or positive(bar["volume"])):bars[k]=bar
+   if valid_bar(bar) and (k not in REBOUND_ETFS or positive(bar["volume"])):bars[k]=bar
   wanted=set(plan.get("stocks",{})) if plan.get("model_version") in ("N7","VC-P2") else set(plan["desired"]);rank={k:i for i,k in enumerate(plan["ranked"])}
   relevant=set(pos)|wanted|{c["ticker"] for c in claims}
   prev={}
@@ -193,16 +248,20 @@ def run():
    if k in bars:p["mark"]=bars[k]["open"]
   if plan.get("model_version") in ("N7","VC-P2"):
    index_close=signals[d].get("index") or (signals[d].get("rebound") or {}).get("close")
-   prices=rebound_execution(plan,d,index_close,quotes,bars)
-   if ETF in pos and prices["etfOpen"] is None:
-    prior_etf=plan.get("etf0050") or {}
+   probes=REBOUND_ETFS.intersection(pos)
+   assert len(probes)<=1,"conflicting rebound holdings"
+   held_etf=next(iter(probes),None)
+   prices=rebound_execution(plan,d,index_close,quotes,bars,held_etf)
+   if held_etf and prices["etfOpen"] is None:
+    prior_etf=plan.get("etf"+held_etf) or {}
     if prior_etf.get("date")==plan["signal_date"] and positive(prior_etf.get("close")):
-     pos[ETF]["mark"]=prior_etf["close"]
-   relevant_etf=ETF in pos or prices["maxShares"]>0 or (plan.get("rebound") or {}).get("state")=="confirm"
+     pos[held_etf]["mark"]=prior_etf["close"]
+   conditions=plan.get("rebound") or {}
+   relevant_etf=bool(held_etf or prices["maxShares"]>0 or conditions.get("state")=="confirm" or conditions.get("rapid"))
    execution_stocks={}
    for k,v in plan["stocks"].items():
     b=bars.get(k); held=k in pos
-    if k==ETF:
+    if k in REBOUND_ETFS:
      if held:
       execution_stocks[k]={**v,"close":pos[k]["mark"],"eligible":False,"buyable":False,"sellable":prices["sellable"]}
      continue
@@ -213,12 +272,12 @@ def run():
    account=dict(mode="margin",cash=a["cash"],receivables=recv(),last_close=a["date"],prior_maintenance=prior if math.isfinite(prior) else None,positions=[{**p,"shares":p["shares"],"interest":p["accrued"]} for p in pos.values()])
    execution=shared_plan(account,dict(date=plan["signal_date"],scores=plan["scores"],stocks=execution_stocks,
     margin_model=plan.get("model_version"),holding_rank_version=plan.get("holding_rank_version"),
-    reboundExecution=prices,**{key:plan[key] for key in ("score_dates","rebound","etf0050") if key in plan}))
+    reboundExecution=prices,**{key:plan[key] for key in ("score_dates","rebound","etf0050","etf00992A") if key in plan}))
    for k in execution["core"]:
     if k in pos:pos[k]["tactical"]=False
    for o in execution["orders"]:
     k=o["ticker"];q=o["shares"];px=o["price"]
-    if k==ETF:
+    if k in REBOUND_ETFS:
      apply_rebound_order(a,pos,d,o,prices,plan)
     elif o["side"]=="sell":sell(k,q/pos[k]["shares"],o["reason"])
     else:
@@ -227,11 +286,13 @@ def run():
      pos[k]=dict(ticker=k,name=name,shares=q,cost_basis=g+cost,mark=px,principal=g*.6,accrued=0,entry_adjusted=px,entry_date=d,tactical=o.get("tactical",False))
      a["journal"].append(dict(settlement=-(g*.4+cost),realized_pnl=None,date=d,ticker=k,name=name,kind="buy",shares=q,price=px,gross=g,fee=cost,tax=0,principal=g*.6,interest=0,reason=o["reason"],tactical=o.get("tactical",False),model_version=plan["model_version"]))
    rb=execution.get("rebound") or {}
-   if ETF in pos and rb.get("trigger") in ("warning","failed","low","green","timeout"):
-    pos[ETF]["rebound_exit"]=rb["trigger"]
-   a["rebound_execution"]=dict(date=d,signal_date=plan["signal_date"],prices=prices,result=rb,relevant=relevant_etf)
+   if LEGACY_ETF in pos and rb.get("trigger") in ("warning","failed","low","green","timeout"):
+    pos[LEGACY_ETF]["rebound_exit"]=rb["trigger"]
+   if ETF in pos and rb.get("trigger") in ("stop","timeout"):pos[ETF]["rebound_exit"]=rb["trigger"]
    assert abs(a["cash"]-execution["projected"]["cash"])<.01,"planner cash mismatch"
    assert abs(equity()-execution["projected"]["equity"])<.01,"planner equity mismatch"
+   intraday_rebound_stop(a,pos,d,prices,plan,bars.get(ETF),rb)
+   a["rebound_execution"]=dict(date=d,signal_date=plan["signal_date"],prices=prices,result=rb,relevant=relevant_etf)
   else:
    for k in sorted(set(pos)-wanted):
     if can_sell(k):sell(k,reason="stop" if k in plan["stopped"] else "rank")
@@ -283,20 +344,21 @@ def run():
  for day,s in sorted(signals.items()):
   if day>d:break
   w,active,good=target(s["score"],active,good,w)
- chosen,stopped,ranked=select(t,universe-{ETF},{k:p for k,p in pos.items() if k!=ETF})
+ chosen,stopped,ranked=select(t,universe-REBOUND_ETFS,{k:p for k,p in pos.items() if k not in REBOUND_ETFS})
  a["positions"]=list(pos.values());a["equity"]=equity();a["stock_value"]=mv();a["debt"]=debt();a["accrued"]=accrued();a["receivables"]=recv();a["exposure"]=100*mv()/equity();a["maintenance"]=ratio()*100 if debt()>0 else None
  a["next_decision"]=dict(signal_date=d,score=signals[d]["score"],target=w,defensive=active,confirmation=good,desired=chosen,stopped=sorted(stopped),ranked=ranked,candidates=[dict(ticker=k,name=t["stocks"][k]["name"],score=(t["stocks"][k].get("strength") or {}).get("score"),reference_price=(t["stocks"][k].get("strength") or {}).get("close"),held=k in pos) for k in chosen])
  stock_inputs={}
- for k in universe-{ETF}:
+ for k in universe-REBOUND_ETFS:
   x=t["stocks"].get(k,{});v=x.get("strength") or {}
   raw=x.get('raw_close',v.get('close'))
   if not isinstance(raw,(int,float)) or not math.isfinite(raw) or raw<=0:continue
   stock_inputs[k]=dict(name=x.get("name",k),close=raw,signal_close=raw,eligible=bool(v.get("eligible")),score=v.get("score"),hold_score=v.get("hold_score"),valid=bool(v),near_high=v.get("near_high"),relative15=bool(v.get("relative15")),vc_eligible=(v.get("vc_p2") or {}).get("eligible"))
  rebound=signals[d].get("rebound")
- etf=signals[d].get("etf0050")
+ etfs={"etf"+k:signals[d].get("etf"+k) for k in sorted(REBOUND_ETFS)}
  for k,p in pos.items():
-  if k==ETF:
+  if k in REBOUND_ETFS:
    # A missing quote carries the existing mark for valuation only. Never use it for a fill.
+   etf=etfs["etf"+k]
    px=etf.get("close") if etf and etf.get("date")==d else None
    stock_inputs[k]=dict(name=p["name"],close=px if positive(px) else p["mark"],eligible=False,valid=False,vc_eligible=False)
    continue
@@ -316,8 +378,8 @@ def run():
   print("VC_P2_CUTOVER_PENDING",d,flush=True)
   return
  preview=shared_plan(account,dict(date=d,scores=scores,stocks=stock_inputs,margin_model="VC-P2",
-  holding_rank_version=t["strength_model"].get("holding_rank_version"),score_dates=score_dates,rebound=rebound,etf0050=etf))
- a["next_decision"].update(score_dates=score_dates,rebound=rebound,etf0050=etf)
+  holding_rank_version=t["strength_model"].get("holding_rank_version"),score_dates=score_dates,rebound=rebound,**etfs))
+ a["next_decision"].update(score_dates=score_dates,rebound=rebound,**etfs)
  a["rules"]["etf_tax"]=ETF_TAX
  assert len(preview["core"])<=5 and len(preview["tactical"])<=1
  a["model_version"]="VC-P2"

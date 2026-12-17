@@ -28,7 +28,7 @@ function setup(t){
  const DB={
   prepare(query){
    const stmt=sql.prepare(query);
-   return {bind(...args){return {
+   return {first:()=>stmt.get(),bind(...args){return {
     all:()=>({results:stmt.all(...args)}),first:()=>stmt.get(...args),run:()=>({meta:stmt.run(...args)})
    }}};
   },
@@ -224,4 +224,42 @@ test('a delayed intraday preference write cannot recreate data after deletion',a
  await call('intraday-notifications',{enabled:true},409);
  assert.equal(count('accounts'),0);
  assert.equal(count('intraday_preferences'),0);
+});
+
+test('00992A live API locks an ETF plan, validates the order, records actual partial fills and latches the stop',async t=>{
+ const {call,sql,count}=setup(t),ticker='00992A';
+ const priorSignal=JSON.parse(sql.prepare('SELECT payload FROM signals WHERE session=?').get(missed).payload);
+ priorSignal.etf00992A={date:missed,close:12};
+ priorSignal.rebound={date:missed,state:'watch',rapid:true,first:true,wave:'a',drawdown:-.15,dayReturn:.035};
+ priorSignal.scores=[90];
+ sql.prepare('UPDATE signals SET payload=? WHERE session=?').run(JSON.stringify(priorSignal),missed);
+ assert.equal((await call('names'))[ticker],'主動群益科技創新');
+ const plan=await call('plan'),order=plan.orders.find(o=>o.ticker===ticker);
+ assert.equal(plan.locked,true);
+ assert.equal(order.limit_price,13.2);
+ assert.equal(order.reason_detail.trigger,'rapid');
+ const req={requestId:'first',revision:0,fill:{ticker,session:day,shares:100,price:12,side:'buy'}};
+ await call('fill',{...req,fill:{...req.fill,price:13.21,limit_price:14}},409);
+ await call('fill',{...req,fill:{...req.fill,source:'manual_buy',rebound:true}},409);
+ assert.equal(count('ledger'),0);
+ const first=await call('fill',req);
+ assert.equal(first.state.positions[0].entry_price,12);
+ assert.equal(first.state.positions[0].rebound_trigger,'rapid');
+ const req2={requestId:'second',revision:first.revision,fill:{...req.fill,price:12.2}};
+ const second=await call('fill',req2);
+ assert.equal(second.state.positions[0].entry_price,12.1);
+ assert.equal((await call('plan?report=1')).progress.find(o=>o.ticker===ticker).remaining,order.shares-200);
+ const current={date:day,score_dates:[missed,day],scores:[90,95],rebound:{state:'watch',date:day}};
+ sql.prepare('INSERT INTO signals(session,execution_session,payload) VALUES(?,?,?)').run(day,'2026-12-17',JSON.stringify(current));
+ const close={session:day,previousSession:missed,quotes:{[ticker]:{session:day,low:10.88,close:11.55,corporateAction:false}}};
+ sql.prepare('UPDATE close_evidence SET payload=? WHERE session=?').run(JSON.stringify(close),day);
+ const settled=await call('reconcile',{revision:second.revision,requestId:'settled',session:day,confirmed:true});
+ assert.equal(settled.settlement,'settled');
+ assert.equal(settled.state.positions[0].rebound_exit,'stop');
+ assert.equal(settled.state.positions[0].shares,200);
+ assert.equal(settled.state.cash,second.state.cash);
+ const corrected=await call('history',{revision:settled.revision,session:day,requestId:'edit',targetId:'second',
+  confirmed:true,fill:{...req.fill,price:12}});
+ assert.equal(corrected.state.positions[0].entry_price,12);
+ assert.equal(corrected.state.positions[0].rebound_exit,undefined);
 });

@@ -1,3 +1,4 @@
+import {reboundTicker} from './costs.mjs';
 import {reboundTrigger} from './engine.mjs';
 import {effectiveFills} from './day-edit.mjs';
 import {prepareCorporateClose} from './corporate.mjs';
@@ -29,13 +30,22 @@ export function closeConfirmed(state,evidence,fills){
  const a=settleClose(prepared.account,p.session,prepared.quotes,{session:p.session,previousSession:state.last_close,complete:true,fillsReconciled:true,taiex:evidence.taiex,previousTaiex:evidence.previousTaiex});
  // Full exits are sticky even when a planned sale never filled or filled
  // only in part. A liquidity trim alone is not an exit.
- const etf=a.positions.find(x=>x.ticker==='0050'&&x.rebound===true);
+ const etf=a.positions.find(x=>reboundTicker(x.ticker)&&x.rebound===true);
  if(etf&&!etf.rebound_exit){
   const signal=evidence.rebound_signal;
   if(signal?.date!==p.session||signal.rebound?.date!==p.session||
      !Array.isArray(signal.scores)||signal.score_dates?.at(-1)!==p.session)
-   throw Error('缺少當日 0050 反彈與大盤訊號');
-  const reason=reboundTrigger(etf,signal);
+   throw Error('缺少當日 '+etf.ticker+' 反彈與大盤訊號');
+  let daily=signal;
+  if(etf.ticker==='00992A'){
+   // Replay the same unadjusted daily low from immutable close evidence.
+   // A stop alert does not create a sale. The user must report a fill.
+   const q=prepared.quotes[etf.ticker];
+   if(!Number.isFinite(q.low)||q.low<=0||q.low>q.close||!(etf.entry_price>0))
+    throw Error('缺少 00992A 當日低價或實際買入價');
+   daily={...signal,etf00992A:{...q,date:p.session}};
+  }
+  const reason=reboundTrigger(etf,daily);
   if(reason)etf.rebound_exit=reason;
  }
  delete a.pending_close;delete a.editDay;return a;
@@ -54,7 +64,7 @@ export async function processPending(db,a){
  if(!row)return {status:'waiting'};
  const fills=await effectiveFills(db,a.id,p.session);
  const evidence=JSON.parse(row.payload);
- if(state.positions.some(x=>x.ticker==='0050'&&x.rebound===true&&!x.rebound_exit)){
+ if(state.positions.some(x=>reboundTicker(x.ticker)&&x.rebound===true&&!x.rebound_exit)){
   evidence.rebound_signal=await settlementSignal(db,p.session);
   if(!evidence.rebound_signal)return {status:'waiting'};
  }

@@ -6,12 +6,13 @@ export function costs(v={}){
  return {discount:c.discount,minFee:c.minFee,taxRate:c.taxRate,interestRate:c.interestRate};
 }
 export function commission(g,c){c=costs(c);return g>0?Math.max(c.minFee,g*.001425*c.discount/10):0}
+export const reboundTicker=t=>t==='0050'||t==='00992A';
 export function normalizeFill(a,f){
  const c=costs(a.costs),g=f.shares*f.price;
- // 0050 uses cash even on a margin account. Keep the account's stock tax
+ // The rebound ETF uses cash even on a margin account. Keep the account's stock tax
  // setting in the ledger so historic replay never changes its default.
- const etf=f.ticker==='0050',dedicated=etf&&f.rebound===true;
- if(dedicated&&f.principal!=null&&f.principal!==0)throw Error('0050 反彈單僅能使用現金');
+ const etf=reboundTicker(f.ticker),dedicated=etf&&f.rebound===true;
+ if(dedicated&&f.principal!=null&&f.principal!==0)throw Error(f.ticker+' 反彈單僅能使用現金');
  const fee=f.fee??commission(g,c);
  const tax=dedicated?(f.side==='sell'?g*.001:0):f.tax??(f.side==='sell'?g*(etf ? .001 : c.taxRate):0);
  const principal=f.side==='buy'&&a.mode==='margin'&&!dedicated?(f.principal??g*.6):0;

@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import {createHash,randomBytes} from 'node:crypto';
-import {validateSignal} from './ingest.mjs';
+import {validateSignal,reboundSupplement} from './ingest.mjs';
 import {nextTradingDay} from './calendar.mjs';
 // Import only a validated completed snapshot, never overwrite an existing signal.
 const signal=JSON.parse(fs.readFileSync('personal/shared_signal.json','utf8'));
@@ -28,9 +28,12 @@ const rows=(await query('SELECT session,execution_session,payload FROM signals W
 if(rows.length!==1||rows[0].session!==signal.date||rows[0].execution_session!==execution)throw Error('Immutable signal conflict');
 if(rows[0].payload!==payload){
  const stored=JSON.parse(rows[0].payload),legacy=structuredClone(signal);
- // Re-running the release on an already imported date must not rewrite
- // a snapshot or recreate an order. Only the two new fields are exempt.
- const {rebound,etf0050,...withoutOverlay}=signal;
+ // Reruns must never rewrite an imported close or recreate any orders.
+ const {rebound,etf0050,etf00992A,...withoutOverlay}=signal;
+ if(reboundSupplement(stored,signal)){
+  console.log('PRESERVED_PRE_00992A_SIGNAL',signal.date,execution);
+  process.exit(0);
+ }
  if(rebound && !('rebound' in stored) && !('etf0050' in stored) &&
     JSON.stringify(withoutOverlay)===rows[0].payload){
   console.log('PRESERVED_PRE_ROLLOUT_SIGNAL',signal.date,execution);

@@ -13,7 +13,7 @@ export function historicalOpening(payload,session){
 }
 async function get(url,fetcher){try{const r=await fetcher(url,{headers:{accept:'application/json','user-agent':'Mozilla/5.0'},signal:AbortSignal.timeout(6500)});return r.ok?await r.json():null}catch{return null}}
 export async function verifiedOpening(ticker,session,today,fetcher=fetch){
- if(!/^\d{4,6}$/.test(ticker)||!/^\d{4}-\d{2}-\d{2}$/.test(session)||session>today)return null;
+ if(!/^(?:\d{4,6}|00992A)$/.test(ticker)||!/^\d{4}-\d{2}-\d{2}$/.test(session)||session>today)return null;
  if(session===today){
  const url=new URL('https://mis.twse.com.tw/stock/api/getStockInfo.jsp');url.search=new URLSearchParams({ex_ch:'tse_'+ticker+'.tw|otc_'+ticker+'.tw',json:'1',delay:'0'});
  const j=await get(url,fetcher);const rows=(j?.msgArray||[]).filter(q=>q.c===ticker&&['tse','otc'].includes(q.ex)&&q.d===session.replaceAll('-','')&&positive(q.o)!==null);

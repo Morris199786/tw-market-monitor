@@ -2,7 +2,7 @@ import {isTradingDay,nextTradingDay} from './calendar.mjs';
 const fmt=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
 const local=n=>fmt.format(new Date(n));
 const valid=n=>typeof n==='number'&&Number.isFinite(n)&&n>0;
-const tickerOK=t=>typeof t==='string'&&/^\d{4,6}$/.test(t);
+const tickerOK=t=>typeof t==='string'&&/^(?:\d{4,6}|00992A)$/.test(t);
 export function quoteFromMIS(row,day,now){
  const ticker=String(row.c||''),market=row.ex;
  if(!tickerOK(ticker)||!['tse','otc'].includes(market)||String(row.d)!==day.replaceAll('-',''))return null;
@@ -11,13 +11,23 @@ export function quoteFromMIS(row,day,now){
  const time=Date.parse(day+'T'+row.t+'+08:00');
  // Only actual last trade, not indicative book midpoint, no old or future quotes.
  if(!Number.isFinite(time)||time>now+1000||now-time>90000||row.t<'13:19:00'||row.t>'13:21:00')return null;
- return {ticker,name:String(row.n||ticker),price,reference,time,market};
+ const low=Number(row.l);
+ return {ticker,name:String(row.n||ticker),price,reference,time,market,
+  ...(ticker==='00992A'&&valid(low)&&low<=price?{low}:{})};
 }
 // Dedicated 0050 trades exit on the rebound plan, outside stock-specific stop alerts.
-const reboundETF=p=>p.ticker==='0050'&&p.rebound===true;
+const legacyETF=p=>p.ticker==='0050'&&p.rebound===true;
 export function dualStop(position,q,{day}){
- if(reboundETF(position))return null;
+ if(legacyETF(position))return null;
  if(!q||q.ticker!==position.ticker||!valid(q.price)||!valid(q.reference)||!valid(position.entry_adjusted)||!Number.isSafeInteger(position.shares)||position.shares<=0||position.entry_date>day)return null;
+ if(position.ticker==='00992A'&&position.rebound===true){
+  const cost=position.entry_price;
+  if(!valid(cost))return null;
+  // A quote seen before today's reported execution must not be used as its stop.
+  const observed=position.entry_date<day&&valid(q.low)?Math.min(q.low,q.price):q.price;
+  if(observed>cost*.9+1e-8)return null;
+  return {...q,cost,shares:position.shares,rebound:true,observed};
+ }
  // Previous verified closing mark must agree with today's exchange reference:
  // skip unresolved ex-dividend/split/reference changes rather than issue false alerts.
  if(position.entry_date!==day&&(!valid(position.mark)||Math.abs(position.mark-q.reference)>Math.max(.011,position.mark*.00001)))return null;
@@ -46,7 +56,15 @@ export async function fetchQuotes(tickers,day,{request=fetch,clock=Date.now}={})
 }
 export function alertText(a,day,exits,url){
  const f=n=>n.toFixed(2);
- return ['13:20 個人持股高風險停損預警',a.label+'｜'+(a.mode==='margin'?'VC-P2 融資版':'F-H2.5 現金版'),day,...exits.flatMap(x=>['',x.ticker+' '+x.name+'｜'+(x.shares/1000)+'張','實際成交行情 '+local(x.time).slice(11),'目前股價 '+f(x.price)+' 元｜停損成本 '+f(x.cost)+' 元','持股 '+f(x.holdReturn)+'%｜今日 '+f(x.dayReturn)+'%']),'','同時觸發持股跌達15%及今日跌達8%。此為盤中提醒，不是正式委託或自動賣出；若有成交請回報。',url].join('\n');
+ const rows=exits.flatMap(x=>[
+  '',x.ticker+' '+x.name+'｜'+(x.rebound?x.shares.toLocaleString('en-US')+' 股':(x.shares/1000)+'張'),'實際成交行情 '+local(x.time).slice(11),
+  ...(x.rebound?['反彈單由買進均價下跌達 10%，觸發停損。','買進均價 '+f(x.cost)+' 元｜停損線 '+f(x.cost*.9)+' 元',
+    '觸及 '+f(x.observed)+' 元｜現價 '+f(x.price)+' 元']:
+   ['目前股價 '+f(x.price)+' 元｜停損成本 '+f(x.cost)+' 元','持股 '+f(x.holdReturn)+'%｜今日 '+f(x.dayReturn)+'%'])
+ ]);
+ return ['13:20 個人持股高風險停損預警',a.label+'｜'+(a.mode==='margin'?'VC-P2 融資版':'F-H2.5 現金版'),day,...rows,'',
+  ...(exits.some(x=>!x.rebound)?['個股同時觸發持股跌達15%及今日跌達8%。']:[]),
+  '盤中提醒不會代為下單。若有成交請回報。',url].join('\n');
 }
 export async function dispatchDualStop(env,{scheduledTime=Date.now(),clock=Date.now,request=fetch,quoteLoader=fetchQuotes}={}){
  const stamp=local(scheduledTime),day=stamp.slice(0,10),now=local(clock());
@@ -55,7 +73,7 @@ export async function dispatchDualStop(env,{scheduledTime=Date.now(),clock=Date.
  if(!env.DB||!env.LINE_CHANNEL_ACCESS_TOKEN||!env.APP_URL)throw Error('intraday config incomplete');
  const db=env.DB,list=await db.prepare("SELECT a.* FROM accounts a JOIN intraday_preferences p ON p.account_id=a.id WHERE p.enabled=1 AND a.archived=0 AND a.tracking='manual'").all(),accounts=[];
  for(const a of list.results){result.checked++;try{const state=JSON.parse(a.state);if(readyAccount(a,state,day)){accounts.push({a,state});result.eligible++;}else result.skipped++;}catch{result.errors++;}}
- const tickers=[...new Set(accounts.flatMap(({state})=>state.positions.filter(p=>!reboundETF(p)).map(p=>p.ticker)))];
+ const tickers=[...new Set(accounts.flatMap(({state})=>state.positions.filter(p=>!legacyETF(p)).map(p=>p.ticker)))];
  if(!tickers.length)return result;
  const quotes=await quoteLoader(tickers,day,{request,clock});result.quotes=quotes.size;result.missing=tickers.length-quotes.size;
  for(const {a,state} of accounts){

@@ -21,7 +21,7 @@ export function validateSignal(s,execution){
  if(s.holding_rank_version==='R-full-v1')for(const group of [s.stocks,s.margin_stocks||{}])for(const v of Object.values(group))if(v.valid===true&&(!Number.isFinite(v.hold_score)||v.hold_score<0||v.hold_score>100))throw Error('full holding score incomplete');
  // Pre-rollout snapshots have neither field. New ones carry a separately dated
  // ETF quote, never an extra member of either stock selection pool.
- if('rebound' in s || 'etf0050' in s){
+ if('rebound' in s || 'etf0050' in s || 'etf00992A' in s){
   const r=s.rebound,q=s.etf0050;
   const positive=n=>Number.isFinite(n)&&n>0;
   if(!r||r.date!==s.date||!['confirm','active','warning','failed','watch','unknown'].includes(r.state)||
@@ -34,9 +34,35 @@ export function validateSignal(s,execution){
   }
   if(q!==null&&(!q||q.date!==s.date||!positive(q.close)||!q.name||!positive(q.previousClose)||!positive(q.reference)||
      q.corporateAction!==(Math.abs(q.reference-q.previousClose)>Math.max(.011,q.previousClose*.00001))))throw Error('invalid 0050 quote');
+  if('etf00992A' in s){
+   // A second trigger can fire on a red day, but only during a >10% correction.
+   if(!iso(r.wave)||r.wave>s.date||!Number.isFinite(r.drawdown)||r.drawdown>0||r.drawdown<=-1||
+      !Number.isFinite(r.dayReturn)||r.dayReturn<=-1||typeof r.first!=='boolean'||
+      r.rapid!==(r.drawdown<-.10 && r.dayReturn>=.03-1e-10)||
+      (r.first&&!r.rapid&&r.state!=='confirm'))throw Error('invalid rebound wave');
+   const etf=s.etf00992A;
+   if(etf!==null&&(!etf||etf.date!==s.date||!etf.name||
+      ![etf.close,etf.open,etf.high,etf.low,etf.volume,etf.previousClose,etf.reference].every(positive)||
+      etf.low>Math.min(etf.open,etf.close)||etf.high<Math.max(etf.open,etf.close)||
+      etf.corporateAction!==(Math.abs(etf.reference-etf.previousClose)>Math.max(.011,etf.previousClose*.00001))))throw Error('invalid 00992A quote');
+  }
  }
  return true;
 }
+// A rollout may only supply previously absent wave fields and the separate ETF
+// quote. A rerun without a quote cannot erase one. Ignore no other differences.
+export function reboundSupplement(stored, incoming) {
+ if (!stored.rebound || !incoming.rebound || !('etf00992A' in incoming)) return false;
+ const prior=structuredClone(incoming);
+ if (!('etf00992A' in stored)) {
+  delete prior.etf00992A;
+  for(const k of ['wave','drawdown','dayReturn','rapid','first'])delete prior.rebound[k];
+ } else if (stored.etf00992A===null || incoming.etf00992A===null) {
+  prior.etf00992A=stored.etf00992A;
+ } else return false;
+ return JSON.stringify(prior)===JSON.stringify(stored);
+}
+
 export async function internal(req,env){
  if(req.method!=='POST'||new URL(req.url).pathname!=='/internal/signal')return response({error:'not found'},404);
  if(!env.DB||!env.SIGNAL_IMPORT_SECRET||env.SIGNAL_IMPORT_SECRET.length<32)return response({error:'not configured'},503);

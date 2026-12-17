@@ -142,3 +142,57 @@ test('separate ETF tax, labelled entry and exits, stale plans unconfirmed', () =
     assert.ok(ui.planOrderPrice(sell, 'cash').includes(trim?'收盤':'開盤'));
   }
 });
+
+const active = {
+  ticker:'00992A', side:'buy', name:'主動群益科技創新', rebound:true, reason:'rebound_buy',
+  shares:2000, price:12, reference_price:12, limit_price:13.2,
+  reason_detail:{code:'rebound_buy', trigger:'rapid', dayReturn:.046, lot:100, budget:24500}
+};
+for (const mode of ['cash','margin']) {
+  test(mode+' 00992A displays the committed price cap, accepts cash only and does not use the old index gate', () => {
+    const ui=fixture(),lot=mode==='cash'?100:1000;
+    const o={...active,reason_detail:{...active.reason_detail,lot}};
+    ui.set(mode,{...plan,orders:[o]});
+    const f=ui.$('fillform').elements;
+    ui.chooseOrder(0);
+    assert.equal(f.price.value,'');
+    assert.equal(f.index_open.disabled,true);
+    assert.equal(ui.$('principalfield').classList.hidden,true);
+    assert.match(ui.$('fillreference').textContent,/委買價.*次日開盤.*13\.20 元/);
+    assert.match(ui.$('fillreference').textContent,/24,500/);
+    assert.doesNotMatch(ui.$('fillreference').textContent,/0050|前低/);
+    if(mode==='cash')assert.match(ui.$('openinghint').textContent,/盤中零股/);
+    const update=(price,q)=>{
+      f.price.value=String(price);
+      ui.setQuantity('fill',q);
+      ui.updateEstimate();
+      return ui.$('fillsubmit').disabled;
+    };
+    assert.equal(update(12.1,lot),false);
+    assert.equal(update(12,lot/2),true);
+    assert.equal(update(13.21,lot),true);
+    assert.equal(update(12.5,2000),true);
+    assert.match(ui.$('fillestimate').textContent,/超過預算/);
+    assert.equal(update(13.2,lot),false);
+    assert.match(ui.$('fillestimate').textContent,/00992A 反彈現股/);
+    assert.doesNotMatch(ui.$('fillestimate').textContent,/融資/);
+    const costs={discount:2.8,minFee:20,taxRate:.003};
+    assert.equal(ui.liquidationEstimate({...o,mark:12},costs).tax,24);
+  });
+}
+test('00992A reason panel separates the triggers, funding and exit policy',()=>{
+  const ui=fixture();
+  assert.equal(ui.planOrderPrice(active,'margin'),'次日開盤，預估上限 13.20 元');
+  for(const trigger of ['rapid','confirm','both']){
+    const d={...active.reason_detail,trigger};
+    const text=ui.orderReasonText(d,{...active,reason_detail:d});
+    assert.equal(text.includes('FZ14 反彈確認'),trigger!=='rapid');
+    assert.equal(text.includes('單日上漲至少 3%'),trigger!=='confirm');
+    assert.match(text,/15%.*13\.20.*100 股.*10% 停損.*10 個交易日/s);
+    assert.doesNotMatch(text,/0050|50%|20 個交易日|前低/);
+  }
+  for(const [trigger,label] of [['stop','停損'],['timeout','已持滿 10 個交易日'],['reserve','個股買款']]){
+    const d={code:'rebound_exit',trigger};
+    assert.ok(ui.orderReasonText(d,{...active,reason_detail:d,side:'sell'}).includes(label));
+  }
+});

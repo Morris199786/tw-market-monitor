@@ -1,3 +1,4 @@
+import {reboundTicker} from './costs.mjs';
 // Reconstruct ex-date entitlements from actual executions, never closing holdings alone.
 export function openingShares(positions,fills,session){
  const qty=new Map(positions.map(p=>[p.ticker,p.shares]));
@@ -13,7 +14,7 @@ export function openingShares(positions,fills,session){
 export function cashEntitlement(account,event,shares){
  const a=structuredClone(account);
  if(event.kind!=='cash'||!Number.isSafeInteger(shares)||shares<=0||!Number.isFinite(event.cashPerShare)||event.cashPerShare<=0||!/^\d{4}-\d{2}-\d{2}$/.test(event.session)||!/^\d{4}-\d{2}-\d{2}$/.test(event.payDate)||event.payDate<event.session||event.verified!==true)throw Error('unverified dividend terms');
- if(a.mode!=='cash'&&!(event.ticker==='0050'&&event.cashRebound===true))throw Error('margin dividend requires broker reconciliation');
+ if(a.mode!=='cash'&&!(reboundTicker(event.ticker)&&event.cashRebound===true))throw Error('margin dividend requires broker reconciliation');
  a.claims??=[];
  const id=event.ticker+':'+event.session;
  if(a.claims.some(c=>c.id===id))return a;
@@ -41,7 +42,7 @@ export function prepareCorporateClose(account,fills,evidence,terms=[]){
   if(!q.corporateAction)continue;
   const e=terms.find(x=>x.ticker===ticker);
   // Include ex-date full sales when checking the cash-only ETF sleeve.
-  const cashRebound=ticker==='0050'&&(
+  const cashRebound=reboundTicker(ticker)&&(
    a.positions.some(p=>p.ticker===ticker&&p.rebound===true&&p.principal===0)||
    fills.some(f=>f.ticker===ticker&&f.side==='sell'&&f.rebound===true));
   if(!e||e.brokerConfirmed!==true||e.kind!=='cash'||(a.mode!=='cash'&&!cashRebound))throw Error('需核對公司行動 '+ticker+'，請確認券商現金股利條款；其他類型暫停結算');

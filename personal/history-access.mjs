@@ -61,7 +61,7 @@ export async function replayInputs(db,id,b){
       'rebound',json_extract(s.payload,'$.rebound')) END AS signal
     FROM close_evidence c LEFT JOIN signals s ON s.session=c.session
     WHERE c.session IN (SELECT value FROM json_each(?))`)
-   .bind(JSON.stringify([...symbols]),symbols.has('0050')?1:0,JSON.stringify(days)).all();
+   .bind(JSON.stringify([...symbols]),symbols.has('0050')||symbols.has('00992A')?1:0,JSON.stringify(days)).all();
  for(const row of result.results){
   const proof={...JSON.parse(row.header),quotes:JSON.parse(row.quotes)};
   if(row.signal&&!history.closes.get(row.session)?.rebound_signal){

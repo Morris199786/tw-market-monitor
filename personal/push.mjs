@@ -39,7 +39,8 @@ export function message(a,p,session,url){
  const rows=p.orders.flatMap(x=>{
   const etf=reboundOrder(x);
   const price=etf?.price??(x.side==='sell'||a.mode==='margin'?'開盤價':Number.isFinite(x.limit_price)?'委託價 '+x.limit_price+'元':'委託價待確認');
-  const line=(x.side==='buy'?'買入':'賣出')+' '+x.ticker+' '+(x.name||'')+' '+(etf?.conditional?'最多 ':'')+quantityLabel(a.mode,x.shares)+'｜'+price;
+  const qty=etf?.ticker==='00992A'&&a.mode==='cash'?n(x.shares)+'股':quantityLabel(a.mode,x.shares);
+  const line=(x.side==='buy'?'買入':'賣出')+' '+x.ticker+' '+(x.name||'')+' '+(etf?.conditional?'最多 ':'')+qty+'｜'+price;
   return etf?[line,etf.title,etf.note]:[line];
  });
  const etfOrder=p.orders.some(o=>!!reboundOrder(o));
@@ -48,7 +49,7 @@ export function message(a,p,session,url){
   (p.referenceOnly?'參考試算｜':'個人操作計畫｜')+session,a.label+'｜'+(a.mode==='cash'?'F-H2.5 現金':'融資 '+p.model_version),
   p.referenceNote,
   '訊號 '+p.signal_date+'｜風險 '+p.score.toFixed(2)+'｜目標 '+p.target.toFixed(2)+'%',
-  '大盤燈號 '+marketLabel(p)+'｜反彈訊號 '+r.label,
+  '大盤燈號 '+marketLabel(p)+'｜FZ14 反彈訊號 '+r.label,
   '預估淨值 '+n(p.before.equity)+' 元',...(rows.length?rows:['今日無買賣']),
   cashBudgetNote(p),
   ...(!etfOrder?[r.note,held?.title,held?.note]:[]),

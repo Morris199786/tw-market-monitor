@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {validateSignal} from './ingest.mjs';
+import {validateSignal,reboundSupplement} from './ingest.mjs';
 
 const execution = '2026-12-15';
 function fixture() {
@@ -52,4 +52,45 @@ test('the same low is a retest, one tick below it is a failure',()=>{
   assert.throws(()=>validateSignal(s,execution),/rebound/);
   s.rebound.close=26999.99;
   assert.equal(validateSignal(s,execution),true);
+});
+
+function rebound992() {
+  const s=fixture();
+  Object.assign(s.rebound,{wave:'2026-12-09',first:true,rapid:true,drawdown:-.105,dayReturn:.03});
+  s.etf00992A={date:s.date,name:'主動群益科技創新',open:12,high:12.5,low:11.9,close:12.35,
+    previousClose:11.67,reference:11.67,corporateAction:false,volume:76179055};
+  return s;
+}
+
+test('dated 00992A OHLC and rapid wave coexist with WAIT and the legacy quote',()=>{
+  const s=rebound992();
+  assert.equal(validateSignal(s,execution),true);
+  Object.assign(s.rebound,{state:'watch',level:3,first:false});
+  assert.equal(validateSignal(s,execution),true);
+  s.etf00992A=null;
+  assert.equal(validateSignal(s,execution),true);
+  for(const patch of [{date:'2026-12-11'},{volume:0},{low:12.01},{high:12.3},{open:0},{reference:10}]){
+    const z=rebound992();Object.assign(z.etf00992A,patch);
+    assert.throws(()=>validateSignal(z,execution),/00992A/);
+  }
+  for(const patch of [{wave:execution},{rapid:false},{dayReturn:.0299},{drawdown:-.1},{first:1}]){
+    const z=rebound992();Object.assign(z.rebound,patch);
+    assert.throws(()=>validateSignal(z,execution),/wave/);
+  }
+});
+
+test('same-day upgrade only adds the 00992A fields, never a price or stock revision',()=>{
+  const prior=fixture(), current=rebound992();
+  assert.equal(reboundSupplement(prior,current),true);
+  const noQuote={...current,etf00992A:null};
+  assert.equal(reboundSupplement(noQuote,current),true);
+  assert.equal(reboundSupplement(current,noQuote),true);
+  const change=structuredClone(current);
+  change.etf00992A.close=12.3;
+  assert.equal(reboundSupplement(current,change),false);
+  change.stocks['2000'].close=110;
+  assert.equal(reboundSupplement(prior,change),false);
+  change.stocks['2000'].close=100;
+  change.rebound.level=2;
+  assert.equal(reboundSupplement(prior,change),false);
 });

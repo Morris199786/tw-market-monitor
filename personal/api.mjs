@@ -141,14 +141,14 @@ export async function handle(req,env){
   }
   if(action==='opening'&&m==='GET'){
    const clock=taipeiClock(),session=reportingSession(clock),ticker=u.searchParams.get('ticker');
-   if(!/^\d{4,6}$/.test(ticker||'')||!isTradingDay(session)||(u.searchParams.has('session')&&u.searchParams.get('session')!==session)||(session===clock.session&&clock.minute<540))return json({price:null,session});
+   if(!/^(?:\d{4,6}|00992A)$/.test(ticker||'')||!isTradingDay(session)||(u.searchParams.has('session')&&u.searchParams.get('session')!==session)||(session===clock.session&&clock.minute<540))return json({price:null,session});
    const frozen=await db.prepare('SELECT payload FROM plans WHERE account_id=? AND execution_session=? ORDER BY revision DESC LIMIT 1').bind(id,session).first();
    if(u.searchParams.get('manual')!=='1'&&(!frozen||!JSON.parse(frozen.payload).orders.some(o=>o.ticker===ticker)))return json({price:null,session});
    const price=await verifiedOpening(ticker,session,clock.session);
    return json({price:price?.price??null,session,source:price?.source??null});
   }
   if(action==='names'&&m==='GET'){
-   const sig=await db.prepare('SELECT payload FROM signals ORDER BY session DESC LIMIT 1').first();const v=sig?JSON.parse(sig.payload):{};const stocks={...(v.stocks||{}),...(v.margin_stocks||{}),'0050':{name:v.etf0050?.name||'元大台灣50'}};return json(Object.fromEntries(Object.entries(stocks).map(([k,v])=>[k,v.name||k])));
+   const sig=await db.prepare('SELECT payload FROM signals ORDER BY session DESC LIMIT 1').first();const v=sig?JSON.parse(sig.payload):{};const stocks={...(v.stocks||{}),...(v.margin_stocks||{}),'0050':{name:v.etf0050?.name||'元大台灣50'},'00992A':{name:v.etf00992A?.name||'主動群益科技創新'}};return json(Object.fromEntries(Object.entries(stocks).map(([k,v])=>[k,v.name||k])));
   }
   if(action==='intraday-notifications'&&m==='GET'){
    const row=await db.prepare('SELECT enabled FROM intraday_preferences WHERE account_id=?').bind(id).first();
@@ -305,7 +305,7 @@ export async function handle(req,env){
     const order=current.orders.find(o=>o.ticker===b.fill.ticker&&o.side===b.fill.side);
     b.fill=normalizeFill(state,tradeInput(b.fill,{order}));
     validatePlannedFill(current,await fillsFor(db,id,session),b.fill);
-    if(b.fill.rebound===true&&b.fill.side==='buy'){
+    if(b.fill.ticker==='0050'&&b.fill.rebound===true&&b.fill.side==='buy'){
      const evidence=await db.prepare('SELECT payload FROM close_evidence WHERE session=?').bind(session).first();
      const official=evidence&&JSON.parse(evidence.payload).taiexOpen;
      if(Number.isFinite(official)&&official>0&&Math.abs(b.fill.index_open-official)>.005)

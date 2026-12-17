@@ -13,7 +13,7 @@ function setup(mode){
  const account={mode,cash:6000000,positions:[],last_close:'2026-12-11'};
  const stocks=Object.fromEntries(['1101','1102','1103','1104','1105','1106','1107','1108','1109','1110'].map((ticker,i)=>
  [ticker,{eligible:true,score:100-i,hold_score:100-i,close:50,vc_eligible:true}]));
- const signal={date,stocks,score_dates:['2026-12-11',date],scores:[71,46],cash_model:'F-H2.5',margin_model:'VC-P2',
+ const signal={legacy0050:true,date,stocks,score_dates:['2026-12-11',date],scores:[71,46],cash_model:'F-H2.5',margin_model:'VC-P2',
    etf0050:{date,close:93},rebound:{date,state:'confirm',level:1,low:10000,close:10400,episode:date}};
  return {account,signal};
 }

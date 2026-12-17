@@ -148,7 +148,9 @@ def dated_quote_table(data, day, market):
         result = {}
         for row in table.get('data', []):
             ticker = str(row[code]).strip()
-            if not ordinary_ticker(ticker):
+            # One dedicated Taiwan equity ETF. It must never enter the ordinary
+            # ticker universe used by trends, sector breadth or stock selection.
+            if not ordinary_ticker(ticker) and not (market == 'twse' and ticker == '00992A'):
                 continue
             price = n(row[close])
             delta = n(row[change]) if change is not None else 0
@@ -194,6 +196,25 @@ def complete_snapshot(snapshot, day):
                for market, minimum in [('twse', 500), ('tpex', 300)])
 
 
+def ensure_rebound_quote(day, snapshot=None):
+    # A previously verified cache may predate ETF coverage. Re-fetch only the
+    # selected TWSE instrument; never replace stock data or fill with stale data.
+    path = ROOT / f'data/history/stock-trend-market/{day}.json'
+    if snapshot is None:
+        snapshot = load_json(path, {})
+    if (snapshot.get('date') != day or snapshot.get('source') != 'date-verified official TWSE + TPEx close'
+            or '00992A' in snapshot.get('rebound_etfs', {})):
+        return
+    try:
+        etf = fetch_official_market(day, 'twse').get('00992A')
+    except Exception as exc:
+        print('REBOUND_QUOTE_UNAVAILABLE', day, str(exc))
+        return
+    if etf:
+        snapshot.setdefault('rebound_etfs', {})['00992A'] = etf
+        save_json(path, snapshot)
+
+
 def ensure_close_history(count=21, dates=None, force_refresh=False):
     dates = dates or completed_sessions(count)
     rows, failures = [], []
@@ -214,15 +235,20 @@ def ensure_close_history(count=21, dates=None, force_refresh=False):
                     quotes.update(fetch_official_market(day, market))
                 except Exception as exc:
                     fetch_errors.append(f'{day} {market}: {exc}')
+            etf = quotes.pop('00992A', None)
             candidate = {'date': day, 'updated_at': now_tpe().isoformat(timespec='minutes'),
                          'verified_on': now_tpe().date().isoformat(),
                          'source': 'date-verified official TWSE + TPEx close', 'quote_schema': 2, 'stocks': quotes}
+            if etf:
+                candidate['rebound_etfs'] = {'00992A': etf}
             if not fetch_errors and complete_snapshot(candidate, day):
                 snapshot = candidate
                 save_json(path, snapshot)
             else:
                 # Preserve previous valid evidence on partial upstream failure.
                 failures.extend(fetch_errors or [f'{day}: incomplete refreshed close'])
+        elif day in recent and day >= '2026-12-16':
+            ensure_rebound_quote(day, snapshot)
         if not complete_snapshot(snapshot, day):
             failures.append(f'{day}: incomplete snapshot')
         rows.append(snapshot)
