@@ -66,18 +66,22 @@ function triggerLabel(trigger){
  const rapid='大盤波段跌幅超過 10% 後，單日上漲至少 3%';
  return {confirm:'FZ14 反彈確認',rapid,both:'FZ14 反彈確認，且'+rapid}[trigger]||'觸發條件待核對';
 }
-function activeETFOrder(o,d){
+function activeETFOrder(o,d,mode){
  const ticker=o.ticker;
  if(o.side==='buy'){
-  const limit=Number.isFinite(o.limit_price)&&o.limit_price>0?o.limit_price.toFixed(2)+' 元':'待核對';
+  const limit=Number.isFinite(o.limit_price)&&o.limit_price>0?o.limit_price.toFixed(2)+' 元':null;
   const budget=Number.isFinite(d.budget)&&d.budget>0?'含費預算 '+money(Math.floor(d.budget))+' 元':'預算待核對';
-  const lot=d.lot===100?'100 股':'1,000 股';
-  const cap=Number.isSafeInteger(d.shares_at_limit)?'，最多 '+money(d.shares_at_limit)+' 股':'';
-  return {ticker,action:'反彈單',price:'次日開盤',conditional:true,
+  const cash=mode==='cash'||(mode!=='margin'&&d.lot===100),lot=cash?100:1000;
+  // A null recalculation after a fill invalidates the original ceiling quantity.
+  const cap=Object.hasOwn(o,'max_at_limit')?o.max_at_limit:o.filled?null:d.shares_at_limit;
+  const valid=limit&&Number.isSafeInteger(cap)&&cap>0&&cap%lot===0&&cap<=(o.remaining??o.shares)&&!o.budget_exhausted;
+  const qty=valid?'最多 '+(cash?money(cap)+'股':lots(cap)):'暫不下單';
+  const instruction=valid?'依次日開盤價調整數量。按上限 '+limit+'，'+qty+'，未含費 '+money(cap*o.limit_price)+' 元。':
+   o.budget_exhausted?'預算已用完，無須再買。':cap===0&&limit?'按上限 '+limit+' 不足一單位，暫不下單。':'價格或數量待核對，暫不下單。';
+  return {ticker,action:valid?'反彈單':'暫不下單',price:valid?'上限 '+limit:'—',qty,conditional:true,
    title:'00992A 現金反彈單・'+triggerLabel(d.trigger),
-   note:'委買價依次日開盤，預估上限 '+limit+cap+'。'+
-    '個股優先，淨值 15%，'+budget+'。每 '+lot+' 一單位。'+
-    (d.lot===100?'零股另撮合。':'')+'跌 10% 停損，滿 10 個交易日後次日開盤賣出。'};
+   note:instruction+'個股優先，淨值 15%，'+budget+'。每 '+money(lot)+' 股一單位。'+
+    (cash?'零股另撮合。':'')+'跌 10% 停損，滿 10 個交易日後次日開盤賣出。'};
  }
  if(o.side==='sell'){
   const label={reserve:'優先保留個股買款',stop:'觸及買入價下方 10% 停損',timeout:'已持滿 10 個交易日'}[d.trigger]||'出場原因待核對';
@@ -89,10 +93,10 @@ function activeETFOrder(o,d){
  return {ticker,action:'反彈續抱',price:String(o.price),conditional:false,title:'00992A 反彈部位・現金續抱',
   note:triggerLabel(o.rebound_trigger)+'。跌 10% 停損'+stop+'。'+days+'滿 10 個交易日後次日開盤賣出。'};
 }
-export function reboundOrder(o){
+export function reboundOrder(o,mode){
  const d=o.reason_detail||{},code=o.reason||d.code;
  if(!(o.rebound===true||['rebound_buy','rebound_exit','rebound_trim'].includes(code)))return null;
- if(o.ticker==='00992A')return activeETFOrder(o,d);
+ if(o.ticker==='00992A')return activeETFOrder(o,d,mode);
  if(o.ticker!=='0050')return null;
  const low=d.low??o.rebound_low;
  const valid=Number.isFinite(low)&&low>0;
@@ -121,13 +125,13 @@ export function reboundOrder(o){
 }
 // Keep column widths identical for every section, even for mixed lots and long names.
 function orderRows(o,kind,color,mode,compact){
- const etf=reboundOrder(o);
+ const etf=reboundOrder(o,mode);
  const name=o.name||(etf?.ticker==='00992A'?'主動群益科技創新':etf?'元大台灣50':'');
  const price=etf?.price??(kind==='hold'?String(o.price):kind==='buy'&&mode==='cash'?
   (Number.isFinite(o.limit_price)?o.limit_price+'元':'待確認'):'開盤價');
  if(compact&&!etf)return [t([o.ticker,name,quantityLabel(mode,o.shares),price].filter(Boolean).join('　'))];
- const mixed=mode==='cash'&&o.shares>1000&&o.shares%1000!==0;
- const qty=(etf?.conditional?(etf.ticker==='00992A'?'前收估算 ':'最多 '):'')+(mixed||etf?.ticker==='00992A'&&mode==='cash'?money(o.shares)+'股':quantityLabel(mode,o.shares));
+ const mixed=!etf?.qty&&mode==='cash'&&o.shares>1000&&o.shares%1000!==0;
+ const qty=etf?.qty??(etf?.conditional?'最多 ':'')+(mixed||etf?.ticker==='00992A'&&mode==='cash'?money(o.shares)+'股':quantityLabel(mode,o.shares));
  const line=row([
   box([t(o.ticker,{weight:'bold'}),...(name&&name!==o.ticker?[t(name,{size:'xs',color:C.muted})]:[])],{flex:4,spacing:'xs'}),
   box([t(qty,{color,weight:'bold',align:'end'}),
@@ -167,7 +171,7 @@ export function flexMessage(a,p,session,url,{test=false,correction=false}={}){
  const holds=p.holds||[],hasHolds=Array.isArray(p.holds);
  const gross=o=>o.shares*o.price,sum=(rows,fn)=>rows.reduce((v,o)=>v+fn(o),0);
  const market=marketLabel(p),rebound=reboundStatus(p);
- const etfOrder=orders.map(reboundOrder).find(Boolean);
+ const etfOrder=orders.map(o=>reboundOrder(o,a.mode)).find(Boolean);
  const hasETF=!!etfOrder||holds.some(o=>!!reboundOrder(o));
  const principal=o=>reboundOrder(o)?0:o.principal??gross(o)*.6;
  const title=p.referenceOnly?'參考試算':'每日交易計畫';
@@ -203,7 +207,7 @@ export function flexMessage(a,p,session,url,{test=false,correction=false}={}){
   pair(hasETF?'個股目標水位':'目標持股水位',Number(p.target.toFixed(2))+'%'),
   ...((a.mode==='margin'||hasETF)&&Number.isFinite(p.projected.exposure)?[pair(hasETF?'預估總水位（含 ETF）':'預估持股水位',Number(p.projected.exposure.toFixed(2))+'%')]:[]),
   sep(),
-  ...(etfOrder?.conditional?[t('下列金額按試單計畫估算，請核對實際成交。',{size:'xs',color:C.amber})]:[]),
+  ...(etfOrder?.conditional?[t(etfOrder.qty?'00992A 的帳戶金額依前收價試算，實際金額依成交結果為準。':'下列金額按試單計畫估算，請核對實際成交。',{size:'xs',color:C.amber})]:[]),
   pair('預估賣出金額',money(sum(sells,gross))),
   pair('預估買入金額',money(sum(buys,gross))),
   ...(a.mode==='margin'?[pair('預估新增融資本金',money(sum(buys,principal))),pair('買入自備款（含費）',money(sum(buys,o=>gross(o)-principal(o)+(o.fee||0))))]:[]),

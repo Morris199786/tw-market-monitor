@@ -84,7 +84,7 @@ test('00992A LINE Flex and plain fallback use the same frozen trigger, cash budg
   const order={ticker:'00992A',side:'buy',rebound:true,reason:'rebound_buy',
     price:12,reference_price:12,limit_price:13.20,shares:lot*3,fee:20};
   for(const trigger of ['confirm','rapid','both']){
-   const o={...order,reason_detail:{trigger,budget:45000,lot}};
+   const o={...order,reason_detail:{trigger,budget:45000,lot,shares_at_limit:lot*3}};
    const {card,flex,plain}=render(mode,{orders:[o],rebound:{date:day,state:trigger==='rapid'?'watch':'confirm'}});
    if(trigger==='rapid'){
     assert.match(card.altText,/FZ14 尚未確認/);
@@ -92,7 +92,7 @@ test('00992A LINE Flex and plain fallback use the same frozen trigger, cash budg
    }
    assert.match(card.altText,/00992A 反彈單/);
    for(const body of [flex,plain]){
-    assert.match(body,/委買價.*次日開盤.*13\.20 元/);
+    assert.match(body,/依次日開盤價調整數量。按上限 13\.20 元，最多/);
     assert.match(body,/淨值 15%.*45,000 元.*10% 停損.*10 個交易日/);
     assert.equal(body.includes('大盤波段跌幅超過 10%'),trigger!=='confirm');
     assert.equal(body.includes('FZ14 反彈確認'),trigger!=='rapid');
@@ -105,6 +105,30 @@ test('00992A LINE Flex and plain fallback use the same frozen trigger, cash budg
    const o={...order,side:'sell',reason:'rebound_exit',reason_detail:{trigger}};
    const {plain,flex}=render(mode,{orders:[o]});
    for(const body of [plain,flex])assert.ok(body.includes(label));
+  }
+ }
+});
+
+test('00992A LINE quotes the ceiling quantity and gross together, without the previous-close size',()=>{
+ const order={ticker:'00992A',side:'buy',reason:'rebound_buy',shares:74000,price:12.35,limit_price:13.58,
+  reason_detail:{trigger:'confirm',budget:920000,lot:1000,shares_at_limit:67000}};
+ for(const [mode,extra,expected] of [
+  ['margin',{},/按上限 13\.58 元，最多 67張，未含費 909,860 元/],
+  ['cash',{shares:74100,reason_detail:{...order.reason_detail,lot:100,shares_at_limit:67600}},/按上限 13\.58 元，最多 67,600股，未含費 918,008 元/],
+  ['margin',{filled:10000,remaining:64000,max_at_limit:58000},/按上限 13\.58 元，最多 58張/]
+ ]){
+  const {flex,plain}=render(mode,{orders:[{...order,...extra}]});
+  for(const body of [flex,plain]){
+   assert.match(body,expected);
+   assert.match(body,/依前收價試算/);
+   assert.doesNotMatch(body,/74張|74,000股|74,100股|74\.1張/);
+  }
+ }
+ for(const extra of [{max_at_limit:null},{max_at_limit:0},{filled:1000},{reason_detail:{}},{limit_price:null}]){
+  const {flex,plain}=render('margin',{orders:[{...order,...extra}]});
+  for(const body of [flex,plain]){
+   assert.match(body,/暫不下單/);
+   assert.doesNotMatch(body,/最多|74張|67張/);
   }
  }
 });

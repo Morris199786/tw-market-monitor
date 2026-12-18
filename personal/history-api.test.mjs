@@ -314,7 +314,10 @@ test('widget shows only remaining buys and sells and never locks a plan or trigg
  assert.equal(count('plans'),0);
  assert.equal(count('ledger'),0);
  assert.equal(sql.prepare('SELECT state FROM accounts').get().state,JSON.stringify(state));
- assert.equal((await call('plan')).locked,true);
+ assert.equal((await call('plan?report=1')).noPlan,true);
+ assert.equal((await call('plan?report=1&prepare=1')).locked,true);
+ assert.equal((await call('plan?report=1&prepare=1')).locked,true);
+ assert.equal(count('plans'),1);
  async function fill(order,shares,revision,price){
   await call('fill',{revision,requestId:'fill-'+revision,fill:{ticker:order.ticker,side:order.side,session:day,shares,price}});
  }
@@ -370,7 +373,7 @@ test('00992A live API locks an ETF plan, validates the order, records actual par
  assert.equal(order.limit_price,13.2);
  assert.equal(order.reason_detail.trigger,'rapid');
  const req={requestId:'first',revision:0,fill:{ticker,session:day,shares:100,price:12,side:'buy'}};
- await call('fill',{...req,fill:{...req.fill,price:13.21,limit_price:14}},409);
+ await call('fill',{...req,fill:{...req.fill,price:13.21,principal:1}},409);
  await call('fill',{...req,fill:{...req.fill,source:'manual_buy',rebound:true}},409);
  assert.equal(count('ledger'),0);
  const first=await call('fill',req);
@@ -383,7 +386,7 @@ test('00992A live API locks an ETF plan, validates the order, records actual par
  t.mock.timers.setTime(Date.parse(day+'T11:00:00+08:00'));
  const {read,connect}=widgetClient(f);
  const etf=(await read(await connect())).orders.find(o=>o.ticker===ticker);
- assert.deepEqual([etf.shares,etf.kind,etf.limit],[order.shares-200,'budget',13.2]);
+ assert.deepEqual([etf.shares,etf.max_at_limit,etf.kind,etf.limit],[1200,1200,'budget',13.2]);
  t.mock.timers.setTime(Date.parse(day+'T15:00:00+08:00'));
  const current={date:day,score_dates:[missed,day],scores:[90,95],rebound:{state:'watch',date:day}};
  sql.prepare('INSERT INTO signals(session,execution_session,payload) VALUES(?,?,?)').run(day,'2026-12-17',JSON.stringify(current));
@@ -441,6 +444,7 @@ test('6870 suspension keeps other stocks in the strategy, without locking a refe
  assert.equal(preview.referenceOnly,true);
  assert.equal(preview.locked,false);
  assert.equal((await call('plan?report=1')).noPlan,true);
+ assert.equal((await call('plan?report=1&prepare=1')).noPlan,true);
  assert.equal(count('plans'),0);
  assert.equal(sql.prepare('SELECT state FROM accounts').get().state,JSON.stringify(state));
 
@@ -462,4 +466,64 @@ test('6870 suspension keeps other stocks in the strategy, without locking a refe
  assert.equal(count('plans'),1);
  assert.equal(count('ledger'),0);
  assert.equal(sql.prepare('SELECT state FROM accounts').get().state,JSON.stringify(settled));
+});
+
+test('00992A actual fills use the broker price and quantity, independent of the suggested opening size',async t=>{
+ const f=setup(t),{call,sql,count}=f,{connect,read}=widgetClient(f),ticker='00992A';
+ const at=hour=>t.mock.timers.setTime(Date.parse(day+'T'+hour+':00+08:00'));
+ const account=initial('cash',3146115);
+ sql.prepare('UPDATE accounts SET state=?').run(JSON.stringify(account));
+ const sig=JSON.parse(sql.prepare('SELECT payload FROM signals').get().payload);
+ sig.etf00992A={date:missed,close:12.35};
+ sig.rebound={date:missed,state:'watch',rapid:true,first:true,wave:'a',drawdown:-.15,dayReturn:.035};
+ sig.scores=[90];sig.stocks={};
+ sql.prepare('UPDATE signals SET payload=?').run(JSON.stringify(sig));
+ at('08:55');
+ assert.equal((await call('plan?report=1&prepare=1')).noPlan,true);
+ assert.equal(count('plans'),0);
+ at('10:08');
+ const {progress:[o]}=await call('plan?report=1&prepare=1');
+ assert.deepEqual([o.ticker,o.shares,Math.floor(o.reason_detail.budget),o.limit_price,o.max_at_limit],[ticker,38100,471917,13.58,34700]);
+ const token=await connect();
+ assert.equal((await read(token)).orders[0].shares,34700);
+ const quote={ex:'tse',c:ticker,d:day.replaceAll('-',''),o:'12.56',t:'10:00:00',v:'500',h:'12.60',l:'12.50'};
+ globalThis.fetch.mock.mockImplementation(async url=>{
+  if(url instanceof URL&&url.hostname==='mis.twse.com.tw')return Response.json({rtcode:'0000',msgArray:[quote]});
+  if(url instanceof URL)return Response.json({});
+  assert.equal(url,'https://api.line.me/oauth2/v2.1/verify');
+  return Response.json({iss:'https://access.line.me',aud:'local',sub:'user',exp:Date.now()/1000+600});
+ });
+ const opening=()=>call('opening?ticker='+ticker+'&session='+day);
+ assert.deepEqual(await opening(),{price:12.56,session:day,source:'TWSE MIS',shares:37500});
+ quote.d='20000101';
+ assert.deepEqual(await opening(),{price:null,session:day,source:null});
+ quote.d=day.replaceAll('-','');
+ const fill={ticker,session:day,shares:38000,price:12.56,side:'buy',rebound_terms:{budget:1e8}};
+ const req={requestId:'receipt',revision:0,fill};
+ for(const bad of [{principal:1},{shares:0},{price:-1},{shares:1000000},{shares:50.5},{source:'manual_buy'},{session:missed}]){
+  await call('fill',{...req,fill:{...fill,...bad}},bad.session?400:409);
+ }
+ assert.equal(count('ledger'),0);
+ const saved=await call('fill',req);
+ assert.equal((await call('fill',req)).revision,1);
+ const [pos]=saved.state.positions;
+ assert.deepEqual([pos.shares,pos.entry_price,pos.principal],[38000,12.56,0]);
+ assert.equal(pos.rebound_terms.budget,o.reason_detail.budget);
+ assert.ok(Math.abs(saved.state.cash-(account.cash-477280-477280*.001425*.28))<1e-7);
+ const updated=(await call('plan?report=1')).progress[0];
+ assert.deepEqual([updated.filled,updated.remaining,updated.max_at_limit,updated.budget_exhausted],[38000,100,0,true]);
+ assert.equal((await read(token)).status,'done');
+ assert.equal((await opening()).shares,0);
+ assert.equal(count('ledger'),1);
+ const edit={session:day,targetId:'receipt',requestId:'edit',revision:1,fill:{...fill,shares:20000,price:12.56}};
+ await call('edit',{...edit,preview:true});
+ assert.equal(count('ledger'),1);
+ await call('edit',edit);
+ assert.equal((await opening()).shares,17500);
+ const split=await call('fill',{...req,revision:2,requestId:'split',fill:{...fill,shares:18000,price:12.575,fee:91}});
+ assert.equal(split.state.positions[0].shares,38000);
+ assert.ok(Math.abs(split.state.positions[0].cost_basis-(20000*12.56*(1+.001425*.28)+18000*12.575+91))<1e-7);
+ assert.equal((await read(token)).status,'done');
+ assert.equal(count('plans'),1);
+ assert.equal(count('deliveries'),0);
 });

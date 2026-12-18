@@ -12,7 +12,7 @@ import {appendEvent,revise,effectiveLedger,effectiveFills} from './day-edit.mjs'
 import {costs,normalizeFill} from './costs.mjs';
 import {receiveDividend} from './corporate.mjs';
 import {taipeiClock,reportingSession,confirmClose,processPending} from './settlement.mjs';
-import {remainingOrders,validatePlannedFill} from './progress.mjs';
+import {remainingOrders,sharesAtPrice,validatePlannedFill} from './progress.mjs';
 import {isTradingDay,nextTradingDay} from './calendar.mjs';
 import {plan} from './engine.mjs';
 import {withHeldQuotes} from './held-quotes.mjs';
@@ -53,7 +53,7 @@ async function fillsFor(db,account,session){return effectiveFills(db,account,ses
 async function lockedResult(db,a,saved,session,{reportOnly=false}={}){
  const p=JSON.parse(saved.payload);
  if(!reportOnly&&a.mode==='cash'&&p.model_version!=='F-H2.5')throw fail('舊版現金計畫已鎖定，請核對既有委託及成交，禁止沿用 C6',409);
- return {...p,execution_session:session,revision:saved.revision,locked:true,account_changed:a.revision!==saved.revision,progress:remainingOrders(p,await fillsFor(db,a.id,session))};
+ return {...p,execution_session:session,revision:saved.revision,locked:true,account_changed:a.revision!==saved.revision,progress:remainingOrders(p,await fillsFor(db,a.id,session),JSON.parse(a.state).costs)};
 }
 async function currentPlan(db,a,state,clock,{freeze=false,widget=false}={}){
  const {id,owner}=a;
@@ -67,7 +67,7 @@ async function currentPlan(db,a,state,clock,{freeze=false,widget=false}={}){
  const saved=await db.prepare('SELECT * FROM plans WHERE account_id=? AND execution_session=? ORDER BY revision DESC LIMIT 1').bind(id,s.execution_session).first();
  // Preview before the execution session. Freeze on the first trading-day request.
  const preview=await referencePlan(db,state,s,{signal,saved});
- if(preview)return {...preview,execution_session:s.execution_session,revision:a.revision,locked:false,account_changed:false,progress:remainingOrders(preview,[])};
+ if(preview)return {...preview,execution_session:s.execution_session,revision:a.revision,locked:false,account_changed:false,progress:remainingOrders(preview,[],state.costs)};
  if(saved&&!(state.invalidatedPlanThrough<s.execution_session&&saved.revision<(state.planInvalidationRevision||0)))return await lockedResult(db,a,saved,s.execution_session);
  const p=plan(state,await withHeldQuotes(db,state,signal));
  if(freeze&&today()===s.execution_session){
@@ -76,7 +76,7 @@ async function currentPlan(db,a,state,clock,{freeze=false,widget=false}={}){
   if(!frozen)throw fail('帳戶已變更，請重新整理',409);
   return await lockedResult(db,a,frozen,s.execution_session);
  }
- return {...p,execution_session:s.execution_session,revision:a.revision,locked:false,account_changed:false,progress:remainingOrders(p,[])};
+ return {...p,execution_session:s.execution_session,revision:a.revision,locked:false,account_changed:false,progress:remainingOrders(p,[],state.costs)};
 }
 export async function handle(req,env){
  try{
@@ -197,7 +197,13 @@ export async function handle(req,env){
    const frozen=await db.prepare('SELECT payload FROM plans WHERE account_id=? AND execution_session=? ORDER BY revision DESC LIMIT 1').bind(id,session).first();
    if(u.searchParams.get('manual')!=='1'&&(!frozen||!JSON.parse(frozen.payload).orders.some(o=>o.ticker===ticker)))return json({price:null,session});
    const price=await verifiedOpening(ticker,session,clock.session);
-   return json({price:price?.price??null,session,source:price?.source??null});
+   const result={price:price?.price??null,session,source:price?.source??null};
+   if(ticker==='00992A'&&frozen&&price&&u.searchParams.get('manual')!=='1'){
+    const p=await lockedResult(db,a,frozen,session,{reportOnly:true});
+    const buy=p.progress.find(o=>o.ticker===ticker&&o.rebound&&o.side==='buy');
+    if(buy)result.shares=sharesAtPrice(buy,price.price,state.costs);
+   }
+   return json(result);
   }
   if(action==='names'&&m==='GET'){
    const sig=await db.prepare('SELECT payload FROM signals ORDER BY session DESC LIMIT 1').first();const v=sig?JSON.parse(sig.payload):{};const stocks={...(v.stocks||{}),...(v.margin_stocks||{}),'0050':{name:v.etf0050?.name||'元大台灣50'},'00992A':{name:v.etf00992A?.name||'主動群益科技創新'}};return json(Object.fromEntries(Object.entries(stocks).map(([k,v])=>[k,v.name||k])));
@@ -297,11 +303,18 @@ export async function handle(req,env){
   }
   if(action==='plan'&&m==='GET'){
    if(u.searchParams.get('report')==='1'){
-    const session=reportingSession(taipeiClock());
+    const clock=taipeiClock(),session=reportingSession(clock);
     if(!session)throw fail('目前沒有可回報交易日',409);
     if(state.last_close&&state.last_close>=session)return json({execution_session:session,settled:true,orders:[],progress:[]});
     const saved=await db.prepare('SELECT * FROM plans WHERE account_id=? AND execution_session=? ORDER BY revision DESC LIMIT 1').bind(id,session).first();
     if(saved)return json(await lockedResult(db,a,saved,session,{reportOnly:true}));
+    // A user can reach 成交 straight from a read-only widget or overview.
+    // Use the same official lock as 策略 only during today's trading hours.
+    if(u.searchParams.get('prepare')==='1'&&a.tracking==='manual'&&!state.pending_close&&
+       session===clock.session&&clock.minute>=540&&clock.minute<810){
+     const p=await currentPlan(db,a,state,clock,{freeze:true});
+     if(p.locked&&p.execution_session===session)return json(p);
+    }
     return json({execution_session:session,noPlan:true,orders:[],progress:[]});
    }
    return json(await currentPlan(db,a,state,taipeiClock(),{freeze:u.searchParams.get('summary')!=='1'}));
@@ -345,8 +358,8 @@ export async function handle(req,env){
     if(!frozen)throw fail('請先取得並鎖定當日交易計畫，再回報實際成交',409);
     const current=JSON.parse(frozen.payload);
     const order=current.orders.find(o=>o.ticker===b.fill.ticker&&o.side===b.fill.side);
-    b.fill=normalizeFill(state,tradeInput(b.fill,{order}));
-    validatePlannedFill(current,await fillsFor(db,id,session),b.fill);
+    b.fill=normalizeFill(state,tradeInput(b.fill,{order,brokerFill:true}));
+    validatePlannedFill(current,await fillsFor(db,id,session),b.fill,{brokerFill:true});
     if(b.fill.ticker==='0050'&&b.fill.rebound===true&&b.fill.side==='buy'){
      const evidence=await db.prepare('SELECT payload FROM close_evidence WHERE session=?').bind(session).first();
      const official=evidence&&JSON.parse(evidence.payload).taiexOpen;

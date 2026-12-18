@@ -24,7 +24,7 @@ export function revise(state,session,target,fill,plan){
   if(before.source==='manual_buy'&&(fill.side!=='buy'||fill.ticker!==before.ticker))throw Error('自主買入僅能修正原股票的張數及價格');
   if(before.source==='manual_sell'&&(fill.side!=='sell'||fill.ticker!==before.ticker))throw Error('自主賣出僅能修正原持股的張數及價格');
   const order=plan.orders.find(o=>o.ticker===fill.ticker&&o.side===fill.side);
-  const input=tradeInput(fill,{original:before});
+  const input=tradeInput(fill,{original:before,brokerFill:true});
   input.tactical=before.source!=='manual_buy'&&fill.side==='buy'&&order?.tactical===true;
   e.fill=normalizeFill({...state,costs:costs(before.costs)},input);
  }

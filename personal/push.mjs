@@ -55,10 +55,10 @@ const n=x=>Math.round(x).toLocaleString('zh-TW');
 export function message(a,p,session,url){
  const r=reboundStatus(p);
  const rows=p.orders.flatMap(x=>{
-  const etf=reboundOrder(x);
+  const etf=reboundOrder(x,a.mode);
   const price=etf?.price??(x.side==='sell'||a.mode==='margin'?'開盤價':Number.isFinite(x.limit_price)?'委託價 '+x.limit_price+'元':'委託價待確認');
-  const qty=etf?.ticker==='00992A'&&a.mode==='cash'?n(x.shares)+'股':quantityLabel(a.mode,x.shares);
-  const line=(x.side==='buy'?'買入':'賣出')+' '+x.ticker+' '+(x.name||'')+' '+(etf?.conditional?(etf.ticker==='00992A'?'前收估算 ':'最多 '):'')+qty+'｜'+price;
+  const qty=etf?.qty??(etf?.conditional?'最多 ':'')+(etf?.ticker==='00992A'&&a.mode==='cash'?n(x.shares)+'股':quantityLabel(a.mode,x.shares));
+  const line=(x.side==='buy'?'買入':'賣出')+' '+x.ticker+' '+(x.name||'')+' '+qty+'｜'+price;
   return etf?[line,etf.title,etf.note]:[line];
  });
  const etfOrder=p.orders.some(o=>!!reboundOrder(o));
@@ -72,7 +72,7 @@ export function message(a,p,session,url){
   cashBudgetNote(p),
   ...(!etfOrder?[r.note,held?.title,held?.note]:[]),
   ...valuationNotice(p),
-  '預估剩餘現金 '+n(p.projected.cash)+' 元',
+  '預估剩餘現金 '+n(p.projected.cash)+' 元'+(p.orders.some(o=>o.side==='buy'&&o.ticker==='00992A')?'（00992A 依前收價試算）':''),
   (p.valuationHolds?.length?'':'依前一日收盤估算。')+'請先核對賣出成交及可用資金，系統不自動下單。',url
  ].filter(Boolean).join('\n');
 }

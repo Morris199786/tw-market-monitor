@@ -68,7 +68,12 @@ for(const mode of ['cash','margin'])test('00992A '+mode+' uses the locked signal
  const corrected=revise(c,session,'f1',{...entry,shares:lot,price:12.4},plan);
  assert.equal(corrected.after.rebound_trigger,'rapid');
  assert.equal(corrected.next.positions[0].entry_price,12.3);
- assert.throws(()=>revise(c,session,'f1',{...entry,shares:lot,price:15,limit_price:20},plan),/限價/);
+ const receipt=revise(c,session,'f1',{...entry,shares:lot,price:15,limit_price:20},plan);
+ assert.equal(receipt.after.price,15);
+ assert.equal(receipt.after.rebound_terms.limit_price,13.2);
+ assert.equal(receipt.next.positions[0].shares,lot*2);
+ assert.throws(()=>revise(c,session,'f1',{...entry,shares:lot,price:0},plan));
+ assert.throws(()=>validatePlannedFill(plan,[],{...buy({price:15}),broker_fill:true}),/限價/);
  const manual=tradeInput({...entry,side:'sell',shares:lot,source:'manual_sell',tax:0},{position:p});
  const sale=normalizeFill(c,manual);
  assert.equal(sale.tax,lot*12*.001);
