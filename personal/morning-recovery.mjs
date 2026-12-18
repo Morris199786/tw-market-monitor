@@ -25,7 +25,7 @@ export async function recoverMorning(req,env){
  if(req.method!=='POST')return json({error:'not found'},404);
  const token=req.headers.get('authorization')?.match(/^Bearer ([0-9a-f]{64})$/)?.[1];
  if(!token)return json({error:'unauthorized'},401);
- const {session}=await req.json().catch(()=>({}))||{};
+ const {session,beforeOpen}=await req.json().catch(()=>({}))||{};
  const now=Date.now(),clock=taipeiClock(new Date(now));
  if(session!==clock.session||!isTradingDay(session)||clock.minute<510)return json({error:'outside session'},409);
  const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token));
@@ -34,6 +34,10 @@ export async function recoverMorning(req,env){
   .bind(session,hash,Math.floor(now/1000)).run();
  if(claim.meta.changes!==1)return json({error:'expired or already used'},403);
  const info=await quota(env);
+ if(beforeOpen===true){
+  if(taipeiClock().minute>=540)return json({status:'closed',...info});
+  if(info.quota!=='available'&&info.quota!=='unlimited')return json({status:'waiting',...info});
+ }
  const stats={retried:0,accepted:0,alreadyAccepted:0,rateLimited:0,monthlyLimit:0,invalidMessage:0,unauthorized:0,stale:0,missing:0,other:0};
  const result=await daily(env,'morning',now,stats);
  return json({...result,...stats,...info});
