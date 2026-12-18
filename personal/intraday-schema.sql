@@ -35,3 +35,11 @@ CREATE TABLE IF NOT EXISTS rank_base (
  id INTEGER PRIMARY KEY CHECK(id=1),
  session TEXT NOT NULL, payload TEXT NOT NULL CHECK(json_valid(payload))
 );
+
+-- Opt-in, scoped to one account. Pairing codes and device secrets never persist in plaintext.
+CREATE TABLE IF NOT EXISTS widget_access (
+ account_id TEXT PRIMARY KEY REFERENCES accounts(id) ON DELETE CASCADE,
+ token_hash TEXT UNIQUE,
+ pair_hash TEXT UNIQUE,
+ pair_until INTEGER
+);
