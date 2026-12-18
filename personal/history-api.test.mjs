@@ -163,11 +163,12 @@ function setupLifecycle(t){
   INSERT INTO intraday_deliveries SELECT id,'${day}',id,'sent' FROM accounts;
   INSERT INTO rank_preferences(account_id,enabled) SELECT id,1 FROM accounts;
   INSERT INTO rank_deliveries(account_id,session,retry_key,status) SELECT id,'${day}',id,'sent' FROM accounts;
+  INSERT INTO widget_access(account_id,token_hash) SELECT id,'hash-'||id FROM accounts;
   INSERT INTO correction_plans SELECT 'fix',id,'p-'||id,'{}','{}',id,'pending' FROM accounts;
  `);
  function checkRows(expected){
   const scoped=sql.prepare("SELECT DISTINCT m.name FROM sqlite_master m,pragma_table_info(m.name) p WHERE m.type='table' AND p.name='account_id'").all();
-  assert.equal(scoped.length,10);
+  assert.equal(scoped.length,11);
   for(const {name} of [...scoped,{name:'accounts'}]){
    const key=name==='accounts'?'id':'account_id';
    const ids=sql.prepare('SELECT '+key+' AS id FROM '+name+' ORDER BY id').all().map(x=>x.id);
@@ -228,8 +229,136 @@ test('a delayed intraday preference write cannot recreate data after deletion',a
  assert.equal(count('intraday_preferences'),0);
 });
 
+// Widget requests intentionally omit LINE login except when managing the pairing.
+function widgetClient({DB,call}){
+ async function request(path,method,token,body,expected=200){
+  const headers={'content-type':'application/json'};
+  if(token)headers.authorization='Bearer '+token;
+  const req=new Request('https://example.test/api/'+path,{method,headers,body:JSON.stringify(body)});
+  const res=await handle(req,{DB,LINE_LOGIN_CHANNEL_ID:'local'});
+  assert.equal(res.status,expected,path);
+  assert.match(res.headers.get('cache-control'),/no-store/);
+  return res.json();
+ }
+ const pair=async(code,expected)=>(await request('widget/pair','POST',null,{code},expected)).token;
+ const read=(token,expected)=>request('widget/plan','GET',token,undefined,expected);
+ const connect=async()=>pair((await call('widget',{})).code);
+ return {request,pair,read,connect};
+}
+
+test('widget codes expire, only work once and cannot grant LINE account privileges',async t=>{
+ const f=setup(t),{call,sql}=f,{pair,read,request}=widgetClient(f);
+ const access=()=>JSON.stringify(sql.prepare('SELECT * FROM widget_access').all());
+ sql.exec("INSERT INTO accounts(id,owner,label,mode,tracking,state) SELECT 'b','another',label,mode,tracking,state FROM accounts");
+ await call('widget',{},404,'b');
+ await request('accounts/b/widget','DELETE','fixture',undefined,404);
+ await request('accounts/a/widget','POST',null,{},401);
+ assert.deepEqual(await call('widget'),{paired:false,pending:false});
+ const {code}=await call('widget',{});
+ assert.match(code,/^[0-9a-f]{32}$/i);
+ assert.ok(!access().includes(code));
+ assert.deepEqual(await call('widget'),{paired:false,pending:true});
+ t.mock.timers.tick(601000);
+ await pair(code,401);
+ assert.deepEqual(await call('widget'),{paired:false,pending:false});
+ const old=(await call('widget',{})).code,next=(await call('widget',{})).code;
+ await pair(old,401);
+ await read(null,401);
+ await read(next,401);
+ const calls=fetch.mock.callCount(),token=await pair(next);
+ assert.match(token,/^m7w_/);
+ assert.ok(!access().includes(token));
+ await pair(next,401);
+ await read(token);
+ await request('accounts','GET',token,undefined,401);
+ await request('accounts/a/widget','POST',token,{},401);
+ assert.equal(fetch.mock.callCount(),calls,'the widget never sends credentials to LINE');
+ assert.deepEqual(await call('widget'),{paired:true,pending:false});
+ const replacement=await pair((await call('widget',{})).code);
+ await read(token,401);
+ await read(replacement);
+ const pending=(await call('widget',{})).code;
+ await request('accounts/a/widget','DELETE','fixture');
+ await pair(pending,401);
+ await read(replacement,401);
+ assert.deepEqual(await call('widget'),{paired:false,pending:false});
+});
+
+test('archiving or deleting an account permanently invalidates its widget',async t=>{
+ const f=setup(t),{call,count}=f,{connect,read}=widgetClient(f);
+ const first=await connect();
+ await call('lifecycle',{operation:'archive',revision:0});
+ await read(first,401);
+ await call('lifecycle',{operation:'restore',revision:1});
+ await read(first,401);
+ const second=await connect();
+ await call('lifecycle',{operation:'delete',revision:2,confirmed:true});
+ await read(second,401);
+ assert.equal(count('widget_access'),0);
+});
+
+test('widget shows only remaining buys and sells and never locks a plan or triggers delivery',async t=>{
+ const f=setup(t),{call,sql,count}=f,{connect,read}=widgetClient(f);
+ t.mock.timers.setTime(Date.parse(day+'T09:31:00+08:00'));
+ const state={...initial('cash',125000),last_close:missed,
+  positions:[{ticker:'9999',shares:243,entry_date:prior,entry_adjusted:200,cost_basis:48600,mark:200,principal:0,interest:0}]};
+ sql.prepare('UPDATE accounts SET state=?').run(JSON.stringify(state));
+ const token=await connect(),p=await read(token);
+ assert.deepEqual(Object.keys(p).sort(),['model','orders','session','signal','status','updated']);
+ assert.deepEqual([p.status,p.session,p.signal,p.model,p.updated],['ready',day,missed,'F-H2.5','09:31']);
+ assert.equal(p.orders.length,2);
+ for(const o of p.orders)assert.deepEqual(Object.keys(o).sort(),['kind','limit','name','note','price','shares','side','ticker']);
+ const sale=p.orders.find(x=>x.side==='sell'),purchase=p.orders.find(x=>x.side==='buy');
+ assert.deepEqual([sale.ticker,sale.shares,sale.kind],['9999',243,'open']);
+ assert.deepEqual([purchase.ticker,purchase.shares,purchase.kind,purchase.limit],['2330',200,'limit',107.5]);
+ assert.equal(count('plans'),0);
+ assert.equal(count('ledger'),0);
+ assert.equal(sql.prepare('SELECT state FROM accounts').get().state,JSON.stringify(state));
+ assert.equal((await call('plan')).locked,true);
+ async function fill(order,shares,revision,price){
+  await call('fill',{revision,requestId:'fill-'+revision,fill:{ticker:order.ticker,side:order.side,session:day,shares,price}});
+ }
+ await fill(sale,243,0,101);
+ await fill(purchase,100,1,105);
+ assert.deepEqual((await read(token)).orders.map(o=>[o.ticker,o.shares]),[['2330',100]]);
+ await fill(purchase,100,2,105);
+ const done=await read(token);
+ assert.equal(done.status,'done');
+ assert.deepEqual(done.orders,[]);
+ assert.equal(count('plans'),1);
+ assert.equal(count('ledger'),3);
+ for(const table of ['delivery_slots','deliveries','reference_deliveries'])assert.equal(count(table),0);
+});
+
+test('widget rolls at 13:30 Taipei, waits for new data and skips exchange holidays and weekends',async t=>{
+ const f=setup(t),{sql,count}=f,{connect,read}=widgetClient(f);
+ const at=local=>t.mock.timers.setTime(Date.parse(local+':00+08:00'));
+ at(day+'T13:29');
+ const token=await connect();
+ assert.equal((await read(token)).session,day);
+ at(day+'T13:30');
+ const wait=await read(token);
+ assert.deepEqual([wait.status,wait.session,wait.orders],['waiting','2026-12-17',[]]);
+ const signal=JSON.parse(sql.prepare('SELECT payload FROM signals').get().payload);
+ signal.date='2026-12-24';signal.score_dates=[signal.date];signal.margin_model='VC-P2';
+ signal.margin_stocks=Object.fromEntries(Object.entries(signal.stocks).map(([k,v])=>[k,{...v,vc_eligible:true}]));
+ sql.prepare('INSERT INTO signals(session,execution_session,payload) VALUES(?,?,?)').run(signal.date,'2026-12-28',JSON.stringify(signal));
+ sql.prepare("UPDATE accounts SET mode='margin',state=?").run(JSON.stringify(initial('margin',2000000)));
+ for(const local of ['2026-12-24T23:00','2026-12-25T09:01','2026-12-27T09:01','2026-12-28T08:30']){
+  at(local);
+  const p=await read(token);
+  assert.deepEqual([p.status,p.session,p.signal,p.model],['ready','2026-12-28',signal.date,'VC-P2']);
+  assert.ok(p.orders.length>0&&p.orders.every(o=>o.side==='buy'&&o.kind==='open'&&o.shares%1000===0));
+ }
+ for(const stock of Object.values(signal.margin_stocks))stock.eligible=false;
+ sql.prepare('UPDATE signals SET payload=? WHERE session=?').run(JSON.stringify(signal),signal.date);
+ const empty=await read(token);
+ assert.deepEqual([empty.status,empty.orders],['empty',[]]);
+ assert.equal(count('plans'),0);
+});
+
 test('00992A live API locks an ETF plan, validates the order, records actual partial fills and latches the stop',async t=>{
- const {call,sql,count}=setup(t),ticker='00992A';
+ const f=setup(t),{call,sql,count}=f,ticker='00992A';
  const priorSignal=JSON.parse(sql.prepare('SELECT payload FROM signals WHERE session=?').get(missed).payload);
  priorSignal.etf00992A={date:missed,close:12};
  priorSignal.rebound={date:missed,state:'watch',rapid:true,first:true,wave:'a',drawdown:-.15,dayReturn:.035};
@@ -251,6 +380,11 @@ test('00992A live API locks an ETF plan, validates the order, records actual par
  const second=await call('fill',req2);
  assert.equal(second.state.positions[0].entry_price,12.1);
  assert.equal((await call('plan?report=1')).progress.find(o=>o.ticker===ticker).remaining,order.shares-200);
+ t.mock.timers.setTime(Date.parse(day+'T11:00:00+08:00'));
+ const {read,connect}=widgetClient(f);
+ const etf=(await read(await connect())).orders.find(o=>o.ticker===ticker);
+ assert.deepEqual([etf.shares,etf.kind,etf.limit],[order.shares-200,'budget',13.2]);
+ t.mock.timers.setTime(Date.parse(day+'T15:00:00+08:00'));
  const current={date:day,score_dates:[missed,day],scores:[90,95],rebound:{state:'watch',date:day}};
  sql.prepare('INSERT INTO signals(session,execution_session,payload) VALUES(?,?,?)').run(day,'2026-12-17',JSON.stringify(current));
  const close={session:day,previousSession:missed,quotes:{[ticker]:{session:day,low:10.88,close:11.55,corporateAction:false}}};
@@ -267,7 +401,7 @@ test('00992A live API locks an ETF plan, validates the order, records actual par
 });
 
 test('6870 suspension keeps other stocks in the strategy, without locking a reference report or creating a fill',async t=>{
- const {call,sql,count}=setup(t);
+ const f=setup(t),{call,sql,count}=f;
  const session='2026-12-17',execution='2026-12-18',ticker='6870';
  t.mock.timers.setTime(Date.parse(execution+'T09:15:00+08:00'));
  const signal=JSON.parse(sql.prepare('SELECT payload FROM signals WHERE session=?').get(missed).payload);
@@ -297,6 +431,11 @@ test('6870 suspension keeps other stocks in the strategy, without locking a refe
   assert.equal(p.projected.cash,state.cash-(buy.gross+buy.fee));
   assert.equal(p.projected.stock,p.before.stock+buy.gross);
  }
+ const {read,connect}=widgetClient(f);
+ const token=await connect(),widget=await read(token);
+ assert.equal(widget.status,'reference');
+ assert.deepEqual(widget.orders.map(o=>o.ticker),['9999']);
+ assert.doesNotMatch(JSON.stringify(widget),/6870|2330|騰雲|台積電/);
  const preview=await call('plan');
  check(preview);
  assert.equal(preview.referenceOnly,true);
@@ -308,6 +447,9 @@ test('6870 suspension keeps other stocks in the strategy, without locking a refe
  const settled={...state,last_close:session,revision:1,
   positions:state.positions.map(p=>({...p,mark:p.ticker===ticker?531:105}))};
  sql.prepare('UPDATE accounts SET state=?,revision=1').run(JSON.stringify(settled));
+ const ready=await read(token);
+ assert.equal(ready.status,'ready');
+ assert.deepEqual(ready.orders.map(o=>o.ticker),['9999']);
  const summary=await call('plan?summary=1');
  check(summary);
  assert.equal(summary.locked,false);

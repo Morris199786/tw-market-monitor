@@ -1,0 +1,113 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {handle} from './api.mjs';
+import {widgetSummary} from './widget.mjs';
+const script=readFileSync(new URL('./public/M7.js',import.meta.url),'utf8');
+
+test('public Scriptable package contains the reviewed client and no account information',async()=>{
+ const r=await handle(new Request('https://example.org/api/widget/M7.scriptable'),{
+  ASSETS:{fetch:req=>{
+   assert.equal(req.url,'https://example.org/M7.js');
+   return new Response(script);
+  }}
+ });
+ assert.equal(r.status,200);
+ assert.match(r.headers.get('content-disposition'),/attachment; filename="M7.scriptable"/);
+ const bundle=await r.json();
+ assert.equal(bundle.script,script);
+ assert.equal(bundle.name,'M7');
+ assert.equal(bundle.always_run_in_app,false);
+ assert.doesNotMatch(script,/m7w_[a-f0-9]{64}|\b[a-f0-9]{32}\b/);
+});
+
+test('estimated and conditional trades keep limits, budget and execution conditions separate',()=>{
+ const p=widgetSummary({progress:[
+  {ticker:'00992A',side:'buy',rebound:true,remaining:1500,price:12,limit_price:13.2,reason_detail:{shares_at_limit:1400,budget:18750}},
+  {ticker:'0050',side:'buy',rebound:true,remaining:1000,price:125,reason_detail:{low:23456.78}},
+  {ticker:'0050',side:'sell',rebound:true,remaining:1000,price:125,reason:'rebound_trim'}
+ ]},'cash',{minute:540});
+ assert.deepEqual(p.orders.map(x=>[x.kind,x.note]),[
+  ['budget','按上限最多 1,400 股'],['conditional','加權開盤 23456.78–24629.61'],['close','先核對水位，僅超額才減碼']
+ ]);
+});
+
+// Exercise the shipped top-level script, including all requests, with only
+// the native drawing and storage primitives replaced. No iOS or network needed.
+const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
+function phone(){
+ const store=new Map(),requests=[],texts=[],alerts=[];
+ let widget,table;
+ class Box{
+  addStack(){return new Box()}
+  addText(s,t){texts.push(s,t);return {}}
+  addRow(){} async present(){table=true}
+  layoutHorizontally(){} layoutVertically(){} setPadding(){} centerAlignContent(){} addSpacer(){}
+ }
+ class Alert{
+  addSecureTextField(){} addAction(){} addCancelAction(){}
+  async presentAlert(){alerts.push(this.message);return 0}
+  textFieldValue(){return 'a'.repeat(32)}
+ }
+ let state='ready';
+ const token='m7w_'+'b'.repeat(64);
+ class Request{
+  constructor(url){this.url=url}
+  async loadJSON(){
+   requests.push(this.url);
+   this.response={statusCode:200};
+   if(this.url.endsWith('/pair')){
+    assert.equal(this.method,'POST');
+    assert.equal(JSON.parse(this.body).code,'a'.repeat(32));
+    return {token};
+   }
+   assert.equal(this.headers.Authorization,'Bearer '+token);
+   if(state==='offline')throw Error('offline');
+   if(state==='revoked'){this.response.statusCode=401;return {}}
+   const orders=Array.from({length:8},(_,i)=>({side:i===7?'buy':'sell',ticker:String(2330+i),
+    name:'範例',kind:'open',price:100,note:'開盤',shares:1000}));
+   return {status:state,session:'2026-12-18',signal:'2026-12-17',updated:'08:30',model:'VC-P2',orders};
+  }
+ }
+ const run=async(family,slot='1',query={})=>{
+  texts.length=0;table=false;widget=null;
+  const api={
+   Request,Alert,UITable:Box,UITableRow:Box,ListWidget:Box,Color:Box,LinearGradient:Box,Point:Box,Size:Box,
+   Font:{boldSystemFont(){},mediumSystemFont(){}},
+   URLScheme:{forRunningScript:()=>'scriptable:///run?scriptName=M7'},
+   Keychain:{contains:k=>store.has(k),get:k=>store.get(k),set:(k,v)=>store.set(k,v)},
+   args:{widgetParameter:slot,queryParameters:query},config:{widgetFamily:family,runsInWidget:!!family},
+   Script:{name:()=>'M7',complete(){},setWidget:w=>widget=w}
+  };
+  await new AsyncFunction(...Object.keys(api),script)(...Object.values(api));
+  return {widget,table,text:texts.filter(Boolean).join(' ')};
+ };
+ return {run,requests,setStatus:v=>state=v};
+}
+test('client pairs only in app, keeps accounts separate, opens all orders and hides outdated data',async()=>{
+ const {run,requests,setStatus}=phone();
+ assert.match((await run('small')).text,/連結帳戶/);
+ assert.equal(requests.length,0);
+ assert.ok((await run(null,'')).table);
+ assert.match((await run('medium','2')).text,/連結帳戶/);
+ for(const [family,extra] of [['small',4],['medium',3],['large',2]]){
+  const {text,widget}=await run(family,'');
+  assert.match(text,/賣.*買/);
+  assert.match(text,new RegExp('另有 '+extra+' 筆'));
+  assert.match(text,/2337/);
+  assert.match(text,/12\/18/);
+  assert.equal(text.includes('前收'),family==='large');
+  assert.equal(widget.url,'scriptable:///run?scriptName=M7&slot=1&view=orders');
+  assert.ok(widget.refreshAfterDate instanceof Date);
+ }
+ assert.match((await run(null,'',{view:'orders',slot:'1'})).text,/2330.*2337/s);
+ setStatus('reference');
+ for(const family of ['small','medium','large'])assert.match((await run(family)).text,/僅供參考/);
+ for(const status of ['empty','waiting','done','offline','revoked']){
+  setStatus(status);
+  const {text}=await run('large');
+  assert.doesNotMatch(text,/2330|2337|前收/);
+  if(status!=='empty')assert.doesNotMatch(text,/無需交易/);
+ }
+ assert.ok(requests.every(url=>/^https:\/\/m7-personal\.morris860910\.workers\.dev\/api\/widget\/(pair|plan)$/.test(url)));
+});

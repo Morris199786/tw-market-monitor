@@ -1,0 +1,93 @@
+// This credential can only read the compact next-session view. A device never
+// receives the owner's LINE token, user ID, ledger, portfolio or account name.
+const fail=(message,status)=>Object.assign(new Error(message),{status});
+const hex=bytes=>Array.from(bytes,n=>n.toString(16).padStart(2,'0')).join('');
+const secret=length=>hex(crypto.getRandomValues(new Uint8Array(length)));
+const digest=async value=>hex(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))));
+const expired=()=>fail('配對碼已失效，請重新取得。',401);
+const denied=()=>fail('請至 LINE Tool 重新配對。',401);
+
+export async function widgetSettings(db,account,method){
+ const {id,owner}=account;
+ if(method==='POST'){
+  const code=secret(16);
+  // Keep the old device working until the new code is actually redeemed.
+  const write=await db.prepare(`INSERT INTO widget_access(account_id,pair_hash,pair_until)
+   SELECT id,?,? FROM accounts WHERE id=? AND owner=? AND archived=0
+   ON CONFLICT(account_id) DO UPDATE SET pair_hash=excluded.pair_hash,pair_until=excluded.pair_until`)
+   .bind(await digest(code),Date.now()+600000,id,owner).run();
+  if(write.meta.changes!==1)throw fail('請重新選取帳戶。',409);
+  return {code};
+ }
+ if(method==='DELETE'){
+  await db.prepare('DELETE FROM widget_access WHERE account_id IN (SELECT id FROM accounts WHERE id=? AND owner=?)').bind(id,owner).run();
+  return {paired:false,pending:false};
+ }
+ if(method!=='GET')throw fail('method not allowed',405);
+ const r=await db.prepare('SELECT token_hash IS NOT NULL AS paired,pair_until FROM widget_access WHERE account_id=?').bind(id).first();
+ return {paired:!!r?.paired,pending:r?.pair_until>Date.now()};
+}
+
+export async function pairWidget(db,code){
+ if(typeof code!=='string'||!(/^[a-f0-9]{32}$/).test(code))throw expired();
+ const token='m7w_'+secret(32);
+ // Conditional update makes simultaneous replays harmless.
+ const r=await db.prepare(`UPDATE widget_access SET token_hash=?,pair_hash=NULL,pair_until=NULL
+  WHERE pair_hash=? AND pair_until>? AND EXISTS(SELECT 1 FROM accounts WHERE accounts.id=widget_access.account_id AND archived=0)`)
+  .bind(await digest(token),await digest(code),Date.now()).run();
+ if(r.meta.changes!==1)throw expired();
+ return {token};
+}
+
+export async function widgetAccount(db,req){
+ const token=req.headers.get('authorization')?.match(/^Bearer (m7w_[a-f0-9]{64})$/i)?.[1];
+ if(!token)throw denied();
+ const a=await db.prepare(`SELECT a.id,a.mode,a.revision,a.state FROM accounts a
+  JOIN widget_access w ON w.account_id=a.id WHERE w.token_hash=? AND a.archived=0`).bind(await digest(token)).first();
+ if(!a)throw denied();
+ return a;
+}
+
+const price=n=>Number.isFinite(n)&&n>0?n:null;
+function order(o,mode){
+ const d=o.reason_detail||{},limit=price(o.limit_price);
+ const row={side:o.side,ticker:o.ticker,name:o.name||'',shares:o.remaining,price:price(o.reference_price??o.price),limit};
+ if(o.rebound&&o.side==='buy'){
+  if(o.ticker==='00992A'){
+   const budget=Math.floor(d.budget-(o.filledBudget||0));
+   const note=!o.filled&&Number.isSafeInteger(d.shares_at_limit)
+    ? '按上限最多 '+d.shares_at_limit.toLocaleString('en-US')+' 股'
+    : budget>0?'依餘額 '+budget.toLocaleString('en-US')+' 元調量':'先核對剩餘預算';
+   return {...row,kind:'budget',note};
+  }
+  const low=d.low??o.rebound_low,high=d.ceiling??(low*1.05);
+  const lo=Math.ceil(low*100-1e-7)/100,hi=Math.floor(high*100+1e-7)/100;
+  return {...row,kind:'conditional',note:price(lo)&&price(hi)&&hi>=lo?'加權開盤 '+lo+'–'+hi:'未核對開盤條件，暫不買入'};
+ }
+ if(o.reason==='rebound_trim')return {...row,kind:'close',note:'先核對水位，僅超額才減碼'};
+ if(o.side==='buy'&&mode==='cash'&&!limit)throw fail('委買限價尚待確認。',409);
+ const note=o.rebound?'現股反彈出場':o.side==='buy'?
+  (mode==='cash'?'現股當日限價':'融資開盤買入'):
+  ({stop:'停損出場',trim:'調整持股水位',early_exit:'提前出場',exit:'換股出場'}[o.reason]||'開盤賣出');
+ return {...row,kind:limit?'limit':'open',note};
+}
+
+export function widgetSummary(p,mode,clock){
+ const progress=p.progress||[];
+ const orders=progress.filter(o=>o.remaining>0).map(o=>order(o,mode));
+ const status=p.waitingSignal?'waiting':p.referenceOnly?'reference':orders.length?'ready':progress.length?'done':'empty';
+ const pad=n=>String(n).padStart(2,'0');
+ return {session:p.execution_session,signal:p.signal_date,model:p.model_version||(mode==='cash'?'F-H2.5':'VC-P2'),
+  status,updated:pad(Math.floor(clock.minute/60))+':'+pad(clock.minute%60),orders};
+}
+
+// Package the same reviewed source used by the copy/paste fallback.
+export async function widgetInstaller(req,assets){
+ const source=await assets.fetch(new Request(new URL('/M7.js',req.url)));
+ if(!source.ok)throw fail('安裝檔暫時無法下載。',503);
+ const script=await source.text();
+ if(!script.startsWith('// Variables used by Scriptable.'))throw fail('安裝檔尚未發布。',503);
+ return new Response(JSON.stringify({always_run_in_app:false,icon:{color:'deep-blue',glyph:'chart-line'},
+  name:'M7',script,share_sheet_inputs:[]}),{headers:{'content-type':'application/octet-stream',
+  'content-disposition':'attachment; filename="M7.scriptable"','cache-control':'no-store','x-content-type-options':'nosniff'}});
+}

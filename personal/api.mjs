@@ -1,3 +1,4 @@
+import {widgetSettings,pairWidget,widgetAccount,widgetSummary,widgetInstaller} from './widget.mjs';
 import {sessionUnits} from './exchange-events.mjs';
 import {tradeInput} from './rebound-fills.mjs';
 import {referencePlan,checkedSignal} from './push.mjs';
@@ -23,7 +24,7 @@ const validId=x=>typeof x==='string'&&/^[a-zA-Z0-9_-]{1,100}$/.test(x);
 async function auth(req,env){
  if(!env.LINE_LOGIN_CHANNEL_ID)throw fail('LINE login not configured',503);
  const token=req.headers.get('authorization')?.match(/^Bearer (.+)$/i)?.[1];
- if(!token||token.length>8192)throw fail('authentication required',401);
+ if(!token||token.length>8192||/^m7w_/i.test(token)||/^[a-f0-9]{32}$/i.test(token))throw fail('authentication required',401);
  const r=await fetch('https://api.line.me/oauth2/v2.1/verify',{method:'POST',body:new URLSearchParams({id_token:token,client_id:env.LINE_LOGIN_CHANNEL_ID})});
  if(!r.ok)throw fail('invalid LINE session',401);
  const p=await r.json();
@@ -54,11 +55,42 @@ async function lockedResult(db,a,saved,session,{reportOnly=false}={}){
  if(!reportOnly&&a.mode==='cash'&&p.model_version!=='F-H2.5')throw fail('舊版現金計畫已鎖定，請核對既有委託及成交，禁止沿用 C6',409);
  return {...p,execution_session:session,revision:saved.revision,locked:true,account_changed:a.revision!==saved.revision,progress:remainingOrders(p,await fillsFor(db,a.id,session))};
 }
+async function currentPlan(db,a,state,clock,{freeze=false,widget=false}={}){
+ const {id,owner}=a;
+ const s=await db.prepare('SELECT * FROM signals WHERE execution_session>=? AND session<=? ORDER BY session DESC LIMIT 1').bind(clock.session,clock.session).first();
+ const signal=s&&checkedSignal(s);
+ // At the close the widget must stop showing today's orders immediately,
+ // even during the gap before the new signal lands.
+ if(widget&&s?.execution_session===clock.session&&clock.minute>=810)return waitingForSignal(state,clock);
+ if(!s||state.last_close>s.session||state.pending_close?.session>s.session)
+  return waitingForSignal(state,clock);
+ const saved=await db.prepare('SELECT * FROM plans WHERE account_id=? AND execution_session=? ORDER BY revision DESC LIMIT 1').bind(id,s.execution_session).first();
+ // Preview before the execution session. Freeze on the first trading-day request.
+ const preview=await referencePlan(db,state,s,{signal,saved});
+ if(preview)return {...preview,execution_session:s.execution_session,revision:a.revision,locked:false,account_changed:false,progress:remainingOrders(preview,[])};
+ if(saved&&!(state.invalidatedPlanThrough<s.execution_session&&saved.revision<(state.planInvalidationRevision||0)))return await lockedResult(db,a,saved,s.execution_session);
+ const p=plan(state,await withHeldQuotes(db,state,signal));
+ if(freeze&&today()===s.execution_session){
+  await db.prepare('INSERT INTO plans(id,account_id,session,execution_session,revision,payload) SELECT ?,id,?,?,revision,? FROM accounts WHERE id=? AND owner=? AND revision=? AND NOT EXISTS(SELECT 1 FROM plans WHERE account_id=? AND execution_session=? AND revision>=?)').bind(crypto.randomUUID(),s.session,s.execution_session,JSON.stringify(p),id,owner,a.revision,id,s.execution_session,state.planInvalidationRevision||0).run();
+  const frozen=await db.prepare('SELECT * FROM plans WHERE account_id=? AND execution_session=? ORDER BY revision DESC LIMIT 1').bind(id,s.execution_session).first();
+  if(!frozen)throw fail('帳戶已變更，請重新整理',409);
+  return await lockedResult(db,a,frozen,s.execution_session);
+ }
+ return {...p,execution_session:s.execution_session,revision:a.revision,locked:false,account_changed:false,progress:remainingOrders(p,[])};
+}
 export async function handle(req,env){
  try{
   const u=new URL(req.url),path=u.pathname,m=req.method;
   if(path==='/api/config'&&m==='GET')return json({liffId:env.LIFF_ID||null,ready:!!(env.DB&&env.LIFF_ID&&env.LINE_LOGIN_CHANNEL_ID),pushEnabled:env.ENABLE_PUSH==='true'});
+  if(path==='/api/widget/M7.scriptable'&&m==='GET')return await widgetInstaller(req,env.ASSETS);
   if(!env.DB)throw fail('private database not configured',503);
+  if(path==='/api/widget/pair'&&m==='POST')return json(await pairWidget(env.DB,(await body(req))?.code));
+  if(path==='/api/widget/plan'&&m==='GET'){
+   const account=await widgetAccount(env.DB,req),clock=taipeiClock();
+   const p=await currentPlan(env.DB,account,JSON.parse(account.state),clock,{widget:true});
+   return json(widgetSummary(p,account.mode,clock));
+  }
+  if(path.startsWith('/api/widget/'))throw fail('not found',404);
   const owner=await auth(req,env),db=env.DB;
   if(path==='/api/notifications/test'&&m==='POST'){
    if(!env.LINE_CHANNEL_ACCESS_TOKEN)throw fail('尚未設定LINE Token',503);
@@ -88,7 +120,7 @@ export async function handle(req,env){
     return json({id,state,revision:0},201)
    }
   }
-  const match=path.match(/^\/api\/accounts\/([a-zA-Z0-9_-]+)(?:\/(plan|fill|flow|ledger|performance|reconcile|dividend|cancelclose|notifications|intraday-notifications|rank-notifications|names|costs|edit|profile|opening|lifecycle|reopenclose|history))?$/);
+  const match=path.match(/^\/api\/accounts\/([a-zA-Z0-9_-]+)(?:\/(widget|plan|fill|flow|ledger|performance|reconcile|dividend|cancelclose|notifications|intraday-notifications|rank-notifications|names|costs|edit|profile|opening|lifecycle|reopenclose|history))?$/);
   if(!match)throw fail('not found',404);
   const [,id,action]=match,a=await own(db,id,owner),state=JSON.parse(a.state);
   if(!action&&m==='GET')return json(unpack(a));
@@ -100,7 +132,7 @@ export async function handle(req,env){
     // Recheck ownership and revision on every statement in the same D1 transaction.
     // Delivery and ledger rows can reference plans. Intraday and correction rows have no cascading FK.
     const gate='SELECT id FROM accounts WHERE id=? AND owner=? AND revision=?';
-    const tables=['intraday_preferences','intraday_deliveries','rank_preferences','rank_deliveries','reference_deliveries',
+    const tables=['widget_access','intraday_preferences','intraday_deliveries','rank_preferences','rank_deliveries','reference_deliveries',
      'correction_plans','delivery_slots','deliveries','ledger','plans'];
     const result=await db.batch([
      ...tables.map(table=>db.prepare('DELETE FROM '+table+' WHERE account_id IN ('+gate+')').bind(id,owner,b.revision)),
@@ -113,11 +145,16 @@ export async function handle(req,env){
    const active=state.positions.length||state.pending_close||state.receivables||(state.claims||[]).some(c=>c.status==='receivable');
    if(archived&&active)throw fail('請先清空持股、完成結算及股利入帳，再封存帳戶',409);
    const next={...state,revision:a.revision+1};
-   const result=await db.prepare('UPDATE accounts SET archived=?,enabled=0,revision=?,state=? WHERE id=? AND owner=? AND revision=? AND archived<>?').bind(archived,next.revision,JSON.stringify(next),id,owner,a.revision,archived).run();
+   const update=db.prepare('UPDATE accounts SET archived=?,enabled=0,revision=?,state=? WHERE id=? AND owner=? AND revision=? AND archived<>?').bind(archived,next.revision,JSON.stringify(next),id,owner,a.revision,archived);
+   const result=archived?(await db.batch([
+    db.prepare('DELETE FROM widget_access WHERE account_id IN (SELECT id FROM accounts WHERE id=? AND owner=? AND revision=? AND archived=0)').bind(id,owner,a.revision),
+    update
+   ]))[1]:await update.run();
    if(result.meta.changes!==1)throw fail('帳戶狀態已變更，請重新整理',409);
    return json(unpack(await own(db,id,owner)));
   }
   if(a.archived&&!(m==='GET'&&['performance','ledger','names'].includes(action)))throw fail('此帳戶已封存，請先還原',409);
+  if(action==='widget')return json(await widgetSettings(db,a,m));
   if(action==='profile'&&['GET','POST'].includes(m)){
    // Audit history includes deleted trades; a locked strategy alone is not a trade.
    const activity=await db.prepare("SELECT id FROM ledger WHERE account_id=? AND (kind<>'reconcile' OR COALESCE(json_extract(payload,'$.phase'),'') NOT IN ('cost_settings','profile_settings')) LIMIT 1").bind(id).first();
@@ -267,24 +304,7 @@ export async function handle(req,env){
     if(saved)return json(await lockedResult(db,a,saved,session,{reportOnly:true}));
     return json({execution_session:session,noPlan:true,orders:[],progress:[]});
    }
-   const clock=taipeiClock();
-   const s=await db.prepare('SELECT * FROM signals WHERE execution_session>=? AND session<=? ORDER BY session DESC LIMIT 1').bind(clock.session,clock.session).first();
-   const signal=s&&checkedSignal(s);
-   if(!s||state.last_close>s.session||state.pending_close?.session>s.session)
-    return json(waitingForSignal(state,clock));
-   const saved=await db.prepare('SELECT * FROM plans WHERE account_id=? AND execution_session=? ORDER BY revision DESC LIMIT 1').bind(id,s.execution_session).first();
-   // Preview before the execution session. Freeze on the first trading-day request.
-   const preview=await referencePlan(db,state,s,{signal,saved});
-   if(preview)return json({...preview,execution_session:s.execution_session,revision:a.revision,locked:false,account_changed:false,progress:remainingOrders(preview,[])});
-   if(saved&&!(state.invalidatedPlanThrough<s.execution_session&&saved.revision<(state.planInvalidationRevision||0)))return json(await lockedResult(db,a,saved,s.execution_session));
-   const p=plan(state,await withHeldQuotes(db,state,signal));
-   if(today()===s.execution_session&&u.searchParams.get('summary')!=='1'){
-    await db.prepare('INSERT INTO plans(id,account_id,session,execution_session,revision,payload) SELECT ?,id,?,?,revision,? FROM accounts WHERE id=? AND owner=? AND revision=? AND NOT EXISTS(SELECT 1 FROM plans WHERE account_id=? AND execution_session=? AND revision>=?)').bind(crypto.randomUUID(),s.session,s.execution_session,JSON.stringify(p),id,owner,a.revision,id,s.execution_session,state.planInvalidationRevision||0).run();
-    const frozen=await db.prepare('SELECT * FROM plans WHERE account_id=? AND execution_session=? ORDER BY revision DESC LIMIT 1').bind(id,s.execution_session).first();
-    if(!frozen)throw fail('帳戶已變更，請重新整理',409);
-    return json(await lockedResult(db,a,frozen,s.execution_session));
-   }
-   return json({...p,execution_session:s.execution_session,revision:a.revision,locked:false,account_changed:false,progress:remainingOrders(p,[])});
+   return json(await currentPlan(db,a,state,taipeiClock(),{freeze:u.searchParams.get('summary')!=='1'}));
   }
   if(['fill','flow','reconcile','dividend','cancelclose'].includes(action)&&m==='POST'){
    const b=await body(req);if(!validId(b.requestId)||!Number.isInteger(b.revision))throw fail('missing request or revision');

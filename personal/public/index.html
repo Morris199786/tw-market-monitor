@@ -287,6 +287,22 @@ th:first-child {z-index:3}
 #settings .slots label {min-height:44px}
 #settings .setting-card h3 {margin-bottom:4px}
 #settings .setting-card button+button {margin-top:9px}
+#settings #widgetsetup {margin:0;border:0}
+#widgetsetup>summary {font-size:16px;color:var(--text);min-height:44px;font-weight:650}
+#widgetsetup>summary::after {color:var(--blue);margin-right:4px;flex:none}
+#widgetsetup>summary small {display:block;font-weight:400;margin-top:2px}
+#widgetsetup .widget-step {padding:13px 0;border-top:1px solid var(--line);margin-top:10px}
+#widgetsetup .widget-step+.widget-step {margin:0}
+.widget-step strong {font-size:14px}
+.widget-step p {font-size:13px;color:var(--muted)}
+.widget-step a {text-underline-offset:3px}
+.widget-step .widget-links {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+.widget-step .widget-links a {background:#1b304a;border-radius:11px;text-align:center;text-decoration:none;display:grid;place-items:center;min-height:44px;padding:6px 4px;font-size:14px}
+#widgetmake,#widgetcopy {background:var(--action);color:#06223e}
+#widgetstatus {font-size:14px;color:var(--blue)}
+#widgetrevoke {color:var(--up);background:none}
+#widgetmanual {font:16px monospace;overflow-wrap:anywhere;height:76px}
+#widgetstep3 {padding-bottom:0!important}
 #settings #addbot {display:block;padding:10px 12px;border-radius:11px;color:#83ebc4;background:#123831;text-align:center;text-decoration:none;margin:12px 0}
 #manageout .quick-actions {grid-template-columns:1fr 1fr}
 #manageout .quick-actions button {background:var(--inset);border-color:var(--line)}
@@ -405,6 +421,40 @@ body:has(#removeaccount[open]) {overflow:hidden}
 <small id="rankhint">依盤中價量預估下一交易日買進候選股，實際建議以收盤後計畫為準。</small>
 </div>
 </fieldset>
+</div>
+<div class="setting-card">
+<details id="widgetsetup">
+<summary><span>iPhone 主畫面小工具<small>只看待買賣的股票與股數</small></span></summary>
+<div class="widget-step">
+<strong>1　安裝 Scriptable 與 M7</strong>
+<p>小型快速看買賣，中型加上委託價，大型顯示交易條件。<a href="/M7-preview.jpg" target="_blank" rel="noreferrer">預覽三種尺寸</a></p>
+<div class="widget-links">
+<a href="https://apps.apple.com/tw/app/scriptable/id1405459188" target="_blank" rel="noreferrer">下載 App</a>
+<a id="widgetfile" href="/api/widget/M7.scriptable" target="_blank" rel="noreferrer">下載 M7</a>
+</div>
+<p>在「檔案」打開 M7.scriptable，選 Scriptable 匯入。若無法下載，<a href="/M7.js" id="widgetsource" target="_blank" rel="noreferrer">複製程式碼</a>，到 Scriptable 點 ＋，貼上後命名為 M7。</p>
+<small id="widgetsourcehint" role="status"></small>
+</div>
+<div class="widget-step">
+<strong>2　配對目前帳戶</strong>
+<p id="widgetaccount"></p>
+<p id="widgetstatus" role="status"></p>
+<button id="widgetmake" type="button">取得配對碼</button>
+<div id="widgetpair" hidden>
+<button id="widgetcopy" type="button">複製配對碼</button>
+<textarea id="widgetmanual" readonly hidden aria-label="長按複製配對碼" autocapitalize="none" spellcheck="false"></textarea>
+<p>10 分鐘內有效，限用一次。請勿轉傳或截圖。</p>
+</div>
+<p>在 Scriptable 執行 M7，貼上配對碼。每個帳戶可連結一台裝置，只能讀取買賣摘要。請只安裝可信任的腳本。</p>
+<button type="button" id="widgetrevoke" hidden>解除配對</button>
+</div>
+<div class="widget-step" id="widgetstep3">
+<strong>3　加入主畫面</strong>
+<p>長按主畫面 → 編輯 → 加入小工具 → Scriptable。加入後長按小工具，選「編輯小工具」，Script 選 M7，Parameter 留空。</p>
+<p>第二個帳戶請在 M7 選「配對或更換帳戶」，指定編號 2，第二個小工具的 Parameter 也填 2。</p>
+<small>更新時間由 iOS 決定。點小工具可重讀完整買賣。主畫面會顯示股票及數量，請留意隱私。</small>
+</div>
+</details>
 </div>
 <div class="setting-card"><h3>LINE 官方帳號</h3><a href="https://line.me/R/ti/p/%40809vajpm" id="addbot" target="_blank" rel="noopener noreferrer">＋ 加入 LINE 官方帳號</a>
 <p id="friendstatus" class="muted" aria-live="polite">首次使用請先加入「券商報告」官方帳號，才能接收個人策略。</p>
@@ -727,6 +777,7 @@ function appendTrend(hero,state){
  hero.append(chart);
 }
 function select(){
+ resetWidget();
  $('flowform').reset();$('profileform').reset();$('costform').reset();
  $('profileform').elements.label.disabled=true;
  $('profilehint').textContent='展開後檢查本金是否可修改。';
@@ -930,7 +981,82 @@ async function checkFriend(){
 $('checkfriend').onclick=()=>guarded(checkFriend);
 $('settings').addEventListener('toggle',()=>{const open=$('settings').open;
  $('settingsopen').setAttribute('aria-expanded',String(open));
- if(open)checkFriend()});
+ if(open)checkFriend();else resetWidget()});
+// Pairing is optional. Never put either credential in URLs, browser storage or analytics.
+let widgetVersion=0,widgetCode='',widgetTimer,widgetSource='';
+function clearWidgetCode(){
+ clearTimeout(widgetTimer);widgetCode='';
+ $('widgetpair').hidden=true;$('widgetmanual').hidden=true;$('widgetmanual').value='';
+ $('widgetcopy').textContent='複製配對碼';$('widgetmake').hidden=false;
+}
+function resetWidget(){
+ ++widgetVersion;clearWidgetCode();$('widgetsetup').open=false;
+ $('widgetaccount').textContent='';$('widgetstatus').textContent='';$('widgetsourcehint').textContent='';
+ $('widgetrevoke').hidden=true;
+}
+async function widgetAction(method){
+ if(!current||!$('widgetsetup').open)return;
+ const account=current,version=++widgetVersion;
+ const active=()=>version===widgetVersion&&account===current&&$('widgetsetup').open;
+ $('widgetaccount').textContent=accountTitle(account)+' · '+accountMode(account);
+ $('widgetmake').disabled=$('widgetrevoke').disabled=true;
+ $('widgetstatus').textContent='處理中…';
+ try{
+  const info=await api(path('widget'),method);
+  if(!active())return;
+  if(method==='POST'){
+   clearWidgetCode();widgetCode=info.code;$('widgetpair').hidden=false;$('widgetmake').hidden=true;
+   $('widgetrevoke').hidden=false;$('widgetrevoke').textContent='取消配對碼並解除連結';
+   $('widgetstatus').textContent='配對碼已備妥';
+   widgetTimer=setTimeout(()=>{if(widgetCode){clearWidgetCode();widgetAction('GET')}},600000);
+  }else{
+   if(!info.pending)clearWidgetCode();
+   $('widgetstatus').textContent=info.pending?'等待貼上配對碼':info.paired?'已配對 · 可在主畫面查看':'尚未配對';
+   $('widgetmake').textContent=info.paired||info.pending?'重新取得配對碼':'取得配對碼';
+   $('widgetrevoke').hidden=!info.paired&&!info.pending;
+   $('widgetrevoke').textContent=info.pending?(info.paired?'取消配對碼並解除連結':'取消配對碼'):'解除配對';
+  }
+ }catch(e){if(active())$('widgetstatus').textContent=friendlyError(e)}
+ finally{if(active())$('widgetmake').disabled=$('widgetrevoke').disabled=false}
+}
+$('widgetsetup').ontoggle=()=>{
+ if(!$('widgetsetup').open){resetWidget();return}
+ widgetAction('GET');
+ if(!widgetSource)fetch('/M7.js',{cache:'no-store'}).then(r=>r.ok?r.text():'').then(s=>{
+  if(s.startsWith('// Variables used by Scriptable.'))widgetSource=s;
+ }).catch(()=>{});
+};
+$('widgetmake').onclick=()=>widgetAction('POST');
+$('widgetcopy').onclick=async()=>{
+ const code=widgetCode;
+ if(!code)return;
+ try{
+  await navigator.clipboard.writeText(code);
+  if(code===widgetCode)$('widgetcopy').textContent='已複製，請到 Scriptable 執行 M7';
+ }catch{
+  if(code!==widgetCode)return;
+  const text=$('widgetmanual');text.value=code;text.hidden=false;text.focus();text.select();
+  $('widgetstatus').textContent='請長按下方配對碼複製';
+ }
+};
+$('widgetrevoke').onclick=()=>{
+ if(current&&confirm('停用「'+accountTitle(current)+'」的小工具連結與未使用的配對碼？'))widgetAction('DELETE');
+};
+$('widgetfile').onclick=e=>{
+ if(typeof liff!=='undefined'&&liff.isInClient?.()&&liff.openWindow){
+  try{liff.openWindow({url:e.currentTarget.href,external:true});e.preventDefault()}catch{}
+ }
+};
+$('widgetsource').onclick=async e=>{
+ if(!widgetSource||!navigator.clipboard)return;
+ e.preventDefault();
+ try{await navigator.clipboard.writeText(widgetSource);$('widgetsourcehint').textContent='程式碼已複製，請到 Scriptable 貼上。'}
+ catch{location.href='/M7.js'}
+};
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden&&$('widgetsetup').open&&!$('widgetmake').disabled)widgetAction('GET');
+});
+globalThis.addEventListener?.('pagehide',resetWidget);
 $('testnotify').onclick=()=>guarded(async()=>{if(await checkFriend()===false)throw Error('請先加入LINE官方帳號好友，或解除封鎖後再測試');if(!confirm('以目前帳戶交易計畫發送一則LINE卡片測試？'))return;if(!current)throw Error('請先選擇帳戶');await api('notifications/test','POST',{accountId:current.id});status('LINE已接受測試訊息，請確認是否收到；可再次測試。')});
 function intradaySetting(key,title){
  const box=$(key+'notify'),hint=$(key+'hint'),help=hint.textContent;
