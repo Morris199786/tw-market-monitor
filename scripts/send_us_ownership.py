@@ -116,7 +116,9 @@ def select_new(kind,now,old_ids,new_ids,seen,earliest,eligible_13f=None,latest_p
         acc=r["accession"]
         if acc not in new_ids or acc in old_ids or acc in seen or r["filed"]<earliest:continue
         if kind=="insider":
-            if r.get("amendment") or r.get("original_accession") or r.get("purchase_class")=="employee_plan":continue
+            if r.get("amendment") or r.get("original_accession"):continue
+            # Match the site's general trades per row. research_eligible is buy-only.
+            if r.get("side") not in ("buy","sell") or r.get("purchase_class") not in ("confirmed_market","discretionary_candidate"):continue
         else:
             # Only fresh original filings for the newest reporting quarter.
             # Never notify historical-quarter amendments, delayed repairs or backfills.
