@@ -1,7 +1,15 @@
 name: Publish VC-P2 widget
 on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'data/stock_trend.json'
+      - 'data/stock_trend_status.json'
+      - 'scripts/export_vcp2_top5.py'
+      - '.github/workflows/vcp2-top5.yml'
   workflow_run:
-    workflows: ['Daily close update']
+    workflows: ['Daily close update', 'AI paper portfolio']
     branches: [main]
     types: [completed]
 
@@ -14,7 +22,7 @@ concurrency:
 
 jobs:
   export:
-    if: github.event.workflow_run.head_repository.full_name == github.repository
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.head_repository.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
