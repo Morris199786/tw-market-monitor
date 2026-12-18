@@ -63,5 +63,33 @@ jobs:
           const result=await morningHealth(query,day,afterPush);
           if(nextTradingDay(result.signal)!==day)throw Error('Invalid signal date');
           console.log('MORNING_CHECK',JSON.stringify(result));
+          if(result.stage==='incomplete'){
+            const totals=await query(`WITH morning AS (
+              SELECT account_id,status FROM delivery_slots WHERE execution_session=? AND slot='morning'
+              UNION ALL SELECT account_id,status FROM reference_deliveries WHERE execution_session=? AND slot='morning'
+            )
+            SELECT a.mode,coalesce(m.status,'missing') AS delivery,
+              count(*) AS total,
+              sum(EXISTS(SELECT 1 FROM plans p WHERE p.account_id=a.id AND p.execution_session=?)) AS planned,
+              sum(EXISTS(SELECT 1 FROM plans p WHERE p.account_id=a.id AND p.execution_session=? AND p.revision=a.revision)) AS current_plan
+            FROM accounts a LEFT JOIN morning m ON m.account_id=a.id
+            WHERE a.archived=0 AND a.tracking='manual' AND a.enabled=1 AND (a.push_slot='morning' OR a.push_both=1)
+              AND a.created_at <= ?
+            GROUP BY a.mode,m.status`,[day,day,day,day,day+' 00:30:00']);
+            console.log('AUDIT_MORNING',JSON.stringify(totals));
+            const deliveries=await query(`SELECT slot,status,count(*) AS total FROM
+             (SELECT slot,status FROM delivery_slots WHERE execution_session=? UNION ALL
+              SELECT slot,status FROM reference_deliveries WHERE execution_session=?) GROUP BY slot,status`,[day,day]);
+            console.log('AUDIT_SLOTS',JSON.stringify(deliveries));
+            const api='https://api.cloudflare.com/client/v4/accounts/'+process.env.CF_ACCOUNT+'/workers/scripts/m7-personal';
+            for(const path of ['/schedules']){
+              const r=await fetch(api+path,{headers:{Authorization:'Bearer '+process.env.CF_TOKEN}});
+              if(r.ok){
+                const data=await r.json();
+                const schedules=data.result?.schedules??data.result;
+                if(Array.isArray(schedules))console.log('AUDIT_CRONS',JSON.stringify(schedules.map(s=>s.cron)));
+              }
+            }
+          }
           if(result.stage==='incomplete')throw Error('Morning delivery missing, duplicated, pending, or not accepted');
           JS
