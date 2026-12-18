@@ -35,7 +35,7 @@ test('estimated and conditional trades keep limits, budget and execution conditi
 // Exercise the shipped top-level script, including all requests, with only
 // the native drawing and storage primitives replaced. No iOS or network needed.
 const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
-function phone(){
+function phone(customOrders){
  const store=new Map(),requests=[],texts=[],alerts=[];
  let widget,table;
  class Box{
@@ -64,9 +64,10 @@ function phone(){
    assert.equal(this.headers.Authorization,'Bearer '+token);
    if(state==='offline')throw Error('offline');
    if(state==='revoked'){this.response.statusCode=401;return {}}
-   const orders=Array.from({length:8},(_,i)=>({side:i===7?'buy':'sell',ticker:String(2330+i),
+   const orders=customOrders??Array.from({length:8},(_,i)=>({side:i===7?'buy':'sell',ticker:String(2330+i),
     name:'範例',kind:'open',price:100,note:'開盤',shares:1000}));
-   return {status:state,session:'2026-12-18',signal:'2026-12-17',updated:'08:30',model:'VC-P2',orders};
+   const model=orders.some(o=>o.kind==='limit')?'F-H2.5':'VC-P2';
+   return {status:state,session:'2026-12-18',signal:'2026-12-17',updated:'08:30',model,orders};
   }
  }
  const run=async(family,slot='1',query={})=>{
@@ -110,4 +111,59 @@ test('client pairs only in app, keeps accounts separate, opens all orders and hi
   if(status!=='empty')assert.doesNotMatch(text,/無需交易/);
  }
  assert.ok(requests.every(url=>/^https:\/\/m7-personal\.morris860910\.workers\.dev\/api\/widget\/(pair|plan)$/.test(url)));
+});
+
+const exit={side:'sell',ticker:'2303',name:'聯電',shares:3000,kind:'open',price:50};
+const entry={side:'buy',ticker:'8272',name:'全景軟體',shares:200,kind:'limit',price:100,limit:102.5};
+const estimate={side:'buy',ticker:'00992A',name:'主動群益科技創新',shares:7000,kind:'budget',limit:13.2,price:12,note:'按上限最多 6,000 股'};
+const conditional={side:'buy',ticker:'0050',name:'元大台灣50',shares:1000,kind:'conditional',price:125,note:'核對開盤'};
+
+test('small widget preserves names, tickers and remaining quantities from one to four orders',async()=>{
+ const cases=[[entry],[estimate],[conditional],[exit,entry],[exit,entry,estimate],[exit,entry,estimate,conditional]];
+ for(const orders of cases){
+  const {run,setStatus}=phone(orders);
+  await run(null);
+  for(const status of ['ready','reference']){
+   setStatus(status);
+   const {text}=await run('small');
+   assert.equal(text.includes('僅供參考'),status==='reference');
+   assert.doesNotMatch(text,/另有/);
+   for(const o of orders){
+    assert.ok(text.includes(o.ticker),o.ticker);
+    assert.ok(text.includes(o.side==='sell'?'賣':'買'));
+    const qty=o.shares%1000===0?o.shares/1000+'張':o.shares+'股';
+    assert.ok(text.replace(/\s/g,'').includes(qty),qty);
+    assert.equal(text.includes(o.name),o===entry||o===exit,o.ticker);
+   }
+   if(orders.length===2){
+    assert.match(text,/開盤/);
+    assert.match(text,/限價?\s*102\.5/);
+   }
+   if(orders.includes(estimate))assert.match(text,/估/);
+   if(orders.includes(conditional))assert.match(text,/條件|核對開盤/);
+  }
+ }
+});
+
+test('short ETF lists keep trading qualifiers, and reference overflow keeps both directions',async()=>{
+ const {run}=phone([estimate,conditional]);
+ await run(null);
+ const {text}=await run('small');
+ assert.match(text,/00992A/);
+ assert.match(text,/0050/);
+ assert.match(text,/估/);
+ assert.match(text,/條件|核對開盤/);
+ assert.doesNotMatch(text,/主動群益科技創新|元大台灣50/);
+ const sells=['2303','2330','2454','2317','2603'].map(ticker=>({...exit,ticker}));
+ const second=phone([...sells,estimate]);
+ await second.run(null);
+ second.setStatus('reference');
+ const card=await second.run('small');
+ assert.match(card.text,/僅供參考/);
+ assert.match(card.text,/另有\s*2\s*筆/);
+ assert.match(card.text,/賣/);
+ assert.match(card.text,/買/);
+ assert.match(card.text,/00992A/);
+ assert.match(card.text,/估/);
+ assert.equal(sells.filter(o=>card.text.includes(o.ticker)).length,3);
 });

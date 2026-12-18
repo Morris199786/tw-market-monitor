@@ -427,13 +427,14 @@ body:has(#removeaccount[open]) {overflow:hidden}
 <summary><span>iPhone 主畫面小工具<small>只看待買賣的股票與股數</small></span></summary>
 <div class="widget-step">
 <strong>1　安裝 Scriptable 與 M7</strong>
-<p>小型快速看買賣，中型加上委託價，大型顯示交易條件。<a href="/M7-preview.jpg" target="_blank" rel="noreferrer">預覽三種尺寸</a></p>
+<p>小型會依筆數調整版面，ETF 以代號顯示。中型列出委託價，大型加上交易條件。<a href="/M7-preview.jpg" target="_blank" rel="noreferrer">預覽三種尺寸</a></p>
 <div class="widget-links">
 <a href="https://apps.apple.com/tw/app/scriptable/id1405459188" target="_blank" rel="noreferrer">下載 App</a>
-<a id="widgetfile" href="/api/widget/M7.scriptable" target="_blank" rel="noreferrer">下載 M7</a>
+<a id="widgetfile" href="/api/widget/M7.scriptable" target="_blank" rel="noreferrer">下載 M7 1.1</a>
 </div>
 <p>在「檔案」打開 M7.scriptable，選 Scriptable 匯入。若無法下載，<a href="/M7.js" id="widgetsource" target="_blank" rel="noreferrer">複製程式碼</a>，到 Scriptable 點 ＋，貼上後命名為 M7。</p>
 <small id="widgetsourcehint" role="status"></small>
+<p>已有舊版？重新匯入後沿用原編號。若另存為不同名稱，請在小工具設定改選新版腳本。</p>
 </div>
 <div class="widget-step">
 <strong>2　配對目前帳戶</strong>
@@ -450,7 +451,7 @@ body:has(#removeaccount[open]) {overflow:hidden}
 </div>
 <div class="widget-step" id="widgetstep3">
 <strong>3　加入主畫面</strong>
-<p>長按主畫面 → 編輯 → 加入小工具 → Scriptable。加入後長按小工具，選「編輯小工具」，Script 選 M7，Parameter 留空。</p>
+<p>長按主畫面空白處 → 編輯 → 加入小工具。在搜尋列輸入 Scriptable，點搜尋結果，左右滑動選尺寸。加入後長按白色方塊 → 編輯小工具，Script 選 M7，第一個帳戶的 Parameter 留空。</p>
 <p>第二個帳戶請在 M7 選「配對或更換帳戶」，指定編號 2，第二個小工具的 Parameter 也填 2。</p>
 <small>更新時間由 iOS 決定。點小工具可重讀完整買賣。主畫面會顯示股票及數量，請留意隱私。</small>
 </div>
