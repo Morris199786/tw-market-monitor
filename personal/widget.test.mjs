@@ -62,6 +62,7 @@ function phone(customOrders){
     return {token};
    }
    assert.equal(this.headers.Authorization,'Bearer '+token);
+   if(typeof state==='object')return state;
    if(state==='review')return {status:'review',message:'請至 LINE Tool 核對剩餘預算。'}
    if(state==='offline')throw Error('offline');
    if(state==='revoked'){this.response.statusCode=401;return {}}
@@ -247,4 +248,52 @@ test('00992A never sends the previous-close size next to the ceiling, including 
   assert.deepEqual(summary(o).orders,[]);
  }
  assert.equal(summary({budget_exhausted:true}).status,'done');
+});
+
+test('no-order summary distinguishes confirmed holds, cash and paused positions without sending holdings',()=>{
+ const clock={minute:1397};
+ const held={ticker:'2330',name:'台積電',shares:1000};
+ const paused={ticker:'6870',shares:300,reason:'suspended'};
+ const p={signal_date:'2026-12-18',execution_session:'2026-12-21',orders:[],progress:[],holds:[held]};
+ for(const mode of ['cash','margin']){
+  const summary=(data,positions)=>widgetSummary({...p,...data},mode,clock,positions);
+  const hold=summary({},[held]);
+  assert.equal(hold.status,'empty');
+  assert.equal(hold.message,'原持股續抱');
+  assert.deepEqual(hold.orders,[]);
+  assert.equal(hold.updated,'23:17');
+  assert.doesNotMatch(JSON.stringify(hold),/2330|台積電|1000|ticker|shares|holds/);
+  assert.equal(summary({holds:[]},[]).message,'空手觀望');
+  assert.equal(summary({},[]).message,'空手觀望');
+  assert.equal(summary({holds:[],valuationHolds:[paused]},[paused]).message,'持股暫停交易');
+  assert.equal(summary({valuationHolds:[paused]},[held,paused]).message,'原持股續抱');
+  for(const [extra,status] of [[{waitingSignal:true},'waiting'],[{referenceOnly:true},'reference'],
+   [{unresolved:['2330']},'reference'],[{valuationHolds:[{...paused,reason:'unquoted'}]},'reference'],
+   [{orders:[{side:'buy'}]},'reference'],[{progress:[{remaining:0}]},'done']]){
+   const view=summary(extra,[held]);
+   assert.equal(view.status,status);
+   assert.equal(view.message,undefined);
+  }
+  assert.equal(summary({},[{ticker:'1234'}]).status,'reference');
+ }
+});
+
+test('all homescreen sizes and the details view explain hold days without listing positions',async()=>{
+ const {run,setStatus}=phone([]);
+ await run(null,'');
+ const view={session:'2026-12-21',signal:'2026-12-18',updated:'23:17',model:'VC-P2',status:'empty',orders:[]};
+ for(const family of ['small','medium','large']){
+  for(const message of ['原持股續抱','空手觀望','持股暫停交易']){
+   setStatus({...view,message});
+   const {labels,text}=await run(family);
+   assert.ok(labels.includes(message));
+   assert.match(text,/12\/21 週一.*策略已更新.*12\/18 收盤.*23:17/);
+   assert.doesNotMatch(text,/無需交易|本次沒有買賣單|賣出|買入/);
+   assert.match((await run(null,'',{view:'orders',slot:'1'})).text,new RegExp(message));
+  }
+  for(const state of ['offline','revoked','waiting','done','reference','review']){
+   setStatus(state);
+   assert.doesNotMatch((await run(family)).text,/原持股續抱|策略已更新/);
+  }
+ }
 });
