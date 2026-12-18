@@ -1,0 +1,80 @@
+name: LINE morning recovery
+on:
+  workflow_dispatch:
+    inputs:
+      session:
+        description: 'Taipei trading day (YYYY-MM-DD), recover missing morning reports only'
+        type: string
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: line-morning-recovery
+  cancel-in-progress: false
+jobs:
+  recover:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ec3174c6a1c9eb12fd0c3de1908c2065ccf8c3d2
+          sparse-checkout: personal
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Request one verified recovery for today's morning slot
+        env:
+          SESSION: ${{ inputs.session }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_TOKEN: ${{ secrets.M7_PERSONAL_CF_TOKEN }}
+        run: |
+          node --input-type=module <<'JS'
+          import {createHash,randomBytes} from 'node:crypto';
+          import {isTradingDay} from './personal/calendar.mjs';
+          const {SESSION:session,CF_ACCOUNT:account,CF_TOKEN:token}=process.env;
+          const now=new Date();
+          const today=now.toLocaleDateString('sv-SE',{timeZone:'Asia/Taipei'});
+          if(session!==today||!isTradingDay(session)||now.getTime()<Date.parse(today+'T08:30:00+08:00'))
+            throw Error('Expected the current trading day after the 08:30 Taipei dispatch');
+          if(!account||!token)throw Error('Missing deployment credentials');
+          const base='https://api.cloudflare.com/client/v4/accounts/'+encodeURIComponent(account)+'/d1/database';
+          async function cf(path,body){
+            const response=await fetch(base+path,{method:body?'POST':'GET',redirect:'error',
+              headers:{Authorization:'Bearer '+token,'content-type':'application/json'},
+              body:body?JSON.stringify(body):undefined});
+            if(!response.ok)throw Error('D1 request failed '+response.status);
+            const data=await response.json();
+            if(!data.success)throw Error('D1 unavailable');
+            return data.result;
+          }
+          const db=(await cf('?name=m7-personal')).filter(d=>d.name==='m7-personal');
+          if(db.length!==1)throw Error('Missing personal database');
+          async function query(sql,params=[]){
+            const [r]=await cf('/'+db[0].uuid+'/query',{sql,params});
+            if(!r.success)throw Error('D1 statement failed');
+            return r.meta.changes;
+          }
+          await query('CREATE TABLE IF NOT EXISTS morning_recovery(session TEXT PRIMARY KEY,token_hash TEXT NOT NULL,expires INTEGER NOT NULL)');
+          const nonce=randomBytes(32).toString('hex');
+          const hash=createHash('sha256').update(nonce).digest('hex');
+          const changes=await query(`INSERT INTO morning_recovery(session,token_hash,expires) VALUES(?,?,?)
+            ON CONFLICT(session) DO UPDATE SET token_hash=excluded.token_hash,expires=excluded.expires`,
+            [session,hash,Math.floor(Date.now()/1000)+180]);
+          if(changes!==1)throw Error('Authorization not recorded');
+          const response=await fetch('https://m7-personal.morris860910.workers.dev/internal/morning-recovery',{
+            method:'POST',redirect:'error',headers:{authorization:'Bearer '+nonce,'content-type':'application/json'},
+            body:JSON.stringify({session})});
+          if(!response.ok)throw Error('Morning recovery HTTP '+response.status);
+          const result=await response.json();
+          const counts={};
+          for(const key of ['sent','skipped','errors','failed','uncertain','missing','accepted','retried','monthlyLimit','rateLimited','stale','alreadyAccepted','invalidMessage','unauthorized','other','limit','used']){
+            if(Number.isSafeInteger(result[key]))counts[key]=result[key];
+          }
+          if(['available','unlimited','exhausted','unknown'].includes(result.quota))counts.quota=result.quota;
+          console.log('RECOVERY_RESULT',JSON.stringify({session,...counts}));
+          if(result.status!=='complete'||result.errors||result.failed||result.uncertain)
+            throw Error('Morning recovery incomplete, verify morning delivery health');
+          JS
