@@ -97,7 +97,7 @@ test('client pairs only in app, keeps accounts separate, opens all orders and hi
   assert.match(text,new RegExp('另有 '+extra+' 筆'));
   assert.match(text,/2337/);
   assert.match(text,/12\/18/);
-  assert.equal(text.includes('前收'),family==='large');
+  assert.match(text,/前收\s*100/);
   assert.equal(widget.url,'scriptable:///run?scriptName=M7&slot=1&view=orders');
   assert.ok(widget.refreshAfterDate instanceof Date);
  }
@@ -166,4 +166,27 @@ test('short ETF lists keep trading qualifiers, and reference overflow keeps both
  assert.match(card.text,/00992A/);
  assert.match(card.text,/估/);
  assert.equal(sells.filter(o=>card.text.includes(o.ticker)).length,3);
+});
+
+
+test('all sizes distinguish a verified market open, a prior close, a limit and a budget ceiling',async()=>{
+ for(const family of ['small','medium','large']){
+  for(const orders of [[exit],[entry,estimate],[exit,entry,estimate],[exit,entry,estimate,conditional]]){
+   const {run}=phone(orders);
+   await run(null);
+   const {text}=await run(family);
+   if(orders.includes(exit)){
+    assert.match(text,/開盤價/);
+    assert.match(text,/前收 50/);
+    assert.doesNotMatch(text,/開盤 50/);
+   }
+   if(orders.includes(entry))assert.match(text,/限價 102\.5/);
+   if(orders.includes(estimate))assert.match(text,/上限 13\.2/);
+   if(orders.includes(conditional))assert.match(text,/核對開盤/);
+  }
+  const {run}=phone([{...exit,opening:52.3},entry]);
+  await run(null);
+  assert.match((await run(family)).text,/開盤 52\.3/);
+  assert.match((await run(null,'',{view:'orders',slot:'1'})).text,/開盤 52\.3/);
+ }
 });
