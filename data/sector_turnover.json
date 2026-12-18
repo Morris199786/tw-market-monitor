@@ -1,3408 +1,738 @@
 {
-  "updated_at": "2026-12-17T18:41+08:00",
-  "date": "2026-12-17",
+  "updated_at": "2026-12-18T09:08+08:00",
+  "date": "2026-12-18",
   "unit": "TWD",
   "display_unit": "億元",
-  "estimated": false,
-  "intraday": false,
-  "source": "official_close",
-  "session_progress": 1.0,
-  "session_progress_pct": 100.0,
-  "progress_method": null,
+  "estimated": true,
+  "intraday": true,
+  "source": "TWSE_MIS_price_x_accumulated_volume",
+  "session_progress": 0.0333,
+  "session_progress_pct": 3.3,
+  "progress_method": "accumulated_vs_prev5_full_day_avg_no_projection",
   "avg5_dates": [
-    "2026-12-10",
     "2026-12-11",
     "2026-12-14",
     "2026-12-15",
-    "2026-12-16"
+    "2026-12-16",
+    "2026-12-17"
   ],
   "sectors": [
     {
-      "name": "MCU",
-      "turnover": 1382335533,
-      "avg5_turnover": 656772084,
-      "vs_avg5_pct": 110.5,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "used_stocks": 7,
-      "total_stocks": 7
-    },
-    {
-      "name": "重電",
-      "turnover": 2279893788,
-      "avg5_turnover": 1361079058,
-      "vs_avg5_pct": 67.5,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "used_stocks": 6,
-      "total_stocks": 6
-    },
-    {
-      "name": "記憶體",
-      "turnover": 55075589639,
-      "avg5_turnover": 33624387289,
-      "vs_avg5_pct": 63.8,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "used_stocks": 15,
-      "total_stocks": 15
-    },
-    {
-      "name": "PCB 鑽孔耗材",
-      "turnover": 1756219429,
-      "avg5_turnover": 1121019882,
-      "vs_avg5_pct": 56.7,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "used_stocks": 4,
-      "total_stocks": 4
-    },
-    {
-      "name": "PCB",
-      "turnover": 48827334225,
-      "avg5_turnover": 31911411658,
-      "vs_avg5_pct": 53.0,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "used_stocks": 10,
-      "total_stocks": 11
-    },
-    {
-      "name": "被動元件",
-      "turnover": 27517743591,
-      "avg5_turnover": 18061301588,
-      "vs_avg5_pct": 52.4,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "used_stocks": 14,
-      "total_stocks": 14
-    },
-    {
-      "name": "矽晶圓",
-      "turnover": 7322513065,
-      "avg5_turnover": 4969839822,
-      "vs_avg5_pct": 47.3,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "used_stocks": 5,
-      "total_stocks": 5
-    },
-    {
-      "name": "AI ODM／OEM",
-      "turnover": 36016940296,
-      "avg5_turnover": 25322837515,
-      "vs_avg5_pct": 42.2,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "used_stocks": 13,
-      "total_stocks": 13
-    },
-    {
-      "name": "IP",
-      "turnover": 100550800096,
-      "avg5_turnover": 71742600626,
-      "vs_avg5_pct": 40.2,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "used_stocks": 10,
+      "name": "機器人／自動化",
+      "turnover": 4202792500,
+      "avg5_turnover": 10756041072,
+      "vs_avg5_pct": -60.9,
+      "progress_ratio": 0.3907,
+      "progress_pct": -60.9,
+      "used_stocks": 9,
       "total_stocks": 10
-    },
-    {
-      "name": "低軌衛星",
-      "turnover": 54041860196,
-      "avg5_turnover": 39281395312,
-      "vs_avg5_pct": 37.6,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "used_stocks": 10,
-      "total_stocks": 10
-    },
-    {
-      "name": "工業電腦／Edge AI",
-      "turnover": 8295283518,
-      "avg5_turnover": 6507526085,
-      "vs_avg5_pct": 27.5,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "used_stocks": 13,
-      "total_stocks": 13
-    },
-    {
-      "name": "網通／交換器",
-      "turnover": 14470803577,
-      "avg5_turnover": 11558307307,
-      "vs_avg5_pct": 25.2,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "used_stocks": 6,
-      "total_stocks": 6
-    },
-    {
-      "name": "系統整合／雲端服務",
-      "turnover": 13608036189,
-      "avg5_turnover": 11006969268,
-      "vs_avg5_pct": 23.6,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "used_stocks": 10,
-      "total_stocks": 10
-    },
-    {
-      "name": "探針卡／測試介面",
-      "turnover": 9539291835,
-      "avg5_turnover": 7915409453,
-      "vs_avg5_pct": 20.5,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "used_stocks": 6,
-      "total_stocks": 6
-    },
-    {
-      "name": "半導體設備",
-      "turnover": 12306111934,
-      "avg5_turnover": 10518371336,
-      "vs_avg5_pct": 17.0,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "used_stocks": 17,
-      "total_stocks": 17
-    },
-    {
-      "name": "AI 與應用軟體／資安",
-      "turnover": 16035079158,
-      "avg5_turnover": 13912004413,
-      "vs_avg5_pct": 15.3,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "used_stocks": 6,
-      "total_stocks": 7
     },
     {
       "name": "PCB 設備",
-      "turnover": 3348439735,
-      "avg5_turnover": 2908795051,
-      "vs_avg5_pct": 15.1,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "used_stocks": 6,
+      "turnover": 1077291000,
+      "avg5_turnover": 2909089504,
+      "vs_avg5_pct": -63.0,
+      "progress_ratio": 0.3703,
+      "progress_pct": -63.0,
+      "used_stocks": 5,
       "total_stocks": 6
     },
     {
-      "name": "成熟晶圓製程",
-      "turnover": 10971398198,
-      "avg5_turnover": 9593280836,
-      "vs_avg5_pct": 14.4,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "used_stocks": 3,
-      "total_stocks": 3
-    },
-    {
-      "name": "TGV／Glass",
-      "turnover": 7102845300,
-      "avg5_turnover": 6357638107,
-      "vs_avg5_pct": 11.7,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "used_stocks": 10,
-      "total_stocks": 10
-    },
-    {
-      "name": "PTFE材料",
-      "turnover": 1314570534,
-      "avg5_turnover": 1212917273,
-      "vs_avg5_pct": 8.4,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "used_stocks": 3,
-      "total_stocks": 3
-    },
-    {
-      "name": "IC 設計",
-      "turnover": 10664279695,
-      "avg5_turnover": 9869975224,
-      "vs_avg5_pct": 8.0,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "used_stocks": 6,
-      "total_stocks": 6
-    },
-    {
-      "name": "銅箔／CCL",
-      "turnover": 45760090043,
-      "avg5_turnover": 43920988936,
-      "vs_avg5_pct": 4.2,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "used_stocks": 7,
-      "total_stocks": 7
-    },
-    {
-      "name": "半導體材料／耗材",
-      "turnover": 3382433654,
-      "avg5_turnover": 3349761643,
-      "vs_avg5_pct": 1.0,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "used_stocks": 14,
-      "total_stocks": 14
-    },
-    {
-      "name": "IC 封裝／測試",
-      "turnover": 21912886623,
-      "avg5_turnover": 21791864214,
-      "vs_avg5_pct": 0.6,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "used_stocks": 12,
-      "total_stocks": 12
-    },
-    {
-      "name": "散熱",
-      "turnover": 41522008800,
-      "avg5_turnover": 41537638424,
-      "vs_avg5_pct": -0.0,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "used_stocks": 12,
-      "total_stocks": 12
-    },
-    {
-      "name": "連接線材",
-      "turnover": 6268676767,
-      "avg5_turnover": 6318168397,
-      "vs_avg5_pct": -0.8,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "used_stocks": 7,
-      "total_stocks": 7
-    },
-    {
-      "name": "機器人／自動化",
-      "turnover": 11201927275,
-      "avg5_turnover": 11552932177,
-      "vs_avg5_pct": -3.0,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "used_stocks": 10,
-      "total_stocks": 10
-    },
-    {
-      "name": "ABF",
-      "turnover": 41654369274,
-      "avg5_turnover": 43062366140,
-      "vs_avg5_pct": -3.3,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "used_stocks": 4,
-      "total_stocks": 4
-    },
-    {
-      "name": "AI 伺服器機構／機殼",
-      "turnover": 4115694503,
-      "avg5_turnover": 4255145111,
-      "vs_avg5_pct": -3.3,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "used_stocks": 7,
-      "total_stocks": 7
-    },
-    {
-      "name": "功率元件／導線架",
-      "turnover": 858735182,
-      "avg5_turnover": 899999367,
-      "vs_avg5_pct": -4.6,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "used_stocks": 11,
-      "total_stocks": 11
-    },
-    {
-      "name": "光纖連接／精密光學",
-      "turnover": 11363163919,
-      "avg5_turnover": 11987875558,
-      "vs_avg5_pct": -5.2,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "used_stocks": 12,
-      "total_stocks": 12
-    },
-    {
-      "name": "晶圓代工（台積電）",
-      "turnover": 66838407655,
-      "avg5_turnover": 70901901288,
-      "vs_avg5_pct": -5.7,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "used_stocks": 1,
-      "total_stocks": 1
-    },
-    {
-      "name": "石英元件",
-      "turnover": 450339696,
-      "avg5_turnover": 484482790,
-      "vs_avg5_pct": -7.0,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "used_stocks": 3,
-      "total_stocks": 3
-    },
-    {
-      "name": "半導體測試／驗證／量測",
-      "turnover": 314396219,
-      "avg5_turnover": 342210658,
-      "vs_avg5_pct": -8.1,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "used_stocks": 3,
-      "total_stocks": 3
-    },
-    {
-      "name": "800V HVDC",
-      "turnover": 16601822033,
-      "avg5_turnover": 18336586523,
-      "vs_avg5_pct": -9.5,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "used_stocks": 8,
-      "total_stocks": 8
-    },
-    {
-      "name": "太陽能",
-      "turnover": 965920981,
-      "avg5_turnover": 1069021762,
-      "vs_avg5_pct": -9.6,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "name": "重電",
+      "turnover": 518976575,
+      "avg5_turnover": 1640597854,
+      "vs_avg5_pct": -68.4,
+      "progress_ratio": 0.3163,
+      "progress_pct": -68.4,
       "used_stocks": 6,
       "total_stocks": 6
     },
     {
       "name": "電源管理／馬達驅動 IC",
-      "turnover": 898345635,
-      "avg5_turnover": 1034061898,
-      "vs_avg5_pct": -13.1,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "used_stocks": 5,
+      "turnover": 270094750,
+      "avg5_turnover": 967639204,
+      "vs_avg5_pct": -72.1,
+      "progress_ratio": 0.2791,
+      "progress_pct": -72.1,
+      "used_stocks": 3,
       "total_stocks": 5
     },
     {
-      "name": "光通封裝／設備／檢測",
-      "turnover": 3184685226,
-      "avg5_turnover": 4028345185,
-      "vs_avg5_pct": -20.9,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "used_stocks": 8,
-      "total_stocks": 8
+      "name": "ABF",
+      "turnover": 11383758250,
+      "avg5_turnover": 41789394802,
+      "vs_avg5_pct": -72.8,
+      "progress_ratio": 0.2724,
+      "progress_pct": -72.8,
+      "used_stocks": 4,
+      "total_stocks": 4
     },
     {
-      "name": "光通訊元件／模組",
-      "turnover": 23842651646,
-      "avg5_turnover": 30407146300,
-      "vs_avg5_pct": -21.6,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "used_stocks": 11,
+      "name": "記憶體",
+      "turnover": 10268176300,
+      "avg5_turnover": 38484814444,
+      "vs_avg5_pct": -73.3,
+      "progress_ratio": 0.2668,
+      "progress_pct": -73.3,
+      "used_stocks": 10,
+      "total_stocks": 15
+    },
+    {
+      "name": "被動元件",
+      "turnover": 4968298550,
+      "avg5_turnover": 19734176025,
+      "vs_avg5_pct": -74.8,
+      "progress_ratio": 0.2518,
+      "progress_pct": -74.8,
+      "used_stocks": 10,
+      "total_stocks": 14
+    },
+    {
+      "name": "銅箔／CCL",
+      "turnover": 10350584250,
+      "avg5_turnover": 41592167328,
+      "vs_avg5_pct": -75.1,
+      "progress_ratio": 0.2489,
+      "progress_pct": -75.1,
+      "used_stocks": 6,
+      "total_stocks": 7
+    },
+    {
+      "name": "光纖連接／精密光學",
+      "turnover": 2694949100,
+      "avg5_turnover": 10971213957,
+      "vs_avg5_pct": -75.4,
+      "progress_ratio": 0.2456,
+      "progress_pct": -75.4,
+      "used_stocks": 7,
+      "total_stocks": 12
+    },
+    {
+      "name": "PCB",
+      "turnover": 8221373750,
+      "avg5_turnover": 35571310750,
+      "vs_avg5_pct": -76.9,
+      "progress_ratio": 0.2311,
+      "progress_pct": -76.9,
+      "used_stocks": 9,
       "total_stocks": 11
     },
     {
-      "name": "電子紙／智慧零售",
-      "turnover": 1480807165,
-      "avg5_turnover": 2002770118,
-      "vs_avg5_pct": -26.1,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "name": "PCB 鑽孔耗材",
+      "turnover": 263162500,
+      "avg5_turnover": 1264850114,
+      "vs_avg5_pct": -79.2,
+      "progress_ratio": 0.2081,
+      "progress_pct": -79.2,
+      "used_stocks": 1,
+      "total_stocks": 4
+    },
+    {
+      "name": "石英元件",
+      "turnover": 96689700,
+      "avg5_turnover": 475139028,
+      "vs_avg5_pct": -79.7,
+      "progress_ratio": 0.2035,
+      "progress_pct": -79.7,
       "used_stocks": 3,
+      "total_stocks": 3
+    },
+    {
+      "name": "PTFE材料",
+      "turnover": 251085750,
+      "avg5_turnover": 1237113848,
+      "vs_avg5_pct": -79.7,
+      "progress_ratio": 0.203,
+      "progress_pct": -79.7,
+      "used_stocks": 2,
+      "total_stocks": 3
+    },
+    {
+      "name": "工業電腦／Edge AI",
+      "turnover": 1472523850,
+      "avg5_turnover": 7405976791,
+      "vs_avg5_pct": -80.1,
+      "progress_ratio": 0.1988,
+      "progress_pct": -80.1,
+      "used_stocks": 9,
+      "total_stocks": 13
+    },
+    {
+      "name": "散熱",
+      "turnover": 8483763850,
+      "avg5_turnover": 43046885374,
+      "vs_avg5_pct": -80.3,
+      "progress_ratio": 0.1971,
+      "progress_pct": -80.3,
+      "used_stocks": 10,
+      "total_stocks": 12
+    },
+    {
+      "name": "成熟晶圓製程",
+      "turnover": 1960450050,
+      "avg5_turnover": 10020760848,
+      "vs_avg5_pct": -80.4,
+      "progress_ratio": 0.1956,
+      "progress_pct": -80.4,
+      "used_stocks": 2,
+      "total_stocks": 3
+    },
+    {
+      "name": "連接線材",
+      "turnover": 1292693600,
+      "avg5_turnover": 6614406229,
+      "vs_avg5_pct": -80.5,
+      "progress_ratio": 0.1954,
+      "progress_pct": -80.5,
+      "used_stocks": 5,
+      "total_stocks": 7
+    },
+    {
+      "name": "MCU",
+      "turnover": 153492425,
+      "avg5_turnover": 789173480,
+      "vs_avg5_pct": -80.6,
+      "progress_ratio": 0.1945,
+      "progress_pct": -80.6,
+      "used_stocks": 4,
+      "total_stocks": 7
+    },
+    {
+      "name": "玻纖布／玻纖紗",
+      "turnover": 2991358800,
+      "avg5_turnover": 15415981674,
+      "vs_avg5_pct": -80.6,
+      "progress_ratio": 0.194,
+      "progress_pct": -80.6,
+      "used_stocks": 1,
+      "total_stocks": 4
+    },
+    {
+      "name": "AI ODM／OEM",
+      "turnover": 5399758800,
+      "avg5_turnover": 28195923769,
+      "vs_avg5_pct": -80.8,
+      "progress_ratio": 0.1915,
+      "progress_pct": -80.8,
+      "used_stocks": 13,
+      "total_stocks": 13
+    },
+    {
+      "name": "網通／交換器",
+      "turnover": 2043560625,
+      "avg5_turnover": 10852529868,
+      "vs_avg5_pct": -81.2,
+      "progress_ratio": 0.1883,
+      "progress_pct": -81.2,
+      "used_stocks": 5,
+      "total_stocks": 6
+    },
+    {
+      "name": "晶圓代工（台積電）",
+      "turnover": 12719122500,
+      "avg5_turnover": 72276647217,
+      "vs_avg5_pct": -82.4,
+      "progress_ratio": 0.176,
+      "progress_pct": -82.4,
+      "used_stocks": 1,
+      "total_stocks": 1
+    },
+    {
+      "name": "IP",
+      "turnover": 13979860800,
+      "avg5_turnover": 79497638466,
+      "vs_avg5_pct": -82.4,
+      "progress_ratio": 0.1759,
+      "progress_pct": -82.4,
+      "used_stocks": 7,
+      "total_stocks": 10
+    },
+    {
+      "name": "半導體設備",
+      "turnover": 1929155000,
+      "avg5_turnover": 10974618903,
+      "vs_avg5_pct": -82.4,
+      "progress_ratio": 0.1758,
+      "progress_pct": -82.4,
+      "used_stocks": 9,
+      "total_stocks": 17
+    },
+    {
+      "name": "IC 封裝／測試",
+      "turnover": 3677527300,
+      "avg5_turnover": 22233357918,
+      "vs_avg5_pct": -83.5,
+      "progress_ratio": 0.1654,
+      "progress_pct": -83.5,
+      "used_stocks": 8,
+      "total_stocks": 12
+    },
+    {
+      "name": "800V HVDC",
+      "turnover": 3067491500,
+      "avg5_turnover": 18600228736,
+      "vs_avg5_pct": -83.5,
+      "progress_ratio": 0.1649,
+      "progress_pct": -83.5,
+      "used_stocks": 5,
+      "total_stocks": 8
+    },
+    {
+      "name": "系統整合／雲端服務",
+      "turnover": 1746094250,
+      "avg5_turnover": 12417314285,
+      "vs_avg5_pct": -85.9,
+      "progress_ratio": 0.1406,
+      "progress_pct": -85.9,
+      "used_stocks": 4,
+      "total_stocks": 10
+    },
+    {
+      "name": "廠務工程",
+      "turnover": 465904750,
+      "avg5_turnover": 3367821768,
+      "vs_avg5_pct": -86.2,
+      "progress_ratio": 0.1383,
+      "progress_pct": -86.2,
+      "used_stocks": 5,
+      "total_stocks": 11
+    },
+    {
+      "name": "TGV／Glass",
+      "turnover": 942142000,
+      "avg5_turnover": 6866910664,
+      "vs_avg5_pct": -86.3,
+      "progress_ratio": 0.1372,
+      "progress_pct": -86.3,
+      "used_stocks": 6,
+      "total_stocks": 10
+    },
+    {
+      "name": "AI 與應用軟體／資安",
+      "turnover": 1926511250,
+      "avg5_turnover": 15357080981,
+      "vs_avg5_pct": -87.5,
+      "progress_ratio": 0.1254,
+      "progress_pct": -87.5,
+      "used_stocks": 3,
+      "total_stocks": 7
+    },
+    {
+      "name": "半導體測試／驗證／量測",
+      "turnover": 39578250,
+      "avg5_turnover": 324247614,
+      "vs_avg5_pct": -87.8,
+      "progress_ratio": 0.1221,
+      "progress_pct": -87.8,
+      "used_stocks": 1,
+      "total_stocks": 3
+    },
+    {
+      "name": "低軌衛星",
+      "turnover": 5212435900,
+      "avg5_turnover": 42827341131,
+      "vs_avg5_pct": -87.8,
+      "progress_ratio": 0.1217,
+      "progress_pct": -87.8,
+      "used_stocks": 6,
+      "total_stocks": 10
+    },
+    {
+      "name": "功率元件／導線架",
+      "turnover": 107151350,
+      "avg5_turnover": 920777331,
+      "vs_avg5_pct": -88.4,
+      "progress_ratio": 0.1164,
+      "progress_pct": -88.4,
+      "used_stocks": 5,
+      "total_stocks": 11
+    },
+    {
+      "name": "光通封裝／設備／檢測",
+      "turnover": 395011100,
+      "avg5_turnover": 3616923834,
+      "vs_avg5_pct": -89.1,
+      "progress_ratio": 0.1092,
+      "progress_pct": -89.1,
+      "used_stocks": 5,
+      "total_stocks": 8
+    },
+    {
+      "name": "半導體材料／耗材",
+      "turnover": 341774800,
+      "avg5_turnover": 3414709590,
+      "vs_avg5_pct": -90.0,
+      "progress_ratio": 0.1001,
+      "progress_pct": -90.0,
+      "used_stocks": 9,
+      "total_stocks": 14
+    },
+    {
+      "name": "AI 伺服器機構／機殼",
+      "turnover": 329524600,
+      "avg5_turnover": 4400763724,
+      "vs_avg5_pct": -92.5,
+      "progress_ratio": 0.0749,
+      "progress_pct": -92.5,
+      "used_stocks": 5,
+      "total_stocks": 7
+    },
+    {
+      "name": "IC 設計",
+      "turnover": 632568250,
+      "avg5_turnover": 9937880062,
+      "vs_avg5_pct": -93.6,
+      "progress_ratio": 0.0637,
+      "progress_pct": -93.6,
+      "used_stocks": 4,
+      "total_stocks": 6
+    },
+    {
+      "name": "探針卡／測試介面",
+      "turnover": 445095000,
+      "avg5_turnover": 7899804354,
+      "vs_avg5_pct": -94.4,
+      "progress_ratio": 0.0563,
+      "progress_pct": -94.4,
+      "used_stocks": 1,
+      "total_stocks": 6
+    },
+    {
+      "name": "電子紙／智慧零售",
+      "turnover": 95138450,
+      "avg5_turnover": 1766823651,
+      "vs_avg5_pct": -94.6,
+      "progress_ratio": 0.0538,
+      "progress_pct": -94.6,
+      "used_stocks": 2,
       "total_stocks": 3
     },
     {
       "name": "航空",
-      "turnover": 2461234055,
-      "avg5_turnover": 3522767005,
-      "vs_avg5_pct": -30.1,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "turnover": 121248900,
+      "avg5_turnover": 3477334583,
+      "vs_avg5_pct": -96.5,
+      "progress_ratio": 0.0349,
+      "progress_pct": -96.5,
       "used_stocks": 3,
       "total_stocks": 3
     },
     {
-      "name": "廠務工程",
-      "turnover": 2451952618,
-      "avg5_turnover": 3714373718,
-      "vs_avg5_pct": -34.0,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "used_stocks": 11,
-      "total_stocks": 11
+      "name": "太陽能",
+      "turnover": 32256775,
+      "avg5_turnover": 970542396,
+      "vs_avg5_pct": -96.7,
+      "progress_ratio": 0.0332,
+      "progress_pct": -96.7,
+      "used_stocks": 3,
+      "total_stocks": 6
     },
     {
-      "name": "玻纖布／玻纖紗",
-      "turnover": 6607559493,
-      "avg5_turnover": 19138776793,
-      "vs_avg5_pct": -65.5,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "used_stocks": 4,
-      "total_stocks": 4
+      "name": "矽晶圓",
+      "turnover": 176508850,
+      "avg5_turnover": 5545341517,
+      "vs_avg5_pct": -96.8,
+      "progress_ratio": 0.0318,
+      "progress_pct": -96.8,
+      "used_stocks": 2,
+      "total_stocks": 5
+    },
+    {
+      "name": "光通訊元件／模組",
+      "turnover": 680450250,
+      "avg5_turnover": 27053099281,
+      "vs_avg5_pct": -97.5,
+      "progress_ratio": 0.0252,
+      "progress_pct": -97.5,
+      "used_stocks": 3,
+      "total_stocks": 11
     }
   ],
   "stocks": [
     {
-      "ticker": "5483",
-      "name": "中美晶",
-      "turnover": 1633794858,
-      "avg5_turnover": 476661202,
-      "vs_avg5_pct": 242.8,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "ticker": "4540",
+      "name": "全球傳動",
+      "turnover": 194469000,
+      "avg5_turnover": 121857914,
+      "vs_avg5_pct": 59.6,
+      "progress_ratio": 1.5959,
+      "progress_pct": 59.6,
       "sectors": [
-        "矽晶圓"
-      ]
-    },
-    {
-      "ticker": "8227",
-      "name": "巨有科技",
-      "turnover": 738260914,
-      "avg5_turnover": 231984923,
-      "vs_avg5_pct": 218.2,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "IP"
-      ]
-    },
-    {
-      "ticker": "3260",
-      "name": "威剛",
-      "turnover": 6270609620,
-      "avg5_turnover": 2062363238,
-      "vs_avg5_pct": 204.0,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "記憶體"
-      ]
-    },
-    {
-      "ticker": "5443",
-      "name": "均豪",
-      "turnover": 104190267,
-      "avg5_turnover": 35580374,
-      "vs_avg5_pct": 192.8,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "半導體設備"
-      ]
-    },
-    {
-      "ticker": "6614",
-      "name": "資拓宏宇",
-      "turnover": 2611514463,
-      "avg5_turnover": 912393271,
-      "vs_avg5_pct": 186.2,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "系統整合／雲端服務"
-      ]
-    },
-    {
-      "ticker": "2313",
-      "name": "華通",
-      "turnover": 19801657277,
-      "avg5_turnover": 6971998164,
-      "vs_avg5_pct": 184.0,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "PCB",
-        "低軌衛星"
-      ]
-    },
-    {
-      "ticker": "2458",
-      "name": "義隆",
-      "turnover": 331797209,
-      "avg5_turnover": 121494925,
-      "vs_avg5_pct": 173.1,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "IC 設計"
-      ]
-    },
-    {
-      "ticker": "6206",
-      "name": "飛捷",
-      "turnover": 139464348,
-      "avg5_turnover": 51627054,
-      "vs_avg5_pct": 170.1,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "工業電腦／Edge AI"
-      ]
-    },
-    {
-      "ticker": "7717",
-      "name": "萊德光電-KY",
-      "turnover": 5747888351,
-      "avg5_turnover": 2274031983,
-      "vs_avg5_pct": 152.8,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "低軌衛星"
-      ]
-    },
-    {
-      "ticker": "3596",
-      "name": "智易",
-      "turnover": 357137508,
-      "avg5_turnover": 151297918,
-      "vs_avg5_pct": 136.0,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "網通／交換器"
+        "機器人／自動化"
       ]
     },
     {
       "ticker": "6213",
       "name": "聯茂",
-      "turnover": 4254103067,
-      "avg5_turnover": 1818880947,
-      "vs_avg5_pct": 133.9,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "turnover": 2521699500,
+      "avg5_turnover": 2287355289,
+      "vs_avg5_pct": 10.2,
+      "progress_ratio": 1.1025,
+      "progress_pct": 10.2,
       "sectors": [
         "銅箔／CCL"
       ]
     },
     {
-      "ticker": "1519",
-      "name": "華城",
-      "turnover": 1640293768,
-      "avg5_turnover": 706435306,
-      "vs_avg5_pct": 132.2,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "重電"
-      ]
-    },
-    {
-      "ticker": "6669",
-      "name": "緯穎",
-      "turnover": 11353186485,
-      "avg5_turnover": 4939179883,
-      "vs_avg5_pct": 129.9,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "AI ODM／OEM"
-      ]
-    },
-    {
-      "ticker": "4919",
-      "name": "新唐",
-      "turnover": 1346580041,
-      "avg5_turnover": 612198191,
-      "vs_avg5_pct": 120.0,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "MCU"
-      ]
-    },
-    {
-      "ticker": "6658",
-      "name": "聯策",
-      "turnover": 104407713,
-      "avg5_turnover": 47582040,
-      "vs_avg5_pct": 119.4,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "PCB 設備"
-      ]
-    },
-    {
-      "ticker": "3706",
-      "name": "神達",
-      "turnover": 758586362,
-      "avg5_turnover": 352368351,
-      "vs_avg5_pct": 115.3,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "AI ODM／OEM"
-      ]
-    },
-    {
-      "ticker": "2485",
-      "name": "兆赫",
-      "turnover": 241733442,
-      "avg5_turnover": 112480752,
-      "vs_avg5_pct": 114.9,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "低軌衛星"
-      ]
-    },
-    {
-      "ticker": "3088",
-      "name": "艾訊",
-      "turnover": 79496945,
-      "avg5_turnover": 37913211,
-      "vs_avg5_pct": 109.7,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "ticker": "6206",
+      "name": "飛捷",
+      "turnover": 53551750,
+      "avg5_turnover": 66307608,
+      "vs_avg5_pct": -19.2,
+      "progress_ratio": 0.8076,
+      "progress_pct": -19.2,
       "sectors": [
         "工業電腦／Edge AI"
-      ]
-    },
-    {
-      "ticker": "6690",
-      "name": "安碁資訊",
-      "turnover": 1993721723,
-      "avg5_turnover": 960457875,
-      "vs_avg5_pct": 107.6,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "AI 與應用軟體／資安"
-      ]
-    },
-    {
-      "ticker": "5388",
-      "name": "中磊",
-      "turnover": 476481598,
-      "avg5_turnover": 230999491,
-      "vs_avg5_pct": 106.3,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "網通／交換器"
-      ]
-    },
-    {
-      "ticker": "2455",
-      "name": "全新",
-      "turnover": 2802838575,
-      "avg5_turnover": 1363489815,
-      "vs_avg5_pct": 105.6,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "光通訊元件／模組"
-      ]
-    },
-    {
-      "ticker": "8050",
-      "name": "廣積",
-      "turnover": 181671462,
-      "avg5_turnover": 89160854,
-      "vs_avg5_pct": 103.8,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "工業電腦／Edge AI"
-      ]
-    },
-    {
-      "ticker": "3022",
-      "name": "威強電",
-      "turnover": 360972982,
-      "avg5_turnover": 177320447,
-      "vs_avg5_pct": 103.6,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "工業電腦／Edge AI"
-      ]
-    },
-    {
-      "ticker": "8271",
-      "name": "宇瞻",
-      "turnover": 254921947,
-      "avg5_turnover": 125496289,
-      "vs_avg5_pct": 103.1,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "記憶體"
-      ]
-    },
-    {
-      "ticker": "7750",
-      "name": "新代",
-      "turnover": 2741647555,
-      "avg5_turnover": 1351944020,
-      "vs_avg5_pct": 102.8,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "機器人／自動化"
-      ]
-    },
-    {
-      "ticker": "7769",
-      "name": "鴻勁",
-      "turnover": 5126288780,
-      "avg5_turnover": 2536235804,
-      "vs_avg5_pct": 102.1,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "半導體設備"
-      ]
-    },
-    {
-      "ticker": "6196",
-      "name": "帆宣",
-      "turnover": 490099218,
-      "avg5_turnover": 251433359,
-      "vs_avg5_pct": 94.9,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "廠務工程"
-      ]
-    },
-    {
-      "ticker": "7728",
-      "name": "光焱科技",
-      "turnover": 32304071,
-      "avg5_turnover": 16616306,
-      "vs_avg5_pct": 94.4,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "光通封裝／設備／檢測"
-      ]
-    },
-    {
-      "ticker": "5340",
-      "name": "建榮",
-      "turnover": 303414360,
-      "avg5_turnover": 156725482,
-      "vs_avg5_pct": 93.6,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "玻纖布／玻纖紗"
-      ]
-    },
-    {
-      "ticker": "3661",
-      "name": "世芯-KY",
-      "turnover": 34391590830,
-      "avg5_turnover": 17912715590,
-      "vs_avg5_pct": 92.0,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "IP"
-      ]
-    },
-    {
-      "ticker": "2344",
-      "name": "華邦電",
-      "turnover": 12955466359,
-      "avg5_turnover": 6768342233,
-      "vs_avg5_pct": 91.4,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "記憶體"
-      ]
-    },
-    {
-      "ticker": "3264",
-      "name": "欣銓",
-      "turnover": 2359519794,
-      "avg5_turnover": 1238308954,
-      "vs_avg5_pct": 90.5,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "IC 封裝／測試"
-      ]
-    },
-    {
-      "ticker": "3035",
-      "name": "智原",
-      "turnover": 2608930446,
-      "avg5_turnover": 1374350084,
-      "vs_avg5_pct": 89.8,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "IP"
-      ]
-    },
-    {
-      "ticker": "3147",
-      "name": "大綜",
-      "turnover": 1268167203,
-      "avg5_turnover": 668101119,
-      "vs_avg5_pct": 89.8,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "系統整合／雲端服務"
-      ]
-    },
-    {
-      "ticker": "4540",
-      "name": "全球傳動",
-      "turnover": 222851963,
-      "avg5_turnover": 117422075,
-      "vs_avg5_pct": 89.8,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "機器人／自動化"
-      ]
-    },
-    {
-      "ticker": "8042",
-      "name": "金山電",
-      "turnover": 259990982,
-      "avg5_turnover": 137707953,
-      "vs_avg5_pct": 88.8,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "被動元件"
-      ]
-    },
-    {
-      "ticker": "2471",
-      "name": "資通",
-      "turnover": 5314985020,
-      "avg5_turnover": 2815690676,
-      "vs_avg5_pct": 88.8,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "AI 與應用軟體／資安"
-      ]
-    },
-    {
-      "ticker": "6715",
-      "name": "嘉基",
-      "turnover": 318945062,
-      "avg5_turnover": 169611656,
-      "vs_avg5_pct": 88.0,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "光纖連接／精密光學"
       ]
     },
     {
       "ticker": "3563",
       "name": "牧德",
-      "turnover": 498827009,
-      "avg5_turnover": 265527183,
-      "vs_avg5_pct": 87.9,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "turnover": 254370000,
+      "avg5_turnover": 336352842,
+      "vs_avg5_pct": -24.4,
+      "progress_ratio": 0.7563,
+      "progress_pct": -24.4,
       "sectors": [
         "半導體設備"
       ]
     },
     {
-      "ticker": "5269",
-      "name": "祥碩",
-      "turnover": 809997265,
-      "avg5_turnover": 433726461,
-      "vs_avg5_pct": 86.8,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "IC 設計"
-      ]
-    },
-    {
-      "ticker": "3029",
-      "name": "零壹",
-      "turnover": 2561920100,
-      "avg5_turnover": 1381649017,
-      "vs_avg5_pct": 85.4,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "系統整合／雲端服務"
-      ]
-    },
-    {
-      "ticker": "3576",
-      "name": "聯合再生",
-      "turnover": 147275161,
-      "avg5_turnover": 79567385,
-      "vs_avg5_pct": 85.1,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "太陽能"
-      ]
-    },
-    {
-      "ticker": "8299",
-      "name": "群聯",
-      "turnover": 7921694860,
-      "avg5_turnover": 4374174942,
-      "vs_avg5_pct": 81.1,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "記憶體"
-      ]
-    },
-    {
-      "ticker": "3131",
-      "name": "弘塑",
-      "turnover": 841185635,
-      "avg5_turnover": 491404153,
-      "vs_avg5_pct": 71.2,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "ticker": "2467",
+      "name": "志聖",
+      "turnover": 222674500,
+      "avg5_turnover": 307761146,
+      "vs_avg5_pct": -27.6,
+      "progress_ratio": 0.7235,
+      "progress_pct": -27.6,
       "sectors": [
         "半導體設備"
-      ]
-    },
-    {
-      "ticker": "3416",
-      "name": "融程電",
-      "turnover": 31716424,
-      "avg5_turnover": 18567769,
-      "vs_avg5_pct": 70.8,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "工業電腦／Edge AI"
-      ]
-    },
-    {
-      "ticker": "2376",
-      "name": "技嘉",
-      "turnover": 4417044385,
-      "avg5_turnover": 2598013509,
-      "vs_avg5_pct": 70.0,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "AI ODM／OEM"
-      ]
-    },
-    {
-      "ticker": "6672",
-      "name": "騰輝電子-KY",
-      "turnover": 3094356840,
-      "avg5_turnover": 1835580505,
-      "vs_avg5_pct": 68.6,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "銅箔／CCL"
-      ]
-    },
-    {
-      "ticker": "2382",
-      "name": "廣達",
-      "turnover": 3832918730,
-      "avg5_turnover": 2298665562,
-      "vs_avg5_pct": 66.7,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "AI ODM／OEM"
-      ]
-    },
-    {
-      "ticker": "6510",
-      "name": "精測",
-      "turnover": 2119825740,
-      "avg5_turnover": 1292202841,
-      "vs_avg5_pct": 64.0,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "探針卡／測試介面"
-      ]
-    },
-    {
-      "ticker": "3231",
-      "name": "緯創",
-      "turnover": 6305979260,
-      "avg5_turnover": 3882347141,
-      "vs_avg5_pct": 62.4,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "AI ODM／OEM"
-      ]
-    },
-    {
-      "ticker": "2327",
-      "name": "國巨",
-      "turnover": 16069309094,
-      "avg5_turnover": 9909894297,
-      "vs_avg5_pct": 62.2,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "被動元件"
-      ]
-    },
-    {
-      "ticker": "8021",
-      "name": "尖點",
-      "turnover": 1589679186,
-      "avg5_turnover": 984290982,
-      "vs_avg5_pct": 61.5,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "PCB 鑽孔耗材"
-      ]
-    },
-    {
-      "ticker": "6643",
-      "name": "M31",
-      "turnover": 218757412,
-      "avg5_turnover": 136226802,
-      "vs_avg5_pct": 60.6,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "IP"
-      ]
-    },
-    {
-      "ticker": "4772",
-      "name": "台特化",
-      "turnover": 108164485,
-      "avg5_turnover": 70099855,
-      "vs_avg5_pct": 54.3,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "半導體材料／耗材"
-      ]
-    },
-    {
-      "ticker": "6957",
-      "name": "裕慶-KY",
-      "turnover": 579345502,
-      "avg5_turnover": 375708044,
-      "vs_avg5_pct": 54.2,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "電子紙／智慧零售"
-      ]
-    },
-    {
-      "ticker": "5351",
-      "name": "鈺創",
-      "turnover": 856577625,
-      "avg5_turnover": 556629187,
-      "vs_avg5_pct": 53.9,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "記憶體"
-      ]
-    },
-    {
-      "ticker": "6173",
-      "name": "信昌電",
-      "turnover": 958290477,
-      "avg5_turnover": 623050654,
-      "vs_avg5_pct": 53.8,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "被動元件"
-      ]
-    },
-    {
-      "ticker": "3715",
-      "name": "定穎投控",
-      "turnover": 6423373448,
-      "avg5_turnover": 4229757953,
-      "vs_avg5_pct": 51.9,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "PCB"
-      ]
-    },
-    {
-      "ticker": "6285",
-      "name": "啟碁",
-      "turnover": 6503541698,
-      "avg5_turnover": 4295687974,
-      "vs_avg5_pct": 51.4,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "低軌衛星"
-      ]
-    },
-    {
-      "ticker": "8114",
-      "name": "振樺電",
-      "turnover": 45124116,
-      "avg5_turnover": 29896442,
-      "vs_avg5_pct": 50.9,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "工業電腦／Edge AI"
-      ]
-    },
-    {
-      "ticker": "3443",
-      "name": "創意",
-      "turnover": 23220731855,
-      "avg5_turnover": 15404654237,
-      "vs_avg5_pct": 50.7,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "IP"
-      ]
-    },
-    {
-      "ticker": "3583",
-      "name": "辛耘",
-      "turnover": 496275217,
-      "avg5_turnover": 329323576,
-      "vs_avg5_pct": 50.7,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "半導體設備"
-      ]
-    },
-    {
-      "ticker": "6188",
-      "name": "廣明",
-      "turnover": 84782619,
-      "avg5_turnover": 57310550,
-      "vs_avg5_pct": 47.9,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "機器人／自動化"
-      ]
-    },
-    {
-      "ticker": "6221",
-      "name": "晉泰",
-      "turnover": 890416010,
-      "avg5_turnover": 604759408,
-      "vs_avg5_pct": 47.2,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "系統整合／雲端服務"
-      ]
-    },
-    {
-      "ticker": "2492",
-      "name": "華新科",
-      "turnover": 4764837235,
-      "avg5_turnover": 3243517849,
-      "vs_avg5_pct": 46.9,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "被動元件"
-      ]
-    },
-    {
-      "ticker": "6166",
-      "name": "凌華",
-      "turnover": 461286127,
-      "avg5_turnover": 315673310,
-      "vs_avg5_pct": 46.1,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "工業電腦／Edge AI"
-      ]
-    },
-    {
-      "ticker": "6488",
-      "name": "環球晶",
-      "turnover": 4393864163,
-      "avg5_turnover": 3029150245,
-      "vs_avg5_pct": 45.1,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "矽晶圓"
-      ]
-    },
-    {
-      "ticker": "2408",
-      "name": "南亞科",
-      "turnover": 16849113765,
-      "avg5_turnover": 11639533759,
-      "vs_avg5_pct": 44.8,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "記憶體"
-      ]
-    },
-    {
-      "ticker": "2233",
-      "name": "宇隆",
-      "turnover": 69639401,
-      "avg5_turnover": 48357492,
-      "vs_avg5_pct": 44.0,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "機器人／自動化"
-      ]
-    },
-    {
-      "ticker": "6770",
-      "name": "力積電",
-      "turnover": 3555976231,
-      "avg5_turnover": 2475755898,
-      "vs_avg5_pct": 43.6,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "記憶體",
-        "成熟晶圓製程"
-      ]
-    },
-    {
-      "ticker": "1503",
-      "name": "士電",
-      "turnover": 140749670,
-      "avg5_turnover": 98972591,
-      "vs_avg5_pct": 42.2,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "重電"
-      ]
-    },
-    {
-      "ticker": "3026",
-      "name": "禾伸堂",
-      "turnover": 4059565108,
-      "avg5_turnover": 2871896127,
-      "vs_avg5_pct": 41.4,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "被動元件"
-      ]
-    },
-    {
-      "ticker": "6416",
-      "name": "瑞祺電通",
-      "turnover": 1574252538,
-      "avg5_turnover": 1119518183,
-      "vs_avg5_pct": 40.6,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "工業電腦／Edge AI"
-      ]
-    },
-    {
-      "ticker": "2395",
-      "name": "研華",
-      "turnover": 4118976088,
-      "avg5_turnover": 2940469341,
-      "vs_avg5_pct": 40.1,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "工業電腦／Edge AI"
-      ]
-    },
-    {
-      "ticker": "8074",
-      "name": "鉅橡",
-      "turnover": 18119693,
-      "avg5_turnover": 12942890,
-      "vs_avg5_pct": 40.0,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "PCB 鑽孔耗材"
-      ]
-    },
-    {
-      "ticker": "8358",
-      "name": "金居",
-      "turnover": 3504484506,
-      "avg5_turnover": 2523923044,
-      "vs_avg5_pct": 38.9,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "銅箔／CCL"
-      ]
-    },
-    {
-      "ticker": "5434",
-      "name": "崇越",
-      "turnover": 379702622,
-      "avg5_turnover": 274015586,
-      "vs_avg5_pct": 38.6,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "半導體材料／耗材"
-      ]
-    },
-    {
-      "ticker": "3138",
-      "name": "耀登",
-      "turnover": 20359198,
-      "avg5_turnover": 14741287,
-      "vs_avg5_pct": 38.1,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "低軌衛星"
-      ]
-    },
-    {
-      "ticker": "2371",
-      "name": "大同",
-      "turnover": 149116676,
-      "avg5_turnover": 109245376,
-      "vs_avg5_pct": 36.5,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "重電"
-      ]
-    },
-    {
-      "ticker": "5289",
-      "name": "宜鼎",
-      "turnover": 1215219160,
-      "avg5_turnover": 890476392,
-      "vs_avg5_pct": 36.5,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "記憶體"
-      ]
-    },
-    {
-      "ticker": "6230",
-      "name": "尼得科超眾",
-      "turnover": 1460759,
-      "avg5_turnover": 1073083,
-      "vs_avg5_pct": 36.1,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "散熱"
-      ]
-    },
-    {
-      "ticker": "3122",
-      "name": "笙泉",
-      "turnover": 566440,
-      "avg5_turnover": 416832,
-      "vs_avg5_pct": 35.9,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "MCU"
-      ]
-    },
-    {
-      "ticker": "6442",
-      "name": "光聖",
-      "turnover": 2075300969,
-      "avg5_turnover": 1528514969,
-      "vs_avg5_pct": 35.8,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "光纖連接／精密光學"
-      ]
-    },
-    {
-      "ticker": "2367",
-      "name": "燿華",
-      "turnover": 522866907,
-      "avg5_turnover": 391060148,
-      "vs_avg5_pct": 33.7,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "低軌衛星"
-      ]
-    },
-    {
-      "ticker": "3017",
-      "name": "奇鋐",
-      "turnover": 9716269230,
-      "avg5_turnover": 7270327591,
-      "vs_avg5_pct": 33.6,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "散熱"
-      ]
-    },
-    {
-      "ticker": "6834",
-      "name": "天二科技",
-      "turnover": 373596533,
-      "avg5_turnover": 280689739,
-      "vs_avg5_pct": 33.1,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "被動元件"
-      ]
-    },
-    {
-      "ticker": "3491",
-      "name": "昇達科",
-      "turnover": 4619587260,
-      "avg5_turnover": 3475520246,
-      "vs_avg5_pct": 32.9,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "低軌衛星"
-      ]
-    },
-    {
-      "ticker": "5498",
-      "name": "凱崴",
-      "turnover": 57749042,
-      "avg5_turnover": 43686302,
-      "vs_avg5_pct": 32.2,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "PCB 鑽孔耗材"
-      ]
-    },
-    {
-      "ticker": "1560",
-      "name": "中砂",
-      "turnover": 1422199950,
-      "avg5_turnover": 1082079464,
-      "vs_avg5_pct": 31.4,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "半導體材料／耗材"
-      ]
-    },
-    {
-      "ticker": "6245",
-      "name": "立端",
-      "turnover": 617326579,
-      "avg5_turnover": 470598603,
-      "vs_avg5_pct": 31.2,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "工業電腦／Edge AI"
-      ]
-    },
-    {
-      "ticker": "6282",
-      "name": "康舒",
-      "turnover": 234324482,
-      "avg5_turnover": 179349355,
-      "vs_avg5_pct": 30.7,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "800V HVDC"
-      ]
-    },
-    {
-      "ticker": "4958",
-      "name": "臻鼎-KY",
-      "turnover": 9034166261,
-      "avg5_turnover": 6964954138,
-      "vs_avg5_pct": 29.7,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "PCB",
-        "ABF"
-      ]
-    },
-    {
-      "ticker": "3558",
-      "name": "神準",
-      "turnover": 13947866,
-      "avg5_turnover": 10805398,
-      "vs_avg5_pct": 29.1,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "網通／交換器"
-      ]
-    },
-    {
-      "ticker": "4764",
-      "name": "雙鍵",
-      "turnover": 48229664,
-      "avg5_turnover": 37703875,
-      "vs_avg5_pct": 27.9,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "半導體材料／耗材"
-      ]
-    },
-    {
-      "ticker": "6223",
-      "name": "旺矽",
-      "turnover": 4844828715,
-      "avg5_turnover": 3790567222,
-      "vs_avg5_pct": 27.8,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "探針卡／測試介面"
-      ]
-    },
-    {
-      "ticker": "3675",
-      "name": "德微",
-      "turnover": 86214479,
-      "avg5_turnover": 69070339,
-      "vs_avg5_pct": 24.8,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "功率元件／導線架"
-      ]
-    },
-    {
-      "ticker": "3135",
-      "name": "凌航",
-      "turnover": 92479429,
-      "avg5_turnover": 74634576,
-      "vs_avg5_pct": 23.9,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "記憶體"
-      ]
-    },
-    {
-      "ticker": "6190",
-      "name": "萬泰科",
-      "turnover": 418272271,
-      "avg5_turnover": 338927113,
-      "vs_avg5_pct": 23.4,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "低軌衛星"
-      ]
-    },
-    {
-      "ticker": "2345",
-      "name": "智邦",
-      "turnover": 13472734835,
-      "avg5_turnover": 10997124504,
-      "vs_avg5_pct": 22.5,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "網通／交換器"
-      ]
-    },
-    {
-      "ticker": "3006",
-      "name": "晶豪科",
-      "turnover": 1793779749,
-      "avg5_turnover": 1469489100,
-      "vs_avg5_pct": 22.1,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "記憶體"
-      ]
-    },
-    {
-      "ticker": "2377",
-      "name": "微星",
-      "turnover": 558833238,
-      "avg5_turnover": 460228749,
-      "vs_avg5_pct": 21.4,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "AI ODM／OEM"
-      ]
-    },
-    {
-      "ticker": "3167",
-      "name": "大量",
-      "turnover": 2933113708,
-      "avg5_turnover": 2426818171,
-      "vs_avg5_pct": 20.9,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "PCB 設備"
-      ]
-    },
-    {
-      "ticker": "7734",
-      "name": "印能科技",
-      "turnover": 443416705,
-      "avg5_turnover": 367428856,
-      "vs_avg5_pct": 20.7,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "半導體設備"
-      ]
-    },
-    {
-      "ticker": "4960",
-      "name": "誠美材",
-      "turnover": 89694630,
-      "avg5_turnover": 74370961,
-      "vs_avg5_pct": 20.6,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "電子紙／智慧零售"
-      ]
-    },
-    {
-      "ticker": "2375",
-      "name": "凱美",
-      "turnover": 89115708,
-      "avg5_turnover": 73924827,
-      "vs_avg5_pct": 20.5,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "被動元件"
-      ]
-    },
-    {
-      "ticker": "3481",
-      "name": "群創",
-      "turnover": 3085673492,
-      "avg5_turnover": 2565882051,
-      "vs_avg5_pct": 20.3,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "TGV／Glass"
-      ]
-    },
-    {
-      "ticker": "3665",
-      "name": "貿聯-KY",
-      "turnover": 3937217700,
-      "avg5_turnover": 3287220581,
-      "vs_avg5_pct": 19.8,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "連接線材"
-      ]
-    },
-    {
-      "ticker": "2383",
-      "name": "台光電",
-      "turnover": 17061190480,
-      "avg5_turnover": 14310254115,
-      "vs_avg5_pct": 19.2,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "銅箔／CCL"
       ]
     },
     {
       "ticker": "2049",
       "name": "上銀",
-      "turnover": 2000490991,
-      "avg5_turnover": 1678011578,
-      "vs_avg5_pct": 19.2,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "turnover": 977676000,
+      "avg5_turnover": 1443714656,
+      "vs_avg5_pct": -32.3,
+      "progress_ratio": 0.6772,
+      "progress_pct": -32.3,
       "sectors": [
         "機器人／自動化"
       ]
     },
     {
-      "ticker": "2409",
-      "name": "友達",
-      "turnover": 3029220910,
-      "avg5_turnover": 2551766061,
-      "vs_avg5_pct": 18.7,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "ticker": "6533",
+      "name": "晶心科",
+      "turnover": 225598500,
+      "avg5_turnover": 354602553,
+      "vs_avg5_pct": -36.4,
+      "progress_ratio": 0.6362,
+      "progress_pct": -36.4,
       "sectors": [
-        "TGV／Glass"
-      ]
-    },
-    {
-      "ticker": "8039",
-      "name": "台虹",
-      "turnover": 1029100559,
-      "avg5_turnover": 867316674,
-      "vs_avg5_pct": 18.7,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "PTFE材料"
-      ]
-    },
-    {
-      "ticker": "6861",
-      "name": "睿生光電",
-      "turnover": 34289044,
-      "avg5_turnover": 29183659,
-      "vs_avg5_pct": 17.5,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "TGV／Glass"
+        "IP"
       ]
     },
     {
       "ticker": "4906",
       "name": "正文",
-      "turnover": 127484586,
-      "avg5_turnover": 109089513,
-      "vs_avg5_pct": 16.9,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "turnover": 63410850,
+      "avg5_turnover": 103702955,
+      "vs_avg5_pct": -38.9,
+      "progress_ratio": 0.6115,
+      "progress_pct": -38.9,
       "sectors": [
         "網通／交換器"
       ]
     },
     {
-      "ticker": "6449",
-      "name": "鈺邦",
-      "turnover": 53407232,
-      "avg5_turnover": 45722401,
-      "vs_avg5_pct": 16.8,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "ticker": "8155",
+      "name": "博智",
+      "turnover": 48552000,
+      "avg5_turnover": 80565730,
+      "vs_avg5_pct": -39.7,
+      "progress_ratio": 0.6026,
+      "progress_pct": -39.7,
       "sectors": [
-        "被動元件"
+        "PCB"
       ]
     },
     {
-      "ticker": "6290",
-      "name": "良維",
-      "turnover": 479531755,
-      "avg5_turnover": 416509126,
-      "vs_avg5_pct": 15.1,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "ticker": "8996",
+      "name": "高力",
+      "turnover": 1542035000,
+      "avg5_turnover": 2929210639,
+      "vs_avg5_pct": -47.4,
+      "progress_ratio": 0.5264,
+      "progress_pct": -47.4,
       "sectors": [
-        "連接線材"
+        "散熱"
       ]
     },
     {
-      "ticker": "1590",
-      "name": "亞德客-KY",
-      "turnover": 749167601,
-      "avg5_turnover": 652033098,
-      "vs_avg5_pct": 14.9,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "ticker": "6166",
+      "name": "凌華",
+      "turnover": 189378000,
+      "avg5_turnover": 365465400,
+      "vs_avg5_pct": -48.2,
+      "progress_ratio": 0.5182,
+      "progress_pct": -48.2,
+      "sectors": [
+        "工業電腦／Edge AI"
+      ]
+    },
+    {
+      "ticker": "2464",
+      "name": "盟立",
+      "turnover": 1433960500,
+      "avg5_turnover": 2816766385,
+      "vs_avg5_pct": -49.1,
+      "progress_ratio": 0.5091,
+      "progress_pct": -49.1,
       "sectors": [
         "機器人／自動化"
       ]
     },
     {
-      "ticker": "6438",
-      "name": "迅得",
-      "turnover": 37095589,
-      "avg5_turnover": 32762075,
-      "vs_avg5_pct": 13.2,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "PCB 設備"
-      ]
-    },
-    {
-      "ticker": "6234",
-      "name": "高僑",
-      "turnover": 90671508,
-      "avg5_turnover": 80099708,
-      "vs_avg5_pct": 13.2,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "PCB 鑽孔耗材"
-      ]
-    },
-    {
-      "ticker": "5274",
-      "name": "信驊",
-      "turnover": 5107107270,
-      "avg5_turnover": 4535891940,
-      "vs_avg5_pct": 12.6,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "IC 設計"
-      ]
-    },
-    {
-      "ticker": "6925",
-      "name": "意藍",
-      "turnover": 729737896,
-      "avg5_turnover": 650126421,
-      "vs_avg5_pct": 12.2,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "AI 與應用軟體／資安"
-      ]
-    },
-    {
-      "ticker": "2303",
-      "name": "聯電",
-      "turnover": 6786374653,
-      "avg5_turnover": 6062736738,
-      "vs_avg5_pct": 11.9,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "成熟晶圓製程"
-      ]
-    },
-    {
-      "ticker": "2484",
-      "name": "希華",
-      "turnover": 191963388,
-      "avg5_turnover": 171629737,
-      "vs_avg5_pct": 11.8,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "石英元件"
-      ]
-    },
-    {
-      "ticker": "6443",
-      "name": "元晶",
-      "turnover": 186500687,
-      "avg5_turnover": 167201009,
-      "vs_avg5_pct": 11.5,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "太陽能"
-      ]
-    },
-    {
       "ticker": "2451",
       "name": "創見",
-      "turnover": 689096180,
-      "avg5_turnover": 619300764,
-      "vs_avg5_pct": 11.3,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "turnover": 355018750,
+      "avg5_turnover": 704536105,
+      "vs_avg5_pct": -49.6,
+      "progress_ratio": 0.5039,
+      "progress_pct": -49.6,
       "sectors": [
         "記憶體"
       ]
     },
     {
-      "ticker": "3037",
-      "name": "欣興",
-      "turnover": 18499500131,
-      "avg5_turnover": 16678964674,
-      "vs_avg5_pct": 10.9,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "ABF"
-      ]
-    },
-    {
-      "ticker": "3357",
-      "name": "臺慶科",
-      "turnover": 74279186,
-      "avg5_turnover": 67013915,
-      "vs_avg5_pct": 10.8,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "被動元件"
-      ]
-    },
-    {
-      "ticker": "6147",
-      "name": "頎邦",
-      "turnover": 2544128817,
-      "avg5_turnover": 2297471097,
-      "vs_avg5_pct": 10.7,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "IC 封裝／測試"
-      ]
-    },
-    {
-      "ticker": "2368",
-      "name": "金像電",
-      "turnover": 10689106687,
-      "avg5_turnover": 9658530968,
-      "vs_avg5_pct": 10.7,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "PCB"
-      ]
-    },
-    {
-      "ticker": "6706",
-      "name": "惠特",
-      "turnover": 89245945,
-      "avg5_turnover": 80691337,
-      "vs_avg5_pct": 10.6,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "光通封裝／設備／檢測"
-      ]
-    },
-    {
-      "ticker": "2454",
-      "name": "聯發科",
-      "turnover": 36143677090,
-      "avg5_turnover": 32679323222,
-      "vs_avg5_pct": 10.6,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "IP"
-      ]
-    },
-    {
-      "ticker": "6781",
-      "name": "AES-KY",
-      "turnover": 270358317,
-      "avg5_turnover": 245090391,
-      "vs_avg5_pct": 10.3,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "800V HVDC"
-      ]
-    },
-    {
-      "ticker": "3691",
-      "name": "碩禾",
-      "turnover": 272569840,
-      "avg5_turnover": 248897143,
-      "vs_avg5_pct": 9.5,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "太陽能"
-      ]
-    },
-    {
-      "ticker": "3324",
-      "name": "雙鴻",
-      "turnover": 3917467732,
-      "avg5_turnover": 3580524848,
-      "vs_avg5_pct": 9.4,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "散熱"
-      ]
-    },
-    {
-      "ticker": "8182",
-      "name": "加高",
-      "turnover": 7497033,
-      "avg5_turnover": 6875571,
-      "vs_avg5_pct": 9.0,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "石英元件"
-      ]
-    },
-    {
-      "ticker": "4967",
-      "name": "十銓",
-      "turnover": 456351639,
-      "avg5_turnover": 418906038,
-      "vs_avg5_pct": 8.9,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "記憶體"
-      ]
-    },
-    {
-      "ticker": "3450",
-      "name": "聯鈞",
-      "turnover": 801251361,
-      "avg5_turnover": 737092392,
-      "vs_avg5_pct": 8.7,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "光通訊元件／模組"
-      ]
-    },
-    {
-      "ticker": "2301",
-      "name": "光寶科",
-      "turnover": 2421451147,
-      "avg5_turnover": 2244493187,
-      "vs_avg5_pct": 7.9,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "800V HVDC"
-      ]
-    },
-    {
-      "ticker": "5234",
-      "name": "達興材料",
-      "turnover": 48165422,
-      "avg5_turnover": 44672496,
-      "vs_avg5_pct": 7.8,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "半導體材料／耗材"
-      ]
-    },
-    {
-      "ticker": "6435",
-      "name": "大中",
-      "turnover": 29033292,
-      "avg5_turnover": 26962636,
-      "vs_avg5_pct": 7.7,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "功率元件／導線架"
-      ]
-    },
-    {
-      "ticker": "2449",
-      "name": "京元電子",
-      "turnover": 3017405242,
-      "avg5_turnover": 2805375147,
-      "vs_avg5_pct": 7.6,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "IC 封裝／測試"
-      ]
-    },
-    {
-      "ticker": "3653",
-      "name": "健策",
-      "turnover": 10870488035,
-      "avg5_turnover": 10111644218,
-      "vs_avg5_pct": 7.5,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "散熱"
-      ]
-    },
-    {
-      "ticker": "1514",
-      "name": "亞力",
-      "turnover": 49297014,
-      "avg5_turnover": 45857954,
-      "vs_avg5_pct": 7.5,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "重電"
-      ]
-    },
-    {
-      "ticker": "6805",
-      "name": "富世達",
-      "turnover": 2556090030,
-      "avg5_turnover": 2378213303,
-      "vs_avg5_pct": 7.5,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "散熱"
-      ]
-    },
-    {
-      "ticker": "6683",
-      "name": "雍智科技",
-      "turnover": 347521345,
-      "avg5_turnover": 324088727,
-      "vs_avg5_pct": 7.2,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "探針卡／測試介面"
-      ]
-    },
-    {
-      "ticker": "3030",
-      "name": "德律",
-      "turnover": 151219949,
-      "avg5_turnover": 141549983,
-      "vs_avg5_pct": 6.8,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "半導體設備"
-      ]
-    },
-    {
-      "ticker": "3711",
-      "name": "日月光投控",
-      "turnover": 9754326868,
-      "avg5_turnover": 9151500949,
-      "vs_avg5_pct": 6.6,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "IC 封裝／測試"
-      ]
-    },
-    {
-      "ticker": "1727",
-      "name": "中華化",
-      "turnover": 47463989,
-      "avg5_turnover": 44596097,
-      "vs_avg5_pct": 6.4,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "半導體材料／耗材"
-      ]
-    },
-    {
-      "ticker": "6197",
-      "name": "佳必琪",
-      "turnover": 148362371,
-      "avg5_turnover": 139688355,
-      "vs_avg5_pct": 6.2,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "連接線材"
-      ]
-    },
-    {
-      "ticker": "2324",
-      "name": "仁寶",
-      "turnover": 545460685,
-      "avg5_turnover": 515410376,
-      "vs_avg5_pct": 5.8,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "AI ODM／OEM"
-      ]
-    },
-    {
-      "ticker": "4971",
-      "name": "IET-KY",
-      "turnover": 212693830,
-      "avg5_turnover": 201603163,
-      "vs_avg5_pct": 5.5,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "光通訊元件／模組"
-      ]
-    },
-    {
-      "ticker": "4966",
-      "name": "譜瑞-KY",
-      "turnover": 112066278,
-      "avg5_turnover": 106369107,
-      "vs_avg5_pct": 5.4,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "IC 設計"
-      ]
-    },
-    {
-      "ticker": "3008",
-      "name": "大立光",
-      "turnover": 5489523020,
-      "avg5_turnover": 5224418958,
-      "vs_avg5_pct": 5.1,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "光纖連接／精密光學"
-      ]
-    },
-    {
-      "ticker": "2472",
-      "name": "立隆電",
-      "turnover": 132829357,
-      "avg5_turnover": 126709450,
-      "vs_avg5_pct": 4.8,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "被動元件"
-      ]
-    },
-    {
-      "ticker": "8064",
-      "name": "東捷",
-      "turnover": 85937950,
-      "avg5_turnover": 82024652,
-      "vs_avg5_pct": 4.8,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "TGV／Glass"
-      ]
-    },
-    {
-      "ticker": "2379",
-      "name": "瑞昱",
-      "turnover": 3346978684,
-      "avg5_turnover": 3195666781,
-      "vs_avg5_pct": 4.7,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "IC 設計"
-      ]
-    },
-    {
-      "ticker": "2337",
-      "name": "旺宏",
-      "turnover": 2076168506,
-      "avg5_turnover": 1995916584,
-      "vs_avg5_pct": 4.0,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "記憶體"
-      ]
-    },
-    {
-      "ticker": "6830",
-      "name": "汎銓",
-      "turnover": 255447963,
-      "avg5_turnover": 245905910,
-      "vs_avg5_pct": 3.9,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "光通封裝／設備／檢測",
-        "半導體測試／驗證／量測"
-      ]
-    },
-    {
-      "ticker": "3013",
-      "name": "晟銘電",
-      "turnover": 48139580,
-      "avg5_turnover": 46382908,
-      "vs_avg5_pct": 3.8,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "AI 伺服器機構／機殼"
-      ]
-    },
-    {
-      "ticker": "4931",
-      "name": "新盛力",
-      "turnover": 213842387,
-      "avg5_turnover": 206691297,
-      "vs_avg5_pct": 3.5,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "800V HVDC"
-      ]
-    },
-    {
-      "ticker": "4903",
-      "name": "聯光通",
-      "turnover": 145561194,
-      "avg5_turnover": 141159669,
-      "vs_avg5_pct": 3.1,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "光纖連接／精密光學"
-      ]
-    },
-    {
-      "ticker": "2486",
-      "name": "一詮",
-      "turnover": 296451399,
-      "avg5_turnover": 288098056,
-      "vs_avg5_pct": 2.9,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "散熱"
-      ]
-    },
-    {
-      "ticker": "3090",
-      "name": "日電貿",
-      "turnover": 262830096,
-      "avg5_turnover": 256395538,
-      "vs_avg5_pct": 2.5,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "被動元件"
-      ]
-    },
-    {
-      "ticker": "6831",
-      "name": "邁科",
-      "turnover": 61601450,
-      "avg5_turnover": 60225573,
-      "vs_avg5_pct": 2.3,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "散熱"
-      ]
-    },
-    {
-      "ticker": "7828",
-      "name": "創新服務",
-      "turnover": 217293065,
-      "avg5_turnover": 213136738,
-      "vs_avg5_pct": 2.0,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "探針卡／測試介面"
-      ]
-    },
-    {
-      "ticker": "3189",
-      "name": "景碩",
-      "turnover": 11611350948,
-      "avg5_turnover": 11407810269,
-      "vs_avg5_pct": 1.8,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "ABF"
-      ]
-    },
-    {
-      "ticker": "3532",
-      "name": "台勝科",
-      "turnover": 481638650,
-      "avg5_turnover": 473400394,
-      "vs_avg5_pct": 1.7,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "矽晶圓"
-      ]
-    },
-    {
-      "ticker": "2059",
-      "name": "川湖",
-      "turnover": 3428532345,
-      "avg5_turnover": 3383011125,
-      "vs_avg5_pct": 1.3,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "AI 伺服器機構／機殼"
-      ]
-    },
-    {
-      "ticker": "4977",
-      "name": "眾達-KY",
-      "turnover": 367576951,
-      "avg5_turnover": 364283002,
-      "vs_avg5_pct": 0.9,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "光通訊元件／模組"
-      ]
-    },
-    {
-      "ticker": "8255",
-      "name": "朋程",
-      "turnover": 12920618,
-      "avg5_turnover": 12808526,
-      "vs_avg5_pct": 0.9,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "功率元件／導線架"
-      ]
-    },
-    {
-      "ticker": "3624",
-      "name": "光頡",
-      "turnover": 332760515,
-      "avg5_turnover": 331199953,
-      "vs_avg5_pct": 0.5,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "被動元件"
-      ]
-    },
-    {
-      "ticker": "4916",
-      "name": "事欣科",
-      "turnover": 3298692984,
-      "avg5_turnover": 3288530530,
-      "vs_avg5_pct": 0.3,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "ticker": "6285",
+      "name": "啟碁",
+      "turnover": 2358150000,
+      "avg5_turnover": 5021182886,
+      "vs_avg5_pct": -53.0,
+      "progress_ratio": 0.4696,
+      "progress_pct": -53.0,
       "sectors": [
         "低軌衛星"
       ]
     },
     {
-      "ticker": "6207",
-      "name": "雷科",
-      "turnover": 92320692,
-      "avg5_turnover": 92183490,
-      "vs_avg5_pct": 0.1,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "ticker": "2233",
+      "name": "宇隆",
+      "turnover": 24243750,
+      "avg5_turnover": 51663650,
+      "vs_avg5_pct": -53.1,
+      "progress_ratio": 0.4693,
+      "progress_pct": -53.1,
       "sectors": [
-        "TGV／Glass"
+        "機器人／自動化"
       ]
     },
     {
-      "ticker": "2481",
-      "name": "強茂",
-      "turnover": 397536915,
-      "avg5_turnover": 397875010,
-      "vs_avg5_pct": -0.1,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "功率元件／導線架"
-      ]
-    },
-    {
-      "ticker": "6271",
-      "name": "同欣電",
-      "turnover": 721635550,
-      "avg5_turnover": 722969918,
-      "vs_avg5_pct": -0.2,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "IC 封裝／測試"
-      ]
-    },
-    {
-      "ticker": "6719",
-      "name": "力智",
-      "turnover": 53091394,
-      "avg5_turnover": 53588137,
-      "vs_avg5_pct": -0.9,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "電源管理／馬達驅動 IC"
-      ]
-    },
-    {
-      "ticker": "6695",
-      "name": "芯鼎",
-      "turnover": 9206506,
-      "avg5_turnover": 9309308,
-      "vs_avg5_pct": -1.1,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "IP"
-      ]
-    },
-    {
-      "ticker": "4908",
-      "name": "前鼎",
-      "turnover": 93324862,
-      "avg5_turnover": 94788403,
-      "vs_avg5_pct": -1.5,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "光通訊元件／模組"
-      ]
-    },
-    {
-      "ticker": "6789",
-      "name": "采鈺",
-      "turnover": 217349079,
-      "avg5_turnover": 221077501,
-      "vs_avg5_pct": -1.7,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "光纖連接／精密光學"
-      ]
-    },
-    {
-      "ticker": "6944",
-      "name": "兆聯實業",
-      "turnover": 165533086,
-      "avg5_turnover": 168710769,
-      "vs_avg5_pct": -1.9,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "廠務工程"
-      ]
-    },
-    {
-      "ticker": "6414",
-      "name": "樺漢",
-      "turnover": 212308144,
-      "avg5_turnover": 216445701,
-      "vs_avg5_pct": -1.9,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "工業電腦／Edge AI"
-      ]
-    },
-    {
-      "ticker": "2468",
-      "name": "華經",
-      "turnover": 4323497738,
-      "avg5_turnover": 4445796476,
-      "vs_avg5_pct": -2.8,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "系統整合／雲端服務"
-      ]
-    },
-    {
-      "ticker": "8150",
-      "name": "南茂",
-      "turnover": 565535876,
-      "avg5_turnover": 581842510,
-      "vs_avg5_pct": -2.8,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "IC 封裝／測試"
-      ]
-    },
-    {
-      "ticker": "3413",
-      "name": "京鼎",
-      "turnover": 100456008,
-      "avg5_turnover": 103372955,
-      "vs_avg5_pct": -2.8,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "半導體設備"
-      ]
-    },
-    {
-      "ticker": "6269",
-      "name": "台郡",
-      "turnover": 238311559,
-      "avg5_turnover": 246826869,
-      "vs_avg5_pct": -3.4,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "PTFE材料"
-      ]
-    },
-    {
-      "ticker": "3234",
-      "name": "光環",
-      "turnover": 250836564,
-      "avg5_turnover": 261598395,
-      "vs_avg5_pct": -4.1,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "光通訊元件／模組"
-      ]
-    },
-    {
-      "ticker": "8081",
-      "name": "致新",
-      "turnover": 48382671,
-      "avg5_turnover": 50596662,
-      "vs_avg5_pct": -4.4,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "電源管理／馬達驅動 IC"
-      ]
-    },
-    {
-      "ticker": "2478",
-      "name": "大毅",
-      "turnover": 80784506,
-      "avg5_turnover": 84538442,
-      "vs_avg5_pct": -4.4,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "ticker": "6834",
+      "name": "天二科技",
+      "turnover": 115728750,
+      "avg5_turnover": 251026663,
+      "vs_avg5_pct": -53.9,
+      "progress_ratio": 0.461,
+      "progress_pct": -53.9,
       "sectors": [
         "被動元件"
       ]
     },
     {
-      "ticker": "6664",
-      "name": "群翊",
-      "turnover": 39789706,
-      "avg5_turnover": 41734234,
-      "vs_avg5_pct": -4.7,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "ticker": "2485",
+      "name": "兆赫",
+      "turnover": 69136700,
+      "avg5_turnover": 150655921,
+      "vs_avg5_pct": -54.1,
+      "progress_ratio": 0.4589,
+      "progress_pct": -54.1,
       "sectors": [
-        "TGV／Glass"
+        "低軌衛星"
       ]
     },
     {
-      "ticker": "6525",
-      "name": "捷敏-KY",
-      "turnover": 22889874,
-      "avg5_turnover": 24096958,
-      "vs_avg5_pct": -5.0,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "IC 封裝／測試"
-      ]
-    },
-    {
-      "ticker": "2330",
-      "name": "台積電",
-      "turnover": 66838407655,
-      "avg5_turnover": 70901901288,
-      "vs_avg5_pct": -5.7,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "晶圓代工（台積電）"
-      ]
-    },
-    {
-      "ticker": "5439",
-      "name": "高技",
-      "turnover": 126845870,
-      "avg5_turnover": 134649802,
-      "vs_avg5_pct": -5.8,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "PCB"
-      ]
-    },
-    {
-      "ticker": "6477",
-      "name": "安集",
-      "turnover": 25867741,
-      "avg5_turnover": 27463902,
-      "vs_avg5_pct": -5.8,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "太陽能"
-      ]
-    },
-    {
-      "ticker": "8261",
-      "name": "富鼎",
-      "turnover": 84217459,
-      "avg5_turnover": 89471044,
-      "vs_avg5_pct": -5.9,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "功率元件／導線架"
-      ]
-    },
-    {
-      "ticker": "8234",
-      "name": "新漢",
-      "turnover": 386944490,
-      "avg5_turnover": 411180639,
-      "vs_avg5_pct": -5.9,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "ticker": "3022",
+      "name": "威強電",
+      "turnover": 100586300,
+      "avg5_turnover": 222331916,
+      "vs_avg5_pct": -54.8,
+      "progress_ratio": 0.4524,
+      "progress_pct": -54.8,
       "sectors": [
         "工業電腦／Edge AI"
       ]
     },
     {
-      "ticker": "5425",
-      "name": "台半",
-      "turnover": 103691648,
-      "avg5_turnover": 110868322,
-      "vs_avg5_pct": -6.5,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "ticker": "2492",
+      "name": "華新科",
+      "turnover": 1489566750,
+      "avg5_turnover": 3319726264,
+      "vs_avg5_pct": -55.1,
+      "progress_ratio": 0.4487,
+      "progress_pct": -55.1,
       "sectors": [
-        "功率元件／導線架"
+        "被動元件"
       ]
     },
     {
-      "ticker": "5309",
-      "name": "系統電",
-      "turnover": 106545435,
-      "avg5_turnover": 115079817,
-      "vs_avg5_pct": -7.4,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "800V HVDC"
-      ]
-    },
-    {
-      "ticker": "6244",
-      "name": "茂迪",
-      "turnover": 26876600,
-      "avg5_turnover": 29067930,
-      "vs_avg5_pct": -7.5,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "太陽能"
-      ]
-    },
-    {
-      "ticker": "1303",
-      "name": "南亞",
-      "turnover": 15382544946,
-      "avg5_turnover": 16720992809,
-      "vs_avg5_pct": -8.0,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "銅箔／CCL"
-      ]
-    },
-    {
-      "ticker": "2421",
-      "name": "建準",
-      "turnover": 97266650,
-      "avg5_turnover": 105761311,
-      "vs_avg5_pct": -8.0,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "散熱"
-      ]
-    },
-    {
-      "ticker": "6202",
-      "name": "盛群",
-      "turnover": 18205922,
-      "avg5_turnover": 19850112,
-      "vs_avg5_pct": -8.3,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "MCU"
-      ]
-    },
-    {
-      "ticker": "7772",
-      "name": "耀穎",
-      "turnover": 4859519,
-      "avg5_turnover": 5324617,
-      "vs_avg5_pct": -8.7,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "光纖連接／精密光學"
-      ]
-    },
-    {
-      "ticker": "4989",
-      "name": "榮科",
-      "turnover": 86659087,
-      "avg5_turnover": 95707835,
-      "vs_avg5_pct": -9.5,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "銅箔／CCL"
-      ]
-    },
-    {
-      "ticker": "8103",
-      "name": "瀚荃",
-      "turnover": 49158689,
-      "avg5_turnover": 54531231,
-      "vs_avg5_pct": -9.9,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "連接線材"
-      ]
-    },
-    {
-      "ticker": "6117",
-      "name": "迎廣",
-      "turnover": 11113706,
-      "avg5_turnover": 12361224,
-      "vs_avg5_pct": -10.1,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "AI 伺服器機構／機殼"
-      ]
-    },
-    {
-      "ticker": "6515",
-      "name": "穎崴",
-      "turnover": 1412005455,
-      "avg5_turnover": 1572255316,
-      "vs_avg5_pct": -10.2,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "探針卡／測試介面"
-      ]
-    },
-    {
-      "ticker": "1513",
-      "name": "中興電",
-      "turnover": 152737952,
-      "avg5_turnover": 170824544,
-      "vs_avg5_pct": -10.6,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "ticker": "1519",
+      "name": "華城",
+      "turnover": 427582500,
+      "avg5_turnover": 968484640,
+      "vs_avg5_pct": -55.9,
+      "progress_ratio": 0.4415,
+      "progress_pct": -55.9,
       "sectors": [
         "重電"
       ]
     },
     {
-      "ticker": "6530",
-      "name": "創威",
-      "turnover": 11739989,
-      "avg5_turnover": 13248903,
-      "vs_avg5_pct": -11.4,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "ticker": "8234",
+      "name": "新漢",
+      "turnover": 172964050,
+      "avg5_turnover": 394800461,
+      "vs_avg5_pct": -56.2,
+      "progress_ratio": 0.4381,
+      "progress_pct": -56.2,
       "sectors": [
-        "光通訊元件／模組"
+        "工業電腦／Edge AI"
       ]
     },
     {
-      "ticker": "6933",
-      "name": "AMAX-KY",
-      "turnover": 210487034,
-      "avg5_turnover": 238048383,
-      "vs_avg5_pct": -11.6,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "AI ODM／OEM"
-      ]
-    },
-    {
-      "ticker": "3228",
-      "name": "金麗科",
-      "turnover": 14579177,
-      "avg5_turnover": 16572099,
-      "vs_avg5_pct": -12.0,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "IP"
-      ]
-    },
-    {
-      "ticker": "3265",
-      "name": "台星科",
-      "turnover": 89113311,
-      "avg5_turnover": 101824242,
-      "vs_avg5_pct": -12.5,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "IC 封裝／測試"
-      ]
-    },
-    {
-      "ticker": "2308",
-      "name": "台達電",
-      "turnover": 13002418545,
-      "avg5_turnover": 14860740764,
-      "vs_avg5_pct": -12.5,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "散熱",
-        "800V HVDC"
-      ]
-    },
-    {
-      "ticker": "6139",
-      "name": "亞翔",
-      "turnover": 606200632,
-      "avg5_turnover": 693014410,
-      "vs_avg5_pct": -12.5,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "廠務工程"
-      ]
-    },
-    {
-      "ticker": "7765",
-      "name": "中華資安",
-      "turnover": 7639293828,
-      "avg5_turnover": 8773875723,
-      "vs_avg5_pct": -12.9,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "AI 與應用軟體／資安"
-      ]
-    },
-    {
-      "ticker": "8099",
-      "name": "大世科",
-      "turnover": 584069938,
-      "avg5_turnover": 671511408,
-      "vs_avg5_pct": -13.0,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "系統整合／雲端服務"
-      ]
-    },
-    {
-      "ticker": "6415",
-      "name": "矽力*-KY",
-      "turnover": 730869761,
-      "avg5_turnover": 841791361,
-      "vs_avg5_pct": -13.2,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "電源管理／馬達驅動 IC"
-      ]
-    },
-    {
-      "ticker": "2316",
-      "name": "楠梓電",
-      "turnover": 501599272,
-      "avg5_turnover": 581657243,
-      "vs_avg5_pct": -13.8,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "PCB"
-      ]
-    },
-    {
-      "ticker": "4938",
-      "name": "和碩",
-      "turnover": 402793305,
-      "avg5_turnover": 467348304,
-      "vs_avg5_pct": -13.8,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "AI ODM／OEM"
-      ]
-    },
-    {
-      "ticker": "5285",
-      "name": "界霖",
-      "turnover": 17493708,
-      "avg5_turnover": 20346669,
-      "vs_avg5_pct": -14.0,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "功率元件／導線架"
-      ]
-    },
-    {
-      "ticker": "3533",
-      "name": "嘉澤",
-      "turnover": 1370773220,
-      "avg5_turnover": 1615996852,
-      "vs_avg5_pct": -15.2,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "連接線材"
-      ]
-    },
-    {
-      "ticker": "3529",
-      "name": "力旺",
-      "turnover": 3013959900,
-      "avg5_turnover": 3554733786,
-      "vs_avg5_pct": -15.2,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "IP"
-      ]
-    },
-    {
-      "ticker": "3580",
-      "name": "友威科",
-      "turnover": 27372042,
-      "avg5_turnover": 32350507,
-      "vs_avg5_pct": -15.4,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "半導體設備"
-      ]
-    },
-    {
-      "ticker": "3402",
-      "name": "漢科",
-      "turnover": 16140962,
-      "avg5_turnover": 19088001,
-      "vs_avg5_pct": -15.4,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "廠務工程"
-      ]
-    },
-    {
-      "ticker": "3455",
-      "name": "由田",
-      "turnover": 76988323,
-      "avg5_turnover": 92154050,
-      "vs_avg5_pct": -16.5,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "半導體設備"
-      ]
-    },
-    {
-      "ticker": "6182",
-      "name": "合晶",
-      "turnover": 656092675,
-      "avg5_turnover": 789965029,
-      "vs_avg5_pct": -16.9,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "矽晶圓"
-      ]
-    },
-    {
-      "ticker": "7856",
-      "name": "漢測",
-      "turnover": 597817515,
-      "avg5_turnover": 723158609,
-      "vs_avg5_pct": -17.3,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "探針卡／測試介面"
-      ]
-    },
-    {
-      "ticker": "6187",
-      "name": "萬潤",
-      "turnover": 1220572027,
-      "avg5_turnover": 1477133712,
-      "vs_avg5_pct": -17.4,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "光通封裝／設備／檢測",
-        "半導體設備"
-      ]
-    },
-    {
-      "ticker": "6811",
-      "name": "宏碁資訊",
-      "turnover": 577894833,
-      "avg5_turnover": 702828752,
-      "vs_avg5_pct": -17.8,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "系統整合／雲端服務"
-      ]
-    },
-    {
-      "ticker": "3042",
-      "name": "晶技",
-      "turnover": 250879275,
-      "avg5_turnover": 305977481,
-      "vs_avg5_pct": -18.0,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "石英元件"
-      ]
-    },
-    {
-      "ticker": "3693",
-      "name": "營邦",
-      "turnover": 303238517,
-      "avg5_turnover": 372220949,
-      "vs_avg5_pct": -18.5,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "AI 伺服器機構／機殼"
-      ]
-    },
-    {
-      "ticker": "2317",
-      "name": "鴻海",
-      "turnover": 5503018337,
-      "avg5_turnover": 6761381161,
-      "vs_avg5_pct": -18.6,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "AI ODM／OEM"
-      ]
-    },
-    {
-      "ticker": "6138",
-      "name": "茂達",
-      "turnover": 34705780,
-      "avg5_turnover": 42936648,
-      "vs_avg5_pct": -19.2,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "電源管理／馬達驅動 IC"
-      ]
-    },
-    {
-      "ticker": "8272",
-      "name": "全景軟體",
-      "turnover": 238518121,
-      "avg5_turnover": 298186735,
-      "vs_avg5_pct": -20.0,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "AI 與應用軟體／資安"
-      ]
-    },
-    {
-      "ticker": "5471",
-      "name": "松翰",
-      "turnover": 8281163,
-      "avg5_turnover": 10388750,
-      "vs_avg5_pct": -20.3,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "MCU"
-      ]
-    },
-    {
-      "ticker": "3081",
-      "name": "聯亞",
-      "turnover": 4658615940,
-      "avg5_turnover": 5858944755,
-      "vs_avg5_pct": -20.5,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "光通訊元件／模組"
-      ]
-    },
-    {
-      "ticker": "8210",
-      "name": "勤誠",
-      "turnover": 239090903,
-      "avg5_turnover": 301190853,
-      "vs_avg5_pct": -20.6,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "AI 伺服器機構／機殼"
-      ]
-    },
-    {
-      "ticker": "4749",
-      "name": "新應材",
-      "turnover": 235973769,
-      "avg5_turnover": 298682760,
-      "vs_avg5_pct": -21.0,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "半導體材料／耗材"
-      ]
-    },
-    {
-      "ticker": "7711",
-      "name": "永擎",
-      "turnover": 250414304,
-      "avg5_turnover": 317547264,
-      "vs_avg5_pct": -21.1,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "AI ODM／OEM"
-      ]
-    },
-    {
-      "ticker": "3680",
-      "name": "家登",
-      "turnover": 236257406,
-      "avg5_turnover": 301052453,
-      "vs_avg5_pct": -21.5,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "半導體材料／耗材"
-      ]
-    },
-    {
-      "ticker": "2618",
-      "name": "長榮航",
-      "turnover": 1973908553,
-      "avg5_turnover": 2515553864,
-      "vs_avg5_pct": -21.5,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "航空"
-      ]
-    },
-    {
-      "ticker": "2357",
-      "name": "華碩",
-      "turnover": 1676922200,
-      "avg5_turnover": 2139208764,
-      "vs_avg5_pct": -21.6,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "AI ODM／OEM"
-      ]
-    },
-    {
-      "ticker": "3016",
-      "name": "嘉晶",
-      "turnover": 157122719,
-      "avg5_turnover": 200662952,
-      "vs_avg5_pct": -21.7,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "矽晶圓"
-      ]
-    },
-    {
-      "ticker": "6727",
-      "name": "亞泰金屬",
-      "turnover": 153442987,
-      "avg5_turnover": 197081845,
-      "vs_avg5_pct": -22.1,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "ticker": "3167",
+      "name": "大量",
+      "turnover": 1020767500,
+      "avg5_turnover": 2450863425,
+      "vs_avg5_pct": -58.4,
+      "progress_ratio": 0.4165,
+      "progress_pct": -58.4,
       "sectors": [
         "PCB 設備"
       ]
     },
     {
-      "ticker": "4991",
-      "name": "環宇-KY",
-      "turnover": 419510334,
-      "avg5_turnover": 538893031,
-      "vs_avg5_pct": -22.2,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "ticker": "4576",
+      "name": "大銀微系統",
+      "turnover": 673632000,
+      "avg5_turnover": 1633270536,
+      "vs_avg5_pct": -58.8,
+      "progress_ratio": 0.4124,
+      "progress_pct": -58.8,
       "sectors": [
-        "光通訊元件／模組"
+        "機器人／自動化"
       ]
     },
     {
-      "ticker": "3498",
-      "name": "陽程",
-      "turnover": 287330297,
-      "avg5_turnover": 369376332,
-      "vs_avg5_pct": -22.2,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "光通封裝／設備／檢測"
-      ]
-    },
-    {
-      "ticker": "6456",
-      "name": "GIS-KY",
-      "turnover": 253115336,
-      "avg5_turnover": 327356849,
-      "vs_avg5_pct": -22.7,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "光纖連接／精密光學"
-      ]
-    },
-    {
-      "ticker": "3363",
-      "name": "上詮",
-      "turnover": 398308960,
-      "avg5_turnover": 519219100,
-      "vs_avg5_pct": -23.3,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "ticker": "6442",
+      "name": "光聖",
+      "turnover": 583805000,
+      "avg5_turnover": 1432023255,
+      "vs_avg5_pct": -59.2,
+      "progress_ratio": 0.4077,
+      "progress_pct": -59.2,
       "sectors": [
         "光纖連接／精密光學"
       ]
@@ -3410,325 +740,1841 @@
     {
       "ticker": "3406",
       "name": "玉晶光",
-      "turnover": 1366604947,
-      "avg5_turnover": 1782684420,
-      "vs_avg5_pct": -23.3,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "turnover": 648425000,
+      "avg5_turnover": 1623927821,
+      "vs_avg5_pct": -60.1,
+      "progress_ratio": 0.3993,
+      "progress_pct": -60.1,
       "sectors": [
         "光纖連接／精密光學"
       ]
     },
     {
-      "ticker": "1785",
-      "name": "光洋科",
-      "turnover": 279573453,
-      "avg5_turnover": 366890934,
-      "vs_avg5_pct": -23.8,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "ticker": "2344",
+      "name": "華邦電",
+      "turnover": 2996618250,
+      "avg5_turnover": 7534558101,
+      "vs_avg5_pct": -60.2,
+      "progress_ratio": 0.3977,
+      "progress_pct": -60.2,
       "sectors": [
-        "半導體材料／耗材"
+        "記憶體"
       ]
     },
     {
-      "ticker": "3149",
-      "name": "正達",
-      "turnover": 533381729,
-      "avg5_turnover": 700101625,
-      "vs_avg5_pct": -23.8,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "ticker": "6614",
+      "name": "資拓宏宇",
+      "turnover": 536800650,
+      "avg5_turnover": 1395661682,
+      "vs_avg5_pct": -61.5,
+      "progress_ratio": 0.3846,
+      "progress_pct": -61.5,
       "sectors": [
-        "TGV／Glass"
+        "系統整合／雲端服務"
       ]
     },
     {
-      "ticker": "8155",
-      "name": "博智",
-      "turnover": 87558167,
-      "avg5_turnover": 115406649,
-      "vs_avg5_pct": -24.1,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "PCB"
-      ]
-    },
-    {
-      "ticker": "7788",
-      "name": "松川精密",
-      "turnover": 145709345,
-      "avg5_turnover": 192410596,
-      "vs_avg5_pct": -24.3,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "800V HVDC"
-      ]
-    },
-    {
-      "ticker": "2351",
-      "name": "順德",
-      "turnover": 106837630,
-      "avg5_turnover": 141949188,
-      "vs_avg5_pct": -24.7,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "功率元件／導線架"
-      ]
-    },
-    {
-      "ticker": "2441",
-      "name": "超豐",
-      "turnover": 123402194,
-      "avg5_turnover": 164259960,
-      "vs_avg5_pct": -24.9,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "ticker": "6525",
+      "name": "捷敏-KY",
+      "turnover": 9188400,
+      "avg5_turnover": 24402539,
+      "vs_avg5_pct": -62.3,
+      "progress_ratio": 0.3765,
+      "progress_pct": -62.3,
       "sectors": [
         "IC 封裝／測試"
       ]
     },
     {
-      "ticker": "8028",
-      "name": "昇陽半導體",
-      "turnover": 201524188,
-      "avg5_turnover": 269845793,
-      "vs_avg5_pct": -25.3,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "ticker": "6414",
+      "name": "樺漢",
+      "turnover": 82164000,
+      "avg5_turnover": 224420189,
+      "vs_avg5_pct": -63.4,
+      "progress_ratio": 0.3661,
+      "progress_pct": -63.4,
       "sectors": [
-        "半導體材料／耗材"
+        "工業電腦／Edge AI"
       ]
     },
     {
-      "ticker": "3217",
-      "name": "優群",
-      "turnover": 10722850,
-      "avg5_turnover": 14360967,
-      "vs_avg5_pct": -25.3,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "ticker": "6658",
+      "name": "聯策",
+      "turnover": 18814500,
+      "avg5_turnover": 51522581,
+      "vs_avg5_pct": -63.5,
+      "progress_ratio": 0.3652,
+      "progress_pct": -63.5,
+      "sectors": [
+        "PCB 設備"
+      ]
+    },
+    {
+      "ticker": "6451",
+      "name": "訊芯-KY",
+      "turnover": 90272000,
+      "avg5_turnover": 255440874,
+      "vs_avg5_pct": -64.7,
+      "progress_ratio": 0.3534,
+      "progress_pct": -64.7,
+      "sectors": [
+        "光通封裝／設備／檢測"
+      ]
+    },
+    {
+      "ticker": "5388",
+      "name": "中磊",
+      "turnover": 99290200,
+      "avg5_turnover": 289772420,
+      "vs_avg5_pct": -65.7,
+      "progress_ratio": 0.3426,
+      "progress_pct": -65.7,
+      "sectors": [
+        "網通／交換器"
+      ]
+    },
+    {
+      "ticker": "6672",
+      "name": "騰輝電子-KY",
+      "turnover": 593135000,
+      "avg5_turnover": 1736793707,
+      "vs_avg5_pct": -65.8,
+      "progress_ratio": 0.3415,
+      "progress_pct": -65.8,
+      "sectors": [
+        "銅箔／CCL"
+      ]
+    },
+    {
+      "ticker": "6415",
+      "name": "矽力*-KY",
+      "turnover": 264461500,
+      "avg5_turnover": 779507340,
+      "vs_avg5_pct": -66.1,
+      "progress_ratio": 0.3393,
+      "progress_pct": -66.1,
+      "sectors": [
+        "電源管理／馬達驅動 IC"
+      ]
+    },
+    {
+      "ticker": "3037",
+      "name": "欣興",
+      "turnover": 5609039500,
+      "avg5_turnover": 16594409329,
+      "vs_avg5_pct": -66.2,
+      "progress_ratio": 0.338,
+      "progress_pct": -66.2,
+      "sectors": [
+        "ABF"
+      ]
+    },
+    {
+      "ticker": "3026",
+      "name": "禾伸堂",
+      "turnover": 976599000,
+      "avg5_turnover": 3004617739,
+      "vs_avg5_pct": -67.5,
+      "progress_ratio": 0.325,
+      "progress_pct": -67.5,
+      "sectors": [
+        "被動元件"
+      ]
+    },
+    {
+      "ticker": "2408",
+      "name": "南亞科",
+      "turnover": 4246930250,
+      "avg5_turnover": 13077036096,
+      "vs_avg5_pct": -67.5,
+      "progress_ratio": 0.3248,
+      "progress_pct": -67.5,
+      "sectors": [
+        "記憶體"
+      ]
+    },
+    {
+      "ticker": "2449",
+      "name": "京元電子",
+      "turnover": 889775500,
+      "avg5_turnover": 2748977249,
+      "vs_avg5_pct": -67.6,
+      "progress_ratio": 0.3237,
+      "progress_pct": -67.6,
+      "sectors": [
+        "IC 封裝／測試"
+      ]
+    },
+    {
+      "ticker": "7750",
+      "name": "新代",
+      "turnover": 549100000,
+      "avg5_turnover": 1721634199,
+      "vs_avg5_pct": -68.1,
+      "progress_ratio": 0.3189,
+      "progress_pct": -68.1,
+      "sectors": [
+        "機器人／自動化"
+      ]
+    },
+    {
+      "ticker": "1802",
+      "name": "台玻",
+      "turnover": 2991358800,
+      "avg5_turnover": 9533988201,
+      "vs_avg5_pct": -68.6,
+      "progress_ratio": 0.3138,
+      "progress_pct": -68.6,
+      "sectors": [
+        "玻纖布／玻纖紗"
+      ]
+    },
+    {
+      "ticker": "3035",
+      "name": "智原",
+      "turnover": 514166250,
+      "avg5_turnover": 1644023857,
+      "vs_avg5_pct": -68.7,
+      "progress_ratio": 0.3127,
+      "progress_pct": -68.7,
+      "sectors": [
+        "IP"
+      ]
+    },
+    {
+      "ticker": "3605",
+      "name": "宏致",
+      "turnover": 239893500,
+      "avg5_turnover": 767320959,
+      "vs_avg5_pct": -68.7,
+      "progress_ratio": 0.3126,
+      "progress_pct": -68.7,
       "sectors": [
         "連接線材"
       ]
     },
     {
-      "ticker": "6584",
-      "name": "南俊國際",
-      "turnover": 41796090,
-      "avg5_turnover": 56518775,
-      "vs_avg5_pct": -26.0,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "ticker": "2337",
+      "name": "旺宏",
+      "turnover": 631277250,
+      "avg5_turnover": 2028103784,
+      "vs_avg5_pct": -68.9,
+      "progress_ratio": 0.3113,
+      "progress_pct": -68.9,
+      "sectors": [
+        "記憶體"
+      ]
+    },
+    {
+      "ticker": "3189",
+      "name": "景碩",
+      "turnover": 3659399500,
+      "avg5_turnover": 11832013892,
+      "vs_avg5_pct": -69.1,
+      "progress_ratio": 0.3093,
+      "progress_pct": -69.1,
+      "sectors": [
+        "ABF"
+      ]
+    },
+    {
+      "ticker": "6515",
+      "name": "穎崴",
+      "turnover": 445095000,
+      "avg5_turnover": 1444127982,
+      "vs_avg5_pct": -69.2,
+      "progress_ratio": 0.3082,
+      "progress_pct": -69.2,
+      "sectors": [
+        "探針卡／測試介面"
+      ]
+    },
+    {
+      "ticker": "6426",
+      "name": "統新",
+      "turnover": 93147000,
+      "avg5_turnover": 304887319,
+      "vs_avg5_pct": -69.4,
+      "progress_ratio": 0.3055,
+      "progress_pct": -69.4,
+      "sectors": [
+        "光纖連接／精密光學"
+      ]
+    },
+    {
+      "ticker": "3029",
+      "name": "零壹",
+      "turnover": 515291250,
+      "avg5_turnover": 1691069980,
+      "vs_avg5_pct": -69.5,
+      "progress_ratio": 0.3047,
+      "progress_pct": -69.5,
+      "sectors": [
+        "系統整合／雲端服務"
+      ]
+    },
+    {
+      "ticker": "3532",
+      "name": "台勝科",
+      "turnover": 140744500,
+      "avg5_turnover": 463590135,
+      "vs_avg5_pct": -69.6,
+      "progress_ratio": 0.3036,
+      "progress_pct": -69.6,
+      "sectors": [
+        "矽晶圓"
+      ]
+    },
+    {
+      "ticker": "3450",
+      "name": "聯鈞",
+      "turnover": 214861500,
+      "avg5_turnover": 711769746,
+      "vs_avg5_pct": -69.8,
+      "progress_ratio": 0.3019,
+      "progress_pct": -69.8,
+      "sectors": [
+        "光通訊元件／模組"
+      ]
+    },
+    {
+      "ticker": "8272",
+      "name": "全景軟體",
+      "turnover": 93318000,
+      "avg5_turnover": 310577322,
+      "vs_avg5_pct": -70.0,
+      "progress_ratio": 0.3005,
+      "progress_pct": -70.0,
+      "sectors": [
+        "AI 與應用軟體／資安"
+      ]
+    },
+    {
+      "ticker": "6196",
+      "name": "帆宣",
+      "turnover": 83995250,
+      "avg5_turnover": 287535040,
+      "vs_avg5_pct": -70.8,
+      "progress_ratio": 0.2921,
+      "progress_pct": -70.8,
+      "sectors": [
+        "廠務工程"
+      ]
+    },
+    {
+      "ticker": "2368",
+      "name": "金像電",
+      "turnover": 2692452000,
+      "avg5_turnover": 9413116630,
+      "vs_avg5_pct": -71.4,
+      "progress_ratio": 0.286,
+      "progress_pct": -71.4,
+      "sectors": [
+        "PCB"
+      ]
+    },
+    {
+      "ticker": "6669",
+      "name": "緯穎",
+      "turnover": 1826935000,
+      "avg5_turnover": 6404163754,
+      "vs_avg5_pct": -71.5,
+      "progress_ratio": 0.2853,
+      "progress_pct": -71.5,
+      "sectors": [
+        "AI ODM／OEM"
+      ]
+    },
+    {
+      "ticker": "6695",
+      "name": "芯鼎",
+      "turnover": 2594050,
+      "avg5_turnover": 9253102,
+      "vs_avg5_pct": -72.0,
+      "progress_ratio": 0.2803,
+      "progress_pct": -72.0,
+      "sectors": [
+        "IP"
+      ]
+    },
+    {
+      "ticker": "3533",
+      "name": "嘉澤",
+      "turnover": 482380000,
+      "avg5_turnover": 1761857903,
+      "vs_avg5_pct": -72.6,
+      "progress_ratio": 0.2738,
+      "progress_pct": -72.6,
+      "sectors": [
+        "連接線材"
+      ]
+    },
+    {
+      "ticker": "8114",
+      "name": "振樺電",
+      "turnover": 9212000,
+      "avg5_turnover": 34285678,
+      "vs_avg5_pct": -73.1,
+      "progress_ratio": 0.2687,
+      "progress_pct": -73.1,
+      "sectors": [
+        "工業電腦／Edge AI"
+      ]
+    },
+    {
+      "ticker": "6271",
+      "name": "同欣電",
+      "turnover": 177530000,
+      "avg5_turnover": 665747131,
+      "vs_avg5_pct": -73.3,
+      "progress_ratio": 0.2667,
+      "progress_pct": -73.3,
+      "sectors": [
+        "IC 封裝／測試"
+      ]
+    },
+    {
+      "ticker": "6933",
+      "name": "AMAX-KY",
+      "turnover": 50337000,
+      "avg5_turnover": 190769116,
+      "vs_avg5_pct": -73.6,
+      "progress_ratio": 0.2639,
+      "progress_pct": -73.6,
+      "sectors": [
+        "AI ODM／OEM"
+      ]
+    },
+    {
+      "ticker": "8358",
+      "name": "金居",
+      "turnover": 674772000,
+      "avg5_turnover": 2559490294,
+      "vs_avg5_pct": -73.6,
+      "progress_ratio": 0.2636,
+      "progress_pct": -73.6,
+      "sectors": [
+        "銅箔／CCL"
+      ]
+    },
+    {
+      "ticker": "2478",
+      "name": "大毅",
+      "turnover": 21584700,
+      "avg5_turnover": 83409655,
+      "vs_avg5_pct": -74.1,
+      "progress_ratio": 0.2588,
+      "progress_pct": -74.1,
+      "sectors": [
+        "被動元件"
+      ]
+    },
+    {
+      "ticker": "2367",
+      "name": "燿華",
+      "turnover": 89721500,
+      "avg5_turnover": 351120610,
+      "vs_avg5_pct": -74.4,
+      "progress_ratio": 0.2555,
+      "progress_pct": -74.4,
+      "sectors": [
+        "低軌衛星"
+      ]
+    },
+    {
+      "ticker": "3017",
+      "name": "奇鋐",
+      "turnover": 1981875000,
+      "avg5_turnover": 7806035281,
+      "vs_avg5_pct": -74.6,
+      "progress_ratio": 0.2539,
+      "progress_pct": -74.6,
+      "sectors": [
+        "散熱"
+      ]
+    },
+    {
+      "ticker": "2360",
+      "name": "致茂",
+      "turnover": 881995000,
+      "avg5_turnover": 3531352778,
+      "vs_avg5_pct": -75.0,
+      "progress_ratio": 0.2498,
+      "progress_pct": -75.0,
+      "sectors": [
+        "半導體設備"
+      ]
+    },
+    {
+      "ticker": "3231",
+      "name": "緯創",
+      "turnover": 1135494000,
+      "avg5_turnover": 4602457907,
+      "vs_avg5_pct": -75.3,
+      "progress_ratio": 0.2467,
+      "progress_pct": -75.3,
+      "sectors": [
+        "AI ODM／OEM"
+      ]
+    },
+    {
+      "ticker": "8271",
+      "name": "宇瞻",
+      "turnover": 40372750,
+      "avg5_turnover": 164086252,
+      "vs_avg5_pct": -75.4,
+      "progress_ratio": 0.246,
+      "progress_pct": -75.4,
+      "sectors": [
+        "記憶體"
+      ]
+    },
+    {
+      "ticker": "4958",
+      "name": "臻鼎-KY",
+      "turnover": 1806329250,
+      "avg5_turnover": 7358813132,
+      "vs_avg5_pct": -75.5,
+      "progress_ratio": 0.2455,
+      "progress_pct": -75.5,
+      "sectors": [
+        "PCB",
+        "ABF"
+      ]
+    },
+    {
+      "ticker": "3008",
+      "name": "大立光",
+      "turnover": 1251220000,
+      "avg5_turnover": 5115532216,
+      "vs_avg5_pct": -75.5,
+      "progress_ratio": 0.2446,
+      "progress_pct": -75.5,
+      "sectors": [
+        "光纖連接／精密光學"
+      ]
+    },
+    {
+      "ticker": "5269",
+      "name": "祥碩",
+      "turnover": 127660000,
+      "avg5_turnover": 523449880,
+      "vs_avg5_pct": -75.6,
+      "progress_ratio": 0.2439,
+      "progress_pct": -75.6,
+      "sectors": [
+        "IC 設計"
+      ]
+    },
+    {
+      "ticker": "6770",
+      "name": "力積電",
+      "turnover": 653601300,
+      "avg5_turnover": 2721901805,
+      "vs_avg5_pct": -76.0,
+      "progress_ratio": 0.2401,
+      "progress_pct": -76.0,
+      "sectors": [
+        "記憶體",
+        "成熟晶圓製程"
+      ]
+    },
+    {
+      "ticker": "2455",
+      "name": "全新",
+      "turnover": 388128000,
+      "avg5_turnover": 1621864483,
+      "vs_avg5_pct": -76.1,
+      "progress_ratio": 0.2393,
+      "progress_pct": -76.1,
+      "sectors": [
+        "光通訊元件／模組"
+      ]
+    },
+    {
+      "ticker": "2484",
+      "name": "希華",
+      "turnover": 39118950,
+      "avg5_turnover": 167970906,
+      "vs_avg5_pct": -76.7,
+      "progress_ratio": 0.2329,
+      "progress_pct": -76.7,
+      "sectors": [
+        "石英元件"
+      ]
+    },
+    {
+      "ticker": "8021",
+      "name": "尖點",
+      "turnover": 263162500,
+      "avg5_turnover": 1136349310,
+      "vs_avg5_pct": -76.8,
+      "progress_ratio": 0.2316,
+      "progress_pct": -76.8,
+      "sectors": [
+        "PCB 鑽孔耗材"
+      ]
+    },
+    {
+      "ticker": "4977",
+      "name": "眾達-KY",
+      "turnover": 77460750,
+      "avg5_turnover": 335337708,
+      "vs_avg5_pct": -76.9,
+      "progress_ratio": 0.231,
+      "progress_pct": -76.9,
+      "sectors": [
+        "光通訊元件／模組"
+      ]
+    },
+    {
+      "ticker": "6269",
+      "name": "台郡",
+      "turnover": 57120000,
+      "avg5_turnover": 247864477,
+      "vs_avg5_pct": -77.0,
+      "progress_ratio": 0.2304,
+      "progress_pct": -77.0,
+      "sectors": [
+        "PTFE材料"
+      ]
+    },
+    {
+      "ticker": "2301",
+      "name": "光寶科",
+      "turnover": 516298500,
+      "avg5_turnover": 2276976216,
+      "vs_avg5_pct": -77.3,
+      "progress_ratio": 0.2267,
+      "progress_pct": -77.3,
+      "sectors": [
+        "800V HVDC"
+      ]
+    },
+    {
+      "ticker": "3706",
+      "name": "神達",
+      "turnover": 92966700,
+      "avg5_turnover": 412878806,
+      "vs_avg5_pct": -77.5,
+      "progress_ratio": 0.2252,
+      "progress_pct": -77.5,
+      "sectors": [
+        "AI ODM／OEM"
+      ]
+    },
+    {
+      "ticker": "6861",
+      "name": "睿生光電",
+      "turnover": 7031500,
+      "avg5_turnover": 31259640,
+      "vs_avg5_pct": -77.5,
+      "progress_ratio": 0.2249,
+      "progress_pct": -77.5,
+      "sectors": [
+        "TGV／Glass"
+      ]
+    },
+    {
+      "ticker": "6139",
+      "name": "亞翔",
+      "turnover": 155760000,
+      "avg5_turnover": 694378552,
+      "vs_avg5_pct": -77.6,
+      "progress_ratio": 0.2243,
+      "progress_pct": -77.6,
+      "sectors": [
+        "廠務工程"
+      ]
+    },
+    {
+      "ticker": "1303",
+      "name": "南亞",
+      "turnover": 3578377500,
+      "avg5_turnover": 15963599683,
+      "vs_avg5_pct": -77.6,
+      "progress_ratio": 0.2242,
+      "progress_pct": -77.6,
+      "sectors": [
+        "銅箔／CCL"
+      ]
+    },
+    {
+      "ticker": "2313",
+      "name": "華通",
+      "turnover": 2266328250,
+      "avg5_turnover": 10359120933,
+      "vs_avg5_pct": -78.1,
+      "progress_ratio": 0.2188,
+      "progress_pct": -78.1,
+      "sectors": [
+        "PCB",
+        "低軌衛星"
+      ]
+    },
+    {
+      "ticker": "3711",
+      "name": "日月光投控",
+      "turnover": 2127114500,
+      "avg5_turnover": 9745211134,
+      "vs_avg5_pct": -78.2,
+      "progress_ratio": 0.2183,
+      "progress_pct": -78.2,
+      "sectors": [
+        "IC 封裝／測試"
+      ]
+    },
+    {
+      "ticker": "6944",
+      "name": "兆聯實業",
+      "turnover": 35223000,
+      "avg5_turnover": 161369676,
+      "vs_avg5_pct": -78.2,
+      "progress_ratio": 0.2183,
+      "progress_pct": -78.2,
+      "sectors": [
+        "廠務工程"
+      ]
+    },
+    {
+      "ticker": "3090",
+      "name": "日電貿",
+      "turnover": 53935000,
+      "avg5_turnover": 247320405,
+      "vs_avg5_pct": -78.2,
+      "progress_ratio": 0.2181,
+      "progress_pct": -78.2,
+      "sectors": [
+        "被動元件"
+      ]
+    },
+    {
+      "ticker": "3138",
+      "name": "耀登",
+      "turnover": 3335200,
+      "avg5_turnover": 15297242,
+      "vs_avg5_pct": -78.2,
+      "progress_ratio": 0.218,
+      "progress_pct": -78.2,
+      "sectors": [
+        "低軌衛星"
+      ]
+    },
+    {
+      "ticker": "3044",
+      "name": "健鼎",
+      "turnover": 431341500,
+      "avg5_turnover": 1991916270,
+      "vs_avg5_pct": -78.3,
+      "progress_ratio": 0.2165,
+      "progress_pct": -78.3,
+      "sectors": [
+        "PCB"
+      ]
+    },
+    {
+      "ticker": "7711",
+      "name": "永擎",
+      "turnover": 60802500,
+      "avg5_turnover": 285424478,
+      "vs_avg5_pct": -78.7,
+      "progress_ratio": 0.213,
+      "progress_pct": -78.7,
+      "sectors": [
+        "AI ODM／OEM"
+      ]
+    },
+    {
+      "ticker": "8039",
+      "name": "台虹",
+      "turnover": 193965750,
+      "avg5_turnover": 912865690,
+      "vs_avg5_pct": -78.8,
+      "progress_ratio": 0.2125,
+      "progress_pct": -78.8,
+      "sectors": [
+        "PTFE材料"
+      ]
+    },
+    {
+      "ticker": "6957",
+      "name": "裕慶-KY",
+      "turnover": 82219500,
+      "avg5_turnover": 388303390,
+      "vs_avg5_pct": -78.8,
+      "progress_ratio": 0.2117,
+      "progress_pct": -78.8,
+      "sectors": [
+        "電子紙／智慧零售"
+      ]
+    },
+    {
+      "ticker": "8227",
+      "name": "巨有科技",
+      "turnover": 66792000,
+      "avg5_turnover": 315557924,
+      "vs_avg5_pct": -78.8,
+      "progress_ratio": 0.2117,
+      "progress_pct": -78.8,
+      "sectors": [
+        "IP"
+      ]
+    },
+    {
+      "ticker": "8028",
+      "name": "昇陽半導體",
+      "turnover": 55626000,
+      "avg5_turnover": 264045085,
+      "vs_avg5_pct": -78.9,
+      "progress_ratio": 0.2107,
+      "progress_pct": -78.9,
+      "sectors": [
+        "半導體材料／耗材"
+      ]
+    },
+    {
+      "ticker": "3006",
+      "name": "晶豪科",
+      "turnover": 319001250,
+      "avg5_turnover": 1529011605,
+      "vs_avg5_pct": -79.1,
+      "progress_ratio": 0.2086,
+      "progress_pct": -79.1,
+      "sectors": [
+        "記憶體"
+      ]
+    },
+    {
+      "ticker": "2375",
+      "name": "凱美",
+      "turnover": 16523100,
+      "avg5_turnover": 79300859,
+      "vs_avg5_pct": -79.2,
+      "progress_ratio": 0.2084,
+      "progress_pct": -79.2,
+      "sectors": [
+        "被動元件"
+      ]
+    },
+    {
+      "ticker": "2383",
+      "name": "台光電",
+      "turnover": 2964600000,
+      "avg5_turnover": 14344748843,
+      "vs_avg5_pct": -79.3,
+      "progress_ratio": 0.2067,
+      "progress_pct": -79.3,
+      "sectors": [
+        "銅箔／CCL"
+      ]
+    },
+    {
+      "ticker": "6805",
+      "name": "富世達",
+      "turnover": 513920000,
+      "avg5_turnover": 2485714745,
+      "vs_avg5_pct": -79.3,
+      "progress_ratio": 0.2067,
+      "progress_pct": -79.3,
+      "sectors": [
+        "散熱"
+      ]
+    },
+    {
+      "ticker": "8210",
+      "name": "勤誠",
+      "turnover": 58012500,
+      "avg5_turnover": 280639754,
+      "vs_avg5_pct": -79.3,
+      "progress_ratio": 0.2067,
+      "progress_pct": -79.3,
       "sectors": [
         "AI 伺服器機構／機殼"
       ]
     },
     {
+      "ticker": "2303",
+      "name": "聯電",
+      "turnover": 1306848750,
+      "avg5_turnover": 6405888349,
+      "vs_avg5_pct": -79.6,
+      "progress_ratio": 0.204,
+      "progress_pct": -79.6,
+      "sectors": [
+        "成熟晶圓製程"
+      ]
+    },
+    {
+      "ticker": "6239",
+      "name": "力成",
+      "turnover": 218818750,
+      "avg5_turnover": 1077529042,
+      "vs_avg5_pct": -79.7,
+      "progress_ratio": 0.2031,
+      "progress_pct": -79.7,
+      "sectors": [
+        "IC 封裝／測試"
+      ]
+    },
+    {
+      "ticker": "3135",
+      "name": "凌航",
+      "turnover": 16786000,
+      "avg5_turnover": 83101980,
+      "vs_avg5_pct": -79.8,
+      "progress_ratio": 0.202,
+      "progress_pct": -79.8,
+      "sectors": [
+        "記憶體"
+      ]
+    },
+    {
+      "ticker": "4919",
+      "name": "新唐",
+      "turnover": 150624250,
+      "avg5_turnover": 745584622,
+      "vs_avg5_pct": -79.8,
+      "progress_ratio": 0.202,
+      "progress_pct": -79.8,
+      "sectors": [
+        "MCU"
+      ]
+    },
+    {
+      "ticker": "2376",
+      "name": "技嘉",
+      "turnover": 545539500,
+      "avg5_turnover": 2714577139,
+      "vs_avg5_pct": -79.9,
+      "progress_ratio": 0.201,
+      "progress_pct": -79.9,
+      "sectors": [
+        "AI ODM／OEM"
+      ]
+    },
+    {
+      "ticker": "2327",
+      "name": "國巨",
+      "turnover": 2256926750,
+      "avg5_turnover": 11345346555,
+      "vs_avg5_pct": -80.1,
+      "progress_ratio": 0.1989,
+      "progress_pct": -80.1,
+      "sectors": [
+        "被動元件"
+      ]
+    },
+    {
+      "ticker": "6706",
+      "name": "惠特",
+      "turnover": 16494850,
+      "avg5_turnover": 83052713,
+      "vs_avg5_pct": -80.1,
+      "progress_ratio": 0.1986,
+      "progress_pct": -80.1,
+      "sectors": [
+        "光通封裝／設備／檢測"
+      ]
+    },
+    {
+      "ticker": "6449",
+      "name": "鈺邦",
+      "turnover": 10032000,
+      "avg5_turnover": 50540983,
+      "vs_avg5_pct": -80.2,
+      "progress_ratio": 0.1985,
+      "progress_pct": -80.2,
+      "sectors": [
+        "被動元件"
+      ]
+    },
+    {
+      "ticker": "2472",
+      "name": "立隆電",
+      "turnover": 27402500,
+      "avg5_turnover": 138445056,
+      "vs_avg5_pct": -80.2,
+      "progress_ratio": 0.1979,
+      "progress_pct": -80.2,
+      "sectors": [
+        "被動元件"
+      ]
+    },
+    {
+      "ticker": "6715",
+      "name": "嘉基",
+      "turnover": 43166000,
+      "avg5_turnover": 218282477,
+      "vs_avg5_pct": -80.2,
+      "progress_ratio": 0.1978,
+      "progress_pct": -80.2,
+      "sectors": [
+        "光纖連接／精密光學"
+      ]
+    },
+    {
+      "ticker": "3661",
+      "name": "世芯-KY",
+      "turnover": 4361775000,
+      "avg5_turnover": 22102805510,
+      "vs_avg5_pct": -80.3,
+      "progress_ratio": 0.1973,
+      "progress_pct": -80.3,
+      "sectors": [
+        "IP"
+      ]
+    },
+    {
+      "ticker": "4989",
+      "name": "榮科",
+      "turnover": 18000250,
+      "avg5_turnover": 92367022,
+      "vs_avg5_pct": -80.5,
+      "progress_ratio": 0.1949,
+      "progress_pct": -80.5,
+      "sectors": [
+        "銅箔／CCL"
+      ]
+    },
+    {
+      "ticker": "2493",
+      "name": "揚博",
+      "turnover": 18632250,
+      "avg5_turnover": 96655685,
+      "vs_avg5_pct": -80.7,
+      "progress_ratio": 0.1928,
+      "progress_pct": -80.7,
+      "sectors": [
+        "PCB 設備"
+      ]
+    },
+    {
+      "ticker": "3443",
+      "name": "創意",
+      "turnover": 3158705000,
+      "avg5_turnover": 16467791551,
+      "vs_avg5_pct": -80.8,
+      "progress_ratio": 0.1918,
+      "progress_pct": -80.8,
+      "sectors": [
+        "IP"
+      ]
+    },
+    {
+      "ticker": "8150",
+      "name": "南茂",
+      "turnover": 115720000,
+      "avg5_turnover": 607690440,
+      "vs_avg5_pct": -81.0,
+      "progress_ratio": 0.1904,
+      "progress_pct": -81.0,
+      "sectors": [
+        "IC 封裝／測試"
+      ]
+    },
+    {
+      "ticker": "6117",
+      "name": "迎廣",
+      "turnover": 1884300,
+      "avg5_turnover": 10013357,
+      "vs_avg5_pct": -81.2,
+      "progress_ratio": 0.1882,
+      "progress_pct": -81.2,
+      "sectors": [
+        "AI 伺服器機構／機殼"
+      ]
+    },
+    {
+      "ticker": "3042",
+      "name": "晶技",
+      "turnover": 56487750,
+      "avg5_turnover": 300230339,
+      "vs_avg5_pct": -81.2,
+      "progress_ratio": 0.1881,
+      "progress_pct": -81.2,
+      "sectors": [
+        "石英元件"
+      ]
+    },
+    {
+      "ticker": "1514",
+      "name": "亞力",
+      "turnover": 8752200,
+      "avg5_turnover": 47058124,
+      "vs_avg5_pct": -81.4,
+      "progress_ratio": 0.186,
+      "progress_pct": -81.4,
+      "sectors": [
+        "重電"
+      ]
+    },
+    {
+      "ticker": "2395",
+      "name": "研華",
+      "turnover": 635803000,
+      "avg5_turnover": 3441540596,
+      "vs_avg5_pct": -81.5,
+      "progress_ratio": 0.1847,
+      "progress_pct": -81.5,
+      "sectors": [
+        "工業電腦／Edge AI"
+      ]
+    },
+    {
+      "ticker": "6278",
+      "name": "台表科",
+      "turnover": 223619000,
+      "avg5_turnover": 1224544631,
+      "vs_avg5_pct": -81.7,
+      "progress_ratio": 0.1826,
+      "progress_pct": -81.7,
+      "sectors": [
+        "光通封裝／設備／檢測"
+      ]
+    },
+    {
+      "ticker": "4764",
+      "name": "雙鍵",
+      "turnover": 7519050,
+      "avg5_turnover": 41202280,
+      "vs_avg5_pct": -81.8,
+      "progress_ratio": 0.1825,
+      "progress_pct": -81.8,
+      "sectors": [
+        "半導體材料／耗材"
+      ]
+    },
+    {
+      "ticker": "2345",
+      "name": "智邦",
+      "turnover": 1849347500,
+      "avg5_turnover": 10218557332,
+      "vs_avg5_pct": -81.9,
+      "progress_ratio": 0.181,
+      "progress_pct": -81.9,
+      "sectors": [
+        "網通／交換器"
+      ]
+    },
+    {
+      "ticker": "8299",
+      "name": "群聯",
+      "turnover": 957902500,
+      "avg5_turnover": 5304048152,
+      "vs_avg5_pct": -81.9,
+      "progress_ratio": 0.1806,
+      "progress_pct": -81.9,
+      "sectors": [
+        "記憶體"
+      ]
+    },
+    {
+      "ticker": "3016",
+      "name": "嘉晶",
+      "turnover": 35764350,
+      "avg5_turnover": 199297009,
+      "vs_avg5_pct": -82.1,
+      "progress_ratio": 0.1795,
+      "progress_pct": -82.1,
+      "sectors": [
+        "矽晶圓"
+      ]
+    },
+    {
       "ticker": "3055",
       "name": "蔚華科",
-      "turnover": 114773576,
-      "avg5_turnover": 155373779,
-      "vs_avg5_pct": -26.1,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "turnover": 25047000,
+      "avg5_turnover": 139914490,
+      "vs_avg5_pct": -82.1,
+      "progress_ratio": 0.179,
+      "progress_pct": -82.1,
       "sectors": [
         "光通封裝／設備／檢測",
         "TGV／Glass"
       ]
     },
     {
-      "ticker": "2359",
-      "name": "所羅門",
-      "turnover": 1475929246,
-      "avg5_turnover": 2001533542,
-      "vs_avg5_pct": -26.3,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "機器人／自動化"
-      ]
-    },
-    {
-      "ticker": "6451",
-      "name": "訊芯-KY",
-      "turnover": 212577954,
-      "avg5_turnover": 289759207,
-      "vs_avg5_pct": -26.6,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "光通封裝／設備／檢測"
-      ]
-    },
-    {
-      "ticker": "3483",
-      "name": "力致",
-      "turnover": 9794579,
-      "avg5_turnover": 13376844,
-      "vs_avg5_pct": -26.8,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "散熱"
-      ]
-    },
-    {
-      "ticker": "8096",
-      "name": "擎亞",
-      "turnover": 40361842,
-      "avg5_turnover": 55444184,
-      "vs_avg5_pct": -27.2,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "記憶體"
-      ]
-    },
-    {
-      "ticker": "4952",
-      "name": "凌通",
-      "turnover": 3655936,
-      "avg5_turnover": 5026073,
-      "vs_avg5_pct": -27.3,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "MCU"
-      ]
-    },
-    {
-      "ticker": "8027",
-      "name": "鈦昇",
-      "turnover": 69919840,
-      "avg5_turnover": 96619110,
-      "vs_avg5_pct": -27.6,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "TGV／Glass"
-      ]
-    },
-    {
-      "ticker": "7822",
-      "name": "倍利科",
-      "turnover": 62604762,
-      "avg5_turnover": 86724047,
-      "vs_avg5_pct": -27.8,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "半導體設備"
-      ]
-    },
-    {
-      "ticker": "2360",
-      "name": "致茂",
-      "turnover": 2789072889,
-      "avg5_turnover": 3877615991,
-      "vs_avg5_pct": -28.1,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "半導體設備"
-      ]
-    },
-    {
-      "ticker": "2453",
-      "name": "凌群",
-      "turnover": 222228674,
-      "avg5_turnover": 309318287,
-      "vs_avg5_pct": -28.2,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "系統整合／雲端服務"
-      ]
-    },
-    {
-      "ticker": "5299",
-      "name": "杰力",
-      "turnover": 4282701,
-      "avg5_turnover": 6011043,
-      "vs_avg5_pct": -28.8,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "ticker": "8261",
+      "name": "富鼎",
+      "turnover": 15912000,
+      "avg5_turnover": 90305976,
+      "vs_avg5_pct": -82.4,
+      "progress_ratio": 0.1762,
+      "progress_pct": -82.4,
       "sectors": [
         "功率元件／導線架"
       ]
     },
     {
-      "ticker": "4768",
-      "name": "晶呈科技",
-      "turnover": 38905060,
-      "avg5_turnover": 54750066,
-      "vs_avg5_pct": -28.9,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "ticker": "2330",
+      "name": "台積電",
+      "turnover": 12719122500,
+      "avg5_turnover": 72276647217,
+      "vs_avg5_pct": -82.4,
+      "progress_ratio": 0.176,
+      "progress_pct": -82.4,
       "sectors": [
-        "半導體材料／耗材"
+        "晶圓代工（台積電）"
       ]
     },
     {
-      "ticker": "6588",
-      "name": "東典光電",
-      "turnover": 43690131,
-      "avg5_turnover": 61514551,
-      "vs_avg5_pct": -29.0,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "ticker": "3653",
+      "name": "健策",
+      "turnover": 1910235000,
+      "avg5_turnover": 10851034171,
+      "vs_avg5_pct": -82.4,
+      "progress_ratio": 0.176,
+      "progress_pct": -82.4,
+      "sectors": [
+        "散熱"
+      ]
+    },
+    {
+      "ticker": "2356",
+      "name": "英業達",
+      "turnover": 57304375,
+      "avg5_turnover": 330899469,
+      "vs_avg5_pct": -82.7,
+      "progress_ratio": 0.1732,
+      "progress_pct": -82.7,
+      "sectors": [
+        "AI ODM／OEM"
+      ]
+    },
+    {
+      "ticker": "6456",
+      "name": "GIS-KY",
+      "turnover": 49630600,
+      "avg5_turnover": 286541531,
+      "vs_avg5_pct": -82.7,
+      "progress_ratio": 0.1732,
+      "progress_pct": -82.7,
       "sectors": [
         "光纖連接／精密光學"
       ]
     },
     {
-      "ticker": "3105",
-      "name": "穩懋",
-      "turnover": 12867260808,
-      "avg5_turnover": 18118417115,
-      "vs_avg5_pct": -29.0,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "ticker": "2481",
+      "name": "強茂",
+      "turnover": 70131600,
+      "avg5_turnover": 408225587,
+      "vs_avg5_pct": -82.8,
+      "progress_ratio": 0.1718,
+      "progress_pct": -82.8,
       "sectors": [
-        "光通訊元件／模組",
-        "低軌衛星"
+        "功率元件／導線架"
       ]
     },
     {
-      "ticker": "6257",
-      "name": "矽格",
-      "turnover": 647583755,
-      "avg5_turnover": 913940703,
-      "vs_avg5_pct": -29.1,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "ticker": "8255",
+      "name": "朋程",
+      "turnover": 2392500,
+      "avg5_turnover": 13923119,
+      "vs_avg5_pct": -82.8,
+      "progress_ratio": 0.1718,
+      "progress_pct": -82.8,
       "sectors": [
-        "IC 封裝／測試"
+        "功率元件／導線架"
       ]
     },
     {
-      "ticker": "3211",
-      "name": "順達",
-      "turnover": 207172375,
-      "avg5_turnover": 292731116,
-      "vs_avg5_pct": -29.2,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "ticker": "5285",
+      "name": "界霖",
+      "turnover": 3520000,
+      "avg5_turnover": 20772618,
+      "vs_avg5_pct": -83.1,
+      "progress_ratio": 0.1695,
+      "progress_pct": -83.1,
+      "sectors": [
+        "功率元件／導線架"
+      ]
+    },
+    {
+      "ticker": "4960",
+      "name": "誠美材",
+      "turnover": 12918950,
+      "avg5_turnover": 76321169,
+      "vs_avg5_pct": -83.1,
+      "progress_ratio": 0.1693,
+      "progress_pct": -83.1,
+      "sectors": [
+        "電子紙／智慧零售"
+      ]
+    },
+    {
+      "ticker": "6416",
+      "name": "瑞祺電通",
+      "turnover": 226746000,
+      "avg5_turnover": 1342473046,
+      "vs_avg5_pct": -83.1,
+      "progress_ratio": 0.1689,
+      "progress_pct": -83.1,
+      "sectors": [
+        "工業電腦／Edge AI"
+      ]
+    },
+    {
+      "ticker": "1560",
+      "name": "中砂",
+      "turnover": 198536000,
+      "avg5_turnover": 1176679180,
+      "vs_avg5_pct": -83.1,
+      "progress_ratio": 0.1687,
+      "progress_pct": -83.1,
+      "sectors": [
+        "半導體材料／耗材"
+      ]
+    },
+    {
+      "ticker": "6830",
+      "name": "汎銓",
+      "turnover": 39578250,
+      "avg5_turnover": 235089101,
+      "vs_avg5_pct": -83.2,
+      "progress_ratio": 0.1684,
+      "progress_pct": -83.2,
+      "sectors": [
+        "光通封裝／設備／檢測",
+        "半導體測試／驗證／量測"
+      ]
+    },
+    {
+      "ticker": "6197",
+      "name": "佳必琪",
+      "turnover": 23985000,
+      "avg5_turnover": 142937777,
+      "vs_avg5_pct": -83.2,
+      "progress_ratio": 0.1678,
+      "progress_pct": -83.2,
+      "sectors": [
+        "連接線材"
+      ]
+    },
+    {
+      "ticker": "2308",
+      "name": "台達電",
+      "turnover": 2467017500,
+      "avg5_turnover": 15122427759,
+      "vs_avg5_pct": -83.7,
+      "progress_ratio": 0.1631,
+      "progress_pct": -83.7,
+      "sectors": [
+        "散熱",
+        "800V HVDC"
+      ]
+    },
+    {
+      "ticker": "2486",
+      "name": "一詮",
+      "turnover": 48055500,
+      "avg5_turnover": 296858633,
+      "vs_avg5_pct": -83.8,
+      "progress_ratio": 0.1619,
+      "progress_pct": -83.8,
+      "sectors": [
+        "散熱"
+      ]
+    },
+    {
+      "ticker": "2454",
+      "name": "聯發科",
+      "turnover": 5650230000,
+      "avg5_turnover": 34936842687,
+      "vs_avg5_pct": -83.8,
+      "progress_ratio": 0.1617,
+      "progress_pct": -83.8,
+      "sectors": [
+        "IP"
+      ]
+    },
+    {
+      "ticker": "3715",
+      "name": "定穎投控",
+      "turnover": 861229500,
+      "avg5_turnover": 5357948331,
+      "vs_avg5_pct": -83.9,
+      "progress_ratio": 0.1607,
+      "progress_pct": -83.9,
+      "sectors": [
+        "PCB"
+      ]
+    },
+    {
+      "ticker": "6781",
+      "name": "AES-KY",
+      "turnover": 39063000,
+      "avg5_turnover": 245523270,
+      "vs_avg5_pct": -84.1,
+      "progress_ratio": 0.1591,
+      "progress_pct": -84.1,
       "sectors": [
         "800V HVDC"
       ]
     },
     {
-      "ticker": "2464",
-      "name": "盟立",
-      "turnover": 2652050184,
-      "avg5_turnover": 3753517969,
-      "vs_avg5_pct": -29.3,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "ticker": "1504",
+      "name": "東元",
+      "turnover": 32092500,
+      "avg5_turnover": 204257231,
+      "vs_avg5_pct": -84.3,
+      "progress_ratio": 0.1571,
+      "progress_pct": -84.3,
+      "sectors": [
+        "重電"
+      ]
+    },
+    {
+      "ticker": "3665",
+      "name": "貿聯-KY",
+      "turnover": 539737500,
+      "avg5_turnover": 3440686676,
+      "vs_avg5_pct": -84.3,
+      "progress_ratio": 0.1569,
+      "progress_pct": -84.3,
+      "sectors": [
+        "連接線材"
+      ]
+    },
+    {
+      "ticker": "8182",
+      "name": "加高",
+      "turnover": 1083000,
+      "avg5_turnover": 6937784,
+      "vs_avg5_pct": -84.4,
+      "progress_ratio": 0.1561,
+      "progress_pct": -84.4,
+      "sectors": [
+        "石英元件"
+      ]
+    },
+    {
+      "ticker": "2324",
+      "name": "仁寶",
+      "turnover": 86877225,
+      "avg5_turnover": 556730986,
+      "vs_avg5_pct": -84.4,
+      "progress_ratio": 0.156,
+      "progress_pct": -84.4,
+      "sectors": [
+        "AI ODM／OEM"
+      ]
+    },
+    {
+      "ticker": "6438",
+      "name": "迅得",
+      "turnover": 5536250,
+      "avg5_turnover": 35545636,
+      "vs_avg5_pct": -84.4,
+      "progress_ratio": 0.1558,
+      "progress_pct": -84.4,
+      "sectors": [
+        "PCB 設備"
+      ]
+    },
+    {
+      "ticker": "6257",
+      "name": "矽格",
+      "turnover": 122746250,
+      "avg5_turnover": 792828901,
+      "vs_avg5_pct": -84.5,
+      "progress_ratio": 0.1548,
+      "progress_pct": -84.5,
+      "sectors": [
+        "IC 封裝／測試"
+      ]
+    },
+    {
+      "ticker": "3481",
+      "name": "群創",
+      "turnover": 425189025,
+      "avg5_turnover": 2761202599,
+      "vs_avg5_pct": -84.6,
+      "progress_ratio": 0.154,
+      "progress_pct": -84.6,
+      "sectors": [
+        "TGV／Glass"
+      ]
+    },
+    {
+      "ticker": "5469",
+      "name": "瀚宇博",
+      "turnover": 17077500,
+      "avg5_turnover": 111583290,
+      "vs_avg5_pct": -84.7,
+      "progress_ratio": 0.153,
+      "progress_pct": -84.7,
+      "sectors": [
+        "PCB"
+      ]
+    },
+    {
+      "ticker": "2404",
+      "name": "漢唐",
+      "turnover": 163658000,
+      "avg5_turnover": 1076441299,
+      "vs_avg5_pct": -84.8,
+      "progress_ratio": 0.152,
+      "progress_pct": -84.8,
+      "sectors": [
+        "廠務工程"
+      ]
+    },
+    {
+      "ticker": "1727",
+      "name": "中華化",
+      "turnover": 6814500,
+      "avg5_turnover": 45141325,
+      "vs_avg5_pct": -84.9,
+      "progress_ratio": 0.151,
+      "progress_pct": -84.9,
+      "sectors": [
+        "半導體材料／耗材"
+      ]
+    },
+    {
+      "ticker": "2317",
+      "name": "鴻海",
+      "turnover": 1017977750,
+      "avg5_turnover": 6766444666,
+      "vs_avg5_pct": -85.0,
+      "progress_ratio": 0.1504,
+      "progress_pct": -85.0,
+      "sectors": [
+        "AI ODM／OEM"
+      ]
+    },
+    {
+      "ticker": "3030",
+      "name": "德律",
+      "turnover": 22360000,
+      "avg5_turnover": 148847458,
+      "vs_avg5_pct": -85.0,
+      "progress_ratio": 0.1502,
+      "progress_pct": -85.0,
+      "sectors": [
+        "半導體設備"
+      ]
+    },
+    {
+      "ticker": "1513",
+      "name": "中興電",
+      "turnover": 27225000,
+      "avg5_turnover": 181449541,
+      "vs_avg5_pct": -85.0,
+      "progress_ratio": 0.15,
+      "progress_pct": -85.0,
+      "sectors": [
+        "重電"
+      ]
+    },
+    {
+      "ticker": "2471",
+      "name": "資通",
+      "turnover": 517385750,
+      "avg5_turnover": 3486840244,
+      "vs_avg5_pct": -85.2,
+      "progress_ratio": 0.1484,
+      "progress_pct": -85.2,
+      "sectors": [
+        "AI 與應用軟體／資安"
+      ]
+    },
+    {
+      "ticker": "7795",
+      "name": "長廣",
+      "turnover": 13540500,
+      "avg5_turnover": 92694805,
+      "vs_avg5_pct": -85.4,
+      "progress_ratio": 0.1461,
+      "progress_pct": -85.4,
+      "sectors": [
+        "PCB 設備"
+      ]
+    },
+    {
+      "ticker": "2409",
+      "name": "友達",
+      "turnover": 407967750,
+      "avg5_turnover": 2824581191,
+      "vs_avg5_pct": -85.6,
+      "progress_ratio": 0.1444,
+      "progress_pct": -85.6,
+      "sectors": [
+        "TGV／Glass"
+      ]
+    },
+    {
+      "ticker": "7769",
+      "name": "鴻勁",
+      "turnover": 474660000,
+      "avg5_turnover": 3308748567,
+      "vs_avg5_pct": -85.7,
+      "progress_ratio": 0.1435,
+      "progress_pct": -85.7,
+      "sectors": [
+        "半導體設備"
+      ]
+    },
+    {
+      "ticker": "7765",
+      "name": "中華資安",
+      "turnover": 1315807500,
+      "avg5_turnover": 9187036654,
+      "vs_avg5_pct": -85.7,
+      "progress_ratio": 0.1432,
+      "progress_pct": -85.7,
+      "sectors": [
+        "AI 與應用軟體／資安"
+      ]
+    },
+    {
+      "ticker": "7788",
+      "name": "松川精密",
+      "turnover": 23839000,
+      "avg5_turnover": 169131007,
+      "vs_avg5_pct": -85.9,
+      "progress_ratio": 0.1409,
+      "progress_pct": -85.9,
+      "sectors": [
+        "800V HVDC"
+      ]
+    },
+    {
+      "ticker": "3596",
+      "name": "智易",
+      "turnover": 26992500,
+      "avg5_turnover": 191995357,
+      "vs_avg5_pct": -85.9,
+      "progress_ratio": 0.1406,
+      "progress_pct": -85.9,
+      "sectors": [
+        "網通／交換器"
+      ]
+    },
+    {
+      "ticker": "6477",
+      "name": "安集",
+      "turnover": 3987375,
+      "avg5_turnover": 28877754,
+      "vs_avg5_pct": -86.2,
+      "progress_ratio": 0.1381,
+      "progress_pct": -86.2,
+      "sectors": [
+        "太陽能"
+      ]
+    },
+    {
+      "ticker": "2468",
+      "name": "華經",
+      "turnover": 652154250,
+      "avg5_turnover": 4737866567,
+      "vs_avg5_pct": -86.2,
+      "progress_ratio": 0.1376,
+      "progress_pct": -86.2,
+      "sectors": [
+        "系統整合／雲端服務"
+      ]
+    },
+    {
+      "ticker": "3583",
+      "name": "辛耘",
+      "turnover": 50085000,
+      "avg5_turnover": 365611131,
+      "vs_avg5_pct": -86.3,
+      "progress_ratio": 0.137,
+      "progress_pct": -86.3,
+      "sectors": [
+        "半導體設備"
+      ]
+    },
+    {
+      "ticker": "6531",
+      "name": "愛普*",
+      "turnover": 174284000,
+      "avg5_turnover": 1308944769,
+      "vs_avg5_pct": -86.7,
+      "progress_ratio": 0.1331,
+      "progress_pct": -86.7,
+      "sectors": [
+        "IC 設計"
+      ]
+    },
+    {
+      "ticker": "2316",
+      "name": "楠梓電",
+      "turnover": 85218750,
+      "avg5_turnover": 642711583,
+      "vs_avg5_pct": -86.7,
+      "progress_ratio": 0.1326,
+      "progress_pct": -86.7,
+      "sectors": [
+        "PCB"
+      ]
+    },
+    {
+      "ticker": "2377",
+      "name": "微星",
+      "turnover": 63125000,
+      "avg5_turnover": 480684615,
+      "vs_avg5_pct": -86.9,
+      "progress_ratio": 0.1313,
+      "progress_pct": -86.9,
+      "sectors": [
+        "AI ODM／OEM"
+      ]
+    },
+    {
+      "ticker": "1503",
+      "name": "士電",
+      "turnover": 15410000,
+      "avg5_turnover": 117616862,
+      "vs_avg5_pct": -86.9,
+      "progress_ratio": 0.131,
+      "progress_pct": -86.9,
+      "sectors": [
+        "重電"
+      ]
+    },
+    {
+      "ticker": "2453",
+      "name": "凌群",
+      "turnover": 41848100,
+      "avg5_turnover": 319575003,
+      "vs_avg5_pct": -86.9,
+      "progress_ratio": 0.1309,
+      "progress_pct": -86.9,
+      "sectors": [
+        "系統整合／雲端服務"
+      ]
+    },
+    {
+      "ticker": "1590",
+      "name": "亞德客-KY",
+      "turnover": 84210000,
+      "avg5_turnover": 648365505,
+      "vs_avg5_pct": -87.0,
+      "progress_ratio": 0.1299,
+      "progress_pct": -87.0,
+      "sectors": [
+        "機器人／自動化"
+      ]
+    },
+    {
+      "ticker": "3576",
+      "name": "聯合再生",
+      "turnover": 12706275,
+      "avg5_turnover": 97882955,
+      "vs_avg5_pct": -87.0,
+      "progress_ratio": 0.1298,
+      "progress_pct": -87.0,
+      "sectors": [
+        "太陽能"
+      ]
+    },
+    {
+      "ticker": "5471",
+      "name": "松翰",
+      "turnover": 1317525,
+      "avg5_turnover": 10275123,
+      "vs_avg5_pct": -87.2,
+      "progress_ratio": 0.1282,
+      "progress_pct": -87.2,
+      "sectors": [
+        "MCU"
+      ]
+    },
+    {
+      "ticker": "3305",
+      "name": "昇貿",
+      "turnover": 37630000,
+      "avg5_turnover": 294394576,
+      "vs_avg5_pct": -87.2,
+      "progress_ratio": 0.1278,
+      "progress_pct": -87.2,
+      "sectors": [
+        "半導體材料／耗材"
+      ]
+    },
+    {
+      "ticker": "4916",
+      "name": "事欣科",
+      "turnover": 425764250,
+      "avg5_turnover": 3339897047,
+      "vs_avg5_pct": -87.3,
+      "progress_ratio": 0.1275,
+      "progress_pct": -87.3,
+      "sectors": [
+        "低軌衛星"
+      ]
+    },
+    {
+      "ticker": "3380",
+      "name": "明泰",
+      "turnover": 4519575,
+      "avg5_turnover": 36455451,
+      "vs_avg5_pct": -87.6,
+      "progress_ratio": 0.124,
+      "progress_pct": -87.6,
+      "sectors": [
+        "網通／交換器"
+      ]
+    },
+    {
+      "ticker": "4583",
+      "name": "台灣精銳",
+      "turnover": 11116000,
+      "avg5_turnover": 90576567,
+      "vs_avg5_pct": -87.7,
+      "progress_ratio": 0.1227,
+      "progress_pct": -87.7,
+      "sectors": [
+        "機器人／自動化"
+      ]
+    },
+    {
+      "ticker": "2421",
+      "name": "建準",
+      "turnover": 13407000,
+      "avg5_turnover": 109344412,
+      "vs_avg5_pct": -87.7,
+      "progress_ratio": 0.1226,
+      "progress_pct": -87.7,
+      "sectors": [
+        "散熱"
+      ]
+    },
+    {
+      "ticker": "3413",
+      "name": "京鼎",
+      "turnover": 13734000,
+      "avg5_turnover": 112719199,
+      "vs_avg5_pct": -87.8,
+      "progress_ratio": 0.1218,
+      "progress_pct": -87.8,
+      "sectors": [
+        "半導體設備"
+      ]
+    },
+    {
+      "ticker": "8103",
+      "name": "瀚荃",
+      "turnover": 6697600,
+      "avg5_turnover": 55333587,
+      "vs_avg5_pct": -87.9,
+      "progress_ratio": 0.121,
+      "progress_pct": -87.9,
+      "sectors": [
+        "連接線材"
+      ]
+    },
+    {
+      "ticker": "2359",
+      "name": "所羅門",
+      "turnover": 254385250,
+      "avg5_turnover": 2173033784,
+      "vs_avg5_pct": -88.3,
+      "progress_ratio": 0.1171,
+      "progress_pct": -88.3,
       "sectors": [
         "機器人／自動化"
       ]
@@ -3736,733 +2582,457 @@
     {
       "ticker": "6191",
       "name": "精成科",
-      "turnover": 91765078,
-      "avg5_turnover": 130038841,
-      "vs_avg5_pct": -29.4,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "turnover": 12845000,
+      "avg5_turnover": 111868213,
+      "vs_avg5_pct": -88.5,
+      "progress_ratio": 0.1148,
+      "progress_pct": -88.5,
       "sectors": [
         "PCB"
       ]
     },
     {
-      "ticker": "6757",
-      "name": "台灣虎航",
-      "turnover": 55601419,
-      "avg5_turnover": 78917504,
-      "vs_avg5_pct": -29.5,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "航空"
-      ]
-    },
-    {
-      "ticker": "4722",
-      "name": "國精化",
-      "turnover": 51894399,
-      "avg5_turnover": 73809140,
-      "vs_avg5_pct": -29.7,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "半導體材料／耗材"
-      ]
-    },
-    {
-      "ticker": "6278",
-      "name": "台表科",
-      "turnover": 972433393,
-      "avg5_turnover": 1393488602,
-      "vs_avg5_pct": -30.2,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "光通封裝／設備／檢測"
-      ]
-    },
-    {
-      "ticker": "6693",
-      "name": "廣閎科",
-      "turnover": 31296029,
-      "avg5_turnover": 45149090,
-      "vs_avg5_pct": -30.7,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "電源管理／馬達驅動 IC"
-      ]
-    },
-    {
-      "ticker": "3305",
-      "name": "昇貿",
-      "turnover": 239862152,
-      "avg5_turnover": 348329008,
-      "vs_avg5_pct": -31.1,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "半導體材料／耗材"
-      ]
-    },
-    {
-      "ticker": "6239",
-      "name": "力成",
-      "turnover": 740519479,
-      "avg5_turnover": 1081785160,
-      "vs_avg5_pct": -31.5,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "IC 封裝／測試"
-      ]
-    },
-    {
-      "ticker": "6862",
-      "name": "三集瑞-KY",
-      "turnover": 6147562,
-      "avg5_turnover": 9040444,
-      "vs_avg5_pct": -32.0,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "被動元件"
-      ]
-    },
-    {
-      "ticker": "3317",
-      "name": "尼克森",
-      "turnover": 9135614,
-      "avg5_turnover": 13495450,
-      "vs_avg5_pct": -32.3,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "功率元件／導線架"
-      ]
-    },
-    {
-      "ticker": "3044",
-      "name": "健鼎",
-      "turnover": 1995022239,
-      "avg5_turnover": 2999636172,
-      "vs_avg5_pct": -33.5,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "PCB"
-      ]
-    },
-    {
-      "ticker": "6426",
-      "name": "統新",
-      "turnover": 239340968,
-      "avg5_turnover": 359953721,
-      "vs_avg5_pct": -33.5,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "光纖連接／精密光學"
-      ]
-    },
-    {
-      "ticker": "7712",
-      "name": "博盛半導體",
-      "turnover": 7371118,
-      "avg5_turnover": 11141139,
-      "vs_avg5_pct": -33.8,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "功率元件／導線架"
-      ]
-    },
-    {
-      "ticker": "4576",
-      "name": "大銀微系統",
-      "turnover": 1143842928,
-      "avg5_turnover": 1760175537,
-      "vs_avg5_pct": -35.0,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "機器人／自動化"
-      ]
-    },
-    {
-      "ticker": "7795",
-      "name": "長廣",
-      "turnover": 63444336,
-      "avg5_turnover": 97880742,
-      "vs_avg5_pct": -35.2,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "PCB 設備"
-      ]
-    },
-    {
-      "ticker": "6531",
-      "name": "愛普*",
-      "turnover": 956332989,
-      "avg5_turnover": 1476826010,
-      "vs_avg5_pct": -35.2,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "IC 設計"
-      ]
-    },
-    {
-      "ticker": "3338",
-      "name": "泰碩",
-      "turnover": 5565786,
-      "avg5_turnover": 8625363,
-      "vs_avg5_pct": -35.5,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "散熱"
-      ]
-    },
-    {
-      "ticker": "1504",
-      "name": "東元",
-      "turnover": 147698708,
-      "avg5_turnover": 229743288,
-      "vs_avg5_pct": -35.7,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "重電"
-      ]
-    },
-    {
-      "ticker": "3587",
-      "name": "閎康",
-      "turnover": 27304308,
-      "avg5_turnover": 42560874,
-      "vs_avg5_pct": -35.8,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "半導體測試／驗證／量測"
-      ]
-    },
-    {
-      "ticker": "6937",
-      "name": "天虹",
-      "turnover": 14725710,
-      "avg5_turnover": 23102696,
-      "vs_avg5_pct": -36.3,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "半導體設備"
-      ]
-    },
-    {
-      "ticker": "6716",
-      "name": "應廣",
-      "turnover": 4379711,
-      "avg5_turnover": 7026838,
-      "vs_avg5_pct": -37.7,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "MCU"
-      ]
-    },
-    {
-      "ticker": "6691",
-      "name": "洋基工程",
-      "turnover": 164197485,
-      "avg5_turnover": 263546585,
-      "vs_avg5_pct": -37.7,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "廠務工程"
-      ]
-    },
-    {
-      "ticker": "6640",
-      "name": "均華",
-      "turnover": 40118571,
-      "avg5_turnover": 65322573,
-      "vs_avg5_pct": -38.6,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "半導體設備"
-      ]
-    },
-    {
-      "ticker": "5469",
-      "name": "瀚宇博",
-      "turnover": 76239926,
-      "avg5_turnover": 124781728,
-      "vs_avg5_pct": -38.9,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "PCB"
-      ]
-    },
-    {
-      "ticker": "6590",
-      "name": "普鴻",
-      "turnover": 118822570,
-      "avg5_turnover": 194959321,
-      "vs_avg5_pct": -39.1,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "AI 與應用軟體／資安"
-      ]
-    },
-    {
-      "ticker": "6829",
-      "name": "千附精密",
-      "turnover": 104974387,
-      "avg5_turnover": 172984149,
-      "vs_avg5_pct": -39.3,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "半導體設備"
-      ]
-    },
-    {
-      "ticker": "6788",
-      "name": "華景電",
-      "turnover": 34302594,
-      "avg5_turnover": 57190832,
-      "vs_avg5_pct": -40.0,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "廠務工程"
-      ]
-    },
-    {
-      "ticker": "5347",
-      "name": "世界",
-      "turnover": 629047314,
-      "avg5_turnover": 1054788200,
-      "vs_avg5_pct": -40.4,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "成熟晶圓製程"
-      ]
-    },
-    {
-      "ticker": "6538",
-      "name": "倉和",
-      "turnover": 306830952,
-      "avg5_turnover": 516824393,
-      "vs_avg5_pct": -40.6,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "太陽能"
-      ]
-    },
-    {
-      "ticker": "6140",
-      "name": "訊達",
-      "turnover": 432164630,
-      "avg5_turnover": 729964076,
-      "vs_avg5_pct": -40.8,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "系統整合／雲端服務"
-      ]
-    },
-    {
-      "ticker": "3289",
-      "name": "宜特",
-      "turnover": 31643948,
-      "avg5_turnover": 53743874,
-      "vs_avg5_pct": -41.1,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "半導體測試／驗證／量測"
-      ]
-    },
-    {
-      "ticker": "2356",
-      "name": "英業達",
-      "turnover": 201295971,
-      "avg5_turnover": 353090067,
-      "vs_avg5_pct": -43.0,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "ticker": "2382",
+      "name": "廣達",
+      "turnover": 313803500,
+      "avg5_turnover": 2744145191,
+      "vs_avg5_pct": -88.6,
+      "progress_ratio": 0.1144,
+      "progress_pct": -88.6,
       "sectors": [
         "AI ODM／OEM"
       ]
     },
     {
-      "ticker": "6667",
-      "name": "信紘科",
-      "turnover": 51013350,
-      "avg5_turnover": 91158838,
-      "vs_avg5_pct": -44.0,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "ticker": "6691",
+      "name": "洋基工程",
+      "turnover": 27268500,
+      "avg5_turnover": 240755726,
+      "vs_avg5_pct": -88.7,
+      "progress_ratio": 0.1133,
+      "progress_pct": -88.7,
       "sectors": [
         "廠務工程"
       ]
     },
     {
-      "ticker": "4770",
-      "name": "上品",
-      "turnover": 44517095,
-      "avg5_turnover": 83234116,
-      "vs_avg5_pct": -46.5,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "ticker": "2351",
+      "name": "順德",
+      "turnover": 15195250,
+      "avg5_turnover": 137175894,
+      "vs_avg5_pct": -88.9,
+      "progress_ratio": 0.1108,
+      "progress_pct": -88.9,
       "sectors": [
-        "半導體材料／耗材"
+        "功率元件／導線架"
       ]
     },
     {
-      "ticker": "2493",
-      "name": "揚博",
-      "turnover": 56935402,
-      "avg5_turnover": 106670177,
-      "vs_avg5_pct": -46.6,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "ticker": "2458",
+      "name": "義隆",
+      "turnover": 17696250,
+      "avg5_turnover": 160191438,
+      "vs_avg5_pct": -89.0,
+      "progress_ratio": 0.1105,
+      "progress_pct": -89.0,
       "sectors": [
-        "PCB 設備"
+        "IC 設計"
       ]
     },
     {
-      "ticker": "5284",
-      "name": "jpp-KY",
-      "turnover": 43783362,
-      "avg5_turnover": 83459277,
-      "vs_avg5_pct": -47.5,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "ticker": "6282",
+      "name": "康舒",
+      "turnover": 21273500,
+      "avg5_turnover": 193146251,
+      "vs_avg5_pct": -89.0,
+      "progress_ratio": 0.1101,
+      "progress_pct": -89.0,
       "sectors": [
-        "AI 伺服器機構／機殼"
+        "800V HVDC"
       ]
     },
     {
-      "ticker": "8069",
-      "name": "元太",
-      "turnover": 811767033,
-      "avg5_turnover": 1627832722,
-      "vs_avg5_pct": -50.1,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "電子紙／智慧零售"
-      ]
-    },
-    {
-      "ticker": "2467",
-      "name": "志聖",
-      "turnover": 207823653,
-      "avg5_turnover": 420560726,
-      "vs_avg5_pct": -50.6,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "半導體設備"
-      ]
-    },
-    {
-      "ticker": "3163",
-      "name": "波若威",
-      "turnover": 810564734,
-      "avg5_turnover": 1647039546,
-      "vs_avg5_pct": -50.8,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "ticker": "6789",
+      "name": "采鈺",
+      "turnover": 25555500,
+      "avg5_turnover": 236602473,
+      "vs_avg5_pct": -89.2,
+      "progress_ratio": 0.108,
+      "progress_pct": -89.2,
       "sectors": [
         "光纖連接／精密光學"
       ]
     },
     {
-      "ticker": "3374",
-      "name": "精材",
-      "turnover": 1326825863,
-      "avg5_turnover": 2708488616,
-      "vs_avg5_pct": -51.0,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "ticker": "4722",
+      "name": "國精化",
+      "turnover": 7098750,
+      "avg5_turnover": 66933840,
+      "vs_avg5_pct": -89.4,
+      "progress_ratio": 0.1061,
+      "progress_pct": -89.4,
       "sectors": [
-        "IC 封裝／測試"
+        "半導體材料／耗材"
       ]
     },
     {
-      "ticker": "8088",
-      "name": "品安",
-      "turnover": 47772727,
-      "avg5_turnover": 97924105,
-      "vs_avg5_pct": -51.2,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "ticker": "4967",
+      "name": "十銓",
+      "turnover": 50668000,
+      "avg5_turnover": 481639852,
+      "vs_avg5_pct": -89.5,
+      "progress_ratio": 0.1052,
+      "progress_pct": -89.5,
       "sectors": [
         "記憶體"
       ]
     },
     {
-      "ticker": "4939",
-      "name": "亞電",
-      "turnover": 47158416,
-      "avg5_turnover": 98773731,
-      "vs_avg5_pct": -52.3,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "ticker": "3013",
+      "name": "晟銘電",
+      "turnover": 4375800,
+      "avg5_turnover": 41976129,
+      "vs_avg5_pct": -89.6,
+      "progress_ratio": 0.1042,
+      "progress_pct": -89.6,
       "sectors": [
-        "PTFE材料"
+        "AI 伺服器機構／機殼"
       ]
     },
     {
-      "ticker": "4979",
-      "name": "華星光",
-      "turnover": 1357002432,
-      "avg5_turnover": 2854787326,
-      "vs_avg5_pct": -52.5,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "光通訊元件／模組"
-      ]
-    },
-    {
-      "ticker": "2610",
-      "name": "華航",
-      "turnover": 431724083,
-      "avg5_turnover": 928295637,
-      "vs_avg5_pct": -53.5,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "航空"
-      ]
-    },
-    {
-      "ticker": "4583",
-      "name": "台灣精銳",
-      "turnover": 61524787,
-      "avg5_turnover": 132626317,
-      "vs_avg5_pct": -53.6,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "機器人／自動化"
-      ]
-    },
-    {
-      "ticker": "2404",
-      "name": "漢唐",
-      "turnover": 574892491,
-      "avg5_turnover": 1259076882,
-      "vs_avg5_pct": -54.3,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "廠務工程"
-      ]
-    },
-    {
-      "ticker": "6533",
-      "name": "晶心科",
-      "turnover": 191105966,
-      "avg5_turnover": 422730575,
-      "vs_avg5_pct": -54.8,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "IP"
-      ]
-    },
-    {
-      "ticker": "1815",
-      "name": "富喬",
-      "turnover": 2488663243,
-      "avg5_turnover": 5552953021,
-      "vs_avg5_pct": -55.2,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "玻纖布／玻纖紗"
-      ]
-    },
-    {
-      "ticker": "7703",
-      "name": "銳澤",
-      "turnover": 3188700,
-      "avg5_turnover": 7203520,
-      "vs_avg5_pct": -55.7,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "廠務工程"
-      ]
-    },
-    {
-      "ticker": "3535",
-      "name": "晶彩科",
-      "turnover": 17538361,
-      "avg5_turnover": 42769448,
-      "vs_avg5_pct": -59.0,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "TGV／Glass"
-      ]
-    },
-    {
-      "ticker": "3380",
-      "name": "明泰",
-      "turnover": 23017184,
-      "avg5_turnover": 58990483,
-      "vs_avg5_pct": -61.0,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "網通／交換器"
-      ]
-    },
-    {
-      "ticker": "5536",
-      "name": "聖暉*",
-      "turnover": 327505303,
-      "avg5_turnover": 848011160,
-      "vs_avg5_pct": -61.4,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "廠務工程"
-      ]
-    },
-    {
-      "ticker": "6274",
-      "name": "台燿",
-      "turnover": 2376751117,
-      "avg5_turnover": 6615649682,
-      "vs_avg5_pct": -64.1,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "銅箔／CCL"
-      ]
-    },
-    {
-      "ticker": "6494",
-      "name": "九齊",
-      "turnover": 666320,
-      "avg5_turnover": 1865289,
-      "vs_avg5_pct": -64.3,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "MCU"
-      ]
-    },
-    {
-      "ticker": "5475",
-      "name": "德宏",
-      "turnover": 539755089,
-      "avg5_turnover": 1513155468,
-      "vs_avg5_pct": -64.3,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "玻纖布／玻纖紗"
-      ]
-    },
-    {
-      "ticker": "3605",
-      "name": "宏致",
-      "turnover": 272910182,
-      "avg5_turnover": 789861285,
-      "vs_avg5_pct": -65.4,
-      "progress_ratio": null,
-      "progress_pct": null,
-      "sectors": [
-        "連接線材"
-      ]
-    },
-    {
-      "ticker": "8996",
-      "name": "高力",
-      "turnover": 987134605,
-      "avg5_turnover": 2859027470,
-      "vs_avg5_pct": -65.5,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "ticker": "6831",
+      "name": "邁科",
+      "turnover": 6475000,
+      "avg5_turnover": 63527799,
+      "vs_avg5_pct": -89.8,
+      "progress_ratio": 0.1019,
+      "progress_pct": -89.8,
       "sectors": [
         "散熱"
       ]
     },
     {
-      "ticker": "6613",
-      "name": "朋億*",
-      "turnover": 18878797,
-      "avg5_turnover": 55939361,
-      "vs_avg5_pct": -66.3,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "ticker": "2441",
+      "name": "超豐",
+      "turnover": 16633900,
+      "avg5_turnover": 165895961,
+      "vs_avg5_pct": -90.0,
+      "progress_ratio": 0.1003,
+      "progress_pct": -90.0,
       "sectors": [
-        "廠務工程"
+        "IC 封裝／測試"
+      ]
+    },
+    {
+      "ticker": "5234",
+      "name": "達興材料",
+      "turnover": 4768500,
+      "avg5_turnover": 48750116,
+      "vs_avg5_pct": -90.2,
+      "progress_ratio": 0.0978,
+      "progress_pct": -90.2,
+      "sectors": [
+        "半導體材料／耗材"
+      ]
+    },
+    {
+      "ticker": "3149",
+      "name": "正達",
+      "turnover": 75002550,
+      "avg5_turnover": 774488152,
+      "vs_avg5_pct": -90.3,
+      "progress_ratio": 0.0968,
+      "progress_pct": -90.3,
+      "sectors": [
+        "TGV／Glass"
+      ]
+    },
+    {
+      "ticker": "3416",
+      "name": "融程電",
+      "turnover": 2118750,
+      "avg5_turnover": 22032809,
+      "vs_avg5_pct": -90.4,
+      "progress_ratio": 0.0962,
+      "progress_pct": -90.4,
+      "sectors": [
+        "工業電腦／Edge AI"
+      ]
+    },
+    {
+      "ticker": "3338",
+      "name": "泰碩",
+      "turnover": 743850,
+      "avg5_turnover": 7843693,
+      "vs_avg5_pct": -90.5,
+      "progress_ratio": 0.0948,
+      "progress_pct": -90.5,
+      "sectors": [
+        "散熱"
+      ]
+    },
+    {
+      "ticker": "7822",
+      "name": "倍利科",
+      "turnover": 7504000,
+      "avg5_turnover": 80092049,
+      "vs_avg5_pct": -90.6,
+      "progress_ratio": 0.0937,
+      "progress_pct": -90.6,
+      "sectors": [
+        "半導體設備"
+      ]
+    },
+    {
+      "ticker": "4770",
+      "name": "上品",
+      "turnover": 7148500,
+      "avg5_turnover": 77939225,
+      "vs_avg5_pct": -90.8,
+      "progress_ratio": 0.0917,
+      "progress_pct": -90.8,
+      "sectors": [
+        "半導體材料／耗材"
+      ]
+    },
+    {
+      "ticker": "5284",
+      "name": "jpp-KY",
+      "turnover": 6952000,
+      "avg5_turnover": 76396206,
+      "vs_avg5_pct": -90.9,
+      "progress_ratio": 0.091,
+      "progress_pct": -90.9,
+      "sectors": [
+        "AI 伺服器機構／機殼"
+      ]
+    },
+    {
+      "ticker": "2379",
+      "name": "瑞昱",
+      "turnover": 312928000,
+      "avg5_turnover": 3509159233,
+      "vs_avg5_pct": -91.1,
+      "progress_ratio": 0.0892,
+      "progress_pct": -91.1,
+      "sectors": [
+        "IC 設計"
+      ]
+    },
+    {
+      "ticker": "6443",
+      "name": "元晶",
+      "turnover": 15563125,
+      "avg5_turnover": 177497128,
+      "vs_avg5_pct": -91.2,
+      "progress_ratio": 0.0877,
+      "progress_pct": -91.2,
+      "sectors": [
+        "太陽能"
+      ]
+    },
+    {
+      "ticker": "6202",
+      "name": "盛群",
+      "turnover": 1511100,
+      "avg5_turnover": 19628935,
+      "vs_avg5_pct": -92.3,
+      "progress_ratio": 0.077,
+      "progress_pct": -92.3,
+      "sectors": [
+        "MCU"
+      ]
+    },
+    {
+      "ticker": "6937",
+      "name": "天虹",
+      "turnover": 1772500,
+      "avg5_turnover": 23034300,
+      "vs_avg5_pct": -92.3,
+      "progress_ratio": 0.077,
+      "progress_pct": -92.3,
+      "sectors": [
+        "半導體設備"
+      ]
+    },
+    {
+      "ticker": "2059",
+      "name": "川湖",
+      "turnover": 258300000,
+      "avg5_turnover": 3571416163,
+      "vs_avg5_pct": -92.8,
+      "progress_ratio": 0.0723,
+      "progress_pct": -92.8,
+      "sectors": [
+        "AI 伺服器機構／機殼"
+      ]
+    },
+    {
+      "ticker": "2371",
+      "name": "大同",
+      "turnover": 7914375,
+      "avg5_turnover": 121731457,
+      "vs_avg5_pct": -93.5,
+      "progress_ratio": 0.065,
+      "progress_pct": -93.5,
+      "sectors": [
+        "重電"
+      ]
+    },
+    {
+      "ticker": "3535",
+      "name": "晶彩科",
+      "turnover": 1904175,
+      "avg5_turnover": 29381459,
+      "vs_avg5_pct": -93.5,
+      "progress_ratio": 0.0648,
+      "progress_pct": -93.5,
+      "sectors": [
+        "TGV／Glass"
+      ]
+    },
+    {
+      "ticker": "4938",
+      "name": "和碩",
+      "turnover": 28548750,
+      "avg5_turnover": 480013931,
+      "vs_avg5_pct": -94.1,
+      "progress_ratio": 0.0595,
+      "progress_pct": -94.1,
+      "sectors": [
+        "AI ODM／OEM"
+      ]
+    },
+    {
+      "ticker": "6719",
+      "name": "力智",
+      "turnover": 3249000,
+      "avg5_turnover": 56311815,
+      "vs_avg5_pct": -94.2,
+      "progress_ratio": 0.0577,
+      "progress_pct": -94.2,
+      "sectors": [
+        "電源管理／馬達驅動 IC"
+      ]
+    },
+    {
+      "ticker": "5434",
+      "name": "崇越",
+      "turnover": 16633500,
+      "avg5_turnover": 294812153,
+      "vs_avg5_pct": -94.4,
+      "progress_ratio": 0.0564,
+      "progress_pct": -94.4,
+      "sectors": [
+        "半導體材料／耗材"
+      ]
+    },
+    {
+      "ticker": "2357",
+      "name": "華碩",
+      "turnover": 120047500,
+      "avg5_turnover": 2226733712,
+      "vs_avg5_pct": -94.6,
+      "progress_ratio": 0.0539,
+      "progress_pct": -94.6,
+      "sectors": [
+        "AI ODM／OEM"
+      ]
+    },
+    {
+      "ticker": "8081",
+      "name": "致新",
+      "turnover": 2384250,
+      "avg5_turnover": 44355132,
+      "vs_avg5_pct": -94.6,
+      "progress_ratio": 0.0538,
+      "progress_pct": -94.6,
+      "sectors": [
+        "電源管理／馬達驅動 IC"
       ]
     },
     {
       "ticker": "8046",
       "name": "南電",
-      "turnover": 2509351934,
-      "avg5_turnover": 8010637059,
-      "vs_avg5_pct": -68.7,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "turnover": 308990000,
+      "avg5_turnover": 6004158449,
+      "vs_avg5_pct": -94.9,
+      "progress_ratio": 0.0515,
+      "progress_pct": -94.9,
       "sectors": [
         "ABF"
       ]
     },
     {
-      "ticker": "1802",
-      "name": "台玻",
-      "turnover": 3275726801,
-      "avg5_turnover": 11915942823,
-      "vs_avg5_pct": -72.5,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "ticker": "2610",
+      "name": "華航",
+      "turnover": 37996275,
+      "avg5_turnover": 832439897,
+      "vs_avg5_pct": -95.4,
+      "progress_ratio": 0.0456,
+      "progress_pct": -95.4,
       "sectors": [
-        "玻纖布／玻纖紗"
+        "航空"
       ]
     },
     {
-      "ticker": "7767",
-      "name": "仁大資訊",
-      "turnover": 136162600,
-      "avg5_turnover": 580647454,
-      "vs_avg5_pct": -76.5,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "ticker": "2618",
+      "name": "長榮航",
+      "turnover": 82712625,
+      "avg5_turnover": 2561674995,
+      "vs_avg5_pct": -96.8,
+      "progress_ratio": 0.0323,
+      "progress_pct": -96.8,
       "sectors": [
-        "系統整合／雲端服務"
+        "航空"
       ]
     },
     {
-      "ticker": "3564",
-      "name": "其陽",
-      "turnover": 85743275,
-      "avg5_turnover": 629154531,
-      "vs_avg5_pct": -86.4,
-      "progress_ratio": null,
-      "progress_pct": null,
+      "ticker": "4952",
+      "name": "凌通",
+      "turnover": 39550,
+      "avg5_turnover": 5156223,
+      "vs_avg5_pct": -99.2,
+      "progress_ratio": 0.0077,
+      "progress_pct": -99.2,
       "sectors": [
-        "工業電腦／Edge AI"
+        "MCU"
+      ]
+    },
+    {
+      "ticker": "6757",
+      "name": "台灣虎航",
+      "turnover": 540000,
+      "avg5_turnover": 83219691,
+      "vs_avg5_pct": -99.4,
+      "progress_ratio": 0.0065,
+      "progress_pct": -99.4,
+      "sectors": [
+        "航空"
+      ]
+    },
+    {
+      "ticker": "6230",
+      "name": "尼得科超眾",
+      "turnover": 0,
+      "avg5_turnover": 1336025,
+      "vs_avg5_pct": -100.0,
+      "progress_ratio": 0.0,
+      "progress_pct": -100.0,
+      "sectors": [
+        "散熱"
+      ]
+    },
+    {
+      "ticker": "6862",
+      "name": "三集瑞-KY",
+      "turnover": 0,
+      "avg5_turnover": 9384546,
+      "vs_avg5_pct": -100.0,
+      "progress_ratio": 0.0,
+      "progress_pct": -100.0,
+      "sectors": [
+        "被動元件"
       ]
     }
   ]
