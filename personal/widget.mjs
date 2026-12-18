@@ -1,4 +1,5 @@
 import {isTradingDay} from './calendar.mjs';
+import {maxAtLimit} from './progress.mjs';
 
 // This credential can only read the compact next-session view. A device never
 // receives the owner's LINE token, user ID, ledger, portfolio or account name.
@@ -56,11 +57,13 @@ function order(o,mode){
  const row={side:o.side,ticker:o.ticker,name:o.name||'',shares:o.remaining,price:price(o.reference_price??o.price),limit};
  if(o.rebound&&o.side==='buy'){
   if(o.ticker==='00992A'){
-   const budget=Math.floor(d.budget-(o.filledBudget||0));
-   const note=!o.filled&&Number.isSafeInteger(d.shares_at_limit)
-    ? '按上限最多 '+d.shares_at_limit.toLocaleString('en-US')+' 股'
-    : budget>0?'依餘額 '+budget.toLocaleString('en-US')+' 元調量':'先核對剩餘預算';
-   return {...row,kind:'budget',note};
+   // v1.1 reads shares directly. Supply the matching ceiling quantity even
+   // before the owner re-imports the new layout.
+   const cap=o.max_at_limit===undefined?maxAtLimit(o):o.max_at_limit;
+   const n=limit&&Number.isSafeInteger(cap)&&cap>=0&&cap<=o.remaining?cap:null;
+   const note=n>0?'按上限最多 '+(n%1000===0?n/1000+' 張':n.toLocaleString('en-US')+' 股'):
+    n===0?'按上限不足一個交易單位':'上限股數待確認';
+   return {...row,shares:n??0,max_at_limit:n,kind:'budget',note};
   }
   const low=d.low??o.rebound_low,high=d.ceiling??(low*1.05);
   const lo=Math.ceil(low*100-1e-7)/100,hi=Math.floor(high*100+1e-7)/100;
@@ -76,11 +79,13 @@ function order(o,mode){
 
 export function widgetSummary(p,mode,clock){
  const progress=p.progress||[];
- const orders=progress.filter(o=>o.remaining>0).map(o=>order(o,mode));
- const status=p.waitingSignal?'waiting':p.referenceOnly?'reference':orders.length?'ready':progress.length?'done':'empty';
+ const orders=progress.filter(o=>o.remaining>0&&!o.budget_exhausted).map(o=>order(o,mode));
+ const review=orders.length>0&&orders.every(o=>!o.shares);
+ const status=p.waitingSignal?'waiting':p.referenceOnly?'reference':review?'review':orders.length?'ready':progress.length?'done':'empty';
  const pad=n=>String(n).padStart(2,'0');
  return {session:p.execution_session,signal:p.signal_date,model:p.model_version||(mode==='cash'?'F-H2.5':'VC-P2'),
-  status,updated:pad(Math.floor(clock.minute/60))+':'+pad(clock.minute%60),orders};
+  status,updated:pad(Math.floor(clock.minute/60))+':'+pad(clock.minute%60),
+  ...(status==='review'?{message:orders[0].ticker+' '+orders[0].note,orders:[]}:{orders})};
 }
 
 // Today's official opening is immutable once printed. Only accept the

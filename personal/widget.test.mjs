@@ -62,6 +62,7 @@ function phone(customOrders){
     return {token};
    }
    assert.equal(this.headers.Authorization,'Bearer '+token);
+   if(state==='review')return {status:'review',message:'請至 LINE Tool 核對剩餘預算。'}
    if(state==='offline')throw Error('offline');
    if(state==='revoked'){this.response.statusCode=401;return {}}
    const orders=customOrders??Array.from({length:8},(_,i)=>({side:i===7?'buy':'sell',ticker:String(2330+i),
@@ -81,7 +82,7 @@ function phone(customOrders){
    Script:{name:()=>'M7',complete(){},setWidget:w=>widget=w}
   };
   await new AsyncFunction(...Object.keys(api),script)(...Object.values(api));
-  return {widget,table,text:texts.filter(Boolean).join(' ')};
+  return {widget,table,text:texts.filter(Boolean).join(' '),labels:texts.filter(Boolean),alerts:[...alerts]};
  };
  return {run,requests,setStatus:v=>state=v};
 }
@@ -115,11 +116,11 @@ test('client pairs only in app, keeps accounts separate, opens all orders and hi
 
 const exit={side:'sell',ticker:'2303',name:'聯電',shares:3000,kind:'open',price:50};
 const entry={side:'buy',ticker:'8272',name:'全景軟體',shares:200,kind:'limit',price:100,limit:102.5};
-const estimate={side:'buy',ticker:'00992A',name:'主動群益科技創新',shares:7000,kind:'budget',limit:13.2,price:12,note:'按上限最多 6,000 股'};
+const budget={side:'buy',ticker:'00992A',name:'主動群益科技創新',shares:67000,max_at_limit:67000,kind:'budget',limit:13.58,price:12.35,note:'按上限最多 67 張'};
 const conditional={side:'buy',ticker:'0050',name:'元大台灣50',shares:1000,kind:'conditional',price:125,note:'核對開盤'};
 
 test('small widget preserves names, tickers and remaining quantities from one to four orders',async()=>{
- const cases=[[entry],[estimate],[conditional],[exit,entry],[exit,entry,estimate],[exit,entry,estimate,conditional]];
+ const cases=[[entry],[budget],[conditional],[exit,entry],[exit,entry,budget],[exit,entry,budget,conditional]];
  for(const orders of cases){
   const {run,setStatus}=phone(orders);
   await run(null);
@@ -139,23 +140,23 @@ test('small widget preserves names, tickers and remaining quantities from one to
     assert.match(text,/開盤/);
     assert.match(text,/限價?\s*102\.5/);
    }
-   if(orders.includes(estimate))assert.match(text,/估/);
+   if(orders.includes(budget))assert.match(text,/上限 13\.58\s+最多67張/);
    if(orders.includes(conditional))assert.match(text,/條件|核對開盤/);
   }
  }
 });
 
 test('short ETF lists keep trading qualifiers, and reference overflow keeps both directions',async()=>{
- const {run}=phone([estimate,conditional]);
+ const {run}=phone([budget,conditional]);
  await run(null);
  const {text}=await run('small');
  assert.match(text,/00992A/);
  assert.match(text,/0050/);
- assert.match(text,/估/);
+ assert.match(text,/上限 13\.58\s+最多67張/);
  assert.match(text,/條件|核對開盤/);
  assert.doesNotMatch(text,/主動群益科技創新|元大台灣50/);
  const sells=['2303','2330','2454','2317','2603'].map(ticker=>({...exit,ticker}));
- const second=phone([...sells,estimate]);
+ const second=phone([...sells,budget]);
  await second.run(null);
  second.setStatus('reference');
  const card=await second.run('small');
@@ -164,14 +165,14 @@ test('short ETF lists keep trading qualifiers, and reference overflow keeps both
  assert.match(card.text,/賣/);
  assert.match(card.text,/買/);
  assert.match(card.text,/00992A/);
- assert.match(card.text,/估/);
+ assert.match(card.text,/上限 13\.58\s+最多67張/);
  assert.equal(sells.filter(o=>card.text.includes(o.ticker)).length,3);
 });
 
 
 test('all sizes distinguish a verified market open, a prior close, a limit and a budget ceiling',async()=>{
  for(const family of ['small','medium','large']){
-  for(const orders of [[exit],[entry,estimate],[exit,entry,estimate],[exit,entry,estimate,conditional]]){
+  for(const orders of [[exit],[entry,budget],[exit,entry,budget],[exit,entry,budget,conditional]]){
    const {run}=phone(orders);
    await run(null);
    const {text}=await run(family);
@@ -181,7 +182,7 @@ test('all sizes distinguish a verified market open, a prior close, a limit and a
     assert.doesNotMatch(text,/開盤 50/);
    }
    if(orders.includes(entry))assert.match(text,/限價 102\.5/);
-   if(orders.includes(estimate))assert.match(text,/上限 13\.2/);
+   if(orders.includes(budget))assert.match(text,/上限 13\.58\s+最多67張/);
    if(orders.includes(conditional))assert.match(text,/核對開盤/);
   }
   const {run}=phone([{...exit,opening:52.3},entry]);
@@ -189,4 +190,61 @@ test('all sizes distinguish a verified market open, a prior close, a limit and a
   assert.match((await run(family)).text,/開盤 52\.3/);
   assert.match((await run(null,'',{view:'orders',slot:'1'})).text,/開盤 52\.3/);
  }
+});
+
+test('all card densities and the detail sheet bind max_at_limit to its ceiling in one label',async()=>{
+ const mixed={...budget,shares:74000,note:'舊版前收估算 74 張'};
+ const cases=[[mixed],[exit,mixed],[exit,entry,mixed],[exit,entry,mixed,conditional]];
+ for(const orders of cases){
+  const {run,setStatus}=phone(orders);
+  await run(null);
+  for(const status of ['ready','reference']){
+   setStatus(status);
+   for(const family of ['small','medium','large',null]){
+    const {text,labels}=await run(family,'',{view:'orders'});
+    assert.ok(labels.some(s=>/^上限 13\.58 +最多67張$/.test(s)),text);
+    assert.equal(text.match(/67張/g)?.length,1);
+    assert.doesNotMatch(text,/74張|74 張|74000|預估|約|舊版/);
+    assert.equal(text.includes('僅供參考'),status==='reference');
+    if(text.includes('12.35'))assert.match(text,/前收參考 12\.35/);
+   }
+  }
+ }
+ const odd=phone([{...budget,shares:1200,max_at_limit:1200}]);
+ await odd.run(null);
+ assert.match((await odd.run('small')).text,/上限 13\.58 +最多1200股/);
+});
+
+test('missing, zero or invalid ceiling quantities cannot become buy instructions',async()=>{
+ for(const max_at_limit of [undefined,null,0,-100,1.5]){
+  const {run}=phone([{...budget,shares:74000,max_at_limit}]);
+  await run(null);
+  for(const family of ['small','medium','large',null]){
+   const {text}=await run(family,'',{view:'orders'});
+   assert.match(text,/核對預算/);
+   assert.doesNotMatch(text,/74張|74000|67張|買入 1|買 00992A|無需交易/);
+   if(max_at_limit===0)assert.match(text,/上限 13\.58 +最多0股/);
+  }
+ }
+ const {run,setStatus}=phone([budget]);
+ await run(null);
+ setStatus('review');
+ for(const family of ['small','medium','large']){
+  const {text}=await run(family);
+  assert.match(text,/請至 LINE Tool 核對剩餘預算/);
+  assert.doesNotMatch(text,/無需交易|買入|67張/);
+ }
+ assert.match((await run(null,'',{view:'orders'})).alerts.at(-1),/核對剩餘預算/);
+});
+
+test('00992A never sends the previous-close size next to the ceiling, including legacy widget clients',()=>{
+ const summary=o=>widgetSummary({progress:[{ticker:'00992A',side:'buy',rebound:true,remaining:74000,price:12.35,limit_price:13.58,
+  reason_detail:{shares_at_limit:67000,budget:920000,lot:1000},...o}]},'margin',{minute:555});
+ const order=summary({}).orders[0];
+ assert.deepEqual([order.limit,order.shares,order.max_at_limit,order.note],[13.58,67000,67000,'按上限最多 67 張']);
+ for(const o of [{max_at_limit:0},{max_at_limit:null},{limit_price:null},{filled:1000},{reason_detail:{}}]){
+  assert.equal(summary(o).status,'review');
+  assert.deepEqual(summary(o).orders,[]);
+ }
+ assert.equal(summary({budget_exhausted:true}).status,'done');
 });

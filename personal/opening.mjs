@@ -11,12 +11,25 @@ export function historicalOpening(payload,session){
  }
  return found.length&&found.every(x=>x===found[0])?found[0]:null;
 }
-async function get(url,fetcher){try{const r=await fetcher(url,{headers:{accept:'application/json','user-agent':'Mozilla/5.0'},signal:AbortSignal.timeout(6500)});return r.ok?await r.json():null}catch{return null}}
+async function get(url,fetcher){
+ const headers={accept:'application/json','user-agent':'Mozilla/5.0'};
+ if(url.hostname==='mis.twse.com.tw')headers.referer='https://mis.twse.com.tw/stock/fibest.jsp';
+ try{
+  const r=await fetcher(url,{headers,signal:AbortSignal.timeout(6500)});
+  return r.ok?await r.json():null;
+ }catch{return null}
+}
 export async function verifiedOpening(ticker,session,today,fetcher=fetch){
  if(!/^(?:\d{4,6}|00992A)$/.test(ticker)||!/^\d{4}-\d{2}-\d{2}$/.test(session)||session>today)return null;
  if(session===today){
- const url=new URL('https://mis.twse.com.tw/stock/api/getStockInfo.jsp');url.search=new URLSearchParams({ex_ch:'tse_'+ticker+'.tw|otc_'+ticker+'.tw',json:'1',delay:'0'});
- const j=await get(url,fetcher);const rows=(j?.msgArray||[]).filter(q=>q.c===ticker&&['tse','otc'].includes(q.ex)&&q.d===session.replaceAll('-','')&&positive(q.o)!==null);
+ const url=new URL('https://mis.twse.com.tw/stock/api/getStockInfo.jsp');
+ url.search=new URLSearchParams({ex_ch:'tse_'+ticker+'.tw|otc_'+ticker+'.tw',json:'1',delay:'0',_:Date.now()});
+ const j=await get(url,fetcher);
+ const live=Array.isArray(j?.msgArray)&&(j.rtcode==null||j.rtcode==='0000')?j.msgArray:[];
+ const rows=live.filter(q=>q?.c===ticker&&['tse','otc'].includes(q.ex)&&q.d===session.replaceAll('-','')&&
+   positive(q.o)!==null&&(q.v==null||positive(q.v)!==null)&&
+   (q.t==null||(/^(09|1[0-3]):[0-5]\d:[0-5]\d$/.test(q.t)&&q.t<='13:30:00'&&
+    Date.parse(session+'T'+q.t+'+08:00')<=Date.now())));
  if(rows.length===1)return {price:positive(rows[0].o),source:'TWSE MIS'};
  }
  const twse=new URL('https://www.twse.com.tw/rwd/zh/afterTrading/STOCK_DAY');twse.search=new URLSearchParams({date:session.slice(0,7).replaceAll('-','')+'01',stockNo:ticker,response:'json'});

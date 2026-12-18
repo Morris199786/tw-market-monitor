@@ -6,7 +6,7 @@ const manual=source=>source==='manual_sell'||source==='manual_buy';
 
 // Accept trade facts only. Never trust a rebound tag, budget, stop, signal
 // date, or tactical allocation supplied by an HTTP client.
-export function tradeInput(input,{order,position,original}={}){
+export function tradeInput(input,{order,position,original,brokerFill=false}={}){
  const {side,ticker,price,shares,session,principal,fee,tax}=input;
  if(typeof ticker!=='string')throw Error('股票代號格式不正確');
  const source=original?original.source:order?undefined:input.source;
@@ -41,7 +41,10 @@ export function tradeInput(input,{order,position,original}={}){
   ...(ticker==='00992A'?{limit_price:order.limit_price,lot:d?.lot,trigger:d?.trigger,
    dayReturn:d?.dayReturn,drawdown:d?.drawdown,wave:d?.wave}:{})
  }:null);
- return {...f,rebound:true,tactical:false,rebound_date:trusted.rebound_date,
+ // This marker is assigned by the authenticated ledger path, never copied
+ // from a request. Replay must distinguish actual fills from strategy checks.
+ const reported=ticker==='00992A'&&side==='buy'&&(brokerFill===true||original?.broker_fill===true);
+ return {...f,...(reported?{broker_fill:true}:{}),rebound:true,tactical:false,rebound_date:trusted.rebound_date,
   rebound_low:trusted.rebound_low,rebound_terms:terms,
   ...(ticker==='00992A'?{rebound_trigger:trusted.rebound_trigger??d?.trigger}:
      side==='buy'?{index_open:original?.index_open??input.index_open}:{})};
@@ -67,15 +70,16 @@ export function checkReboundFill(f,prior=[]){
  const t=f.rebound_terms;
  const matches=prior.filter(x=>x.ticker===ticker&&x.rebound===true&&!manual(x.source)&&
    x.session===f.session&&x.side===f.side);
+ const reported=ticker==='00992A'&&f.side==='buy'&&f.broker_fill===true;
  const used=matches.reduce((sum,x)=>sum+x.shares,0);
- if(!Number.isSafeInteger(t?.shares)||t.shares<=0||used+f.shares>t.shares)
+ if(!Number.isSafeInteger(t?.shares)||t.shares<=0||(!reported&&used+f.shares>t.shares))
   throw Error(ticker+' 累計成交股數超出原計畫');
  if(f.side==='sell')return;
  if(ticker==='00992A'){
   if(t.reason!=='rebound_buy'||!['confirm','rapid','both'].includes(t.trigger)||f.rebound_trigger!==t.trigger||
-     f.source==='manual_buy'||![100,1000].includes(t.lot)||f.shares%t.lot!==0)
+     f.source==='manual_buy'||![100,1000].includes(t.lot)||(!reported&&f.shares%t.lot!==0))
    throw Error('00992A 反彈單須依原計畫買進，現金版每 100 股、融資版每 1,000 股');
-  if(!positive(t.limit_price)||f.price>t.limit_price+1e-8)throw Error('00992A 成交價超過委買限價');
+  if(!positive(t.limit_price)||(!reported&&f.price>t.limit_price+1e-8))throw Error('00992A 成交價超過委買限價');
  }else{
   if(f.source==='manual_buy'||f.shares%1000!==0)throw Error('0050 反彈買入限整張');
   if(!positive(t.ceiling)||!positive(f.index_open)||f.index_open<f.rebound_low||
@@ -83,11 +87,11 @@ export function checkReboundFill(f,prior=[]){
    throw Error('加權指數開盤點位不符反彈買入條件');
  }
  const spent=[...matches,f].reduce((sum,x)=>sum+reboundSpend(x),0);
- if(!positive(t.budget)||!positive(spent)||spent>t.budget+1e-8)
+ if(!positive(t.budget)||!positive(spent)||(!reported&&spent>t.budget+1e-8))
   throw Error(ticker+' 累計成交金額含手續費超出反彈預算');
 }
 
-// Apply the same caps to actual executions as to previews. Use the latest
+// Keep cash and leverage checks on actual executions. Use the latest
 // reported marks and filled positions only, never hypothetical proceeds.
 export function checkExposure(account,fill){
  const ticker=fill.ticker;
@@ -108,7 +112,7 @@ export function checkExposure(account,fill){
    // using a mark that differs from the actual cost of the first fill.
    const paid=(p?.cost_basis||0)+invested+fill.fee;
    const startingNAV=nav-held+(p?.cost_basis||0);
-   if(paid>startingNAV*.15+1e-8)throw Error('00992A 反彈單含費不得超過淨值 15%');
+   if(!fill.broker_fill&&paid>startingNAV*.15+1e-8)throw Error('00992A 反彈單含費不得超過淨值 15%');
    if(account.mode==='margin'&&gross+invested>after*2.5+1e-8)throw Error('00992A 加碼後總水位超過融資上限');
   }else if(held+invested>after*.10+1e-8||gross+invested>after*.50+1e-8)
    throw Error('0050 反彈部位不得超過淨值 10%，加碼後總水位不得超過 50%');

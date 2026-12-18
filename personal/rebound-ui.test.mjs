@@ -11,7 +11,7 @@ const fields = () => Object.fromEntries(
   ['side', 'ticker', 'shares', 'price', 'fee', 'tax', 'principal', 'index_open']
     .map(k => [k, { value: '', dataset: {}, addEventListener() {} }])
 );
-function fixture() {
+function fixture(request=async()=>{throw Error('offline')}) {
   const nodes = new Map();
   const document = {
     addEventListener() {},
@@ -23,9 +23,9 @@ function fixture() {
       return nodes.get(id);
     }
   };
-  return new Function('document', '"use strict";\n' + moduleSource.slice(0, boot) +
-    '\nreturn { $, checkReboundEntry, reboundLabel, orderReasonText, planOrderPrice, liquidationEstimate, updateEstimate, chooseOrder, reportMode, setQuantity, readQuantity, set(mode, p, positions=[]){current={mode,state:{positions},reportSession:p.execution_session};latestPlan=p} };'
-  )(document);
+  return new Function('document','fetch', '"use strict";\n' + moduleSource.slice(0, boot) +
+    '\nreturn { $, hasPendingOrder, activeLimitText, checkReboundEntry, reboundLabel, orderReasonText, planOrderPrice, liquidationEstimate, updateEstimate, chooseOrder, reportMode, setQuantity, readQuantity, set(mode, p, positions=[]){current={mode,state:{positions},reportSession:p.execution_session};latestPlan=p} };'
+  )(document,request);
 }
 
 const entry = {
@@ -149,7 +149,7 @@ const active = {
   reason_detail:{code:'rebound_buy', trigger:'rapid', dayReturn:.046, lot:100, budget:24500}
 };
 for (const mode of ['cash','margin']) {
-  test(mode+' 00992A displays the committed price cap, accepts cash only and does not use the old index gate', () => {
+  test(mode+' 00992A allows manual entry with no opening print and does not use the old index gate', () => {
     const ui=fixture(),lot=mode==='cash'?100:1000;
     const o={...active,reason_detail:{...active.reason_detail,lot}};
     ui.set(mode,{...plan,orders:[o]});
@@ -158,10 +158,10 @@ for (const mode of ['cash','margin']) {
     assert.equal(f.price.value,'');
     assert.equal(f.index_open.disabled,true);
     assert.equal(ui.$('principalfield').classList.hidden,true);
-    assert.match(ui.$('fillreference').textContent,/委買價.*次日開盤.*13\.20 元/);
-    assert.match(ui.$('fillreference').textContent,/24,500/);
-    assert.doesNotMatch(ui.$('fillreference').textContent,/0050|前低/);
-    if(mode==='cash')assert.match(ui.$('openinghint').textContent,/盤中零股/);
+    assert.equal(f.shares.value,'');
+    assert.equal(ui.$('fillreference').textContent,'');
+    assert.doesNotMatch(ui.$('openinghint').textContent,/委買價|上限|預算|估算/);
+    assert.equal(ui.$('openinghint').textContent,'');
     const update=(price,q)=>{
       f.price.value=String(price);
       ui.setQuantity('fill',q);
@@ -169,12 +169,12 @@ for (const mode of ['cash','margin']) {
       return ui.$('fillsubmit').disabled;
     };
     assert.equal(update(12.1,lot),false);
-    assert.equal(update(12,lot/2),true);
-    assert.equal(update(13.21,lot),true);
-    assert.equal(update(12.5,2000),true);
-    assert.match(ui.$('fillestimate').textContent,/超過預算/);
+    assert.equal(update(12,lot/2),false);
+    assert.equal(update(13.21,lot),false);
+    assert.equal(update(12.5,2000),false);
+    assert.doesNotMatch(ui.$('fillestimate').textContent,/預算|上限/);
     assert.equal(update(13.2,lot),false);
-    assert.match(ui.$('fillestimate').textContent,/00992A 反彈現股/);
+    assert.match(ui.$('fillestimate').textContent,/成交金額/);
     assert.doesNotMatch(ui.$('fillestimate').textContent,/融資/);
     const costs={discount:2.8,minFee:20,taxRate:.003};
     assert.equal(ui.liquidationEstimate({...o,mark:12},costs).tax,24);
@@ -199,4 +199,88 @@ test('00992A reason panel separates the triggers, funding and exit policy',()=>{
     const d={code:'rebound_exit',trigger};
     assert.ok(ui.orderReasonText(d,{...active,reason_detail:d,side:'sell'}).includes(label));
   }
+});
+
+const capped = {
+  ...active, shares:74000, remaining:74000, price:12.35, reference_price:12.35, limit_price:13.58,
+  reason_detail:{...active.reason_detail, lot:1000, budget:920000, shares_at_limit:67000}
+};
+test('00992A pairs the cap with its affordable quantity, without limiting cheaper actual fills',()=>{
+  const ui=fixture();
+  ui.set('margin',{...plan,orders:[capped]});
+  ui.chooseOrder(0);
+  assert.match(ui.activeLimitText(capped),/13\.58 元 · 最多 67 張/);
+  assert.doesNotMatch(ui.$('fillreference').textContent,/74 張|67 張|上限|13\.58/);
+  assert.equal(ui.$('fillform').elements.shares.value,'');
+  ui.setQuantity('fill',74000);
+  ui.$('fillform').elements.price.value='12.35';
+  ui.updateEstimate();
+  assert.equal(ui.$('fillsubmit').disabled,false);
+  const cash={...capped,max_at_limit:67600,reason_detail:{...capped.reason_detail,lot:100}};
+  ui.set('cash',{...plan,progress:[cash]});
+  ui.chooseOrder(0);
+  assert.match(ui.activeLimitText(cash),/13\.58 元 · 最多 67,600 股/);
+  assert.equal(ui.$('fillform').elements.shares.value,'');
+});
+
+test('00992A keeps capacity on the plan and leaves exhausted orders available for corrections',()=>{
+  const ui=fixture(),partial={...capped,filled:10000,remaining:64000};
+  for(const [order,text,pending] of [
+    [{...partial,max_at_limit:58000},/13\.58 元 · 還可買最多 58 張/,true],
+    [partial,/數量待核對/,true],
+    [{...capped,max_at_limit:null},/數量待核對/,true],
+    [{...capped,max_at_limit:0},/此價不足/,true],
+    [{...partial,budget_exhausted:true,max_at_limit:0},/預算已用完，無須再買/,false]
+  ]){
+    ui.set('margin',{...plan,progress:[order]});
+    ui.chooseOrder(0);
+    assert.equal(ui.hasPendingOrder(order),pending);
+    assert.match(ui.activeLimitText(order),text);
+    assert.doesNotMatch(ui.$('fillreference').textContent,/74 張|67 張|64 張|待回報/);
+    assert.equal(ui.$('fillform').elements.shares.value,'');
+  }
+});
+
+test('00992A automatically pairs a verified opening with its size, then respects typed values',async()=>{
+ const pending=[];
+ const ui=fixture(()=>new Promise(resolve=>pending.push(resolve)));
+ const settle=async(price=12.56,shares=37500,session=plan.execution_session)=>{
+  pending.shift()(Response.json({session,price,shares}));
+  await new Promise(resolve=>setImmediate(resolve));
+ };
+ const form=ui.$('fillform'),f=form.elements;
+ const choose=()=>ui.chooseOrder(0);
+ const type=(key,value)=>{
+  f[key].value=String(value);
+  form.oninput({target:{name:key}});
+ };
+ const row={...capped,shares:38100,remaining:38100,reason_detail:{...active.reason_detail,budget:471917}};
+ ui.set('cash',{...plan,progress:[row]});
+ choose();await settle();
+ assert.equal(ui.readQuantity('fill'),37500);
+ assert.equal(f.price.value,'12.56');
+ type('shares',38000);type('price',12.59);type('fee',191);
+ assert.equal(ui.$('fillsubmit').disabled,false);
+ assert.equal(ui.$('fillreference').textContent,'');
+ assert.equal(ui.$('openinghint').textContent,'');
+ assert.equal(f.fee.value,'191');
+ assert.equal(ui.readQuantity('fill'),38000);
+ choose();type('shares',38000);type('price',12.59);await settle();
+ assert.equal(f.price.value,'12.59');
+ assert.equal(ui.readQuantity('fill'),38000);
+ choose();type('shares',38000);type('shares','');await settle();
+ assert.equal(f.shares.value,'');
+ choose();await settle(12.56,37500,'2026-12-14');
+ assert.equal(f.price.value,'');
+ assert.equal(f.shares.value,'');
+ choose();await settle(null,null);
+ assert.equal(f.price.value,'');
+ assert.equal(f.shares.value,'');
+ ui.set('margin',{...plan,progress:[capped]});
+ choose();await settle(13.58,67000);
+ assert.equal(ui.$('fillunit').value,'1000');
+ assert.equal(f.shares.value,'67');
+ type('shares',74);type('price',12.35);
+ assert.equal(ui.readQuantity('fill'),74000);
+ assert.equal(ui.$('fillsubmit').disabled,false);
 });

@@ -108,7 +108,7 @@ export function historicalChange(target,history,evidence,change){
   const position=reboundTicker(fill.ticker)&&fill.side==='sell'
    ?all.filter(r=>r.kind==='buy'&&r.day<=session&&r.p.ticker===fill.ticker)
      .sort((a,b)=>a.day.localeCompare(b.day)).at(-1)?.p:null;
-  const input=tradeInput({...fill,source:'manual_'+fill.side},{original:old?.p,position});
+  const input=tradeInput({...fill,source:'manual_'+fill.side},{original:old?.p,position,brokerFill:true});
   after=normalizeFill({...target,costs:historicCost},input);
   nextHistory.events.set(targetId||requestId,{...(old||{id:requestId}),kind:fill.side,day:session,p:after});
  }else nextHistory.events.delete(targetId);
