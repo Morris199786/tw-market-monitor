@@ -1,3 +1,5 @@
+import {isTradingDay} from './calendar.mjs';
+
 // This credential can only read the compact next-session view. A device never
 // receives the owner's LINE token, user ID, ledger, portfolio or account name.
 const fail=(message,status)=>Object.assign(new Error(message),{status});
@@ -79,6 +81,44 @@ export function widgetSummary(p,mode,clock){
  const pad=n=>String(n).padStart(2,'0');
  return {session:p.execution_session,signal:p.signal_date,model:p.model_version||(mode==='cash'?'F-H2.5':'VC-P2'),
   status,updated:pad(Math.floor(clock.minute/60))+':'+pad(clock.minute%60),orders};
+}
+
+// Today's official opening is immutable once printed. Only accept the
+// exchange open (o) on a traded daily bar, never a trial/book price or z/y.
+function misNumber(n){
+ if(typeof n==='string'&&/^\d+(?:\.\d+)?$/.test(n))n=Number(n);
+ return price(n);
+}
+
+export async function withWidgetOpenings(summary,clock,request=fetch){
+ const day=summary.session;
+ if(summary.status!=='ready'||day!==clock.session||!isTradingDay(day)||
+    !(clock.minute>=540&&clock.minute<810))return summary;
+ const tickers=new Set(summary.orders.filter(o=>o.kind==='open').map(o=>o.ticker)
+  .filter(t=>typeof t==='string'&&/^(?:\d{4,6}|00992A)$/.test(t)));
+ if(!tickers.size)return summary;
+ // Sort and deduplicate to avoid disclosing order size, sequence or direction.
+ const channels=[...tickers].sort().flatMap(t=>['tse_'+t+'.tw','otc_'+t+'.tw']);
+ const url='https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch='+encodeURIComponent(channels.join('|'))+'&json=1&delay=0';
+ try{
+  const response=await request(url,{headers:{accept:'application/json',referer:'https://mis.twse.com.tw/stock/fibest.jsp','user-agent':'Mozilla/5.0'},
+   redirect:'error',signal:AbortSignal.timeout(2000)});
+  if(!response.ok)return summary;
+  const data=await response.json(),now=Date.now();
+  if(!Array.isArray(data?.msgArray)||(data.rtcode!=null&&data.rtcode!=='0000'))return summary;
+  const openings=new Map();
+  for(const q of data.msgArray){
+   if(!tickers.has(q?.c)||!['tse','otc'].includes(q.ex)||q.d!==day.replaceAll('-','')||
+      !/^(09|1[0-3]):[0-5]\d:[0-5]\d$/.test(q.t)||q.t>='13:30:00'||
+      Date.parse(day+'T'+q.t+'+08:00')>now)continue;
+   const open=misNumber(q.o),low=misNumber(q.l),high=misNumber(q.h);
+   if(!open||!low||!high||!misNumber(q.v)||open<low||open>high)continue;
+   // Failure or ambiguity for a ticker must not hide the rest of the plan.
+   openings.set(q.c,openings.has(q.c)?null:open);
+  }
+  return {...summary,orders:summary.orders.map(o=>o.kind==='open'&&openings.get(o.ticker)
+   ? {...o,opening:openings.get(o.ticker)}:o)};
+ }catch{return summary}
 }
 
 // Package the same reviewed source used by the copy/paste fallback.

@@ -1,6 +1,6 @@
 // Variables used by Scriptable.
 // icon-color: deep-blue; icon-glyph: chart-line;
-// M7 個人策略 · iPhone 主畫面小工具
+// M7 個人策略 · iPhone 主畫面小工具 · 1.1
 // 在 Scriptable 執行一次並貼上 LINE Tool 的一次性配對碼。
 // 第一個帳戶的 Widget Parameter 留空，其他帳戶填配對時選的數字。
 const endpoint = 'https://m7-personal.morris860910.workers.dev/api/widget/'
@@ -89,7 +89,8 @@ async function showOrders(n) {
     row.height = 84
     const buy = o.side === 'buy'
     const tag = {budget:'預估', conditional:'條件', close:'條件'}[o.kind] || ''
-    const when = {limit:'限價 ' + o.limit, budget:'上限 ' + o.limit, open:'開盤價', close:'收盤減碼', conditional:'先核對開盤'}[o.kind]
+    const opening = Number.isFinite(o.opening) && o.opening > 0 ? '開盤 ' + o.opening : '開盤價'
+    const when = {limit:'限價 ' + o.limit, budget:'上限 ' + o.limit, open:opening, close:'收盤減碼', conditional:'先核對開盤'}[o.kind]
     const cell = row.addText(tag + (buy ? '買入 ' : '賣出 ') + o.ticker + ' ' + o.name + '  ' + o.shares + ' 股',
       when + (o.price ? '  ·  前收 ' + o.price : '') + '\n' + o.note)
     cell.titleColor = new Color(buy ? '#DE5053' : '#179C75')
@@ -139,15 +140,18 @@ function renderStrategy(data, family) {
   gradient.endPoint = new Point(0.75, 1)
   widget.backgroundGradient = gradient
   const pad = large ? 15 : small ? 10 : 11
-  widget.setPadding(pad, pad, pad, pad)
   const white = '#F0F5FF', muted = '#ACBCD3', gold = '#FFD16B'
   const red = '#FF8585', green = '#61E6B0'
   const {session, signal, model, status, message, updated} = data
   const reference = status === 'reference'
+  const isETF = o => o.ticker === '00992A' || o.ticker === '0050'
   const orders = (reference || status === 'ready') ? (data.orders || []) : []
   const sells = orders.filter(o => o.side === 'sell' && o.shares > 0)
   const buys = orders.filter(o => o.side === 'buy' && o.shares > 0)
   const total = sells.length + buys.length
+  const dense = small && total >= 4
+  const vertical = dense ? 7 : pad
+  widget.setPadding(vertical, pad, vertical, pad)
   const cap = large ? 6 : small ? 4 : 5
   // Keep both directions in view even when sell orders fill the first screen.
   const first = sells.slice(0, cap - (buys.length ? 1 : 0))
@@ -173,7 +177,7 @@ function renderStrategy(data, family) {
   const mode = model === 'F-H2.5' ? '現金 ' : model === 'VC-P2' ? '融資 ' : ''
   const header = row(widget)
   const number = data.slot && data.slot !== '1' ? ' #' + data.slot : ''
-  label(header, model ? (small ? '' : mode) + model + number : '交易計畫', large ? 18 : small ? 13 : 14, gold, true)
+  label(header, model ? (small ? '' : mode) + model + number : '交易計畫', large ? 18 : dense ? 12 : small ? 14 : 15, gold, true)
   header.addSpacer()
   if (reference && !small) {
     label(header, '僅供參考', large ? 13 : 11, gold, true)
@@ -201,12 +205,29 @@ function renderStrategy(data, family) {
     const priceLabel = o => {
       switch (o.kind) {
         case 'limit': return '限價 ' + price(o.limit)
-        case 'budget': return large ? '上限 ' + price(o.limit) : '依預算調量'
+        case 'budget': return '上限 ' + price(o.limit)
         case 'conditional': return '核對開盤'
         case 'close': return '收盤只減超額'
-        case 'open': return '開盤價'
+        case 'open':
+          if (Number.isFinite(o.opening) && o.opening > 0) return '開盤 ' + price(o.opening)
+          return large || !o.price ? '開盤價' : '開盤價 · 前收 ' + price(o.price)
         default: return '待確認'
       }
+    }
+    const badge = (line, text, color, size) => {
+      const chip = row(line)
+      chip.backgroundColor = new Color(color, 0.16)
+      chip.cornerRadius = 5
+      const inset = small && total > 2 ? 2 : 4
+      const y = dense ? 0 : 1
+      chip.setPadding(y, inset, y, inset)
+      label(chip, text, size, color, true)
+    }
+    const divider = () => {
+      const rule = row(widget)
+      rule.backgroundColor = new Color('#90A9CE', 0.2)
+      rule.size = new Size(0, 1)
+      rule.addSpacer()
     }
     const roomy = large && total <= 3
     if (large) {
@@ -218,14 +239,73 @@ function renderStrategy(data, family) {
       counts.addSpacer()
       if (hidden) label(counts, '另有 ' + hidden + ' 筆未列出', 12, gold, true)
     }
-    for (const o of shown) {
+    for (const [index, o] of shown.entries()) {
       widget.addSpacer()
       const buy = o.side === 'buy'
       const color = buy ? red : green
       const conditional = o.kind === 'conditional' || o.kind === 'close'
       const estimate = o.kind === 'budget'
-      const tag = (conditional ? '條件' : estimate ? '預估' : '') + (buy ? '買' : '賣')
-      const qty = o.shares % 1000 === 0 ? o.shares / 1000 + '張' : o.shares + '股'
+      const side = buy ? '買' : '賣'
+      const tag = (conditional ? '條件' : estimate ? '預估' : '') + side
+      const qty = (conditional ? '最多' : estimate ? '約' : '') +
+        (o.shares % 1000 === 0 ? o.shares / 1000 + '張' : o.shares + '股')
+      const etf = isETF(o)
+      const name = etf || !o.name ? o.ticker : o.name
+      const special = conditional || estimate
+      // One order can use the whole centre. With two, align the quantities
+      // and keep each price or condition immediately below its own order.
+      if (small && total === 1) {
+        const heading = row(widget)
+        badge(heading, tag, color, 11)
+        heading.addSpacer(6)
+        label(heading, name, 16, white, true)
+        heading.addSpacer()
+        if (!etf && o.name) label(heading, o.ticker, 11, muted)
+        widget.addSpacer(6)
+        const line = row(widget)
+        label(line, qty, qty.length > 5 ? 17 : 21, white, true)
+        line.addSpacer()
+        const waitingForOpen = o.kind === 'open' && !o.opening && o.price > 0
+        label(line, waitingForOpen ? '開盤價' : priceLabel(o), 12, special ? gold : white, true)
+        if (waitingForOpen) {
+          widget.addSpacer(4)
+          label(widget, '前收 ' + price(o.price) + ' · 供參考', 11, muted)
+        }
+        if (special && o.note) {
+          widget.addSpacer(5)
+          label(widget, o.note, 10, muted, false, 2)
+        }
+        continue
+      }
+      if (small) {
+        const pair = total === 2
+        if (index && pair) {
+          divider()
+          widget.addSpacer()
+        }
+        const mainSize = pair ? 14 : dense ? 10.5 : 12
+        const subSize = pair ? 10.5 : dense ? 9 : 10
+        const line = row(widget)
+        badge(line, side, color, pair ? 11 : 10)
+        line.addSpacer(5)
+        label(line, name, mainSize, white, true)
+        line.addSpacer()
+        label(line, qty, mainSize, white, true)
+        if (pair) widget.addSpacer(2)
+        const sub = row(widget)
+        sub.addSpacer(pair ? 24 : 19)
+        label(sub, special ? tag : etf ? 'ETF' : o.ticker, subSize, special ? gold : muted, special)
+        sub.addSpacer()
+        label(sub, priceLabel(o), subSize, special ? gold : muted, true)
+        // At the buy ceiling, the same budget may cover fewer shares.
+        if (pair && estimate && o.note) {
+          widget.addSpacer(1)
+          const capRow = row(widget)
+          capRow.addSpacer()
+          label(capRow, o.note, 9.5, muted)
+        }
+        continue
+      }
       const panel = roomy ? widget.addStack() : widget
       if (roomy) {
         panel.layoutVertically()
@@ -234,19 +314,17 @@ function renderStrategy(data, family) {
         panel.setPadding(6, 10, 6, 10)
       }
       const line = row(panel)
-      const badge = row(line)
-      badge.backgroundColor = new Color(color, 0.14)
-      badge.cornerRadius = large ? 5 : 4
-      badge.setPadding(1, small ? 2 : 4, 1, small ? 2 : 4)
-      label(badge, tag, large ? 12 : 10, color, true)
-      line.addSpacer(small ? 4 : 7)
-      label(line, o.ticker, large ? 14 : small ? 11 : 12, muted, true)
-      if (o.name && !(small && (conditional || estimate))) {
-        line.addSpacer(small ? 3 : 6)
-        label(line, o.name, large ? 15 : small ? 11 : 12, white, true)
+      const spacious = !large && total <= 2
+      const size = large || spacious ? 15 : 12
+      badge(line, tag, color, large || spacious ? 12 : 10)
+      line.addSpacer(7)
+      label(line, o.ticker, etf ? size : size - 0.5, etf ? white : muted, true)
+      if (o.name && (!etf || large)) {
+        line.addSpacer(6)
+        label(line, o.name, size, white, true)
       }
       line.addSpacer()
-      label(line, (conditional ? '最多' : '') + qty, large ? 15 : small ? 11 : 12, white, true)
+      label(line, qty, size, white, true)
       if (large) {
         panel.addSpacer(roomy ? 5 : 1)
         const details = row(panel)
@@ -264,11 +342,11 @@ function renderStrategy(data, family) {
             label(details, o.note, 11, muted)
           }
         }
-      } else if (!small) {
+      } else {
         const quote = row(line)
-        quote.size = new Size(83, 0)
+        quote.size = new Size(spacious ? 102 : 91, 0)
         quote.addSpacer()
-        label(quote, priceLabel(o), 11, conditional || estimate ? gold : muted)
+        label(quote, priceLabel(o), spacious ? 12 : 11, special ? gold : muted, true)
       }
     }
     widget.addSpacer()
@@ -282,7 +360,9 @@ function renderStrategy(data, family) {
   if (total && !large && hidden) {
     label(footer, '另有 ' + hidden + ' 筆', small ? 10 : 11, gold, true)
   } else if (total && small && !reference) {
-    label(footer, '買賣 ' + total + ' 筆', 10, muted)
+    if (sells.length) label(footer, '賣出 ' + sells.length, 10, green, true)
+    if (sells.length && buys.length) footer.addSpacer(7)
+    if (buys.length) label(footer, '買入 ' + buys.length, 10, red, true)
   }
   if (!small && total) {
     if (!large && !hidden) {

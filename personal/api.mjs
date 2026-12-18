@@ -1,4 +1,4 @@
-import {widgetSettings,pairWidget,widgetAccount,widgetSummary,widgetInstaller} from './widget.mjs';
+import {widgetSettings,pairWidget,widgetAccount,widgetSummary,withWidgetOpenings,widgetInstaller} from './widget.mjs';
 import {sessionUnits} from './exchange-events.mjs';
 import {tradeInput} from './rebound-fills.mjs';
 import {referencePlan,checkedSignal} from './push.mjs';
@@ -88,7 +88,7 @@ export async function handle(req,env){
   if(path==='/api/widget/plan'&&m==='GET'){
    const account=await widgetAccount(env.DB,req),clock=taipeiClock();
    const p=await currentPlan(env.DB,account,JSON.parse(account.state),clock,{widget:true});
-   return json(widgetSummary(p,account.mode,clock));
+   return json(await withWidgetOpenings(widgetSummary(p,account.mode,clock),clock));
   }
   if(path.startsWith('/api/widget/'))throw fail('not found',404);
   const owner=await auth(req,env),db=env.DB;
