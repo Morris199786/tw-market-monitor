@@ -175,8 +175,13 @@ test('authorized recovery reuses only unaccepted morning keys, confirms 409 and 
  const token='a'.repeat(64);
  const {createHash}=await import('node:crypto');
  sql.prepare('INSERT INTO morning_recovery VALUES(?,?,?)').run(execution,createHash('sha256').update(token).digest('hex'),Math.floor(Date.now()/1000)+30);
- const retry=key=>worker.fetch(new Request('https://example.test/internal/morning-recovery',{method:'POST',headers:{authorization:'Bearer '+key},body:JSON.stringify({session:execution})}),env);
+ const retry=(key,beforeOpen=false)=>worker.fetch(new Request('https://example.test/internal/morning-recovery',{method:'POST',headers:{authorization:'Bearer '+key},body:JSON.stringify({session:execution,beforeOpen})}),env);
  assert.equal((await retry('b'.repeat(64))).status,403);
+ const check=await (await retry(token,true)).json();
+ assert.equal(check.status,'waiting');
+ assert.equal(check.quota,'exhausted');
+ assert.equal(results.size,0);
+ sql.prepare('INSERT INTO morning_recovery VALUES(?,?,?)').run(execution,createHash('sha256').update(token).digest('hex'),Math.floor(Date.now()/1000)+30);
  const result=await (await retry(token)).json();
  assert.equal(result.sent,9);
  assert.equal(result.alreadyAccepted,1);
