@@ -110,7 +110,7 @@ async function frozenPlan(db,a,state,s,sig){
   .bind(crypto.randomUUID(),s.session,session,JSON.stringify(p),a.id,a.revision,a.id,session,minRevision).run();
  return latest();
 }
-export async function daily(env,slot='morning',scheduledTime=Date.now()){
+export async function daily(env,slot='morning',scheduledTime=Date.now(),recovery=null){
  if(env.ENABLE_PUSH!=='true')return {status:'disabled'};
  if(!env.DB||!env.LINE_CHANNEL_ACCESS_TOKEN||!env.APP_URL)throw Error('push config incomplete');
  const session=pushSession(slot,scheduledTime),db=env.DB;
@@ -120,27 +120,64 @@ export async function daily(env,slot='morning',scheduledTime=Date.now()){
  const sig=JSON.parse(s.payload);
  const hours=(Date.now()-Date.parse(sig.date+'T13:30:00+08:00'))/3600000;
  if(sig.date!==s.session||hours<0||hours>24*10||sig.schema!==1)throw Error('invalid or stale market signal');
- const list=await db.prepare("SELECT * FROM accounts WHERE archived=0 AND enabled=1 AND tracking='manual' AND (push_slot=? OR push_both=1)").bind(slot).all();
+ // Recovery only revisits today's existing, non-accepted deliveries. Keep
+ // the original LINE retry key even after a network timeout or lost response.
+ const list=recovery?await db.prepare(`WITH attempts AS (
+  SELECT account_id,status,retry_key,plan_id,NULL AS ref_revision FROM delivery_slots WHERE execution_session=? AND slot='morning'
+  UNION ALL SELECT account_id,status,retry_key,NULL,revision FROM reference_deliveries WHERE execution_session=? AND slot='morning'
+ )
+ SELECT a.*,m.retry_key,m.plan_id,m.ref_revision FROM accounts a JOIN attempts m ON m.account_id=a.id
+ WHERE a.archived=0 AND a.enabled=1 AND a.tracking='manual' AND (a.push_slot='morning' OR a.push_both=1)
+ AND m.status IN ('uncertain','failed','claimed') AND (SELECT COUNT(*) FROM attempts x WHERE x.account_id=a.id)=1`)
+ .bind(session,session).all():
+ await db.prepare("SELECT * FROM accounts WHERE archived=0 AND enabled=1 AND tracking='manual' AND (push_slot=? OR push_both=1)").bind(slot).all();
  let sent=0,skipped=0,errors=0;
  for(const a of list.results){
   try{
    const state=JSON.parse(a.state);
    if(!subscribed(a)){skipped++;continue}
-   const retry=crypto.randomUUID();
-   const preview=await referencePlan(db,state,s,{signal:sig});
-   const saved=preview?null:await frozenPlan(db,a,state,s,sig);
-   if(!preview&&saved?.revision!==a.revision){skipped++;continue}
+   const retry=recovery?a.retry_key:crypto.randomUUID();
+   const preview=recovery&&a.plan_id?null:await referencePlan(db,state,s,{signal:sig});
+   if(recovery&&(!retry||(!a.plan_id&&(!preview||a.ref_revision!==a.revision)))){
+    recovery.stale++;errors++;continue;
+   }
+   const saved=preview?null:recovery?
+    await db.prepare('SELECT * FROM plans WHERE id=? AND account_id=? AND execution_session=?').bind(a.plan_id,a.id,session).first():
+    await frozenPlan(db,a,state,s,sig);
+   if(!preview&&saved?.revision!==a.revision){if(recovery){recovery.stale++;errors++}else skipped++;continue}
    const p=preview??JSON.parse(saved.payload);
    if(a.mode==='cash'&&p.model_version!=='F-H2.5'){errors++;continue}
-   const claim=await claimSlot(db,a,session,slot,retry,saved?.id);
-   if(claim.meta.changes!==1){skipped++;continue}
+   if(recovery){
+    const table=preview?'reference_deliveries':'delivery_slots';
+    const check=await db.prepare(`SELECT 1 AS ok FROM ${table} m JOIN accounts a ON a.id=m.account_id
+       WHERE a.id=? AND a.revision=? AND a.archived=0 AND a.enabled=1 AND a.tracking='manual'
+       AND (a.push_slot='morning' OR a.push_both=1) AND m.execution_session=? AND m.slot='morning'
+       AND m.retry_key=? AND m.status<>'sent'`).bind(a.id,a.revision,session,retry).first();
+    if(!check){skipped++;continue}
+    recovery.retried++;
+   }else{
+    const claim=await claimSlot(db,a,session,slot,retry,saved?.id);
+    if(claim.meta.changes!==1){skipped++;continue}
+   }
    let status='uncertain';
    try{
     const r=await fetch('https://api.line.me/v2/bot/message/push',{method:'POST',headers:{authorization:'Bearer '+env.LINE_CHANNEL_ACCESS_TOKEN,'content-type':'application/json','X-Line-Retry-Key':retry},body:JSON.stringify({to:a.owner,messages:[flexMessage(a,p,session,env.APP_URL)]})});
     status=r.ok||(r.status===409&&r.headers.has('x-line-accepted-request-id'))?'sent':r.status>=400&&r.status<500&&r.status!==429?'failed':'uncertain';
-   }catch{}
+    if(recovery){
+     if(r.ok)recovery.accepted++;
+     else if(status==='sent')recovery.alreadyAccepted++;
+     else if(r.status===429){
+      recovery.rateLimited++;
+      const reason=await r.json().catch(()=>({}));
+      if(/monthly limit/i.test(reason?.message||''))recovery.monthlyLimit++;
+     }else if(r.status===401||r.status===403)recovery.unauthorized++;
+     else if(r.status===400)recovery.invalidMessage++;
+     else recovery.other++;
+    }
+    if(status!=='sent')console.warn('PERSONAL_LINE_HTTP',r.status);
+   }catch{if(recovery)recovery.other++;console.warn('PERSONAL_LINE_TRANSPORT_ERROR')}
    const tables=preview?['reference_deliveries']:['deliveries','delivery_slots'];
-   await db.batch(tables.map(table=>db.prepare('UPDATE '+table+' SET status=?,updated_at=CURRENT_TIMESTAMP WHERE account_id=? AND execution_session=? AND retry_key=?').bind(status,a.id,session,retry)));
+   await db.batch(tables.map(table=>db.prepare("UPDATE "+table+" SET status=?,updated_at=CURRENT_TIMESTAMP WHERE account_id=? AND execution_session=? AND retry_key=? AND status<>'sent'").bind(status,a.id,session,retry)));
    if(status==='sent')sent++;else errors++;
   }catch{errors++}
  }

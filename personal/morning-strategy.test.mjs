@@ -144,3 +144,47 @@ if(process.env.PERSONAL_REPLAY_SIGNAL)test('08:30 Worker replays the completed 2
  validateSignal(signal,execution);
  await checkMorning(t,signal);
 });
+
+test('authorized recovery reuses only unaccepted morning keys, confirms 409 and distinguishes monthly quota',async t=>{
+ t.mock.timers.enable({apis:['Date'],now:scheduledTime+15*60*1000});
+ const sql=new DatabaseSync(':memory:');
+ t.after(()=>sql.close());
+ seed(sql,fixture);
+ const env={DB:database(sql),ENABLE_PUSH:'true',APP_URL:'https://example.test/',LINE_CHANNEL_ACCESS_TOKEN:'fixture'};
+ const keys=new Map(),results=new Map();
+ let recovery=false;
+ t.mock.method(console,'warn',()=>{});
+ t.mock.method(console,'log',()=>{});
+ t.mock.method(globalThis,'fetch',async (url,opts)=>{
+  if(url.endsWith('/quota'))return Response.json({type:'limited',value:500});
+  if(url.endsWith('/consumption'))return Response.json({totalUsage:500});
+  assert.equal(url,'https://api.line.me/v2/bot/message/push');
+  const {to}=JSON.parse(opts.body),key=opts.headers['X-Line-Retry-Key'];
+  if(!recovery){keys.set(to,key);return new Response(null,{status:to==='cash-paused-settled'?200:429})}
+  results.set(to,key);
+  if(to==='margin-ordinary-unconfirmed')return Response.json({message:'You have reached your monthly limit.'},{status:429});
+  if(to==='margin-paused-settled')return new Response(null,{status:409,headers:{'x-line-accepted-request-id':'old'}});
+  return Response.json({});
+ });
+ const work=[];
+ await worker.scheduled({cron,scheduledTime},env,{waitUntil:p=>work.push(p)});
+ await Promise.all(work);
+ assert.equal(keys.size,12);
+ recovery=true;
+ sql.exec("CREATE TABLE morning_recovery(session TEXT PRIMARY KEY,token_hash TEXT NOT NULL,expires INTEGER NOT NULL);UPDATE accounts SET enabled=0 WHERE id='cash-ordinary-settled';");
+ const token='a'.repeat(64);
+ const {createHash}=await import('node:crypto');
+ sql.prepare('INSERT INTO morning_recovery VALUES(?,?,?)').run(execution,createHash('sha256').update(token).digest('hex'),Math.floor(Date.now()/1000)+30);
+ const retry=key=>worker.fetch(new Request('https://example.test/internal/morning-recovery',{method:'POST',headers:{authorization:'Bearer '+key},body:JSON.stringify({session:execution})}),env);
+ assert.equal((await retry('b'.repeat(64))).status,403);
+ const result=await (await retry(token)).json();
+ assert.equal(result.sent,9);
+ assert.equal(result.alreadyAccepted,1);
+ assert.equal(result.monthlyLimit,1);
+ assert.equal(result.quota,'exhausted');
+ assert.equal(result.errors,1);
+ assert.equal(results.size,10);
+ assert.ok(!results.has('cash-paused-settled')&&!results.has('cash-ordinary-settled'));
+ for(const [to,key] of results)assert.equal(keys.get(to),key);
+ assert.equal((await retry(token)).status,403);
+});

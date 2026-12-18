@@ -13,6 +13,7 @@ on:
       - 'personal/ingest.mjs'
       - 'personal/api.mjs'
       - 'personal/worker.mjs'
+      - 'personal/morning-recovery.mjs'
       - 'personal/dual-stop-alert.mjs'
       - 'personal/intraday-rank.mjs'
       - 'personal/rank-quotes.mjs'
@@ -38,6 +39,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /personal/
+            /data/daily_k/2330.json
+            /data/daily_k/6140.json
           persist-credentials: false
       - uses: actions/checkout@v4
         with:

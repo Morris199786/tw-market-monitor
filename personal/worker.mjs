@@ -1,3 +1,4 @@
+import {recoverMorning} from './morning-recovery.mjs';
 import {handle} from './api.mjs';
 import {internal} from './ingest.mjs';
 import {settlePending} from './settlement.mjs';
@@ -9,6 +10,7 @@ export function scheduledTask(event){const d=new Date(event.scheduledTime),h=d.g
 export default {
  async fetch(req,env){
   const p=new URL(req.url).pathname;
+  if(p==='/internal/morning-recovery')return recoverMorning(req,env);
   if(p==='/internal/strategy-correction')return correctionRequest(req,env);
   if(p.startsWith('/internal/'))return internal(req,env);
   if(p.startsWith('/api/'))return handle(req,env);
