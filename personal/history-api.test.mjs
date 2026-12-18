@@ -527,3 +527,24 @@ test('00992A actual fills use the broker price and quantity, independent of the 
  assert.equal(count('plans'),1);
  assert.equal(count('deliveries'),0);
 });
+
+test('Friday close to Monday: a holding-only widget is read-only for both models',async t=>{
+ const f=setup(t),{sql,count}=f,{connect,read}=widgetClient(f);
+ const friday='2026-12-18',monday='2026-12-21';
+ t.mock.timers.setTime(Date.parse(friday+'T23:17:00+08:00'));
+ const stocks={'2330':{name:'台積電',close:100,score:95,eligible:true,vc_eligible:true}};
+ const signal={date:friday,schema:1,scores:[72.4],score_dates:[friday],cash_model:'F-H2.5',
+  margin_model:'VC-P2',stocks,margin_stocks:stocks};
+ sql.prepare('INSERT INTO signals(session,execution_session,payload) VALUES(?,?,?)').run(friday,monday,JSON.stringify(signal));
+ const token=await connect();
+ for(const mode of ['cash','margin']){
+  const account={...initial(mode,1000000),last_close:friday,positions:[
+   {ticker:'2330',shares:1000,mark:100,entry_date:prior,entry_adjusted:100,cost_basis:100000,principal:0,interest:0}]};
+  sql.prepare('UPDATE accounts SET mode=?,state=?').run(mode,JSON.stringify(account));
+  const view=await read(token);
+  assert.deepEqual(view,{model:mode==='cash'?'F-H2.5':'VC-P2',session:monday,signal:friday,
+   status:'empty',message:'原持股續抱',orders:[],updated:'23:17'});
+  assert.equal(sql.prepare('SELECT state FROM accounts').get().state,JSON.stringify(account));
+ }
+ for(const table of ['plans','ledger','delivery_slots','deliveries','reference_deliveries'])assert.equal(count(table),0);
+});

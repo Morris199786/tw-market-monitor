@@ -1,6 +1,6 @@
 // Variables used by Scriptable.
 // icon-color: deep-blue; icon-glyph: chart-line;
-// M7 個人策略 · iPhone 主畫面小工具 · 1.2
+// M7 個人策略 · iPhone 主畫面小工具 · 1.3
 // 在 Scriptable 執行一次並貼上 LINE Tool 的一次性配對碼。
 // 第一個帳戶的 Widget Parameter 留空，其他帳戶填配對時選的數字。
 const endpoint = 'https://m7-personal.morris860910.workers.dev/api/widget/'
@@ -90,7 +90,7 @@ async function showOrders(n) {
   const data = await loadOrders(n)
   if (data.status === 'review') return notice('請核對預算', data.message || '請到 LINE Tool 核對委買上限與預算。')
   if (!data.session) return notice('暫時無法讀取', data.message)
-  const titles = {ready:'待買賣', reference:'試算，僅供參考', done:'已全數回報', empty:'無需交易', waiting:'等待收盤策略'}
+  const titles = {ready:'待買賣', reference:'試算，僅供參考', done:'已全數回報', empty:data.message || '本日無買賣', waiting:'等待收盤策略'}
   const table = new UITable()
   table.showSeparators = true
   const header = new UITableRow()
@@ -209,7 +209,7 @@ function renderStrategy(data, family) {
 
   if (!total) {
     const states = {
-      empty: ['無需交易', '本次沒有買賣單'],
+      empty: [message || '本日無買賣', '✓ 策略已更新'],
       done: ['已全數回報', '沒有待回報的買賣單'],
       review: ['請核對預算', '請到 LINE Tool 核對委買上限與預算。'],
       waiting: ['等待策略更新', '收盤資料尚未發布'],
@@ -221,7 +221,11 @@ function renderStrategy(data, family) {
     widget.addSpacer()
     label(widget, title, large ? 25 : small ? 17 : 20, status === 'error' || status === 'review' ? gold : white, true)
     widget.addSpacer(5)
-    label(widget, message || hint, large ? 14 : small ? 11 : 12, reference ? gold : muted, false, large ? 4 : 2)
+    if (status === 'empty') {
+      label(widget, hint, large ? 15 : 12, green, true)
+    } else {
+      label(widget, message || hint, large ? 14 : small ? 11 : 12, reference ? gold : muted, false, large ? 4 : 2)
+    }
     widget.addSpacer()
   } else {
     const price = n => Number.isFinite(n) && n > 0 ? String(n) : '待確認'
@@ -398,6 +402,7 @@ function renderStrategy(data, family) {
   }
 
   const footer = row(widget)
+  if (status === 'empty' && signal) label(footer, date(signal) + ' 收盤', small ? 10 : 12, muted)
   if (small && reference) {
     label(footer, '僅供參考', 10, gold, true)
     footer.addSpacer()

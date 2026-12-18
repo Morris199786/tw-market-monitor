@@ -77,14 +77,30 @@ function order(o,mode){
  return {...row,kind:limit?'limit':'open',note};
 }
 
-export function widgetSummary(p,mode,clock){
+// Keep the empty status for installed clients. They already display message
+// below their fixed title. Only the summary travels to the phone.
+function noTradeMessage(p,positions){
+ if(p.unresolved?.length||p.orders?.length||!Array.isArray(p.holds))return null;
+ const holds=p.holds,paused=p.valuationHolds||[];
+ if(paused.some(h=>h.reason!=='suspended'))return null;
+ // A manual sale can change the portfolio after the plan was frozen.
+ const actual=positions??[...holds,...paused];
+ if(!actual.length)return '空手觀望';
+ const planned=new Set([...holds,...paused].map(h=>h.ticker));
+ if(actual.some(h=>!planned.has(h.ticker)))return null;
+ return actual.some(h=>holds.some(o=>o.ticker===h.ticker))?'原持股續抱':'持股暫停交易';
+}
+
+export function widgetSummary(p,mode,clock,positions){
  const progress=p.progress||[];
  const orders=progress.filter(o=>o.remaining>0&&!o.budget_exhausted).map(o=>order(o,mode));
  const review=orders.length>0&&orders.every(o=>!o.shares);
- const status=p.waitingSignal?'waiting':p.referenceOnly?'reference':review?'review':orders.length?'ready':progress.length?'done':'empty';
+ let status=p.waitingSignal?'waiting':p.referenceOnly?'reference':review?'review':orders.length?'ready':progress.length?'done':'empty';
+ const message=status==='empty'?noTradeMessage(p,positions):null;
+ if(status==='empty'&&!message)status='reference';
  const pad=n=>String(n).padStart(2,'0');
  return {session:p.execution_session,signal:p.signal_date,model:p.model_version||(mode==='cash'?'F-H2.5':'VC-P2'),
-  status,updated:pad(Math.floor(clock.minute/60))+':'+pad(clock.minute%60),
+  status,updated:pad(Math.floor(clock.minute/60))+':'+pad(clock.minute%60),...(message?{message}:{}),
   ...(status==='review'?{message:orders[0].ticker+' '+orders[0].note,orders:[]}:{orders})};
 }
 

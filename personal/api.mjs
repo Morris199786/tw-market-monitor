@@ -87,8 +87,9 @@ export async function handle(req,env){
   if(path==='/api/widget/pair'&&m==='POST')return json(await pairWidget(env.DB,(await body(req))?.code));
   if(path==='/api/widget/plan'&&m==='GET'){
    const account=await widgetAccount(env.DB,req),clock=taipeiClock();
-   const p=await currentPlan(env.DB,account,JSON.parse(account.state),clock,{widget:true});
-   return json(await withWidgetOpenings(widgetSummary(p,account.mode,clock),clock));
+   const state=JSON.parse(account.state);
+   const p=await currentPlan(env.DB,account,state,clock,{widget:true});
+   return json(await withWidgetOpenings(widgetSummary(p,account.mode,clock,state.positions),clock));
   }
   if(path.startsWith('/api/widget/'))throw fail('not found',404);
   const owner=await auth(req,env),db=env.DB;
