@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-18T21:08+08:00",
+  "updated_at": "2026-12-18T21:41+08:00",
   "monitor_start_date": "2026-09-26",
   "filter_version": "2026-11-23-v42-mops-blocks-and-corrections",
   "source_mode": "MOPS daily broad primary + direct self-report keyword + official feed ticker company-rescue additive fallback; Telegram only",
@@ -3562,28 +3562,28 @@
   "source_status": {
     "mops": {
       "ok": true,
-      "rows": 10,
+      "rows": 11,
       "self_reports": 9,
       "debug": [
         {
           "mode": "daily_broad",
           "base": "https://mopsov.twse.com.tw",
           "payload": 1,
-          "rows": 335,
-          "hits": 10
+          "rows": 336,
+          "hits": 11
         },
         {
           "mode": "direct_self_report_keyword",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自行結算",
-          "rows": 335,
+          "rows": 336,
           "hits": 0
         },
         {
           "mode": "direct_self_report_keyword",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自行結算",
-          "rows": 335,
+          "rows": 336,
           "hits": 0
         },
         {
@@ -3618,14 +3618,14 @@
           "mode": "direct_self_report_keyword",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自行結算損益",
-          "rows": 335,
+          "rows": 336,
           "hits": 0
         },
         {
           "mode": "direct_self_report_keyword",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自行結算損益",
-          "rows": 335,
+          "rows": 336,
           "hits": 0
         },
         {
@@ -3971,8 +3971,8 @@
         {
           "mode": "company_rescue",
           "ticker": "2891",
-          "base": "https://mopsov.twse.com.tw",
-          "rows": 5,
+          "base": "https://mops.twse.com.tw",
+          "rows": 0,
           "hits": 0,
           "error": ""
         },
@@ -4323,7 +4323,7 @@
         {
           "mode": "company_rescue",
           "ticker": "7843",
-          "base": "https://mopsov.twse.com.tw",
+          "base": "https://mops.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -4380,6 +4380,11 @@
           "keyword": "daily_broad",
           "reason": "candidate_row_rejected",
           "text": "4117 普生 115/12/18 08:17:20 公告本公司115年11月份自結合併財務報告之負債比率、流動 比率及速動比率"
+        },
+        {
+          "keyword": "daily_broad",
+          "reason": "candidate_row_rejected",
+          "text": "6264 富裔 115/12/18 21:16:47 更正本公司115年10月自結合併營收公告"
         }
       ],
       "error": ""
