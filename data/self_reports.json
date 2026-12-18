@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-18T08:09+08:00",
+  "updated_at": "2026-12-18T08:38+08:00",
   "monitor_start_date": "2026-09-26",
   "filter_version": "2026-11-23-v42-mops-blocks-and-corrections",
   "source_mode": "MOPS daily broad primary + direct self-report keyword + official feed ticker company-rescue additive fallback; Telegram only",
@@ -3549,28 +3549,28 @@
   "source_status": {
     "mops": {
       "ok": true,
-      "rows": 0,
+      "rows": 1,
       "self_reports": 0,
       "debug": [
         {
           "mode": "daily_broad",
           "base": "https://mopsov.twse.com.tw",
           "payload": 1,
-          "rows": 5,
+          "rows": 6,
+          "hits": 1
+        },
+        {
+          "mode": "direct_self_report_keyword",
+          "base": "https://mopsov.twse.com.tw",
+          "keyword": "自行結算",
+          "rows": 6,
           "hits": 0
         },
         {
           "mode": "direct_self_report_keyword",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自行結算",
-          "rows": 5,
-          "hits": 0
-        },
-        {
-          "mode": "direct_self_report_keyword",
-          "base": "https://mopsov.twse.com.tw",
-          "keyword": "自行結算",
-          "rows": 5,
+          "rows": 6,
           "hits": 0
         },
         {
@@ -3605,14 +3605,14 @@
           "mode": "direct_self_report_keyword",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自行結算損益",
-          "rows": 5,
+          "rows": 6,
           "hits": 0
         },
         {
           "mode": "direct_self_report_keyword",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自行結算損益",
-          "rows": 5,
+          "rows": 6,
           "hits": 0
         },
         {
@@ -3990,10 +3990,9 @@
         {
           "mode": "company_rescue",
           "ticker": "3130",
-          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
-          "error": ""
+          "error": "https://mopsov.twse.com.tw:HTTPError;https://mops.twse.com.tw:ConnectionError"
         },
         {
           "mode": "company_rescue",
@@ -4362,7 +4361,13 @@
           "rescued_tickers": []
         }
       ],
-      "rejected": [],
+      "rejected": [
+        {
+          "keyword": "daily_broad",
+          "reason": "candidate_row_rejected",
+          "text": "4117 普生 115/12/18 08:17:20 公告本公司115年11月份自結合併財務報告之負債比率、流動 比率及速動比率"
+        }
+      ],
       "error": ""
     },
     "twse": {
