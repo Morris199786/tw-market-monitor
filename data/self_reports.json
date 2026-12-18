@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-18T17:38+08:00",
+  "updated_at": "2026-12-18T18:09+08:00",
   "monitor_start_date": "2026-09-26",
   "filter_version": "2026-11-23-v42-mops-blocks-and-corrections",
   "source_mode": "MOPS daily broad primary + direct self-report keyword + official feed ticker company-rescue additive fallback; Telegram only",
@@ -3569,21 +3569,21 @@
           "mode": "daily_broad",
           "base": "https://mopsov.twse.com.tw",
           "payload": 1,
-          "rows": 251,
+          "rows": 288,
           "hits": 9
         },
         {
           "mode": "direct_self_report_keyword",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自行結算",
-          "rows": 251,
+          "rows": 288,
           "hits": 0
         },
         {
           "mode": "direct_self_report_keyword",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自行結算",
-          "rows": 251,
+          "rows": 288,
           "hits": 0
         },
         {
@@ -3618,14 +3618,14 @@
           "mode": "direct_self_report_keyword",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自行結算損益",
-          "rows": 251,
+          "rows": 288,
           "hits": 0
         },
         {
           "mode": "direct_self_report_keyword",
           "base": "https://mopsov.twse.com.tw",
           "keyword": "自行結算損益",
-          "rows": 251,
+          "rows": 288,
           "hits": 0
         },
         {
@@ -3795,7 +3795,7 @@
         {
           "mode": "company_rescue",
           "ticker": "1795",
-          "base": "https://mops.twse.com.tw",
+          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3811,7 +3811,7 @@
         {
           "mode": "company_rescue",
           "ticker": "2207",
-          "base": "https://mops.twse.com.tw",
+          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
           "error": ""
@@ -3844,7 +3844,7 @@
           "mode": "company_rescue",
           "ticker": "2323",
           "base": "https://mopsov.twse.com.tw",
-          "rows": 0,
+          "rows": 4,
           "hits": 0,
           "error": ""
         },
@@ -3964,7 +3964,7 @@
           "mode": "company_rescue",
           "ticker": "2885",
           "base": "https://mopsov.twse.com.tw",
-          "rows": 5,
+          "rows": 6,
           "hits": 0,
           "error": ""
         },
@@ -3972,7 +3972,7 @@
           "mode": "company_rescue",
           "ticker": "2891",
           "base": "https://mopsov.twse.com.tw",
-          "rows": 0,
+          "rows": 3,
           "hits": 0,
           "error": ""
         },
@@ -4019,10 +4019,9 @@
         {
           "mode": "company_rescue",
           "ticker": "3356",
-          "base": "https://mopsov.twse.com.tw",
           "rows": 0,
           "hits": 0,
-          "error": ""
+          "error": "https://mopsov.twse.com.tw:ConnectionError;https://mops.twse.com.tw:ReadTimeout"
         },
         {
           "mode": "company_rescue",
@@ -4268,7 +4267,7 @@
           "mode": "company_rescue",
           "ticker": "6794",
           "base": "https://mopsov.twse.com.tw",
-          "rows": 0,
+          "rows": 3,
           "hits": 0,
           "error": ""
         },
