@@ -155956,6 +155956,282 @@
       "validation_status": "verified",
       "audit_version": "codex-structural-v1",
       "source_text_hash": "8509d3f1f87b4742e0c51d3ec36699b2beb8a647622812ea859a1e6c899f2ab0"
+    },
+    {
+      "visualizations": [
+        {
+          "type": "flow",
+          "title": "GPU 伺服器現有供應關係與潛在租賃模式",
+          "note": "現有供應關係與 Morgan Stanley 預期的租賃情境分別標示。提案尚未確認獲政府接受，潛在製造委託不代表已取得訂單。",
+          "nodes": [
+            {
+              "id": "existing_suppliers",
+              "label": "華碩、技嘉、仁寶、和碩",
+              "description": "目前服務新興雲端業者的 ODM／OEM。"
+            },
+            {
+              "id": "neoclouds",
+              "label": "特定新興雲端業者",
+              "description": "Morgan Stanley 解讀的潛在租賃對象。"
+            },
+            {
+              "id": "npi_partners",
+              "label": "鴻海／FII 或緯創",
+              "description": "NVIDIA 既有 NPI ODM 夥伴，可能承製出租用機櫃。"
+            },
+            {
+              "id": "nvidia",
+              "label": "NVIDIA",
+              "description": "提議在完整使用年限內保留 Vera Rubin 系統所有權。"
+            }
+          ],
+          "links": [
+            {
+              "from": "existing_suppliers",
+              "to": "neoclouds",
+              "label": "現行模式：直接供應伺服器"
+            },
+            {
+              "from": "npi_partners",
+              "to": "nvidia",
+              "label": "潛在模式：若受委託，製造出租用機櫃"
+            },
+            {
+              "from": "nvidia",
+              "to": "neoclouds",
+              "label": "提議模式：保留所有權並出租系統"
+            }
+          ]
+        }
+      ],
+      "emphasis": [
+        "在完整使用年限內保留 Vera Rubin 系統所有權",
+        "尚未看到美國政府接受提案的跡象",
+        "直接委託既有新產品導入（NPI）ODM 夥伴",
+        "鴻海／FII 與緯創可能受惠",
+        "華碩、技嘉、仁寶及和碩則可能受到負面影響",
+        "租賃機制及執行細節仍待釐清"
+      ],
+      "id": "1LrHa-i0nkXY0-DKh8hteM3KM0Msr_AVI",
+      "source_file_id": "1LrHa-i0nkXY0-DKh8hteM3KM0Msr_AVI",
+      "source_name": "ms_ODM_20261217.pdf",
+      "source_url": "https://drive.google.com/file/d/1LrHa-i0nkXY0-DKh8hteM3KM0Msr_AVI/view?usp=drivesdk",
+      "group_date": "2026-12-18",
+      "received_at": "2026-12-18T13:50:53+08:00",
+      "date": "2026-12-17",
+      "broker": "Morgan Stanley",
+      "report_type": "sector",
+      "title": "What a Potential Shift in the GPU Server Business Model Could Mean for Our Coverage",
+      "action": "sector",
+      "ticker": "",
+      "name": "",
+      "rating": "In-Line",
+      "target_price_old": null,
+      "target_price_new": null,
+      "stock_views": [
+        {
+          "ticker": "2317",
+          "name": "鴻海",
+          "rating": "",
+          "action": "none",
+          "target_price_old": null,
+          "target_price_new": null
+        },
+        {
+          "ticker": "601138.SS",
+          "name": "Foxconn Industrial Internet Co. Ltd.",
+          "rating": "",
+          "action": "none",
+          "target_price_old": null,
+          "target_price_new": null
+        },
+        {
+          "ticker": "3231",
+          "name": "緯創",
+          "rating": "",
+          "action": "none",
+          "target_price_old": null,
+          "target_price_new": null
+        },
+        {
+          "ticker": "2357",
+          "name": "華碩",
+          "rating": "",
+          "action": "none",
+          "target_price_old": null,
+          "target_price_new": null
+        },
+        {
+          "ticker": "2376",
+          "name": "技嘉",
+          "rating": "",
+          "action": "none",
+          "target_price_old": null,
+          "target_price_new": null
+        },
+        {
+          "ticker": "2324",
+          "name": "仁寶",
+          "rating": "",
+          "action": "none",
+          "target_price_old": null,
+          "target_price_new": null
+        },
+        {
+          "ticker": "4938",
+          "name": "和碩",
+          "rating": "",
+          "action": "none",
+          "target_price_old": null,
+          "target_price_new": null
+        }
+      ],
+      "recommendation_headlines": [
+        "若 NVIDIA 推動 GPU 伺服器租賃模式，鴻海／FII 與緯創有望因既有新產品導入合作關係而受惠。",
+        "華碩、技嘉、仁寶及和碩目前直接服務新興雲端業者，若採購模式改變，相關業務可能承壓。"
+      ],
+      "reference_close": null,
+      "implied_upside_pct": null,
+      "upside_basis": null,
+      "push_reason": "NVIDIA 提議保留 Vera Rubin 系統所有權並採租賃模式，若落實，機櫃製造需求可能轉向既有新產品導入夥伴，原有雲端伺服器供應商恐承壓，但政府尚未表態接受。",
+      "summary": [
+        "Morgan Stanley 認為，若 NVIDIA 對特定新興雲端業者推行 GPU 伺服器租賃模式，鴻海／FII 與緯創可能受惠，華碩、技嘉、仁寶及和碩則可能受到負面影響。",
+        "NVIDIA 已確認提出在完整使用年限內保留 Vera Rubin 系統所有權的方案，藉此掌握終端客戶並防止硬體轉售至受限制地區。",
+        "截至2026年12月17日，研究團隊尚未看到美國政府接受提案的跡象，租賃機制及執行細節仍待釐清。",
+        "Morgan Stanley 對大中華科技硬體產業的觀點為 In-Line，本期正文未提出個股評等或目標價調整。"
+      ],
+      "key_points": [
+        "據 Forbes 於2026年12月11日報導，NVIDIA 向美國眾議院常設情報特別委員會提出新的 GPU 伺服器商業模式。",
+        "提案適用於特定區域型雲端服務供應商，Morgan Stanley 解讀其範圍僅限於新興雲端業者（neoclouds）相關業務。",
+        "NVIDIA 擬在整個使用年限內持有完整 Vera Rubin 系統，以掌握實際服務的終端客戶及限制硬體轉售。",
+        "若方案推進，Morgan Stanley 預期 NVIDIA 將直接委託既有新產品導入（NPI）ODM 夥伴鴻海／FII 或緯創製造出租用機櫃。",
+        "目前直接供應新興雲端業者的華碩、技嘉、仁寶及和碩，可能因 NVIDIA 改為直接安排機櫃製造而受到衝擊。",
+        "報告未量化可能轉移的訂單規模、市占率、營收或獲利影響，也未提出具體實施時程。"
+      ],
+      "beneficiaries": [
+        {
+          "ticker": "2317",
+          "name": "鴻海",
+          "reason": "鴻海／FII 為 NVIDIA 既有 NPI ODM 夥伴，若租賃方案落實且 NVIDIA 直接委託合作夥伴製造出租用機櫃，鴻海有望受惠，尚未確認取得相關訂單。"
+        },
+        {
+          "ticker": "601138.SS",
+          "name": "Foxconn Industrial Internet Co. Ltd.",
+          "reason": "報告將 FII 與鴻海並列為 NVIDIA 的 NPI ODM 合作夥伴，若 NVIDIA 推動租賃模式並直接安排機櫃製造，FII 可能受惠，實際訂單分配尚未確定。"
+        },
+        {
+          "ticker": "3231",
+          "name": "緯創",
+          "reason": "緯創為 NVIDIA 既有 NPI ODM 夥伴，若 NVIDIA 採用租賃模式並直接委託其製造機櫃，緯創有望取得相關製造機會。"
+        }
+      ],
+      "risks": [
+        "截至報告發布日，尚無跡象顯示美國政府已接受 NVIDIA 提出的方案，商業模式能否落實仍有不確定性。",
+        "租賃模式的運作方式尚不明朗，具體條款可能需要一段時間才能確定。",
+        "若 NVIDIA 直接委託既有 NPI ODM 夥伴製造出租用機櫃，華碩、技嘉、仁寶及和碩目前服務新興雲端業者的業務可能受到排擠。",
+        "潛在受惠廠商的實際訂單分配及財務貢獻尚未確認。"
+      ],
+      "forecast_changes": [],
+      "detail": "NVIDIA 擬保留完整系統所有權\n據 Forbes 於2026年12月11日報導，NVIDIA 向美國眾議院常設情報特別委員會提出新商業模式，針對特定區域型雲端服務供應商，在完整使用年限內保留 Vera Rubin 系統所有權。此安排旨在讓 NVIDIA 掌握雲端服務實際提供給哪些終端客戶，並防止硬體轉售至受限制地區。NVIDIA 已確認提出方案，但截至報告發布日，研究團隊尚未看到美國政府接受相關條件的跡象。\n\n租賃模式可能改變機櫃採購架構\nMorgan Stanley 將提案解讀為僅涉及新興雲端業者相關業務。若 NVIDIA 決定推行租賃模式，研究團隊預期其將直接與既有新產品導入（NPI）ODM 夥伴合作，製造由 NVIDIA 持有並出租的機櫃。租賃機制仍缺乏明確細節，執行條件可能需要時間才能定案。\n\n供應鏈影響取決於既有合作角色\n鴻海／FII 與緯創具有 NVIDIA 的 NPI ODM 合作關係，因此在 NVIDIA 直接安排機櫃製造的情境下可能受惠。相對地，華碩、技嘉、仁寶及和碩目前直接服務這些新興雲端業者，若相關客戶改向 NVIDIA 租用系統，既有供應業務可能承壓。報告並未確認訂單轉移或量化各公司財務影響，也未調整個股評等、目標價或財測。",
+      "research_sections": [
+        {
+          "heading": "NVIDIA 擬以系統所有權掌握硬體流向",
+          "paragraphs": [
+            "據 Forbes 於2026年12月11日報導，NVIDIA 向美國眾議院常設情報特別委員會提出方案，針對特定區域型雲端服務供應商，在整個使用年限內保留完整 Vera Rubin 系統的所有權。",
+            "此安排可讓 NVIDIA 掌握實際接受服務的終端客戶，並防止硬體轉售至受限制地區。NVIDIA 已確認提出方案，但截至2026年12月17日，研究團隊尚未看到美國政府接受相關條件的跡象。"
+          ]
+        },
+        {
+          "heading": "租賃模式可能使機櫃製造轉向 NPI 夥伴",
+          "paragraphs": [
+            "Morgan Stanley 認為，NVIDIA 的說法僅涉及新興雲端業者相關業務。若租賃模式推進，NVIDIA 可能直接委託既有新產品導入（NPI）ODM 夥伴製造出租用機櫃，鴻海／FII 與緯創因此具備潛在受惠機會。",
+            "目前直接供應這些新興雲端業者的華碩、技嘉、仁寶及和碩，則可能因採購方式改變而面臨業務壓力。"
+          ]
+        },
+        {
+          "heading": "實施條件與財務影響仍未確定",
+          "paragraphs": [
+            "租賃模式的實際運作方式尚不明朗，相關細節可能需要時間才能確定。報告未確認訂單轉移，也未量化個別公司的營收與獲利影響。",
+            "Morgan Stanley 對大中華科技硬體產業的觀點為 In-Line，本期未提出個股評等、目標價或財測調整。"
+          ]
+        }
+      ],
+      "industry_sections": [
+        {
+          "heading": "保留 Vera Rubin 系統所有權，強化終端客戶管理",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "NVIDIA 提議改變部分 GPU 伺服器業務的所有權安排，讓公司在完整使用年限內持有 Vera Rubin 系統，藉此掌握終端客戶及防止硬體轉售至受限制地區。"
+            },
+            {
+              "type": "paragraph",
+              "text": "據 Forbes 於2026年12月11日報導，NVIDIA 在向美國眾議院常設情報特別委員會提交的聲明中提出此方案，適用對象為特定區域型雲端服務供應商。Morgan Stanley 解讀其範圍僅限於新興雲端業者（neoclouds）相關業務。"
+            }
+          ]
+        },
+        {
+          "heading": "機櫃採購主導權可能轉向 NVIDIA",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "若 NVIDIA 推動租賃模式，Morgan Stanley 預期其將直接與既有新產品導入（NPI）ODM 夥伴合作，製造由 NVIDIA 持有並出租的機櫃。供應商受到的影響將取決於其目前與 NVIDIA 或新興雲端業者的合作角色。"
+            },
+            {
+              "type": "table",
+              "title": "租賃模式落實情境下的供應鏈影響",
+              "headers": [
+                "公司",
+                "既有合作角色",
+                "潛在影響",
+                "成立條件與原因"
+              ],
+              "rows": [
+                [
+                  "鴻海（2317）／FII（601138.SS）",
+                  "NVIDIA NPI ODM 夥伴",
+                  "正面",
+                  "若 NVIDIA 直接委託既有夥伴製造出租用機櫃，可能取得相關製造機會。"
+                ],
+                [
+                  "緯創（3231）",
+                  "NVIDIA NPI ODM 夥伴",
+                  "正面",
+                  "若 NVIDIA 選擇緯創承製租賃機櫃，相關業務可能受惠。"
+                ],
+                [
+                  "華碩（2357）、技嘉（2376）、仁寶（2324）、和碩（4938）",
+                  "目前服務新興雲端業者的 ODM／OEM",
+                  "負面",
+                  "若新興雲端業者改向 NVIDIA 租用系統，原有直接供應業務可能受到排擠。"
+                ]
+              ],
+              "note": "以上為 Morgan Stanley 的條件式情境分析，尚未確認訂單轉移、分配比例或財務影響。"
+            }
+          ]
+        },
+        {
+          "heading": "政府是否接受提案及租賃細節仍是關鍵變數",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "NVIDIA 已確認提出方案，但截至2026年12月17日，Morgan Stanley 尚未看到美國政府接受相關條件的跡象。租賃模式如何運作仍缺乏明確資訊，具體安排可能需要一段時間才能定案。"
+            },
+            {
+              "type": "paragraph",
+              "text": "報告未提供實施時程、潛在訂單規模、市占率變化或營收及獲利影響估算。大中華科技硬體產業觀點為 In-Line，本期未提出個股評等、目標價或財測調整。"
+            }
+          ]
+        }
+      ],
+      "ai_layout_version": "ai-directed-v2",
+      "ai_model": "gpt-5.6-luna",
+      "ai_processed_at": "2026-12-18T20:03+08:00",
+      "quarterly_eps": [],
+      "financial_forecasts": [],
+      "validation_status": "verified",
+      "audit_version": "codex-structural-v1",
+      "source_text_hash": "f9285c77b59abd41347253c45c66c192bb672378cbbed819dd44d4e84f35b8da"
     }
   ],
   "_help": "由 Google Drive 券商報告自動整理。group_date 使用 Drive 收到日期做網站分組；date 保留報告本身日期。公司身分與目標價經來源驗證，僅 Telegram 推播；每個 Drive File ID 僅嘗試一次 AI 分析；Telegram 在發送前持久化一次性 claim，失敗不自動重送。",
