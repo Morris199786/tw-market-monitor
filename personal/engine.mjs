@@ -16,7 +16,12 @@ export function risk(scores,mode){
 import {overlay,trigger} from './rebound.mjs';
 export function reboundTrigger(position,signal){return trigger(position,signal,risk)}
 export function plan(account,signal){return overlay(sessionUnits(account,signal.date),signal,stockPlan,risk)}
+import {withTailTopUps} from './tail-topup.mjs';
 function stockPlan(account,signal,reservedExposure=0){
+ return account.tailPurchases ? withTailTopUps(account,signal,reservedExposure,baseStockPlan)
+   : baseStockPlan(account,signal,reservedExposure);
+}
+function baseStockPlan(account,signal,reservedExposure=0){
  const fh25=account.mode==="cash";
  if(fh25&&signal.cash_model!=="F-H2.5")throw Error("現金 F-H2.5 訊號尚未同步，禁止使用舊版策略");
  const mode=account.mode,cost=costs(account.costs),fee=g=>commission(g,cost),rate=.001425*cost.discount/10;

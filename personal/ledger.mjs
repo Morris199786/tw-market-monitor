@@ -36,7 +36,12 @@ export function applyFill(account,fill,prior,replaying=false){
   if(reboundTicker(ticker)&&!rebound&&!replaying&&fill.source!=='manual_buy')
    throw Error(ticker+' 需選擇自主買入或使用已鎖定反彈計畫');
   if(a.mode==='margin'&&shares%1000&&!(ticker==='00992A'&&rebound&&fill.broker_fill===true))throw Error('margin whole lots');
-  if(p&&p.entry_date!==session&&fill.source!=='manual_buy')throw Error('existing position requires reconciliation');
+  if(p&&p.entry_date!==session&&fill.source!=='manual_buy'){
+   const day=fill.tailTopUpDay;
+   if(!day||day!==p.entry_date||day!==a.last_close||a.tailPurchases?.execution!==session||p.rebound||
+      a.tailPurchases?.day!==day||!a.tailPurchases.purchases.some(x=>x.ticker===ticker))
+    throw Error('existing position requires reconciliation');
+  }
   if(!rebound&&fill.source!=='manual_buy'&&!p&&a.positions.filter(x=>x.rebound!==true).length>=(a.mode==='cash'?10:6))throw Error('持股檔數已達上限');
   const principal=a.mode==='margin'?fill.principal:0;
   if(!nonnegative(principal)||principal>gross||gross-principal+commission>a.cash+1e-8)throw Error('cash or principal invalid');

@@ -58,7 +58,8 @@ export function message(a,p,session,url){
   const etf=reboundOrder(x,a.mode);
   const price=etf?.price??(x.side==='sell'||a.mode==='margin'?'開盤價':Number.isFinite(x.limit_price)?'委託價 '+x.limit_price+'元':'委託價待確認');
   const qty=etf?.qty??(etf?.conditional?'最多 ':'')+(etf?.ticker==='00992A'&&a.mode==='cash'?n(x.shares)+'股':quantityLabel(a.mode,x.shares));
-  const line=(x.side==='buy'?'買入':'賣出')+' '+x.ticker+' '+(x.name||'')+' '+qty+'｜'+price;
+  const topup=x.side==='buy'&&x.reason==='tail_topup'?'｜尾盤補差額':'';
+  const line=(x.side==='buy'?'買入':'賣出')+' '+x.ticker+' '+(x.name||'')+' '+qty+'｜'+price+topup;
   return etf?[line,etf.title,etf.note]:[line];
  });
  const etfOrder=p.orders.some(o=>!!reboundOrder(o));

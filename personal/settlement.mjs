@@ -1,3 +1,4 @@
+import {settledTail} from './tail-topup.mjs';
 import {sessionUnits,suspension} from './exchange-events.mjs';
 import {reboundTicker} from './costs.mjs';
 import {reboundTrigger} from './engine.mjs';
@@ -66,6 +67,9 @@ export function closeConfirmed(state,evidence,fills){
   const reason=reboundTrigger(etf,daily);
   if(reason)etf.rebound_exit=reason;
  }
+ delete a.tailPurchases;
+ const tail=settledTail(a,p.session,fills);
+ if(tail)a.tailPurchases={...tail,execution:nextTradingDay(p.session)};
  delete a.pending_close;delete a.editDay;return a;
 }
 // Freeze the market inputs used to latch an exit alongside this close.

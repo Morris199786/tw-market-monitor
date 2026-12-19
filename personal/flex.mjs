@@ -129,7 +129,8 @@ function orderRows(o,kind,color,mode,compact){
  const name=o.name||(etf?.ticker==='00992A'?'主動群益科技創新':etf?'元大台灣50':'');
  const price=etf?.price??(kind==='hold'?String(o.price):kind==='buy'&&mode==='cash'?
   (Number.isFinite(o.limit_price)?o.limit_price+'元':'待確認'):'開盤價');
- if(compact&&!etf)return [t([o.ticker,name,quantityLabel(mode,o.shares),price].filter(Boolean).join('　'))];
+ const topup=kind==='buy'&&o.reason==='tail_topup'?'尾盤補差額':'';
+ if(compact&&!etf)return [t([o.ticker,name,quantityLabel(mode,o.shares),price,topup].filter(Boolean).join('　'))];
  const mixed=!etf?.qty&&mode==='cash'&&o.shares>1000&&o.shares%1000!==0;
  const qty=etf?.qty??(etf?.conditional?'最多 ':'')+(mixed||etf?.ticker==='00992A'&&mode==='cash'?money(o.shares)+'股':quantityLabel(mode,o.shares));
  const line=row([
@@ -139,6 +140,7 @@ function orderRows(o,kind,color,mode,compact){
   ],{flex:3,spacing:'xs'}),
   t(price,{flex:3,align:'end',color:price==='待確認'?C.amber:C.white})
  ]);
+ if(topup)return [line,t(topup,{size:'xs',color:C.blue})];
  if(!etf)return [line];
  return [line,box([
   t(etf.title,{weight:'bold',size:'xs',color:etf.conditional?C.amber:C.blue}),

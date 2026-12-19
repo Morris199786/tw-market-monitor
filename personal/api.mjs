@@ -1,3 +1,4 @@
+import {widgetTail,tailTagAllowed} from './widget-tail.mjs';
 import {widgetSettings,pairWidget,widgetAccount,widgetSummary,withWidgetOpenings,widgetInstaller} from './widget.mjs';
 import {sessionUnits} from './exchange-events.mjs';
 import {tradeInput} from './rebound-fills.mjs';
@@ -89,7 +90,14 @@ export async function handle(req,env){
    const account=await widgetAccount(env.DB,req),clock=taipeiClock();
    const state=JSON.parse(account.state);
    const p=await currentPlan(env.DB,account,state,clock,{widget:true});
-   return json(await withWidgetOpenings(widgetSummary(p,account.mode,clock,state.positions),clock));
+   const summary=await withWidgetOpenings(widgetSummary(p,account.mode,clock,state.positions),clock);
+   if(req.headers.get('X-M7-Tail')==='1'||u.searchParams.get('tail')==='1'){
+    try{
+     const tail=await widgetTail(env.DB,account,state,p,clock);
+     if(tail)return json({...summary,tail});
+    }catch{ /* An optional estimate must never suppress the original orders. */ }
+   }
+   return json(summary);
   }
   if(path.startsWith('/api/widget/'))throw fail('not found',404);
   const owner=await auth(req,env),db=env.DB;
@@ -350,7 +358,14 @@ export async function handle(req,env){
     if(b.fill.source==='manual_buy'){
      if(b.fill.side!=='buy'||a.tracking!=='manual'||!/^\d{4,6}$/.test(b.fill.ticker)||!Number.isSafeInteger(b.fill.shares)||b.fill.shares<=0)throw fail('自主買入資料不正確',409);
      const position=state.positions.find(p=>p.ticker===b.fill.ticker);
+     const tagged=b.fill.tailReplacement===true;
+     if(tagged){
+      let allowed=false;
+      try{allowed=await tailTagAllowed(db,state,b.fill)}catch{}
+      if(!allowed)throw fail('無法核對尾盤換股的賣出紀錄或當日預估榜，可取消勾選並按一般自主買入回報。',409);
+     }
      b.fill=normalizeFill(state,tradeInput(b.fill,{position}));planId=null;
+     if(tagged)b.fill.tailReplacement=true;
     }else if(b.fill.source==='manual_sell'){
      if(b.fill.side!=='sell'||a.tracking!=='manual'||!sessionUnits(state,session).positions.some(p=>p.ticker===b.fill.ticker&&p.shares>=b.fill.shares)||!Number.isSafeInteger(b.fill.shares)||b.fill.shares<=0)throw fail('自主賣出須為實際持股且不得超賣',409);
      const position=state.positions.find(p=>p.ticker===b.fill.ticker);

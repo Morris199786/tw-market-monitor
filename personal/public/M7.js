@@ -1,6 +1,6 @@
 // Variables used by Scriptable.
 // icon-color: deep-blue; icon-glyph: chart-line;
-// M7 個人策略 · iPhone 主畫面小工具 · 1.3
+// M7 個人策略 · iPhone 主畫面小工具 · 1.4
 // 在 Scriptable 執行一次並貼上 LINE Tool 的一次性配對碼。
 // 第一個帳戶的 Widget Parameter 留空，其他帳戶填配對時選的數字。
 const endpoint = 'https://m7-personal.morris860910.workers.dev/api/widget/'
@@ -19,7 +19,7 @@ async function request(path, value) {
     r.headers = {'Content-Type': 'application/json'}
     r.body = JSON.stringify({code: value})
   } else {
-    r.headers = {Authorization: 'Bearer ' + value}
+    r.headers = {Authorization: 'Bearer ' + value, 'X-M7-Tail': '1'}
   }
   const reply = await r.loadJSON()
   if (r.response.statusCode === 401) return null
@@ -86,6 +86,64 @@ function budgetLabel(o) {
   return {review: n === 0, text: '上限 ' + o.limit + '  最多' + qty}
 }
 
+// Both the device and the server enforce the Taipei trading window. A request
+// started at 13:24 must not show a new preview if it returns after 13:25.
+function taipeiWindow(now) {
+  const local = new Date(now + 8 * 3600000).toISOString()
+  const day = local.slice(0, 10)
+  const start = Date.parse(day + 'T13:20:00+08:00')
+  return {day, start, end: start + 300000, close: start + 600000}
+}
+
+function activeTail(data) {
+  const tail = data.tail
+  if (!tail || !['F-H2.5', 'VC-P2'].includes(data.model) || data.status === 'review') return null
+  const now = Date.now(), {day, start, end} = taipeiWindow(now)
+  if (now < start || now >= end || tail.session !== day || data.session !== day ||
+      tail.expires !== '13:25' || !/^13:2[0-4]:[0-5]\d$/.test(tail.asOf)) return null
+  const stamp = Date.parse(day + 'T' + tail.asOf + '+08:00')
+  if (now - stamp > 90000 || stamp - now > 5000) return null
+  if (!['ready','pending','unavailable','empty'].includes(tail.status) ||
+      !Array.isArray(tail.rows) || tail.rows.length > 5) return null
+  const lot = data.model === 'VC-P2' ? 1000 : 100
+  for (const item of tail.rows) {
+    if (!item || !Number.isSafeInteger(item.shares) || item.shares < 0 || item.shares % lot ||
+        (item.shares && (tail.status !== 'ready' || !Number.isFinite(item.price) || item.price <= 0))) return null
+  }
+  const picks = tail.rows.filter(item => item.shares > 0)
+  if (tail.status === 'ready' && !picks.length) return null
+  return {...tail, picks}
+}
+
+const tailQty = (data, item) => data.model === 'VC-P2'
+  ? (item.shares / 1000).toLocaleString('en-US') + ' 張'
+  : item.shares.toLocaleString('en-US') + ' 股'
+const tailGross = item => Math.round(item.price * item.shares)
+const tailTitle = {pending:'等待預估榜', unavailable:'資料不足', empty:'暫無合適標的'}
+
+function tailDetails(table, data, tail) {
+  const title = new UITableRow()
+  title.isHeader = true
+  title.height = 72
+  title.addText('尾盤換股・試算  ｜  13:25 前', data.model + '  ·  帳戶 ' + data.slot + '  ·  ' + tail.asOf + ' 更新')
+  table.addRow(title)
+  const notice = new UITableRow()
+  notice.height = 60
+  notice.addText(tailTitle[tail.status] || '依賣出金額試算', tail.message || '僅供參考，買進後請至 LINE Tool 回報成交。')
+  table.addRow(notice)
+  for (const item of tail.rows) {
+    const row = new UITableRow()
+    row.height = 74
+    const name = item.rank + '   ' + item.ticker + '  ' + item.name
+    const price = item.price > 0 ? item.price + ' 元' : '價格待確認'
+    const info = price + (item.quoteTime ? '  ·  ' + item.quoteTime : '')
+    const amount = item.shares ? '  ·  約 ' + tailGross(item).toLocaleString('en-US') + ' 元' : ''
+    const cell = row.addText(name + '  ' + (item.shares ? tailQty(data, item) : item.reason || '略過'), info + amount)
+    if (item.shares) cell.titleColor = new Color('#DE5053')
+    table.addRow(row)
+  }
+}
+
 async function showOrders(n) {
   const data = await loadOrders(n)
   if (data.status === 'review') return notice('請核對預算', data.message || '請到 LINE Tool 核對委買上限與預算。')
@@ -93,10 +151,12 @@ async function showOrders(n) {
   const titles = {ready:'待買賣', reference:'試算，僅供參考', done:'已全數回報', empty:data.message || '本日無買賣', waiting:'等待收盤策略'}
   const table = new UITable()
   table.showSeparators = true
+  const tail = activeTail(data)
+  if (tail) tailDetails(table, data, tail)
   const header = new UITableRow()
   header.isHeader = true
   header.height = 70
-  header.addText(data.session + '  ' + data.model, titles[data.status] + '  ·  帳戶 ' + n + '  ·  ' + data.updated + ' 更新')
+  header.addText((tail ? '原交易計畫  ·  ' : '') + data.session + '  ' + data.model, titles[data.status] + '  ·  帳戶 ' + n + '  ·  ' + data.updated + ' 更新')
   table.addRow(header)
   for (const o of data.orders) {
     const row = new UITableRow()
@@ -112,8 +172,10 @@ async function showOrders(n) {
     const tag = {conditional:'條件', close:'條件'}[o.kind] || ''
     const opening = Number.isFinite(o.opening) && o.opening > 0 ? '開盤 ' + o.opening : '開盤價'
     const when = {limit:'限價 ' + o.limit, open:opening, close:'收盤減碼', conditional:'先核對開盤'}[o.kind]
+    const topup = buy && o.note === '尾盤補差額'
+    const price = when + (o.price ? '  ·  前收 ' + o.price : '')
     const cell = row.addText(tag + (buy ? '買入 ' : '賣出 ') + o.ticker + ' ' + o.name + '  ' + o.shares + ' 股',
-      when + (o.price ? '  ·  前收 ' + o.price : '') + '\n' + o.note)
+      topup ? o.note + '  ·  ' + price : price + '\n' + o.note)
     cell.titleColor = new Color(buy ? '#DE5053' : '#179C75')
     table.addRow(row)
   }
@@ -125,7 +187,7 @@ async function settings(n) {
   if (!Keychain.contains(key(n))) return connect(n)
   const a = new Alert()
   a.title = 'M7 個人策略'
-  a.message = '帳戶 ' + n + ' · 主畫面僅列剩餘買賣'
+  a.message = '帳戶 ' + n + ' · 可查看剩餘買賣與尾盤換股試算'
   for (const text of ['查看全部買賣','預覽小型','預覽中型','預覽大型','配對或更換帳戶']) a.addAction(text)
   a.addCancelAction('關閉')
   const choice = await a.presentSheet()
@@ -197,8 +259,78 @@ function renderStrategy(data, family) {
   const weekday = session ? '日一二三四五六'[new Date(session + 'T00:00:00Z').getUTCDay()] : ''
   const day = date(session) + (weekday ? ' 週' + weekday : '')
   const mode = model === 'F-H2.5' ? '現金 ' : model === 'VC-P2' ? '融資 ' : ''
-  const header = row(widget)
   const number = data.slot && data.slot !== '1' ? ' #' + data.slot : ''
+  const tail = activeTail(data)
+  if (tail && (tail.picks.length || !total)) {
+    const inset = large ? 15 : small && total ? 6 : 9
+    widget.setPadding(inset, pad, inset, pad)
+    const pick = tail.picks[0]
+    const title = row(widget)
+    label(title, (small ? '' : mode) + model + number, large ? 16 : 13, gold, true)
+    title.addSpacer()
+    label(title, date(tail.session) + (small ? '' : ' 週' + weekday), large ? 14 : 11, muted)
+    widget.addSpacer(large ? 8 : 2)
+    const subtitle = row(widget)
+    label(subtitle, '尾盤換股・試算', large ? 15 : 11, gold, true)
+    subtitle.addSpacer()
+    if (!large && tail.picks.length > 1) label(subtitle, '另 ' + (tail.picks.length - 1) + ' 檔', 10, white)
+    widget.addSpacer()
+    if (pick) {
+      const name = row(widget)
+      label(name, pick.ticker, large ? 18 : small ? 13 : 16, muted, true)
+      name.addSpacer(6)
+      label(name, pick.name, large ? 21 : small ? 16 : 18, white, true)
+      if (!small) {
+        name.addSpacer()
+        label(name, '第 ' + pick.rank + ' 名', 13, muted)
+      }
+      widget.addSpacer(large ? 7 : 3)
+      const buy = row(widget)
+      label(buy, '買 ' + tailQty(data, pick), large ? 23 : small ? 16 : 18, red, true)
+      buy.addSpacer()
+      label(buy, pick.price + ' 元', large ? 18 : small ? 12 : 15, white, true)
+      widget.addSpacer(2)
+      const gross = tailGross(pick)
+      const amount = small && gross >= 10000 ? Number((gross / 10000).toFixed(2)) + ' 萬' : gross.toLocaleString('en-US') + ' 元'
+      const value = row(widget)
+      label(value, '金額約 ' + amount, large ? 14 : small ? 11 : 12, muted)
+      if (!small && pick.quoteTime) {
+        value.addSpacer()
+        label(value, '報價 ' + pick.quoteTime, 12, muted)
+      }
+      if (pick.rank > 1) {
+        const skipped = tail.rows.find(item => !item.shares && item.rank < pick.rank)
+        const why = skipped ? '第 ' + skipped.rank + ' 名' + skipped.reason + '，' : ''
+        widget.addSpacer(2)
+        label(widget, why + '遞補第 ' + pick.rank + ' 名', large ? 13 : small ? 10 : 11, gold)
+      }
+    } else {
+      label(widget, tailTitle[tail.status], large ? 22 : 16, white, true)
+      widget.addSpacer(5)
+      label(widget, tail.message || '點開重新查詢', large ? 14 : 11, muted, false, 2)
+    }
+    if (large) {
+      for (const item of tail.rows) {
+        if (item === pick) continue
+        widget.addSpacer()
+        const line = row(widget)
+        label(line, item.rank + '   ' + item.ticker + '  ' + item.name, 13, item.shares ? white : muted)
+        line.addSpacer()
+        label(line, item.shares ? item.price + ' 元   ' + tailQty(data, item) : item.reason || '略過', 13, item.shares ? red : muted, true)
+      }
+    }
+    widget.addSpacer()
+    if (total || !small) {
+      label(widget, total ? '原計畫 ' + total + ' 筆・點開查看' : '點開更新報價與查看原計畫', small ? 10 : 11, total ? white : muted)
+      widget.addSpacer(2)
+    }
+    const cutoff = row(widget)
+    label(cutoff, tail.asOf, small ? 10 : 12, muted)
+    cutoff.addSpacer()
+    label(cutoff, '13:25 前', small ? 11 : 13, gold, true)
+    return widget
+  }
+  const header = row(widget)
   label(header, model ? (small ? '' : mode) + model + number : '交易計畫', large ? 18 : dense ? 12 : small ? 14 : 15, gold, true)
   header.addSpacer()
   if (reference && !small) {
@@ -270,7 +402,7 @@ function renderStrategy(data, family) {
       const buy = o.side === 'buy'
       const color = buy ? red : green
       const conditional = o.kind === 'conditional' || o.kind === 'close'
-      const side = buy ? '買' : '賣'
+      const side = buy ? (o.note === '尾盤補差額' ? '補買' : '買') : '賣'
       const budget = budgetLabel(o)
       if (budget) {
         if (index && small && total === 2) {
@@ -438,10 +570,10 @@ if (context) {
   widget.url = run + (run.includes('?') ? '&' : '?') + 'slot=' + (validSlot(slot) ? slot : '1') + '&view=' + action
   // iOS decides the actual refresh time. Tapping opens a fresh read immediately.
   const now = Date.now()
-  const taipei = new Date(now + 8 * 3600000)
-  const minutes = taipei.getUTCHours() * 60 + taipei.getUTCMinutes()
-  const delay = minutes < 810 ? Math.min(15, 810 - minutes) : 15
-  widget.refreshAfterDate = new Date(now + delay * 60000)
+  const {start, end, close} = taipeiWindow(now)
+  const next = now < start ? start : now < end ? end : now < close ? close : Infinity
+  const interval = now >= start && now < end ? 60000 : 15 * 60000
+  widget.refreshAfterDate = new Date(Math.min(now + interval, next))
   Script.setWidget(widget)
 } else if (query.view === 'orders' && validSlot(slot)) {
   await showOrders(slot)

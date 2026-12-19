@@ -45,7 +45,7 @@ export async function pairWidget(db,code){
 export async function widgetAccount(db,req){
  const token=req.headers.get('authorization')?.match(/^Bearer (m7w_[a-f0-9]{64})$/i)?.[1];
  if(!token)throw denied();
- const a=await db.prepare(`SELECT a.id,a.mode,a.revision,a.state FROM accounts a
+ const a=await db.prepare(`SELECT a.id,a.mode,a.tracking,a.revision,a.state FROM accounts a
   JOIN widget_access w ON w.account_id=a.id WHERE w.token_hash=? AND a.archived=0`).bind(await digest(token)).first();
  if(!a)throw denied();
  return a;
@@ -72,7 +72,7 @@ function order(o,mode){
  if(o.reason==='rebound_trim')return {...row,kind:'close',note:'先核對水位，僅超額才減碼'};
  if(o.side==='buy'&&mode==='cash'&&!limit)throw fail('委買限價尚待確認。',409);
  const note=o.rebound?'現股反彈出場':o.side==='buy'?
-  (mode==='cash'?'現股當日限價':'融資開盤買入'):
+  (o.reason==='tail_topup'?'尾盤補差額':mode==='cash'?'現股當日限價':'融資開盤買入'):
   ({stop:'停損出場',trim:'調整持股水位',early_exit:'提前出場',exit:'換股出場'}[o.reason]||'開盤賣出');
  return {...row,kind:limit?'limit':'open',note};
 }

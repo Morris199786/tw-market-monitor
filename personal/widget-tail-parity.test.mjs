@@ -1,0 +1,192 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {DatabaseSync} from 'node:sqlite';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import worker from './worker.mjs';
+import {initial} from './ledger.mjs';
+import {flexMessage} from './flex.mjs';
+import {message} from './push.mjs';
+
+const previous='2026-12-18',day='2026-12-21',next='2026-12-22';
+const holdings=['2330','2454','2317','2308','1301'],top=['6614','8272','6231','8234','3147'];
+const price=k=>k==='6614'?110:k==='8272'?116:100,upper=k=>k==='6614'?110:125;
+const token='m7w_'+'b'.repeat(64);
+
+function database(sql){
+  for(const file of ['schema.sql','intraday-schema.sql'])sql.exec(readFileSync(new URL(file,import.meta.url),'utf8'));
+  sql.exec('ALTER TABLE accounts ADD COLUMN archived INTEGER DEFAULT 0; ALTER TABLE accounts ADD COLUMN push_both INTEGER DEFAULT 0');
+  return {
+    prepare(query){
+      const stmt=sql.prepare(query);
+      const bind=(...args)=>({first:()=>stmt.get(...args),all:()=>({results:stmt.all(...args)}),run:()=>({meta:stmt.run(...args)})});
+      return {...bind(),bind};
+    },
+    batch(statements){
+      sql.exec('BEGIN');
+      try{const results=statements.map(s=>s.run());sql.exec('COMMIT');return results}
+      catch(e){sql.exec('ROLLBACK');throw e}
+    }
+  };
+}
+
+function market(sql,date,selected){
+  const stocks=Object.fromEntries([...holdings,...top].map(k=>{
+    const eligible=selected.includes(k);
+    return [k,{name:k,eligible,vc_eligible:eligible,close:price(k),score:eligible?100-selected.indexOf(k):0}];
+  }));
+  const signal={schema:1,date,stocks,scores:[35],score_dates:[date],cash_model:'F-H2.5',margin_model:'VC-P2'};
+  sql.prepare('INSERT INTO signals(session,execution_session,payload) VALUES(?,?,?)')
+    .run(date,date===day?next:day,JSON.stringify(signal));
+}
+
+function scenario(t,mode){
+  const stamp=(time,date=day)=>Date.parse(date+'T'+time+'+08:00');
+  t.mock.timers.enable({apis:['Date'],now:stamp('10:00:00')});
+  const unexpected=[];
+  t.mock.method(globalThis,'fetch',async url=>{
+    if(url==='https://api.line.me/oauth2/v2.1/verify')
+      return Response.json({iss:'https://access.line.me',aud:'mock',sub:'owner',exp:Date.now()/1000+7200});
+    if(new URL(url).hostname!=='mis.twse.com.tw'){unexpected.push(url);throw Error('Unexpected request')}
+    return Response.json({msgArray:top.map(c=>({c,ex:'tse',d:'20261221',t:'13:20:00',z:price(c),u:upper(c),v:1000,h:price(c),l:98}))});
+  });
+  t.after(()=>assert.deepEqual(unexpected,[]));
+  return async function run({readWidget=true,purchase=null,qualifies=false}={}){
+    t.mock.timers.setTime(stamp('10:00:00'));
+    const sql=new DatabaseSync(':memory:');
+    t.after(()=>sql.close());
+    const env={DB:database(sql),LINE_LOGIN_CHANNEL_ID:'mock'};
+    const state=initial(mode,3000000);
+    state.last_close=previous;
+    for(const ticker of holdings){
+      const principal=mode==='margin'?300000:0;
+      state.positions.push({ticker,shares:5000,entry_adjusted:100,entry_date:previous,mark:100,cost_basis:500000,principal,interest:0});
+      state.cash-=500000-principal;
+    }
+    sql.prepare("INSERT INTO accounts(id,owner,label,mode,tracking,state,created_at) VALUES('a','owner','A',?,'manual',?,'2026-12-10 15:00:00')").run(mode,JSON.stringify(state));
+    sql.prepare("INSERT INTO widget_access(account_id,token_hash) VALUES('a',?)").run(createHash('sha256').update(token).digest('hex'));
+    market(sql,previous,holdings);
+    const top5=top.map((ticker,i)=>({ticker,name:ticker,rank:i+1,score:98-i,price:price(ticker),close:price(ticker),
+      limit_up:price(ticker)===upper(ticker),limit_up_price:upper(ticker),quote_time:day+'T13:19:49+08:00'}));
+    const snap={as_of_date:day,updated_at:day+'T13:19:50+08:00',model:mode==='cash'?'F-H2.5':'VC-P2',
+      price_mode:'intraday_preview',status:'ok',next_trading_day:next,covered:340,universe:344,top5};
+    sql.prepare('INSERT INTO rank_1320_files(session,mode,payload) VALUES(?,?,?)').run(day,mode,JSON.stringify(snap));
+    async function api(path,body,headers={}){
+      const req=new Request('https://example.test/api/'+path,{
+        headers:{authorization:'Bearer '+(path.startsWith('widget')?token:'mock-login'),...headers},
+        ...(body?{method:'POST',body:JSON.stringify(body)}:{})
+      });
+      const res=await worker.fetch(req,env);
+      const data=await res.json();
+      assert.equal(res.status,200,path+' '+(data.error||''));
+      return data;
+    }
+    assert.ok((await api('accounts/a/plan')).locked);
+    let {revision}=await api('accounts/a/fill',{requestId:'sale',revision:0,
+      fill:{session:day,side:'sell',ticker:'2330',shares:5000,price:100,source:'manual_sell'}});
+    if(readWidget){
+      // Even a temporary reservation or an insert followed by a rollback must fail.
+      sql.exec('PRAGMA query_only=ON');
+      t.mock.timers.setTime(stamp('13:20:01'));
+      const legacy=await api('widget/plan');
+      assert.ok(!legacy.tail);
+      for(const [path,headers] of [['widget/plan',{'X-M7-Tail':'1'}],['widget/plan?tail=1',{}]]){
+        const {tail,...ordinary}=await api(path,null,headers);
+        assert.deepEqual(ordinary,legacy);
+        assert.equal(tail.status,'ready');
+        assert.deepEqual(tail.rows.filter(r=>r.shares).map(r=>[r.ticker,r.shares]),[['8272',mode==='cash'?4300:4000]]);
+      }
+      sql.exec('PRAGMA query_only=OFF');
+    }
+    if(purchase){
+      t.mock.timers.setTime(stamp('13:23:00'));
+      const result=await api('accounts/a/fill',{requestId:'purchase',revision,
+        fill:{session:day,side:'buy',ticker:'8272',shares:2000,price:116,source:'manual_buy',
+          ...(purchase==='tagged'?{tailReplacement:true}:{})}});
+      revision=result.revision;
+      assert.equal(result.state.positions.find(p=>p.ticker==='8272').shares,2000);
+      assert.ok(!(await api('widget/plan?tail=1')).tail);
+    }
+    if(readWidget){
+      t.mock.timers.setTime(stamp('13:25:00'));
+      assert.ok(!(await api('widget/plan?tail=1')).tail);
+    }
+    t.mock.timers.setTime(stamp('15:30:00'));
+    // The close may retain the preview pick or replace it with another stock.
+    market(sql,day,[...holdings.slice(1,-1),'6231',qualifies?'8272':'8234']);
+    const quotes=Object.fromEntries([...holdings,'8272'].map(k=>[k,{session:day,close:price(k),previousClose:price(k),reference:price(k),corporateAction:false}]));
+    sql.prepare('INSERT INTO close_evidence(session,payload) VALUES(?,?)')
+      .run(day,JSON.stringify({session:day,previousSession:previous,quotes,taiex:40000,previousTaiex:39500}));
+    const settled=await api('accounts/a/reconcile',{revision,requestId:'close',session:day,confirmed:true,terms:[]});
+    assert.equal(settled.settlement,'settled');
+    assert.equal(sql.prepare("SELECT COUNT(*) n FROM ledger WHERE kind='buy'").get().n,purchase?1:0);
+    const preview=await api('accounts/a/plan');
+    t.mock.timers.setTime(stamp('08:30:00',next));
+    const plan=await api('accounts/a/plan');
+    assert.ok(plan.locked);
+    assert.equal(plan.execution_session,next);
+    const frozen=sql.prepare('SELECT payload FROM plans WHERE execution_session=?').get(next).payload;
+    const widget=await api('widget/plan?tail=1');
+    const output={state:settled.state,preview,plan,frozen,widget};
+    if(!purchase)return output;
+    assert.equal(settled.state.positions.find(p=>p.ticker==='8272').shares,2000);
+    const buys=plan.orders.filter(o=>o.ticker==='8272'&&o.side==='buy');
+    if(!qualifies||purchase!=='tagged'){
+      assert.equal(buys.length,0);
+      assert.ok(!plan.orders.some(o=>o.reason==='tail_topup'));
+      if(!qualifies)assert.ok(plan.orders.some(o=>o.ticker==='8272'&&o.side==='sell'));
+      return output;
+    }
+    assert.equal(buys.length,1);
+    const [buy]=buys,lot=mode==='cash'?100:1000;
+    assert.equal(buy.reason,'tail_topup');
+    assert.deepEqual(preview.orders,plan.orders);
+    const label={mode,label:'測試'};
+    assert.match(JSON.stringify(flexMessage(label,plan,next,'https://example.test/').contents),/尾盤補差額/);
+    assert.match(message(label,plan,next,'https://example.test/'),/8272.*尾盤補差額/);
+    assert.ok(buy.shares>lot&&buy.shares%lot===0);
+    assert.equal(widget.orders.filter(o=>o.side==='buy'&&o.ticker==='8272').length,1);
+    // Report two real broker fills against the frozen order for an existing holding.
+    t.mock.timers.setTime(stamp('09:02:00',next));
+    revision=settled.revision;
+    let done=0;
+    for(const shares of [lot,buy.shares-lot]){
+      const result=await api('accounts/a/fill',{requestId:'buy-'+done,revision,
+        fill:{session:next,side:'buy',ticker:'8272',shares,price:116}});
+      revision=result.revision;
+      done+=shares;
+      const positions=result.state.positions.filter(p=>p.ticker==='8272');
+      assert.equal(positions.length,1);
+      assert.equal(positions[0].shares,2000+done);
+      const progress=(await api('accounts/a/plan')).progress.filter(o=>o.side==='buy'&&o.ticker==='8272');
+      assert.equal(progress.length,1);
+      assert.equal(progress[0].remaining,buy.shares-done);
+    }
+    assert.ok(!(await api('widget/plan?tail=1')).orders.some(o=>o.ticker==='8272'&&o.side==='buy'));
+    return output;
+  };
+}
+
+for(const mode of ['cash','margin']){
+  test(mode+' tail reads after a sale leave settlement and the entire next-day plan unchanged',async t=>{
+    const run=scenario(t,mode);
+    const control=await run({readWidget:false});
+    assert.deepEqual(control.plan.orders.map(o=>o.side+' '+o.ticker),['sell 1301','buy 6231','buy 8234']);
+    assert.deepEqual(await run(),control);
+  });
+
+  test(mode+' only an explicitly reported tail buy still selected at the close gets one fillable difference order',async t=>{
+    const run=scenario(t,mode);
+    const baseline=await run({readWidget:false,qualifies:true});
+    assert.deepEqual(await run({qualifies:true}),baseline);
+    const target=baseline.plan.orders.find(o=>o.ticker==='8272'&&o.side==='buy').gross;
+    await run({purchase:'manual',qualifies:true});
+    await run({purchase:'tagged',qualifies:false});
+    const tagged=await run({purchase:'tagged',qualifies:true});
+    const gap=tagged.plan.orders.find(o=>o.reason==='tail_topup');
+    assert.equal(gap.reason_detail.target_gross,target);
+    assert.equal(gap.reason_detail.paid_gross,232000);
+    assert.equal(gap.reason_detail.difference,target-232000);
+    assert.ok(gap.gross>0&&gap.gross<=target-232000);
+  });
+}

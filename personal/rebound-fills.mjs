@@ -15,7 +15,14 @@ export function tradeInput(input,{order,position,original,brokerFill=false}={}){
  if(original&&(reboundTicker(original.ticker)||reboundTicker(ticker))&&
    (ticker!==original.ticker||side!==original.side||session!==original.session))
   throw Error('反彈單更正僅限原成交的價格及數量');
- if(!reboundTicker(ticker))return f;
+ if(!reboundTicker(ticker)){
+  if(original?.tailReplacement===true&&source==='manual_buy'&&original.ticker===ticker)f.tailReplacement=true;
+  if(side==='buy'&&!source&&(original||order)?.ticker===ticker){
+   const day=original?original.tailTopUpDay:order?.reason==='tail_topup'?order.reason_detail?.session:null;
+   if(day)f.tailTopUpDay=day;
+  }
+  return f;
+ }
  const trusted=original||order||(side==='sell'?position:null);
  if(trusted&&trusted.ticker!==ticker)throw Error('反彈單代號不符');
  if(side==='buy'&&!original){
