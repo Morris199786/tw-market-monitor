@@ -1,6 +1,6 @@
 // Variables used by Scriptable.
 // icon-color: deep-blue; icon-glyph: chart-line;
-// M7 個人策略 · iPhone 主畫面小工具 · 1.5
+// M7 個人策略 · iPhone 主畫面小工具 · 1.6
 // 在 Scriptable 執行一次並貼上 LINE Tool 的一次性配對碼。
 // 第一個帳戶的 Widget Parameter 留空，其他帳戶填配對時選的數字。
 const endpoint = 'https://m7-personal.morris860910.workers.dev/api/widget/'
@@ -159,14 +159,14 @@ function tailDetails(table, data, tail) {
   title.isHeader = true
   title.height = 72
   title.addText(tail.exits ? '13:20 尾盤預擬交易計畫' : '尾盤換股・試算  ｜  13:25 前',
-    data.model + '  ·  帳戶 ' + data.slot + '  ·  ' + tail.asOf + ' 更新' + (tail.exits ? '  ·  13:25 前' : ''))
+    data.model + '  ·  試算 ' + tail.asOf + (tail.exits ? '  ·  13:25 前' : ''))
   table.addRow(title)
   if (tail.exits) {
     for (const item of tail.exits) {
       const exit = new UITableRow()
       exit.height = 90
       const heading = '停損預警  ' + item.ticker + '  ' + (item.rebound ? '反彈單' : item.name) + '  ' + tailQty(data, item)
-      const cell = exit.addText(heading, exitReason(item) + '\n現價 ' + item.price + ' 元  ·  ' + item.quoteTime)
+      const cell = exit.addText(heading, exitReason(item) + '\n現價 ' + item.price + ' 元  ·  報價 ' + item.quoteTime)
       cell.titleColor = new Color('#AD7521')
       table.addRow(exit)
     }
@@ -189,7 +189,7 @@ function tailDetails(table, data, tail) {
     row.height = 74
     const name = item.rank + '   ' + item.ticker + '  ' + item.name
     const price = item.price > 0 ? item.price + ' 元' : '價格待確認'
-    const info = price + (item.quoteTime ? '  ·  ' + item.quoteTime : '')
+    const info = price + (item.quoteTime ? '  ·  報價 ' + item.quoteTime : '')
     const amount = item.shares ? '  ·  約 ' + tailGross(item).toLocaleString('en-US') + ' 元' : ''
     const assumption = item.conditional ? '賣出後試算' : '已賣出試算'
     const cell = row.addText(name + '  ' + (item.shares ? tailQty(data, item) : item.reason || '略過'),
@@ -199,19 +199,13 @@ function tailDetails(table, data, tail) {
   }
 }
 
-async function showOrders(n) {
-  const data = await loadOrders(n)
-  if (data.status === 'review') return notice('請核對預算', data.message || '請到 LINE Tool 核對委買上限與預算。')
-  if (!data.session) return notice('暫時無法讀取', data.message)
+function appendOrders(table, data, tail) {
   const titles = {ready:'待買賣', reference:'試算，僅供參考', done:'已全數回報', empty:data.message || '本日無買賣', waiting:'等待收盤策略'}
-  const table = new UITable()
-  table.showSeparators = true
-  const tail = activeTail(data)
   if (tail) tailDetails(table, data, tail)
   const header = new UITableRow()
   header.isHeader = true
   header.height = 70
-  header.addText((tail ? '原交易計畫  ·  ' : '') + data.session + '  ' + data.model, titles[data.status] + '  ·  帳戶 ' + n + '  ·  ' + data.updated + ' 更新')
+  header.addText((tail ? '原交易計畫  ·  ' : '') + data.session + '  ' + data.model, titles[data.status] || data.message || '')
   table.addRow(header)
   for (const o of data.orders) {
     const row = new UITableRow()
@@ -234,7 +228,104 @@ async function showOrders(n) {
     cell.titleColor = new Color(buy ? '#DE5053' : '#179C75')
     table.addRow(row)
   }
-  await table.present(false)
+}
+
+// A visible sheet may outlive its quotes. Expire the preview locally without
+// polling the API or changing the timestamp of the last successful read.
+function previewDeadline(tail, readAt) {
+  const {day, end} = taipeiWindow(readAt)
+  let deadline = end
+  const times = [tail.asOf, ...(tail.exits || []).map(x => x.quoteTime), ...tail.rows.map(x => x.quoteTime)]
+  for (const time of times) {
+    if (!time) continue
+    const stamp = Date.parse(day + 'T' + time + '+08:00')
+    if (Number.isFinite(stamp)) deadline = Math.min(deadline, stamp + 90001)
+  }
+  return deadline
+}
+
+async function showOrders(n) {
+  const initial = await loadOrders(n)
+  if (initial.status === 'review') return notice('請核對預算', initial.message || '請到 LINE Tool 核對委買上限與預算。')
+  const table = new UITable()
+  table.showSeparators = true
+  let busy = false, closed = false, timer = null
+
+  function cancelExpiry() {
+    if (timer) timer.invalidate()
+    timer = null
+  }
+
+  function draw(data, readAt, reload, expired = false) {
+    if (reload) table.removeAllRows()
+    const toolbar = new UITableRow()
+    toolbar.height = 64
+    const time = new Date(readAt + 8 * 3600000).toISOString().slice(11, 19)
+    const failed = data.status === 'error' || data.status === 'setup'
+    const label = toolbar.addText('買賣明細  ·  帳戶 ' + n,
+      failed ? '讀取失敗' : '台北 ' + time + ' 讀取')
+    label.widthWeight = 72
+    const button = toolbar.addButton(failed ? '↻ 重試' : '↻ 更新')
+    button.widthWeight = 28
+    button.rightAligned()
+    button.dismissOnTap = false
+    button.onTap = refresh
+    table.addRow(toolbar)
+
+    if (failed || data.status === 'review') {
+      const row = new UITableRow()
+      row.height = 86
+      const setup = data.status === 'setup'
+      row.addText(setup ? '請重新配對' : failed ? '暫時無法讀取' : '請核對預算',
+        setup ? '請在 Scriptable 開啟 M7，選「配對或更換帳戶」。' : data.message || '請至 LINE Tool 核對剩餘預算。')
+      table.addRow(row)
+    } else {
+      const tail = expired ? null : activeTail(data)
+      if (expired) {
+        const row = new UITableRow()
+        row.height = 52
+        row.addText(Date.now() >= taipeiWindow(readAt).end ? '尾盤試算已結束' : '報價已過期，請點「更新」重查')
+        table.addRow(row)
+      }
+      appendOrders(table, data, tail)
+      if (tail && typeof Timer !== 'undefined') {
+        const delay = Math.max(1, previewDeadline(tail, readAt) - Date.now())
+        const scheduled = Timer.schedule(delay, false, () => {
+          if (closed || busy || timer !== scheduled) return
+          timer = null
+          draw(data, readAt, true, true)
+        })
+        timer = scheduled
+      }
+    }
+    if (reload) table.reload()
+  }
+
+  async function refresh() {
+    if (busy || closed) return
+    busy = true
+    try {
+      cancelExpiry()
+      table.removeAllRows()
+      const row = new UITableRow()
+      row.height = 64
+      row.addText('買賣明細  ·  帳戶 ' + n, '更新中…')
+      table.addRow(row)
+      table.reload()
+      const data = await loadOrders(n)
+      if (!closed) draw(data, Date.now(), true)
+    } finally {
+      busy = false
+    }
+  }
+
+  draw(initial, Date.now(), false)
+  try {
+    await table.present(false)
+  } finally {
+    closed = true
+    cancelExpiry()
+  }
 }
 
 async function settings(n) {

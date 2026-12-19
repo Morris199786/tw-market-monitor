@@ -41,6 +41,7 @@ function phone(customOrders){
  class Box{
   addStack(){return new Box()}
   addText(s,t){texts.push(s,t);return {}}
+  addButton(){return {rightAligned(){}}}
   addRow(){} async present(){table=true}
   layoutHorizontally(){} layoutVertically(){} setPadding(){} centerAlignContent(){} addSpacer(){}
  }

@@ -26,6 +26,7 @@ async function run(reply,family='small',time='13:20:04'){
   class Box{
     addStack(){return new Box()}
     addText(...strings){labels.push(...strings);return {}}
+    addButton(){return {rightAligned(){}}}
     addRow(){} async present(){table=true}
     addSpacer(){} setPadding(){} layoutHorizontally(){} centerAlignContent(){} layoutVertically(){}
   }
