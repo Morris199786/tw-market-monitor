@@ -1,6 +1,6 @@
 // Variables used by Scriptable.
 // icon-color: deep-blue; icon-glyph: chart-line;
-// M7 個人策略 · iPhone 主畫面小工具 · 1.6
+// M7 個人策略 · iPhone 主畫面小工具 · 1.7
 // 在 Scriptable 執行一次並貼上 LINE Tool 的一次性配對碼。
 // 第一個帳戶的 Widget Parameter 留空，其他帳戶填配對時選的數字。
 const endpoint = 'https://m7-personal.morris860910.workers.dev/api/widget/'
@@ -85,6 +85,8 @@ function budgetLabel(o) {
   const qty = n > 0 && n % 1000 === 0 ? n / 1000 + '張' : n + '股'
   return {review: n === 0, text: '上限 ' + o.limit + '  最多' + qty}
 }
+
+const taipeiTime = ms => new Date(ms + 8 * 3600000).toISOString().slice(11, 19)
 
 // Both the device and the server enforce the Taipei trading window. A request
 // started at 13:24 must not show a new preview if it returns after 13:25.
@@ -260,7 +262,7 @@ async function showOrders(n) {
     if (reload) table.removeAllRows()
     const toolbar = new UITableRow()
     toolbar.height = 64
-    const time = new Date(readAt + 8 * 3600000).toISOString().slice(11, 19)
+    const time = taipeiTime(readAt)
     const failed = data.status === 'error' || data.status === 'setup'
     const label = toolbar.addText('買賣明細  ·  帳戶 ' + n,
       failed ? '讀取失敗' : '台北 ' + time + ' 讀取')
@@ -357,6 +359,22 @@ async function settings(n) {
   if (choice === 3) await widget.presentLarge()
 }
 
+// The native control re-runs the ordinary read-only render. The card URL
+// continues to open the account's details, including on older Scriptable builds.
+function addHomeRefresh(header, family, status) {
+  if (status === 'setup' || !['small', 'medium', 'large', 'extraLarge', 'extraLargePortrait'].includes(family) ||
+      typeof header.addRefreshButton !== 'function') return false
+  try {
+    if (parseInt(Device.systemVersion(), 10) < 17) return false
+    header.addSpacer(family === 'small' ? 4 : 8)
+    header.addRefreshButton('↻')
+    return true
+  } catch (_) {
+    // Some hosts cannot present interactive controls. Keep the details link.
+    return false
+  }
+}
+
 // All dates are exchange dates. Do not roll them over using the device's time zone.
 function renderStrategy(data, family) {
   const large = family === 'large' || family === 'extraLarge'
@@ -416,6 +434,7 @@ function renderStrategy(data, family) {
     label(title, (small ? '' : mode) + model + number, large ? 16 : 13, gold, true)
     title.addSpacer()
     label(title, date(tail.session) + (small ? '' : ' 週' + weekday), large ? 14 : 11, muted)
+    addHomeRefresh(title, family, status)
     widget.addSpacer(large ? 8 : 2)
     const subtitle = row(widget)
     const heading = alerts ? '尾盤預擬' : '尾盤預擬・換股試算'
@@ -518,6 +537,9 @@ function renderStrategy(data, family) {
     header.addSpacer()
   }
   if (day) label(header, day, large ? 15 : small ? 11 : 13, white)
+  const interactive = addHomeRefresh(header, family, status)
+  // Reserve height for the native control when four two-line orders share a small card.
+  if (interactive && dense) widget.setPadding(4, pad, 4, pad)
 
   if (!total) {
     const states = {
@@ -737,7 +759,10 @@ function renderStrategy(data, family) {
   }
   footer.addSpacer()
   if (updated && !(small && reference && hidden)) {
-    label(footer, updated + (small ? '' : ' 更新'), large ? 12 : small ? 10 : 11, muted)
+    // Make consecutive reads within one minute visible. The tail card above
+    // always shows the server's trial time, never the phone's display time.
+    const read = interactive ? taipeiTime(Date.now()) : updated
+    label(footer, read + (small ? '' : interactive ? ' 讀取' : ' 更新'), large ? 12 : small ? 10 : 11, muted)
   }
   return widget
 }
@@ -748,7 +773,7 @@ if (context) {
   const run = URLScheme.forRunningScript()
   const action = data.status === 'setup' ? 'pair' : 'orders'
   widget.url = run + (run.includes('?') ? '&' : '?') + 'slot=' + (validSlot(slot) ? slot : '1') + '&view=' + action
-  // iOS decides the actual refresh time. Tapping opens a fresh read immediately.
+  // iOS schedules automatic updates independently of a manual refresh.
   const now = Date.now()
   const {start, end, close} = taipeiWindow(now)
   const next = now < start ? start : now < end ? end : now < close ? close : Infinity
