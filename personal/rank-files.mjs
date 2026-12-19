@@ -1,0 +1,106 @@
+import {isTradingDay,nextTradingDay} from './calendar.mjs';
+import {fetchRankQuotes} from './rank-quotes.mjs';
+import {rankCandidates} from './intraday-rank.mjs';
+
+const models = {cash:'F-H2.5',margin:'VC-P2'};
+const local = ms => new Date(ms + 8*3600000).toISOString().slice(0,19)+'+08:00';
+const release = day => Date.parse(day+'T13:20:00+08:00');
+const wait = ms => new Promise(resolve => setTimeout(resolve,ms));
+
+function snapshot(mode,day,status,now=null) {
+  return {
+    as_of_date:day, updated_at:now===null ? null : local(now),
+    model:models[mode], price_mode:'intraday_preview', status,
+    next_trading_day:day ? nextTradingDay(day) : null,
+    covered:null, universe:null, top5:[]
+  };
+}
+
+function ranked(mode,base,quotes,now) {
+  const {top,covered,universe}=rankCandidates(base,quotes,mode);
+  const top5=top.map(({ticker,name,score,price},i)=>{
+    const quote=quotes.stocks.get(ticker);
+    const limit=quote.limitUpPrice ?? null;
+    // Keep "close" for the existing widget reader. It is an intraday trade.
+    return {rank:i+1,ticker,name,score,close:price,price,
+      limit_up:limit===null ? null : price===limit,limit_up_price:limit,quote_time:local(quote.time)};
+  });
+  return {...snapshot(mode,base.date,'ok',now),covered,universe,top5};
+}
+
+// Only a scheduled event can capture. Never fetch on a public read, backfill
+// from the close, or let a retry replace an already published ranking.
+export async function captureRankFiles({DB}, {
+  scheduledTime,clock=Date.now,quoteLoader=fetchRankQuotes,pause=wait,request=fetch
+}={}) {
+  const stamp=local(scheduledTime), day=stamp.slice(0,10), slot=stamp.slice(11,16);
+  const start=release(day), prepare=slot==='13:19';
+  if ((!prepare && slot!=='13:20') || !isTradingDay(day) || clock()<start-(prepare?60000:0) ||
+      (prepare && clock()>=start)) return {inactive:true};
+  const {results}=await DB.prepare(
+    "SELECT mode FROM rank_1320_files WHERE session=? AND json_extract(payload,'$.status')='ok'"
+  ).bind(day).all();
+  const modes=Object.keys(models).filter(mode=>!results.some(row=>row.mode===mode));
+  if (!modes.length) return {day,complete:true};
+
+  let base,quotes;
+  try {
+    const row=await DB.prepare('SELECT payload FROM rank_base WHERE id=1 AND session=?').bind(day).first();
+    base=JSON.parse(row?.payload);
+    if (base.schema!==1 || base.date!==day || !isTradingDay(base.previous) ||
+        nextTradingDay(base.previous)!==day) throw Error('stale history');
+    // Allow five MIS samples spaced 5.2s apart plus network and storage time.
+    const delay=start-35000-clock();
+    if (prepare && delay>0) await pause(delay);
+    if (clock() < start+(prepare ? -2500 : 90000)) {
+      quotes=await quoteLoader(base,{clock,pause,request,prepare});
+    }
+  } catch {
+    console.warn('TOP5_HISTORY_OR_QUOTES_MISSING',day,slot);
+  }
+  const captured=clock(), status={day,slot};
+  for (const mode of modes) {
+    let file;
+    if (quotes && captured < start+(prepare ? 0 : 120000)) {
+      try { file=ranked(mode,base,quotes,captured); }
+      catch { console.warn('TOP5_INCOMPLETE',day,mode,slot); }
+    }
+    if (!file && prepare) { status[mode]='retry'; continue; }
+    file ??= snapshot(mode,day,'unavailable',local(captured).startsWith(day) ? captured : null);
+    await DB.prepare(
+      "INSERT INTO rank_1320_files(session,mode,payload) VALUES(?,?,?) "+
+      "ON CONFLICT(session,mode) DO UPDATE SET payload=excluded.payload "+
+      "WHERE json_extract(rank_1320_files.payload,'$.status')<>'ok'"
+    ).bind(day,mode,JSON.stringify(file)).run();
+    status[mode]=file.status;
+  }
+  return status;
+}
+
+// Public, read-only, exact paths. Do not interfere with authenticated /api/ routes.
+export function rankFileResponse(req,env,now=Date.now()) {
+  const match=/^\/api\/(?:history\/top5-1320\/(\d{4}-\d{2}-\d{2})\/)?(cash|vcp2)_top5_1320\.json$/.exec(new URL(req.url).pathname);
+  if (!match) return null;
+  return readFile(req,env.DB,match[2]==='cash'?'cash':'margin',match[1],now);
+}
+
+async function readFile(req,db,mode,requested,now) {
+  const headers={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store',
+    'Access-Control-Allow-Origin':'*','X-Content-Type-Options':'nosniff'};
+  const respond=(body,status=200)=>new Response(req.method==='HEAD'?null:body,{status,headers});
+  if (!['GET','HEAD'].includes(req.method)) return respond('{}',405);
+  const day=local(now).slice(0,10),trading=isTradingDay(day);
+  if (requested && (!isTradingDay(requested) || requested>day)) return respond('{}',404);
+  // Never reveal staging early. During the trading day an old list must not
+  // look current, including when a scheduled job is delayed.
+  if (trading && (!requested || requested===day) && now<release(day))
+    return requested ? respond('{}',404) : respond(JSON.stringify(snapshot(mode,day,'pending')));
+  const session=requested || (trading ? day : null);
+  const row=session
+    ? await db.prepare('SELECT payload FROM rank_1320_files WHERE mode=? AND session=?').bind(mode,session).first()
+    : await db.prepare('SELECT payload FROM rank_1320_files WHERE mode=? AND session<? ORDER BY session DESC LIMIT 1').bind(mode,day).first();
+  if (row) return respond(row.payload);
+  if (requested) return respond('{}',404);
+  const missing=trading && now>=release(day)+120000;
+  return respond(JSON.stringify(snapshot(mode,session,missing?'unavailable':'pending')));
+}

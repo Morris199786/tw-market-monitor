@@ -1,0 +1,58 @@
+name: Archive 13h20 Top 5 previews
+on:
+  schedule:
+    - cron: '20,35 5 * * 1-5'
+  workflow_dispatch:
+    inputs:
+      date:
+        description: Optional archived trading date (YYYY-MM-DD)
+        type: string
+        required: false
+  workflow_run:
+    workflows: ['Daily close update', 'Deploy VC-P2 personal worker']
+    branches: [main]
+    types: [completed]
+
+permissions:
+  contents: write
+concurrency:
+  group: top5-preview-archive
+  cancel-in-progress: false
+
+jobs:
+  mirror:
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || (github.event.workflow_run.head_repository.full_name == github.repository && github.event.workflow_run.conclusion == 'success'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/sync_top5_1320.py
+            /scripts/test_sync_top5_1320.py
+            /data/cash_top5_1320.json
+            /data/vcp2_top5_1320.json
+            /data/history/top5-1320/
+      - name: Mirror only the two published market snapshots
+        env:
+          ARCHIVE_DATE: ${{ inputs.date }}
+        run: |
+          set -euo pipefail
+          python3 -B scripts/test_sync_top5_1320.py
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          args=()
+          if [[ -n "$ARCHIVE_DATE" ]]; then args+=(--date "$ARCHIVE_DATE"); fi
+          for attempt in 1 2 3; do
+            python3 -B scripts/sync_top5_1320.py "${args[@]}"
+            git add -- data/cash_top5_1320.json data/vcp2_top5_1320.json
+            if [[ -d data/history/top5-1320 ]]; then git add -- data/history/top5-1320; fi
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -m 'data: archive 13:20 cash and margin previews'
+            if git push origin HEAD:main; then exit 0; fi
+            git fetch --depth=1 origin main
+            git checkout --detach FETCH_HEAD
+          done
+          exit 1

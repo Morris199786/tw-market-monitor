@@ -43,3 +43,11 @@ CREATE TABLE IF NOT EXISTS widget_access (
  pair_hash TEXT UNIQUE,
  pair_until INTEGER
 );
+
+-- Public intraday market snapshots. No account, order or subscription data.
+CREATE TABLE IF NOT EXISTS rank_1320_files (
+ session TEXT NOT NULL,
+ mode TEXT NOT NULL CHECK(mode IN ('cash','margin')),
+ payload TEXT NOT NULL CHECK(json_valid(payload)),
+ PRIMARY KEY(session,mode)
+);

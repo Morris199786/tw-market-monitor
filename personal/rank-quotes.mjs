@@ -42,40 +42,38 @@ function collect(row, wanted, day, now, result) {
       !high || !low || price > high || price < low) return;
   const old = result.stocks.get(ticker);
   // MIS v counts lots, while the official historical series counts shares.
-  if (!old || old.time < time) result.stocks.set(ticker, {price, volume: lots * 1000, high, low, time});
+  if (!old || old.time < time) {
+    const quote = {price, volume: lots * 1000, high, low, time};
+    const upper = value(row.u);
+    if (upper && upper >= high) quote.limitUpPrice = upper;
+    result.stocks.set(ticker, quote);
+  }
 }
 
-export async function fetchRankQuotes(base, {request = fetch, clock = Date.now, pause = wait} = {}) {
+export async function fetchRankQuotes(base, {request = fetch, clock = Date.now, pause = wait, prepare = false} = {}) {
   const day = base.date;
-  const start = Date.parse(day + 'T13:20:00+08:00'), deadline = start + 120_000;
+  const start = Date.parse(day + 'T13:20:00+08:00');
+  // Only the file job can prefetch. Leave a few seconds to rank and store.
+  const deadline = prepare ? start - 2500 : start + 120_000;
   const now = clock();
-  if (!(now >= start && now <= start + 90_000)) throw Error('outside 13:20 rank window');
+  if (!(now >= start - (prepare ? 60_000 : 0) && now <= start + 90_000 && now < deadline)) throw Error('outside 13:20 rank window');
   const channels = channelsFor(base.stocks);
   const result = {index: null, stocks: new Map(), asOf: 0};
   let remaining = MAX_REQUESTS;
-  // A partial response or a trade temporarily showing "-" is common. Retry
-  // missing instruments only, refreshing the index alongside each retry.
-  // Space retries across MIS refreshes. A second request in the same
-  // refresh can return the same missing trade for a less liquid ticker.
-  for (let attempt=0; attempt<5; attempt++) {
-    const delay = attempt ? 5200 : 0;
-    if (remaining <= 0 || clock() + delay >= deadline) break;
-    const missing = channels.filter(ch => !result.stocks.has(ch.slice(4, -3)));
-    if (result.index && (!missing.length || (attempt >= 2 && missing.length <= channels.length * .01))) break;
-    if (delay) await pause(delay);
-    const pending = [INDEX, ...missing];
+  async function sample(symbols,cutoff) {
+    const pending = [INDEX, ...symbols];
     const batchCount = Math.min(remaining, Math.ceil(pending.length / BATCH));
     remaining -= batchCount;
     const batches = Array.from({length: batchCount}, (_, i) => pending.slice(i * BATCH, (i + 1) * BATCH));
     async function load() {
       while (batches.length) {
         const batch = batches.shift(), stamp = clock();
-        if (stamp >= deadline) return;
+        if (stamp >= cutoff) return;
         const url = MIS + '?ex_ch=' + encodeURIComponent(batch.join('|')) + '&json=1&delay=0&_=' + stamp;
         try {
           const res = await request(url, {
             headers: {accept: 'application/json', referer: 'https://mis.twse.com.tw/stock/fibest.jsp', 'user-agent': 'Mozilla/5.0'},
-            signal: AbortSignal.timeout(Math.min(8000, deadline - stamp))
+            signal: AbortSignal.timeout(Math.min(8000, cutoff - stamp))
           });
           if (!res.ok) { await res.body?.cancel(); continue; }
           const data = await res.json();
@@ -90,8 +88,27 @@ export async function fetchRankQuotes(base, {request = fetch, clock = Date.now, 
     }
     await Promise.all(Array.from({length: Math.min(PARALLEL, batchCount)}, load));
   }
+  // A partial response or a trade temporarily showing "-" is common. Retry
+  // missing instruments only, refreshing the index alongside each retry.
+  // Space retries across MIS refreshes. A second request in the same
+  // refresh can return the same missing trade for a less liquid ticker.
+  for (let attempt=0; attempt<5; attempt++) {
+    const delay = attempt ? 5200 : 0;
+    if (remaining <= 0 || clock() + delay >= deadline) break;
+    const missing = channels.filter(ch => !result.stocks.has(ch.slice(4, -3)));
+    if (result.index && (!missing.length || (attempt >= 2 && missing.length <= channels.length * .01))) break;
+    if (delay) await pause(delay);
+    await sample(missing,deadline);
+  }
+  // Use any remaining request budget for a final pass near publication.
+  // A missing trade here must not erase a valid earlier execution.
+  if (prepare && now<=start-16500 && remaining*BATCH >= channels.length+1 && clock()<start-6500) {
+    const delay=start-11000-clock();
+    if (delay>0) await pause(delay);
+    await sample(channels,start-4500);
+  }
   const finished = clock();
-  if (!result.index || finished >= deadline || finished - result.asOf > INDEX_AGE) {
+  if (!result.index || finished >= (prepare ? start : deadline) || finished - result.asOf > INDEX_AGE) {
     throw Error('13:20 TAIEX missing or stale');
   }
   for (const [ticker, q] of result.stocks) {

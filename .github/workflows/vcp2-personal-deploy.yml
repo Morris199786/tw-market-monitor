@@ -19,6 +19,8 @@ on:
       - 'personal/intraday-rank.mjs'
       - 'personal/rank-quotes.mjs'
       - 'personal/rank-push.mjs'
+      - 'personal/rank-files.mjs'
+      - 'personal/wrangler.jsonc'
       - 'personal/flex.mjs'
       - 'personal/push.mjs'
       - 'personal/intraday-schema.sql'
@@ -92,11 +94,11 @@ jobs:
           if(Math.abs(small.pnl+20.3)>1e-6)throw Error('minimum fee mismatch');
           console.log('NET_LIQUIDATION_DISPLAY_OK');
           const cfg=JSON.parse(fs.readFileSync('personal/wrangler.jsonc','utf8'));
-          if(cfg.vars.ENABLE_INTRADAY_PUSH!=='true'||cfg.name!=='m7-personal'||cfg.vars.ENABLE_PUSH!=='true'||cfg.triggers.crons.join('|')!=='20,30 0,5 * * MON-FRI|0 15 * * *|*/15 6-16 * * MON-FRI')throw Error('production schedule changed');
+          if(cfg.vars.ENABLE_INTRADAY_PUSH!=='true'||cfg.name!=='m7-personal'||cfg.vars.ENABLE_PUSH!=='true'||cfg.triggers.crons.join('|')!=='19,20,30 0,5 * * MON-FRI|0 15 * * *|*/15 6-16 * * MON-FRI')throw Error('production schedule changed');
           if(!html.includes('id="manualsell"')||!html.includes('id="intradaynotify"'))throw Error('missing UI');
           const {scheduledTask}=await import('./personal/worker.mjs');
           const cron=cfg.triggers.crons[0];
-          for(const [time,expected] of [['00:20','skip'],['00:30','morning'],['05:20','intraday'],['05:30','skip']])if(scheduledTask({cron,scheduledTime:Date.parse('2026-12-09T'+time+':00Z')})!==expected)throw Error('combined cron routing '+time);
+          for(const [time,expected] of [['00:19','skip'],['05:19','rank-files'],['00:20','skip'],['00:30','morning'],['05:20','intraday'],['05:30','skip']])if(scheduledTask({cron,scheduledTime:Date.parse('2026-12-09T'+time+':00Z')})!==expected)throw Error('combined cron routing '+time);
           console.log('PERSONAL_VC_P2_TESTS_AND_SCHEDULE_OK');
           JS
       - name: Probe official historical prices (live, no account data)
