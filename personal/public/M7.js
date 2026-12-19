@@ -1,6 +1,6 @@
 // Variables used by Scriptable.
 // icon-color: deep-blue; icon-glyph: chart-line;
-// M7 個人策略 · iPhone 主畫面小工具 · 1.4
+// M7 個人策略 · iPhone 主畫面小工具 · 1.5
 // 在 Scriptable 執行一次並貼上 LINE Tool 的一次性配對碼。
 // 第一個帳戶的 Widget Parameter 留空，其他帳戶填配對時選的數字。
 const endpoint = 'https://m7-personal.morris860910.workers.dev/api/widget/'
@@ -19,7 +19,7 @@ async function request(path, value) {
     r.headers = {'Content-Type': 'application/json'}
     r.body = JSON.stringify({code: value})
   } else {
-    r.headers = {Authorization: 'Bearer ' + value, 'X-M7-Tail': '1'}
+    r.headers = {Authorization: 'Bearer ' + value, 'X-M7-Tail': '1', 'X-M7-Plan': '1'}
   }
   const reply = await r.loadJSON()
   if (r.response.statusCode === 401) return null
@@ -106,8 +106,38 @@ function activeTail(data) {
   if (!['ready','pending','unavailable','empty'].includes(tail.status) ||
       !Array.isArray(tail.rows) || tail.rows.length > 5) return null
   const lot = data.model === 'VC-P2' ? 1000 : 100
+  if (tail.exits !== undefined) {
+    // The summary may be fresh even if an individual trade is too old.
+    const fresh = t => {
+      if (!/^13:(?:1[89]|2[0-4]):[0-5]\d$/.test(t)) return false
+      const at = Date.parse(day + 'T' + t + '+08:00')
+      return now - at <= 90000 && at <= stamp + 1000
+    }
+    const positive = n => Number.isFinite(n) && n > 0
+    const validExit = x => x && positive(x.price) && Number.isSafeInteger(x.shares) && x.shares > 0 &&
+      fresh(x.quoteTime) && (x.rebound
+        ? x.ticker === '00992A' && positive(x.cost) && positive(x.observed) && x.observed <= x.cost * 0.9 + 1e-8
+        : /^[1-9]\d{3,5}$/.test(x.ticker) && Number.isFinite(x.holdReturn) && x.holdReturn <= -15 + 1e-6 &&
+          Number.isFinite(x.dayReturn) && x.dayReturn <= -8 + 1e-6)
+    if (!Array.isArray(tail.exits) || (tail.exits.length && tail.status !== 'ready')) return null
+    const exits = tail.exits.filter(validExit)
+    const incomplete = exits.length !== tail.exits.length
+    const missing = (Number.isSafeInteger(tail.missing) ? tail.missing : 0) + tail.exits.length - exits.length
+    const rows = tail.rows.filter(Boolean).map(item => {
+      if (!item.shares) return item.price && !fresh(item.quoteTime)
+        ? {...item, price:null, quoteTime:null, reason:'請重新查詢'} : item
+      if (Number.isSafeInteger(item.shares) && item.shares > 0 && item.shares % lot === 0 &&
+          positive(item.price) && fresh(item.quoteTime) && tail.status === 'ready' &&
+          (!item.conditional || (!incomplete && exits.some(x => !x.rebound)))) return item
+      return {...item, shares:0, price:null, quoteTime:null, reason:'請重新查詢'}
+    })
+    const picks = rows.filter(item => item.shares > 0)
+    if (tail.status === 'ready' && !exits.length && !picks.length) return null
+    const incompletePicks = picks.length !== tail.rows.filter(item => item?.shares).length
+    return {...tail, rows, picks, exits, missing, message:incompletePicks ? '部分報價待確認，點開重查' : tail.message}
+  }
   for (const item of tail.rows) {
-    if (!item || !Number.isSafeInteger(item.shares) || item.shares < 0 || item.shares % lot ||
+    if (!item || item.conditional || !Number.isSafeInteger(item.shares) || item.shares < 0 || item.shares % lot ||
         (item.shares && (tail.status !== 'ready' || !Number.isFinite(item.price) || item.price <= 0))) return null
   }
   const picks = tail.rows.filter(item => item.shares > 0)
@@ -115,21 +145,44 @@ function activeTail(data) {
   return {...tail, picks}
 }
 
-const tailQty = (data, item) => data.model === 'VC-P2'
+const tailQty = (data, item) => data.model === 'VC-P2' && !item.rebound && item.shares % 1000 === 0
   ? (item.shares / 1000).toLocaleString('en-US') + ' 張'
   : item.shares.toLocaleString('en-US') + ' 股'
 const tailGross = item => Math.round(item.price * item.shares)
 const tailTitle = {pending:'等待預估榜', unavailable:'資料不足', empty:'暫無合適標的'}
+const exitReason = (item, short = false) => item.rebound
+  ? (short ? '反彈單觸及 −10%' : '反彈單觸及 ' + item.observed + ' 元 · 停損線 ' + Number((item.cost * 0.9).toFixed(3)) + ' 元')
+  : '持股 ' + item.holdReturn.toFixed(short ? 1 : 2) + '% · 今日 ' + item.dayReturn.toFixed(short ? 1 : 2) + '%'
 
 function tailDetails(table, data, tail) {
   const title = new UITableRow()
   title.isHeader = true
   title.height = 72
-  title.addText('尾盤換股・試算  ｜  13:25 前', data.model + '  ·  帳戶 ' + data.slot + '  ·  ' + tail.asOf + ' 更新')
+  title.addText(tail.exits ? '13:20 尾盤預擬交易計畫' : '尾盤換股・試算  ｜  13:25 前',
+    data.model + '  ·  帳戶 ' + data.slot + '  ·  ' + tail.asOf + ' 更新' + (tail.exits ? '  ·  13:25 前' : ''))
   table.addRow(title)
+  if (tail.exits) {
+    for (const item of tail.exits) {
+      const exit = new UITableRow()
+      exit.height = 90
+      const heading = '停損預警  ' + item.ticker + '  ' + (item.rebound ? '反彈單' : item.name) + '  ' + tailQty(data, item)
+      const cell = exit.addText(heading, exitReason(item) + '\n現價 ' + item.price + ' 元  ·  ' + item.quoteTime)
+      cell.titleColor = new Color('#AD7521')
+      table.addRow(exit)
+    }
+    if (tail.missing > 0) {
+      const missing = new UITableRow()
+      missing.height = 52
+      missing.addText(tail.missing + ' 檔持股行情待確認', '未列入預警，請更新報價後再確認。')
+      table.addRow(missing)
+    }
+  }
   const notice = new UITableRow()
-  notice.height = 60
-  notice.addText(tailTitle[tail.status] || '依賣出金額試算', tail.message || '僅供參考，買進後請至 LINE Tool 回報成交。')
+  notice.height = 80
+  const conditional = tail.picks.some(item => item.conditional)
+  const heading = conditional ? '確認賣出成交後再換入' : tail.exits?.length && !tail.picks.length ? '盤中預警，未下單' : ''
+  const hint = conditional ? '依實際成交金額換入。成交後請至 LINE Tool 回報「尾盤換股成交」。' : tail.message
+  notice.addText(heading || tailTitle[tail.status] || '依賣出金額試算', hint || '僅供參考，實際成交後請至 LINE Tool 回報。')
   table.addRow(notice)
   for (const item of tail.rows) {
     const row = new UITableRow()
@@ -138,7 +191,9 @@ function tailDetails(table, data, tail) {
     const price = item.price > 0 ? item.price + ' 元' : '價格待確認'
     const info = price + (item.quoteTime ? '  ·  ' + item.quoteTime : '')
     const amount = item.shares ? '  ·  約 ' + tailGross(item).toLocaleString('en-US') + ' 元' : ''
-    const cell = row.addText(name + '  ' + (item.shares ? tailQty(data, item) : item.reason || '略過'), info + amount)
+    const assumption = item.conditional ? '賣出後試算' : '已賣出試算'
+    const cell = row.addText(name + '  ' + (item.shares ? tailQty(data, item) : item.reason || '略過'),
+      (item.shares && conditional ? assumption + '  ·  ' : '') + info + amount)
     if (item.shares) cell.titleColor = new Color('#DE5053')
     table.addRow(row)
   }
@@ -187,7 +242,7 @@ async function settings(n) {
   if (!Keychain.contains(key(n))) return connect(n)
   const a = new Alert()
   a.title = 'M7 個人策略'
-  a.message = '帳戶 ' + n + ' · 可查看剩餘買賣與尾盤換股試算'
+  a.message = '帳戶 ' + n + ' · 可查看剩餘買賣與 13:20 尾盤預擬交易計畫'
   for (const text of ['查看全部買賣','預覽小型','預覽中型','預覽大型','配對或更換帳戶']) a.addAction(text)
   a.addCancelAction('關閉')
   const choice = await a.presentSheet()
@@ -261,8 +316,9 @@ function renderStrategy(data, family) {
   const mode = model === 'F-H2.5' ? '現金 ' : model === 'VC-P2' ? '融資 ' : ''
   const number = data.slot && data.slot !== '1' ? ' #' + data.slot : ''
   const tail = activeTail(data)
-  if (tail && (tail.picks.length || !total)) {
-    const inset = large ? 15 : small && total ? 6 : 9
+  if (tail && (tail.exits?.length || tail.picks.length || !total)) {
+    const alerts = tail.exits?.length || 0
+    const inset = large ? 15 : small && (total || alerts) ? 6 : 9
     widget.setPadding(inset, pad, inset, pad)
     const pick = tail.picks[0]
     const title = row(widget)
@@ -271,11 +327,43 @@ function renderStrategy(data, family) {
     label(title, date(tail.session) + (small ? '' : ' 週' + weekday), large ? 14 : 11, muted)
     widget.addSpacer(large ? 8 : 2)
     const subtitle = row(widget)
-    label(subtitle, '尾盤換股・試算', large ? 15 : 11, gold, true)
+    const heading = alerts ? '尾盤預擬' : '尾盤預擬・換股試算'
+    label(subtitle, tail.exits ? (small ? heading : '13:20 尾盤預擬交易計畫') : '尾盤換股・試算', large ? 15 : 11, gold, true)
     subtitle.addSpacer()
-    if (!large && tail.picks.length > 1) label(subtitle, '另 ' + (tail.picks.length - 1) + ' 檔', 10, white)
+    if (alerts) label(subtitle, '停損預警 ' + alerts + ' 檔', large ? 14 : 11, gold, true)
+    else if (!large && tail.picks.length > 1) label(subtitle, '另 ' + (tail.picks.length - 1) + ' 檔', 10, white)
     widget.addSpacer()
-    if (pick) {
+    if (alerts) {
+      // Always lead with the warning. The first buy may depend on a sale
+      // that has not happened yet. A tap shows every quote and condition.
+      const visible = large ? 4 : !small && !pick ? 2 : 1
+      for (const item of tail.exits.slice(0, visible)) {
+        const exit = row(widget)
+        label(exit, item.ticker + ' ' + (item.rebound ? '反彈單' : item.name), large ? 16 : small ? 13 : 15, white, true)
+        exit.addSpacer()
+        label(exit, tailQty(data, item), small ? 12 : 15, green, true)
+        const reason = row(widget)
+        label(reason, exitReason(item, small), small ? 10 : 12, green)
+        if (!small) {
+          reason.addSpacer()
+          label(reason, item.price + ' 元', 12, muted)
+        }
+        widget.addSpacer()
+      }
+      if (pick) {
+        const buy = row(widget)
+        label(buy, pick.conditional ? '賣出後試算' : '換入試算', small ? 10 : 13, gold, true)
+        buy.addSpacer(5)
+        label(buy, pick.ticker + (small ? '' : ' ' + pick.name), small ? 12 : 14, white, true)
+        buy.addSpacer()
+        label(buy, tailQty(data, pick), small ? 12 : 14, red, true)
+        const gross = tailGross(pick)
+        const amount = small && gross >= 10000 ? Number((gross / 10000).toFixed(2)) + ' 萬' : gross.toLocaleString('en-US') + ' 元'
+        label(widget, pick.price + ' 元 · 約 ' + amount + (tail.picks.length > 1 ? ' · 另 ' + (tail.picks.length - 1) + ' 檔' : ''), small ? 10 : 12, muted)
+      } else if (alerts <= visible) {
+        label(widget, tail.message || '盤中預警，未下單', small ? 10 : 12, muted, false, large ? 2 : 1)
+      }
+    } else if (pick) {
       const name = row(widget)
       label(name, pick.ticker, large ? 18 : small ? 13 : 16, muted, true)
       name.addSpacer(6)
@@ -309,7 +397,7 @@ function renderStrategy(data, family) {
       widget.addSpacer(5)
       label(widget, tail.message || '點開重新查詢', large ? 14 : 11, muted, false, 2)
     }
-    if (large) {
+    if (large && !alerts) {
       for (const item of tail.rows) {
         if (item === pick) continue
         widget.addSpacer()
@@ -320,8 +408,9 @@ function renderStrategy(data, family) {
       }
     }
     widget.addSpacer()
-    if (total || !small) {
-      label(widget, total ? '原計畫 ' + total + ' 筆・點開查看' : '點開更新報價與查看原計畫', small ? 10 : 11, total ? white : muted)
+    if (total || !small || alerts || tail.missing) {
+      const hint = total ? '原計畫 ' + total + ' 筆・點開查看' : small ? '點開看明細' : '點開更新報價與查看原計畫'
+      label(widget, (tail.missing ? tail.missing + ' 檔待查・' : '') + hint, small ? 10 : 11, total ? white : muted)
       widget.addSpacer(2)
     }
     const cutoff = row(widget)

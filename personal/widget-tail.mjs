@@ -2,7 +2,10 @@
 // reserved. The immutable 13:20 rank and the current quote serve different jobs.
 import {isTradingDay,nextTradingDay} from './calendar.mjs';
 import {costs,commission,reboundTicker} from './costs.mjs';
-import {suspension} from './exchange-events.mjs';
+import {dualStop,readyAccount} from './dual-stop-alert.mjs';
+import {applyFill} from './ledger.mjs';
+import {appendEvent} from './day-edit.mjs';
+import {sessionUnits,splitPosition,suspension} from './exchange-events.mjs';
 import {valuation} from './accounting.mjs';
 
 const positive=x=>Number.isFinite(x)&&x>0;
@@ -65,9 +68,9 @@ function marketRows(row,day,mode,now){
   return s.top5;
 }
 
-// Request the entire public Top 5. Never send holdings, order amounts or
-// credentials to the exchange. No bid/ask, trial price or previous close.
-async function quotes(rows,day,request,clock){
+// Separate MIS reads for held symbols and the public top five. Only exchange
+// symbols travel to MIS, never account identifiers, amounts or credentials.
+async function quotes(rows,day,request,clock,stops=false){
   const wanted=new Set(rows.map(r=>r.ticker));
   const channels=[...wanted].sort().flatMap(k=>['tse_'+k+'.tw','otc_'+k+'.tw']);
   const url='https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch='+encodeURIComponent(channels.join('|'))+'&json=1&delay=0&_='+clock();
@@ -81,8 +84,9 @@ async function quotes(rows,day,request,clock){
        !/^13:(?:1[89]|2[0-4]):[0-5]\d$/.test(r.t))continue;
     const age=now-Date.parse(day+'T'+r.t+'+08:00');
     const price=misValue(r.z),upper=misValue(r.u),high=misValue(r.h),low=misValue(r.l);
-    if(age<0||age>90000||!price||!upper||!high||!low||!misValue(r.v)||low>price||price>high||high>upper)continue;
-    result.set(r.c,result.has(r.c)?null:{price,upper,quoteTime:r.t});
+    if(age<0||age>90000||(stops&&r.t<'13:19:00')||!price||!upper||!high||!low||!misValue(r.v)||low>price||price>high||high>upper)continue;
+    const fields=stops?{ticker:r.c,name:String(r.n||r.c).slice(0,32),reference:misValue(r.y),low}:{};
+    result.set(r.c,result.has(r.c)?null:{price,upper,quoteTime:r.t,...fields});
   }
   return result;
 }
@@ -135,19 +139,111 @@ function allocate(state,slots,rows,live,day){
   });
 }
 
-export async function widgetTail(db,account,state,plan,at,{request=fetch,clock=Date.now}={}){
+// A 1.5 read checks actual holdings independently of the top-five list and
+// the LINE notification preference. Never infer an exit from predicted ranks.
+async function checkStops(account,state,day,request,clock){
+  const positions=state.positions.filter(p=>(stock(p)||p.ticker==='00992A'&&p.rebound===true)&&!suspension(p.ticker,day));
+  const exits=[];
+  if(!positions.length)return {exits,missing:0};
+  if(!readyAccount(account,state,day)||positions.length>30)return {exits,missing:positions.length};
+  const live=await quotes(positions,day,request,clock,true).catch(()=>new Map());
+  let missing=0;
+  for(const p of positions){
+    const q=live.get(p.ticker);
+    if(!q?.reference){missing++;continue}
+    // applyFill marks a partially sold position at its fill price. Validate
+    // the exchange reference against the actual prior close, not that mark.
+    const prior=state.editDay?.baseline?.positions.find(x=>x.ticker===p.ticker);
+    const check=prior&&p.entry_date<day?{...p,mark:splitPosition(prior,day).mark}:p;
+    const hit=dualStop(check,q,{day});
+    if(!hit){
+      const tolerance=check.splitEffective===day ? .251 : Math.max(.011,check.mark*.00001);
+      const mismatch=p.entry_date<day&&!p.rebound&&(!positive(check.mark)||Math.abs(check.mark-q.reference)>tolerance);
+      if(mismatch||!positive(check.entry_adjusted)||(p.rebound&&!positive(p.entry_price)))missing++;
+      continue;
+    }
+    const {ticker,name,price,shares,quoteTime,holdReturn,dayReturn,observed,cost}=hit;
+    exits.push({ticker,name,price,shares,quoteTime,...(hit.rebound?
+      {rebound:true,observed,cost}:{holdReturn,dayReturn})});
+  }
+  return {exits,missing,live};
+}
+
+// Use the normal sell calculation (fees, tax, financing, interest) in memory.
+// The only events created here belong to the disposable copy. Neither the
+// original plan nor an actual sale can be inferred from a widget read.
+function afterStops(state,exits,day,live){
+  let projected=state;
+  for(const {ticker,shares,price,rebound} of exits){
+    if(rebound)continue;
+    const fill={session:day,ticker,shares,price,side:'sell',source:'manual_sell'};
+    projected=appendEvent(projected,applyFill(projected,fill),day,{kind:'fill',fill});
+  }
+  // Estimate margin headroom at fresh marks where available. Preserve the
+  // original execution marks and the prior close in the real account.
+  if(projected!==state&&state.mode==='margin'){
+    for(const held of projected.positions){
+      const q=live.get(held.ticker);
+      if(q?.reference)held.mark=q.price;
+    }
+  }
+  return projected;
+}
+
+// Keep independent purchases sized from confirmed proceeds. Reserve those
+// before spending any projected proceeds on a second position.
+function replacements(state,plan,slots,projected,list,live,day){
+  const real=slots?allocate(state,slots,list,live,day):[];
+  if(!projected)return real;
+  const fixed=real.filter(r=>r.shares);
+  const pending=[...(slots?.pending??(plan.locked?plan.progress:[])??[]),
+    ...fixed.map(r=>({ticker:r.ticker,side:'buy',remaining:r.shares,price:r.price}))];
+  const more=vacancies(projected,{locked:true,progress:pending},day);
+  if(!more)return real;
+  const tentative=allocate(projected,more,list,live,day);
+  return tentative.map((r,i)=>{
+    if(real[i]?.shares)return real[i];
+    if(r.shares)return {...r,conditional:true};
+    return r.reason==='今日已賣'&&state.positions.some(p=>p.ticker===r.ticker)?{...r,reason:'停損預警'}:r;
+  });
+}
+
+export async function widgetTail(db,account,state,plan,at,{request=fetch,clock=Date.now,includeStops=false}={}){
   const day=at.session,mode=account.mode;
   if(at.minute<800||at.minute>=805||!isTradingDay(day)||account.tracking!=='manual'||
      plan.execution_session!==day||plan.referenceOnly||plan.waitingSignal||state.mode!==mode||
      !model[mode]||state.pending_close||state.last_close>=day)return null;
   const end=Date.parse(day+'T13:25:00+08:00');
-  function result(status,message,rows=[]){
+  if(clock()<end-300000||clock()>=end)return null;
+  const slots=vacancies(state,plan,day);
+  const {exits,missing,live:heldQuotes}=includeStops
+    ?await checkStops(account,sessionUnits(state,day),day,request,clock)
+    :{exits:[],missing:0};
+  async function result(status,message,rows=[]){
+    if(includeStops||rows.length){
+      const current=await db.prepare('SELECT revision FROM accounts WHERE id=? AND archived=0').bind(account.id).first();
+      if(current?.revision!==account.revision)return null;
+    }
     const now=clock();
     if(now>=end||now<end-300000)return null;
-    return {session:day,asOf:time(now),expires:'13:25',status,message,rows};
+    if(includeStops&&[...exits,...rows.filter(r=>r.shares)].some(r=>
+        now-Date.parse(day+'T'+r.quoteTime+'+08:00')>90000))
+      return {session:day,asOf:time(now),expires:'13:25',status:'unavailable',
+        message:'行情已過期，點開重查',rows:[],exits:[],missing:missing+exits.length};
+    return {session:day,asOf:time(now),expires:'13:25',status:exits.length?'ready':status,message,rows,
+      ...(includeStops?{exits,missing}:{})};
   }
-  const slots=vacancies(state,plan,day);
-  if(!slots)return null;
+  let projected;
+  if(exits.some(x=>!x.rebound)){
+    try{
+      const copy=afterStops(state,exits,day,heldQuotes);
+      if(vacancies(copy,plan,day))projected=copy;
+    }catch{ /* Keep stop warnings and actual sales if the estimate fails. */ }
+  }
+  if(!slots&&!projected){
+    if(exits.length)return result('ready','僅停損預警，請自行確認成交。');
+    return missing?result('unavailable','持股行情待確認，點開重查'):null;
+  }
   try{
     const record=await db.prepare('SELECT payload FROM rank_1320_files WHERE mode=? AND session=?').bind(mode,day).first();
     if(!record&&at.minute<802)return result('pending','預估榜準備中，點開重查');
@@ -155,14 +251,10 @@ export async function widgetTail(db,account,state,plan,at,{request=fetch,clock=D
     const list=marketRows(record,day,mode,clock());
     if(!list.length)return result('empty','本次沒有符合條件的股票');
     const live=await quotes(list,day,request,clock);
-    const rows=allocate(state,slots,list,live,day);
+    const rows=replacements(state,plan,slots,projected,list,live,day);
     if(!live.size)return result('unavailable','行情待確認，點開重查',rows);
-    // An edit, fill, or account archival during the quote request invalidates
-    // this estimate. Never attach a result to a different account revision.
-    const current=await db.prepare('SELECT revision FROM accounts WHERE id=? AND archived=0').bind(account.id).first();
-    if(current?.revision!==account.revision)return null;
     return rows.some(r=>r.shares)
-      ?result('ready','實際買進後，到 LINE Tool「自主買入」勾選「尾盤換股成交」。',rows)
+      ?result('ready',rows.some(r=>r.conditional)?'股數依預估賣價試算，回報後按成交金額重算。':'實際買進後，到 LINE Tool「自主買入」勾選「尾盤換股成交」。',rows)
       :result('empty','前五名目前無可換入標的',rows);
   }catch{
     return result('unavailable','行情或排名暫缺，點開重查');

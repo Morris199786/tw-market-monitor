@@ -425,18 +425,21 @@ body:has(#removeaccount[open]) {overflow:hidden}
 </div>
 <div class="setting-card">
 <details id="widgetsetup">
-<summary><span>iPhone 主畫面小工具<small>只看待買賣的股票與股數</small></span></summary>
+<summary><span>iPhone 主畫面小工具<small>查看待買賣清單與尾盤預擬交易計畫</small></span></summary>
 <div class="widget-step">
 <strong>1　安裝 Scriptable 與 M7</strong>
 <p>小型依筆數調整版面，列出標的、數量與價格。ETF 以代號顯示。大型另列交易條件。<a href="/M7-preview.jpg" target="_blank" rel="noreferrer">預覽三種尺寸</a></p>
 <div class="widget-links">
 <a href="https://apps.apple.com/tw/app/scriptable/id1405459188" target="_blank" rel="noreferrer">下載 App</a>
-<a id="widgetfile" href="/api/widget/M7.scriptable" target="_blank" rel="noreferrer">下載 M7 1.4</a>
+<a id="widgetfile" href="/api/widget/M7.scriptable" target="_blank" rel="noreferrer">下載 M7 1.5</a>
 </div>
 <p>在「檔案」打開 M7.scriptable，選 Scriptable 匯入。若無法下載，<a href="/M7.js" id="widgetsource" target="_blank" rel="noreferrer">複製程式碼</a>，到 Scriptable 點 ＋，貼上後命名為 M7。</p>
 <small id="widgetsourcehint" role="status"></small>
-<p>已有 M7？匯入 1.4，沿用原配對編號。若另存為不同名稱，請在小工具設定改選新版腳本。</p>
-<p>當日回報賣出整檔個股並有空缺時，13:20 至 13:25 前可點開小工具查看尾盤換股試算。依各版前五名與最新成交價估算，略過漲停股。試算不會下單或登錄成交。實際買進後，至「成交 → 自主買入」勾選「尾盤換股成交」，次日仍符合條件才補差額。</p>
+<p>已有 M7？匯入 1.5，沿用原配對編號。若另存為不同名稱，請在小工具設定改選新版腳本。</p>
+<strong>13:20 尾盤預擬交易計畫</strong>
+<p>交易日 13:20 至 13:25 前，點開小工具重查。個股較成本跌達 15% 且當日跌達 8% 才預警。00992A 反彈單另看買進均價跌 10%，不占個股名額。</p>
+<p>預警不代表隔日一定賣出。換股依個股賣出金額及預估前五名試算，略過漲停股。請先確認賣出成交，再決定是否換入。小工具不會下單或代填成交。</p>
+<p>實際換股後，先回報賣出，再到「成交 → 自主買入」勾選「尾盤換股成交」。次日仍符合條件才補差額。</p>
 </div>
 <div class="widget-step">
 <strong>2　配對目前帳戶</strong>
@@ -448,14 +451,14 @@ body:has(#removeaccount[open]) {overflow:hidden}
 <textarea id="widgetmanual" readonly hidden aria-label="長按複製配對碼" autocapitalize="none" spellcheck="false"></textarea>
 <p>10 分鐘內有效，限用一次。請勿轉傳或截圖。</p>
 </div>
-<p>在 Scriptable 執行 M7，貼上配對碼。每個帳戶可連結一台裝置，只能讀取買賣摘要。請只安裝可信任的腳本。</p>
+<p>在 Scriptable 執行 M7，貼上配對碼。每個帳戶可連結一台裝置，只能讀取買賣摘要與尾盤預警。請只安裝可信任的腳本。</p>
 <button type="button" id="widgetrevoke" hidden>解除配對</button>
 </div>
 <div class="widget-step" id="widgetstep3">
 <strong>3　加入主畫面</strong>
 <p>長按主畫面空白處 → 編輯 → 加入小工具。在搜尋列輸入 Scriptable，點搜尋結果，左右滑動選尺寸。加入後長按白色方塊 → 編輯小工具，Script 選 M7，第一個帳戶的 Parameter 留空。</p>
 <p>第二個帳戶請在 M7 選「配對或更換帳戶」，指定編號 2，第二個小工具的 Parameter 也填 2。</p>
-<small>更新時間由 iOS 決定。點小工具可重讀完整買賣。主畫面會顯示股票及數量，請留意隱私。</small>
+<small>更新時間由 iOS 決定。點小工具可重讀完整買賣。主畫面會顯示股票、數量及預警跌幅，請留意隱私。</small>
 </div>
 </details>
 </div>

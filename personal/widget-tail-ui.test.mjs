@@ -49,10 +49,89 @@ async function run(reply,family='small',time='13:20:04'){
   assert.equal(req.method??'GET','GET');
   assert.equal(req.headers.Authorization,'Bearer token-for-m7.strategy.widget.v1.2');
   assert.equal(req.headers['X-M7-Tail'],'1');
+  assert.equal(req.headers['X-M7-Plan'],'1');
   if(family)assert.match(widget.url,/slot=2&view=orders$/);
   else assert.ok(table);
   return {text:labels.join(' '),refresh:+widget?.refreshAfterDate};
 }
+
+function withWarning(model='VC-P2'){
+  const data=plan(model);
+  data.tail.exits=[{ticker:'2454',name:'聯發科',price:85,quoteTime:'13:20:02',
+    shares:model==='VC-P2'?3000:3100,holdReturn:-15,dayReturn:-8}];
+  data.tail.rows[1].conditional=true;
+  return data;
+}
+
+test('early warnings precede conditional replacements, with official orders separately accessible',async()=>{
+  for (const model of ['F-H2.5','VC-P2']){
+    const data=withWarning(model);
+    for(const size of ['small','medium','large',null]){
+      const {text}=await run(data,size);
+      assert.match(text,/尾盤預擬.*停損預警.*2454\s+聯發科/);
+      assert.match(text,model==='VC-P2'?/3 張/:/3,100 股/);
+      assert.match(text,/持股 -15\.0+% · 今日 -8\.0+%/);
+      if(size)assert.match(text,/賣出後試算.*8272.*116 元.*(?:49\.88 萬|46\.4 萬|498,800 元|464,000 元)/);
+      else {
+        assert.match(text,/13:20 尾盤預擬交易計畫/);
+        assert.match(text,/確認賣出成交後再換入.*8272.*賣出後試算.*原交易計畫.*賣出 2330/);
+      }
+    }
+    data.tail.rows=[];
+    data.tail.missing=1;
+    data.tail.message='預估榜尚未備妥';
+    for(const size of ['small','medium','large',null]){
+      const {text}=await run(data,size);
+      assert.match(text,/停損預警.*2454.*預估榜尚未備妥/s);
+      assert.match(text,size?/1 檔待查/:/1 檔持股行情待確認/);
+      assert.doesNotMatch(text,/換入|8272/);
+    }
+  }
+});
+
+test('ETF stop uses the observed touch, no replacement budget or implied sale',async()=>{
+  const data=withWarning();
+  data.tail.exits=[{ticker:'00992A',rebound:true,shares:5400,quoteTime:'13:20:00',price:99,cost:100,observed:90}];
+  for(const size of ['small',null]){
+    const {text}=await run(data,size);
+    assert.match(text,/停損預警.*00992A.*反彈單.*5,400 股/);
+    assert.doesNotMatch(text,/賣出後試算|確認賣出成交後再換入|4 張/);
+    if(!size)assert.match(text,/觸及 90 元.*現價 99 元/s);
+  }
+});
+
+test('mixed projected and confirmed proceeds remain distinct, old response never implies a sale',async()=>{
+  const data=withWarning();
+  Object.assign(data.tail.rows[0],{shares:1000,reason:''});
+  const detail=(await run(data,null)).text;
+  assert.match(detail,/6614.*已賣出試算.*8272.*賣出後試算/);
+  delete data.tail.exits;
+  assert.doesNotMatch((await run(data)).text,/8272/);
+  const actual=plan();
+  actual.tail.exits=[];
+  assert.match((await run(actual)).text,/尾盤預擬.*8272.*買 4 張/);
+  assert.doesNotMatch((await run(actual,null)).text,/停損預警|確認賣出成交後再換入/);
+});
+
+test('expired or unconfirmed warnings never fund a purchase, stale buys never hide a fresh stop',async()=>{
+  for(const change of [{dayReturn:-7.99},{holdReturn:-14.99},{quoteTime:'13:20:05'},{quoteTime:'13:18:33'},{shares:0}]){
+    const data=withWarning();
+    Object.assign(data.tail.exits[0],change);
+    for(const size of ['small',null]){
+      const {text}=await run(data,size);
+      assert.doesNotMatch(text,/預警|2454|8272/);
+      assert.match(text,/2330/);
+    }
+  }
+  const data=withWarning();
+  data.tail.rows[1].quoteTime='13:18:33';
+  assert.match((await run(data)).text,/停損預警.*2454/);
+  assert.doesNotMatch((await run(data)).text,/8272|4 張/);
+  assert.doesNotMatch((await run(data,null,'13:25:00')).text,/預警|2454|8272/);
+  Object.assign(data.tail,{exits:[],rows:[],missing:2,status:'unavailable'});
+  assert.match((await run(data)).text,/2330/);
+  assert.match((await run(data,null)).text,/2 檔持股行情待確認.*原交易計畫.*2330/);
+});
 
 test('both models show executable units, fallback and explicit expiry in every widget size',async()=>{
   for(const model of ['VC-P2','F-H2.5']){

@@ -28,7 +28,7 @@ function seed(mode='cash'){
       return context.snapshot?{payload:JSON.stringify(context.snapshot)}:null;
     }})};
   }};
-  context.run=()=>widgetTail(db,a,state,plan,context.at,{clock:()=>context.now,request:async(url,options)=>{
+  context.run=()=>widgetTail(db,a,state,plan,context.at,{includeStops:context.includeStops,clock:()=>context.now,request:async(url,options)=>{
     context.calls.push({url,options});
     if(context.error)throw Error('network');
     if(context.late)context.now=start+300000;
@@ -140,4 +140,108 @@ test('two sales and a larger first replacement cannot spend the second budget tw
   assert.deepEqual(picked(await x.run()),[['2112',116,1200]]);
   x.state.editDay.events[2].fill.shares=6000;
   assert.equal(await x.run(),null);
+});
+
+function stopCase(mode='cash'){
+  const x=seed(mode);
+  x.includeStops=true;
+  delete x.state.editDay;
+  x.hold={...hold('3100'),entry_adjusted:100,entry_date:'2026-12-16',mark:93};
+  x.state.positions=[x.hold];
+  x.q={c:'3100',n:'預警股',ex:'tse',d:'20261221',t:'13:20:40',y:93,z:85,h:94,l:84,u:102,v:800};
+  x.quotes.push(x.q);
+  return x;
+}
+
+test('both inclusive stop boundaries, unavailable ranks, no simulation from ordinary weakness',async()=>{
+  const x=stopCase();
+  x.snapshot=null;
+  let r=await x.run();
+  assert.equal(r.exits[0].ticker,'3100');
+  assert.equal(r.status,'ready');
+  assert.match(r.message,/預估榜/);
+  assert.deepEqual(picked(r),[]);
+  x.hold.entry_adjusted=99.99;
+  assert.equal(await x.run(),null);
+  x.hold.entry_adjusted=100;
+  Object.assign(x.q,{y:90,z:82.8,l:82.8});
+  x.hold.mark=90;
+  assert.equal((await x.run()).exits[0].price,82.8);
+  x.q.z=82.81;
+  assert.equal(await x.run(),null);
+});
+
+test('stale, incomplete, duplicate, unverified or racing quotes never suggest a stop or a buy',async()=>{
+  for(const patch of [{z:'-'},{t:'13:19:29'},{y:99},{t:'13:21:10'},{v:0},{y:'-'},{d:'20261218'}]){
+    const x=stopCase();
+    Object.assign(x.q,patch);
+    const r=await x.run();
+    assert.equal(r.missing,1);
+    assert.deepEqual(r.exits,[]);
+    assert.deepEqual(picked(r),[]);
+  }
+  const y=stopCase();
+  y.quotes.push({...y.q});
+  assert.equal((await y.run()).missing,1);
+  const x=stopCase();
+  x.revision++;
+  assert.equal(await x.run(),null);
+  x.revision--;
+  x.at.minute=804;
+  x.now=start+287000;
+  for(const q of x.quotes)q.t='13:24:42';
+  assert.equal((await x.run()).exits[0].quoteTime,'13:24:42');
+  x.late=true;
+  assert.equal(await x.run(),null);
+});
+
+test('00992A uses its own stop and cannot fund a stock purchase, or use a pre-entry low',async()=>{
+  const x=stopCase('margin');
+  Object.assign(x.hold,{ticker:'00992A',entry_price:100,rebound:true});
+  Object.assign(x.q,{c:'00992A',y:95,l:90,z:93});
+  const r=await x.run();
+  assert.deepEqual(r.exits.map(h=>[h.ticker,h.rebound,h.observed,h.price]),[['00992A',true,90,93]]);
+  assert.deepEqual(picked(r),[]);
+  assert.equal(x.calls.length,1);
+  x.hold.entry_date=day;
+  assert.equal(await x.run(),null);
+  x.q.z=90;
+  assert.equal((await x.run()).exits.length,1);
+});
+
+test('confirmed replacement keeps its budget beside a conditional second exit',async()=>{
+  for(const mode of ['cash','margin']){
+    const x=stopCase(mode);
+    x.state.editDay={session:day,baseline:{positions:[hold('1105'),structuredClone(x.hold)]},
+      events:[event('1105','sell',3000)]};
+    const base=structuredClone(x.state);
+    const r=await x.run();
+    assert.deepEqual(r.rows.filter(p=>p.shares).map(p=>[p.ticker,p.shares,!!p.conditional]),
+      [['1101',mode==='cash'?2500:2000,false],['2112',mode==='cash'?3600:3000,true]]);
+    assert.deepEqual(x.state,base);
+    x.state.editDay.events.push(event('3100','sell',1000,88));
+    x.hold.shares=4000;
+    x.hold.mark=88;
+    const after=await x.run();
+    assert.equal(after.exits[0].shares,4000);
+    assert.equal(after.rows.filter(p=>p.shares&&p.conditional).length,1);
+  }
+});
+
+test('hypothetical sales use net proceeds, reserved orders and financing before estimating a buy',async()=>{
+  const x=stopCase();
+  x.state.cash=0;
+  x.quotes[0].z=100;
+  // 340,000 gross cannot pay for 3,400 shares and the fee. Test exact lot budget.
+  x.hold.shares=4000;
+  const r=await x.run();
+  assert.deepEqual(picked(r),[['1105',100,3300]]);
+  x.plan.progress.push({ticker:'1101',side:'buy',remaining:1000,price:116});
+  assert.deepEqual(picked(await x.run()),[]);
+  const y=stopCase('margin');
+  y.state.cash=0;
+  y.hold.principal=390000;
+  const partial=await y.run();
+  assert.equal(partial.exits.length,1);
+  assert.deepEqual(picked(partial),[]);
 });
