@@ -148,7 +148,15 @@ export async function widgetInstaller(req,assets){
  if(!source.ok)throw fail('安裝檔暫時無法下載。',503);
  const script=await source.text();
  if(!script.startsWith('// Variables used by Scriptable.'))throw fail('安裝檔尚未發布。',503);
+ // Derive the import name from the packaged source. Keep existing links unchanged.
+ let name='M7';
+ if(new URL(req.url).searchParams.get('versioned')==='1'){
+  const version=script.split('\n',3)[2]?.trim().match(/^\/\/ M7 .* · (\d+\.\d+(?:\.\d+)?)$/)?.[1];
+  if(!version)throw fail('無法確認安裝檔版本。',503);
+  name+=' v'+version;
+ }
+ const filename=name.replace(' ','-')+'.scriptable';
  return new Response(JSON.stringify({always_run_in_app:false,icon:{color:'deep-blue',glyph:'chart-line'},
-  name:'M7',script,share_sheet_inputs:[]}),{headers:{'content-type':'application/octet-stream',
-  'content-disposition':'attachment; filename="M7.scriptable"','cache-control':'no-store','x-content-type-options':'nosniff'}});
+  name,script,share_sheet_inputs:[]}),{headers:{'content-type':'application/octet-stream',
+  'content-disposition':'attachment; filename="'+filename+'"','cache-control':'no-store','x-content-type-options':'nosniff'}});
 }

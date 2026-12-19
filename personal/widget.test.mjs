@@ -21,6 +21,24 @@ test('public Scriptable package contains the reviewed client and no account info
  assert.doesNotMatch(script,/m7w_[a-f0-9]{64}|\b[a-f0-9]{32}\b/);
 });
 
+test('versioned download names only use the published M7 script version',async()=>{
+ const version=script.split(/\r?\n/)[2].trim().split(/\s+/).at(-1);
+ assert.match(version,/^\d+(?:\.\d+)+$/);
+ const env={ASSETS:{fetch:()=>new Response(script)}};
+ const url='https://example.org/api/widget/M7.scriptable?versioned=1';
+ for(const query of ['','&version=999.0&name=other&slot=7']){
+  const r=await handle(new Request(url+query),env);
+  assert.equal(r.status,200);
+  assert.equal(r.headers.get('content-disposition'),'attachment; filename="M7-v'+version+'.scriptable"');
+  assert.equal(r.headers.get('cache-control'),'no-store');
+  const bundle=await r.json();
+  assert.equal(bundle.name,'M7 v'+version);
+  assert.equal(bundle.script,script);
+  assert.equal(bundle.always_run_in_app,false);
+  assert.doesNotMatch(JSON.stringify(bundle),/m7w_[a-f0-9]{64}|\b[a-f0-9]{32}\b/);
+ }
+});
+
 test('estimated and conditional trades keep limits, budget and execution conditions separate',()=>{
  const p=widgetSummary({progress:[
   {ticker:'00992A',side:'buy',rebound:true,remaining:1500,price:12,limit_price:13.2,reason_detail:{shares_at_limit:1400,budget:18750}},
