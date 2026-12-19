@@ -12,16 +12,33 @@ const registry={
 };
 // Run the actual search predicates without a network or browser.
 const search=runInNewContext(`
-  let query='',category='全部',selectedDay='',rows=[];
+  let query='',category='全部',selectedDay='',rows=[],recordingsOnly=false;
   const clean=x=>String(x??'').trim();
   ${ui.slice(ui.indexOf('const marketOf ='),ui.indexOf('function heading('))}
   ${ui.slice(ui.indexOf('const normalizeSearch ='),ui.indexOf('function appendCoverage('))}
   buildCompanyAliases(registry);
-  (q,row,tab='全部')=>{query=q;category=tab;return matching(row)}
+  (q,row,tab='全部',recordings=false,day='')=>{
+    query=q;category=tab;recordingsOnly=recordings;selectedDay=day;
+    return matching(row);
+  }
 `,{registry});
 const broker=b=>({source_kind:'broker',ticker:b.ticker,_liveBroker:b});
 const business=ai=>({source_kind:'business',_business:{ai}});
 const sector=data=>broker({report_type:'sector',...data});
+
+test('Meeting recordings filter uses the source and respects market, date and search',()=>{
+  const tab='法說／訪談';
+  const memo={category:tab,source:'業務提供會議錄音',ticker:'1597.TW',date:'2026-12-17',original_type:'call memo'};
+  const other={...memo,source:'凱基',story:'業務提供會議錄音'};
+  assert.equal(search('',other,tab),true);
+  assert.equal(search('',other,tab,true),false);
+  assert.equal(search('',{...memo,market:'US'},tab,true),false);
+  assert.equal(search('',{...memo,category:'市場情報'},tab,true),false);
+  assert.equal(search('',{...memo,original_type:'法說會'},tab,true),true);
+  assert.equal(search('1597',memo,tab,true,memo.date),true);
+  assert.equal(search('1597',memo,tab,true,'2026-12-16'),false);
+  assert.equal(search('6285',memo,tab,true),false);
+});
 
 test('Other issuers stay excluded even with the same number, issuer or peer in body',()=>{
   const other={report_type:'company',name:'長榮航太',ticker:'2645',summary:['供應商啟碁 6285 TT'],

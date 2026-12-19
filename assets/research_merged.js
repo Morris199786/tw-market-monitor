@@ -12,13 +12,14 @@ const clean = x => {
 };
 const categories = ['全部','券商報告','產業報告','法說／訪談','美股'];
 let category = '全部', query = '', rows = [], manifest = null;
+let recordingsOnly = false;
 let selectedDay = '', calendarMonth = '', searchSeq = 0, searchHits = null;
 let indexRows = []; 
 let limit = 30, loaded = false, loading = false, searchTimer, readerSerial = 0, scrollY = 0;
 const cache = new Map();
 const panel = document.createElement('section');
 panel.id = 'researchMergedPanel';
-panel.innerHTML = `<div class="rm-toolbar"><div class="rm-cats">${categories.map(c => `<button type="button" class="rm-chip" data-category="${esc(c)}">${esc(c)}</button>`).join('')}</div><div class="rm-date-tools"><button id="rmDateToggle" type="button">📅 <span id="rmDateLabel">全部日期</span></button><button id="rmLatest" type="button">最新報告</button></div><div class="rm-search"><input id="rmQuery" type="search" placeholder="搜尋公司、代號、主題或內文" aria-label="搜尋研究報告"><button id="rmClear" type="button" aria-label="清除搜尋" title="清除搜尋">×</button></div><div class="rm-meta" id="rmMeta">載入研究索引中…</div><div id="rmCalendar" hidden></div></div><div id="rmCards"></div><button id="rmMore" type="button" hidden>顯示更多</button>`;
+panel.innerHTML = `<div class="rm-toolbar"><div class="rm-cats">${categories.map(c => `<button type="button" class="rm-chip" data-category="${esc(c)}">${esc(c)}</button>`).join('')}</div><div class="rm-date-tools"><button id="rmDateToggle" type="button">📅 <span id="rmDateLabel">全部日期</span></button><button id="rmLatest" type="button">最新報告</button><button id="rmRecordings" type="button" aria-pressed="false" hidden>業務錄音</button></div><div class="rm-search"><input id="rmQuery" type="search" placeholder="搜尋公司、代號、主題或內文" aria-label="搜尋研究報告"><button id="rmClear" type="button" aria-label="清除搜尋" title="清除搜尋">×</button></div><div class="rm-meta" id="rmMeta">載入研究索引中…</div><div id="rmCalendar" hidden></div></div><div id="rmCards"></div><button id="rmMore" type="button" hidden>顯示更多</button>`;
 legacy.parentNode.insertBefore(panel, legacy);
 const reader = document.createElement('div');
 reader.id = 'rmReader'; reader.hidden = true;
@@ -241,6 +242,7 @@ style.textContent += `#rmReader .rm-python-section{padding:10px 0 16px;border-bo
 document.head.appendChild(style);
 const cards = panel.querySelector('#rmCards'), meta = panel.querySelector('#rmMeta');
 const more = panel.querySelector('#rmMore'), input = panel.querySelector('#rmQuery');
+const recordingsButton = panel.querySelector('#rmRecordings');
 const broker = () => category === '券商報告';
 const marketOf = r => String(r.market || 'TW').toUpperCase();
 const originalType = r => clean(r.original_type).toLowerCase();
@@ -264,6 +266,7 @@ function inCategory(r) {
   if (category==='全部') return c!=='美股';
   // Broker tab includes all Taiwan broker-source reports, including sector/theme.
   if (category==='券商報告') return marketOf(r)!=='US' && (r.source_kind==='broker'||r.source_kind==='business');
+  if (category==='法說／訪談' && recordingsOnly) return c===category && clean(r.source)==='業務提供會議錄音';
   return c===category;
 }
 
@@ -548,6 +551,8 @@ function matchedSummary(r) {
   return chunks.length ? chunks.join('\n\n') : '本報告涵蓋 '+[...codes].map(c=>(companyNames.get(c)||'')+' '+c).join('、')+'，請開啟全文查看相關段落。';
 }
 function render(linkedBroker = null) {
+  recordingsButton.hidden = category !== '法說／訪談';
+  recordingsButton.setAttribute('aria-pressed', String(recordingsOnly));
   panel.querySelectorAll('[data-category]').forEach(b => b.classList.toggle('active',b.dataset.category===category));
   if (!loaded) { meta.textContent='載入研究報告中…'; return; }
   const found = rows.filter(matching);
@@ -1578,11 +1583,18 @@ async function init(){
 }
 function sync(){const rating=document.getElementById('twRatingsPanel');const visual=document.getElementById('brokerResearch');const active=root.classList.contains('active');const ratingOn=Boolean(rating&&!rating.hidden);const visualOn=Boolean(visual&&!visual.hidden);const brokerMode=false;panel.hidden=!active||ratingOn||visualOn;legacy.hidden=visualOn || (active&&!ratingOn?!brokerMode:Boolean(ratingOn));cards.hidden=brokerMode;panel.querySelector('.rm-search').hidden=brokerMode;panel.querySelector('.rm-date-tools').hidden=brokerMode;panel.querySelector('#rmCalendar').hidden=brokerMode || panel.querySelector('#rmCalendar').hidden;meta.hidden=brokerMode;more.hidden=brokerMode || cards.querySelectorAll('.rm-date-group').length < limit;if(active&&!ratingOn&&!visualOn)init()}
 const observer=new MutationObserver(sync);observer.observe(root,{attributes:true,attributeFilter:['class']});const rating=document.getElementById('twRatingsPanel');if(rating)observer.observe(rating,{attributes:true,attributeFilter:['hidden']});const visual=document.getElementById('brokerResearch');if(visual)observer.observe(visual,{attributes:true,attributeFilter:['hidden']});document.addEventListener('research-mode-change',sync);
-panel.querySelectorAll('[data-category]').forEach(b=>b.addEventListener('click',()=>{category=(category===b.dataset.category && category!=='全部')?'全部':b.dataset.category;selectedDay='';limit=30;render();drawCalendar();sync();panel.querySelector(`[data-category="${category}"]`)?.scrollIntoView({behavior:'smooth',block:'nearest',inline:'nearest'});}));
+panel.querySelectorAll('[data-category]').forEach(b=>b.addEventListener('click',()=>{category=(category===b.dataset.category && category!=='全部')?'全部':b.dataset.category;recordingsOnly=false;selectedDay='';limit=30;render();drawCalendar();sync();panel.querySelector(`[data-category="${category}"]`)?.scrollIntoView({behavior:'smooth',block:'nearest',inline:'nearest'});}));
 input.addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(()=>{query=clean(input.value);limit=30;fullTextSearch();sync()},250)});
 panel.querySelector('#rmClear').addEventListener('click',()=>{input.value='';query='';searchHits=null;searchSeq++;clearTimeout(searchTimer);limit=30;render();sync()});
 more.addEventListener('click',()=>{limit+=30;render()});
 panel.querySelector('#rmDateToggle').addEventListener('click',()=>{const el=panel.querySelector('#rmCalendar');el.hidden=!el.hidden;if(!el.hidden)drawCalendar()});
+recordingsButton.addEventListener('click',()=>{
+  recordingsOnly = !recordingsOnly;
+  limit = 30;
+  render();
+  drawCalendar();
+  sync();
+});
 panel.querySelector('#rmLatest').addEventListener('click',()=>{selectedDay='';query='';input.value='';searchHits=null;searchSeq++;clearTimeout(searchTimer);limit=30;calendarMonth='';panel.querySelector('#rmCalendar').hidden=true;render();drawCalendar();sync();const target=cards.querySelector('.rm-date-group');if(target){target.open=true;target.scrollIntoView({behavior:'smooth',block:'start'});}else{panel.querySelector('.rm-date-tools').scrollIntoView({behavior:'smooth',block:'start'});}});
 panel.querySelector('#rmCalendar').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
@@ -1594,9 +1606,9 @@ panel.querySelector('#rmCalendar').addEventListener('click',e=>{
 });
 let stockNavEpoch=0;
 window.StockNavResearch={
- capture:()=>({category,query,selectedDay,calendarMonth,limit}),
- restore:async saved=>{++stockNavEpoch;clearTimeout(searchTimer);++searchSeq;category=saved.category;query=saved.query;selectedDay=saved.selectedDay;calendarMonth=saved.calendarMonth;limit=saved.limit;input.value=query;await fullTextSearch();sync();},
- open:async code=>{const epoch=++stockNavEpoch;clearTimeout(searchTimer);await init();for(let i=0;loading&&i<200;i++)await new Promise(r=>setTimeout(r,100));if(epoch!==stockNavEpoch)return;if(!loaded)throw Error('研究資料暫時無法載入，請重試');category='全部';selectedDay='';calendarMonth='';query=code;input.value=query;limit=30;searchHits=null;await fullTextSearch();sync();}
+ capture:()=>({category,recordingsOnly,query,selectedDay,calendarMonth,limit}),
+ restore:async saved=>{++stockNavEpoch;clearTimeout(searchTimer);++searchSeq;category=saved.category;recordingsOnly=Boolean(saved.recordingsOnly);query=saved.query;selectedDay=saved.selectedDay;calendarMonth=saved.calendarMonth;limit=saved.limit;input.value=query;await fullTextSearch();sync();},
+ open:async code=>{const epoch=++stockNavEpoch;clearTimeout(searchTimer);await init();for(let i=0;loading&&i<200;i++)await new Promise(r=>setTimeout(r,100));if(epoch!==stockNavEpoch)return;if(!loaded)throw Error('研究資料暫時無法載入，請重試');category='全部';recordingsOnly=false;selectedDay='';calendarMonth='';query=code;input.value=query;limit=30;searchHits=null;await fullTextSearch();sync();}
 };
 sync();
 const prefetchResearch=()=>{if(!loaded&&!loading&&!document.hidden&&!navigator.connection?.saveData){loadResearchSources().catch(()=>{});window.MergedBusinessReports?.load?.().catch(()=>{});}};
