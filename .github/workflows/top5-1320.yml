@@ -1,5 +1,11 @@
 name: Archive 13h20 Top 5 previews
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/top5-1320.yml'
+      - 'scripts/sync_top5_1320.py'
+      - 'scripts/test_sync_top5_1320.py'
   schedule:
     - cron: '20,35 5 * * 1-5'
   workflow_dispatch:

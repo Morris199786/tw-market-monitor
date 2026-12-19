@@ -8,11 +8,13 @@ from datetime import date, datetime
 from http.client import HTTPException
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
 TAIPEI = ZoneInfo('Asia/Taipei')
 DATA = Path(__file__).resolve().parents[1] / 'data'
+CLIENT = 'tw-market-monitor/1.0 (+https://github.com/Morris199786/tw-market-monitor)'
 API = 'https://m7-personal.morris860910.workers.dev/api/'
 HISTORY = 'history/top5-1320'
 FILES = {'cash': 'cash_top5_1320.json', 'margin': 'vcp2_top5_1320.json'}
@@ -28,7 +30,8 @@ def checked_day(value):
 
 
 def fetch(path):
-    request = Request(API + path, headers={'Accept': 'application/json', 'Cache-Control': 'no-cache'})
+    request = Request(API + path, headers={'User-Agent': CLIENT, 'Accept': 'application/json',
+                                            'Cache-Control': 'no-cache'})
     with urlopen(request, timeout=7) as response:
         if response.url != request.full_url or response.headers.get_content_type() != 'application/json':
             raise ValueError('Unexpected response')
@@ -138,6 +141,9 @@ def sync(day=None, *, data=DATA, loader=fetch, clock=lambda: datetime.now(TAIPEI
                 publish(data, mode, snap)
                 if day or (snap['as_of_date'] == today and snap['status'] == 'ok'):
                     pending.remove(mode)
+            except HTTPError as exc:
+                errors[mode] = f'HTTP {exc.code}'
+                exc.close()
             except (ValueError, OSError, HTTPException, OverflowError, RecursionError) as exc:
                 errors[mode] = type(exc).__name__
         if day or not pending or attempt == 12 or clock().strftime('%H:%M') not in ('13:20', '13:21'):

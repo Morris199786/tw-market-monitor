@@ -49,6 +49,7 @@ class MirrorTest(unittest.TestCase):
         response.read.return_value = json.dumps(snapshot(CASH)).encode()
         self.assertEqual(mirror.fetch(CASH), snapshot(CASH))
         self.assertEqual(request.call_args.args[0].full_url, response.url)
+        self.assertTrue(request.call_args.args[0].get_header('User-agent').startswith('tw-market-monitor/'))
         response.url += '?redirect'
         with self.assertRaises(ValueError):
             mirror.fetch(CASH)
