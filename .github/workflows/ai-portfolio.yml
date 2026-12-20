@@ -58,9 +58,13 @@ jobs:
           export MIS_RUN_CACHE="$RUNNER_TEMP/sector-sync-mis.json"
           python scripts/reconcile_official_daily_k.py --sessions 30 --apply
           python scripts/update_stock_trend.py
-          python scripts/update_heatmap.py
+          if [ "$(TZ=Asia/Taipei date +%u)" -ge 6 ]; then
+            python scripts/sync_weekend_heatmap.py
+          else
+            python scripts/update_heatmap.py
+            python scripts/update_sector_turnover.py
+          fi
           python scripts/update_stock_detail.py
-          python scripts/update_sector_turnover.py
           python - <<'PY'
           import json
           from pathlib import Path
