@@ -20,10 +20,10 @@
     const back = document.getElementById('backHomeBtn');
     if (!back || !head || nav?.parentNode !== head) return;
 
-    // Keep both existing controls clear of ETF amounts and earnings tables.
+    // Keep both existing controls clear of ETF amounts, earnings tables and broker charts.
     // When leaving these views, return the controls to their original locations.
     const actions = head.querySelector('.header-actions');
-    const views = document.querySelectorAll('#etfFlow, #selfReports');
+    const views = document.querySelectorAll('#etfFlow, #selfReports, #reports');
     function place(btn, target) {
       if (!btn || !target || btn.parentElement === target) return;
       if (target === document.body) {
