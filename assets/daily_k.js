@@ -366,7 +366,7 @@
       #dailyKHost .dk-price-change {font-size:13px}
       #dailyKHost .dk-quote-grid {margin-top:3px;padding-top:3px;gap:1px 5px}
       #dailyKHost .dk-quote-date, #dailyKHost > .dk-note {display:none}
-      #dailyKHost .dk-info {display:block;min-height:32px;margin:0;padding:1px 3px;line-height:15px}
+      #dailyKHost .dk-info {display:block;min-height:17px;margin:0;padding:1px 3px;line-height:15px}
       #dailyKHost .dk-ma {margin:2px 0}
       #dailyKHost .dk-tools {margin:2px 0}
       #dailyKHost button {min-height:28px;padding:2px}
@@ -929,8 +929,6 @@
         ctx.fillText(fmt(v, 0), right + 4, y);
       }
 
-      ctx.fillText('成交量（張）', left, vtop - 10);
-
       ctx.fillText(
         fmt(g.maxVol, 0),
         right + 3,
@@ -1155,7 +1153,15 @@
         );
       }
 
-      const b = bars[selected];
+      const b = inspecting ? bars[selected] : bars.at(-1);
+      const volumeLabel = `成交量 ${fmt(b.volume / 1000, 0)} 張`;
+      // Draw over the crosshair so it cannot cut through the volume readout.
+      ctx.fillStyle = '#101826';
+      ctx.fillRect(left, vtop - 19, ctx.measureText(volumeLabel).width + 4, 18);
+      ctx.fillStyle = '#eef3ff';
+      ctx.fillText(volumeLabel, left, vtop - 10);
+      canvas.setAttribute('aria-label', `日K，${b.time} ${volumeLabel}，分點買賣超，左右滑動平移，長按十字查價，雙指縮放`);
+
       const day = inspecting ? b.time : (branchData?.date || b.time);
       const flow = branchDays.get(day);
       const readout = host.querySelector('.dk-branch-readout');
@@ -1166,20 +1172,8 @@
         : '分點資料未就緒；K線與成交量仍可使用';
       readout.style.color = flow ? (flow.net > 0 ? '#ff667d' : flow.net < 0 ? '#48d59a' : '#d3dfef') : '#b2bfd1';
 
-      if (inspecting) {
-        info.classList.add('visible');
-
-        info.textContent =
-          `${b.time}　` +
-          `開 ${fmt(b.open)}　` +
-          `高 ${fmt(b.high)}　` +
-          `低 ${fmt(b.low)}　` +
-          `收 ${fmt(b.close)}　` +
-          `量 ${fmt(b.volume / 1000, 0)} 張`;
-      } else {
-        info.classList.remove('visible');
-        info.textContent = `${bars.at(-1).time}｜開 ${fmt(bars.at(-1).open)} 高 ${fmt(bars.at(-1).high)} 低 ${fmt(bars.at(-1).low)} 收 ${fmt(bars.at(-1).close)}`;
-      }
+      info.classList.toggle('visible', inspecting);
+      info.textContent = `${b.time}｜開 ${fmt(b.open)} 高 ${fmt(b.high)} 低 ${fmt(b.low)} 收 ${fmt(b.close)}`;
 
       periods.forEach(n => {
         host.querySelector(
