@@ -1,5 +1,6 @@
 from sources import *
 from sources import _idx
+from sector_returns import build_sector_series
 
 from datetime import datetime
 
@@ -332,120 +333,6 @@ def pct_from_base(
         / float(base)
         - 1
     ) * 100
-
-
-def sector_market_cap_value(
-    sector,
-    snapshot,
-    shares
-):
-    stocks = snapshot.get(
-        "stocks",
-        {}
-    )
-
-    total = 0.0
-    used = 0
-
-    members = sector.get(
-        "stocks",
-        []
-    )
-
-    for item in members:
-        t = str(
-            item.get("ticker")
-            or ""
-        )
-
-        q = stocks.get(
-            t,
-            {}
-        )
-
-        price = float(
-            q.get("price")
-            or 0
-        )
-
-        sh = int(
-            shares.get(t)
-            or 0
-        )
-
-        if (
-            price <= 0
-            or sh <= 0
-        ):
-            continue
-
-        total += (
-            price * sh
-        )
-
-        used += 1
-
-    coverage = (
-        used / len(members)
-        if members
-        else 0
-    )
-
-    if (
-        total <= 0
-        or coverage < 0.6
-    ):
-        return None
-
-    return total
-
-
-def build_sector_series(
-    sectors,
-    market_rows,
-    shares
-):
-    out = {}
-
-    for sec in sectors:
-        name = sec.get(
-            "name"
-        )
-
-        if not name:
-            continue
-
-        values = [
-            sector_market_cap_value(
-                sec,
-                snap,
-                shares,
-            )
-            for snap in market_rows
-        ]
-
-        base = values[0]
-
-        returns = [
-            pct_from_base(
-                value,
-                base,
-            )
-            for value in values[1:]
-        ]
-
-        out[name] = {
-            "returns": [
-                (
-                    round(x, 2)
-                    if x is not None
-                    else None
-                )
-                for x in returns
-            ]
-        }
-
-    return out
 
 
 def all_tracked_tickers(

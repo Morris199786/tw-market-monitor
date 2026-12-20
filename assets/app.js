@@ -2120,6 +2120,18 @@ function heatSectorReturn(
   period = st.heatPeriod,
   weightMode = st.heatWeightMode
 ) {
+  // Compare the same basket as the orange chart line, not closing market caps
+  // reweighted after the move. Intraday, capped and filtered baskets are local.
+  if (weightMode === "market" && ["5", "10", "20"].includes(String(period))) {
+    const history = heatDetailData?.sectors?.[sector?.name];
+    const members = history?.member_tickers;
+    const values = history?.returns_by_period?.[period];
+    if (Array.isArray(members) && members.length === sector?.stocks?.length &&
+        sector.stocks.every(stock => members.includes(String(stock.ticker))) &&
+        Array.isArray(values) && values.length === Number(period)) {
+      return heatValidNumber(values.at(-1));
+    }
+  }
   const usable =
     (sector?.stocks || [])
       .map(stock => ({

@@ -218,7 +218,14 @@ def input_fingerprint(rows, benchmark):
         h.update(json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(',', ':')).encode())
     feed(rows)
     feed(benchmark)
-    for rel in ('data/sectors.json','scripts/update_stock_trend.py','scripts/update_stock_detail.py','scripts/stock_trend_history.py','scripts/vcp2_d500_pool.py','data/vcp2_d500_pool.json'):
+    from sector_returns import ACTIONS, holder_file
+    h.update(ACTIONS.read_bytes())
+    if rows:
+        ownership = holder_file(rows[-1]['date'])
+        if ownership:
+            h.update(ownership.read_bytes())
+    feed(detail.display_names_and_shares()[1])
+    for rel in ('data/sectors.json','scripts/update_stock_trend.py','scripts/update_stock_detail.py','scripts/sector_returns.py','scripts/stock_trend_history.py','scripts/vcp2_d500_pool.py','data/vcp2_d500_pool.json'):
         path=ROOT/rel
         if path.exists(): h.update(path.read_bytes())
     sectors = load_json(ROOT / 'data/sectors.json', {}).get('sectors', [])

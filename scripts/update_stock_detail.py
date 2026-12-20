@@ -1,5 +1,6 @@
 from sources import *
 from sources import _idx
+from sector_returns import build_sector_series
 
 TREND_DAYS = 20
 FLOW_DAYS = 20
@@ -260,58 +261,11 @@ def clean_returns(values):
     return [round(x, 2) if x is not None else None for x in values]
 
 
-def sector_market_cap_value(sector, snapshot, shares):
-    stocks = snapshot.get("stocks", {})
-    total = 0.0
-    used = 0
-    members = sector.get("stocks", [])
-
-    for item in members:
-        t = str(item.get("ticker") or "")
-        q = stocks.get(t, {})
-        price = float(q.get("price") or 0)
-        sh = int(shares.get(t) or 0)
-
-        if price <= 0 or sh <= 0:
-            continue
-
-        total += price * sh
-        used += 1
-
-    coverage = used / len(members) if members else 0
-    if total <= 0 or coverage < 0.6:
-        return None
-
-    return total
-
-
 def build_period_block(values):
     return {
         str(days): clean_returns(period_returns(values, days))
         for days in PERIODS
     }
-
-
-def build_sector_series(sectors, market_rows, shares):
-    out = {}
-
-    for sec in sectors:
-        name = sec.get("name")
-        if not name:
-            continue
-
-        values = [
-            sector_market_cap_value(sec, snap, shares)
-            for snap in market_rows
-        ]
-        periods = build_period_block(values)
-
-        out[name] = {
-            "returns": periods["5"],
-            "returns_by_period": periods,
-        }
-
-    return out
 
 
 def all_tracked_tickers(sectors):

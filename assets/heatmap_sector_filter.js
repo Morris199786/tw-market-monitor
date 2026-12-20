@@ -1646,7 +1646,8 @@
       </div>
 
       <div class="stock-detail-note">
-        近${activePeriod}個已完成交易日；基準日 ${escapeHtml(stockTrendData.base_dates_by_period?.[String(activePeriod)] || "—")} 收盤＝0%。盤中使用前一交易日收盤，盤後更新。
+        近${activePeriod} 個交易日，基準日 ${escapeHtml(stockTrendData.base_dates_by_period?.[String(activePeriod)] || "—")} 收盤＝0%。盤後更新。
+        ${escapeHtml(sector?.notes_by_period?.[activePeriod] || "")}
         ${stockTrendStatus?.expected_as_of_date > stockTrendData.as_of_date ? `資料待補：應截至 ${escapeHtml(stockTrendStatus.expected_as_of_date)}。` : ""}
         ${stockTrendError || stockTrendStatus?.ok === false ? '最新走勢更新未完成，以上仍為標示日期的收盤資料。' : ""}
       </div>
