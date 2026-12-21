@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-21T20:05+08:00",
+  "updated_at": "2026-12-21T20:35+08:00",
   "monitor_start_date": "2026-09-26",
   "filter_version": "2026-12-21-v44-attention-reconciliation",
   "source_mode": "MOPS daily and rolling backscan + TWSE/TPEx announcement feeds + company rescue; attention disclosures only",
@@ -3619,7 +3619,7 @@
   "source_status": {
     "mops": {
       "ok": true,
-      "rows": 11,
+      "rows": 13,
       "self_reports": 5,
       "debug": [
         {
@@ -3668,14 +3668,14 @@
         },
         {
           "mode": "daily_broad",
-          "date": "2026-10-07",
+          "date": "2026-10-08",
           "base": "https://mopsov.twse.com.tw",
           "payload": 1,
           "keyword": "",
           "ticker": "",
-          "rows": 143,
-          "dated_rows": 138,
-          "hits": 14
+          "rows": 210,
+          "dated_rows": 209,
+          "hits": 22
         },
         {
           "mode": "daily_broad",
@@ -3706,11 +3706,11 @@
             "2026-12-20",
             "2026-12-19",
             "2026-12-18",
-            "2026-10-07",
+            "2026-10-08",
             "2026-10-19",
             "2026-11-18"
           ],
-          "next_date": "2026-10-08",
+          "next_date": "2026-10-09",
           "retry_dates": [
             "2026-10-19",
             "2026-11-18"
@@ -3724,13 +3724,7 @@
           "detail_budget_exhausted": false
         }
       ],
-      "rejected": [
-        {
-          "reason": "invalid_header",
-          "date": "2026-10-07",
-          "text": "911608 明輝-DR 115/10/07 16:07:43 因本公司有價證券於集中交易市場達公布注意交易資訊標準，故公布原上市地已公開之財務 資訊，以利投資人區別瞭解"
-        }
-      ],
+      "rejected": [],
       "error": ""
     },
     "twse": {
