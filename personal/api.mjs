@@ -12,7 +12,7 @@ import {flexMessage} from './flex.mjs';
 import {appendEvent,revise,effectiveLedger,effectiveFills} from './day-edit.mjs';
 import {costs,normalizeFill} from './costs.mjs';
 import {receiveDividend} from './corporate.mjs';
-import {taipeiClock,reportingSession,confirmClose,processPending} from './settlement.mjs';
+import {taipeiClock,reportingSession,confirmClose,processPending,previewClose} from './settlement.mjs';
 import {remainingOrders,sharesAtPrice,validatePlannedFill} from './progress.mjs';
 import {isTradingDay,nextTradingDay} from './calendar.mjs';
 import {plan} from './engine.mjs';
@@ -240,7 +240,18 @@ export async function handle(req,env){
    if(b.pushSlot!==undefined&&!['morning','evening','both'].includes(b.pushSlot))throw fail('invalid notification time');
    await db.prepare('UPDATE accounts SET enabled=?,push_slot=COALESCE(?,push_slot),push_both=COALESCE(?,push_both) WHERE id=? AND owner=?').bind(b.enabled?1:0,b.pushSlot==='both'?null:b.pushSlot??null,b.pushSlot===undefined?null:b.pushSlot==='both'?1:0,id,owner).run();return json(unpack(await own(db,id,owner)));
   }
-  if(action==='performance'&&m==='GET')return json({asOf:state.last_close||null,valuation:valuation(state),performance:state.performance||null,contributions:state.contributions});
+  if(action==='performance'&&m==='GET'){
+   // Older clients and accounting consumers must only see the booked curve.
+   const requested=u.searchParams.get('closePreview')==='1';
+   const preview=requested?await previewClose(db,a,state):null;
+   const display=preview||state;
+   return json({
+    asOf:display.last_close||null,valuation:valuation(display),
+    performance:display.performance||null,contributions:display.contributions,
+    ...(requested?{preview:!!preview,revision:a.revision}:{}),
+    ...(preview?{positions:preview.positions,cash:preview.cash,receivables:preview.receivables||0}:{})
+   });
+  }
   if(action==='ledger'&&m==='GET')return json((await effectiveLedger(db,id)).slice(0,100).map(r=>{const p={...r.payload};delete p.beforeClose;delete p.priorState;return {...r,payload:p}}));
   if(action==='history'&&m==='GET'){
    const {sessions,unsettled,catchUp,available}=await historyAccess(db,a,state);

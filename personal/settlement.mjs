@@ -24,7 +24,9 @@ export function confirmClose(state,session,terms,clock){
  if(!Array.isArray(terms)||terms.length>20)throw Error('invalid terms');
  return {...state,pending_close:{session,terms,confirmed:true},revision:state.revision+1};
 }
-export function closeConfirmed(state,evidence,fills){
+// Both paths value an independent copy with the same dated quotes, broker
+// adjustments, share units and financing interest. No strategy decisions here.
+function markClose(state,evidence,fills){
  const p=state.pending_close;
  if(!p||p.confirmed!==true||!evidence||evidence.session!==p.session)throw Error('missing confirmation or evidence');
  if(state.last_close&&(nextTradingDay(state.last_close)!==p.session||evidence.previousSession!==state.last_close))throw Error('missing historical close');
@@ -47,6 +49,32 @@ export function closeConfirmed(state,evidence,fills){
   else delete position.valuationAsOf;
  }
  const a=settleClose(prepared.account,p.session,prepared.quotes,{session:p.session,previousSession:state.last_close,complete:true,fillsReconciled:true,taiex:evidence.taiex,previousTaiex:evidence.previousTaiex});
+ return {account:a,quotes:prepared.quotes};
+}
+
+// Read-only estimate for a confirmed day while official settlement is pending.
+// The returned marks must never be used as the next ledger or planning state.
+export async function previewClose(db,account,state){
+ const p=state.pending_close;
+ if(account.archived||account.tracking!=='manual'||p?.confirmed!==true||!isTradingDay(p.session))return null;
+ try{
+  const row=await db.prepare('SELECT payload FROM close_evidence WHERE session=?').bind(p.session).first();
+  if(!row)return null;
+  const fills=await effectiveFills(db,account.id,p.session);
+  // A concurrent cancellation, edit or settlement invalidates the read.
+  const current=await db.prepare('SELECT revision FROM accounts WHERE id=? AND archived=0').bind(account.id).first();
+  if(!current||current.revision!==account.revision)return null;
+  const {account:preview}=markClose(state,JSON.parse(row.payload),fills);
+  preview.revision=state.revision;
+  return preview;
+ }catch{
+  // Never expose partial valuations, e.g. while a dividend is unresolved.
+  return null;
+ }
+}
+export function closeConfirmed(state,evidence,fills){
+ const p=state.pending_close;
+ const {account:a,quotes}=markClose(state,evidence,fills);
  // Full exits are sticky even when a planned sale never filled or filled
  // only in part. A liquidity trim alone is not an exit.
  const etf=a.positions.find(x=>reboundTicker(x.ticker)&&x.rebound===true);
@@ -59,7 +87,7 @@ export function closeConfirmed(state,evidence,fills){
   if(etf.ticker==='00992A'){
    // Replay the same unadjusted daily low from immutable close evidence.
    // A stop alert does not create a sale. The user must report a fill.
-   const q=prepared.quotes[etf.ticker];
+   const q=quotes[etf.ticker];
    if(!Number.isFinite(q.low)||q.low<=0||q.low>q.close||!(etf.entry_price>0))
     throw Error('缺少 00992A 當日低價或實際買入價');
    daily={...signal,etf00992A:{...q,date:p.session}};

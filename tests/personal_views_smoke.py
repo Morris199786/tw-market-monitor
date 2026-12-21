@@ -11,7 +11,8 @@ from urllib.parse import urlsplit
 from playwright.sync_api import expect, sync_playwright
 
 
-HTML = (Path(__file__).resolve().parents[1] / 'personal/public/index.html').read_text()
+PUBLIC = Path(__file__).resolve().parents[1] / 'personal/public'
+HTML = (PUBLIC / 'index.html').read_text()
 ORIGIN = 'https://personal.test'
 TODAY, LAST = '2026-12-16', '2026-12-15'
 NAMES = {'2330': '台積電', '2317': '鴻海', '2454': '聯發科', '0050': '元大台灣50',
@@ -95,7 +96,7 @@ def check_settings(page):
             Math.abs(a.left+a.right-b.left-b.right) <= 2 && Math.abs(a.top+a.bottom-b.top-b.bottom) <= 2;
         }""")
         assert center, f'{button} icon off-center or button too small'
-    switches = page.locator('.switch-row input').evaluate_all("""nodes => nodes.map(node => {
+    switches = page.locator('#notificationoptions .switch-row input').evaluate_all("""nodes => nodes.map(node => {
         const a = node.getBoundingClientRect(), b = node.closest('label').getBoundingClientRect();
         return [a.width, a.height, a.right, b.right, b.height, (a.top+a.bottom-b.top-b.bottom)/2];
     })""")
@@ -194,6 +195,95 @@ def check_account_actions(page, accounts, inspect):
                        for key in ['margin', 'margin', 'old', 'cash']]
 
 
+def check_close_preview(page, accounts, api, mode, navigate, inspect):
+    """A pending close changes displayed prices without changing the report or another account."""
+    find = page.locator
+    selector = find('#accounts')
+    account = next(a for a in accounts if a['id'] == mode)
+    state = account['state']
+    old = state['positions']
+    positions = [old[0], dict(old[-1], ticker='00992A', name='反彈 ETF', rebound=True,
+                              shares=10000, mark=12, cost_basis=119000)]
+    state['positions'] = positions
+    state['pending_close'] = dict(session=TODAY, confirmed=True, terms=[])
+    key = f'/api/accounts/{mode}/performance?closePreview=1'
+    # Both a new mark and another day of accrued interest must affect the estimate.
+    marks = [dict(positions[0], mark=1650, interest=positions[0]['interest'] + (123 if mode == 'margin' else 0)),
+             dict(positions[1], mark=12.45)]
+    stock = sum(p['shares'] * p['mark'] for p in marks)
+    fees = sum(p['shares'] * p['mark'] * (.000399 + (.001 if p.get('rebound') else .003)) for p in marks)
+    interest = sum(p['interest'] for p in marks)
+    pnl = stock - sum(p['cost_basis'] for p in marks) - interest - fees
+    equity = state['cash'] + stock - sum(p['principal'] for p in marks) - interest
+    unit = equity / state['contributions']
+    curve = state['performance']['curve']
+    point = {**curve[-1], 'session': TODAY, 'equity': equity, 'return': 100 * (unit - 1)}
+    preview = dict(asOf=TODAY, preview=True, revision=account['revision'], positions=marks,
+                   valuation=dict(equity=equity, stock=stock, interest=interest, realized=state['realized']),
+                   performance=dict(state['performance'], unit=unit, curve=curve + [point]),
+                   cash=state['cash'], receivables=0, contributions=state['contributions'])
+    api[key] = preview
+    navigate('overview')
+    find('#refresh').click()
+    expect(selector).to_be_enabled()
+    for view, region in [('overview', '#summary'), ('holding', '#positions'), ('performance', '#perfout')]:
+        if view != 'overview':
+            navigate(view)
+        section = find(region)
+        expect(section).to_contain_text('收盤試算')
+        expect(section).to_contain_text(TODAY.replace('-', '/'))
+        if view == 'performance':
+            expect(section).to_contain_text(f"{equity - fees - state['contributions']:,.0f}")
+        else:
+            expect(section).to_contain_text(f'{stock:,.0f}')
+            expect(section).to_contain_text(f'{pnl:,.0f}')
+        if view == 'holding':
+            find('#holdsort').select_option('value')
+            expect(find('.inventory-list')).to_contain_text('12.45')
+            expect(find('.inventory-list')).to_contain_text('1650.00')
+        inspect('close-' + view)
+    navigate('fill')
+    expect(find('#reportstate')).to_contain_text('待結算')
+    expect(find('#fillsubmit')).to_be_disabled()
+    inspect('close-fill')
+    navigate('holding')
+    selector.select_option('margin' if mode == 'cash' else 'cash')
+    expect(selector).to_be_enabled()
+    expect(find('#positions')).not_to_contain_text('收盤試算')
+    expect(find('#positions')).not_to_contain_text('00992A')
+    # If evidence is missing the pending account must fall back to its booked prices.
+    api[key] = dict(api[key.split('?')[0]], preview=False, revision=account['revision'])
+    selector.select_option(mode)
+    expect(selector).to_be_enabled()
+    expect(find('.inventory-list')).to_contain_text('12.00')
+    expect(find('#positions')).not_to_contain_text('收盤試算')
+    # Remain on holdings as prices arrive, then return again after formal settlement.
+    resume = "document.dispatchEvent(new Event('visibilitychange'))"
+    api[key] = preview
+    page.evaluate(resume)
+    expect(find('#positions')).to_contain_text('收盤試算')
+    expect(find('.inventory-list')).to_contain_text('12.45')
+    expect(selector).to_be_enabled()
+    revision = account['revision'] + 1
+    booked = dict(state, positions=marks, last_close=TODAY, performance=preview['performance'])
+    del booked['pending_close']
+    index = accounts.index(account)
+    accounts[index] = dict(account, revision=revision, state=booked)
+    api[key] = dict(preview, preview=False, revision=revision)
+    page.evaluate(resume)
+    expect(find('#positions')).to_contain_text('上次結算 ' + TODAY)
+    expect(find('#positions')).not_to_contain_text('收盤試算')
+    expect(find('.inventory-list')).to_contain_text('12.45')
+    expect(selector).to_be_enabled()
+    navigate('fill')
+    expect(find('#reportstate')).to_contain_text('已結算')
+    accounts[index] = account
+    del api[key], state['pending_close']
+    state['positions'] = old
+    find('#refresh').click()
+    expect(selector).to_be_enabled()
+
+
 def walk(browser, width, height, failures):
     mobile = width < 600
     context = browser.new_context(
@@ -214,7 +304,12 @@ def walk(browser, width, height, failures):
 
     def respond(route):
         req = route.request
-        path = urlsplit(req.url).path
+        url = urlsplit(req.url)
+        path = url.path
+        if path.endswith('/performance') and url.query:
+            path += '?' + url.query
+        if req.url == ORIGIN + '/M7.js':
+            return route.fulfill(content_type='text/javascript', body=(PUBLIC / 'M7.js').read_text())
         if req.url == ORIGIN + '/':
             return route.fulfill(content_type='text/html; charset=utf-8', body=HTML)
         if req.url == 'https://static.line-scdn.net/liff/edge/2/sdk.js':
@@ -478,6 +573,7 @@ def walk(browser, width, height, failures):
         chart.press('End')
         expect(find('#perfout')).to_contain_text('2026/12/15')
         inspect('zoom')
+        check_close_preview(page, accounts, api, mode, navigate, inspect)
         print(f'{width}px {mode} walkthrough complete', flush=True)
     check_account_actions(page, accounts, inspect)
     accounts.clear()
