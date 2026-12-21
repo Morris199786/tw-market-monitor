@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-21T15:04+08:00",
+  "updated_at": "2026-12-21T15:38+08:00",
   "monitor_start_date": "2026-09-26",
   "filter_version": "2026-12-21-v44-attention-reconciliation",
   "source_mode": "MOPS daily and rolling backscan + TWSE/TPEx announcement feeds + company rescue; attention disclosures only",
@@ -3615,8 +3615,8 @@
           "payload": 1,
           "keyword": "",
           "ticker": "",
-          "rows": 54,
-          "dated_rows": 53,
+          "rows": 65,
+          "dated_rows": 64,
           "hits": 2
         },
         {
@@ -3654,6 +3654,17 @@
         },
         {
           "mode": "daily_broad",
+          "date": "2026-09-28",
+          "base": "https://mopsov.twse.com.tw",
+          "payload": 1,
+          "keyword": "",
+          "ticker": "",
+          "rows": 22,
+          "dated_rows": 21,
+          "hits": 0
+        },
+        {
+          "mode": "daily_broad",
           "date": "2026-12-20",
           "base": "https://mopsov.twse.com.tw",
           "payload": 1,
@@ -3675,28 +3686,17 @@
           "hits": 0
         },
         {
-          "mode": "daily_broad",
-          "date": "2026-09-27",
-          "base": "https://mopsov.twse.com.tw",
-          "payload": 1,
-          "keyword": "",
-          "ticker": "",
-          "rows": 10,
-          "dated_rows": 9,
-          "hits": 0
-        },
-        {
           "mode": "backscan",
           "dates": [
             "2026-12-21",
             "2026-12-20",
             "2026-12-19",
             "2026-12-18",
-            "2026-09-27",
+            "2026-09-28",
             "2026-10-19",
             "2026-11-18"
           ],
-          "next_date": "2026-09-28",
+          "next_date": "2026-09-29",
           "retry_dates": [
             "2026-10-19",
             "2026-11-18"
@@ -3720,10 +3720,10 @@
       "error": ""
     },
     "tpex": {
-      "ok": false,
-      "rows": 0,
+      "ok": true,
+      "rows": 3,
       "self_reports": 0,
-      "error": "RuntimeError(\"GET failed: https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap04_O: HTTPSConnectionPool(host='www.tpex.org.tw', port=443): Read timed out. (read timeout=12)\")"
+      "error": ""
     }
   },
   "items": [
