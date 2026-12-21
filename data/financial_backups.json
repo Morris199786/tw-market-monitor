@@ -129,13 +129,13 @@
       "ticker": "8291",
       "period": "2026-Q2",
       "metrics": {},
-      "checked_at": "2026-12-18T21:08:48+08:00"
+      "checked_at": "2026-12-21T08:34:03+08:00"
     },
     "8291|2026-Q3": {
       "ticker": "8291",
       "period": "2026-Q3",
       "metrics": {},
-      "checked_at": "2026-12-18T21:08:48+08:00"
+      "checked_at": "2026-12-21T08:34:03+08:00"
     },
     "4908|2026-Q3": {
       "ticker": "4908",
@@ -361,7 +361,7 @@
       ]
     },
     "8291|2026-Q2": {
-      "at": "2026-12-18T21:08:48+08:00",
+      "at": "2026-12-21T08:34:03+08:00",
       "version": "quarter-missing-fields-v1",
       "status": "pending",
       "missing": [
@@ -372,18 +372,14 @@
       ]
     },
     "8291|2026-Q3": {
-      "at": "2026-12-18T21:08:48+08:00",
+      "at": "2026-12-21T08:34:03+08:00",
       "version": "quarter-missing-fields-v1",
       "status": "pending",
       "missing": [
         "gross_margin"
       ],
       "notes": [
-        "ConnectTimeout:HTTPSConnectionPool(host='www.shinemore.com.tw', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutEr",
-        "TimeoutError:financial_news_company_page",
-        "TimeoutError:financial_news_discovery",
-        "TimeoutError:financial_news_discovery",
-        "TimeoutError:news_discovery"
+        "ConnectTimeout:HTTPSConnectionPool(host='www.shinemore.com.tw', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutEr"
       ]
     },
     "4908|2026-Q3": {
@@ -475,22 +471,22 @@
     }
   },
   "version": "quarter-missing-fields-v1",
-  "updated_at": "2026-12-21T08:05:03+08:00",
+  "updated_at": "2026-12-21T08:34:03+08:00",
   "last_run": {
-    "attempted": 10,
+    "attempted": 2,
     "fields_filled": 0,
     "targets": 12,
     "errors": [
       {
-        "key": "6405|2026-Q2",
+        "key": "8291|2026-Q2",
         "notes": [
-          "ConnectTimeout:HTTPSConnectionPool(host='www.onano-nm.com', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError("
+          "ConnectTimeout:HTTPSConnectionPool(host='www.shinemore.com.tw', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutEr"
         ]
       },
       {
-        "key": "6405|2026-Q3",
+        "key": "8291|2026-Q3",
         "notes": [
-          "ConnectTimeout:HTTPSConnectionPool(host='www.onano-nm.com', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError("
+          "ConnectTimeout:HTTPSConnectionPool(host='www.shinemore.com.tw', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutEr"
         ]
       }
     ]
