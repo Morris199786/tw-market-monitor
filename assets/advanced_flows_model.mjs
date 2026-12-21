@@ -4,12 +4,19 @@ export const focusSectors = [
   "AI 與應用軟體／資安", "系統整合／雲端服務"
 ];
 
+function validDates(dates, asOf) {
+  return Array.isArray(dates) && dates.length === 20 && dates[19] === asOf &&
+    dates.every((day, i) => /^\d{4}-\d{2}-\d{2}$/.test(day) && (!i || day > dates[i - 1]));
+}
+
 function metrics(days, investor, issued) {
   // The feed has three decimal places in lots. Sum whole shares before testing thresholds.
   const shares = days.map(day => Math.round(day[investor + "_lots"] * 1000));
   const sum = values => values.reduce((a, b) => a + b, 0);
-  const month = sum(shares);
-  const week = sum(shares.slice(-5));
+  return fromShares(sum(shares), sum(shares.slice(-5)), issued);
+}
+
+function fromShares(month, week, issued) {
   return {
     month: month / 1000, week: week / 1000,
     pct: month * 100 / issued,
@@ -17,10 +24,24 @@ function metrics(days, investor, issued) {
   };
 }
 
+// The close job sums integer shares. The UI only derives ratios for the selected filter.
+export function readSnapshot(data) {
+  if (data?.schema !== 1 || !validDates(data.dates, data.as_of_date) ||
+      !data.rows?.length || !data.sectorNames?.length ||
+      !Array.isArray(data.excluded)) throw new Error("進階籌碼資料格式不完整");
+  const rows = data.rows.map(({ticker, name, sectors, issued, trust, foreign}) => {
+    if (!(Number.isSafeInteger(issued) && issued > 0) ||
+        ![trust, foreign].every(a => Array.isArray(a) && a.length === 2 && a.every(Number.isSafeInteger))) {
+      throw new Error("缺少發行股數或法人資料");
+    }
+    return {ticker, name, sectors, trust: fromShares(...trust, issued), foreign: fromShares(...foreign, issued)};
+  });
+  return {dates:data.dates, rows, excluded:data.excluded};
+}
+
 export function buildUniverse(detail, master) {
   const dates = detail?.dates_by_period?.[20];
-  if (!Array.isArray(dates) || dates.length !== 20 || dates[19] !== detail.as_of_date ||
-      dates.some((d, i) => !/^\d{4}-\d{2}-\d{2}$/.test(d) || (i && d <= dates[i - 1]))) {
+  if (!validDates(dates, detail?.as_of_date)) {
     throw new Error("交易日序列不完整，需有截至同一收盤日的 20 個交易日。");
   }
   if (!Object.keys(detail.stocks || {}).length || !Object.keys(master?.stocks || {}).length) {

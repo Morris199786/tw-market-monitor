@@ -49,6 +49,41 @@ window.fetchSharedJson = async function(path) {
   return JSON.parse(await task);
 };
 
+// Revalidate the small public feeds with the server. Show the dated, last good
+// copy while loading on a return visit, including in browsers with a slow radio.
+const dailyFlowPath = "./data/institutional_compact.json";
+const flowPaths = new Set([dailyFlowPath, "./data/advanced_flows.json", "./data/flow_history.json"]);
+const lastSavedFlow = new Map();
+window.flowCache = {
+  read(path) {
+    try { return JSON.parse(localStorage.getItem("tw:flows:v1:" + path)); }
+    catch { return null; }
+  },
+  save(path, data) {
+    if (lastSavedFlow.get(path) === data) return;
+    // The feeds ship together. Do not reuse a second tab from an older run.
+    for (const other of flowPaths) {
+      const cached = jsonCache.get(other)?.data;
+      if (other !== path && cached && ((cached.as_of_date || cached.date) < (data.as_of_date || data.date)
+          || (cached.updated_at && cached.updated_at < data.updated_at))) {
+        jsonCache.delete(other);
+      }
+    }
+    try {
+      localStorage.setItem("tw:flows:v1:" + path, JSON.stringify(data));
+      lastSavedFlow.set(path, data);
+    } catch { /* private browsing or storage quota */ }
+  },
+  time(value) {
+    if (!value || !Number.isFinite(Date.parse(value))) return "—";
+    const parts = new Intl.DateTimeFormat("en-GB", {
+      timeZone:"Asia/Taipei", month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit", hourCycle:"h23"
+    }).formatToParts(new Date(value));
+    const part = name => parts.find(p => p.type === name).value;
+    return part("month") + "/" + part("day") + " " + part("hour") + ":" + part("minute");
+  }
+};
+
 function jsonTtl(p) {
   if (p.includes("sectors.json")) return 10 * 60 * 1000;
   if (p.includes("stock_detail.json")) return 5 * 60 * 1000;
@@ -76,8 +111,9 @@ async function J(p, options = {}) {
       if (!force && p === "./data/reports.json" && window.fetchSharedJson) {
         data = await window.fetchSharedJson(p);
       } else {
-        const url = p + (p.includes("?") ? "&" : "?") + "v=" + Date.now();
-        const r = await fetch(url, { cache: "no-store" });
+        const conditional = flowPaths.has(p) && !force;
+        const url = conditional ? p : p + (p.includes("?") ? "&" : "?") + "v=" + Date.now();
+        const r = await fetch(url, { cache: conditional ? "no-cache" : "no-store" });
         if (!r.ok) throw new Error("HTTP " + r.status);
         data = await r.json();
       }
@@ -361,6 +397,7 @@ function heatClass(v) {
 /* ----------------------------- 總覽 ----------------------------- */
 
 async function home(force = false) {
+  if ($("#homeCards")?.style.display === "none" && $("#topSectors")?.style.display === "none") return;
   const [h, a, ho] = await Promise.all([
     J("./data/heatmap.json", { force }),
     J("./data/ai_m7_live.json", { force }).catch(() => ({positions:{}})),
@@ -524,19 +561,39 @@ async function flows(force = false) {
     return window.refreshAdvancedFlows(force);
   }
   setupFlowPresentation();
-  const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;", "'":"&#39;"}[c]));
-  const d = await J(
-    "./data/institutional.json",
-    { force }
-  );
+  if (!$("#buyRows").children.length) {
+    const previous = window.flowCache.read(dailyFlowPath);
+    if (previous?.periods && previous.date) renderDailyFlow(previous, " · 上次資料，更新中…");
+    else {
+      $("#flowStatus").textContent = "載入法人排行…";
+      for (const side of ["buyRows", "sellRows"]) {
+        document.getElementById(side).innerHTML = '<tr><td colspan="4" class="af-loading">載入中…</td></tr>';
+      }
+    }
+  }
+  const data = await J(dailyFlowPath, {force});
+  if (!data?.periods || !data.date || window.isJsonStale(dailyFlowPath)) {
+    const previous = data?.periods ? data : window.flowCache.read(dailyFlowPath);
+    if (previous?.periods && previous.date) renderDailyFlow(previous, " · 上次資料");
+    else for (const side of ["buyRows", "sellRows"]) document.getElementById(side).innerHTML = emptyRow("暫無排行");
+    $("#flowStatus").innerHTML = '排行更新失敗 <button type="button">重試</button>';
+    $("#flowStatus button").onclick = () => flows(true);
+    return;
+  }
+  window.flowCache.save(dailyFlowPath, data);
+  renderDailyFlow(data, "");
+}
 
+function renderDailyFlow(d, notice) {
+  const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;", "'":"&#39;"}[c]));
   if ($("#flowDate")) {
     $("#flowDate").textContent =
       d.date
-        ? `截至 ${d.date}`
+        ? `截至 ${d.date}${notice}`
         : "尚無資料";
   }
 
+  $("#flowDate").dataset.date = d.date;
   const g =
     d.periods?.[st.period]?.[st.market]?.[
       st.inst
@@ -3475,7 +3532,7 @@ async function loadPageOnce(id) {
 
   if (
     !fn ||
-    loadedPages.has(id)
+    (id !== "flows" && loadedPages.has(id))
   ) {
     return;
   }
@@ -3675,15 +3732,19 @@ async function init() {
    * 不再等待 sectors.json
    * 避免整個網站首屏卡住
    */
-  loadCurrentPage();
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", loadCurrentPage, {once:true});
+  } else loadCurrentPage();
 
   // Warm only heatmap data, without rendering or changing live refresh cadence.
   const warmHeatmap = () => {
-    if (document.hidden || navigator.connection?.saveData || document.querySelector('#heat.active')) return;
+    if (document.hidden || navigator.connection?.saveData || !document.querySelector('#home.active')) return;
     void J('./data/heatmap.json').then(storeHeatSnapshot);
   };
-  if (typeof requestIdleCallback === 'function') requestIdleCallback(warmHeatmap, {timeout: 3500});
-  else setTimeout(warmHeatmap, 1200);
+  window.addEventListener("load", () => {
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(warmHeatmap, {timeout: 3500});
+    else setTimeout(warmHeatmap, 1200);
+  }, {once:true});
 
   /*
    * 股票簡稱背景載入

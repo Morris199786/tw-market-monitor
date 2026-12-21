@@ -35,11 +35,14 @@ jobs:
         run: python scripts/update_institutional.py
       - name: Rebuild stock detail
         run: python scripts/update_stock_detail.py
+      - name: Publish complete institutional views after the close
+        if: steps.flows.outcome == 'success' && steps.market.outcome == 'success'
+        run: python scripts/build_advanced_flows.py
       - name: Commit repaired data
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data/history/market data/history/institutional data/institutional.json data/stock_detail.json
+          git add data/history/market data/history/institutional data/institutional.json data/stock_detail.json data/advanced_flows.json data/institutional_compact.json data/flow_history.json
           if git diff --cached --quiet; then exit 0; fi
           git commit -m 'Repair institutional history and stock detail'
           for i in 1 2 3; do

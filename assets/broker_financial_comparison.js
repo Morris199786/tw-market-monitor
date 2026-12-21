@@ -151,8 +151,18 @@
       if(changes.every(x=>x.target.closest?.('.broker-inline')))return;
       clearTimeout(timer);timer=setTimeout(render,120);
     }).observe(root,{subtree:true,childList:true});
-    load();document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});
-    setInterval(()=>{if(!document.hidden)load();},300000);
+    const interval = 300000;
+    let lastLoad = 0;
+    function refresh(force = false) {
+      if (document.hidden || !root.classList.contains('active')) return;
+      if (!force && maps.size && Date.now() - lastLoad < interval) return;
+      lastLoad = Date.now();
+      load();
+    }
+    new MutationObserver(() => refresh()).observe(root, {attributes:true, attributeFilter:['class']});
+    document.addEventListener('visibilitychange', () => refresh(true));
+    setInterval(() => refresh(true), interval);
+    refresh();
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();

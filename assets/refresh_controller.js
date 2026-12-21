@@ -279,7 +279,7 @@
 
         if (force) {
           invalidate(
-            "./data/institutional.json"
+            "./data/institutional_compact.json"
           );
         }
 
@@ -800,8 +800,7 @@
      *
      * 新版：
      *
-     * 只有停留在熱力圖頁面
-     * 才每 5 分鐘做一次保底更新
+     * 只更新正在瀏覽的熱力圖，或傍晚發布期間的籌碼日報。
      */
 
     setInterval(
@@ -815,6 +814,14 @@
 
         const pageId =
           getActivePage();
+
+        if (pageId === "flows") {
+          const hour = (new Date().getUTCHours() + 8) % 24;
+          if (hour >= 18 && hour < 21 && !document.querySelector(
+            "#flows dialog[open], #stockDetailModal.open, #flows input:focus"
+          )) refreshNow("5m-flows-close", false);
+          return;
+        }
 
         if (
           pageId !==

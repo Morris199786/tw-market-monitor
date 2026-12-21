@@ -538,4 +538,4 @@ $$("[data-ml-market]").forEach(
   }
 );
 
-marginLending();
+pageLoaders.marginLending = marginLending;

@@ -1,4 +1,4 @@
-import {buildUniverse, classify, focusSectors, momentum, selectScope} from "./advanced_flows_model.mjs?v=20261221-1";
+import {readSnapshot, classify, focusSectors, momentum, selectScope} from "./advanced_flows_model.mjs?v=20261221-3";
 
 const page = document.getElementById("flows");
 const modes = document.getElementById("flowMode");
@@ -6,8 +6,8 @@ const panel = document.getElementById("advancedFlows");
 const find = selector => panel.querySelector(selector);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"}[c]));
 const labels = {trust: "投信", foreign: "外資"};
-const sources = ["./data/stock_detail.json", "./data/master.json"];
-const lots = new Intl.NumberFormat("zh-TW", {maximumFractionDigits: 3, signDisplay: "exceptZero"});
+const source = "./data/advanced_flows.json";
+const lots = new Intl.NumberFormat("zh-TW", {maximumFractionDigits: 0, signDisplay: "exceptZero"});
 const pct = (n, boundaries = [scope.threshold]) => {
   if (n === null) return "—";
   if (n !== 0 && Math.abs(n) < 0.0001) return n > 0 ? "&lt;0.0001%" : "&gt;−0.0001%";
@@ -19,10 +19,12 @@ const pct = (n, boundaries = [scope.threshold]) => {
   return n.toFixed(boundary !== undefined || (n !== 0 && Math.abs(n) < 0.01) ? 4 : 2) + "%";
 };
 const color = n => n > 0 ? "af-buy" : n < 0 ? "af-sell" : "";
-const scope = {type: "focus", sectors: focusSectors, threshold: 1};
+const scope = {type: "custom", sectors: null, threshold: 1};
+// Null in custom mode follows the full list, including newly added sectors.
+const activeSectors = () => scope.type === "all" ? null : scope.sectors ?? sectorNames;
 const defaults = {investor: "trust", group: "strong", signal: "", query: "", sort: "pct"};
 const filters = {...defaults};
-let snapshot, universe, selected, sectorNames, masterDate;
+let snapshot, universe, selected, sectorNames;
 let request = 0;
 
 function matches(row, investor, group) {
@@ -95,8 +97,8 @@ function highlights(rows, sectors) {
 
 function comparison(sectors) {
   return `<div class="af-box af-sectors">
-    <h3>族群比較 <small>高強度與投信觀察檔數</small></h3>
-    <div class="af-sector"><span>族群</span><span>有效</span><span>投信</span><span>觀察</span><span>外資</span></div>
+    <h3>族群比較 <small>各族群符合條件的檔數</small></h3>
+    <div class="af-sector"><span>族群</span><span>有效</span><span>投信</span><button type="button" data-watch-help aria-haspopup="dialog" aria-label="投信觀察的說明">投信觀察<span aria-hidden="true">!</span></button><span>外資</span></div>
     <div class="af-sector-list">
     ${sectors.map(s => `<button type="button" class="af-sector" data-sector="${esc(s.name)}">
       <span>${esc(s.name)}</span><span>${s.total}</span>
@@ -124,15 +126,12 @@ function coverage() {
   const dates = universe.dates;
   const range = n => dates[20 - n].slice(5).replace("-", "/") + "–" + dates[19].slice(5).replace("-", "/");
   return `<div class="af-meta">
-    <span>收盤 <strong>${dates[19]}</strong></span><span>20 日 ${range(20)}　5 日 ${range(5)}</span>
+    <div class="af-asof"><span>籌碼截至 <strong>${dates[19]}</strong></span>
+      <span>最後更新 <strong>${esc(window.flowCache.time(snapshot.updated_at))}</strong></span></div>
+    <span>20 日 ${range(20)}　5 日 ${range(5)}</span>
+    ${scope.type === "custom" ? `<span>已選 ${activeSectors().length} 個族群</span>` : ""}
     <span>納入 ${rows.length} / ${rows.length + excluded.length} 檔</span>
-    <details><summary>計算方式${excluded.length ? " · 排除 " + excluded.length + " 檔" : ""}</summary>
-      <div>三大產業涵蓋低軌衛星、機器人與自動化、網通與企業 IT（含工業電腦、資安及系統整合）。<br>
-      逐日法人與族群取自 stock_detail.json，發行股數取自 master.json${masterDate ? "（更新 " + esc(masterDate) + "）" : ""}。全部追蹤股限網站有逐日明細的個股。跨族群個股在各族群分別計入，總數依股票代號去重。<br>
-      20 日淨買超張數 × 1,000 ÷ 發行股數 × 100% 為買超占股本，與法人持股比及其變化不同。投信和外資都以未四捨五入的數值分組，高強度大於門檻，觀察介於零與門檻之間，等於門檻可在全部個股查看。<br>
-      週占月為近 5 日淨買超 ÷ 近 20 日淨買超，僅在 20 日正買超時計算。50% 至 100% 為近週集中，超過 100% 表示前 15 日合計賣超、近週反轉，負值表示近週轉賣。買超可能包含 ETF 調整。
-      ${excluded.map(row => `<div>${esc(row.ticker)} ${esc(row.name)} · ${esc(row.reason)}</div>`).join("")}
-      </div></details>
+    <span id="afFreshness" role="status"></span>
   </div>`;
 }
 
@@ -142,7 +141,7 @@ function options(entries, value) {
 }
 
 function renderPanel() {
-  selected = selectScope(universe, scope.sectors);
+  selected = selectScope(universe, activeSectors());
   const {rows} = selected;
   const sectors = sectorStats(rows);
   const scale = Math.max(0, ...rows.map(r => Math.max(r.trust.pct, r.foreign.pct)));
@@ -150,14 +149,15 @@ function renderPanel() {
   panel.innerHTML = `
     <div class="af-tools">
       <div class="af-scope" role="group" aria-label="研究範圍">
+        <button type="button" data-scope="custom" aria-haspopup="dialog" aria-label="自選族群" aria-pressed="${scope.type === "custom"}">${scope.type === "custom" && !scope.sectors ? "全部族群" : "自選族群"} ▾</button>
         <button type="button" data-scope="focus" aria-pressed="${scope.type === "focus"}">三大產業</button>
         <button type="button" data-scope="all" aria-pressed="${scope.type === "all"}">全部追蹤股</button>
-        <button type="button" data-scope="custom" aria-pressed="${scope.type === "custom"}">自選族群${scope.type === "custom" ? " · " + scope.sectors.length : ""}</button>
+
       </div>
       <label>20 日淨買超占股本門檻 <select id="afThreshold">${[0.5,1,2,3].map(n => `<option value="${n}"${n === scope.threshold ? " selected" : ""}>${n}%</option>`).join("")}</select></label>
     </div>
     ${coverage()}
-    ${!rows.length ? '<p role="status">此範圍沒有可計算的個股，請查看排除原因或切換族群。</p>' : `
+    ${!rows.length ? '<p role="status">此範圍沒有可計算的個股，請切換族群。</p>' : `
     <div class="af-kpis">${summary(rows)}</div>
     ${highlights(rows, sectors)}
     <div class="af-overview">
@@ -169,13 +169,76 @@ function renderPanel() {
       <div class="af-filters">
         <select aria-label="法人" data-filter="investor">${options(labels, filters.investor)}</select>
         <select aria-label="強度" data-filter="group">${options(groups, filters.group)}</select>
-        <select aria-label="近期動向" data-filter="signal">${options({"":"全部動向", "近週集中":"近週集中", "由賣轉買":"由賣轉買", "近週轉賣":"近週轉賣", "近週持平":"近週持平", "週買超未過半":"0＜週占月＜50%"}, filters.signal)}</select>
-        <select aria-label="排序" data-filter="sort">${options({pct:"占股本最高",week:"5 日買超最多",month:"20 日買超最多",pace:"週占月最高"}, filters.sort)}</select>
+        <select aria-label="近期動向" data-filter="signal">${options({"":"全部動向", "近週集中":"近週集中", "由賣轉買":"由賣轉買", "近週轉賣":"近週轉賣", "近週持平":"近週持平", "週買超未過半":"0＜近 5 日占比＜50%"}, filters.signal)}</select>
+        <select aria-label="排序" data-filter="sort">${options({pct:"占股本最高",week:"5 日買超最多",month:"20 日買超最多",pace:"近 5 日占比最高"}, filters.sort)}</select>
         <input type="search" placeholder="代號或名稱" aria-label="搜尋明細內的股票" value="${esc(filters.query)}">
       </div>
       <div id="afResults"></div>
     </div>`}`;
   if (rows.length) renderTable();
+}
+
+function paceButton(row, investor) {
+  const value = pct(row[investor].pace, [50, 100]);
+  return `<button type="button" data-pace="${esc(row.ticker)}" aria-haspopup="dialog"
+    aria-label="查看${esc(row.name)}${labels[investor]}近 5 日占比 ${value} 的說明">${value}<span aria-hidden="true">!</span></button>`;
+}
+
+function showWatchHelp() {
+  const names = selected.rows.filter(row => matches(row, "trust", "watch"))
+    .sort((a, b) => b.trust.pct - a.trust.pct);
+  const dialog = document.createElement("dialog");
+  dialog.className = "af-watch-help";
+  dialog.setAttribute("aria-labelledby", "afWatchTitle");
+  dialog.innerHTML = `<h3 id="afWatchTitle">哪些股票列入投信觀察？</h3>
+    <p>近 20 個交易日投信合計買超，且淨買超占發行股數的比例大於 0%、低於目前門檻 ${scope.threshold}%。</p>
+    <div class="af-example"><strong>目前選取範圍共 ${names.length} 檔</strong>
+      <div>${names.slice(0,3).map(row => esc(row.name) + " " + pct(row.trust.pct)).join("、")}${names.length > 3 ? " 等" : ""}</div>
+    </div>
+    <p>表中的「投信」和「外資」只計入超過 ${scope.threshold}% 的股票。一檔股票可能同時符合投信觀察和外資高強度。</p>
+    <form method="dialog"><button autofocus>關閉</button>
+      ${names.length ? '<button value="view">查看投信觀察名單</button>' : ""}</form>`;
+  panel.append(dialog);
+  dialog.onclose = () => {
+    dialog.remove();
+    if (dialog.returnValue === "view") find(".af-kpis [data-group=watch]").click();
+  };
+  dialog.showModal();
+}
+
+function showPaceHelp(ticker) {
+  const row = selected.rows.find(r => r.ticker === ticker);
+  const investor = labels[filters.investor];
+  const {month, week, pace} = row[filters.investor];
+  const volume = n => Math.abs(n) < 0.5 && n !== 0 ? "不到 1 張" : lots.format(Math.abs(n)).replace(/^\+/, "") + " 張";
+  let explanation;
+  if (pace === null) {
+    explanation = "近 20 日合計沒有淨買超，因此不計算占比。";
+  } else if (week < 0) {
+    explanation = `近 20 日合計買超 ${volume(month)}，但最近 5 日已轉為賣超 ${volume(week)}。`;
+  } else if (pace > 100) {
+    explanation = `前 15 日合計賣超 ${volume(week - month)}，最近 5 日買超 ${volume(week)}，抵銷賣超後，20 日合計買超 ${volume(month)}。`;
+  } else {
+    explanation = `近 20 日合計買超 ${volume(month)}，其中最近 5 日淨買超 ${volume(week)}。`;
+  }
+
+  const dialog = document.createElement("dialog");
+  dialog.className = "af-pace-help";
+  dialog.setAttribute("aria-labelledby", "afPaceTitle");
+  dialog.innerHTML = `<h3 id="afPaceTitle">近 5 日占比怎麼看？</h3>
+    <div class="af-example"><strong>${esc(row.name)} · ${investor}　${pct(pace, [50, 100])}</strong>
+      <div>${explanation}</div></div>
+    <p>近 5 日淨買超 ÷ 近 20 日淨買超 × 100%。以交易日計算，最近 5 日包含在這 20 日內。</p>
+    <ul>
+      <li><b>50% 至 100%</b>　至少一半的淨買超集中在最近 5 日。</li>
+      <li><b>超過 100%</b>　前 15 日合計賣超，最近 5 日轉買，抵銷賣超後仍有買超。</li>
+      <li><b>負值</b>　近 20 日合計買超，但最近 5 日轉為賣超。</li>
+    </ul>
+    <small>張數四捨五入至整張，占比用原始股數計算。近 20 日淨買超為零或負數時顯示「—」。</small>
+    <form method="dialog"><button autofocus>關閉</button></form>`;
+  panel.append(dialog);
+  dialog.onclose = () => dialog.remove();
+  dialog.showModal();
 }
 
 function renderTable() {
@@ -187,13 +250,13 @@ function renderTable() {
     (r.ticker + r.name).toLowerCase().includes(search));
   const score = r => r[investor][sort] ?? -Infinity;
   rows.sort((a,b) => score(b) - score(a) || b[investor].pct - a[investor].pct);
-  const headings = ["股票／族群", "20 日淨張數", "5 日淨張數", labels[investor] + "買超占股本", "週占月", "近期動向", labels[other] + "買超占股本"];
+  const headings = ["股票／族群", "20 日淨張數", "5 日淨張數", labels[investor] + "買超占股本", "近 5 日占比", "近期動向", labels[other] + "買超占股本"];
   find("#afCount").textContent = labels[investor] + " · " + rows.length + " 檔";
   find("#afResults").innerHTML = rows.length ? `<table>
     <thead><tr>${headings.map(h => `<th scope="col">${h}</th>`).join("")}</tr></thead>
     <tbody>${rows.map(row => {
       const m = row[investor];
-      const cells = [lots.format(m.month), lots.format(m.week), pct(m.pct), pct(m.pace, [50,100]), momentum(m) || "—", pct(row[other].pct)];
+      const cells = [lots.format(m.month), lots.format(m.week), pct(m.pct), paceButton(row, investor), momentum(m) || "—", pct(row[other].pct)];
       const colors = [color(m.month), color(m.week), color(m.pct), "", "", color(row[other].pct)];
       return `<tr>
         <td><button type="button" data-stock="${esc(row.ticker)}">${esc(row.name)} <small>${esc(row.ticker)}</small></button>
@@ -209,7 +272,7 @@ function renderTable() {
 
 function changeScope(type, sectors) {
   scope.type = type;
-  scope.sectors = sectors;
+  scope.sectors = type === "custom" && sectors.length === sectorNames.length ? null : sectors;
   const investor = filters.investor;
   Object.assign(filters, defaults);
   if (type === "custom") {
@@ -224,23 +287,29 @@ function changeScope(type, sectors) {
 function chooseSectors() {
   const dialog = document.createElement("dialog");
   dialog.setAttribute("aria-label", "自選族群");
-  dialog.innerHTML = `<h3>自選族群 <button type="button" data-clear>清除選取</button></h3>
+  dialog.innerHTML = `<h3>自選族群 <span class="af-bulk">
+    <button type="button" data-select-all>全選</button><button type="button" data-clear>取消全選</button></span></h3>
     <div class="af-checks">${sectorNames.map(name => `
-      <label><input type="checkbox" value="${esc(name)}" ${scope.sectors?.includes(name) ? "checked" : ""}>${esc(name)}</label>
+      <label><input type="checkbox" value="${esc(name)}" ${(!scope.sectors || scope.sectors.includes(name)) ? "checked" : ""}>${esc(name)}</label>
     `).join("")}</div>
     <footer><button type="button" data-cancel>取消</button><button type="button" data-apply></button></footer>`;
   panel.append(dialog);
   const apply = find("[data-apply]");
   const checked = () => [...dialog.querySelectorAll("input:checked")].map(box => box.value);
   const update = () => {
-    apply.disabled = !checked().length;
-    apply.textContent = "套用 " + checked().length + " 個族群";
+    const n = checked().length;
+    apply.disabled = !n;
+    dialog.querySelector("[data-select-all]").disabled = n === sectorNames.length;
+    dialog.querySelector("[data-clear]").disabled = !n;
+    apply.textContent = "套用 " + n + " 個族群";
   };
   dialog.onchange = update;
-  find("[data-clear]").onclick = () => {
-    dialog.querySelectorAll("input").forEach(box => box.checked = false);
+  const checkAll = value => {
+    dialog.querySelectorAll("input").forEach(box => box.checked = value);
     update();
   };
+  dialog.querySelector("[data-select-all]").onclick = () => checkAll(true);
+  dialog.querySelector("[data-clear]").onclick = () => checkAll(false);
   find("[data-cancel]").onclick = () => dialog.close();
   apply.onclick = () => {
     const names = checked();
@@ -256,7 +325,9 @@ panel.addEventListener("click", event => {
   const button = event.target.closest("button");
   if (!button) return;
   const {scope: type, sector, investor, group, stock, signal} = button.dataset;
-  if (type === "custom") chooseSectors();
+  if (button.hasAttribute("data-watch-help")) showWatchHelp();
+  else if (button.dataset.pace) showPaceHelp(button.dataset.pace);
+  else if (type === "custom") chooseSectors();
   else if (type) changeScope(type, type === "focus" ? focusSectors : null);
   else if (sector) changeScope("custom", [sector]);
   else if (group) {
@@ -270,7 +341,7 @@ panel.addEventListener("click", event => {
     const list = [...button.closest(".af-box").querySelectorAll("[data-stock]")].map(el => ({
       ticker: el.dataset.stock, sector: ""
     }));
-    window.StockNavChart.openChips(stock, list, snapshot);
+    window.StockNavChart.openChips(stock, list);
   } else if (button.hasAttribute("data-retry")) {
     refresh(true);
   }
@@ -293,21 +364,43 @@ panel.addEventListener("input", ({target}) => {
   }
 });
 
+function display(data, note) {
+  const sameRun = data?.updated_at && data.updated_at === snapshot?.updated_at &&
+    data.as_of_date === snapshot.as_of_date && data.master_updated_at === snapshot.master_updated_at;
+  if (!universe || (data !== snapshot && !sameRun)) {
+    universe = readSnapshot(data);
+    sectorNames = data.sectorNames;
+    snapshot = data;
+    renderPanel();
+  }
+  find("#afFreshness").textContent = note;
+  panel.dataset.date = data.as_of_date;
+}
+
 async function refresh(force = false) {
   const id = ++request;
-  if (!universe) panel.innerHTML = '<p role="status">載入逐日法人與發行股數…</p>';
+  if (!universe) {
+    panel.innerHTML = '<div class="af-loading" role="status">載入進階籌碼…</div>';
+    const cached = window.flowCache.read(source);
+    if (cached) {
+      try { display(cached, "上次資料，更新中…"); } catch { universe = null; }
+    }
+  }
   try {
-    const [detail, master] = await Promise.all(sources.map(path => window.J(path, {force})));
+    const data = await window.J(source, {force});
     if (id !== request) return;
-    if (sources.some(window.isJsonStale)) throw new Error("籌碼或股本資料下載失敗。");
-    universe = buildUniverse(detail, master);
-    snapshot = detail;
-    sectorNames = Object.keys(detail.sectors || {});
-    masterDate = master.updated_at?.slice(0, 10);
-    renderPanel();
-  } catch (error) {
-    universe = null;
-    panel.innerHTML = `<p role="alert">無法更新進階籌碼。${esc(error.message)} <button data-retry>重試</button></p>`;
+    if (window.isJsonStale(source)) throw new Error("下載失敗");
+    const dialog = find("dialog[open]");
+    if (dialog) {
+      dialog.addEventListener("close", () => { if (id === request) refresh(); }, {once:true});
+      return;
+    }
+    display(data, "");
+    window.flowCache.save(source, data);
+  } catch {
+    const retry = '<button data-retry>重試</button>';
+    if (universe) find("#afFreshness").innerHTML = "更新失敗，顯示上次資料 " + retry;
+    else panel.innerHTML = `<p role="alert">無法載入進階籌碼。${retry}</p>`;
   }
 }
 

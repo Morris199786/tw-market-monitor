@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {buildUniverse, classify, momentum, selectScope} from '../assets/advanced_flows_model.mjs';
+import {buildUniverse, classify, momentum, readSnapshot, selectScope} from '../assets/advanced_flows_model.mjs';
 
 const dates = Array.from({length: 20}, (_, i) =>
   new Date(Date.UTC(2026, 10, 2 + i + 2 * Math.floor(i / 5))).toISOString().slice(0, 10));
@@ -96,4 +96,17 @@ test('weekly concentration, reversal and selling are distinct and require monthl
   assert.equal(trend(100), '近週集中');
   assert.equal(trend(100.001), '由賣轉買');
   assert.equal(momentum({month: -1, week: 2, pace: null}), null);
+});
+
+test('published shares preserve the original ratios, including odd lots, and reject mixed dates', () => {
+  const {detail, master, institutional} = fixture();
+  Object.assign(institutional[14], {trust_lots: 10.035, foreign_lots: -2});
+  Object.assign(institutional[15], {trust_lots: -0.034, foreign_lots: 12});
+  const row = {ticker:'1234', name:'甲公司', sectors:['衛星', '網通'], issued:1_000_000,
+    trust:[10_001, -34], foreign:[10_000, 12_000]};
+  const snapshot = {schema:1, dates, as_of_date:dates.at(-1), sectorNames:row.sectors, rows:[row], excluded:[]};
+  assert.deepEqual(readSnapshot(snapshot), buildUniverse(detail, master));
+  assert.throws(() => readSnapshot({...snapshot, as_of_date:dates[0]}));
+  assert.throws(() => readSnapshot({...snapshot, dates:[dates[1], ...dates.slice(1)]}));
+  assert.throws(() => readSnapshot({...snapshot, rows:[{...row, trust:[1, null]}]}));
 });
