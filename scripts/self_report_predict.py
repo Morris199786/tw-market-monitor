@@ -155,7 +155,7 @@ def attention(start, end, cache=None, markets=('twse', 'tpex')):
 
 def reports(path, master, markets):
     data = read(path)
-    raw = data.get('items', []) + data.get('parse_failed', []) + data.get('diagnostics', {}).get('parse_failed', [])
+    raw = data.get('items', [])
     events, audit = {}, []
     for x in raw:
         ticker, day = str(x.get('ticker', '')), str(x.get('publish_date', ''))
@@ -163,12 +163,12 @@ def reports(path, master, markets):
         market = master.get(ticker, {}).get('market')
         month = x.get('monthly_period')
         month = month if re.fullmatch(r'20\d\d-(0[1-9]|1[0-2])', str(month or '')) else None
-        attention_event = reason == 'attention_trading' and bool(re.search(r'注意交易|注意股|達公[布佈]注意', subject))
+        attention_event = reason == 'attention_trading' and bool(month) and x.get('monthly_eps') is not None
         voluntary = reason == 'direct_self_report' and bool(re.search(r'自結|自編|自行結算', subject) or (month and x.get('monthly_eps') is not None))
         excluded = None
         if market not in markets:
             excluded = '非本次上市上櫃範圍'
-        elif re.search(r'公司債|資金貸與|背書保證|取得或處分資產|衍生性商品', subject):
+        elif not attention_event and re.search(r'公司債|資金貸與|背書保證|取得或處分資產|衍生性商品', subject):
             excluded = '非個股單月自結'
         elif not (attention_event or voluntary):
             excluded = '公告種類需人工確認'

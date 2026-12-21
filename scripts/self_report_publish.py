@@ -39,22 +39,23 @@ def publish(state_only=False):
             for item in local.get('items', []) + remote.get('items', []):
                 key = collector.identity(item)
                 rows[key] = collector.merge_item(rows.get(key, {}), item)
-            for row in rows.values():
-                metrics = collector.extract_metrics((row.get('subject') or '')+' '+(row.get('detail') or ''))
-                if metrics.get('monthly_eps') is not None:
-                    row.update(metrics)
+            collector.reparse_official_self_reports_incrementally(rows.values())
+            collector.enrich_cumulative_self_reports(rows.values())
             items = sorted(rows.values(), key=lambda x: (x.get('publish_date',''), x.get('publish_time',''), x.get('ticker','')), reverse=True)
-            failed = [collector.diagnostic_entry(x) for x in items if not collector.valid_eps_item(x)]
+            visible = collector.list_visible_self_reports(items)
+            parsed_count = sum(collector.valid_eps_item(x) for x in visible)
+            failed = [collector.diagnostic_entry(x) for x in items if not collector.valid_eps_item(x)
+                      and (x.get('match_reason') == 'attention_trading'
+                           or collector.subject_is_candidate(x.get('subject', '')))]
             stamp = max(local.get('updated_at',''), remote.get('updated_at',''))
             history = dict(local, items=items, parse_failed=failed, updated_at=stamp,
-                           parsed_count=sum(collector.valid_eps_item(x) for x in items),
+                           parsed_count=parsed_count,
                            parse_failed_count=len(failed), candidate_count=len(items))
             # Keep confirmed financial announcements visible even when EPS parsing fails.
             # Match the collector's site-export policy, but do not broaden Telegram.
-            visible = [x for x in items if collector.attention_report_for_site(x)]
             site = dict(original[sp], items=visible, updated_at=stamp)
-            site['diagnostics'] = {**site.get('diagnostics', {}), 'parse_failed': failed,
-                                   'parse_failed_count': len(failed), 'parsed_count': sum(collector.valid_eps_item(x) for x in items)}
+            site['diagnostics'] = {**site.get('diagnostics', {}), **collector.attention_diagnostics(items), 'parse_failed': failed,
+                                   'candidate_count': len(items), 'parse_failed_count': len(failed), 'parsed_count': parsed_count}
             exporter.save(ROOT/hp, history)
             exporter.save(ROOT/sp, site)
             ledger = original['data/self_report_v17_forecast_ledger.json']

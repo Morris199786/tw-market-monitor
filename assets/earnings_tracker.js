@@ -1659,66 +1659,10 @@ window.refreshQuarterlyReports =
 
 
 
-/* 僅擴充原有自結搜尋與公告日期；不新增搜尋區塊或改動卡片容器。 */
+/* 卡片和搜尋統一使用 ui_v2.js 的自結清單，避免用未篩選的歷史資料覆寫。 */
 (() => {
  "use strict";
  const $ = q => document.querySelector(q);
- let historyPromise = null, searchSerial=0;
- document.addEventListener('tw-self-reload', () => { historyPromise=null; searchSerial++; });
- const escape = x => String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- const val = n => n==null||!Number.isFinite(Number(n))?"—":Number(n).toFixed(2);
- const quarter = p => {const m=String(p||"").match(/^(\d{4})-(\d{2})$/);return m?m[1]+"-Q"+(Math.floor((+m[2]-1)/3)+1):"";};
- async function history() {
-   if (!historyPromise) historyPromise=fetch("./data/self_reports_history.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.json();}).then(d=>{if(!Array.isArray(d?.items))throw Error("歷史自結格式不符");return d.items;}).catch(e=>{historyPromise=null;throw e;});
-   return historyPromise;
- }
- function card(x) {
-   // 與原本 self-report-card 相同 DOM 結構；保留既有比較腳本的選取器。
-   const date=escape((x.publish_date||"")+" "+(x.publish_time||""));
-   const monthly=escape(x.monthly_period||"月份未註明");
-   const last=escape(x.quarter_period||x.prev_quarter_period||"上一季");
-   const a=x.monthly_eps??x.eps, b=x.quarter_eps;
-   return `<div class="card data-card self-report-card" data-quarter-search="1"><div class="card-accent"></div>
-     <div class="eyebrow">${date}</div><div class="titleline"><b>${escape(x.name||x.ticker)}</b><span>${escape(x.ticker)}</span></div>
-     <div class="metric-grid" style="grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
-     ${typeof selfEpsMetric === "function" ? selfEpsMetric(x,"monthly","當月 EPS") : `<div class="metric"><small>當月 EPS（${monthly}）</small><b>${val(a)} 元</b></div>`}
-     ${typeof selfEpsMetric === "function" ? selfEpsMetric(x,"quarter","上一季 EPS") : `<div class="metric"><small>上一季 EPS（${last}）</small><b>${val(b)} 元</b></div>`}</div></div>`;
- }
- async function searchQuarter() {
-   const input=$("#selfReportSearchInput"), box=$("#selfReportCards"), meta=$("#selfReportSearchMeta");
-   if (!input||!box) return;
-   const q=input.value.trim().toLowerCase(), token=++searchSerial;
-   if (!q||document.getElementById('selfReports')?.dataset.selfUnavailable==='true') return; // 沒搜尋時交還原本自結程式。
-   try {
-     const rows=await history();
-     if (token!==searchSerial || input.value.trim().toLowerCase()!==q || document.getElementById('selfReports')?.dataset.selfUnavailable==='true') return;
-     const selected=window.__twSelfChosenDate||'';
-     const matching=rows.filter(x=>`${x.ticker||""} ${x.name||""}`.toLowerCase().includes(q)&&quarter(x.monthly_period)&&(!selected||String(x.publish_date||'').slice(0,10)===selected));
-     const groups=new Map();
-     for(const x of matching){const key=String(x.ticker||x.name);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(x);}
-     const out=[];
-     for(const list of groups.values()){
-       list.sort((a,b)=>String(b.monthly_period||"").localeCompare(String(a.monthly_period||""))||String(b.publish_date||"").localeCompare(String(a.publish_date||"")));
-       const latest=quarter(list[0].monthly_period);
-       const used=new Set();
-       for(const x of list){if(quarter(x.monthly_period)!==latest||used.has(x.monthly_period))continue;used.add(x.monthly_period);out.push(x);}
-     }
-     out.sort((a,b)=>String(b.monthly_period).localeCompare(String(a.monthly_period))||String(b.publish_date).localeCompare(String(a.publish_date)));
-     box.dataset.quarterWritten="1";
-     box.innerHTML=out.length ? out.map(card).join("") :
-       '<div class="card empty self-empty"><b>查無符合的自結公告</b><span>' +
-       (selected ? '試試全部日期，或調整股票名稱與代號。' : '請確認股票名稱或代號，或清除搜尋查看當日公告。') + '</span></div>';
-     if(meta)meta.textContent=`${selected || '最近有自結的季度'} · ${out.length} 筆`;
-   }catch(e){
-     if(token!==searchSerial || input.value.trim().toLowerCase()!==q) return;
-     console.warn("自結季度搜尋失敗",e);
-     if(meta)meta.textContent="歷史自結資料讀取失敗，請重新載入";
-     if(!box.querySelector('.self-report-card')){
-       box.dataset.quarterWritten="1";
-       box.innerHTML='<div class="card empty self-empty">目前無法查詢歷史自結資料。</div>';
-     }
-   }
- }
  function calendar() {
    const wrap=$("#selfReportDateFilter"),select=$("#selfReportDateSelect");
    if(wrap){const label=wrap.querySelector('label[for="selfReportDateSelect"]');if(label&&label.textContent.trim()!=='選擇日期')label.textContent='選擇日期';}
@@ -1782,32 +1726,10 @@ window.refreshQuarterlyReports =
    }
  }
  function init(){
-   const input=$("#selfReportSearchInput"),clear=$("#selfReportSearchClear"),page=$("#selfReports");
+   const page=$("#selfReports");
    if(!page)return;
-   if(input){let t;input.addEventListener("input",()=>{clearTimeout(t);t=setTimeout(searchQuarter,260);});}
-   if(clear)clear.addEventListener("click",()=>{searchSerial++;setTimeout(()=>{const page=$("#selfReports");if(page)page.dispatchEvent(new CustomEvent('tw-self-date',{bubbles:true,detail:{date:window.__twSelfChosenDate??$("#selfReportDateSelect")?.value??''}}));},220);});
-   // 日期選擇由自訂月曆單獨管理，避免舊版下拉選單重置日期。
-   page.addEventListener('tw-self-date',e=>{
-     const selected=e.detail.date;
-     const box=$("#selfReportCards"),meta=$("#selfReportSearchMeta");
-     if(!box)return;
-     if(input?.value.trim()){searchQuarter();return;}
-     history().then(rows=>{
-       if(input?.value.trim() || window.__twSelfChosenDate!==selected)return;
-       const dated=rows.filter(x=>!selected||String(x.publish_date||'').slice(0,10)===selected);
-       const unique=new Map();for(const x of dated){const key=`${x.ticker}-${x.monthly_period||x.publish_time}`;if(!unique.has(key))unique.set(key,x);}
-       box.dataset.quarterWritten='1';
-       box.innerHTML=unique.size?[...unique.values()].map(card).join(''):`<div class="card empty self-empty">${selected?selected+' 沒有自結公告':'目前沒有自結公告'}</div>`;
-       if(meta)meta.textContent=`${selected||'不限日期'}｜共 ${unique.size} 筆自結`;
-     }).catch(console.warn);
-   });
    const observer=new MutationObserver(()=>{calendar();});
    observer.observe(page,{childList:true,subtree:true});
-   const box=$("#selfReportCards");
-   if(box) new MutationObserver(()=>{
-     if(box.dataset.quarterWritten==="1") { delete box.dataset.quarterWritten; return; }
-     if(input?.value.trim()) setTimeout(searchQuarter,180);
-   }).observe(box,{childList:true});
    calendar();
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();

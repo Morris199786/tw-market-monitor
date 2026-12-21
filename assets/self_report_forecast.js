@@ -268,6 +268,8 @@
             ${x?.predictions ?? '—'}
           </td>
 
+          <td>${x?.actual ?? '—'}</td>
+
           <td>
             ${x?.hits ?? '—'}
           </td>
@@ -282,6 +284,19 @@
         </tr>
       `;
 
+      const markets = [m.twse, m.tpex];
+      const sum = key => markets.reduce((v, x) => v + (x?.[key] || 0), 0);
+      const predictions = sum('predictions'), hits = sum('hits'), actual = sum('actual');
+      const total = {predictions, actual, hits, precision: predictions ? hits/predictions : null,
+        recall: actual ? hits/actual : null};
+      const exact = sum('month_hits');
+      const checked = markets.every(x => Number.isInteger(x?.month_hits));
+      const misses = (data.backtest_detail?.daily || []).slice().reverse().map(day => {
+        const tickers = [['上市', day.twse], ['上櫃', day.tpex]]
+          .filter(([, x]) => x?.missed_tickers?.length)
+          .map(([market, x]) => market + ' ' + esc(x.missed_tickers.join('、')));
+        return tickers.length ? '<p>' + esc(day.date) + '　' + tickers.join(' ／ ') + '</p>' : '';
+      }).join('');
       metrics.innerHTML = `
         <p>
           正式績效期間：
@@ -290,6 +305,8 @@
           ${esc(m.end || '待結算')}
 
           ${data.backtest_detail?.includes_provisional ? '（含當日暫結，公告更新後會重算）' : '（依網站已解析單月自結公告核對）'}
+          <br>已結算 ${esc(m.twse?.settled_days ?? '—')} 個觀察窗
+          ${data.missing_forecast_dates?.length ? '<br>缺少封存預測，未計入：' + esc(data.missing_forecast_dates.join('、')) : ''}
           <br>${esc(data.evaluation_policy || '')}
           ${data.pending_dates?.length ? `<br>待結算觀察窗：${esc(data.pending_dates.join('、'))}` : ''}
         </p>
@@ -302,6 +319,7 @@
               <tr>
                 <th>市場</th>
                 <th>推薦</th>
+                <th>實際</th>
                 <th>命中</th>
                 <th>命中率</th>
                 <th>召回率</th>
@@ -311,11 +329,15 @@
             <tbody>
               ${row('上市', m.twse)}
               ${row('上櫃', m.tpex)}
+              ${markets.every(Boolean) ? row('合計', total) : ''}
             </tbody>
 
           </table>
-
         </div>
+        ${checked && predictions && actual ? `<p><b>若自結月份也須相符</b><br>
+          上市 ${m.twse.month_hits} 次、上櫃 ${m.tpex.month_hits} 次，共 ${exact} 次。
+          命中率 ${fmt(exact/predictions)}，召回率 ${fmt(exact/actual)}。</p>` : ''}
+        ${misses ? `<details><summary>實際公布但未推薦（${actual-hits} 次）</summary>${misses}</details>` : ''}
       `;
 
     } catch (e) {

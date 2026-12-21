@@ -9,35 +9,14 @@ from self_report_calendar import windows
 
 TZ = ZoneInfo('Asia/Taipei')
 
-def all_items(history):
-    return history.get('items', []) + history.get('parse_failed', []) + history.get('diagnostics', {}).get('parse_failed', [])
-
-def attention(item):
-    if item.get('source') == 'news_backup':
-        return False  # News is not an official attention-trading announcement.
-    subject = str(item.get('subject') or '')
-    return bool(re.search(r'注意交易|注意股|達公[布佈]注意|(?:多次)?達公[布佈]交易資訊標準|公[布佈]交易資訊標準', re.sub(r'\s+', '', subject)))
-
 def confirmed_actual(item):
-    """Require an actual attention-triggered financial disclosure, not merely a notice.
+    # The collector classifies variant titles using the detail as well as
+    # the subject. Do not re-filter the title or count diagnostic copies.
+    return (item.get("match_reason") == "attention_trading"
+            and item.get("source") != "news_backup"
+            and item.get("monthly_eps") is not None
+            and bool(re.fullmatch(r"20\d\d-(?:0[1-9]|1[0-2])", item.get("monthly_period") or "")))
 
-    Preserve already parsed EPS items; accept an unparsed official filing only
-    when its downloaded detail includes a single-month financial table. Parsed
-    diagnostics without source detail are not sufficient proof of publication.
-    """
-    if not attention(item):
-        return False
-    if item.get('monthly_eps') is not None:
-        return True
-    if item.get('source') != 'mops_ajax' or item.get('source_error'):
-        return False
-    detail = str(item.get('detail') or '')
-    return bool(
-        re.search(r'財務業務資訊|財務資訊', detail)
-        and re.search(r'最近一月|最近一個月|單月|\(月\)', detail)
-        and re.search(r'營業收入|營收', detail)
-        and re.search(r'每股(?:稅後|基本)?(?:盈餘|損益)|EPS', detail, re.I)
-    )
 
 def settle(history, master, ledger, existing, now):
     stamp = dt.datetime.fromisoformat(history['updated_at'])
@@ -46,6 +25,16 @@ def settle(history, master, ledger, existing, now):
     stamp = stamp.astimezone(TZ)
     days = existing.setdefault('days', {})
     grouped = windows(ledger.get('forecasts', {}))
+    first = {}
+    unresolved = []
+    for item in history.get('items', []):
+        if not confirmed_actual(item):
+            if item.get('match_reason') == 'attention_trading' and item.get('source') != 'news_backup':
+                unresolved.append(item.get('publish_date', ''))
+            continue
+        key = (item['ticker'], item['monthly_period'])
+        if key not in first or item['publish_date'] < first[key]['publish_date']:
+            first[key] = item
     for target, forecast in sorted(grouped.items()):
         if target < '2026-10-21' or target > now.date().isoformat():
             continue
@@ -55,31 +44,31 @@ def settle(history, master, ledger, existing, now):
         if target < str(history.get('monitor_start_date', '')):
             continue
         codes = {'twse': set(), 'tpex': set()}
-        first = {}
-        for item in all_items(history):
-            if not confirmed_actual(item):
-                continue
-            key = (item.get('ticker'), item.get('monthly_period') or item.get('publish_date'))
-            if key not in first or item.get('publish_date', '') < first[key].get('publish_date', ''):
-                first[key] = item
+        periods = {}
+        incomplete = any(forecast['asof'] < date <= target for date in unresolved)
         for item in first.values():
             if not forecast['asof'] < item.get('publish_date', '') <= target:
                 continue
             ticker = str(item.get('ticker') or '').strip()
             if not re.fullmatch(r'[1-9]\d{3}', ticker):
                 continue
-            market = master['stocks'].get(ticker, {}).get('market')
+            # Classify at filing time if possible (some companies later switch exchanges).
+            head = (item.get('detail') or '')[:90]
+            market = ('tpex' if '上櫃公司' in head else 'twse' if '上市公司' in head
+                      else item.get('market') or master['stocks'].get(ticker, {}).get('market'))
             if market not in codes:
                 raise ValueError('Unknown market: '+ticker)
             codes[market].add(ticker)
+            periods.setdefault(ticker, set()).add(item['monthly_period'])
         # Preserve manually confirmed additions across automated reruns.
         # Manual additions are explicitly recorded in the verified actuals JSON.
         old = days.get(target)
         if old:
             for market in ('twse', 'tpex'):
                 codes[market].update(str(x) for x in old.get('manual_verified_' + market, []))
-        rec = dict(complete=True, provisional=stamp.date() == day,
-                   source='site_history_signal_window_v1', window_start=forecast['asof'], original_dates=forecast['original_dates'],
+        rec = dict(complete=not incomplete, provisional=stamp.date() == day,
+                   periods={ticker: sorted(months) for ticker, months in sorted(periods.items())},
+                   source='site_history_signal_window_v2', window_start=forecast['asof'], original_dates=forecast['original_dates'],
                    verified_at=stamp.isoformat(), **{k: sorted(v) for k,v in codes.items()})
         if old:
             for market in ('twse', 'tpex'):
@@ -87,6 +76,8 @@ def settle(history, master, ledger, existing, now):
                     rec['manual_verified_' + market] = old['manual_verified_' + market]
             if old.get('manual_verification_note'):
                 rec['manual_verification_note'] = old['manual_verification_note']
+        if old and all(old.get(key) == value for key, value in rec.items() if key != 'verified_at'):
+            continue
         if old and old != rec:
             existing.setdefault('revisions', {}).setdefault(target, []).append(old)
         days[target] = rec
@@ -105,5 +96,3 @@ def main():
 
 if __name__ == '__main__':
     main()
-
-

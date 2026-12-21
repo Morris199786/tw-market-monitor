@@ -19,13 +19,15 @@ def render(site, forecast, day, include_forecast=True):
             companies[ticker] = row
     blocks = [f'今日盤後自結整理｜{day}']
     for ticker, row in sorted(companies.items()):
-        monthly = f'{float(row["monthly_eps"]):g}'
-        quarter = '未揭露' if row.get('quarter_eps') is None else f'{float(row["quarter_eps"]):g} 元'
+        monthly = str(row["monthly_eps"])
+        prev = (f"前月 EPS：{row['previous_month_eps']} 元（{row['previous_month_period']}）\n"
+                if row.get('previous_month_eps') is not None else '')
+        quarter = '未揭露' if row.get('quarter_eps') is None else f'{row["quarter_eps"]} 元'
         mp = row.get('monthly_period') or ''
         qp = row.get('quarter_period') or ''
         blocks.append(f'📌 {row.get("name", "")} {ticker}\n'
                       f'單月 EPS：{monthly} 元（{mp}）\n'
-                      f'上一季 EPS：{quarter}'+(f'（{qp}）' if qp else ''))
+                      f'{prev}單季 EPS：{quarter}'+(f'（{qp}）' if qp else ''))
     if not companies:
         blocks.append('網站目前尚無本日單月自結資訊。')
     lines = [f'下一交易日盤後可能公布自結｜{forecast["prediction_date"]}']
@@ -92,4 +94,3 @@ def main():
 
 if __name__ == '__main__':
     main()
-

@@ -1,3 +1,4 @@
+import attention_eps
 from report_digest import send_digest
 from sources import *
 from eps_news_backup import monthly_fallback
@@ -13,11 +14,11 @@ import unicodedata
 from html.parser import HTMLParser
 from urllib.parse import parse_qs, urlencode, urlparse
 
-VERSION = "2026-11-23-v42-mops-blocks-and-corrections"
+VERSION = "2026-12-21-v43-dated-attention-tables"
 # Bump only when EPS parsing behavior changes. The first run of this revision
 # audits existing official notices once; subsequent runs parse only changed
 # source text or notices without a completed check for this revision.
-EPS_PARSE_REVISION = "2026-11-23-mops-blocks-v3"
+EPS_PARSE_REVISION = "2026-12-21-attention-v4"
 EPS_PARSE_REVISION_KEY = "_eps_parse_revision"
 EPS_PARSE_FINGERPRINT_KEY = "_eps_parse_fingerprint"
 
@@ -305,60 +306,48 @@ def _cumulative_self_report_period(text):
     return f"{_ad_year(m.group(1))}-Q{_quarter_num(m.group(2))}"
 
 
-def _cumulative_self_report_eps(text):
-    # Accept only a clearly labelled cumulative EPS, not an arbitrary EPS
-    # from a comparison or subsidiary paragraph.
-    patterns = (
-        r"(?:累計\s*)?(?:基本)?每股(?:稅後)?(?:盈餘|純益|損益)\s*[：:]?\s*(?:新臺幣|新台幣)?\s*([+-]?[\d,]+(?:\.\d+)?)\s*元?",
-        r"(?:累計\s*)?EPS\s*[：:]?\s*([+-]?[\d,]+(?:\.\d+)?)\s*元?",
-    )
-    for pattern in patterns:
-        matches = re.findall(pattern, text, re.I)
-        if matches:
-            return _number(matches[0])
-    return None
+def voluntary_quarter(text):
+    """A quarterly title and a YTD paragraph do not make the first EPS a YTD value."""
+    title = text.split('\n', 1)[0]
+    match = re.search(r'(\d{3,4})年第([一二三四1-4])季(?:合併)?自結(?:合併)?損益', title)
+    if not match:
+        return {}
+    year, q = _ad_year(match[1]), int(_quarter_num(match[2]))
+    body = normalize_for_parse(text.split('\n', 1)[-1])
+    current = rf'(?:{year}|{year-1911})年第[{q}{"一二三四"[q-1]}]季'
+    number = r'([+-]?\d+(?:\.\d+)?)\s*元'
+    # A table must put the current, non-cumulative quarter in column one.
+    table = re.search(
+        rf'(?:會計項目\s*(?:{year}|{year-1911})年0?{q*3-2}~0?{q*3}月|'
+        rf'{current}\s*(?:{year}|{year-1911})年前[一二三四1-4]季)'
+        r'.{1,550}?(?:基本每股盈餘|稅後EPS)\s*([+-]?\d+(?:\.\d+)?)元?\s+[-\d]', body)
+    explicit = re.search(current+r'(?:EPS|[^。；]{0,55}?歸屬母公司[^。；]{0,55}?每股(?:稅後)?盈餘)\s*'+number, body)
+    after_profit = re.search(current+r'自結合併稅後利益[^。]{1,100}。?\s*其中歸屬母公司的稅後利益[^。]{1,40}每股稅後盈餘'+number, body)
+    values = {_number(m[1]) for m in (explicit, table, after_profit) if m}
+    if len(values) != 1 or None in values:
+        return {}
+    return dict(quarter_period=f'{year}-Q{q}', quarter_eps=values.pop(),
+                eps_parse_status='direct_quarter', eps_parse_reason='')
 
 
 def enrich_cumulative_self_reports(items):
-    """Add Q1-Q4 voluntary YTD announcements without touching legacy EPS.
-
-    A Q2/Q3/Q4 value is emitted only with an official previous cumulative
-    quarter available. Never relabel a cumulative EPS as a single quarter.
-    """
-    candidates = []
+    """Keep explicit YTD figures separate. Never derive single-quarter EPS by subtraction."""
     for item in items:
-        if item.get('match_reason') != 'direct_self_report' or item.get('source') == 'news_backup':
+        if item.get('match_reason') != 'direct_self_report' or item.get('monthly_eps') is not None:
             continue
-        if item.get('monthly_eps') is not None or item.get('quarter_eps') is not None:
-            continue
-        text = '\n'.join((str(item.get('subject') or ''), str(item.get('detail') or '')))
+        text = '\n'.join((item.get('subject') or '', item.get('detail') or ''))
         period = _cumulative_self_report_period(text)
-        eps = _cumulative_self_report_eps(text) if period else None
-        if period and eps is not None:
-            candidates.append((item, period, eps))
-    if not candidates:
-        return
-    history = _load_quarterly_eps_rows()
-    for item, period, cumulative in candidates:
-        quarter = int(period[-1])
-        if quarter == 1:
-            single = cumulative
-        else:
-            ticker = str(item.get('ticker') or '')
-            previous = history.get((ticker, f"{period[:4]}-Q{quarter-1}"))
-            prev_cumulative = _number(previous.get('cum_eps')) if previous else None
-            if prev_cumulative is None:
-                # Missing official H1/Q1/Q3 baseline: retain as diagnostic,
-                # do not publish a fabricated single-quarter EPS.
-                item['cumulative_eps_pending'] = cumulative
-                item['cumulative_period_pending'] = period
-                continue
-            single = round(cumulative - prev_cumulative, 6)
-        item['quarter_period'] = period
-        item['quarter_eps'] = single
-        item['eps_parse_status'] = 'cumulative_self_report'
-        item['eps_parse_reason'] = ''
-        item['cumulative_self_report'] = True
+        if not period:
+            continue
+        if item.pop('cumulative_self_report', False):
+            item.update(_empty_metrics())
+        single = voluntary_quarter(text)
+        if single:
+            item.update(single)
+        elif '年前' in item.get('subject', ''):
+            m = re.search(r'稅後EPS\(多數股權\)\s*([+-]?\d+(?:\.\d+)?)\s*元', normalize_for_parse(text))
+            if m:
+                item.update(cumulative_eps_pending=_number(m[1]), cumulative_period_pending=period)
 
 
 def _eps_cells(section):
@@ -961,10 +950,39 @@ def _verified_mops_attention_eps_blocks(text):
     return output
 
 
+def attention_metrics(text, published=None):
+    from calendar import monthrange
+    out = _empty_metrics()
+    out.update(attention_eps.read_table(normalize_for_parse(text)))
+    for kind in ('monthly', 'quarter'):
+        period = out[kind+'_period']
+        if not period or not published:
+            continue
+        y, n = period.split('-')
+        month = int(n[1:])*3 if kind == 'quarter' else int(n)
+        end = f'{y}-{month:02d}-{monthrange(int(y),month)[1]:02d}'
+        if end > published:
+            for suffix in ('eps','period','eps_yoy','eps_yoy_text'):
+                out[kind+'_'+suffix] = None
+    out['eps'] = out['monthly_eps']
+    if out['monthly_eps'] is None:
+        out.update(eps_parse_status='failed', eps_parse_reason='monthly_table_unverified')
+    elif out['quarter_eps'] is None:
+        out.update(eps_parse_status='partial', eps_parse_reason='quarter_table_unverified')
+    else:
+        out.update(eps_parse_status='parsed', eps_parse_reason='')
+    return out
+
+
 def extract_metrics(text):
     text = normalize_for_parse(text)
     out = _empty_metrics()
 
+    # Never let the legacy voluntary-report fallbacks reinterpret a dated
+    # vertical comparison as a horizontal EPS row, even on a partial parse.
+    if (attention_disclosure(text) or
+            (re.search(attention_eps.MONTH, text) and re.search(attention_eps.QUARTER, text))):
+        return attention_metrics(text)
     if not re.search(EPS_WORD, text, re.I):
         out["eps_parse_reason"] = "eps_label_not_found"
         return out
@@ -1257,12 +1275,12 @@ def mops_headers():
     }
 
 
-def fetch_mops(base, payload):
+def fetch_mops(base, payload, timeout=45):
     response = S.post(
         base + MOPS_AJAX_PATH,
         data=payload,
         headers=mops_headers(),
-        timeout=45,
+        timeout=timeout,
     )
 
     response.raise_for_status()
@@ -1408,7 +1426,22 @@ def extract_detail_params(
     return params
 
 
-def fetch_detail(params):
+def _matches_notice(text, payload):
+    """A successful HTTP response can be a different filing for this company."""
+    if not re.search(r'(?<!\d)' + re.escape(payload['COMPANY_ID']) + r'(?!\d)', text[:160]):
+        return False
+    for pattern, expected, convert in (
+        (r'發言日期\s*[:：]?\s*([\d/-]+)', payload['SPOKE_DATE'], roc_to_iso),
+        (r'發言時間\s*[:：]?\s*([\d:]+)', payload['SPOKE_TIME'], clean_time),
+        (r'序號\s*[:：]?\s*(\d+)', payload['SEQ_NO'], lambda x: str(int(x))),
+    ):
+        match = re.search(pattern, text)
+        if match and expected and convert(match[1]) != convert(expected):
+            return False
+    return True
+
+
+def fetch_detail(params, timeout=(15, 45)):
     errors = []
 
     if not params.get("seq_no"):
@@ -1446,7 +1479,7 @@ def fetch_detail(params):
                 url,
                 data=payload,
                 headers=mops_headers(),
-                timeout=(15, 45),
+                timeout=timeout,
             )
 
             response.raise_for_status()
@@ -1470,8 +1503,9 @@ def fetch_detail(params):
             )
 
             if (
-                params["co_id"] in clean
-                and re.search(EPS_WORD, clean, re.I)
+                _matches_notice(clean, payload)
+                and (attention_eps.LABEL.search(normalize_for_parse(clean))
+                     or re.search(r'財務(?:業務)?資訊.{0,450}(?:最近一個?月|單月)', clean))
             ):
                 return (
                     clean,
@@ -1491,124 +1525,84 @@ def fetch_detail(params):
     return "", "", ";".join(errors)
 
 
-def parse_candidate_row(row, source_keyword):
+def attention_disclosure(subject, detail=""):
+    """Recognize exchange-triggered equity filings without requiring 注意交易."""
+    title = compact_text(normalize_for_parse(subject))
+    body = compact_text(normalize_for_parse(detail))
+    trigger = (
+        r"注意交易|注意股|公[布佈](?:注意)?交易資訊標準|交易異常|異常交易"
+        r"|(?:股(?:\(債\))?|成交)(?:價量|量價|價格?|量)(?:近期)?異常|價量異常"
+        r"|股價(?:變動|波動)幅度較大"
+    )
+    # The standard par-value disclaimer mentions 每股盈餘 even in CB-only
+    # filings. A mixed equity/CB filing with an EPS table is still eligible.
+    monthly = re.search(r"最近一個?月|單月", body)
+    if (re.search(r"可轉換|轉換公司債|可轉債|公司債", title)
+            and not re.search(r"普通股|股票|股\(債\)|股價|股量", title)
+            and not monthly):
+        return False
+    if "原上市地" in title and not monthly:
+        return False
+    if re.search(trigger, title):
+        return True
+    return bool(monthly and re.search(r"財務(?:業務)?資訊", body)
+                and (re.search(trigger, body) or (
+                    re.search(r"符合條款第5[13]款", body)
+                    and re.search(r"證券交易所|證券櫃檯買賣中心|櫃買中心", body))))
+
+
+def discovery_candidate(subject, detail=""):
+    # Inspect potentially mixed CB/stock notices before deciding on inclusion.
+    title = compact_text(normalize_for_parse(subject))
+    return bool(subject_is_candidate(subject) or attention_disclosure(subject, detail)
+                or re.search(r"注意交易|交易資訊標準|區別[暸瞭了]解|財務業務資訊", title))
+
+
+def _mops_header(text):
+    # Match the company/date/time columns, never a year or a stock code in
+    # the subject. A malformed row must not inherit today's date on backfill.
+    m = re.match(r"^\s*(\d{4})\s+(.+?)\s+((?:20\d{2}|\d{2,3})[/-]\d{1,2}[/-]\d{1,2})"
+                 r"\s+(\d{1,2}:\d{2}(?::\d{2})?)\s+(.+)$", norm_text(text))
+    if not m:
+        return None
+    ticker, name, stamp, clock, subject = m.groups()
+    day = roc_to_iso(stamp)
+    issue_time = clean_time(clock)
+    try:
+        datetime.strptime(day + " " + issue_time, "%Y-%m-%d %H:%M:%S")
+    except ValueError:
+        return None
+    if day < MONITOR_START_DATE or not ordinary_ticker(ticker):
+        return None
+    return {"ticker": ticker, "name": clean_name(name), "publish_date": day,
+            "publish_time": issue_time, "subject": subject}
+
+
+def parse_candidate_row(row, source_keyword, *, fetch=True):
     text = row.get("text", "")
-    compact = compact_text(text)
+    meta = _mops_header(text)
+    if not meta or not discovery_candidate(meta["subject"]):
+        return None
 
-    if source_keyword == "daily_broad":
-        if not subject_is_candidate(text):
+    title = meta["subject"]
+    if not attention_disclosure(title):
+        if (re.search(r"流動比率|速動比率|負債比率", title)
+                or pure_revenue_self_report_subject(title)):
             return None
-
-    elif (
-        compact_text(source_keyword) not in compact
-        and not subject_is_candidate(text)
-    ):
+    params = extract_detail_params(row.get("attrs", []), meta["ticker"],
+                                   meta["publish_date"], meta["publish_time"])
+    if fetch:
+        detail, source_url, error = fetch_detail(params, timeout=(4, 10))
+    else:
+        detail, source_url, error = "", "", "detail_retry_pending"
+    attention = attention_disclosure(title, detail)
+    if not attention and not subject_is_candidate(title):
         return None
-
-    ticker_match = re.search(
-        r"(?<!\d)(\d{4})(?!\d)",
-        text,
-    )
-
-    if not ticker_match:
-        return None
-
-    ticker = ticker_match.group(1)
-
-    if not ordinary_ticker(ticker):
-        return None
-
-    if (
-        any(
-            k in text
-            for k in (
-                "流動比率",
-                "速動比率",
-                "負債比率",
-            )
-        )
-        and "注意交易" not in compact
-    ):
-        return None
-
-    # Safe speed optimization: skip only titles that are unambiguously
-    # revenue-only self-reports.  Attention-trading and any ambiguous title
-    # continue through the exact original detail-fetch path.
-    if pure_revenue_self_report_subject(text):
-        return None
-
-    date_match = re.search(
-        r"(?:(20\d{2})|(\d{2,3}))"
-        r"[/-](\d{1,2})[/-](\d{1,2})",
-        text,
-    )
-
-    publish_date = (
-        roc_to_iso(date_match.group(0))
-        if date_match
-        else now_tpe().date().isoformat()
-    )
-
-    if publish_date < MONITOR_START_DATE:
-        return None
-
-    time_match = re.search(
-        r"(\d{1,2}):(\d{2})(?::(\d{2}))?",
-        text,
-    )
-
-    publish_time = (
-        clean_time(time_match.group(0))
-        if time_match
-        else ""
-    )
-
-    after = text[ticker_match.end():].strip()
-    name = ""
-
-    if after:
-        name = re.split(
-            r"\s+|(?:20\d{2}|\d{2,3})[/-]\d{1,2}[/-]\d{1,2}",
-            after,
-            maxsplit=1,
-        )[0].strip("｜| ")
-
-    detail_params = extract_detail_params(
-        row.get("attrs", []),
-        ticker,
-        publish_date,
-        publish_time,
-    )
-
-    detail, source_url, detail_error = fetch_detail(
-        detail_params
-    )
-
-    full_text = "\n".join(
-        v
-        for v in (text, detail)
-        if v
-    )
-
-    full_compact = compact_text(full_text)
-
     return {
-        "market": "",
-        "ticker": ticker,
-        "name": clean_name(name),
-        "publish_date": publish_date,
-        "publish_time": publish_time,
-        "subject": text,
-        "detail": detail,
-        "source": "mops_ajax",
-        "source_url": source_url,
-        "source_error": detail_error,
-        "match_reason": (
-            "attention_trading"
-            if "注意交易" in full_compact
-            else "direct_self_report"
-        ),
-        **extract_metrics(full_text),
+        **meta, "subject": text, "detail": detail, "market": "",
+        "source": "mops_ajax", "source_url": source_url, "source_error": error,
+        "match_reason": "attention_trading" if attention else "direct_self_report",
+        **extract_metrics("\n".join((text, detail))),
     }
 
 
@@ -1692,480 +1686,159 @@ def fetch_twse_attention_tickers(iso_date):
     }
 
 
-def fetch_mops_company_today(ticker, iso_date):
-    dt = datetime.strptime(
-        iso_date,
-        "%Y-%m-%d",
-    )
+def _backscan_days(today):
+    """Cover late postings and revisit older days without assuming trading days."""
+    from datetime import date, timedelta
 
-    payload = {
-        "firstin": "1",
-        "step": "1",
-        "off": "1",
-        "TYPEK": "all",
-        "co_id": ticker,
-        "year": str(dt.year - 1911),
-        "month": str(dt.month),
-        "b_date": str(dt.day),
-        "e_date": str(dt.day),
-    }
+    start = date.fromisoformat(MONITOR_START_DATE)
+    recent = [today - timedelta(days=i) for i in range(4)]
+    recent = [day for day in recent if day >= start]
+    # The rotating cursor lives with the diagnostics, not in the sent ledger.
+    # Repeating an interrupted day is safe: notices are keyed by release time.
+    previous = load_json(ROOT / "data/self_reports.json", {})
+    debug = previous.get("source_status", {}).get("mops", {}).get("debug", [])
+    cursor = next((d.get("next_date") for d in debug if d.get("mode") == "backscan"), None)
+    try:
+        day = date.fromisoformat(cursor)
+    except (ValueError, TypeError):
+        day = start
+    if recent and start < recent[-1]:
+        if not start <= day < recent[-1]:
+            day = start
+        recent.append(day)
+    return [day.isoformat() for day in recent], (day + timedelta(days=1)).isoformat()
 
-    errors = []
 
-    for base in reversed(MOPS_BASES):
-        try:
-            html_text = fetch_mops(
-                base,
-                payload,
-            )
+def fetch_mops_search(saved=None, feeds=()):
+    """Bounded multi-day discovery, with per-notice retries and feed reconciliation."""
+    saved = saved or {}
+    dates, cursor = _backscan_days(now_tpe().date())
+    if not dates:
+        return {"ok": False, "items": [], "debug": [], "error": "before_monitor_start"}
+    today = dates[0]
+    scan_deadline = time.monotonic() + 45
+    debug, rejected, pending, items = [], [], {}, {}
+    observed = set()
 
-            rows = parse_rows(html_text)
-            candidates = []
-
-            for row in rows:
-                row_text = row.get(
-                    "text",
-                    "",
-                )
-
-                if ticker not in row_text:
-                    continue
-
-                if not subject_is_candidate(
-                    row_text
-                ):
-                    continue
-
-                candidates.append(row)
-
-            return candidates, {
-                "ticker": ticker,
-                "base": base,
-                "rows": len(rows),
-                "hits": len(candidates),
-                "error": "",
-            }
-
-        except Exception as exc:
-            errors.append(
-                f"{base}:{type(exc).__name__}"
-            )
-
-    return [], {
-        "ticker": ticker,
-        "rows": 0,
-        "hits": 0,
-        "error": ";".join(errors),
-    }
-def fetch_mops_search():
-    """
-    v26 SAFE / ADDITIVE discovery
-
-    原本 broad scan 保留
-    額外補：
-      1. 公司主動公布「自行結算損益」
-      2. rescue 排除的是已成功辨識的 ticker，
-         不再是所有曾出現在 broad list 的 ticker
-    """
-    today = now_tpe().date().isoformat()
-    dt = datetime.strptime(today, "%Y-%m-%d")
-    roc_year = dt.year - 1911
-    month = str(dt.month)
-    day = str(dt.day)
-
-    debug = []
-    raw_rows = []
-    seen_rows = set()
-
-    def add_row(source_keyword, row):
-        sig = (
-            compact_text(row.get("text", "")),
-            tuple(row.get("attrs", [])),
-        )
-        if sig in seen_rows:
-            return
-        seen_rows.add(sig)
-        raw_rows.append((source_keyword, row))
-
-    # ---------- A. 原本 broad scan ----------
-    broad_payloads = [
-        {
-            "firstin": "1",
-            "step": "1",
-            "off": "1",
-            "TYPEK": "all",
-            "year": str(roc_year),
-            "month": month,
-            "b_date": day,
-            "e_date": day,
-            "keyword4": "",
-            "queryName": "co_id",
-            "co_id": "",
-        },
-        {
-            "firstin": "1",
-            "step": "1",
-            "TYPEK": "all",
-            "year": str(roc_year),
-            "month": month,
-            "b_date": day,
-            "e_date": day,
-            "keyWord": "",
-            "Condition2": "",
-            "keyWord2": "",
-        },
-    ]
-
-    broad_ok = False
-    candidate_tickers = set()
-
-    for base in reversed(MOPS_BASES):
-        for idx, payload in enumerate(broad_payloads, 1):
-            try:
-                html_text = fetch_mops(base, payload)
-                rows = parse_rows(html_text)
-
-                candidates = [
-                    row
-                    for row in rows
-                    if subject_is_candidate(
-                        row.get("text", "")
-                    )
-                ]
-
-                debug.append({
-                    "mode": "daily_broad",
-                    "base": base,
-                    "payload": idx,
-                    "rows": len(rows),
-                    "hits": len(candidates),
-                })
-
-                if rows:
-                    for row in candidates:
-                        add_row("daily_broad", row)
-
-                        m = re.search(
-                            r"(?<!\d)(\d{4})(?!\d)",
-                            row.get("text", ""),
-                        )
-
-                        if (
-                            m
-                            and ordinary_ticker(
-                                m.group(1)
-                            )
-                        ):
-                            candidate_tickers.add(
-                                m.group(1)
-                            )
-
-                    broad_ok = True
-                    break
-
-            except Exception as exc:
-                debug.append({
-                    "mode": "daily_broad",
-                    "base": base,
-                    "payload": idx,
-                    "error": repr(exc),
-                })
-
-        if broad_ok:
-            break
-
-    # ---------- B. 主動自行結算 keyword 補抓 ----------
-    direct_keywords = (
-        "自行結算",
-        "自行結算損益",
-    )
-
-    for keyword in direct_keywords:
-        got_keyword = False
-
+    def scan(day, mode="daily_broad", keyword="", ticker=""):
+        # A table header, a stale default page or a blocked page is NOT a
+        # successful empty day. Only rows dated for this exact query count.
+        payloads = query_payloads(day, keyword)
+        if ticker:
+            payloads = [dict(payloads[0], co_id=ticker)]
+        elif day != today or keyword:
+            payloads = payloads[:1]
         for base in reversed(MOPS_BASES):
-            for payload in query_payloads(
-                today,
-                keyword,
-            ):
+            for idx, payload in enumerate(payloads, 1):
+                if time.monotonic() >= scan_deadline:
+                    return False
+                audit = {"mode": mode, "date": day, "base": base, "payload": idx,
+                         "keyword": keyword, "ticker": ticker}
+                debug.append(audit)
                 try:
-                    html_text = fetch_mops(
-                        base,
-                        payload,
-                    )
-
-                    rows = parse_rows(html_text)
-
-                    hits = [
-                        row
-                        for row in rows
-                        if direct_self_report_subject(
-                            row.get("text", "")
-                        )
-                    ]
-
-                    debug.append({
-                        "mode": "direct_self_report_keyword",
-                        "base": base,
-                        "keyword": keyword,
-                        "rows": len(rows),
-                        "hits": len(hits),
-                    })
-
-                    if hits:
-                        for row in hits:
-                            add_row(
-                                keyword,
-                                row,
-                            )
-
-                            m = re.search(
-                                r"(?<!\d)(\d{4})(?!\d)",
-                                row.get("text", ""),
-                            )
-
-                            if (
-                                m
-                                and ordinary_ticker(
-                                    m.group(1)
-                                )
-                            ):
-                                candidate_tickers.add(
-                                    m.group(1)
-                                )
-
-                        got_keyword = True
-                        break
-
+                    rows = parse_rows(fetch_mops(base, payload, timeout=(4, 9)))
                 except Exception as exc:
-                    debug.append({
-                        "mode": "direct_self_report_keyword",
-                        "base": base,
-                        "keyword": keyword,
-                        "error": repr(exc),
-                    })
-
-            if got_keyword:
-                break
-
-    # ---------- C. 原本官方重大訊息 rescue pool ----------
-    rescue_tickers = set()
-    rescue_source_debug = []
-
-    for market, url in (
-        ("twse", TWSE_NEWS),
-        ("tpex", TPEX_NEWS),
-    ):
-        try:
-            rows = get_json(
-                url,
-                timeout=30,
-                tries=3,
-            )
-
-            if isinstance(rows, dict):
-                rows = (
-                    rows.get("data")
-                    or rows.get("records")
-                    or rows.get("result")
-                    or []
-                )
-
-            if not isinstance(rows, list):
-                rows = []
-
-            market_tickers = set()
-
-            for row in rows:
-                if not isinstance(row, dict):
+                    audit["error"] = repr(exc)
                     continue
+                count = hits = 0
+                for row in rows:
+                    text = row.get("text", "")
+                    meta = _mops_header(text)
+                    if not meta:
+                        if discovery_candidate(text):
+                            rejected.append({"reason": "invalid_header", "date": day,
+                                             "text": text[:240]})
+                        continue
+                    if meta["publish_date"] != day or (ticker and meta["ticker"] != ticker):
+                        continue
+                    count += 1
+                    title = meta["subject"]
+                    if not discovery_candidate(title):
+                        continue
+                    hits += 1
+                    key = identity(meta)
+                    old = saved.get(key, {})
+                    # Revisit failed details. Never let a second filing for
+                    # the same ticker hide a different publication time.
+                    if day != today and old and (
+                            not attention_disclosure(title)
+                            or (old.get("detail") and old.get("monthly_eps") is not None)):
+                        continue
+                    if key not in pending or not pending[key][1].get("attrs"):
+                        pending[key] = (mode, row, meta)
+                audit.update(rows=len(rows), dated_rows=count, hits=hits)
+                if count:
+                    return True
+        return False
 
-                ticker = str(
-                    p(
-                        row,
-                        [
-                            "公司代號",
-                            "證券代號",
-                            "股票代號",
-                            "代號",
-                        ],
-                        "",
-                    )
-                ).strip()
+    if scan(today):
+        observed.add(today)
+    else:
+        for keyword in ("注意交易", "自行結算", "交易資訊標準", "異常"):
+            scan(today, "keyword_fallback", keyword=keyword)
 
-                if ordinary_ticker(ticker):
-                    market_tickers.add(ticker)
+    # Target only missing or incomplete official feed notices. Querying
+    # every issuer in the feeds scales with unrelated market activity.
+    rescue = set()
+    for feed in feeds:
+        for item in feed.get("items", []):
+            key, day = identity(item), item["publish_date"]
+            if day > today or key in pending or not attention_disclosure(
+                    item["subject"], item.get("detail", "")):
+                continue
+            if saved.get(key, {}).get("monthly_eps") is None:
+                rescue.add((day, item["ticker"]))
+    if today not in observed and time.monotonic() < scan_deadline:
+        # Exchange lists are lookup hints, never treated as actual filings.
+        tickers, status = fetch_twse_attention_tickers(today)
+        debug.append({"mode": "twse_attention_rescue", **status})
+        rescue.update((today, ticker) for ticker in tickers)
 
-            rescue_tickers.update(
-                market_tickers
-            )
+    for day, ticker in sorted(rescue, reverse=True):
+        if time.monotonic() >= scan_deadline:
+            break
+        scan(day, "company_rescue", ticker=ticker)
 
-            rescue_source_debug.append({
-                "market": market,
-                "rows": len(rows),
-                "ticker_pool": len(market_tickers),
-            })
+    # Query weekdays first but include weekends. A failed historical
+    # request cannot consume the dedicated detail-fetch budget.
+    history_dates = sorted(dates[1:], key=lambda d: datetime.fromisoformat(d).weekday() >= 5)
+    for day in history_dates:
+        if time.monotonic() >= scan_deadline:
+            if len(dates) == 5 and day == dates[-1]:
+                cursor = day
+            break
+        if scan(day):
+            observed.add(day)
 
+    # Prioritize new attention filings over retries and voluntary reports.
+    # Persist a placeholder if the time budget expires; later runs retry it.
+    def priority(pair):
+        key, (_, _, meta) = pair
+        return (attention_disclosure(meta["subject"]), meta["publish_date"] == today,
+                key not in saved, saved.get(key, {}).get("monthly_eps") is None,
+                meta["publish_date"], meta["publish_time"])
+
+    scan_exhausted = time.monotonic() >= scan_deadline
+    detail_deadline = time.monotonic() + 90
+    for key, (mode, row, meta) in sorted(pending.items(), key=priority, reverse=True):
+        try:
+            item = parse_candidate_row(row, mode, fetch=time.monotonic() < detail_deadline)
         except Exception as exc:
-            rescue_source_debug.append({
-                "market": market,
-                "error": repr(exc),
-            })
-
-    debug.append({
-        "mode": "openapi_rescue_pool",
-        "sources": rescue_source_debug,
-        "tickers": len(rescue_tickers),
-    })
-
-    # ---------- D. Company-specific rescue ----------
-    #
-    # 只有已經成功辨識為候選公告的 ticker 才排除 rescue
-    # 避免公司雖出現在 broad list，
-    # 但自行結算公告沒命中時完全漏抓
-    targets = sorted(
-        rescue_tickers
-        - candidate_tickers
-    )
-
-    rescued_tickers = []
-
-    for ticker in targets:
-        rows, status = fetch_mops_company_today(
-            ticker,
-            today,
-        )
-
-        debug.append({
-            "mode": "company_rescue",
-            **status,
-        })
-
-        if rows:
-            rescued_tickers.append(ticker)
-
-        for row in rows:
-            add_row(
-                "daily_broad",
-                row,
-            )
-
-    debug.append({
-        "mode": "company_rescue_summary",
-        "targets": len(targets),
-        "rescued": len(rescued_tickers),
-        "rescued_tickers": rescued_tickers,
-    })
-
-    # ---------- E. 原本 keyword fallback ----------
-    if not broad_ok and not raw_rows:
-        debug.append({
-            "mode": "fallback",
-            "reason": "daily_broad_returned_no_rows",
-        })
-
-        for keyword in SEARCH_KEYWORDS:
-            got_keyword = False
-
-            for base in reversed(MOPS_BASES):
-                for payload in query_payloads(
-                    today,
-                    keyword,
-                ):
-                    try:
-                        html_text = fetch_mops(
-                            base,
-                            payload,
-                        )
-
-                        rows = parse_rows(html_text)
-
-                        wanted = compact_text(keyword)
-
-                        hits = [
-                            row
-                            for row in rows
-                            if wanted
-                            in compact_text(
-                                row.get(
-                                    "text",
-                                    "",
-                                )
-                            )
-                        ]
-
-                        debug.append({
-                            "mode": "keyword_fallback",
-                            "base": base,
-                            "keyword": keyword,
-                            "rows": len(rows),
-                            "hits": len(hits),
-                        })
-
-                        if hits:
-                            for row in hits:
-                                add_row(
-                                    keyword,
-                                    row,
-                                )
-
-                            got_keyword = True
-                            break
-
-                    except Exception as exc:
-                        debug.append({
-                            "mode": "keyword_fallback",
-                            "base": base,
-                            "keyword": keyword,
-                            "error": repr(exc),
-                        })
-
-                if got_keyword:
-                    break
-
-    items = {}
-    rejected = []
-
-    for source_keyword, row in raw_rows:
-        item = parse_candidate_row(
-            row,
-            source_keyword,
-        )
-
-        if not item:
-            rejected.append({
-                "keyword": source_keyword,
-                "reason": "candidate_row_rejected",
-                "text": row.get(
-                    "text",
-                    "",
-                )[:500],
-            })
+            rejected.append({"reason": repr(exc), "id": key})
             continue
+        if item is not None:
+            items[key] = item
 
-        key = identity(item)
-
-        items[key] = (
-            merge_item(
-                items[key],
-                item,
-            )
-            if key in items
-            else item
-        )
-
-    return {
-        "ok": broad_ok or bool(raw_rows),
-        "rows": len(raw_rows),
-        "items": list(items.values()),
-        "debug": debug,
-        "rejected": rejected,
-        "error": (
-            ""
-            if broad_ok or raw_rows
-            else "mops_daily_scan_no_rows"
-        ),
-    }
+    missing = [day for day in dates if day not in observed]
+    incomplete = [key for key, item in items.items()
+                  if item.get("source_error") and item["match_reason"] == "attention_trading"]
+    debug.append({"mode": "backscan", "dates": dates, "next_date": cursor,
+                  "unverified_dates": missing, "incomplete_details": incomplete,
+                  "scan_budget_exhausted": scan_exhausted,
+                  "detail_budget_exhausted": time.monotonic() >= detail_deadline})
+    return {"ok": today in observed, "rows": len(pending), "items": list(items.values()),
+            "debug": debug, "rejected": rejected,
+            "error": "" if today in observed else "mops_daily_scan_unverified"}
 
 
 def row_all_text(row):
@@ -2189,144 +1862,60 @@ def row_all_text(row):
 
 
 def fetch_openapi(market, url):
+    """TWSE uses Chinese columns. TPEx mixes English and Chinese columns."""
+    result = {"market": market, "ok": False, "rows": [], "items": [], "error": ""}
     try:
-        rows = get_json(
-            url,
-            timeout=45,
-            tries=5,
-        )
-
+        rows = get_json(url, timeout=(4, 12), tries=2)
     except Exception as exc:
-        return {
-            "market": market,
-            "ok": False,
-            "rows": [],
-            "items": [],
-            "error": repr(exc),
-        }
+        result["error"] = repr(exc)
+        return result
 
     if isinstance(rows, dict):
-        rows = (
-            rows.get("data")
-            or rows.get("records")
-            or rows.get("result")
-            or []
-        )
-
+        rows = next((rows[k] for k in ("data", "records", "result")
+                     if isinstance(rows.get(k), list)), None)
     if not isinstance(rows, list):
-        return {
-            "market": market,
-            "ok": False,
-            "rows": [],
-            "items": [],
-            "error": "response_is_not_list",
-        }
+        result["error"] = "response_is_not_list"
+        return result
 
-    items = []
-
+    result["rows"] = rows
+    malformed = 0
     for row in rows:
-        ticker = str(
-            p(
-                row,
-                [
-                    "公司代號",
-                    "證券代號",
-                    "股票代號",
-                    "代號",
-                ],
-                "",
-            )
-        ).strip()
-
-        if not ordinary_ticker(ticker):
+        if not isinstance(row, dict):
+            malformed += 1
             continue
-
-        subject = norm_text(
-            p(
-                row,
-                [
-                    "主旨",
-                    "主旨 ",
-                    "Subject",
-                ],
-                "",
-            )
-        )
-
-        if not subject_is_candidate(subject):
+        ticker = str(p(row, ["公司代號", "證券代號", "股票代號", "代號",
+                             "SecuritiesCompanyCode", "CompanyCode", "Code"])).strip()
+        subject = norm_text(p(row, ["主旨", "主旨 ", "Subject"]))
+        # Date / 出表日期 is the snapshot date, often the day AFTER release.
+        day = roc_to_iso(p(row, ["發言日期", "公告日期", "SpokeDate", "PublishDate"]))
+        clock = clean_time(p(row, ["發言時間", "公告時間", "SpokeTime", "PublishTime"]))
+        if not ticker or not subject or not day or not clock:
+            malformed += 1
             continue
-
-        publish_date = roc_to_iso(
-            p(
-                row,
-                [
-                    "發言日期",
-                    "公告日期",
-                    "出表日期",
-                ],
-                "",
-            )
-        )
-
-        if (
-            not publish_date
-            or publish_date < MONITOR_START_DATE
-        ):
+        try:
+            datetime.strptime(day + " " + clock, "%Y-%m-%d %H:%M:%S")
+        except ValueError:
+            malformed += 1
             continue
-
-        publish_time = clean_time(
-            p(
-                row,
-                [
-                    "發言時間",
-                    "公告時間",
-                ],
-                "",
-            )
-        )
-
-        full_text = "\n".join([
-            subject,
-            row_all_text(row),
-        ])
-
-        items.append({
-            "market": market,
-            "ticker": ticker,
-            "name": clean_name(
-                p(
-                    row,
-                    [
-                        "公司名稱",
-                        "證券名稱",
-                        "名稱",
-                    ],
-                    "",
-                )
-            ),
-            "publish_date": publish_date,
-            "publish_time": publish_time,
-            "subject": subject,
-            "detail": full_text,
-            "source": f"{market}_openapi",
-            "source_url": "",
+        if not ordinary_ticker(ticker) or day < MONITOR_START_DATE:
+            continue
+        detail = row_all_text(row)
+        if not discovery_candidate(subject, detail):
+            continue
+        result["items"].append({
+            "market": market, "ticker": ticker,
+            "name": clean_name(p(row, ["公司名稱", "證券名稱", "名稱", "CompanyName"])),
+            "publish_date": day, "publish_time": clock, "subject": subject,
+            "detail": detail, "source": f"{market}_openapi", "source_url": url,
             "source_error": "",
-            "match_reason": (
-                "attention_trading"
-                if "注意交易"
-                in compact_text(subject)
-                else "direct_self_report"
-            ),
-            **extract_metrics(full_text),
+            "match_reason": ("attention_trading" if attention_disclosure(subject, detail)
+                             else "direct_self_report"),
+            **extract_metrics("\n".join((subject, detail))),
         })
-
-    return {
-        "market": market,
-        "ok": True,
-        "rows": rows,
-        "items": items,
-        "error": "",
-    }
+    result["ok"] = not malformed
+    if malformed:
+        result["error"] = f"invalid_announcement_rows:{malformed}"
+    return result
 
 
 def identity(item):
@@ -2348,6 +1937,15 @@ def canonical_sent_id(value):
 
 
 def merge_item(old, new):
+    # Keep the complete source together with its metrics and fingerprint.
+    # Never graft numbers from another feed onto the cached text.
+    if old and any(x.get('match_reason') == 'attention_trading' for x in (old, new)):
+        def quality(row):
+            return (bool(row.get('detail')), row.get('monthly_eps') is not None,
+                    row.get('source') == 'mops_ajax', row.get('quarter_eps') is not None)
+        winner = new if quality(new) >= quality(old) else old
+        return dict(winner, market=winner.get('market') or old.get('market') or new.get('market',''))
+
     out = dict(old)
 
     for key, value in new.items():
@@ -2422,7 +2020,7 @@ def delivery_keys(item):
     # Same month and same monthly EPS remain one notification even if another
     # official source uses a different publication time or later fills Q EPS.
     period = str(item.get("monthly_period") or "").strip()
-    if re.fullmatch(r"20\d{2}-\d{2}", period):
+    if not is_correction(item) and re.fullmatch(r"20\d{2}-\d{2}", period):
         try:
             value = Decimal(str(item.get("monthly_eps")))
             if value.is_finite():
@@ -2558,6 +2156,8 @@ def commit_generated_data():
              "financial_backups.json", "financial_issuer_sites.json"]
     if os.getenv("OPM_BACKFILL_ONLY", "").lower() == "true":
         paths = ["quarterly_opm.json"]
+    if os.getenv("SELF_REPORT_DATA_ONLY", "").lower() == "true":
+        paths = ["self_reports.json", "self_reports_history.json", "self_reports_sent.json"]
     files = {"data/"+name:(ROOT/"data"/name).read_text(encoding="utf-8") for name in paths if (ROOT/"data"/name).exists()}
     if not files:
         return
@@ -2565,6 +2165,15 @@ def commit_generated_data():
         delivery_git(["fetch", "--quiet", "origin", "main"])
         base = delivery_git(["rev-parse", "FETCH_HEAD"]).stdout.strip()
         merged = dict(files)
+        hp, sp = "data/self_reports_history.json", "data/self_reports.json"
+        if hp in merged and sp in merged:
+            remote = delivery_json_at(base, hp)
+            local = json.loads(merged[hp])
+            if (remote.get("updated_at", "") > local.get("updated_at", "")
+                    or (remote.get("updated_at") == local.get("updated_at")
+                        and remote.get("version", "") > local.get("version", ""))):
+                merged.pop(hp)
+                merged.pop(sp)
         # Never discard sent IDs another publisher has already committed.
         for path in ("data/self_reports_sent.json", "data/quarterly_earnings_sent.json"):
             if path not in merged: continue
@@ -2641,6 +2250,12 @@ def send_telegram(
         return False
 
 
+def eps_amount(value):
+    from decimal import Decimal
+    raw = format(Decimal(str(value)), 'f')
+    return raw if len(raw.partition('.')[2]) > 2 else f'{value:.2f}'
+
+
 def eps_line(item, kind):
     period = item.get(
         kind + "_period"
@@ -2651,13 +2266,13 @@ def eps_line(item, kind):
         + (
             " 單月 EPS"
             if kind == "monthly"
-            else " 上一季 EPS"
+            else " 單季 EPS"
         )
         if period
         else (
             "單月 EPS"
             if kind == "monthly"
-            else "上一季 EPS"
+            else "單季 EPS"
         )
     )
 
@@ -2670,7 +2285,7 @@ def eps_line(item, kind):
     )
 
     value_text = (
-        f"{value:.2f} 元"
+        f"{eps_amount(value)} 元"
         if value is not None
         else "未取得"
     )
@@ -2839,7 +2454,10 @@ def enrich_direct_self_report_quarter_eps(items):
 def notify_self_report_batch(fresh, saved, all_candidates, telegram_sent, today):
     """One notification per update, preserving the existing durable reservations."""
     candidates = {}
+    visible = {identity(row) for row in list_visible_self_reports(all_candidates)}
     for item in fresh:
+        if identity(item) not in visible:
+            continue
         full_item = saved.get(identity(item), item)
         base_key = identity(full_item)
         if (not attention_report_for_site(full_item) or not valid_eps_item(full_item)
@@ -2877,6 +2495,8 @@ def push_text(item):
         ),
     ]
 
+    if is_correction(item):
+        lines[0] += "（更正）"
     if item.get("cumulative_self_report"):
         lines.append(f"{item.get('quarter_period')} 單季 EPS：{item['quarter_eps']:.2f} 元（累計自結換算）")
     elif item.get("match_reason") == "direct_self_report":
@@ -2933,6 +2553,8 @@ def push_text(item):
             )
         )
 
+        if item.get("previous_month_eps") is not None:
+            lines.append(f"{item['previous_month_period']} 前月 EPS：{eps_amount(item['previous_month_eps'])} 元")
         if item.get("quarter_eps") is not None:
             lines.append(
                 eps_line(
@@ -2953,7 +2575,7 @@ def valid_eps_item(item):
         item.get("match_reason")
         == "attention_trading"
     ):
-        return item.get("monthly_eps") is not None
+        return item.get("monthly_eps") is not None and bool(item.get("monthly_period"))
 
     # 公司主動公布自行結算損益：
     # 只要有明確單月 EPS 即可
@@ -2963,7 +2585,7 @@ def valid_eps_item(item):
     ):
         return (
             item.get("monthly_eps") is not None
-            or (item.get("cumulative_self_report") is True and item.get("quarter_eps") is not None)
+            or (item.get("eps_parse_status") == "direct_quarter" and item.get("quarter_eps") is not None)
         )
 
     return (
@@ -2980,34 +2602,17 @@ def attention_report_for_site(item):
     Keep unrelated voluntary monthly self-report filings in history and
     diagnostics for other consumers; never promote them to prediction cards.
     """
-    subject = compact_text(item.get('subject', ''))
-    attention_subject = re.search(
-        r'注意交易|注意股|達公[布佈]注意|(?:多次)?達公[布佈]交易資訊標準|公[布佈]交易資訊標準',
-        subject,
-    )
-    return bool(
-        attention_subject
-        and item.get('match_reason') == 'attention_trading'
-        and (valid_eps_item(item) or visible_unparsed_self_report(item))
-    )
+    return bool(item.get('match_reason') == 'attention_trading'
+                and item.get('source') != 'news_backup'
+                and (valid_eps_item(item) or visible_unparsed_self_report(item)))
 
 
 def visible_unparsed_self_report(item):
-    """Website-only: show official self-report notices with unreadable EPS.
-
-    Explicit financial information must be present in fetched MOPS detail.
-    Do not turn unrelated attention-trading notices into self-report cards.
-    Telegram delivery still uses valid_eps_item, unchanged.
-    """
-    detail = item.get('detail') or ''
-    return bool(
-        not valid_eps_item(item)
-        and item.get('source') == 'mops_ajax'
-        and item.get('match_reason') == 'attention_trading'
-        and item.get('publish_date')
-        and re.search(r'財務業務資訊|財務資訊|自結損益', detail)
-        and re.search(EPS_WORD, detail, re.I)
-    )
+    """Keep unresolved monthly tables visible but never broadcast guessed EPS."""
+    detail = normalize_for_parse(item.get('detail') or '')
+    return bool(item.get('publish_date')
+                and re.search(attention_eps.MONTH, detail)
+                and re.search(r'財務(?:業務)?資訊|營業收入|自結損益', detail))
 
 
 def diagnostic_entry(item):
@@ -3024,6 +2629,7 @@ def diagnostic_entry(item):
         ),
         "subject": item.get("subject", ""),
         "source": item.get("source", ""),
+        "match_reason": item.get("match_reason", ""),
         "source_error": item.get(
             "source_error",
             "",
@@ -3068,11 +2674,19 @@ def reparse_official_self_reports_incrementally(items):
             counters['cached'] += 1
             continue
 
-        parsed = extract_metrics(parse_text)
+        attention = attention_disclosure(item.get('subject'), item.get('detail'))
+        item['match_reason'] = 'attention_trading' if attention else 'direct_self_report'
+        parsed = (attention_metrics(parse_text, item.get('publish_date'))
+                  if attention else extract_metrics(parse_text))
+        if attention:
+            for field in ('cumulative_self_report','cumulative_eps_pending','cumulative_period_pending'):
+                item.pop(field, None)
+            if parsed.get('monthly_eps') is not None:
+                item['source_error'] = ''
         counters['reparsed'] += 1
         old_score = int(item.get('monthly_eps') is not None) + int(item.get('quarter_eps') is not None)
         new_score = int(parsed.get('monthly_eps') is not None) + int(parsed.get('quarter_eps') is not None)
-        if new_score >= old_score:
+        if attention or new_score >= old_score:
             changed = any(item.get(key) != value for key, value in parsed.items())
             item.update(parsed)
             counters['updated'] += int(changed)
@@ -3083,32 +2697,49 @@ def reparse_official_self_reports_incrementally(items):
     return counters
 
 
+def is_correction(item):
+    return bool(re.search(r'更正|更新|修正', compact_text(item.get('subject'))))
+
+
 def list_visible_self_reports(all_candidates):
-    """Only display the latest explicit same-day correction; keep both in history."""
-    display_items = [
-        item
-        for item in all_candidates
-        if attention_report_for_site(item)
-    ]
-    # A same-day MOPS correction supersedes the original *on the website*.
-    # Keep both official notices in history and in the delivery ledger.
-    # The period keys prevent suppressing a separate valid company filing.
-    correction_keys = {
-        (str(x.get('ticker')), str(x.get('publish_date')),
-         str(x.get('monthly_period')), str(x.get('quarter_period')))
-        for x in display_items
-        if x.get('source') == 'mops_ajax'
-        and re.search(r'更正公告|更正.*(?:財務業務|交易資訊)', str(x.get('subject') or ''))
-    }
-    display_items = [
-        x for x in display_items
-        if (x.get('source') != 'mops_ajax'
-            or re.search(r'更正公告|更正.*(?:財務業務|交易資訊)', str(x.get('subject') or ''))
-            or (str(x.get('ticker')), str(x.get('publish_date')),
-                str(x.get('monthly_period')), str(x.get('quarter_period')))
-               not in correction_keys)
-    ]
-    return display_items
+    """Keep all versions in history. Suppress earlier same-day originals only."""
+    selected = []
+    by_period = {}
+    for row in all_candidates:
+        for key in ('previous_month_eps', 'previous_month_period', 'previous_month_source_url'):
+            row.pop(key, None)
+    for row in sorted(filter(attention_report_for_site, all_candidates),
+                      key=lambda x: (x['publish_date'], x.get('publish_time',''), x['ticker'])):
+        if is_correction(row):
+            earlier = [old for old in selected if old['ticker'] == row['ticker']
+                       and old['publish_date'] == row['publish_date']]
+            matches = [old for old in earlier if old.get('monthly_period') == row.get('monthly_period')]
+            if not matches and len(earlier) == 1 and earlier[0].get('monthly_eps') == row.get('monthly_eps'):
+                # Correction of the period labels themselves.
+                matches = earlier
+            for old in matches:
+                selected.remove(old)
+        selected.append(row)
+    # Use only a previously published, adjacent calendar month for this issuer.
+    # A missing month, last year's comparison and voluntary YTD are never substitutes.
+    for row in selected:
+        period = row.get('monthly_period')
+        if not period or row.get('monthly_eps') is None:
+            continue
+        year, month = map(int, period.split('-'))
+        prior = f'{year-1}-12' if month == 1 else f'{year}-{month-1:02d}'
+        prev = by_period.get((row['ticker'], prior))
+        if prev:
+            row.update(previous_month_period=prior, previous_month_eps=prev['monthly_eps'],
+                       previous_month_source_url=prev.get('source_url',''))
+        by_period[row['ticker'], period] = row
+    return selected[::-1]
+
+
+def attention_diagnostics(items):
+    pending = [diagnostic_entry(x) for x in items if x.get('match_reason') == 'attention_trading'
+               and (x.get('monthly_eps') is None or x.get('quarter_eps') is None)]
+    return {'attention_pending': pending, 'attention_pending_count': len(pending)}
 
 
 def main():
@@ -3148,9 +2779,24 @@ def main():
             identity(item)
         ] = item
 
+    openapi_started = time.perf_counter()
+    twse_result = fetch_openapi(
+        "twse",
+        TWSE_NEWS,
+    )
+
+    tpex_result = fetch_openapi(
+        "tpex",
+        TPEX_NEWS,
+    )
+    print(
+        "TIMING official_openapi",
+        f"{time.perf_counter() - openapi_started:.2f}s",
+    )
+
     mops_started = time.perf_counter()
     try:
-        mops = fetch_mops_search()
+        mops = fetch_mops_search(saved, (twse_result, tpex_result))
 
         print(
             "MOPS AJAX",
@@ -3183,21 +2829,6 @@ def main():
     print(
         "TIMING mops_search",
         f"{time.perf_counter() - mops_started:.2f}s",
-    )
-
-    openapi_started = time.perf_counter()
-    twse_result = fetch_openapi(
-        "twse",
-        TWSE_NEWS,
-    )
-
-    tpex_result = fetch_openapi(
-        "tpex",
-        TPEX_NEWS,
-    )
-    print(
-        "TIMING official_openapi",
-        f"{time.perf_counter() - openapi_started:.2f}s",
     )
 
     fresh_map = {}
@@ -3291,12 +2922,8 @@ def main():
         for item in all_candidates
         if (
             not valid_eps_item(item)
-            and subject_is_candidate(
-                item.get(
-                    "subject",
-                    "",
-                )
-            )
+            and (item.get('match_reason') == 'attention_trading'
+                 or subject_is_candidate(item.get("subject", "")))
         )
     ]
 
@@ -3346,7 +2973,7 @@ def main():
             "candidate_count":
                 len(all_candidates),
             "parsed_count":
-                len(display_items),
+                sum(valid_eps_item(x) for x in display_items),
             "parse_failed_count":
                 len(parse_failed),
             "parse_failed":
@@ -3384,17 +3011,15 @@ def main():
                 VERSION,
             "source_mode":
                 (
-                    "MOPS daily broad primary "
-                    "+ direct self-report keyword "
-                    "+ official feed ticker "
-                    "company-rescue additive fallback; "
-                    "Telegram only"
+                    "MOPS daily and rolling backscan + TWSE/TPEx announcement feeds "
+                    "+ company rescue; attention disclosures only"
                 ),
             "diagnostics": {
+                **attention_diagnostics(all_candidates),
                 "candidate_count":
                     len(all_candidates),
                 "parsed_count":
-                    len(display_items),
+                    sum(valid_eps_item(x) for x in display_items),
                 "parse_failed_count":
                     len(parse_failed),
                 "parse_failed":
@@ -3498,7 +3123,7 @@ def main():
         "candidates",
         len(all_candidates),
         "parsed",
-        len(display_items),
+        sum(valid_eps_item(x) for x in display_items),
         "parse_failed",
         len(parse_failed),
         "fresh",
@@ -3514,8 +3139,3 @@ if __name__ == "__main__":
         commit_generated_data()
     else:
         main()
-
-
-
-
-

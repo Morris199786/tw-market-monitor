@@ -699,55 +699,79 @@ async function buildMarketPulse(force = false) {
    自結頁
 ------------------------------------------------- */
 
+function selfReportEscape(value) {
+  return String(value ?? "").replace(/[&<>"']/g, c =>
+    ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function selfReportPeriod(row, kind) {
+  const period = String(row[kind + "_period"] || "");
+  const published = normalizeSelfReportDate(row.publish_date);
+  const month = /^20\d{2}-(?:0[1-9]|1[0-2])$/;
+  const closed = p => {
+    const [year, number] = p.split("-").map(Number);
+    return new Date(Date.UTC(year, number, 0)).toISOString().slice(0, 10) <= published;
+  };
+  if (kind === "quarter") {
+    if (!/^20\d{2}-Q[1-4]$/.test(period)) return "";
+    const end = period.slice(0, 5) + String(Number(period[6]) * 3).padStart(2, "0");
+    return closed(end) ? period : "";
+  }
+  if (!month.test(period) || !closed(period)) return "";
+  if (kind === "previous_month") {
+    const latest = selfReportPeriod(row, "monthly");
+    const index = p => Number(p.slice(0, 4)) * 12 + Number(p.slice(5));
+    if (!latest || index(latest) - index(period) !== 1) return "";
+  }
+  return period;
+}
+
+// 搜尋仍顯示每家公司最近有公告的季度，保留尚未確認月份的公告。
+function selfReportSearchRows(rows, query, selected) {
+  const normalize = s => String(s || "").replace(/\s+/g, "").toLowerCase();
+  const matches = rows.filter(x =>
+    (!selected || normalizeSelfReportDate(x.publish_date) === selected) &&
+    (normalize(x.ticker).includes(query) || normalize(x.name).includes(query)));
+  const latest = new Map(), used = new Set();
+  const period = x => selfReportPeriod(x, "monthly");
+  const stamp = x => String(x.publish_date || "") + (x.publish_time || "");
+  matches.sort((a, b) => period(b).localeCompare(period(a)) || stamp(b).localeCompare(stamp(a)));
+  return matches.filter(x => {
+    const month = period(x);
+    if (!month) return true;
+    const quarter = month.slice(0, 4) + "-Q" + Math.ceil(Number(month.slice(5)) / 3);
+    const key = x.ticker + "|" + month;
+    if (!latest.has(x.ticker)) latest.set(x.ticker, quarter);
+    if (used.has(key) || (!selected && latest.get(x.ticker) !== quarter)) return false;
+    used.add(key);
+    return true;
+  });
+}
+
 function selfEpsMetric(x, kind, label) {
-  const esc =
-    value =>
-      String(value ?? "")
-        .replace(
-          /[&<>"']/g,
-          c => ({
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#39;"
-          }[c])
-        );
-
-  const value =
-    x[kind + "_eps"];
-
-  const growth =
-    x[kind + "_eps_yoy"];
-
-  const numeric =
-    v =>
-      v !== null &&
-      v !== undefined &&
-      v !== "" &&
-      Number.isFinite(
-        Number(v)
-      );
-
-  const period =
-    x[kind + "_period"];
-
-  const yoy =
-    numeric(growth)
-      ? `${
-          Number(growth) > 0
-            ? "+"
-            : ""
-        }${Number(growth).toFixed(2)}%`
-      : (
-          x[kind + "_eps_yoy_text"] ||
-          "未取得"
-        );
-
+  const esc = selfReportEscape;
+  const numeric = v => (typeof v === "number" || (typeof v === "string" && v.trim() !== "")) &&
+    Number.isFinite(Number(v));
+  // 保留公告精度，避免將 0.002 元顯示成 0.00 元。
+  const epsText = v => {
+    const n = Number(v);
+    return (Number(n.toFixed(2)) === n ? n.toFixed(2) : String(n)) + " 元";
+  };
+  const period = selfReportPeriod(x, kind);
+  const value = x[kind + "_eps"];
+  const growth = x[kind + "_eps_yoy"];
+  const valid = !!period && numeric(value) && ["parsed", "partial"].includes(x.eps_parse_status);
+  const yoy = !valid ? "待確認" : numeric(growth)
+    ? (Number(growth) > 0 ? "+" : "") + Number(growth).toFixed(2) + "%"
+    : x[kind + "_eps_yoy_text"] || "未取得";
+  const previous = kind === "monthly" && selfReportPeriod(x, "previous_month");
+  const previousValue = previous && numeric(x.previous_month_eps) &&
+    ["parsed", "partial"].includes(x.eps_parse_status)
+    ? epsText(x.previous_month_eps) : "待確認";
   return `
     <div
       class="metric-box"
-      data-broker-kind="${esc(kind)}" data-broker-period="${esc(period || '')}" data-broker-value="${numeric(value) ? esc(value) : ''}"
+      ${valid ? `data-broker-kind="${esc(kind)}" data-broker-period="${esc(period)}" data-broker-value="${esc(value)}"` : ""}
       style="min-width:0"
     >
       <small>
@@ -766,9 +790,9 @@ function selfEpsMetric(x, kind, label) {
         "
       >
         ${
-          numeric(value)
-            ? Number(value).toFixed(2) + " 元"
-            : "未取得"
+          valid
+            ? epsText(value)
+            : "待確認"
         }
       </strong>
 
@@ -786,6 +810,7 @@ function selfEpsMetric(x, kind, label) {
           ${esc(yoy)}
         </b>
       </small>
+      ${previous ? `<small style="display:block;margin-top:8px">前月 EPS（${esc(previous)}）<br><b>${esc(previousValue)}</b></small>` : ""}
     </div>
   `;
 }
@@ -848,17 +873,17 @@ async function selfReports(force = false) {
     return;
   }
 
-  const {twse, tpex} = d.source_status || {};
-  const sourceIssue = stale || !twse?.ok || !tpex?.ok || !d.updated_at;
+  const {mops, twse, tpex} = d.source_status || {};
+  const sourceIssue = stale || !mops?.ok || !twse?.ok || !tpex?.ok || !d.updated_at;
   if (status) {
     const state = record => record?.ok ? '正常' : record?.ok === false ? '來源異常' : '狀態未提供';
     status.classList.toggle('self-source-issue', !!sourceIssue);
     status.innerHTML = '<span>' +
       (stale ? '更新失敗，顯示上次資料' : !d.updated_at ? '尚無更新紀錄' : '僅推播新公告') +
-      '</span><span>上市' + state(twse) + ' · 上櫃' + state(tpex) + '</span>';
+      '</span><span>公開資訊觀測站' + state(mops) + ' · 上市' + state(twse) + ' · 上櫃' + state(tpex) + '</span>';
   }
 
-  const allItems = d.items;
+  const allItems = d.items.filter(x => x?.match_reason === 'attention_trading');
 
   /*
    * 所有有資料的公告日期
@@ -952,35 +977,9 @@ async function selfReports(force = false) {
       selfReportSearch
     );
 
-  /*
-   * 第二層：
-   * 再在所選日期裡搜尋股票
-   */
-  const arr =
-    !keyword
-      ? dateItems
-      : dateItems.filter(
-          x => {
-            const ticker =
-              normalizeSearch(
-                x.ticker
-              );
-
-            const name =
-              normalizeSearch(
-                x.name
-              );
-
-            return (
-              ticker.includes(
-                keyword
-              ) ||
-              name.includes(
-                keyword
-              )
-            );
-          }
-        );
+  // 未手動選擇日期時，搜尋跨公告日；選定日期後只看該日。
+  const selected = window.__twSelfChosenDate || "";
+  const arr = keyword ? selfReportSearchRows(allItems, keyword, selected) : dateItems;
 
   const input =
     $("#selfReportSearchInput");
@@ -1007,12 +1006,12 @@ async function selfReports(force = false) {
   if (resultMeta) {
     resultMeta.setAttribute('role', 'status');
     resultMeta.textContent = keyword
-      ? '正在搜尋自結資料…'
+      ? `${selected || '最近有自結的季度'} · ${arr.length} 筆`
       : dateItems.length ? '共 ' + dateItems.length + ' 筆自結公告' : '';
   }
   if (!box) return;
   if (!arr.length) {
-    const title = keyword ? '正在搜尋自結資料…'
+    const title = keyword ? (sourceIssue ? '目前查無資料，公告可能不完整' : '查無符合的自結公告')
       : sourceIssue ? '目前查無資料，公告可能不完整'
       : selfReportDate ? (selfReportDate === taiwanToday() ? '今天' : (selfReportDate + ' ')) + '尚無自結公告'
       : '目前尚無自結公告';
@@ -1028,46 +1027,13 @@ async function selfReports(force = false) {
     arr
       .map(
         x => `
-          <div
-            class="
-              card
-              data-card
-              self-report-card
-            "
-          >
-
+          <div class="card data-card self-report-card">
             <div class="card-accent"></div>
-
-            <div class="eyebrow">
-              ${
-                x.publish_date ||
-                ""
-              }
-
-              ${
-                x.publish_time ||
-                ""
-              }
-            </div>
-
+            <div class="eyebrow">${selfReportEscape(x.publish_date)} ${selfReportEscape(x.publish_time)}</div>
             <div class="titleline">
-
-              <b>
-                ${
-                  x.name ||
-                  x.ticker
-                }
-              </b>
-
-              <span>
-                ${
-                  x.ticker ||
-                  ""
-                }
-              </span>
-
+              <b>${selfReportEscape(x.name || x.ticker)}</b>
+              <span>${selfReportEscape(x.ticker)}</span>
             </div>
-
             ${epsNewsSourceNote(x)}
 
             <div
@@ -1082,7 +1048,7 @@ async function selfReports(force = false) {
                 selfEpsMetric(
                   x,
                   "monthly",
-                  "當月 EPS"
+                  "單月 EPS"
                 )
               }
 
@@ -1090,7 +1056,7 @@ async function selfReports(force = false) {
                 selfEpsMetric(
                   x,
                   "quarter",
-                  "上一季 EPS"
+                  "單季 EPS"
                 )
               }
             </div>
@@ -2627,7 +2593,6 @@ console.log(
 
 /* V10: Single owner for self-report date and EPS cards.
  * Calendar emits tw-self-date; ui_v2.js alone updates state and cards.
- * Capture prevents earnings_tracker.js from replacing the original EPS cards.
  */
 (function installSelfReportDateBridge() {
   document.addEventListener('tw-self-date', function (event) {
@@ -2643,10 +2608,7 @@ console.log(
       }
       select.value = value;
     }
-    selfReports(false).then(() => {
-      const input = document.getElementById('selfReportSearchInput');
-      if (input?.value.trim()) input.dispatchEvent(new Event('input', {bubbles:true}));
-    }).catch(console.warn);
+    selfReports(false).catch(console.warn);
   }, true);
 })();
 
