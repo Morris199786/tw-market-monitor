@@ -1,22 +1,11 @@
 {
-  "as_of_date": "2026-12-18",
-  "updated_at": "2026-12-21T07:38+08:00",
+  "as_of_date": "2026-12-21",
+  "updated_at": "2026-12-21T21:38+08:00",
   "unit": {
     "yi": "億元 (1e8 TWD)",
     "futures": "contracts"
   },
   "days": [
-    {
-      "date": "2026-11-23",
-      "maintenance_ratio": 159.42,
-      "margin_change_yi": -64.6,
-      "margin_balance_yi": 5616.2,
-      "foreign_spot_yi": -289.48,
-      "futures_net": -103432,
-      "futures_change": -5569,
-      "futures_long": 14599,
-      "futures_short": 118031
-    },
     {
       "date": "2026-11-24",
       "maintenance_ratio": 172.39,
@@ -218,44 +207,50 @@
     {
       "date": "2026-12-18",
       "maintenance_ratio": 170.9,
-      "margin_change_yi": -24.95,
-      "margin_balance_yi": 5512.2,
+      "margin_change_yi": -24.87,
+      "margin_balance_yi": 5512.3,
       "foreign_spot_yi": 207.71,
       "futures_net": -104631,
       "futures_change": -2696,
       "futures_long": 3820,
       "futures_short": 108451
+    },
+    {
+      "date": "2026-12-21",
+      "maintenance_ratio": 174.29,
+      "margin_change_yi": 42.82,
+      "margin_balance_yi": 5555.1,
+      "foreign_spot_yi": 505.59,
+      "futures_net": -107488,
+      "futures_change": -2857,
+      "futures_long": 3546,
+      "futures_short": 111034
     }
   ],
   "credit": {
-    "date": "2026-12-18",
-    "call_accounts": 113,
-    "call_amount": 0.07904,
-    "notified_call_accounts": 14,
-    "disposal_accounts": 17,
-    "disposal_amount": 0.093827,
-    "credit_accounts": 59816
+    "date": "2026-12-21",
+    "call_accounts": 102,
+    "call_amount": 0.01892,
+    "notified_call_accounts": 4,
+    "disposal_accounts": 11,
+    "disposal_amount": 0.037226,
+    "credit_accounts": 51171
   },
   "risk": {
-    "date": "2026-12-18",
+    "date": "2026-12-21",
     "level": 3,
     "name": "紅燈",
-    "score": 72.4,
-    "chg1": 10.2,
-    "chg5": -10.9,
+    "score": 60.8,
+    "chg1": -11.6,
+    "chg5": -4.6,
     "futures_ready": true,
     "tags": [
       {
-        "name": "試單機會",
-        "kind": "trial"
+        "name": "廣度改善",
+        "kind": "positive"
       }
     ],
     "history": [
-      {
-        "date": "2026-11-23",
-        "score": 85.3,
-        "level": 3
-      },
       {
         "date": "2026-11-24",
         "score": 77,
@@ -349,6 +344,11 @@
       {
         "date": "2026-12-18",
         "score": 72.4,
+        "level": 3
+      },
+      {
+        "date": "2026-12-21",
+        "score": 60.8,
         "level": 3
       }
     ]
