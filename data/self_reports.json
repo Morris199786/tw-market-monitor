@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-21T15:38+08:00",
+  "updated_at": "2026-12-21T16:05+08:00",
   "monitor_start_date": "2026-09-26",
   "filter_version": "2026-12-21-v44-attention-reconciliation",
   "source_mode": "MOPS daily and rolling backscan + TWSE/TPEx announcement feeds + company rescue; attention disclosures only",
@@ -12,9 +12,9 @@
     },
     "attention_pending": [],
     "attention_pending_count": 0,
-    "candidate_count": 560,
+    "candidate_count": 563,
     "parsed_count": 269,
-    "parse_failed_count": 256,
+    "parse_failed_count": 257,
     "parse_failed": [
       {
         "ticker": "3027",
@@ -3599,14 +3599,28 @@
         "eps_parse_reason": "eps_label_not_found",
         "monthly_eps": null,
         "quarter_eps": null
+      },
+      {
+        "ticker": "5301",
+        "name": "寶得利",
+        "publish_date": "2026-09-29",
+        "publish_time": "17:33:55",
+        "subject": "5301 寶得利 115/09/29 17:33:55 公告本公司月底自結合併財務報告之財務比率",
+        "source": "mops_ajax",
+        "match_reason": "direct_self_report",
+        "source_error": "https://mopsov.twse.com.tw:detail_validation_failed;https://mops.twse.com.tw:detail_validation_failed",
+        "eps_parse_status": "unrecognized_layout",
+        "eps_parse_reason": "eps_label_not_found",
+        "monthly_eps": null,
+        "quarter_eps": null
       }
     ]
   },
   "source_status": {
     "mops": {
       "ok": true,
-      "rows": 9,
-      "self_reports": 4,
+      "rows": 16,
+      "self_reports": 7,
       "debug": [
         {
           "mode": "daily_broad",
@@ -3615,9 +3629,9 @@
           "payload": 1,
           "keyword": "",
           "ticker": "",
-          "rows": 65,
-          "dated_rows": 64,
-          "hits": 2
+          "rows": 78,
+          "dated_rows": 77,
+          "hits": 3
         },
         {
           "mode": "daily_broad",
@@ -3654,14 +3668,14 @@
         },
         {
           "mode": "daily_broad",
-          "date": "2026-09-28",
+          "date": "2026-09-29",
           "base": "https://mopsov.twse.com.tw",
           "payload": 1,
           "keyword": "",
           "ticker": "",
-          "rows": 22,
-          "dated_rows": 21,
-          "hits": 0
+          "rows": 204,
+          "dated_rows": 200,
+          "hits": 14
         },
         {
           "mode": "daily_broad",
@@ -3692,11 +3706,11 @@
             "2026-12-20",
             "2026-12-19",
             "2026-12-18",
-            "2026-09-28",
+            "2026-09-29",
             "2026-10-19",
             "2026-11-18"
           ],
-          "next_date": "2026-09-29",
+          "next_date": "2026-09-30",
           "retry_dates": [
             "2026-10-19",
             "2026-11-18"
