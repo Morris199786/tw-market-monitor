@@ -29,11 +29,9 @@
   html[data-theme="dark"] #selfReportSearchInput::placeholder{color:#94a3b8 !important;-webkit-text-fill-color:#94a3b8 !important}
   html[data-theme="dark"] #selfReportSearchClear{background:#242a33 !important;color:#cbd5e1 !important;border-color:#343c49 !important}
   @media (max-width:700px){
-    .self-report-search-card{display:block !important;padding:12px 14px !important}
     .self-report-search-wrap{width:100% !important;min-width:0 !important;margin:0 !important}
     #selfReportSearchInput{display:block !important;width:100% !important;min-width:0 !important;padding-right:14px !important}
     #selfReportSearchClear{right:8px !important}
-    #selfReportSearchMeta{display:block !important;width:100% !important;margin-top:10px !important;white-space:normal !important;text-align:left !important}
   }
 
   @media (max-width:900px){
@@ -230,7 +228,7 @@ html[data-theme="dark"] #marketMonitor .mm-logic-content{background:#22272e!impo
 </style>
 <link rel="stylesheet" href="./assets/market_layout.css?v=20261215-market-layout-1">
 <link rel="stylesheet" href="./assets/monitor_views.css?v=20261215-views-1">
-<link rel="stylesheet" href="./assets/earnings_view.css?v=20261215-views-1">
+<link rel="stylesheet" href="./assets/earnings_view.css?v=20261221-compact-1">
 <link rel="stylesheet" href="./assets/etf_view.css?v=20261215-views-1">
 </head>
 <body>
@@ -276,12 +274,19 @@ html[data-theme="dark"] #marketMonitor .mm-logic-content{background:#22272e!impo
 <section id="selfReports" class="page">
 <div class="mv-head"><span class="mv-badge"><svg width="24" height="24" aria-hidden="true" viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'><path d='M6 2.5h8L20 9v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 20V4a1.5 1.5 0 0 1 2-1.5Z M14 3v6h5.5M8 17v-3m4 3v-6m4 6v-4'/></svg></span><div class="mv-title"><h1>財報追蹤</h1><div class="mv-meta" id="earningsAsOf">正在讀取更新時間…</div></div><button class="mv-tool" id="earningsReload" type="button" aria-label="重新載入財報追蹤資料" title="重新載入"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 0 1 16-5l2 3m0-6v6h-6M21 13a9 9 0 0 1-16 5l-2-3m0 6v-6h6"/></svg></button></div>
 <div id="selfWeekTabs" class="week-strip"></div>
-<div class="card self-report-search-card" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px;padding:12px 14px">
+<div class="self-report-search-card">
+<button id="selfSearchToggle" type="button" aria-label="搜尋股票名稱或代號" aria-expanded="false" aria-controls="selfReportSearchInput">
+  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+    <g><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></g>
+    <path d="M5 5l14 14M5 19 19 5"/>
+  </svg>
+</button>
 <div class="self-report-search-wrap" style="position:relative;flex:1 1 260px;min-width:0">
 <input id="selfReportSearchInput" type="text" inputmode="search" autocomplete="off" placeholder="搜尋股票名稱或代號" aria-label="搜尋自結股票名稱或股票代號">
 <button id="selfReportSearchClear" type="button" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);display:none;align-items:center;justify-content:center;border:1px solid rgba(148,163,184,.28);border-radius:9px;padding:6px 9px;background:#f3f4f6;color:#475569;font:inherit;cursor:pointer">清除</button>
-</div><span id="selfReportSearchMeta" style="font-size:13px;opacity:.72;white-space:nowrap"></span></div>
-<div id="selfStatus" class="status"></div><div id="selfReportCards" class="grid three"></div>
+</div></div>
+<div id="selfStatus" class="status"><span id="selfReportSearchMeta" role="status"></span><details id="selfReportHealth"></details></div>
+<div id="selfReportCards"></div>
 </section>
 <section id="flows" class="page"><div class="hero"><div><h1>籌碼日報</h1></div><span id="flowDate" class="badge"></span></div><div class="toolbar"><div class="tabs" aria-label="籌碼排行方式"><button class="tab active" data-flow-rank="amount" aria-pressed="true">絕對金額</button><button class="tab" data-flow-rank="market_cap" aria-pressed="false">占市值比例</button></div><div class="tabs"><button class="tab active" data-period="1d">當天</button><button class="tab" data-period="3d">近三日</button><button class="tab" data-period="5d">近五日</button></div><div class="tabs"><button class="tab active" data-inst="foreign">外資</button><button class="tab" data-inst="trust">投信</button><button class="tab" data-inst="dealer">自營商</button><button class="tab" data-inst="total">三大法人合計</button></div><div class="tabs"><button class="tab active" data-market="twse">上市</button><button class="tab" data-market="tpex">上櫃</button></div></div><div id="flowStatus" class="status"></div><p id="flowRankNote" class="muted" hidden></p><div class="flow-side-switch" role="group" aria-label="買賣超榜切換"><button type="button" data-flow-side="buy" aria-pressed="true">買超 TOP20</button><button type="button" data-flow-side="sell" aria-pressed="false">賣超 TOP20</button></div><div class="grid two flow-rank-grid" data-flow-view="buy"><div class="card tablewrap"><table><thead><tr><th>排名／股票</th><th>估算金額</th><th>張數</th><th>漲跌</th></tr></thead><tbody id="buyRows"></tbody></table></div><div class="card tablewrap"><table><thead><tr><th>排名／股票</th><th>估算金額</th><th>張數</th><th>漲跌</th></tr></thead><tbody id="sellRows"></tbody></table></div></div></section>
 <section id="volume" class="page"><div class="hero"><div><div class="kicker">VOLUME SURGE</div><h1>科技股突然放量</h1><p>今日成交量 ÷ 前五個交易日平均量</p></div><span id="volDate" class="badge"></span></div><div class="toolbar"><button id="advanced" class="tab">進階篩選 ＋</button></div><div id="volStatus" class="status"></div><div class="card tablewrap"><table><thead><tr><th>排行／股票</th><th>漲跌</th><th>今日量</th><th>5日量比</th><th>進階條件</th></tr></thead><tbody id="volRows"></tbody></table></div></section>
@@ -322,7 +327,7 @@ html[data-theme="dark"] #marketMonitor .mm-logic-content{background:#22272e!impo
 
 <script src="./assets/app.js?v=20261220-sector-basis-v1"></script>
 <script src="./assets/margin_lending.js?v=20261215-market-layout-1"></script>
-<script src="./assets/ui_v2.js?v=20261221-self-eps-2"></script>
+<script src="./assets/ui_v2.js?v=20261221-compact-1"></script>
 <script>
 /* Home cards: never leave a static loading placeholder on screen.
    Existing report-count code can still replace these labels with live counts. */

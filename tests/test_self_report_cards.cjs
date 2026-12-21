@@ -38,9 +38,9 @@ async function render(items, query = "", selected = "") {
 test("ordinary and search cards use the same month, prior month and quarter", async () => {
   const html = await render([report]);
   assert.equal(await render([report], "7714"), html);
-  assert.match(html, /前月 EPS（2026-10）.*0\.83 元/);
+  assert.match(html, /前月 EPS（2026-10）[\s\S]*0\.83<small> 元/);
   assert.match(html, /單季 EPS\s*（2026-Q3）/);
-  for (const text of ["1.25 元", "+134.00%", "2.99 元", "+69.00%"]) assert.ok(html.includes(text));
+  for (const text of ["1.25<small> 元", "+134%", "2.99<small> 元", "+69%"]) assert.ok(html.includes(text));
 });
 
 test("pending or invalid fields do not expose stale values or broker comparison inputs", async () => {
@@ -48,19 +48,19 @@ test("pending or invalid fields do not expose stale values or broker comparison 
       {quarter_period: "2026-Q4"}, {quarter_eps: null}, {quarter_eps: " "}]) {
     const html = await render([{...report, ...change}]);
     assert.match(html, /待確認/);
-    assert.doesNotMatch(html, /2\.99|69\.00%|data-broker-kind="quarter"/);
+    assert.doesNotMatch(html, /2\.99|69%|data-broker-kind="quarter"/);
   }
 });
 
 test("zero, negative and adjacent prior month across a year boundary", async () => {
   const row = {...report, monthly_period:"2026-01", monthly_eps:0, previous_month_period:"2025-12", previous_month_eps:-.01};
-  assert.match(await render([row]), /0\.00 元[\s\S]*前月 EPS（2025-12）.*-0\.01 元/);
+  assert.match(await render([row]), /0\.00<small> 元[\s\S]*前月 EPS（2025-12）[\s\S]*-0\.01<small> 元/);
   assert.doesNotMatch(await render([{...row, previous_month_period:"2025-01"}]), /前月 EPS/);
 });
 
 test("EPS retains more than two decimals when the issuer reports them", async () => {
   const html = await render([{...report, monthly_eps: .002, previous_month_eps: -.055, quarter_eps: .0611}]);
-  for (const text of ["0.002 元", "-0.055 元", "0.0611 元"]) assert.ok(html.includes(text));
+  for (const text of ["0.002<small> 元", "-0.055<small> 元", "0.0611<small> 元"]) assert.ok(html.includes(text));
 });
 
 test("search uses only attention notices and retains unresolved records", async () => {
@@ -83,9 +83,9 @@ test("search respects explicit dates, otherwise retains latest quarter and same-
     report
   ];
   const html = await render(data, "創泓");
-  assert.match(html, /2\.99 元/);
-  assert.doesNotMatch(html, /1\.77 元|4\.52 元/);
-  assert.match(await render(data, "7714", "2026-10-21"), /4\.52 元/);
+  assert.match(html, /2\.99<small> 元/);
+  assert.doesNotMatch(html, /1\.77<small> 元|4\.52<small> 元/);
+  assert.match(await render(data, "7714", "2026-10-21"), /4\.52<small> 元/);
 });
 
 const source = "https://mopsov.twse.com.tw/mops/web/ajax_t05sr01_1?COMPANY_ID=7714&SPOKE_DATE=";
@@ -93,8 +93,8 @@ const source = "https://mopsov.twse.com.tw/mops/web/ajax_t05sr01_1?COMPANY_ID=77
 test("sources belong to the disclosure and an adjacent, verified prior month", async () => {
   const row = {...report, source_url:source+"20261221", previous_month_source_url:source+"20261211"};
   const html = await render([row]);
-  assert.match(html, /&amp;SPOKE_DATE=20261221"[^>]+>本次公告/);
-  assert.match(html, /&amp;SPOKE_DATE=20261211"[^>]+>前月公告/);
+  assert.match(html, /&amp;SPOKE_DATE=20261221"[^>]+本次公告/);
+  assert.match(html, /&amp;SPOKE_DATE=20261211"[^>]+前月公告/);
   assert.doesNotMatch(await render([{...row, previous_month_period:"2025-11"}]), /前月公告/);
   assert.doesNotMatch(await render([{...row, source_url:"https:\/\/mops.twse.com.tw.example.org/"}]), /本次公告/);
 });
@@ -102,8 +102,28 @@ test("sources belong to the disclosure and an adjacent, verified prior month", a
 test("an invalid publication date cannot validate EPS for broker comparisons", async () => {
   for (const publish_date of ["2026-12-32", "2027-02-29", "unknown"]) {
     const html = await render([{...report, publish_date}]);
-    assert.doesNotMatch(html, /data-broker-kind|1\.25 元|2\.99 元|0\.83 元/);
+    assert.doesNotMatch(html, /data-broker-kind|1\.25<small>|2\.99<small>|0\.83<small>/);
   }
+});
+
+test("compact row keeps full filing identity, omits empty prior column and preserves broker targets", async () => {
+  const row = {...report, previous_month_eps:null, monthly_eps_yoy:-12.37};
+  const html = await render([row], "", report.publish_date);
+  assert.equal(html.match(/class="sr-stat"/g).length, 2);
+  assert.doesNotMatch(html, /前月|10月 EPS/);
+  assert.match(html, /data-stock-nav-code="7714"/);
+  assert.match(html, /<span hidden>2026-12-21 <\/span>14:03/);
+  assert.match(html, /class="fall">-12.37%/);
+  assert.match(html, /data-broker-kind="monthly" data-broker-period="2026-11" data-broker-value="1.25"/);
+  assert.match(html, /data-broker-kind="quarter" data-broker-period="2026-Q3" data-broker-value="2.99"/);
+  assert.equal((await render([report])).match(/class="sr-stat"/g).length, 3);
+});
+
+test("months and quarters outside the filing year show an explicit year", async () => {
+  const html = await render([{...report,publish_date:"2027-01-05"}]);
+  assert.match(html, /2026\/11月 EPS/);
+  assert.match(html, /2026\/Q3 EPS/);
+  assert.match(html, /<span>2027-01-05 <\/span>/);
 });
 
 const tracker = fs.readFileSync(path.join(__dirname, "../assets/earnings_tracker.js"), "utf8");

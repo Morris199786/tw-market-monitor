@@ -728,20 +728,6 @@ function selfReportPeriod(row, kind) {
   return period;
 }
 
-function selfReportSources(x) {
-  const links = [];
-  function add(url, title) {
-    if (!/^https:\/\/(?:mops|mopsov)\.twse\.com\.tw\//.test(url || "")) return;
-    links.push(`<a href="${selfReportEscape(url)}" target="_blank" rel="noopener noreferrer">${title} ↗</a>`);
-  }
-  add(x.source_url, "本次公告");
-  if (selfReportPeriod(x, "previous_month") && x.previous_month_eps != null &&
-      ["parsed", "partial"].includes(x.eps_parse_status)) {
-    add(x.previous_month_source_url, "前月公告");
-  }
-  return links.length ? `<div class="muted" style="margin-top:10px">${links.join(" · ")}</div>` : "";
-}
-
 // 搜尋仍顯示每家公司最近有公告的季度，保留尚未確認月份的公告。
 function selfReportSearchRows(rows, query, selected) {
   const normalize = s => String(s || "").replace(/\s+/g, "").toLowerCase();
@@ -766,69 +752,60 @@ function selfReportSearchRows(rows, query, selected) {
 
 function selfEpsMetric(x, kind, label) {
   const esc = selfReportEscape;
-  const numeric = v => (typeof v === "number" || (typeof v === "string" && v.trim() !== "")) &&
-    Number.isFinite(Number(v));
-  // 保留公告精度，避免將 0.002 元顯示成 0.00 元。
-  const epsText = v => {
-    const n = Number(v);
-    return (Number(n.toFixed(2)) === n ? n.toFixed(2) : String(n)) + " 元";
-  };
+  const previous = kind === "previous_month";
   const period = selfReportPeriod(x, kind);
   const value = x[kind + "_eps"];
-  const growth = x[kind + "_eps_yoy"];
+  const numeric = v => (typeof v === "number" || (typeof v === "string" && v.trim() !== "")) &&
+    Number.isFinite(Number(v));
   const valid = !!period && numeric(value) && ["parsed", "partial"].includes(x.eps_parse_status);
-  const yoy = !valid ? "待確認" : numeric(growth)
-    ? (Number(growth) > 0 ? "+" : "") + Number(growth).toFixed(2) + "%"
-    : x[kind + "_eps_yoy_text"] || "未取得";
-  const previous = kind === "monthly" && selfReportPeriod(x, "previous_month");
-  const previousValue = previous && numeric(x.previous_month_eps) &&
-    ["parsed", "partial"].includes(x.eps_parse_status)
-    ? epsText(x.previous_month_eps) : "待確認";
-  return `
-    <div
-      class="metric-box"
-      ${valid ? `data-broker-kind="${esc(kind)}" data-broker-period="${esc(period)}" data-broker-value="${esc(value)}"` : ""}
-      style="min-width:0"
-    >
-      <small>
-        ${esc(label)}
-        ${
-          period
-            ? `（${esc(period)}）`
-            : ""
-        }
-      </small>
+  if (previous && !valid) return null;
 
-      <strong
-        style="
-          font-size:clamp(20px,3vw,30px);
-          overflow-wrap:anywhere
-        "
-      >
-        ${
-          valid
-            ? epsText(value)
-            : "待確認"
-        }
-      </strong>
+  const n = Number(value);
+  const amount = valid ? (Number(n.toFixed(2)) === n ? n.toFixed(2) : String(n)) : "待確認";
+  const growth = x[kind + "_eps_yoy"];
+  const rate = valid && numeric(growth) ? Number(growth) : null;
+  const change = rate === null ? (valid && x[kind + "_eps_yoy_text"] || "—")
+    : (rate > 0 ? "+" : "") + (Math.abs(rate) < 0.01 ? rate : Number(rate.toFixed(2))) + "%";
+  const tone = rate > 0 ? "rise" : rate < 0 ? "fall" : "";
+  const year = period.slice(0,4);
+  const sameYear = year === String(x.publish_date).slice(0,4);
+  const unit = kind === "quarter" ? period.slice(-2) : Number(period.slice(-2)) + "月";
+  const short = period ? (sameYear ? "" : year + "/") + unit + " EPS" : label;
+  const full = label + (period ? "（" + period + "）" : "");
+  const url = previous ? x.previous_month_source_url : x.source_url;
+  const link = kind !== "quarter" && /^https:\/\/(?:mops|mopsov)\.twse\.com\.tw\//.test(url || "");
+  const caption = link
+    ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(full)}，${previous ? "前月" : "本次"}公告（另開視窗）">${esc(short)}<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a>`
+    : `<span title="${esc(full)}">${esc(short)}</span>`;
+  const html = `<div class="sr-stat${valid ? "" : " is-pending"}" role="group" aria-label="${esc(full)}">
+    <div class="sr-label">${caption}</div>
+    <strong>${esc(amount)}${valid ? '<small> 元</small>' : ''}</strong>
+    <div class="sr-delta">${previous ? "前月" : `年增 <b class="${tone}">${esc(change)}</b>`}</div>
+  </div>`;
+  // Keep the original period, number and filing date for the broker lookup.
+  const broker = valid && !previous
+    ? `<div class="sr-comparison" data-broker-kind="${kind}" data-broker-period="${esc(period)}" data-broker-value="${esc(value)}"><b>${esc(full)}</b></div>`
+    : "";
+  return {html, broker};
+}
 
-      <small
-        style="
-          display:block;
-          margin-top:8px;
-          line-height:1.5
-        "
-      >
-        與去年同期增減
-        <br>
-
-        <b>
-          ${esc(yoy)}
-        </b>
-      </small>
-      ${previous ? `<small style="display:block;margin-top:8px">前月 EPS（${esc(previous)}）<br><b>${esc(previousValue)}</b></small>` : ""}
+function selfReportRow(x, selected) {
+  const esc = selfReportEscape;
+  const metrics = [selfEpsMetric(x, "monthly", "單月 EPS"),
+    selfEpsMetric(x, "previous_month", "前月 EPS"), selfEpsMetric(x, "quarter", "單季 EPS")].filter(Boolean);
+  const stamp = [x.publish_date, x.publish_time].filter(Boolean).join(" ");
+  const time = String(x.publish_time || "");
+  // Keep a machine-readable full date for comparisons, even with a date filter.
+  return `<article class="self-report-card">
+    <div class="sr-line">
+      <div class="titleline"><b>${esc(x.name || x.ticker)}</b><span>${esc(x.ticker)}</span></div>
+      <time class="eyebrow" title="${esc(stamp)}" aria-label="${esc(stamp)}"><span${selected ? " hidden" : ""}>${esc(x.publish_date)} </span>${esc(time.slice(0,5))}<span hidden>${esc(time.slice(5))}</span></time>
+      <span data-stock-nav-code="${esc(x.ticker)}" data-stock-nav-name="${esc(x.name)}"></span>
     </div>
-  `;
+    ${epsNewsSourceNote(x)}
+    <div class="sr-stats">${metrics.map(m => m.html).join("")}</div>
+    <details class="sr-analysis"><summary>券商預估比較</summary>${metrics.map(m => m.broker).join("")}</details>
+  </article>`;
 }
 
 // 每個資料來源保留各自的更新時間，分頁切換或背景更新時只顯示當前來源。
@@ -881,9 +858,10 @@ async function selfReports(force = false) {
   const status = $("#selfStatus");
   const box = $("#selfReportCards");
   const resultMeta = $("#selfReportSearchMeta");
+  const health = $("#selfReportHealth");
   earningsStamp('self', d?.updated_at ?? '', missing ? '讀取失敗，請重新載入' : '');
   if (missing) {
-    if (status) status.textContent = '';
+    if (health) health.textContent = '';
     if (resultMeta) resultMeta.textContent = '';
     if (box) box.innerHTML = '<div class="card empty self-empty">無法讀取自結公告，請用右上角的重新載入按鈕重試。</div>';
     return;
@@ -891,12 +869,14 @@ async function selfReports(force = false) {
 
   const {mops, twse, tpex} = d.source_status || {};
   const sourceIssue = stale || !mops?.ok || !twse?.ok || !tpex?.ok || !d.updated_at;
-  if (status) {
-    const state = record => record?.ok ? '正常' : record?.ok === false ? '來源異常' : '狀態未提供';
-    status.classList.toggle('self-source-issue', !!sourceIssue);
-    status.innerHTML = '<span>' +
-      (stale ? '更新失敗，顯示上次資料' : !d.updated_at ? '尚無更新紀錄' : '僅推播新公告') +
-      '</span><span>公開資訊觀測站' + state(mops) + ' · 上市' + state(twse) + ' · 上櫃' + state(tpex) + '</span>';
+  if (health && status) {
+    const sources = [["公開資訊觀測站", mops], ["上市", twse], ["上櫃", tpex]];
+    const state = entry => entry?.ok ? "正常" : entry?.ok === false ? "來源異常" : "狀態未提供";
+    const issues = sources.filter(([, r]) => !r?.ok).map(([name,r]) => name + state(r));
+    const summary = stale ? "更新失敗，顯示上次資料" : !d.updated_at ? "尚無更新紀錄"
+      : issues.length > 1 ? issues.length + " 個來源待確認" : issues[0] || "資料來源正常";
+    status.classList.toggle("self-source-issue", !!sourceIssue);
+    health.innerHTML = `<summary>${summary}</summary><div>${sources.map(([name,r]) => name + state(r)).join(" · ")}<br>僅推播新公告</div>`;
   }
 
   const allItems = d.items.filter(x => x?.match_reason === 'attention_trading');
@@ -930,6 +910,8 @@ async function selfReports(force = false) {
 
   // 月曆與快速日期使用相同的資料；輸入公司名稱時不重建整個控制列。
   const searchInput = $("#selfReportSearchInput");
+  const toggle = $("#selfSearchToggle");
+  if (toggle && selfReportSearch) setSelfSearchOpen(toggle, true);
   let dateWrap = $("#selfReportDateFilter");
   if (!dateWrap && searchInput) {
     dateWrap = document.createElement('div');
@@ -937,7 +919,7 @@ async function selfReports(force = false) {
     dateWrap.innerHTML = '<select id="selfReportDateSelect" aria-label="篩選自結公告日期"></select>' +
       '<button type="button" data-self-range="today">今天</button>' +
       '<button type="button" data-self-range="all">全部日期</button>';
-    searchInput.parentElement.before(dateWrap);
+    (toggle || searchInput.parentElement).before(dateWrap);
     for (const b of dateWrap.querySelectorAll('[data-self-range]')) {
       b.onclick = () => chooseSelfDate(b, b.dataset.selfRange === 'today' ? taiwanToday() : '');
     }
@@ -1039,49 +1021,12 @@ async function selfReports(force = false) {
     return;
   }
 
-  box.innerHTML =
-    arr
-      .map(
-        x => `
-          <div class="card data-card self-report-card">
-            <div class="card-accent"></div>
-            <div class="eyebrow">${selfReportEscape(x.publish_date)} ${selfReportEscape(x.publish_time)}</div>
-            <div class="titleline">
-              <b>${selfReportEscape(x.name || x.ticker)}</b>
-              <span>${selfReportEscape(x.ticker)}</span>
-            </div>
-            ${epsNewsSourceNote(x)}
+  box.innerHTML = arr.map(x => selfReportRow(x, keyword ? selected : selfReportDate)).join("");
+}
 
-            <div
-              class="metric-grid"
-              style="
-                grid-template-columns:
-                repeat(2,minmax(0,1fr));
-                gap:12px
-              "
-            >
-              ${
-                selfEpsMetric(
-                  x,
-                  "monthly",
-                  "單月 EPS"
-                )
-              }
-
-              ${
-                selfEpsMetric(
-                  x,
-                  "quarter",
-                  "單季 EPS"
-                )
-              }
-            </div>
-            ${selfReportSources(x)}
-
-          </div>
-        `
-      )
-      .join("");
+function setSelfSearchOpen(toggle, open) {
+  toggle.setAttribute("aria-expanded", String(open));
+  toggle.setAttribute("aria-label", open ? "關閉並清除搜尋" : "搜尋股票名稱或代號");
 }
 
 function setupSelfReportSearch() {
@@ -1093,6 +1038,19 @@ function setupSelfReportSearch() {
 
   if (!input) {
     return;
+  }
+
+  const toggle = $("#selfSearchToggle");
+  if (toggle) {
+    toggle.onclick = () => {
+      const open = toggle.getAttribute("aria-expanded") !== "true";
+      setSelfSearchOpen(toggle, open);
+      if (open) input.focus();
+      else if (input.value) {
+        input.value = "";
+        input.dispatchEvent(new Event("input"));
+      }
+    };
   }
 
   let timer =
@@ -1130,7 +1088,10 @@ function setupSelfReportSearch() {
 
         selfReports(false);
 
-        input.blur();
+        if (toggle?.offsetWidth) {
+          setSelfSearchOpen(toggle, false);
+          toggle.focus();
+        } else input.blur();
       }
     }
   );
