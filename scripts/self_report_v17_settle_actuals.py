@@ -44,7 +44,6 @@ def settle(history, master, ledger, existing, now):
         if target < str(history.get('monitor_start_date', '')):
             continue
         codes = {'twse': set(), 'tpex': set()}
-        periods = {}
         incomplete = any(forecast['asof'] < date <= target for date in unresolved)
         for item in first.values():
             if not forecast['asof'] < item.get('publish_date', '') <= target:
@@ -59,7 +58,6 @@ def settle(history, master, ledger, existing, now):
             if market not in codes:
                 raise ValueError('Unknown market: '+ticker)
             codes[market].add(ticker)
-            periods.setdefault(ticker, set()).add(item['monthly_period'])
         # Preserve manually confirmed additions across automated reruns.
         # Manual additions are explicitly recorded in the verified actuals JSON.
         old = days.get(target)
@@ -67,7 +65,6 @@ def settle(history, master, ledger, existing, now):
             for market in ('twse', 'tpex'):
                 codes[market].update(str(x) for x in old.get('manual_verified_' + market, []))
         rec = dict(complete=not incomplete, provisional=stamp.date() == day,
-                   periods={ticker: sorted(months) for ticker, months in sorted(periods.items())},
                    source='site_history_signal_window_v2', window_start=forecast['asof'], original_dates=forecast['original_dates'],
                    verified_at=stamp.isoformat(), **{k: sorted(v) for k,v in codes.items()})
         if old:

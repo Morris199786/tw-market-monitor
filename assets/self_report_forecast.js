@@ -289,8 +289,6 @@
       const predictions = sum('predictions'), hits = sum('hits'), actual = sum('actual');
       const total = {predictions, actual, hits, precision: predictions ? hits/predictions : null,
         recall: actual ? hits/actual : null};
-      const exact = sum('month_hits');
-      const checked = markets.every(x => Number.isInteger(x?.month_hits));
       const misses = (data.backtest_detail?.daily || []).slice().reverse().map(day => {
         const tickers = [['上市', day.twse], ['上櫃', day.tpex]]
           .filter(([, x]) => x?.missed_tickers?.length)
@@ -334,9 +332,6 @@
 
           </table>
         </div>
-        ${checked && predictions && actual ? `<p><b>若自結月份也須相符</b><br>
-          上市 ${m.twse.month_hits} 次、上櫃 ${m.tpex.month_hits} 次，共 ${exact} 次。
-          命中率 ${fmt(exact/predictions)}，召回率 ${fmt(exact/actual)}。</p>` : ''}
         ${misses ? `<details><summary>實際公布但未推薦（${actual-hits} 次）</summary>${misses}</details>` : ''}
       `;
 

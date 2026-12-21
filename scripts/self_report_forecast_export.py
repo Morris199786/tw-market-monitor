@@ -5,7 +5,6 @@ import datetime as dt
 import json
 import os
 import tempfile
-import re
 from collections import Counter
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -112,20 +111,8 @@ def run(args):
             actuals[market] = sorted(codes)
             predicted = {p['ticker'] for p in original['picks'] if p['market'] == market}
             hits = sorted(predicted & set(codes))
-            # Check the target month recorded in the frozen prediction,
-            # without silently substituting a month on older/missing rows.
-            months = {}
-            for pick in original['picks']:
-                if pick['market'] == market:
-                    match = re.search(r'預測月份(20\d\d-\d\d)', ' '.join(pick.get('reasons') or []))
-                    if match:
-                        months[pick['ticker']] = match[1]
-            periods = actual.get('periods', {})
-            exact = None
-            if all(t in months and t in periods for t in hits):
-                exact = sum(months[t] in periods[t] for t in hits)
             daily[market] = dict(**stats(len(predicted), len(hits), len(codes)),
-                                 month_hits=exact, hit_tickers=hits, missed_tickers=sorted(set(codes) - predicted))
+                                 hit_tickers=hits, missed_tickers=sorted(set(codes) - predicted))
         settlements[target] = dict(actuals=actuals, metrics=daily,
                                    provisional=actual.get('provisional', False),
                                    source=actual.get('source', 'site_self_reports_history_assumed_complete'),
@@ -135,9 +122,7 @@ def run(args):
     for market in ('twse', 'tpex'):
         rows = [v['metrics'][market] for date, v in settlements.items() if date >= START]
         totals = {k: sum(x[k] for x in rows) for k in ('predictions', 'hits', 'actual')}
-        exact = (sum(x['month_hits'] for x in rows)
-                 if all(x['month_hits'] is not None for x in rows) else None)
-        forward[market] = dict(**stats(**totals), settled_days=len(rows), month_hits=exact)
+        forward[market] = dict(**stats(**totals), settled_days=len(rows))
     settled_dates = sorted(x for x in settlements if x >= START)
     gaps = []
     cursor = dt.date.fromisoformat(START)
