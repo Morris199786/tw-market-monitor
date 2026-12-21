@@ -48,6 +48,7 @@ jobs:
         run: |
           python - <<'PY'
           import datetime as dt, os
+          from scripts.self_report_calendar import next_session
           from zoneinfo import ZoneInfo
           now=dt.datetime.now(ZoneInfo('Asia/Taipei'))
           cutoff=os.environ['INPUT_ASOF'].strip()
@@ -58,10 +59,7 @@ jobs:
               raise SystemExit('Attention data cutoff not complete')
           target=os.environ['INPUT_TARGET'].strip()
           if not target:
-              target_day=day+dt.timedelta(days=1)
-              while target_day.weekday()>=5:
-                  target_day+=dt.timedelta(days=1)
-              target=target_day.isoformat()
+              target=next_session(cutoff)
           if dt.date.fromisoformat(target)<=day:
               raise SystemExit('Target must follow cutoff')
           with open(os.environ['GITHUB_OUTPUT'],'a') as f:

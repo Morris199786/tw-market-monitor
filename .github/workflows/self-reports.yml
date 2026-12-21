@@ -34,8 +34,12 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Verify missing-field recovery safeguards
-        run: python -m unittest discover -s tests -p 'test_financial_backups.py' -q
+      - name: Verify self reports, single-quarter EPS and recovery safeguards
+        run: |
+          python -m unittest discover -s tests -p 'test_financial_backups.py' -q
+          python -m unittest discover -s tests -p 'test_attention*.py' -q
+          python -m unittest discover -s tests -p 'test_self_report*.py' -q
+          node tests/test_self_report_cards.cjs
 
       - name: Collect EPS news backup
         if: ${{ !inputs.opm_backfill_only }}
