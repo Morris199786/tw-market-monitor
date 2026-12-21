@@ -1,6 +1,399 @@
 {
   "reports": [
     {
+      "date": "2026-12-21",
+      "session": "pre",
+      "updated_at": "2026-12-21T13:50:51Z",
+      "events": [
+        {
+          "dedup_key": "2026-12-20-senate-chip-export-bills",
+          "tickers": [
+            "NVDA",
+            "AMD",
+            "AMAT",
+            "LRCX",
+            "KLAC",
+            "ASML"
+          ],
+          "companies": [
+            {
+              "ticker": "NVDA",
+              "name": "輝達",
+              "role": "hurt",
+              "note": "高階AI晶片對中出口全面受限"
+            },
+            {
+              "ticker": "AMD",
+              "name": "超微",
+              "role": "hurt",
+              "note": "AI晶片同受出口禁令"
+            },
+            {
+              "ticker": "AMAT",
+              "name": "應用材料",
+              "role": "hurt",
+              "note": "設備對受管制國家銷售受限"
+            },
+            {
+              "ticker": "LRCX",
+              "name": "科林研發",
+              "role": "hurt",
+              "note": "設備對受管制國家銷售受限"
+            },
+            {
+              "ticker": "KLAC",
+              "name": "科磊",
+              "role": "hurt",
+              "note": "設備對受管制國家銷售受限"
+            },
+            {
+              "ticker": "ASML",
+              "name": "艾司摩爾",
+              "role": "related",
+              "note": "盟國被要求比照管制"
+            }
+          ],
+          "sector": "AI 運算／半導體設備",
+          "kind": "監管／出口管制",
+          "impact": "風險",
+          "title": "參議院一致通過三項晶片出口管制法案：禁止最先進AI晶片輸往中國等對手國、出口晶片須加裝防轉運追蹤、限制設備賣給當地公司；眾議院美東12/21表決、需三分之二多數",
+          "analysis": "事件與發布日期：美國參議院在美東12/20（週日）清晨休會前的通宵議程中，以無異議（unanimous consent）方式通過三項晶片出口管制法案，送交眾議院（AP、IBTimes經Yahoo轉載）。這三項條款原本要放進國防授權法（NDAA），但今年NDAA六十多年來首度未能通過（IBTimes），才拆出來單獨表決。重要新增事實（AP、Yahoo整理）：一、AI Overwatch Act（參議員Warren與Banks提出）：收緊最先進AI晶片對中國等國的出口限制，報導描述為禁止把最強AI晶片賣給中國、北韓等美國對手；二、Chip Security Act（參議員Cotton提出）：出口晶片須內建位置驗證或其他追蹤機制，確保不被轉運到禁運國家；三、MATCH Act：要求聯邦機關與盟國合作，阻止半導體製造設備等硬體流向受關注國家，報導也描述為禁止把晶片製造設備賣給位於這些國家的公司，並施壓盟國採取類似限制。眾議院安排12/21短暫開議，以「暫停議事規則」程序直接表決，跳過委員會審查、辯論時間設上限，但須三分之二多數才能通過；參院多數黨領袖Thune對Semafor表示國會通過管制的「機率很高」。背景：法案在輝達風波後加速，商務部長Lutnick在12/17參院銀行委員會聽證中表示，商務部正對部分出口晶片導入類似GPS的追蹤要求（12/17聽證本站已收錄）。管理層說法：AP與Yahoo報導均未取得輝達或其他晶片公司回應。盤前數據（富途，美東12/21上午8:50左右）：輝達 NVDA +0.9%、超微 AMD -1.6%、艾司摩爾 ASML -1.7%、科林研發 LRCX -1.9%、應用材料 AMAT -1.8%、科磊 KLAC -1.6%，半導體ETF SOXX -1.3%；設備股走弱與法案同時段，因果未證實。基本面影響（本站解讀）：若眾院通過並經總統簽署，影響可能分三層：AI晶片廠（輝達、超微）對中國的高階產品銷售由行政規則升級為法律，未來政府放寬的彈性變小；設備廠（應用材料、科林研發、科磊）對受管制國家客戶的銷售範圍可能再縮小，實際影響取決於法條對「受關注國家」與設備範圍的定義；艾司摩爾等非美設備商則看盟國是否跟進。位置追蹤要求可能增加晶片設計與出貨合規成本。以上為推論，公司尚未量化影響。供應鏈影響：設備廠中國營收占比較高者受影響較大；追蹤機制若需晶片內建，可能影響產品設計時程（推論）。風險與未確認事項：法案全文本場未讀到，晶片效能門檻、設備範圍、生效時程與罰則未確認；眾院表決結果在本場執行時尚未出爐，未預填；通過後仍需總統簽署，白宮立場未見報導。",
+          "sources": [
+            {
+              "title": "AP（ABC News轉載）｜國會趕在輝達調查後收緊AI出口管制",
+              "url": "https://abcnews.com/Technology/wireStory/congress-rushes-tighten-ai-export-controls-aftermath-nvidia-139077299"
+            },
+            {
+              "title": "IBTimes（Yahoo轉載）｜眾議院週一表決晶片出口管制、需三分之二支持",
+              "url": "https://www.yahoo.com/news/politics/articles/house-vote-post-nvidia-chip-100002032.html"
+            }
+          ],
+          "charts": [
+            {
+              "type": "bar",
+              "orientation": "horizontal",
+              "title": "12/21盤前漲跌幅：AI晶片與設備股（富途，美東上午8:50左右）",
+              "unit": "%",
+              "points": [
+                {
+                  "label": "輝達 NVDA",
+                  "value": 0.95
+                },
+                {
+                  "label": "超微 AMD",
+                  "value": -1.56
+                },
+                {
+                  "label": "科磊 KLAC",
+                  "value": -1.65
+                },
+                {
+                  "label": "艾司摩爾 ASML",
+                  "value": -1.7
+                },
+                {
+                  "label": "應用材料 AMAT",
+                  "value": -1.84
+                },
+                {
+                  "label": "科林研發 LRCX",
+                  "value": -1.94
+                },
+                {
+                  "label": "半導體ETF SOXX",
+                  "value": -1.28
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-18-googl-gemini-helium",
+          "tickers": [
+            "GOOGL"
+          ],
+          "companies": [
+            {
+              "ticker": "GOOGL",
+              "name": "Google",
+              "role": "benefit",
+              "note": "新模型降低成本，盤前漲3.6%"
+            }
+          ],
+          "sector": "CSP",
+          "kind": "產品發表",
+          "impact": "利多",
+          "title": "Google GOOGL 推出Gemini Helium：售價不變、以少40%以上的輸出token達到前代最高智力分數，程式任務成本估降20%至30%；Alphabet C股盤前漲3.6%",
+          "analysis": "事件與發布日期：Google DeepMind於美東12/18（週五）在官方部落格發表Gemini Helium，接替前代Gemini Hydrogen（第三方報導稱前代約一個月前推出），即日起陸續上線。重要新增事實（Google官方）：定位為速度與效率導向、適合程式開發、子代理任務與高流量助理工作，具100萬token上下文；API售價每百萬輸入token 1.5美元、輸出7.5美元，第三方報導指與Hydrogen相同。效率：預設思考設定下，以少40%以上的輸出token達到Hydrogen的最高智力分數；內部即時程式測試中，中等思考設定的成本估計低20%至30%，開發者取消或還原的情況少40%。數據（Google自評與其引用的第三方測試，Helium對Hydrogen）：Artificial Analysis智力指數55對50、Agents' Last Exam 74.3%對67.3%、HLE-Diamond 64.7%對58.8%、長上下文GraphWalks 86.8%對58.5%；提示注入攻擊成功率1.3%對3.7%。上線範圍：Gemini API、AI Studio、Antigravity、企業版Gemini與部分Workspace功能、Gemini App全體用戶（免費用戶經自動選模型），也是新版Gemini代理的預設模型。股價（富途）：Alphabet C股 GOOG 12/18收278.61美元、漲1.2%；12/21盤前約288.52美元、漲3.6%（美東上午8:50左右）；A股 GOOGL 盤前同樣漲約3.6%。TipRanks把盤前上漲歸因於Helium發表、那指100年度調整帶來的指數基金調倉，以及股價12/16觸及52週低點259美元後的反彈買盤。基本面影響（本站解讀）：同價位下每個任務耗用的token更少，對開發者與企業是降價效果，有利於提高API與雲端使用量；但每個任務收費同步下降，營收是否增加取決於用量成長能否抵銷單價下降。Google第三季資本支出514億美元、維持2026年1,950億至2,050億美元指引並預告2027年續增（TipRanks整理），更省算力的模型有助改善AI服務的單位成本（推論）。供應鏈影響：官方文章未提到TPU或其他硬體，對晶片供應商的影響本場無法判斷。風險與未確認事項：多數評測為Google內部或其挑選的第三方結果；盤前漲幅有多少來自新模型、多少來自指數調倉與反彈無法拆分；模型推出頻率加快也代表同業競爭激烈。",
+          "sources": [
+            {
+              "title": "Google官方部落格｜Introducing Gemini Helium",
+              "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/"
+            },
+            {
+              "title": "TipRanks｜Google盤前上漲原因（12/21）",
+              "url": "https://www.tipranks.com/news/why-is-google-stock-rising-in-premarket-trading-today-december-21"
+            },
+            {
+              "title": "TipRanks｜12/21美股盤前整理",
+              "url": "https://www.tipranks.com/news/stock-market-today-dec-21-holiday-shortened-week-kicks-off-with-pce-data-ahead"
+            }
+          ],
+          "charts": [
+            {
+              "type": "bar",
+              "orientation": "vertical",
+              "title": "Gemini Helium與前代Hydrogen評測（Google公布）",
+              "unit": "%",
+              "points": [
+                {
+                  "label": "Agents' Last Exam Hydrogen",
+                  "value": 67.3
+                },
+                {
+                  "label": "Agents' Last Exam Helium",
+                  "value": 74.3
+                },
+                {
+                  "label": "HLE-Diamond Hydrogen",
+                  "value": 58.8
+                },
+                {
+                  "label": "HLE-Diamond Helium",
+                  "value": 64.7
+                },
+                {
+                  "label": "GraphWalks Hydrogen",
+                  "value": 58.5
+                },
+                {
+                  "label": "GraphWalks Helium",
+                  "value": 86.8
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-18-bernstein-cloud-capex-925b",
+          "tickers": [
+            "AMZN",
+            "MSFT",
+            "ORCL",
+            "GOOGL",
+            "META",
+            "CRWV",
+            "NVDA"
+          ],
+          "companies": [
+            {
+              "ticker": "AMZN",
+              "name": "亞馬遜",
+              "role": "benefit",
+              "note": "評跑贏大盤，AWS連六季加速"
+            },
+            {
+              "ticker": "MSFT",
+              "name": "微軟",
+              "role": "benefit",
+              "note": "評跑贏大盤，Azure增48%"
+            },
+            {
+              "ticker": "ORCL",
+              "name": "甲骨文",
+              "role": "benefit",
+              "note": "評跑贏大盤，OCI增146%"
+            },
+            {
+              "ticker": "CRWV",
+              "name": "CoreWeave",
+              "role": "hurt",
+              "note": "評跑輸大盤、目標價55美元"
+            },
+            {
+              "ticker": "GOOGL",
+              "name": "Google",
+              "role": "related",
+              "note": "評與大盤同步，雲端增103%"
+            },
+            {
+              "ticker": "META",
+              "name": "Meta",
+              "role": "related",
+              "note": "納入後總額達1.16兆美元"
+            },
+            {
+              "ticker": "NVDA",
+              "name": "輝達",
+              "role": "related",
+              "note": "資本支出續增，訂單未證實"
+            }
+          ],
+          "sector": "CSP",
+          "kind": "券商研究／產業供需",
+          "impact": "觀察",
+          "title": "伯恩斯坦雲端季報：四大雲端廠2027年現金資本支出估9,250億美元、較2026年6,700億增約38%；給CoreWeave CRWV 跑輸大盤、目標價55美元",
+          "analysis": "事件與發布日期：伯恩斯坦分析師Mark Moerdler於12/18發布季度雲端報告，探討超大規模雲端業者2026年第三季表現，格隆匯整理刊出（研報原文本場未讀到）。重要新增事實與數據（依格隆匯整理）：四大雲端業者現金資本支出2026年估6,700億美元、2027年估9,250億美元（本站計算年增約38%）；若加計Meta，2027年合計1.16兆美元、年增約40%以上；2026年第三季約1,950億美元。報告指出多家業者現金流已轉負，營收成長需繼續加速才能匹配資本支出。各家雲端（季度年增與積壓訂單）：AWS第三季年增39%至460億美元、連續第六季加速，年化營收1,840億美元、積壓訂單5,780億美元；微軟Azure於FY27第一季年增48%、商業剩餘履約義務（RPO）6,770億美元，微軟指引FY27自由現金流為正；Google雲端年增103%、積壓訂單5,610億美元；甲骨文OCI年增146%、RPO 6,380億美元；阿里雲年增52.8%。評等：微軟、甲骨文、亞馬遜、阿里巴巴跑贏大盤；Google與大盤同步；CoreWeave跑輸大盤、目標價55美元，理由是其受惠於供給緊張，但產能缺口緩解後將受衝擊。報告也指出AI建置期可能拉低IaaS／PaaS毛利率，甲骨文以成本加成合約保護毛利，微軟稱AI毛利率將與非AI相近。股價（富途）：CoreWeave CRWV 12/18收55.51美元，與目標價接近；12/21盤前漲1.6%。甲骨文 ORCL 盤前漲3.2%，格隆匯另將漲勢連結到瑞穗把甲骨文列為明年六檔軟體首選之一，屬多重因素。基本面影響（本站解讀）：2027年資本支出若如預估增加約2,550億美元，對AI伺服器、網通、記憶體與電力設備的需求延續到2027年（推論），與伯恩斯坦12/15半導體報告「2027年需求大致已鎖定、2028年能見度模糊」的看法一致；但這是券商預估，不是公司指引。對CoreWeave等以租用算力為主的新雲端業者，報告點出算力供給增加後議價力下降的風險。供應鏈影響：上游硬體供應商是間接受惠方向，本則沒有新增訂單證據。風險與未確認事項：報告列出資料中心許可審批、美國對中國AI模型與算力新規、網路事件與雲端故障、第三方產能延遲、利率上升帶來的融資疑慮；Google基礎雲端成長能見度有限。各家積壓訂單與RPO定義不同，不宜直接比較；季度數字依格隆匯轉述。",
+          "sources": [
+            {
+              "title": "格隆匯（富途轉載）｜伯恩斯坦：2027年四大雲廠資本支出料達9,250億美元",
+              "url": "https://news.futunn.com/post/1007914998"
+            },
+            {
+              "title": "格隆匯（富途轉載）｜伯恩斯坦美國半導體：資本支出見頂之辯",
+              "url": "https://news.futunn.com/post/1007877973"
+            },
+            {
+              "title": "格隆匯（富途轉載）｜甲骨文盤前大漲、瑞穗看多軟體股",
+              "url": "https://news.futunn.com/post/1007921306"
+            }
+          ],
+          "charts": [
+            {
+              "type": "bar",
+              "orientation": "vertical",
+              "title": "四大雲端業者現金資本支出（伯恩斯坦預估）",
+              "unit": "十億美元",
+              "points": [
+                {
+                  "label": "2026年",
+                  "value": 670
+                },
+                {
+                  "label": "2027年",
+                  "value": 925
+                },
+                {
+                  "label": "2027年含Meta",
+                  "value": 1160
+                }
+              ]
+            }
+          ],
+          "tables": [
+            {
+              "title": "各雲端業務最新季度成長與積壓訂單（伯恩斯坦，依格隆匯整理）",
+              "columns": [
+                "業者",
+                "年增率",
+                "積壓訂單／RPO"
+              ],
+              "rows": [
+                [
+                  "亞馬遜 AMZN（AWS，3Q26）",
+                  "39%",
+                  "5,780億美元（積壓訂單）"
+                ],
+                [
+                  "微軟 MSFT（Azure，FY27 Q1）",
+                  "48%",
+                  "6,770億美元（商業RPO）"
+                ],
+                [
+                  "Google GOOGL（雲端）",
+                  "103%",
+                  "5,610億美元（積壓訂單）"
+                ],
+                [
+                  "甲骨文 ORCL（OCI）",
+                  "146%",
+                  "6,380億美元（RPO）"
+                ],
+                [
+                  "阿里雲",
+                  "52.8%",
+                  "未提供"
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-18-jupiter-pipeline-may-2027",
+          "tickers": [
+            "ORCL",
+            "BE",
+            "ET"
+          ],
+          "companies": [
+            {
+              "ticker": "ORCL",
+              "name": "甲骨文",
+              "role": "hurt",
+              "note": "新墨西哥園區供氣再延三個月"
+            },
+            {
+              "ticker": "BE",
+              "name": "Bloom Energy",
+              "role": "hurt",
+              "note": "燃料電池供氣延後、許可待審"
+            },
+            {
+              "ticker": "ET",
+              "name": "能源轉運",
+              "role": "related",
+              "note": "管線開發商，工期僅留7天緩衝"
+            }
+          ],
+          "sector": "電力／儲能／資料中心能源",
+          "kind": "監管／供應鏈延遲",
+          "impact": "風險",
+          "title": "甲骨文 ORCL 為OpenAI興建的新墨西哥Project Jupiter：專用天然氣管線12/17獲FERC批准，但投運日由2027年2月1日再延至5月17日；Bloom Energy BE 燃料電池空氣許可仍在審",
+          "analysis": "事件與發布日期：美國聯邦能源監管委員會（FERC）美東12/17以5比0批准Green Chile天然氣管線；隔天12/18，能源轉運 ET 子公司Transwestern向FERC提交的文件顯示，管線預計2027年1月28日動工、5月10日完工，目標投運日5月17日（The Inference整理）。重要新增事實：這是第二次延期，原訂2026年8月15日投運，因新墨西哥州土地辦公室兩度拒絕管線穿越州有地、改走聯邦土地，先延到2027年2月1日，這次再延約3個半月，比原計畫晚了9個月；新時程只留7天緩衝。數據：管線長約17.8英里、口徑24吋，每日固定輸送量約4億立方英尺，已由長約全數包下；Project Jupiter位於Santa Teresa附近，占地約1,400英畝、四棟建築，投資額最高可達1,650億美元，是Stargate計畫一部分；園區以管線天然氣供應現場約2.45GW的Bloom Energy固態氧化物燃料電池發電。管理層說法：甲骨文曾在2026年5月向FERC表示「時間緊迫」，10月再警告延誤會影響園區啟用；6月曾告訴投資人，新墨西哥交付預計在2027年上半年。燃料電池仍需新墨西哥州環境部的空氣品質建設許可，審查可能延續到2027年。股價（富途，美東上午8:50左右）：甲骨文 ORCL 12/21盤前漲3.2%、Bloom Energy BE 盤前漲0.2%，股價未見明顯反應。基本面影響（本站解讀）：天然氣到位時間是園區用電的前提，管線5月中才投運，加上燃料電池許可未定，甲骨文先前說的2027年上半年交付可能壓縮或延後，相關雲端營收認列時點可能後移；Bloom Energy這個大型案場的安裝與營收時程也可能跟著遞延。甲骨文與Bloom Energy都尚未就新時程更新說法，以上為推論。供應鏈影響：資料中心建置的瓶頸從晶片轉向電力、管線與地方許可，同類「自建電源」的園區可能面臨相似審批風險（推論）。風險與未確認事項：FERC文件原文本場未直接讀到；園區是否有臨時供電替代方案未見報導；燃料電池許可審查時程未定。",
+          "sources": [
+            {
+              "title": "The Inference｜能源轉運把甲骨文園區管線延至5月17日",
+              "url": "https://theinference.org/article/energy-transfer-delays-gas-pipeline-for-oracle-s-openai-campus-to-may-17"
+            },
+            {
+              "title": "Construction Review｜Green Chile管線獲FERC批准",
+              "url": "https://constructionreviewonline.com/green-chile-pipeline-project-wins-ferc-approval-to-supply-oracle-openai-data-center-in-new-mexico/"
+            }
+          ],
+          "charts": [
+            {
+              "type": "timeline",
+              "title": "Green Chile管線與Project Jupiter已披露時程",
+              "points": [
+                {
+                  "label": "2026-08-15",
+                  "detail": "管線原訂投運日"
+                },
+                {
+                  "label": "2026-12-17",
+                  "detail": "FERC以5比0批准管線"
+                },
+                {
+                  "label": "2026-12-18",
+                  "detail": "Transwestern向FERC提交新時程"
+                },
+                {
+                  "label": "2027-01-28",
+                  "detail": "預計動工"
+                },
+                {
+                  "label": "2027-02-01",
+                  "detail": "第一次延期後的投運日（已取消）"
+                },
+                {
+                  "label": "2027-05-10",
+                  "detail": "預計完工"
+                },
+                {
+                  "label": "2027-05-17",
+                  "detail": "新的目標投運日"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "coverage": {
+        "verified_events": 4,
+        "limitations": "今天台灣日期10篇上限，本場是今天第一場，寫4篇，剩6篇。週末休市期間（美東12/18收盤後至12/21盤前）已檢視；12/18正常時段異動已在12/19盤後收錄。美東12/21無BLS、BEA主要數據；媒體行事曆顯示11月PCE與GDP預計12/23公布，本場未讀BEA官方行事曆、未預填；下次FOMC為2027年1月。眾議院晶片出口管制表決在本場執行時尚未發生，未預填。富途自選股盤前漲逾3%、未單獨成篇：Oklo OKLO +6.4%、Centrus LEU +3.9% 原因未核實；Unusual Machines UMAC +3.8%（Chardan首評買進、目標價20美元，理由未讀到）；甲骨文 ORCL +3.2%、Alphabet GOOG +3.6% 已寫入相關篇（以上為美東上午8:50左右報價）。瑞穗列甲骨文、Snowflake、新思等為明年軟體首選，不另成篇；Ericsson 12/21宣布與未具名超大規模業者簽約、未揭露金額，本場未讀新聞稿原文，不收錄；Michael Burry對AI泡沫與甲骨文的看法屬評論，不收錄；CNBC報導輝達要求新雲端業者回報疑似違規出口，原文未讀到，不收錄。伯恩斯坦雲端報告原文未讀，依格隆匯整理；出口管制法案全文未讀，依AP與IBTimes報導；FERC文件原文未讀，依The Inference與Construction Review。本場未逐檔查核108檔IR頁面。"
+      }
+    },
+    {
       "date": "2026-12-19",
       "session": "post",
       "updated_at": "2026-12-19T00:05:09Z",
@@ -6267,6 +6660,10 @@
     "2026-12-16-arm-anthropic-mhs",
     "2026-12-18-nvda-board-letter-booker",
     "2026-12-18-iis-breach-cyber-rally",
-    "2026-12-18-umich-dec-final"
+    "2026-12-18-umich-dec-final",
+    "2026-12-20-senate-chip-export-bills",
+    "2026-12-18-googl-gemini-helium",
+    "2026-12-18-bernstein-cloud-capex-925b",
+    "2026-12-18-jupiter-pipeline-may-2027"
   ]
 }
