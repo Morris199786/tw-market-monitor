@@ -179,7 +179,7 @@ function bindSectorScroll() {
     const next = centers.findIndex(center => center >= top + height);
     const text = `${first}–${next < 0 ? rows.length : next} / ${rows.length}`;
     if (range.textContent !== text) range.textContent = text;
-    if (!rail.hidden) thumb.style.transform = `translateY(${(height - thumbHeight) * top / maxScroll}px)`;
+    thumb.style.transform = `translateY(${(height - thumbHeight) * top / maxScroll}px)`;
     const end = maxScroll - top < 1;
     if (end !== nav.hasAttribute("data-end")) {
       nav.toggleAttribute("data-end", end);
@@ -191,9 +191,7 @@ function bindSectorScroll() {
   function measure() {
     height = list.clientHeight;
     maxScroll = list.scrollHeight - height;
-    nav.hidden = !height || maxScroll <= 0;
-    // Keep the native scrollbar where the platform reserves space for it.
-    rail.hidden = nav.hidden || list.offsetWidth > list.clientWidth;
+    rail.hidden = nav.hidden = !height || maxScroll <= 0;
     list.tabIndex = nav.hidden ? -1 : 0;
     if (nav.hidden) return;
     centers = rows.map(row => row.offsetTop + row.offsetHeight / 2);

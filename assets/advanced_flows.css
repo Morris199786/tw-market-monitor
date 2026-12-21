@@ -107,9 +107,12 @@ html[data-theme=dark] #advancedFlows .af-foreign { --af-color:#69cfc3 }
 }
 #advancedFlows td.af-incomplete { grid-column:1/-1; color:var(--muted); text-align:left; font-size:13px }
 #advancedFlows td.af-incomplete::before { display:none !important }
-#advancedFlows .af-sectors > .af-sector, #advancedFlows .af-sector-list { overflow:auto; scrollbar-gutter:stable }
 #advancedFlows .af-sector-window { position:relative }
-#advancedFlows .af-sector-list { position:relative; max-height:186px }
+/* Keep native scrolling, with only the outer blue rail indicating position. */
+#advancedFlows .af-sector-list {
+  position:relative; max-height:186px; overflow:auto; scrollbar-width:none;
+}
+#advancedFlows .af-sector-list::-webkit-scrollbar { display:none; width:0; height:0 }
 #advancedFlows .af-sector-list:focus-visible { outline:2px solid var(--market-action); outline-offset:-2px }
 #advancedFlows .af-sector-rail {
   position:absolute; inset:0 -7px 0 auto; width:4px; border-radius:4px;
