@@ -1,0 +1,102 @@
+"""Run with python tests/flow_startup_smoke.py (Playwright + Chromium).
+
+Serve the checkout from memory only. Opening 籌碼日報 must not start large
+downloads for unrelated pages, but those pages must still load on demand.
+"""
+
+from datetime import datetime
+import json
+from pathlib import Path
+from zoneinfo import ZoneInfo
+import shutil
+from urllib.parse import urlsplit
+
+from playwright.sync_api import sync_playwright, expect
+
+
+ROOT = Path(__file__).resolve().parents[1]
+DEFERRED = {
+    "marketMonitor": ("market_monitor.json", "monitor-breadth-2008-2023.json", "monitor-funds-2008-2023.json"),
+    "marginLending": ("margin_lending.json",),
+    "ai": ("ai_m7_benchmarks.json",),
+    "selfReports": ("shared_financial_v1.json",),
+    "reports": ("report_company_registry.json", "business_reports.json", "business_reports_ai.json"),
+}
+
+
+def exercise(browser):
+    page = browser.new_page(viewport={"width": 390, "height": 850}, locale="zh-TW", is_mobile=True)
+    requests, errors = set(), []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+
+    def serve(route):
+        url = urlsplit(route.request.url)
+        path = (ROOT / (url.path.lstrip("/") or "index.html")).resolve()
+        if url.hostname != "market.test" or not path.is_relative_to(ROOT) or not path.is_file():
+            route.fulfill(status=404, body="")
+            return
+        if path.suffix == ".json":
+            requests.add(path.name)
+        route.fulfill(path=path)
+
+    page.route("**/*", serve)
+    page.goto("https://market.test/?page=flows", wait_until="networkidle")
+    page.locator("#buyRows tr").first.wait_for()
+    page.locator('#flowMode [data-mode="advanced"]').click()
+    page.locator("#afResults").wait_for()
+    # Check after deferred callbacks too, not just at DOMContentLoaded.
+    page.wait_for_load_state("networkidle")
+    assert "institutional_compact.json" in requests
+    assert "advanced_flows.json" in requests
+    assert requests.isdisjoint({"stock_detail.json", "master.json", "institutional.json", "flow_history.json"})
+    snapshot = json.loads((ROOT / "data/advanced_flows.json").read_text())
+    end = snapshot["as_of_date"]
+    updated = datetime.fromisoformat(snapshot["updated_at"]).astimezone(ZoneInfo("Asia/Taipei"))
+    q = page.locator
+    expect(q("#flowDate")).to_have_attribute("data-date", end)
+    expect(q(".af-asof")).to_contain_text(f"籌碼截至 {end}")
+    expect(q(".af-asof")).to_contain_text(f"最後更新 {updated:%m/%d %H:%M}")
+    q("#advancedFlows [data-scope=custom]").click()
+    dialog = q('dialog[aria-label="自選族群"]')
+    count = len(snapshot["sectorNames"])
+    expect(dialog.locator("input:checked")).to_have_count(count)
+    dialog.locator("[data-clear]").click()
+    expect(dialog.locator("input:checked")).to_have_count(0)
+    expect(dialog.locator("[data-apply]")).to_be_disabled()
+    dialog.locator("[data-select-all]").click()
+    expect(dialog.locator("input:checked")).to_have_count(count)
+    dialog.locator("[data-apply]").click()
+    q("[data-watch-help]").click()
+    expect(q("dialog.af-watch-help")).to_contain_text("大於 0%")
+    page.keyboard.press("Escape")
+    q('[data-filter="group"]').select_option("all")
+    q("#afResults [data-pace]").first.click()
+    expect(q("dialog.af-pace-help")).to_contain_text("近 5 日淨買超 ÷ 近 20 日淨買超")
+    page.keyboard.press("Escape")
+    q("#afResults [data-stock]").first.click()
+    q('#stockDetailModal [data-detail-tab="flow"]').click()
+    expect(q("#stockDetailSubtitle")).to_contain_text(end)
+    expect(q(".stock-flow-table tbody tr")).to_have_count(20)
+    expect(q(".stock-flow-table tbody tr").first.locator("td").first).to_have_text(end[5:].replace("-", "/"))
+    assert "flow_history.json" in requests
+    assert "stock_detail.json" not in requests
+    page.keyboard.press("Escape")
+
+    for destination, files in DEFERRED.items():
+        assert requests.isdisjoint(files), (destination, requests.intersection(files))
+        page.evaluate("destination => page(destination)", destination)
+        page.wait_for_function(
+            """files => {
+                const paths = performance.getEntriesByType('resource').map(r => new URL(r.name).pathname);
+                return files.every(file => paths.some(path => path.endsWith('/' + file)));
+            }""", arg=list(files), timeout=15000,
+        )
+    page.wait_for_load_state("networkidle")
+    assert not errors, errors
+
+
+if __name__ == "__main__":
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=shutil.which("chromium"), args=["--no-sandbox"])
+        exercise(browser)
+        browser.close()

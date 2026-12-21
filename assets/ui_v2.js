@@ -1845,7 +1845,7 @@ const pageUpdateConfig = {
       "交易日收盤後",
 
     file:
-      "./data/institutional.json"
+      "./data/institutional_compact.json"
   },
 
   volume: {
@@ -2454,14 +2454,22 @@ setupHomeOrder();
  */
 ensureMarketPulse();
 
-/*
- * 下一個 frame 再背景抓資料
- */
-requestAnimationFrame(
-  () => {
+// Apply deep links before deciding whether the home pulse is needed.
+function prepareHomePulse() {
+  const home = document.getElementById("home");
+  if (!home) return;
+  const onHome = new MutationObserver(start);
+  function start() {
+    if (!home.classList.contains("active")) return;
+    onHome.disconnect();
     buildMarketPulse(false);
   }
-);
+  onHome.observe(home, {attributes:true, attributeFilter:["class"]});
+  start();
+}
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", prepareHomePulse, {once:true});
+} else prepareHomePulse();
 
 setupSelfReportSearch();
 

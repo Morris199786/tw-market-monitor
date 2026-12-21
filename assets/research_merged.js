@@ -1612,25 +1612,7 @@ window.StockNavResearch={
 };
 sync();
 const prefetchResearch=()=>{if(!loaded&&!loading&&!document.hidden&&!navigator.connection?.saveData){loadResearchSources().catch(()=>{});window.MergedBusinessReports?.load?.().catch(()=>{});}};
-// Leave bandwidth for the current page. Recheck the page at idle time because
-// the user may have moved on while the browser was busy.
-const home = document.getElementById('home');
-let preloadScheduled = false;
-function prepareFromHome() {
-  if (preloadScheduled || !home.classList.contains('active') || loaded || loading) return;
-  preloadScheduled = true;
-  const warm = () => {
-    preloadScheduled = false;
-    if (home.classList.contains('active')) prefetchResearch();
-  };
-  if (typeof requestIdleCallback === 'function') requestIdleCallback(warm, {timeout:2800});
-  else setTimeout(warm, 600);
-}
-if (home) {
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', prepareFromHome, {once:true});
-  else prepareFromHome();
-  new MutationObserver(prepareFromHome).observe(home, {attributes:true, attributeFilter:['class']});
-}
+// The full indexes and AI analyses are large. Prefetch only on navigation intent.
 for (const event of ['pointerover', 'focusin']) {
   document.addEventListener(event, e => {
     if (e.target.closest?.('[data-p="reports"],[data-feature="reports"],[data-mobile-page="reports"]')) prefetchResearch();

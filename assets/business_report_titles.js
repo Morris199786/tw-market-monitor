@@ -179,6 +179,15 @@
     const panel = document.getElementById(PANEL_ID);
     if (!panel) return;
 
+    if (panel.hidden) {
+      const whenVisible = new MutationObserver(() => {
+        if (panel.hidden) return;
+        whenVisible.disconnect();
+        init();
+      });
+      whenVisible.observe(panel, {attributes:true, attributeFilter:['hidden']});
+      return;
+    }
     const cards = panel.querySelector('#rmCards');
     if (!cards) return;
 

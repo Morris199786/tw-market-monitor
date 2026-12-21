@@ -12,6 +12,7 @@ TASKS = [
     'update_close.py',
     'update_institutional.py',
     'update_stock_detail.py',
+    'build_advanced_flows.py',
     'repair_ai_candles.py',
     'update_heatmap.py',
     'update_sector_turnover.py',
@@ -29,6 +30,11 @@ def main() -> int:
 def run_tasks(env):
     failures = []
     for name in TASKS:
+        if name == 'build_advanced_flows.py' and any(t in (
+                'update_master.py', 'update_close.py', 'update_institutional.py', 'update_stock_detail.py'
+        ) for t, _ in failures):
+            print('Retaining published flows after source failure', flush=True)
+            continue
         if name in ('collect_ai_universe.py','update_ai_portfolio.py') and any(t in ('update_master.py','update_close.py','repair_ai_candles.py') for t,_ in failures):
             print('SKIP dependent AI task after source failure:',name,flush=True)
             continue

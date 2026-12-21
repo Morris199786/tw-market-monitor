@@ -1160,7 +1160,12 @@ function joinTwBreadth(current,history){
     flow.hidden=true;
     credit.hidden=i!==1;
     panel.hidden=i<=1;
-    if(i===0){ renderComposite(); if(!twCompositeFunds.length && typeof window.loadTwMonitorData==='function')window.loadTwMonitorData(); return; }
+    if (i===0) {
+      renderComposite();
+      // select(0) also initializes the hidden tab. The page observer loads it on entry.
+      if (!twCompositeFunds.length && tw.closest('.page.active')) window.loadTwMonitorData?.();
+      return;
+    }
     if(i===1){ if(typeof window.loadTwseCreditDashboard==='function')window.loadTwseCreditDashboard(credit);return; }
     panel.querySelector('[data-mb-title]').textContent=names[i];
     panel.querySelector('[data-mb-subtitle]').textContent=i===2?'累計漲跌家數與指數對照，辨識市場廣度背離':'20／60 日均線以上股票占比，追蹤市場參與程度';

@@ -227,7 +227,7 @@ html[data-theme="dark"] #marketMonitor .mm-logic-content{background:#22272e!impo
 #heat.page #heatMomentum .hm-sorted{color:#4b8fef;font-weight:600}
 </style>
 <link rel="stylesheet" href="./assets/market_layout.css?v=20261215-market-layout-1">
-<link rel="stylesheet" href="./assets/advanced_flows.css?v=20261221-1">
+<link rel="stylesheet" href="./assets/advanced_flows.css?v=20261221-flows-3">
 <link rel="stylesheet" href="./assets/monitor_views.css?v=20261215-views-1">
 <link rel="stylesheet" href="./assets/earnings_view.css?v=20261221-metrics-1">
 <link rel="stylesheet" href="./assets/etf_view.css?v=20261215-views-1">
@@ -330,11 +330,11 @@ html[data-theme="dark"] #marketMonitor .mm-logic-content{background:#22272e!impo
 
 <script>window.__brokerReportsRenderer="v3";</script>
 <link rel="stylesheet" href="./assets/ai_portfolio.css?v=20261215-rebound">
-<script src="./assets/ai_portfolio.js?v=20261217-halt-1"></script>
+<script src="./assets/ai_portfolio.js?v=20261221-flows-3"></script>
 
-<script src="./assets/app.js?v=20261221-flows-1"></script>
-<script src="./assets/margin_lending.js?v=20261215-market-layout-1"></script>
-<script src="./assets/ui_v2.js?v=20261221-compact-1"></script>
+<script src="./assets/app.js?v=20261221-flows-3"></script>
+<script src="./assets/margin_lending.js?v=20261221-flows-3"></script>
+<script src="./assets/ui_v2.js?v=20261221-flows-3"></script>
 <script>
 /* Home cards: never leave a static loading placeholder on screen.
    Existing report-count code can still replace these labels with live counts. */
@@ -397,7 +397,7 @@ html[data-theme="dark"] #marketMonitor .mm-logic-content{background:#22272e!impo
 <script src="./assets/tw_ratings.js?v=20261111-tabs-click-fix-v3"></script>
 <script src="./assets/font_scale_v2.js?v=20261215-market-layout-1"></script>
 <script src="./assets/daily_k.js?v=20261220-volume-readout-v1"></script>
-<script src="./assets/heatmap_sector_filter.js?v=20261221-flows-1"></script>
+<script src="./assets/heatmap_sector_filter.js?v=20261221-flows-3"></script>
 <script src="./assets/heatmap_trend_periods.js?v=20261127-load-opt-v1"></script>
 <script src="./assets/heatmap_period.js?v=20261003-otc-fix"></script>
 <script src="./assets/heatmap_breadth_mode.js?v=20261001-breadth-v1"></script>
@@ -492,7 +492,7 @@ function bind(){
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bind,{once:true});else bind();
 })();
 </script>
-<script src="./assets/refresh_controller.js?v=20261002-performance-v1"></script>
+<script src="./assets/refresh_controller.js?v=20261221-flows-3"></script>
 <script src="./assets/earnings_tracker.js?v=20261221-self-eps-2"></script>
 <script src="./assets/self_report_forecast.js?v=20261221-metrics-1"></script>
 <script>
@@ -505,7 +505,7 @@ function bind(){
 })();
 </script>
 <script src="./assets/fz14-core.js?v=20261208-shared-v1"></script>
-<script src="./assets/market_monitor.js?v=20261216-finra-mom-2"></script>
+<script src="./assets/market_monitor.js?v=20261221-flows-3"></script>
 <script src="./assets/fz14-support.js?v=20261214-rebound-1"></script>
 <script src="./assets/rebound-panel.js?v=20261214-card-2"></script>
 <script>
@@ -583,8 +583,8 @@ function bind(){
   });
 })();
 </script>
-<script src="./assets/broker_financial_comparison.js?v=20261127-shared-v1"></script>
-<script src="./assets/research_merged.js?v=20261219-recordings-1"></script>
+<script src="./assets/broker_financial_comparison.js?v=20261221-flows-3"></script>
+<script src="./assets/research_merged.js?v=20261221-flows-3"></script>
 <script defer src="./assets/us_daily_news.js?v=20261216-who"></script>
 <script id="homepage-research-counts-v3">
 (()=>{'use strict';
@@ -700,17 +700,22 @@ function bind(){
     refreshResearchCounts().catch(err => console.warn('home research counts failed',err))
       .finally(()=>{if(retry)retry.disabled=false});
   }
-  if (document.readyState==='loading') document.addEventListener('DOMContentLoaded', run, {once:true});
-  else run();
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden) run();});
-  window.addEventListener('focus',run);
+  // Avoid downloading six large report files while a visitor is leaving the home page.
+  let startup = true;
+  function startCounts() {
+    setTimeout(() => { startup = false; run(); }, 1200);
+  }
+  if (document.readyState==='loading') document.addEventListener('DOMContentLoaded', startCounts, {once:true});
+  else startCounts();
+  document.addEventListener('visibilitychange',()=>{if(!startup && !document.hidden) run();});
+  window.addEventListener('focus',()=>{if(!startup) run();});
   setInterval(()=>{if(!document.hidden) run();},5*60*1000);
 })();
 </script>
 
 <script src="./assets/shared_financial_catalog.js?v=20261127-v2"></script>
 <script src="./assets/business_reports.js?v=20261218-company-coverage-1"></script>
-<script src="./assets/business_report_titles.js?v=20261110-research-unified-v2"></script>
+<script src="./assets/business_report_titles.js?v=20261221-flows-3"></script>
 
 <script src="./assets/research_safari_table_fix.js?v=20261116-compact-tables-v3"></script>
 
@@ -730,7 +735,7 @@ function bind(){
 <script defer src="./assets/broker_research_nav.js?v=20261215-market-layout-1"></script>
 <script defer src="./assets/stock_cross_nav.js?v=20261215-views-1"></script>
 <script src="./assets/pattern_screen.js?v=20261215-market-layout-1"></script>
-<script type="module" src="./assets/advanced_flows.js?v=20261221-1"></script>
+<script type="module" src="./assets/advanced_flows.js?v=20261221-flows-3"></script>
 <script defer src="./assets/flow_compact_ui.js?v=20261130-scheme-b-v3"></script>
 <script src="./assets/market_layout.js?v=20261221-flows-1"></script>
 </body>

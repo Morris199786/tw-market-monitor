@@ -255,5 +255,5 @@ function load(){
  return pending;
 }
 window.renderAiPortfolio=force=>{if(live)draw();return force||!live?load():Promise.resolve()};
-load();
+// The AI page loader calls renderAiPortfolio on first entry.
 })();

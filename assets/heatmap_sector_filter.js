@@ -25,6 +25,7 @@
   let activeSubgroup = "";
 
   let stockDetailData = null;
+  let activeDetailData = null;
   let stockDetailPromise = null;
   // Independent data/cache for the trend tab; the original detail data stays intact.
   let stockTrendData = null;
@@ -151,6 +152,30 @@
     return sectorConfig;
   }
 
+  // Read the published flows window only when opening a stock from 籌碼日報.
+  // The heatmap may already have a newer price date before the 18:00 close job.
+  async function loadFlowStock(ticker) {
+    const path = "./data/flow_history.json";
+    const displayedDate = () => document.querySelector(
+      "#flows.advanced-mode #advancedFlows, #flows:not(.advanced-mode) #flowDate"
+    )?.dataset.date;
+    let data = await window.J(path);
+    if (displayedDate() && data.as_of_date !== displayedDate()) {
+      data = await window.J(path, {force:true});
+      if (data.as_of_date > displayedDate()) await window.flows(true);
+      if (data.as_of_date !== displayedDate()) throw new Error("無法取得同一交易日的籌碼明細");
+    }
+    const stock = data.stocks?.[ticker];
+    if (!stock) return {stocks:{}};
+    const institutional = data.dates.map((day, i) => {
+      const row = stock.history[i];
+      return {date:day, date_label:day.slice(5).replace("-", "/"), available:!!row,
+        foreign_lots:row?.[0] ?? null, trust_lots:row?.[1] ?? null,
+        dealer_lots:row?.[2] ?? null, total_lots:row?.[3] ?? null};
+    });
+    return {as_of_date:data.as_of_date, stocks:{[ticker]:{...stock, institutional}}};
+  }
+
   async function loadStockDetail() {
     if (stockDetailData) return stockDetailData;
     if (stockDetailPromise) return stockDetailPromise;
@@ -198,14 +223,14 @@
 
   function updateTrendDate() {
     const subtitle = $("#stockDetailSubtitle");
-    if (!subtitle || !stockDetailData) return;
+    if (!subtitle || !activeDetailData) return;
     const origin = activeSector || (detailOrigin === "chips" ? "籌碼日報" : "市場熱力圖");
     if (activeDetailTab === "kline") {
       updateKlineDate($("#dailyKHost"), true);
       return;
     }
     if (activeDetailTab !== "trend") {
-      subtitle.textContent = `${origin}｜資料截至 ${stockDetailData.as_of_date || "—"}`;
+      subtitle.textContent = `${origin}｜資料截至 ${activeDetailData.as_of_date || "—"}`;
       return;
     }
     const expected = stockTrendStatus?.expected_as_of_date;
@@ -1208,10 +1233,11 @@
     }
 
     try {
-      const data = await loadStockDetail();
+      const data = origin === "chips" ? await loadFlowStock(ticker) : await loadStockDetail();
 
       if (request !== detailRequest || activeTicker !== ticker) return;
 
+      activeDetailData = data;
       const stock = data?.stocks?.[ticker];
 
       if (!stock) {
@@ -1288,10 +1314,7 @@
     capture:()=>{const modal=$("#stockDetailModal");return modal?.classList.contains('open')?{ticker:activeTicker,sector:activeSector,origin:detailOrigin,list:detailList.slice(),period:activePeriod,tab:activeDetailTab,flow:flowExpanded,scroll:$("#stockDetailBody")?.scrollTop||0}:null;},
     hide:()=>{const modal=$("#stockDetailModal");if(modal){modal.classList.remove('open');modal.setAttribute('aria-hidden','true');}document.documentElement.style.overflow='';},
     restore:async saved=>{if(!saved)return;if(activeTicker!==saved.ticker||activePeriod!==saved.period||activeDetailTab!==saved.tab){await openStockDetail(saved.ticker,saved.sector,saved.origin,saved.list||[]);activePeriod=saved.period;activeDetailTab=saved.tab;flowExpanded=saved.flow;renderStockDetail();}detailList=saved.list||[];updateDetailSteps();const modal=ensureStockDetailModal();modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.documentElement.style.overflow='hidden';const body=$("#stockDetailBody");if(body)body.scrollTop=saved.scroll;},
-    openChips:(code,list,snapshot)=>{
-      stockDetailData = snapshot;
-      return openStockDetail(code, "", "chips", list);
-    },
+    openChips:(code,list)=>openStockDetail(code, "", "chips", list),
     open:(code,sector='',list=[])=>openStockDetail(code,sector,'heatmap',list)
   };
   function renderStockDetail(klineSettings = null) {
@@ -1299,14 +1322,14 @@
 
     if (
       !body ||
-      !stockDetailData ||
+      !activeDetailData ||
       !activeTicker
     ) {
       return;
     }
 
     const stock =
-      stockDetailData?.stocks?.[activeTicker];
+      activeDetailData?.stocks?.[activeTicker];
 
     if (!stock) return;
 

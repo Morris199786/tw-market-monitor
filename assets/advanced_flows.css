@@ -28,9 +28,9 @@
 #advancedFlows .af-meta {
   margin:10px 0 14px; font-size:13px; color:var(--muted); justify-content:start; gap:4px 16px;
 }
-#advancedFlows summary { color:var(--market-action); cursor:pointer }
-#advancedFlows details[open] { width:100% }
-#advancedFlows details > div { padding:8px 0; line-height:1.85 }
+#advancedFlows .af-asof { display:flex; flex-wrap:wrap; width:100%; gap:2px 18px; align-items:center }
+#advancedFlows .af-asof strong { color:var(--ink); font-weight:650 }
+#advancedFlows #afFreshness:empty { display:none }
 #advancedFlows .af-kpis, #advancedFlows .af-overview, #advancedFlows .af-filters {
   display:grid; gap:12px; margin-bottom:14px; grid-template-columns:repeat(4,minmax(0,1fr));
 }
@@ -60,7 +60,7 @@ html[data-theme=dark] #advancedFlows .af-foreign { --af-color:#69cfc3 }
 #advancedFlows .af-track { background:var(--market-subtle); height:8px; border-radius:3px }
 #advancedFlows .af-track i { display:block; height:100%; border-radius:3px; background:var(--af-color) }
 #advancedFlows .af-bar b { min-width:4.7em; color:var(--af-color) }
-#advancedFlows .af-sector { grid-template-columns:1fr repeat(4,2.25em); min-height:31px; padding:0 3px }
+#advancedFlows .af-sector { grid-template-columns:minmax(0,1fr) 2.25em 2.25em 5.7em 2.25em; min-height:31px; padding:0 3px }
 #advancedFlows .af-sector b { color:var(--af-color) }
 #advancedFlows div.af-sector { font-size:13px; min-height:24px; color:var(--muted) }
 #advancedFlows .af-sector-list { max-height:186px; overflow:auto }
@@ -89,6 +89,31 @@ html[data-theme=dark] #advancedFlows .af-foreign { --af-color:#69cfc3 }
 #advancedFlows .af-sell { color:var(--green) }
 #advancedFlows dialog { width:min(680px,94vw); max-height:85vh; margin:auto }
 #advancedFlows dialog::backdrop { background:rgba(4,12,28,.5) }
+#advancedFlows td button[data-pace] {
+  display:inline-flex; gap:5px; align-items:center; justify-content:flex-end; min-width:46px;
+  min-height:34px; padding:0; font:inherit; color:var(--ink); font-variant-numeric:tabular-nums;
+}
+#advancedFlows button[data-watch-help] {
+  display:inline-flex; align-items:center; justify-content:flex-end; gap:3px;
+  color:var(--market-action); font-size:12px; min-height:34px;
+}
+#advancedFlows .af-bulk button { color:var(--market-action); padding:6px 10px; min-height:40px }
+#advancedFlows :is([data-pace],[data-watch-help]) span {
+  display:inline-grid; place-items:center; flex:none; width:16px; height:16px; border-radius:50%;
+  border:1px solid currentColor; font:bold 12px/1 sans-serif; color:var(--market-action);
+}
+#advancedFlows dialog:is(.af-pace-help,.af-watch-help) { width:min(420px,94vw); line-height:1.65; overflow:auto }
+#advancedFlows .af-example { padding:12px; border-radius:8px; background:var(--market-subtle) }
+#advancedFlows .af-example strong { color:var(--market-action); font-size:16px }
+#advancedFlows .af-pace-help ul { padding-left:20px }
+#advancedFlows .af-pace-help li { margin-bottom:6px }
+#advancedFlows :is(.af-pace-help,.af-watch-help) form button {
+  margin-top:16px; width:100%; min-height:44px; color:var(--fl-on); background:var(--fl-active);
+}
+#advancedFlows .af-watch-help form { display:flex; gap:8px }
+#advancedFlows .af-watch-help form button:first-child { flex:none; white-space:nowrap; width:auto; color:var(--ink); background:var(--market-subtle) }
+#advancedFlows .af-loading, #flows .flow-rank-card:has(.af-loading) { min-height:120px }
+#flows .af-loading { background:repeating-linear-gradient(transparent 0 36px,var(--market-border) 36px 37px); color:var(--muted) }
 #advancedFlows .af-checks { display:grid; grid-template-columns:1fr 1fr; max-height:55vh; overflow:auto }
 #advancedFlows .af-checks label { display:flex; gap:8px; align-items:center; padding:9px; cursor:pointer }
 #advancedFlows .af-checks input { width:17px; height:17px; flex:none }
@@ -124,6 +149,9 @@ html[data-theme=dark] #advancedFlows .af-foreign { --af-color:#69cfc3 }
   #advancedFlows td { padding:0; border:0; font-size:13px; white-space:normal; overflow-wrap:anywhere }
   #advancedFlows td:first-child { max-width:none; grid-column:1/-1 }
   #advancedFlows td button { font-size:16px }
+  #advancedFlows td button[data-pace] {
+    justify-content:flex-start; min-height:36px; margin:-8px 0; overflow-wrap:anywhere; max-width:100%;
+  }
   #advancedFlows td:nth-child(3n+2) { text-align:left }
   #advancedFlows td:not(:first-child)::before {
     content:attr(data-label); display:block; font-size:11px; font-weight:450; color:var(--muted);
