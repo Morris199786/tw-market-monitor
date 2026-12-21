@@ -572,10 +572,7 @@ function render(linkedBroker = null) {
   let n=0;
   for (const [day, group] of grouped) {
     if (n >= limit) break;
-    // Within each date in the Taiwan broker tab, foreign research precedes business PDFs.
-    // Preserve the existing newest-analysis-first order within each source group.
-    if (broker()) group.sort((a,b) => Number(b.source_kind==='broker')-Number(a.source_kind==='broker') || compareReportDate(a,b));
-    if (category==='全部') group.sort((a,b) => allReportPriority(a)-allReportPriority(b) || compareReportDate(a,b));
+    group.sort(compareWithinDay);
     const details=document.createElement('details');details.className='report-date-group rm-date-group';
     if (query || selectedDay || n===0 || (linkedBroker && group.includes(linkedBroker))) details.open=true;
     const head=document.createElement('summary');head.className='report-date-head';
@@ -1465,6 +1462,19 @@ function allReportPriority(r) {
 function compareReportDate(a,b) {
   const aa=analysisOrder(a),bb=analysisOrder(b);
   return dateRank(b.date)-dateRank(a.date) || bb[0]-aa[0] || bb[1]-aa[1] || bb[2]-aa[2] || String(a.id||'').localeCompare(String(b.id||''));
+}
+function reportDayRank(r) {
+  // Weekend and T+1 grouping can put different report dates under one heading.
+  // For business PDFs the group date is the filing date, even before parsing.
+  return dateRank(r._business ? r._business.ai?.date : r.original_date || r.date);
+}
+function compareWithinDay(a,b) {
+  const byDate = reportDayRank(b) - reportDayRank(a);
+  if (byDate) return byDate;
+  // Stable sort keeps the existing analysis order for ties within each source.
+  if (category==='全部') return allReportPriority(a) - allReportPriority(b);
+  if (broker()) return Number(b.source_kind==='broker') - Number(a.source_kind==='broker');
+  return 0;
 }
 function dateLabel(day) {
   return day.replaceAll('-','/')+(/^\d{4}-\d{2}$/.test(day)?'（日期未詳）':'');

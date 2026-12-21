@@ -75,3 +75,40 @@ test('Industry filter and normal keyword search remain usable',()=>{
   assert.equal(search('低軌衛星',r,'券商報告'),true);
   assert.equal(search('6285',business({report_type:'company',ticker:'6285'}),'產業報告'),false);
 });
+
+const dates=readFileSync(new URL('../assets/report_dates.js',import.meta.url),'utf8');
+const order=runInNewContext(`
+  ${dates}
+  const clean=x=>String(x??'').trim();
+  ${ui.slice(ui.indexOf('const broker ='),ui.indexOf('function inCategory('))}
+  ${ui.slice(ui.indexOf('function brokerDay('),ui.indexOf('function dateLabel('))}
+  let category;
+  (tab,rows)=>{
+    category=tab;
+    return rows.map(r=>r.source_kind==='broker'
+      ? {...r,original_date:r.date,date:ReportDates.group(r)} : r)
+      .sort(compareReportDate).sort(compareWithinDay);
+  }
+`);
+
+test('Weekend industry research stays in Monday’s group below the newer 其陽 memo',()=>{
+  const older={id:'sector',source_kind:'broker',report_type:'sector',date:'2026-12-19',ai_processed:true};
+  const memo={id:'3564',source_kind:'line',category:'法說／訪談',date:'2026-12-21'};
+  const sameDay={...older,id:'monday',date:memo.date};
+  const result=order('全部',[older,memo,sameDay]);
+  assert.ok(result.every(r=>r.date===memo.date));
+  assert.deepEqual(result.map(r=>r.id),['monday','3564','sector']);
+});
+
+test('T+1 and PDF reports use their report dates, then existing tie breakers',()=>{
+  const friday={id:'friday',source_kind:'broker',broker:'UBS',date:'2026-12-18'};
+  const pdf={id:'pdf',source_kind:'business',date:'2026-12-21',_business:{ai:{date:'2026-12-21'}}};
+  const late={...pdf,id:'late',_business:{ai:{date:'2026-12-17'}}};
+  const pending={...pdf,id:'pending',_business:{}};
+  const recent={...friday,id:'recent',ai_processed_at:'2026-12-22T00:00:00Z'};
+  for(const tab of ['券商報告','產業報告']){
+    const result=order(tab,[pending,friday,late,pdf,recent]);
+    assert.ok(result.every(r=>r.date===pdf.date));
+    assert.deepEqual(result.map(r=>r.id),['pdf','recent','friday','late','pending']);
+  }
+});
