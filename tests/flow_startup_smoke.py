@@ -62,6 +62,26 @@ def exercise(browser):
     expect(q(".af-asof")).to_contain_text(f"最後更新 {updated:%m/%d %H:%M}")
     expect(q(".af-scope button")).to_have_count(2)
     expect(q(".af-scope [data-scope=all]")).to_have_text("全台股")
+
+    # In portrait tablet view the comparison spans the full row. Its four
+    # counts should share the space and stay aligned with the scrollable rows.
+    page.set_viewport_size({"width": 894, "height": 1166})
+    header = q(".af-sectors > .af-sector")
+    expect(header.locator("span:nth-child(2)")).to_have_text("納入檔數")
+    first_sector = q(".af-sector-list [data-sector]").first
+    name = first_sector.get_attribute("data-sector")
+    included = sum(name in row["sectors"] for row in snapshot["rows"])
+    expect(first_sector.locator("span:nth-child(2)")).to_have_text(str(included))
+    assert q(".af-sectors").evaluate("""card => {
+        const [head, row] = card.querySelectorAll('.af-sector');
+        const rect = el => el.getBoundingClientRect();
+        const center = el => rect(el).left + rect(el).width / 2;
+        return rect(head.children[0]).width < card.clientWidth / 3 &&
+            [...head.children].slice(1).every((cell, i) =>
+                Math.abs(center(cell) - center(row.children[i+1])) < 1);
+    }""")
+    page.set_viewport_size({"width": 390, "height": 850})
+
     q("#advancedFlows [data-scope=custom]").click()
     dialog = q('dialog[aria-label="自選族群"]')
     count = len(snapshot["sectorNames"])
@@ -112,6 +132,7 @@ def exercise(browser):
     expect(q(".af-meta")).to_contain_text(
         f'納入 {len(full["rows"]):,} / {len(full["rows"]) + len(full["excluded"]):,} 檔')
     expect(q(".af-exchange")).to_have_count(2)
+    expect(header.locator("span:nth-child(2)")).to_have_text("納入檔數")
     assert "market_flows.json" in requests
     assert not any(name.startswith("market_flow_history_") for name in requests)
     expect(q("#afResults tbody tr")).to_have_count(50)

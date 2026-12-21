@@ -60,7 +60,17 @@ html[data-theme=dark] #advancedFlows .af-foreign { --af-color:#69cfc3 }
 #advancedFlows .af-track { background:var(--market-subtle); height:8px; border-radius:3px }
 #advancedFlows .af-track i { display:block; height:100%; border-radius:3px; background:var(--af-color) }
 #advancedFlows .af-bar b { min-width:4.7em; color:var(--af-color) }
-#advancedFlows .af-sector { grid-template-columns:minmax(0,1fr) 2.25em 2.25em 5.7em 2.25em; min-height:31px; padding:0 3px }
+#advancedFlows .af-sectors { container-type:inline-size }
+#advancedFlows .af-sector {
+  grid-template-columns:minmax(0,1fr) 4.25em 2.25em 5.7em 2.25em;
+  min-height:31px; padding:0 3px; text-align:center;
+}
+@container (max-width:22em) {
+  #advancedFlows .af-sector { grid-template-columns:minmax(0,1fr) 2.25em 2.25em 5.7em 2.25em }
+}
+@container (min-width:34em) {
+  #advancedFlows .af-sector { grid-template-columns:minmax(11.5em,1.2fr) repeat(4,minmax(0,1fr)) }
+}
 #advancedFlows .af-sector b { color:var(--af-color) }
 #advancedFlows div.af-sector { font-size:13px; min-height:24px; color:var(--muted) }
 #advancedFlows .af-sectors .af-exchange { color:var(--ink); min-height:46px; border-top:1px solid var(--market-border) }
@@ -71,7 +81,8 @@ html[data-theme=dark] #advancedFlows .af-foreign { --af-color:#69cfc3 }
 }
 #advancedFlows td.af-incomplete { grid-column:1/-1; color:var(--muted); text-align:left; font-size:13px }
 #advancedFlows td.af-incomplete::before { display:none !important }
-#advancedFlows .af-sector-list { max-height:186px; overflow:auto }
+#advancedFlows .af-sectors > .af-sector, #advancedFlows .af-sector-list { overflow:auto; scrollbar-gutter:stable }
+#advancedFlows .af-sector-list { max-height:186px }
 #advancedFlows .af-highlights {
   border-left:3px solid var(--market-action); padding-left:10px; margin:0 0 14px;
   line-height:1.75; font-size:14px; text-wrap:pretty;
@@ -102,7 +113,7 @@ html[data-theme=dark] #advancedFlows .af-foreign { --af-color:#69cfc3 }
   min-height:34px; padding:0; font:inherit; color:var(--ink); font-variant-numeric:tabular-nums;
 }
 #advancedFlows button[data-watch-help] {
-  display:inline-flex; align-items:center; justify-content:flex-end; gap:3px;
+  display:inline-flex; align-items:center; justify-content:center; gap:3px;
   color:var(--market-action); font-size:12px; min-height:34px;
 }
 #advancedFlows .af-bulk button { color:var(--market-action); padding:6px 10px; min-height:40px }
