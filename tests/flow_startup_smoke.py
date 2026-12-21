@@ -24,6 +24,33 @@ DEFERRED = {
 }
 
 
+def check_sector_scroll(page, count):
+    card = page.locator(".af-sectors")
+    listing = card.locator(".af-sector-list")
+    visible = card.locator(".af-sector-range")
+    more = card.locator("[data-sector-more]")
+    initial = f"1–6 / {count}"
+    expect(card.locator(".af-sector-nav")).to_be_visible()
+    expect(visible).to_have_text(initial)
+    expect(more).to_contain_text("看更多")
+    more.click()
+    expect(visible).not_to_have_text(initial)
+    expect(listing).not_to_have_js_property("scrollTop", 0)
+
+    # Changing sort starts at the first row even if the list was scrolled.
+    card.locator("[data-comparison-sort=trust]").click()
+    expect(listing).to_have_js_property("scrollTop", 0)
+    expect(visible).to_have_text(initial)
+    listing.evaluate("el => el.scrollTop = el.scrollHeight")
+    expect(visible).to_contain_text(f"–{count} / {count}")
+    expect(more).to_contain_text("回到頂端")
+    more.click()
+    expect(listing).to_have_js_property("scrollTop", 0)
+    expect(visible).to_have_text(initial)
+    expect(more).to_contain_text("看更多")
+    card.locator("[data-reset-comparison]").click()
+
+
 def check_comparison_sort(page):
     card = page.locator(".af-sectors")
     rows = card.locator(".af-sector-list .af-sector")
@@ -103,6 +130,8 @@ def exercise(browser):
             [...head.children].slice(1).every((cell, i) =>
                 Math.abs(center(cell) - center(row.children[i+1])) < 1);
     }""")
+    count = len(snapshot["sectorNames"])
+    check_sector_scroll(page, count)
     # Comparison sorting must leave the summary and stock search intact.
     summary = q(".af-highlights").all_text_contents()
     q('[data-filter="group"]').select_option("all")
@@ -118,7 +147,6 @@ def exercise(browser):
 
     q("#advancedFlows [data-scope=custom]").click()
     dialog = q('dialog[aria-label="自選族群"]')
-    count = len(snapshot["sectorNames"])
     expect(dialog.locator("input:checked")).to_have_count(count)
     expect(dialog.locator(".af-return-header")).to_contain_text("近 5 日漲跌幅")
     changes = snapshot["sectorReturns5d"]
@@ -171,6 +199,7 @@ def exercise(browser):
     expect(q(".af-meta")).to_contain_text(
         f'納入 {len(full["rows"]):,} / {len(full["rows"]) + len(full["excluded"]):,} 檔')
     expect(q(".af-exchange")).to_have_count(2)
+    expect(q(".af-sector-nav")).to_be_hidden()
     check_comparison_sort(page)
     assert "market_flows.json" in requests
     assert not any(name.startswith("market_flow_history_") for name in requests)
@@ -195,6 +224,10 @@ def exercise(browser):
     dialog.locator("[data-apply]").click()
     expect(q("#advancedFlows")).to_have_attribute("data-universe", "custom")
     expect(q(".af-sector-list [data-sector]")).to_have_count(count)
+    first_sector.click()
+    expect(q(".af-sector-list [data-sector]")).to_have_count(1)
+    expect(q(".af-sector-nav")).to_be_hidden()
+    expect(q(".af-sector-rail")).to_be_hidden()
 
     for destination, files in DEFERRED.items():
         assert requests.isdisjoint(files), (destination, requests.intersection(files))

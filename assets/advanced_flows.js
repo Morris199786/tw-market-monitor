@@ -136,22 +136,90 @@ function comparison(sectors) {
     <div class="af-sector af-sector-head"><span>${label}${all ? "" : ` (${sectors.length})`}</span>
       ${Object.entries(comparisonColumns).map(([key, title]) => comparisonHeading(key, title)).join("")}
     </div>
-    <div class="af-sector-list">
-    ${ordered.map(s => {
-      const values = `<span>${s.total}</span><b class="af-trust">${s.total ? s.trust : "—"}</b>
-        <span>${s.total ? s.watch : "—"}</span><b class="af-foreign">${s.total ? s.foreign : "—"}</b>`;
-      return all
-        ? `<div class="af-sector af-exchange"><span>${s.name} <small>${s.listed.toLocaleString("zh-TW")} 檔</small></span>${values}</div>`
-        : `<button type="button" class="af-sector" data-sector="${esc(s.name)}"><span>${esc(s.name)}</span>${values}</button>`;
-    }).join("")}
+    <div class="af-sector-window">
+      <div class="af-sector-list" id="afComparisonList" role="region" aria-label="${label}比較清單">
+      ${ordered.map(s => {
+        const values = `<span>${s.total}</span><b class="af-trust">${s.total ? s.trust : "—"}</b>
+          <span>${s.total ? s.watch : "—"}</span><b class="af-foreign">${s.total ? s.foreign : "—"}</b>`;
+        return all
+          ? `<div class="af-sector af-exchange"><span>${s.name} <small>${s.listed.toLocaleString("zh-TW")} 檔</small></span>${values}</div>`
+          : `<button type="button" class="af-sector" data-sector="${esc(s.name)}"><span>${esc(s.name)}</span>${values}</button>`;
+      }).join("")}
+      </div>
+      <span class="af-sector-rail" aria-hidden="true" hidden><i></i></span>
     </div>
+    ${all ? "" : `<div class="af-sector-nav" hidden>
+      <span class="af-sector-range"></span>
+      <span id="afScrollHint">可上下滑動</span>
+      <button type="button" data-sector-more aria-controls="afComparisonList">看更多</button>
+    </div>`}
   </div>`;
+}
+
+let sectorResize;
+function bindSectorScroll() {
+  sectorResize?.disconnect();
+  sectorResize = null;
+  const nav = find(".af-sector-nav");
+  if (!nav) return;
+  const list = find(".af-sector-list");
+  const rows = [...list.children];
+  const range = find(".af-sector-range");
+  const hint = find("#afScrollHint");
+  const more = find("[data-sector-more]");
+  const rail = find(".af-sector-rail");
+  const thumb = rail.firstElementChild;
+  let centers, height, maxScroll, thumbHeight;
+
+  function update() {
+    if (nav.hidden) return;
+    // Clamp overscroll on iOS. Count a wrapped row when its middle is visible.
+    const top = Math.max(0, Math.min(list.scrollTop, maxScroll));
+    const first = centers.findIndex(center => center >= top) + 1;
+    const next = centers.findIndex(center => center >= top + height);
+    const text = `${first}–${next < 0 ? rows.length : next} / ${rows.length}`;
+    if (range.textContent !== text) range.textContent = text;
+    if (!rail.hidden) thumb.style.transform = `translateY(${(height - thumbHeight) * top / maxScroll}px)`;
+    const end = maxScroll - top < 1;
+    if (end !== nav.hasAttribute("data-end")) {
+      nav.toggleAttribute("data-end", end);
+      hint.textContent = end ? "已到最後" : "可上下滑動";
+      more.textContent = end ? "回到頂端" : "看更多";
+    }
+  }
+
+  function measure() {
+    height = list.clientHeight;
+    maxScroll = list.scrollHeight - height;
+    nav.hidden = !height || maxScroll <= 0;
+    // Keep the native scrollbar where the platform reserves space for it.
+    rail.hidden = nav.hidden || list.offsetWidth > list.clientWidth;
+    list.tabIndex = nav.hidden ? -1 : 0;
+    if (nav.hidden) return;
+    centers = rows.map(row => row.offsetTop + row.offsetHeight / 2);
+    thumbHeight = Math.max(22, height * height / list.scrollHeight);
+    thumb.style.height = thumbHeight + "px";
+    update();
+  }
+
+  more.onclick = () => {
+    const bottom = list.scrollTop + height;
+    const next = rows.find(row => row.offsetTop + row.offsetHeight > bottom + 1);
+    const top = nav.hasAttribute("data-end") ? 0 : (next?.offsetTop ?? maxScroll);
+    list.scrollTo({top, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+  };
+  list.addEventListener("scroll", update, {passive:true});
+  sectorResize = new ResizeObserver(measure);
+  sectorResize.observe(list);
+  for (const row of rows) sectorResize.observe(row);
+  measure();
 }
 
 function sortComparison(key) {
   const previous = comparisonSort[scope.type];
   comparisonSort[scope.type] = key ? {key, descending: previous?.key !== key || !previous.descending} : null;
   find(".af-sectors").outerHTML = comparison(sectorStats(selected.rows));
+  bindSectorScroll();
   find(`[data-comparison-sort="${key || "total"}"]`).focus({preventScroll:true});
 }
 
@@ -224,6 +292,7 @@ function renderPanel() {
       </div>
       <div id="afResults"></div>
     </div>`}`;
+  bindSectorScroll();
   if (rows.length) renderTable();
 }
 
@@ -479,6 +548,8 @@ async function refresh(force = false) {
   const source = sources[scope.type];
   const back = scope.type === "all" ? '<button data-return-custom>返回自選族群</button>' : "";
   if (!universe) {
+    sectorResize?.disconnect();
+    sectorResize = null;
     panel.innerHTML = `<div class="af-loading" role="status">載入${scope.type === "all" ? "全台股" : "進階籌碼"}…${back}</div>`;
     const cached = window.flowCache.read(source);
     if (cached) {
