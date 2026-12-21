@@ -56,22 +56,48 @@ html[data-theme=dark] #advancedFlows .af-foreign { --af-color:#69cfc3 }
   display:grid; width:100%; align-items:center; gap:6px; grid-template-columns:6em 1fr auto;
   font-size:13px; text-align:right; min-height:42px;
 }
-#advancedFlows :is(.af-bar,.af-sector) span:first-child { text-align:left; overflow-wrap:anywhere }
+#advancedFlows :is(.af-bar,.af-sector) > span:first-child { text-align:left; overflow-wrap:anywhere }
 #advancedFlows .af-track { background:var(--market-subtle); height:8px; border-radius:3px }
 #advancedFlows .af-track i { display:block; height:100%; border-radius:3px; background:var(--af-color) }
 #advancedFlows .af-bar b { min-width:4.7em; color:var(--af-color) }
 #advancedFlows .af-sectors { container-type:inline-size }
+#advancedFlows .af-sectors h3 { margin:-5px 0 0; justify-content:flex-start; gap:0 12px }
+#advancedFlows .af-comparison-rule { margin:4px 0 7px; color:var(--muted); font-size:12px; text-wrap:pretty }
+#advancedFlows .af-comparison-rule b { color:var(--ink) }
+#advancedFlows button[data-reset-comparison] { min-height:34px; color:var(--market-action); font-size:12px }
 #advancedFlows .af-sector {
-  grid-template-columns:minmax(0,1fr) 4.25em 2.25em 5.7em 2.25em;
-  min-height:31px; padding:0 3px; text-align:center;
+  grid-template-columns:minmax(0,1.8fr) repeat(4,minmax(0,1fr));
+  gap:4px; min-height:31px; padding:0 3px; text-align:center;
 }
-@container (max-width:22em) {
-  #advancedFlows .af-sector { grid-template-columns:minmax(0,1fr) 2.25em 2.25em 5.7em 2.25em }
+#advancedFlows .af-sector-head { border-bottom:1px solid var(--market-border); padding-bottom:3px }
+#advancedFlows button[data-comparison-sort] {
+  position:relative; min-height:44px; min-width:0; color:var(--muted); font-size:12px;
+  line-height:1.4; font-weight:600; white-space:nowrap;
 }
+#advancedFlows button[data-comparison-sort] span { display:block }
+#advancedFlows button[data-comparison-sort] i {
+  display:inline-grid; gap:2px; position:absolute; top:9px; right:1px;
+}
+#advancedFlows i[data-direction]::before, #advancedFlows i[data-direction]::after {
+  content:""; border-inline:4px solid transparent;
+}
+#advancedFlows i[data-direction]::before { border-bottom:4px solid }
+#advancedFlows i[data-direction]::after { border-top:4px solid }
+#advancedFlows i[data-direction=desc]::before, #advancedFlows i[data-direction=asc]::after { opacity:.2 }
+#advancedFlows button[data-comparison-sort][aria-pressed=true] {
+  color:var(--market-selected); background:var(--market-selected-bg);
+}
+#advancedFlows button[data-comparison-sort]:focus-visible { outline:2px solid var(--market-action); outline-offset:-2px }
 @container (min-width:34em) {
   #advancedFlows .af-sector { grid-template-columns:minmax(11.5em,1.2fr) repeat(4,minmax(0,1fr)) }
+  #advancedFlows button[data-comparison-sort] span { display:inline }
+  #advancedFlows button[data-comparison-sort] i { position:static; margin-left:4px; vertical-align:middle }
+}
+@container (min-width:39em) {
+  #advancedFlows button[data-comparison-sort] { font-size:13px }
 }
 #advancedFlows .af-sector b { color:var(--af-color) }
+#advancedFlows .af-sector-list [data-sector] > span:first-child { text-wrap:balance }
 #advancedFlows div.af-sector { font-size:13px; min-height:24px; color:var(--muted) }
 #advancedFlows .af-sectors .af-exchange { color:var(--ink); min-height:46px; border-top:1px solid var(--market-border) }
 #advancedFlows .af-exchange small { display:block }
@@ -113,7 +139,7 @@ html[data-theme=dark] #advancedFlows .af-foreign { --af-color:#69cfc3 }
   min-height:34px; padding:0; font:inherit; color:var(--ink); font-variant-numeric:tabular-nums;
 }
 #advancedFlows button[data-watch-help] {
-  display:inline-flex; align-items:center; justify-content:center; gap:3px;
+  display:inline-flex; align-items:center; justify-content:center; gap:3px; margin-left:auto;
   color:var(--market-action); font-size:12px; min-height:34px;
 }
 #advancedFlows .af-bulk button { color:var(--market-action); padding:6px 10px; min-height:40px }
