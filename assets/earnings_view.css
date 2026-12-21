@@ -350,43 +350,19 @@
   text-align: left;
 }
 #selfReports .earnings-empty span { text-wrap: pretty; }
-#selfReports #srForecastPanel .sr-forecast-head {
-  display: block;
-  margin: 18px 3px 12px;
-}
-#selfReports #srForecastPanel .sr-forecast-head > div {
+/* 盤後預測。市場排成三欄，各項指標逐列比較。 */
+#selfReports #srForecastPanel { min-width: 0; margin: 14px 0 18px; }
+#selfReports #srForecastPanel[hidden] { display: none !important; }
+#srForecastPanel .sr-forecast-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 7px;
   flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 2px 10px;
 }
-#selfReports #srForecastPanel .sr-forecast-head h2 {
-  color: var(--mv-ink);
-  font-size: 17px;
-  margin: 0;
-}
-#selfReports #srForecastPanel .sr-forecast-head p {
-  color: var(--mv-muted);
-  margin: 7px 0 0;
-  text-wrap: pretty;
-  font-size: 13px;
-}
-#selfReports #srForecastDate {
-  padding: 5px 9px;
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 650;
-  color: var(--mv-blue);
-  background: var(--mv-tint);
-  border: 0;
-}
-#selfReports #srForecastStatus {
-  margin: 14px 3px 8px;
-  color: var(--mv-ink);
-  font-weight: 650;
-  font-size: 14px;
-}
+#srForecastPanel .sr-forecast-head h2 { margin: 0; font-size: 16px; color: var(--mv-ink); }
+#selfReports #srForecastStatus { color: var(--mv-muted); font-size: 13px; font-weight: 550; }
 #selfReports #srForecastPicks:not(:empty) {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(340px,100%), 1fr));
@@ -399,8 +375,8 @@
 }
 #selfReports #srForecastPicks .sr-forecast-pick {
   background: var(--mv-card);
-  padding: 13px 15px !important;
-  margin: 0 !important;
+  padding: 10px 14px;
+  margin: 0;
   border: 0;
   border-radius: 0;
 }
@@ -416,24 +392,119 @@
 }
 #selfReports #srForecastPicks .sr-forecast-pick strong { font-size: 16px; color: var(--mv-ink); }
 #selfReports #srForecastPicks .sr-forecast-pick small { font-size: 14px; margin-left: auto; }
-#selfReports #srForecastPanel .sr-forecast-history {
-  background: var(--mv-card);
-  border: 1px solid var(--mv-line);
+#srForecastPanel .sr-forecast-history {
+  min-width: 0;
   margin-top: 14px;
   padding: 0 14px;
+  background: var(--mv-card);
+  border: 1px solid var(--mv-line);
+  border-radius: 14px;
+  box-shadow: var(--mv-shadow);
+  color: var(--mv-ink);
 }
-#selfReports #srForecastPanel .sr-forecast-history summary {
-  padding: 16px 0;
-  font-size: 15px;
+#srForecastPanel .sr-forecast-history summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  padding: 10px 0;
+  min-height: 44px;
+  list-style: none;
+  cursor: pointer;
   color: var(--mv-blue);
+  font-size: 14px;
+  font-weight: 650;
 }
-#selfReports #srForecastPanel .sr-forecast-scroll td {
+#srForecastPanel .sr-forecast-history summary::-webkit-details-marker { display: none; }
+#srForecastPanel .sr-forecast-history summary::after {
+  content: "";
+  margin: 0 4px 3px auto;
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+}
+#srForecastPanel details[open] > summary::after { transform: translateY(3px) rotate(225deg); }
+#srForecastPanel .sr-forecast-history > summary {
+  position: relative;
+  padding-right: 20px;
+  font-size: 16px;
+  color: var(--mv-ink);
+  min-height: 50px;
+}
+#srForecastPanel .sr-forecast-history > summary::after { position: absolute; right: 0; }
+#srForecastPeriod {
+  color: var(--mv-muted);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+#srForecastPanel .sr-performance {
+  width: 100%;
+  min-width: 0;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+#srForecastPanel .sr-performance :is(th,td) {
+  padding: 9px 7px;
+  font-size: 14px;
+  line-height: 1.35;
+  font-weight: 500;
+  text-align: right;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--mv-line);
   color: var(--mv-ink);
   background: var(--mv-card);
 }
-#selfReports #srForecastPanel .sr-forecast-scroll th {
+#srForecastPanel .sr-performance th:first-child { width: 31%; text-align: left; }
+#srForecastPanel .sr-performance thead th {
   background: var(--mv-soft);
   color: var(--mv-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+#srForecastPanel .sr-performance tbody tr:nth-last-child(-n+2) > * { font-weight: 700; }
+#srForecastPanel .sr-performance tr > :last-child {
+  font-weight: 700;
+  color: var(--mv-blue);
+  background: var(--mv-tint);
+}
+/* Keep the total column consistent with the body under the global dark theme. */
+html[data-theme=dark] #srForecastPanel .sr-performance thead th {
+  background: var(--mv-soft) !important;
+  color: var(--mv-muted) !important;
+}
+html[data-theme=dark] #srForecastPanel .sr-performance thead th:last-child {
+  background: var(--mv-tint) !important;
+  color: var(--mv-blue) !important;
+}
+#srForecastMetrics details + details { border-top: 1px solid var(--mv-line); }
+#srForecastMetrics :is(ul,p) {
+  margin: 0 0 10px;
+  padding: 0;
+  line-height: 1.6;
+  font-size: 13px;
+  color: var(--mv-muted);
+  overflow-wrap: anywhere;
+}
+#srForecastMetrics .sr-provisional { font-weight: 600; color: var(--mv-blue); }
+#srForecastMetrics .sr-misses li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  padding: 5px 0;
+}
+#srForecastMetrics .sr-misses li span { color: var(--mv-ink); }
+@media (max-width: 420px) {
+  #srForecastPanel .sr-forecast-history { padding: 0 10px; }
+  #srForecastPanel .sr-performance :is(th,td) { padding-inline: 4px; }
+}
+@media (max-width: 359px) {
+  #srForecastPanel .sr-performance :is(th,td) { padding: 8px 2px; font-size: 13px; }
+  #srForecastPanel .sr-forecast-history > summary { font-size: 15px; }
 }
 @media (min-width: 760px) {
   #selfReports #earningsCompanySearchWrap:not([hidden]) {

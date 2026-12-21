@@ -46,48 +46,13 @@
 
     panel.innerHTML = `
       <div class="sr-forecast-head">
-        <div>
-          <h2>盤後可能公布自結</h2>
-          <span id="srForecastDate"></span>
-        </div>
-        <p>僅預測因注意交易而公布自結的公司，上市、上櫃各選 0 至 10 檔。</p>
+        <h2>注意交易自結預測</h2>
+        <span id="srForecastStatus" role="status"></span>
       </div>
-      <div id="srForecastStatus" class="earnings-status" role="status"></div>
-
       <div id="srForecastPicks"></div>
-
-      <details class="sr-forecast-history">
-
-        <summary>
-          正式預測績效<small>自 2026/10/21 起</small>
-        </summary>
-
+      <details class="sr-forecast-history" open>
+        <summary>正式預測績效<small id="srForecastPeriod"></small></summary>
         <div id="srForecastMetrics"></div>
-
-        <p class="sr-forecast-note">
-
-          <b>命中率（Precision）</b>
-          ＝命中檔數 ÷ 推薦檔數
-          <br>
-
-          → 推薦的股票，有多少真的公布自結。
-
-          <br>
-
-          <b>召回率（Recall）</b>
-          ＝命中檔數 ÷ 實際公布檔數
-          <br>
-
-          → 真正公布自結的股票，有多少被提前預測到。
-
-          <br>
-
-          <b>統計範圍：</b>
-          僅計算注意交易觸發的自結，
-          不含自主公告及季報。
-
-        </p>
-
       </details>
     `;
 
@@ -166,6 +131,68 @@
     });
   }
 
+  // Always use the published observation windows, including any flagged provisional results.
+  function forecastPeriod(start, end) {
+    const format = d => String(d).replaceAll('-', '/');
+    if (!start || !end) return '待結算';
+    const through = start.slice(0, 4) === end.slice(0, 4) ? end.slice(5) : end;
+    return format(start) + ' – ' + format(through);
+  }
+
+  function forecastMetrics(data) {
+    const m = data.backtest || {};
+    const markets = [m.twse, m.tpex];
+    const count = value => Number.isSafeInteger(value) && value >= 0;
+    const sum = key => markets.every(x => count(x?.[key])) ? m.twse[key] + m.tpex[key] : null;
+    const total = {predictions: sum('predictions'), actual: sum('actual'), hits: sum('hits')};
+    // Compute overall rates from the combined counts. Missing data is not zero.
+    const rate = (hits, base) => count(hits) && count(base) && base > 0 && hits <= base
+      ? (hits / base * 100).toFixed(1) + '%' : '—';
+    const number = value => count(value) ? value : '—';
+    const row = (label, read) => `
+      <tr><th scope="row">${label}</th>${[...markets, total].map(x => `<td>${read(x)}</td>`).join('')}</tr>`;
+    const daily = data.backtest_detail?.daily || [];
+    const misses = daily.slice().reverse().map(day => {
+      const tickers = [['上市', day.twse], ['上櫃', day.tpex]]
+        .filter(([, x]) => x?.missed_tickers?.length)
+        .map(([market, x]) => market + ' ' + esc(x.missed_tickers.join('、')));
+      return tickers.length ? `<li><time>${esc(day.date)}</time><span>${tickers.join('<br>')}</span></li>` : '';
+    }).join('');
+    const missed = count(total.actual) && count(total.hits) && total.actual >= total.hits
+      ? total.actual - total.hits : null;
+    const provisional = data.backtest_detail?.includes_provisional;
+    const days = m.twse?.settled_days;
+    return `
+      ${provisional ? '<p class="sr-provisional">含當日暫結，公告更新後會重算</p>' : ''}
+      <table class="sr-performance" aria-label="正式預測績效">
+        <thead><tr>
+          <th scope="col">指標</th><th scope="col">上市</th>
+          <th scope="col">上櫃</th><th scope="col">合計</th>
+        </tr></thead>
+        <tbody>
+          ${row('推薦次數', x => number(x?.predictions))}
+          ${row('實際公布', x => number(x?.actual))}
+          ${row('命中次數', x => number(x?.hits))}
+          ${row('命中率', x => rate(x?.hits, x?.predictions))}
+          ${row('召回率', x => rate(x?.hits, x?.actual))}
+        </tbody>
+      </table>
+      ${misses ? `
+        <details class="sr-misses">
+          <summary>漏判明細${missed == null ? '' : `（${missed} 次）`}</summary>
+          <ul>${misses}</ul>
+        </details>` : ''}
+      <details class="sr-method">
+        <summary>統計說明</summary>
+        ${count(days) && days === m.tpex?.settled_days ? `<p>共計入 ${days} 個觀察窗。</p>` : ''}
+        ${data.missing_forecast_dates?.length ? `<p>缺少封存名單，未計入　${esc(data.missing_forecast_dates.join('、'))}</p>` : ''}
+        ${data.pending_dates?.length ? `<p>待結算　${esc(data.pending_dates.join('、'))}</p>` : ''}
+        <p>命中率 ＝ 命中次數 ÷ 推薦次數<br>召回率 ＝ 命中次數 ÷ 實際公布次數<br>漏判 ＝ 實際公布但未推薦</p>
+        <p>僅計因注意交易公布的自結，不含自主公告與季報。上市、上櫃各推薦最多 10 檔。</p>
+        ${data.evaluation_policy ? `<p>${esc(data.evaluation_policy)}</p>` : ''}
+      </details>`;
+  }
+
   async function render(force = false) {
     if (!active) return;
 
@@ -195,24 +222,16 @@
 
       if (!active) return;
 
-      $('#srForecastDate').textContent =
-        data.prediction_date
-          ? '預測 ' + data.prediction_date
-          : '尚未執行預測';
-
-      const a = Array.isArray(data.picks)
-        ? data.picks
-        : [];
-
+      const a = Array.isArray(data.picks) ? data.picks : [];
       earningsStamp('forecast', data.updated_at || '');
-      status.textContent = data.prediction_date ? '預測名單 · ' + a.length + ' 檔' : '尚未設定自動排程';
+      status.textContent = data.prediction_date
+        ? data.prediction_date.replaceAll('-', '/') + ' · ' + a.length + ' 檔'
+        : '尚未執行預測';
 
       if (!data.prediction_date) {
         picks.innerHTML = `
           <div class="earnings-empty">
-            尚未執行最新預測。
-            自動更新時間尚未設定，
-            不會自行抓取注意交易資料。
+            目前沒有預測名單。
           </div>
         `;
       } else if (!a.length) {
@@ -243,101 +262,12 @@
         `).join('');
       }
 
-      /*
-       * 正式績效
-       *
-       * 僅使用後端輸出的 backtest 欄位。
-       * 後端必須確保此欄位只包含
-       * 2026/10/21 起的正式預測結果。
-       *
-       * 不將歷史回測混入正式績效。
-       */
-
-      const m = data.backtest || {};
-
-      const fmt = v =>
-        typeof v === 'number'
-          ? (v * 100).toFixed(1) + '%'
-          : '—';
-
-      const row = (name, x) => `
-        <tr>
-          <th>${name}</th>
-
-          <td>
-            ${x?.predictions ?? '—'}
-          </td>
-
-          <td>${x?.actual ?? '—'}</td>
-
-          <td>
-            ${x?.hits ?? '—'}
-          </td>
-
-          <td>
-            ${fmt(x?.precision)}
-          </td>
-
-          <td>
-            ${fmt(x?.recall)}
-          </td>
-        </tr>
-      `;
-
-      const markets = [m.twse, m.tpex];
-      const sum = key => markets.reduce((v, x) => v + (x?.[key] || 0), 0);
-      const predictions = sum('predictions'), hits = sum('hits'), actual = sum('actual');
-      const total = {predictions, actual, hits, precision: predictions ? hits/predictions : null,
-        recall: actual ? hits/actual : null};
-      const misses = (data.backtest_detail?.daily || []).slice().reverse().map(day => {
-        const tickers = [['上市', day.twse], ['上櫃', day.tpex]]
-          .filter(([, x]) => x?.missed_tickers?.length)
-          .map(([market, x]) => market + ' ' + esc(x.missed_tickers.join('、')));
-        return tickers.length ? '<p>' + esc(day.date) + '　' + tickers.join(' ／ ') + '</p>' : '';
-      }).join('');
-      metrics.innerHTML = `
-        <p>
-          正式績效期間：
-          ${esc(m.start || '2026-10-21')}
-          ～
-          ${esc(m.end || '待結算')}
-
-          ${data.backtest_detail?.includes_provisional ? '（含當日暫結，公告更新後會重算）' : '（依網站已解析單月自結公告核對）'}
-          <br>已結算 ${esc(m.twse?.settled_days ?? '—')} 個觀察窗
-          ${data.missing_forecast_dates?.length ? '<br>缺少封存預測，未計入：' + esc(data.missing_forecast_dates.join('、')) : ''}
-          <br>${esc(data.evaluation_policy || '')}
-          ${data.pending_dates?.length ? `<br>待結算觀察窗：${esc(data.pending_dates.join('、'))}` : ''}
-        </p>
-
-        <div class="sr-forecast-scroll">
-
-          <table>
-
-            <thead>
-              <tr>
-                <th>市場</th>
-                <th>推薦</th>
-                <th>實際</th>
-                <th>命中</th>
-                <th>命中率</th>
-                <th>召回率</th>
-              </tr>
-            </thead>
-
-            <tbody>
-              ${row('上市', m.twse)}
-              ${row('上櫃', m.tpex)}
-              ${markets.every(Boolean) ? row('合計', total) : ''}
-            </tbody>
-
-          </table>
-        </div>
-        ${misses ? `<details><summary>實際公布但未推薦（${actual-hits} 次）</summary>${misses}</details>` : ''}
-      `;
-
+      $('#srForecastPeriod').textContent = forecastPeriod(data.backtest?.start, data.backtest?.end);
+      metrics.innerHTML = forecastMetrics(data);
     } catch (e) {
       earningsStamp('forecast', '', '讀取失敗，請重新載入');
       status.textContent = '';
+      $('#srForecastPeriod').textContent = '';
       metrics.replaceChildren();
 
       picks.innerHTML = `
