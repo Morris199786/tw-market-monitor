@@ -578470,13 +578470,14 @@
     }
   },
   "line-68d5ae8aa4e8d981ba1e": {
-    "status": "attempted",
+    "status": "failed",
     "fingerprint": "518b8a870f3226df669deea24f27fa2b9c92d950a0b1559adaf7f01ebcfd80fe",
     "meeting_event_key": "meeting-day-v1:2026-12-21:ticker:2313.HK",
     "category": "法說／訪談",
     "model": "gpt-5.6-luna",
     "at": "2026-12-21T14:39:55.655391+00:00",
     "original_id": null,
-    "attempt_count": 1
+    "attempt_count": 1,
+    "error": "Command '['ssh', '-T', '-oBatchMode=yes', '-oStrictHostKeyChecking=yes', '-oConnectTimeout=15', '-oIdentitiesOnly=yes', '-i', '/home/runner/.ssh/report_worker', '--', 'morris@100.76.168.53']' timed out after 660 seconds"
   }
 }
