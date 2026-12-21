@@ -310,6 +310,17 @@ function removePushoverText() {
    只有真正點擊財報頁籤才抓
    ========================================================= */
 
+function withAdjacentQuarter(row) {
+  const m = /^(\d{4})-Q([1-4])$/.exec(row.period || "");
+  const prior = !m ? "" : m[2] === "1" ? `${+m[1]-1}-Q4` : `${m[1]}-Q${+m[2]-1}`;
+  if (prior && prior === row.prev_period) return row;
+  // A missing or mislabeled prior must not supply numbers or sources for a comparison.
+  const clean = {...row};
+  for (const k of Object.keys(clean)) if (k.startsWith("prev_")) delete clean[k];
+  clean.prev_period = prior;
+  return clean;
+}
+
 async function load(force = false) {
   if (
     cache && Date.now() - loadedAt < 60000 &&
@@ -348,16 +359,27 @@ async function load(force = false) {
     })
     .then(async d => {
 
+      if (Array.isArray(d.reports)) d.reports = d.reports.map(withAdjacentQuarter);
+      if (Array.isArray(d.upcoming)) d.upcoming = d.upcoming.map(withAdjacentQuarter);
       // Recover previously captured announcements; current records always win.
       try {
         const response = await recoveredRequest;
         if (response?.ok) {
           const seed = await response.json();
           const merged = new Map();
-          for (const row of [...(seed.reports||[]), ...(d.reports||[])]) {
+          for (const row of [...(seed.reports||[]).map(withAdjacentQuarter), ...(d.reports||[])]) {
             const key = `${row.ticker}|${row.period}`;
-             const prev = merged.get(key);
-             merged.set(key, prev ? {...prev, ...row, eps: row.eps ?? prev.eps, gross_margin: row.gross_margin ?? prev.gross_margin, prev_eps: row.prev_eps ?? prev.prev_eps, prev_gross_margin: row.prev_gross_margin ?? prev.prev_gross_margin} : row);
+            const prev = merged.get(key);
+            if (!prev) { merged.set(key, row); continue; }
+            const combined = {...prev, ...row};
+            for (const field of ["eps", "prev_eps", "gross_margin", "prev_gross_margin"]) {
+              const source = row[field] != null ? row : prev;
+              combined[field] = source[field];
+              for (const suffix of ["_basis", "_source_url", "_backup_source", "_news_source"]) {
+                combined[field + suffix] = source[field + suffix];
+              }
+            }
+            merged.set(key, combined);
           }
           d = {...d, reports:[...merged.values()]};
         }
@@ -369,10 +391,9 @@ async function load(force = false) {
         if (response?.ok) {
           const opm = await response.json();
           if (opm.schema === 1 && opm.metrics) {
-            const prevPeriod = p => {const m=String(p||'').match(/^(\d{4})-Q([1-4])$/);return m ? (+m[2]>1 ? `${m[1]}-Q${+m[2]-1}` : `${+m[1]-1}-Q4`) : '';};
             d = {...d, reports:(d.reports||[]).map(row => {
               const cur=opm.metrics[`${row.ticker}|${row.period}`];
-              const prev=opm.metrics[`${row.ticker}|${row.prev_period||prevPeriod(row.period)}`];
+              const prev=opm.metrics[`${row.ticker}|${row.prev_period}`];
               return {...row, operating_margin:cur?.value ?? row.operating_margin ?? null,
                 prev_operating_margin:prev?.value ?? row.prev_operating_margin ?? null,
                 operating_margin_source:cur || row.operating_margin_source,
@@ -567,14 +588,13 @@ function upcomingHTML(arr) {
               <div>
 
                 <small>
-                  上一季 EPS
+                  上一季 EPS ${esc(x.prev_period || "")}
                 </small>
 
                 <b>
-                  ${n2(
-                    x.prev_eps
-                  )} 元
+                  ${earningsNumber(x.prev_eps) === null ? "待補" : earningsValue(Number(x.prev_eps)) + " 元"}
                 </b>
+                ${epsBasisNote(x, "prev_")}
 
               </div>
 
@@ -611,17 +631,39 @@ function upcomingHTML(arr) {
    ========================================================= */
 
 function earningsNumber(value) {
-  if (value === null || value === undefined || (typeof value === "string" && value.trim() === "") || typeof value === "boolean") return null;
+  if (typeof value !== "number" && !(typeof value === "string" && value.trim())) return null;
   const n = Number(value);
   return Number.isFinite(n) ? n : null;
+}
+function earningsValue(n, rate = false) {
+  return rate || Number(n.toFixed(2)) === n ? n.toFixed(2) : String(n);
 }
 function earningsChange(current, previous, rate = false) {
   const a = earningsNumber(current), b = earningsNumber(previous);
   if (a === null || b === null) return {value:null, text:"—", tone:"neutral"};
-  const value = Math.round((a - b) * 100) / 100;
-  return {value, text:`${value > 0 ? "+" : value < 0 ? "−" : ""}${Math.abs(value).toFixed(2)} ${rate ? "百分點" : "元"}`,
+  const value = rate ? Math.round((a - b) * 100) / 100 : Number((a - b).toFixed(10));
+  const amount = (value > 0 ? "+" : value < 0 ? "−" : "") + earningsValue(Math.abs(value), rate);
+  return {value, amount, text:`${amount} ${rate ? "百分點" : "元"}`,
     tone:value > 0 ? "improved" : value < 0 ? "declined" : "neutral"};
 }
+
+function epsBasisNote(row, prefix) {
+  if (earningsNumber(row[prefix + "eps"]) === null) return "";
+  const basis = row[prefix + "eps_basis"];
+  const period = esc(row[prefix + "period"]);
+  let note = "";
+  if (basis === "cumulative_difference") {
+    note = "以同年度累計 EPS 差額估算";
+  } else if (basis === "attention_single_quarter") {
+    const url = row[prefix + "eps_source_url"];
+    note = "注意交易公告揭露的單季數字";
+    if (/^https:\/\/(?:mops|mopsov)\.twse\.com\.tw\//.test(url || "")) {
+      note = `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${note} ↗</a>`;
+    }
+  }
+  return note ? `<p class="ec-footnote">${period} EPS ${note}</p>` : "";
+}
+
 function earningsComparison(x) {
   const definitions = {
     eps:["EPS", x.eps, x.prev_eps, false],
@@ -648,7 +690,7 @@ function earningsComparison(x) {
   }
   const valueCell = (value,rate,current) => {
     const n = earningsNumber(value);
-    return n === null ? '<span class="ec-pending">待補</span>' : `<${current ? "strong" : "span"}>${n.toFixed(2)}${rate ? "%" : "<small> 元</small>"}</${current ? "strong" : "span"}>`;
+    return n === null ? '<span class="ec-pending">待補</span>' : `<${current ? "strong" : "span"}>${earningsValue(n,rate)}${rate ? "%" : "<small> 元</small>"}</${current ? "strong" : "span"}>`;
   };
   const period = p => {
     const match = String(p||"").match(/^(\d{4})-Q([1-4])$/);
@@ -657,16 +699,16 @@ function earningsComparison(x) {
   const rows = metrics.map(([name,current,previous,rate], index) => {
     const delta = earningsChange(current,previous,rate);
     const title = name === "OPM" ? ' title="營業利益率"' : "";
-    return `<tr data-earnings-metric="${metricOrder[index]}"><th scope="row"${title}>${name}</th><td class="ec-current">${valueCell(current,rate,true)}</td><td class="ec-previous">${valueCell(previous,rate,false)}</td><td class="ec-delta ec-${delta.tone}">${delta.value === null ? '—' : `<span>${delta.value > 0 ? "+" : delta.value < 0 ? "−" : ""}${Math.abs(delta.value).toFixed(2)}</span><small>${rate ? "百分點" : "元"}</small>`}</td></tr>`;
+    return `<tr data-earnings-metric="${metricOrder[index]}"><th scope="row"${title}>${name}</th><td class="ec-current">${valueCell(current,rate,true)}</td><td class="ec-previous">${valueCell(previous,rate,false)}</td><td class="ec-delta ec-${delta.tone}">${delta.value === null ? '—' : `<span>${delta.amount}</span><small>${rate ? "百分點" : "元"}</small>`}</td></tr>`;
   }).join("");
   const pending = metrics.some(([,a,b]) => earningsNumber(a) === null || earningsNumber(b) === null);
   return `${chips.length ? `<div class="ec-signals" aria-label="本季與上季比較">${chips.map(([text,tone])=>`<span class="ec-signal ec-${tone}">${esc(text)}</span>`).join("")}</div>` : ""}
     <div class="ec-table-wrap"><table class="ec-table" aria-label="${esc(x.name || x.ticker)} 本季與上季財報比較"><thead><tr><th scope="col">指標</th><th scope="col"><span>本季</span>${period(x.period)}</th><th scope="col"><span>上季</span>${period(x.prev_period)}</th><th scope="col">季變化</th></tr></thead><tbody>${rows}</tbody></table></div>
+    ${epsBasisNote(x, "")}${epsBasisNote(x, "prev_")}
     ${pending ? '<p class="ec-footnote">待補欄位會持續核對官方資料與備援來源；尚未確認的數字保留待補。</p>' : ""}`;
 }
 
 function reportItem(x) {
-  const estimated = [x.eps_basis, x.prev_eps_basis].includes("cumulative_difference");
   const news = x.eps_basis === "news_reported_single";
   const newsSource = x.eps_news_source || x;
   const isPublishedToday = dateOnly(x.publish_date) === new Intl.DateTimeFormat("en-CA", {timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());

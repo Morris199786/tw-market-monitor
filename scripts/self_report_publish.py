@@ -54,6 +54,9 @@ def publish(state_only=False):
             # Keep confirmed financial announcements visible even when EPS parsing fails.
             # Match the collector's site-export policy, but do not broaden Telegram.
             site = dict(original[sp], items=visible, updated_at=stamp)
+            if stamp > local.get('updated_at','') and remote.get('scan_coverage'):
+                history['scan_coverage'] = remote['scan_coverage']
+                site.setdefault('diagnostics', {})['scan_coverage'] = remote['scan_coverage']
             site['diagnostics'] = {**site.get('diagnostics', {}), **collector.attention_diagnostics(items), 'parse_failed': failed,
                                    'candidate_count': len(items), 'parse_failed_count': len(failed), 'parsed_count': parsed_count}
             exporter.save(ROOT/hp, history)

@@ -27,6 +27,10 @@ def settle(history, master, ledger, existing, now):
     grouped = windows(ledger.get('forecasts', {}))
     first = {}
     unresolved = []
+    coverage = history.get('scan_coverage') or {}
+    unresolved.extend(coverage.get('retry_dates', []))
+    if coverage and coverage.get('provisional') != stamp.date().isoformat():
+        unresolved.append(stamp.date().isoformat())
     for item in history.get('items', []):
         if not confirmed_actual(item):
             if item.get('match_reason') == 'attention_trading' and item.get('source') != 'news_backup':

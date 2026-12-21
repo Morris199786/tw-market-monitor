@@ -1,5 +1,5 @@
-// Run with node --test tests/test_self_report_cards.cjs. Only the self-report
-// renderer is loaded, with a local stub for the page and the JSON downloader.
+// Run with node tests/test_self_report_cards.cjs. Exercise the self-report and
+// quarterly renderers with local stubs for the page and the JSON downloader.
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -86,4 +86,54 @@ test("search respects explicit dates, otherwise retains latest quarter and same-
   assert.match(html, /2\.99 元/);
   assert.doesNotMatch(html, /1\.77 元|4\.52 元/);
   assert.match(await render(data, "7714", "2026-10-21"), /4\.52 元/);
+});
+
+const source = "https://mopsov.twse.com.tw/mops/web/ajax_t05sr01_1?COMPANY_ID=7714&SPOKE_DATE=";
+
+test("sources belong to the disclosure and an adjacent, verified prior month", async () => {
+  const row = {...report, source_url:source+"20261221", previous_month_source_url:source+"20261211"};
+  const html = await render([row]);
+  assert.match(html, /&amp;SPOKE_DATE=20261221"[^>]+>本次公告/);
+  assert.match(html, /&amp;SPOKE_DATE=20261211"[^>]+>前月公告/);
+  assert.doesNotMatch(await render([{...row, previous_month_period:"2025-11"}]), /前月公告/);
+  assert.doesNotMatch(await render([{...row, source_url:"https:\/\/mops.twse.com.tw.example.org/"}]), /本次公告/);
+});
+
+test("an invalid publication date cannot validate EPS for broker comparisons", async () => {
+  for (const publish_date of ["2026-12-32", "2027-02-29", "unknown"]) {
+    const html = await render([{...report, publish_date}]);
+    assert.doesNotMatch(html, /data-broker-kind|1\.25 元|2\.99 元|0\.83 元/);
+  }
+});
+
+const tracker = fs.readFileSync(path.join(__dirname, "../assets/earnings_tracker.js"), "utf8");
+const quarterly = {metricOrder:["eps", "gross_margin", "operating_margin"], esc:String};
+vm.runInNewContext(
+  tracker.slice(tracker.indexOf("function withAdjacentQuarter("), tracker.indexOf("async function load(")) +
+  tracker.slice(tracker.indexOf("function earningsNumber("), tracker.indexOf("function reportItem(")), quarterly);
+const comparison = row => quarterly.earningsComparison(quarterly.withAdjacentQuarter(row));
+
+test("quarterly card differentiates direct single-quarter EPS from estimates", () => {
+  const row = {period:"2026-Q3", prev_period:"2026-Q2", eps:2.99, prev_eps:2.4,
+    eps_basis:"attention_single_quarter", eps_source_url:source+"20261221", prev_eps_basis:"cumulative_difference"};
+  const html = comparison(row);
+  assert.match(html, /2\.99<small> 元/);
+  assert.match(html, /2026-Q3 EPS <a href="https:\/\/mopsov\.twse\.com\.tw\/[^>]+>注意交易公告/);
+  assert.match(html, /2026-Q2 EPS 以同年度累計 EPS 差額估算/);
+  assert.doesNotMatch(comparison({...row, eps_source_url:"javascript:alert(0)"}), /href=/);
+});
+
+test("only the immediately preceding quarter contributes values, labels and changes", () => {
+  const row = {period:"2027-Q1", prev_period:"2026-Q4", eps:0.002, prev_eps:-0.055,
+    prev_eps_basis:"attention_single_quarter", prev_eps_source_url:source+"20261221"};
+  const html = comparison(row);
+  assert.match(html, /0\.002<small> 元/);
+  assert.match(html, /-0\.055<small> 元/);
+  assert.match(html, /\+0\.057<\/span>/);
+  assert.match(html, /2026-Q4 EPS <a/);
+  for (const prev_period of ["2026-Q1", "2027-Q4", "", null]) {
+    const invalid = comparison({...row, prev_period});
+    assert.doesNotMatch(invalid, /0\.055|0\.057|注意交易公告|轉虧為盈/);
+    assert.match(invalid, /待補/);
+  }
 });

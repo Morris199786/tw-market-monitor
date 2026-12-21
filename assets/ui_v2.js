@@ -707,6 +707,8 @@ function selfReportEscape(value) {
 function selfReportPeriod(row, kind) {
   const period = String(row[kind + "_period"] || "");
   const published = normalizeSelfReportDate(row.publish_date);
+  const day = new Date(published + "T00:00:00Z");
+  if (!Number.isFinite(day.getTime()) || day.toISOString().slice(0, 10) !== published) return "";
   const month = /^20\d{2}-(?:0[1-9]|1[0-2])$/;
   const closed = p => {
     const [year, number] = p.split("-").map(Number);
@@ -724,6 +726,20 @@ function selfReportPeriod(row, kind) {
     if (!latest || index(latest) - index(period) !== 1) return "";
   }
   return period;
+}
+
+function selfReportSources(x) {
+  const links = [];
+  function add(url, title) {
+    if (!/^https:\/\/(?:mops|mopsov)\.twse\.com\.tw\//.test(url || "")) return;
+    links.push(`<a href="${selfReportEscape(url)}" target="_blank" rel="noopener noreferrer">${title} ↗</a>`);
+  }
+  add(x.source_url, "本次公告");
+  if (selfReportPeriod(x, "previous_month") && x.previous_month_eps != null &&
+      ["parsed", "partial"].includes(x.eps_parse_status)) {
+    add(x.previous_month_source_url, "前月公告");
+  }
+  return links.length ? `<div class="muted" style="margin-top:10px">${links.join(" · ")}</div>` : "";
 }
 
 // 搜尋仍顯示每家公司最近有公告的季度，保留尚未確認月份的公告。
@@ -1060,6 +1076,7 @@ async function selfReports(force = false) {
                 )
               }
             </div>
+            ${selfReportSources(x)}
 
           </div>
         `

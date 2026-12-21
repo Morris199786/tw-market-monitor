@@ -6,7 +6,7 @@ from quarterly_earnings_extensions import cumulative_period, cumulative_table, n
 from eps_news_backup import parse_article
 import os, re, html, math, unicodedata, time
 from html.parser import HTMLParser
-from urllib.parse import urlencode
+from urllib.parse import urlencode, parse_qs, urlsplit
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -905,6 +905,109 @@ def enforce_verified_quarter_eps(metrics, ticker, period):
         metrics['eps_basis'] = 'issuer_verified_single'
         metrics.pop('eps_news_source', None)
     return metrics
+
+
+def reviewed_attention_quarter(detail, period):
+    """Require review evidence for this quarter, not just the trailing year."""
+    text = re.sub(r'\s+', '', unicodedata.normalize('NFKC', detail))
+    y, q = int(period[:4]), int(period[-1])
+    date = rf'(?:{y}|{y-1911})年第?[{q}{"一二三四"[q-1]}]季'
+    # TPEx usually specifies review status in a separate note. Do not cross
+    # into the next note or accept "未經會計師查核" as evidence.
+    if re.search(r'(?:最近一個?季|單季)' + date +
+                 r'(?:(?!最近四季|未|自結|。).){0,85}經會計師(?:查核|核閱)', text):
+        return True
+    if re.search(r'(?:最近一個?季|單季)(?:與去年同期)?\(?' + date + r'(?:查核|核閱)數', text):
+        return True
+    # In the standard horizontal table the basis labels are in column
+    # order: monthly, quarterly, trailing four quarters.
+    header = re.split(r'營業收入|營收|稅前|每股盈餘\(元\)', text, maxsplit=1)[0]
+    match = re.search(r'(?:最近一個?月|單月).{0,60}?(?:最近一個?季|單季)', header)
+    if not match:
+        return False
+    _, _, quarter = header[match.end():].partition('自結')
+    return bool(re.match(r'[數金額()%同期增減]{0,12}(?:IFRS-?)?(?:合併|個別|個體)?'
+                         r'(?:財報|經?會計師)?(?:查核|核閱)', quarter))
+
+
+def attention_quarter_index(items):
+    """Recheck the MOPS filing identity and the dated EPS row before reuse."""
+    from update_self_reports import _matches_notice, attention_metrics
+
+    values, reviewed = {}, {}
+    for item in items:
+        if (item.get('match_reason') != 'attention_trading' or item.get('source') != 'mops_ajax'
+                or item.get('source_error') or item.get('eps_parse_status') != 'parsed'):
+            continue
+        ticker, period = item.get('ticker'), item.get('quarter_period')
+        published, clock = item.get('publish_date'), item.get('publish_time')
+        detail = item.get('detail') or ''
+        url = urlsplit(item.get('source_url') or '')
+        params = parse_qs(url.query)
+        if (url.scheme != 'https' or url.netloc not in ('mops.twse.com.tw', 'mopsov.twse.com.tw')
+                or url.path != '/mops/web/ajax_t05sr01_1'
+                or not re.fullmatch(r'20\d\d-Q[1-4]', period or '')
+                or not re.fullmatch(r'\d{4}', ticker or '')
+                or not published or not clock or not params.get('SEQ_NO', [''])[0].isdigit()
+                or params.get('COMPANY_ID') != [ticker]
+                or params.get('SPOKE_DATE') != [published.replace('-', '')]
+                or params.get('SPOKE_TIME') != [clock.replace(':', '')]
+                or not _matches_notice(detail, {k:v[0] for k,v in params.items()})):
+            continue
+        parsed = attention_metrics(detail, published)
+        eps = parsed.get('quarter_eps')
+        if eps is None or eps != item.get('quarter_eps') or parsed.get('quarter_period') != period:
+            continue
+        key = ticker, period
+        values.setdefault(key, set()).add(eps)
+        if reviewed_attention_quarter(detail, period):
+            old = reviewed.get(key)
+            if not old or (published, clock) > (old['publish_date'], old['publish_time']):
+                reviewed[key] = item
+    return {key: row for key, row in reviewed.items() if len(values[key]) == 1}
+
+
+def apply_attention_quarters(reports, upcoming, items):
+    """Prefer an unambiguous, reviewed single quarter to subtracting two YTD EPS."""
+    index = attention_quarter_index(items)
+    changes = {'eps': 0, 'prev_eps': 0}
+    reports, upcoming = list(reports), list(upcoming)
+    # If a direct quarterly release contradicts a rounded attention table,
+    # that table must not be carried over to the next report's comparison.
+    for row in reports + upcoming:
+        for prefix in ('', 'prev_'):
+            key = (row['ticker'], row.get(prefix+'period'))
+            item = index.get(key)
+            if not item:
+                continue
+            basis, eps = row.get(prefix+'eps_basis'), row.get(prefix+'eps')
+            if ((not prefix and item['publish_date'] < (row.get('official_announcement_date') or ''))
+                    or (basis in ('reported_single', 'issuer_reported_single', 'issuer_verified_single')
+                        and eps is not None and eps != item['quarter_eps'])):
+                index.pop(key)
+
+    def apply(row, prefix):
+        period, ticker = row.get(prefix+'period'), row['ticker']
+        key = prefix+'eps'
+        item = index.get((ticker, period))
+        if (not item or verified_single_quarter_eps(ticker, period) is not None
+                or (row.get(key) is not None and row.get(key+'_basis') not in
+                    ('cumulative_difference', 'attention_single_quarter'))):
+            return
+        if prefix and period != previous(row['period']):
+            return
+        changes[key] += int(row.get(key) != item['quarter_eps'])
+        row[key] = item['quarter_eps']
+        row[key+'_basis'] = 'attention_single_quarter'
+        row[key+'_source_url'] = item['source_url']
+        row.pop(key+'_news_source', None)
+
+    for report in reports:
+        apply(report, '')
+        apply(report, 'prev_')
+    for planned in upcoming:
+        apply(planned, 'prev_')
+    return changes
 
 
 def valid_margin(value):
@@ -2001,6 +2104,12 @@ def main():
     save_financial_history(by)
     events = {key: x for key, x in events.items() if not invalid_quarterly_news(x)}
     planned_before_release = list(upcoming.values())
+    # Drop only cached attention links before recomputing EPS; a new direct
+    # filing or a conflict can make yesterday's attribution obsolete.
+    for x in list(events.values()) + planned_before_release:
+        for prefix in ('', 'prev_'):
+            if x.get(prefix+'eps_basis') == 'attention_single_quarter':
+                x.pop(prefix+'eps_source_url', None)
     for key,x in events.items():
         cur=single_metrics(by,x['ticker'],x['period']);prevp=previous(x['period']);prev=single_metrics(by,x['ticker'],prevp)
         verified=x.get('released_metrics',{})
@@ -2050,7 +2159,7 @@ def main():
         upcoming.pop(key,None)
     for x in upcoming.values():
         pp=previous(x['period']);pm=single_metrics(by,x['ticker'],pp)
-        x.update(prev_period=pp,prev_eps=pm['eps'],prev_gross_margin=pm['gross_margin'])
+        x.update(prev_period=pp,prev_eps=pm['eps'],prev_eps_basis=pm.get('eps_basis'),prev_gross_margin=pm['gross_margin'])
     # Additional discovery for today's expected but absent/incomplete quarter.
     # Existing news collection and MOPS precedence remain unchanged.
     planned_for_news=(planned_before_release + old.get('upcoming', [])
@@ -2063,7 +2172,7 @@ def main():
         if x is None:
             x=dict(candidate,released_metrics={})
             pp=previous(x['period']);pm=single_metrics(by,x['ticker'],pp)
-            x.update(prev_period=pp,prev_eps=pm['eps'],prev_gross_margin=pm['gross_margin'])
+            x.update(prev_period=pp,prev_eps=pm['eps'],prev_eps_basis=pm.get('eps_basis'),prev_gross_margin=pm['gross_margin'])
             events[key]=x
         for field in ('eps','gross_margin'):
             if x.get(field) is None and candidate.get(field) is not None:
@@ -2105,9 +2214,14 @@ def main():
             x['prev_eps_basis'] = prior_result['eps_basis']
     for x in upcoming.values():
         if x.get('prev_period'):
-            prior_result = {'eps': x.get('prev_eps')}
+            prior_result = {'eps': x.get('prev_eps'), 'eps_basis': x.get('prev_eps_basis')}
             enforce_verified_quarter_eps(prior_result, x['ticker'], x['prev_period'])
             x['prev_eps'] = prior_result['eps']
+            x['prev_eps_basis'] = prior_result['eps_basis']
+
+    attention = load_json(DATA/'self_reports.json', {})
+    changes = apply_attention_quarters(events.values(), upcoming.values(), attention.get('items', []))
+    print('Reviewed attention quarter EPS updates:', changes, flush=True)
 
     # Additive late recovery: only missing fields on already published reports.
     # Existing official/news precedence and announcement/delivery keys stay intact.

@@ -14,11 +14,11 @@ import unicodedata
 from html.parser import HTMLParser
 from urllib.parse import parse_qs, urlencode, urlparse
 
-VERSION = "2026-12-21-v43-dated-attention-tables"
+VERSION = "2026-12-21-v44-attention-reconciliation"
 # Bump only when EPS parsing behavior changes. The first run of this revision
 # audits existing official notices once; subsequent runs parse only changed
 # source text or notices without a completed check for this revision.
-EPS_PARSE_REVISION = "2026-12-21-attention-v4"
+EPS_PARSE_REVISION = "2026-12-21-attention-v5"
 EPS_PARSE_REVISION_KEY = "_eps_parse_revision"
 EPS_PARSE_FINGERPRINT_KEY = "_eps_parse_fingerprint"
 
@@ -1359,7 +1359,6 @@ def extract_detail_params(
 
     params = {
         "firstin": "1",
-        "TYPEK": "all",
         "step": "2",
         "co_id": ticker,
     }
@@ -1410,6 +1409,7 @@ def extract_detail_params(
         if match:
             params[key] = match.group(1)
 
+    params.setdefault("TYPEK", "all")
     if "spoke_date" not in params:
         params["spoke_date"] = (
             f"{int(publish_date[:4]) - 1911}"
@@ -1436,7 +1436,7 @@ def _matches_notice(text, payload):
         (r'序號\s*[:：]?\s*(\d+)', payload['SEQ_NO'], lambda x: str(int(x))),
     ):
         match = re.search(pattern, text)
-        if match and expected and convert(match[1]) != convert(expected):
+        if expected and (not match or convert(match[1]) != convert(expected)):
             return False
     return True
 
@@ -1498,7 +1498,7 @@ def fetch_detail(params, timeout=(15, 45)):
                 re.sub(
                     r"<[^>]+>",
                     " ",
-                    response.text,
+                    re.sub(r"<script\b[^>]*>.*?</script>", " ", response.text, flags=re.I | re.S),
                 )
             )
 
@@ -1532,7 +1532,8 @@ def attention_disclosure(subject, detail=""):
     trigger = (
         r"注意交易|注意股|公[布佈](?:注意)?交易資訊標準|交易異常|異常交易"
         r"|(?:股(?:\(債\))?|成交)(?:價量|量價|價格?|量)(?:近期)?異常|價量異常"
-        r"|股價(?:變動|波動)幅度較大"
+        r"|股價(?:變動|波動)幅度較大|(?:股價|成交量|成交價格)(?:有)?異常"
+        r"|達(?:應)?公[布佈]注意資訊標準|達(?:應)?公[布佈]交易訊息標準"
     )
     # The standard par-value disclaimer mentions 每股盈餘 even in CB-only
     # filings. A mixed equity/CB filing with an EPS table is still eligible.
@@ -1555,7 +1556,8 @@ def discovery_candidate(subject, detail=""):
     # Inspect potentially mixed CB/stock notices before deciding on inclusion.
     title = compact_text(normalize_for_parse(subject))
     return bool(subject_is_candidate(subject) or attention_disclosure(subject, detail)
-                or re.search(r"注意交易|交易資訊標準|區別[暸瞭了]解|財務業務資訊", title))
+                or re.search(r"注意交易|交易資訊標準|區別[暸瞭了]解|財務業務資訊"
+                             r"|(?:櫃買中心|證交所|證券交易所).{0,12}(?:要求|通知).{0,15}財務", title))
 
 
 def _mops_header(text):
@@ -1596,13 +1598,15 @@ def parse_candidate_row(row, source_keyword, *, fetch=True):
     else:
         detail, source_url, error = "", "", "detail_retry_pending"
     attention = attention_disclosure(title, detail)
-    if not attention and not subject_is_candidate(title):
+    if not attention and not subject_is_candidate(title) and not error:
         return None
+    text_to_parse = "\n".join((text, detail))
     return {
         **meta, "subject": text, "detail": detail, "market": "",
         "source": "mops_ajax", "source_url": source_url, "source_error": error,
         "match_reason": "attention_trading" if attention else "direct_self_report",
-        **extract_metrics("\n".join((text, detail))),
+        **(attention_metrics(text_to_parse, meta['publish_date']) if attention
+           else extract_metrics(text_to_parse)),
     }
 
 
@@ -1709,13 +1713,31 @@ def _backscan_days(today):
     return [day.isoformat() for day in recent], (day + timedelta(days=1)).isoformat()
 
 
-def fetch_mops_search(saved=None, feeds=()):
+def needs_detail(row):
+    if row.get("match_reason") == "attention_trading":
+        return not row.get("detail") or row.get("monthly_eps") is None or row.get("quarter_eps") is None
+    # Some generic subjects only reveal the exchange trigger in the body.
+    return bool(row.get("source_error") and re.search(
+        r"區別[暸瞭了]解|財務業務資訊", compact_text(row.get("subject", "")))
+        and not re.search(r"公司債|可轉債|原上市地|興櫃", row.get("subject", "")))
+
+
+def fetch_mops_search(saved=None, feeds=(), retry_dates=()):
     """Bounded multi-day discovery, with per-notice retries and feed reconciliation."""
     saved = saved or {}
     dates, cursor = _backscan_days(now_tpe().date())
     if not dates:
         return {"ok": False, "items": [], "debug": [], "error": "before_monitor_start"}
     today = dates[0]
+    # Retry failed official notices even after they age out of the daily scan.
+    # Rotate the queue so a permanently unreadable page cannot starve others.
+    previous = load_json(ROOT / "data/self_reports.json", {})
+    debug = previous.get("source_status", {}).get("mops", {}).get("debug", [])
+    queue = next((d.get("retry_dates", []) for d in debug if d.get("mode") == "backscan"), [])
+    unresolved = {x.get('publish_date') for x in saved.values() if needs_detail(x)}
+    backlog = sorted(d for d in unresolved.union(retry_dates) if d and MONITOR_START_DATE <= d < today)
+    retries = list(dict.fromkeys(d for d in [*queue, *backlog] if d in backlog and d not in dates))
+    dates = [*dates, *retries[:2]]
     scan_deadline = time.monotonic() + 45
     debug, rejected, pending, items = [], [], {}, {}
     observed = set()
@@ -1760,9 +1782,9 @@ def fetch_mops_search(saved=None, feeds=()):
                     old = saved.get(key, {})
                     # Revisit failed details. Never let a second filing for
                     # the same ticker hide a different publication time.
-                    if day != today and old and (
-                            not attention_disclosure(title)
-                            or (old.get("detail") and old.get("monthly_eps") is not None)):
+                    if (day != today and old and not needs_detail(old)
+                            and (not attention_disclosure(title) or
+                                 (old.get("detail") and old.get("monthly_eps") is not None))):
                         continue
                     if key not in pending or not pending[key][1].get("attrs"):
                         pending[key] = (mode, row, meta)
@@ -1801,11 +1823,9 @@ def fetch_mops_search(saved=None, feeds=()):
 
     # Query weekdays first but include weekends. A failed historical
     # request cannot consume the dedicated detail-fetch budget.
-    history_dates = sorted(dates[1:], key=lambda d: datetime.fromisoformat(d).weekday() >= 5)
+    history_dates = sorted(dates[1:], key=lambda d: (d not in retries, datetime.fromisoformat(d).weekday() >= 5))
     for day in history_dates:
         if time.monotonic() >= scan_deadline:
-            if len(dates) == 5 and day == dates[-1]:
-                cursor = day
             break
         if scan(day):
             observed.add(day)
@@ -1830,9 +1850,9 @@ def fetch_mops_search(saved=None, feeds=()):
             items[key] = item
 
     missing = [day for day in dates if day not in observed]
-    incomplete = [key for key, item in items.items()
-                  if item.get("source_error") and item["match_reason"] == "attention_trading"]
+    incomplete = [key for key, item in items.items() if needs_detail(item)]
     debug.append({"mode": "backscan", "dates": dates, "next_date": cursor,
+                  "retry_dates": retries[2:] + retries[:2],
                   "unverified_dates": missing, "incomplete_details": incomplete,
                   "scan_budget_exhausted": scan_exhausted,
                   "detail_budget_exhausted": time.monotonic() >= detail_deadline})
@@ -1902,15 +1922,16 @@ def fetch_openapi(market, url):
         detail = row_all_text(row)
         if not discovery_candidate(subject, detail):
             continue
+        attention = attention_disclosure(subject, detail)
+        text = "\n".join((subject, detail))
         result["items"].append({
             "market": market, "ticker": ticker,
             "name": clean_name(p(row, ["公司名稱", "證券名稱", "名稱", "CompanyName"])),
             "publish_date": day, "publish_time": clock, "subject": subject,
             "detail": detail, "source": f"{market}_openapi", "source_url": url,
             "source_error": "",
-            "match_reason": ("attention_trading" if attention_disclosure(subject, detail)
-                             else "direct_self_report"),
-            **extract_metrics("\n".join((subject, detail))),
+            "match_reason": "attention_trading" if attention else "direct_self_report",
+            **(attention_metrics(text, day) if attention else extract_metrics(text)),
         })
     result["ok"] = not malformed
     if malformed:
@@ -1941,8 +1962,9 @@ def merge_item(old, new):
     # Never graft numbers from another feed onto the cached text.
     if old and any(x.get('match_reason') == 'attention_trading' for x in (old, new)):
         def quality(row):
-            return (bool(row.get('detail')), row.get('monthly_eps') is not None,
-                    row.get('source') == 'mops_ajax', row.get('quarter_eps') is not None)
+            return (bool(row.get('detail')), row.get('match_reason') == 'attention_trading',
+                    row.get('monthly_eps') is not None, row.get('quarter_eps') is not None,
+                    row.get('source') == 'mops_ajax', bool(row.get('source_url')))
         winner = new if quality(new) >= quality(old) else old
         return dict(winner, market=winner.get('market') or old.get('market') or new.get('market',''))
 
@@ -2742,6 +2764,30 @@ def attention_diagnostics(items):
     return {'attention_pending': pending, 'attention_pending_count': len(pending)}
 
 
+def scan_coverage(previous, mops, stamp):
+    """A failed or skipped daily scan is not evidence of zero filings.
+
+    Only broad dated results cover a day. After an evening provisional
+    settlement, require a fresh next-day scan to pick up late filings.
+    """
+    from datetime import date, timedelta
+    today = stamp.date()
+    start = date.fromisoformat(previous.get("start", today.isoformat()))
+    verified = set(previous.get("verified_dates", []))
+    provisional = None
+    for audit in mops.get("debug", []):
+        if audit.get("mode") != "daily_broad" or not audit.get("dated_rows"):
+            continue
+        day = date.fromisoformat(audit["date"])
+        if start <= day < today:
+            verified.add(day.isoformat())
+        elif day == today and stamp.hour >= 20:
+            provisional = day.isoformat()
+    missing = [(start + timedelta(days=i)).isoformat() for i in range((today-start).days)]
+    return dict(start=start.isoformat(), verified_dates=sorted(verified),
+                retry_dates=[d for d in missing if d not in verified], provisional=provisional)
+
+
 def main():
     history_path = (
         ROOT
@@ -2796,7 +2842,8 @@ def main():
 
     mops_started = time.perf_counter()
     try:
-        mops = fetch_mops_search(saved, (twse_result, tpex_result))
+        mops = fetch_mops_search(saved, (twse_result, tpex_result),
+                                 old.get("scan_coverage", {}).get("retry_dates", []))
 
         print(
             "MOPS AJAX",
@@ -2963,9 +3010,11 @@ def main():
         )
     )
 
+    coverage = scan_coverage(old.get("scan_coverage", {}), mops, now)
     save_json(
         history_path,
         {
+            "scan_coverage": coverage,
             "updated_at": updated_at,
             "version": VERSION,
             "monitor_start_date":
@@ -3015,6 +3064,7 @@ def main():
                     "+ company rescue; attention disclosures only"
                 ),
             "diagnostics": {
+                "scan_coverage": coverage,
                 **attention_diagnostics(all_candidates),
                 "candidate_count":
                     len(all_candidates),

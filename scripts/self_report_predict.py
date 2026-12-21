@@ -683,7 +683,7 @@ def main():
                          reasons=[MARKET_RULES['twse'],
                                   f'近3日注意{row["n3"]}次、近5日注意{row["n5"]}次',
                                   '近30日未公布自結',
-                                  f'預測月份{previous_month(provisional)}尚未公告EPS／自結'])
+                                  f'{previous_month(provisional)} 尚未公告單月 EPS／自結'])
             forecast.append(clean)
         # Keep original OTC V17 scoring, probability threshold and ranking.
         if enough:
@@ -694,7 +694,7 @@ def main():
                 reasons = [f'最近注意交易距今{row["gap"]}交易日',
                            f'近3日注意{row["n3"]}次、近5日注意{row["n5"]}次、近20日注意{row["n20"]}次',
                            MARKET_RULES['tpex'],
-                           f'預測月份{previous_month(provisional)}尚未公告EPS／自結']
+                           f'{previous_month(provisional)} 尚未公告單月 EPS／自結']
                 clean = {k: v for k, v in row.items() if k not in ('label', 'date')}
                 clean.update(probability=p, score=round(p*100, 2),
                              cell_samples=support, reasons=reasons)
