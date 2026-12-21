@@ -167295,7 +167295,8 @@
       "financial_forecasts": [],
       "validation_status": "verified",
       "audit_version": "codex-structural-v1",
-      "source_text_hash": "84cacfb37c83d8e79c00011ff856acf9aa00c598d2cf244661bf8e6c21bd5f38"
+      "source_text_hash": "84cacfb37c83d8e79c00011ff856acf9aa00c598d2cf244661bf8e6c21bd5f38",
+      "telegram_attempted_at": "2026-12-21T09:03+08:00"
     },
     {
       "visualizations": [
@@ -167948,7 +167949,2040 @@
       ],
       "validation_status": "verified",
       "audit_version": "codex-structural-v1",
-      "source_text_hash": "7d453194901bf036116b0b4963d1e304132b82a10b57e1cc82fd2b4df78f86c9"
+      "source_text_hash": "7d453194901bf036116b0b4963d1e304132b82a10b57e1cc82fd2b4df78f86c9",
+      "telegram_attempted_at": "2026-12-21T09:03+08:00"
+    },
+    {
+      "visualizations": [
+        {
+          "type": "stacked_bar",
+          "title": "全球 CoWoS 年用量與封裝體系分布",
+          "labels": [
+            "2023 實績",
+            "2024 實績",
+            "2025 實績",
+            "2026 預估",
+            "2027 預估",
+            "2028 預估"
+          ],
+          "series": [
+            {
+              "name": "台積電體系",
+              "values": [
+                134,
+                285,
+                632,
+                1134,
+                1939,
+                2482
+              ]
+            },
+            {
+              "name": "其他封測廠",
+              "values": [
+                0,
+                65,
+                20,
+                70,
+                415,
+                750
+              ]
+            }
+          ],
+          "note": "單位為千片晶圓／年。台積電體系含部分委外製程，其他封測廠不含 Intel EMIB。配置尚未調整良率損失，2026 至 2028 年為 J.P. Morgan 預估。"
+        },
+        {
+          "type": "line",
+          "title": "台積電與其他業者 CoWoS 季末月產能",
+          "labels": [
+            "2026-Q3 實績",
+            "2026-Q4 預估",
+            "2027-Q1 預估",
+            "2027-Q2 預估",
+            "2027-Q3 預估",
+            "2027-Q4 預估",
+            "2028-Q1 預估",
+            "2028-Q2 預估",
+            "2028-Q3 預估",
+            "2028-Q4 預估"
+          ],
+          "series": [
+            {
+              "name": "台積電",
+              "values": [
+                108,
+                115,
+                130,
+                160,
+                180,
+                195,
+                195,
+                205,
+                210,
+                220
+              ]
+            },
+            {
+              "name": "非台積電業者",
+              "values": [
+                10,
+                15,
+                22,
+                30,
+                45,
+                60,
+                65,
+                75,
+                80,
+                100
+              ]
+            }
+          ],
+          "note": "單位為千片晶圓／月。依原報告圖 2 的季度產能資料，2026 年第 4 季起為券商預估。"
+        },
+        {
+          "type": "bar",
+          "title": "主要客戶 CoWoS 年用量預估比較",
+          "labels": [
+            "NVIDIA",
+            "AMD",
+            "Broadcom",
+            "世芯-KY＋AWS",
+            "Marvell",
+            "聯發科",
+            "其他"
+          ],
+          "series": [
+            {
+              "name": "2026 年預估",
+              "values": [
+                690,
+                95,
+                250,
+                73,
+                31,
+                30,
+                35
+              ]
+            },
+            {
+              "name": "2027 年預估",
+              "values": [
+                1190,
+                355,
+                432,
+                145,
+                25,
+                167,
+                40
+              ]
+            },
+            {
+              "name": "2028 年預估",
+              "values": [
+                1605,
+                570,
+                640,
+                230,
+                55,
+                92,
+                40
+              ]
+            }
+          ],
+          "note": "單位為千片晶圓／年。依券商客戶配置模型，尚未扣除良率損失。"
+        },
+        {
+          "type": "heatmap",
+          "title": "各客戶 CoWoS 用量預估相較前次的調整幅度",
+          "rows": [
+            {
+              "label": "NVIDIA",
+              "values": [
+                -5,
+                -4,
+                -11
+              ]
+            },
+            {
+              "label": "AMD",
+              "values": [
+                0,
+                -7,
+                -3
+              ]
+            },
+            {
+              "label": "Broadcom",
+              "values": [
+                0,
+                3,
+                4
+              ]
+            },
+            {
+              "label": "世芯-KY＋AWS",
+              "values": [
+                -9,
+                -19,
+                -13
+              ]
+            },
+            {
+              "label": "Marvell",
+              "values": [
+                -11,
+                -38,
+                -31
+              ]
+            },
+            {
+              "label": "聯發科",
+              "values": [
+                0,
+                -2,
+                67
+              ]
+            },
+            {
+              "label": "其他",
+              "values": [
+                0,
+                0,
+                -20
+              ]
+            },
+            {
+              "label": "全球合計",
+              "values": [
+                -4,
+                -5,
+                -6
+              ]
+            }
+          ],
+          "note": "單位為百分比，以各年度前次 CoWoS 用量預估為比較基準，正值為上修，負值為下修。",
+          "columns": [
+            "2026 年預估",
+            "2027 年預估",
+            "2028 年預估"
+          ]
+        },
+        {
+          "type": "line",
+          "title": "台積電 SoIC 與 WMCM／CoW-R 月產能演進",
+          "labels": [
+            "2026-Q1 實績",
+            "2026-Q2 實績",
+            "2026-Q3 實績",
+            "2026-Q4 預估",
+            "2027-Q1 預估",
+            "2027-Q2 預估",
+            "2027-Q3 預估",
+            "2027-Q4 預估",
+            "2028-Q1 預估",
+            "2028-Q2 預估",
+            "2028-Q3 預估",
+            "2028-Q4 預估"
+          ],
+          "series": [
+            {
+              "name": "SoIC",
+              "values": [
+                14,
+                18,
+                23,
+                26,
+                27,
+                30,
+                33,
+                35,
+                45,
+                55,
+                62,
+                70
+              ]
+            },
+            {
+              "name": "WMCM／CoW-R",
+              "values": [
+                15,
+                35,
+                42,
+                50,
+                50,
+                55,
+                65,
+                75,
+                80,
+                85,
+                90,
+                100
+              ]
+            }
+          ],
+          "note": "單位為千片晶圓／月。兩項為不同封裝製程的產能序列，2026 年第 4 季起為券商預估。"
+        },
+        {
+          "type": "bar",
+          "title": "主要 GPU 與 AI 加速器晶片出貨預估",
+          "labels": [
+            "NVIDIA GPU",
+            "AMD GPU",
+            "Google TPU",
+            "AWS Inferentia／Trainium",
+            "Meta MTIA",
+            "其他 ASIC"
+          ],
+          "series": [
+            {
+              "name": "2026 年預估",
+              "values": [
+                8.4,
+                0.7,
+                4.6,
+                2,
+                0.2,
+                0.2
+              ]
+            },
+            {
+              "name": "2027 年預估",
+              "values": [
+                9.1,
+                1.4,
+                9.1,
+                2.9,
+                0.7,
+                1.8
+              ]
+            },
+            {
+              "name": "2028 年預估",
+              "values": [
+                10.6,
+                2.3,
+                11.3,
+                3.1,
+                0.9,
+                2.8
+              ]
+            }
+          ],
+          "note": "單位為百萬顆，採原表晶片出貨總量口徑，未使用運算晶粒等效數。"
+        },
+        {
+          "type": "table",
+          "title": "關鍵產品出貨量與前次預估修正",
+          "headers": [
+            "產品",
+            "2026 年預估（百萬顆）",
+            "2027 年預估（百萬顆）",
+            "2028 年預估（百萬顆）",
+            "2027 年較前估",
+            "2028 年較前估"
+          ],
+          "rows": [
+            [
+              "NVIDIA Rubin",
+              1.6,
+              5.2,
+              1.5,
+              "-3%",
+              "+50%"
+            ],
+            [
+              "NVIDIA Rubin Ultra（雙晶粒等效）",
+              null,
+              3,
+              7,
+              "-25%",
+              "-20%"
+            ],
+            [
+              "NVIDIA Feynman",
+              null,
+              null,
+              2.1,
+              null,
+              "-18%"
+            ],
+            [
+              "NVIDIA Vera CPU",
+              1,
+              4.7,
+              3.5,
+              "-6%",
+              "+17%"
+            ],
+            [
+              "NVIDIA Rosa CPU",
+              null,
+              null,
+              2.9,
+              null,
+              "-28%"
+            ],
+            [
+              "AMD MI450",
+              0.5,
+              1.4,
+              1.8,
+              "-9%",
+              "+4%"
+            ],
+            [
+              "AMD MI500",
+              null,
+              null,
+              0.5,
+              null,
+              "-6%"
+            ],
+            [
+              "AMD Venice CPU",
+              0.4,
+              3.9,
+              5.5,
+              "+6%",
+              "0%"
+            ],
+            [
+              "聯發科 TPUv8t",
+              0.7,
+              4,
+              2.2,
+              "-2%",
+              "+67%"
+            ],
+            [
+              "Broadcom TPUv8i 系列（雙晶粒等效）",
+              1.3,
+              3.7,
+              6.7,
+              "0%",
+              "-1%"
+            ],
+            [
+              "聯發科 TPUv9",
+              null,
+              null,
+              2.4,
+              null,
+              "-27%"
+            ],
+            [
+              "AWS Trainium 3",
+              1.4,
+              2.9,
+              1.3,
+              "-19%",
+              null
+            ],
+            [
+              "AWS Trainium 4",
+              null,
+              null,
+              1.9,
+              null,
+              "-49%"
+            ],
+            [
+              "Meta MTIA",
+              0.2,
+              0.7,
+              0.9,
+              "-13%",
+              "-17%"
+            ],
+            [
+              "Microsoft MAIA 300",
+              0.1,
+              0.3,
+              0.7,
+              "-57%",
+              "-13%"
+            ]
+          ],
+          "note": "均為 J.P. Morgan 預估。修正幅度以同年度前次預估為基準，原表空白、破折號及 NA 保留為 null。"
+        },
+        {
+          "type": "table",
+          "title": "Apple WMCM 需求與台積電產能假設",
+          "headers": [
+            "指標",
+            "2026 年預估",
+            "2027 年預估",
+            "2028 年預估"
+          ],
+          "rows": [
+            [
+              "Apple WMCM 用量（千片晶圓／年）",
+              417,
+              720,
+              1044
+            ],
+            [
+              "台積電 WMCM 產能（千片晶圓／年）",
+              426,
+              735,
+              1065
+            ],
+            [
+              "採用 WMCM 的 iPhone（百萬支）",
+              88,
+              151,
+              219
+            ],
+            [
+              "產能利用率",
+              "100%",
+              "100%",
+              "100%"
+            ],
+            [
+              "每片晶圓毛晶粒數（顆）",
+              210,
+              210,
+              210
+            ],
+            [
+              "良率",
+              "98%",
+              "98%",
+              "98%"
+            ]
+          ],
+          "note": "依原報告表 2 的 WMCM 年度模型，利用率及良率均為券商假設。"
+        },
+        {
+          "type": "timeline",
+          "title": "先進封裝與主要產品預期導入時程",
+          "note": "均為報告所列預期時程，尚未完成的開發與量產計畫仍可能變動。",
+          "events": [
+            {
+              "date": "2026 年下半年",
+              "label": "Apple 高階 iPhone 18",
+              "description": "券商預期採用 WMCM，並開始增加封測廠完整 CoWoS 製程的委外量。"
+            },
+            {
+              "date": "2027 年第 1 季",
+              "label": "Rubin 放量仍偏慢",
+              "description": "2026 年下半年開始的放量延遲預計持續至此季。"
+            },
+            {
+              "date": "2027 年下半年",
+              "label": "Rubin Ultra 與 MAIA 300",
+              "description": "雙晶粒 Rubin Ultra 預計放量，MAIA 300 預估同期出貨約 30 萬顆。"
+            },
+            {
+              "date": "2027 年底",
+              "label": "CoPoS 製程可能定案",
+              "description": "仍須完成設備及製程驗證。"
+            },
+            {
+              "date": "2028 年",
+              "label": "MI500 與 Trainium 4",
+              "description": "MI500 可能採 9 倍光罩尺寸 CoWoS-L，Trainium 4 預計投產並可能沿用 CoWoS-R。"
+            },
+            {
+              "date": "2028 年下半年",
+              "label": "Feynman 預計放量",
+              "description": "可能採 A16 邏輯晶粒 SoIC 堆疊，帶動台積電 SoIC 擴產。"
+            },
+            {
+              "date": "2029 年上半年",
+              "label": "CoPoS 潛在量產時點",
+              "description": "以研發及製程驗證順利完成為前提，目前進展仍偏慢。"
+            }
+          ]
+        }
+      ],
+      "emphasis": [
+        "自 2025 年第 1 季以來首次下修整體 CoWoS 需求預估",
+        "供需缺口可望於 2028 年大致消除",
+        "2028 年擴產速度放緩",
+        "尚未發現其撤回台積電既有 CoWoS 或前段晶圓產能承諾",
+        "2028 年聯發科 TPUv8t 出貨預估上修 67% 至 220 萬顆",
+        "2029 年上半年量產",
+        "未來兩年毛利率維持區間波動",
+        "約 20 倍未來 12 個月本益比"
+      ],
+      "id": "1bZN_hnVpiuWcwtNZLFNl6rtJelFjuPkF",
+      "source_file_id": "1bZN_hnVpiuWcwtNZLFNl6rtJelFjuPkF",
+      "source_name": "261218_jp_TSMC.pdf",
+      "source_url": "https://drive.google.com/file/d/1bZN_hnVpiuWcwtNZLFNl6rtJelFjuPkF/view?usp=drivesdk",
+      "group_date": "2026-12-21",
+      "received_at": "2026-12-21T08:35:37+08:00",
+      "date": "2026-12-18",
+      "broker": "J.P. Morgan",
+      "report_type": "company",
+      "title": "台積電：CoWoS 與先進封裝最新進展",
+      "action": "none",
+      "ticker": "2330",
+      "name": "台積電",
+      "rating": "Overweight",
+      "target_price_old": null,
+      "target_price_new": 3300,
+      "stock_views": [
+        {
+          "ticker": "2330",
+          "name": "台積電",
+          "rating": "Overweight",
+          "action": "none",
+          "target_price_old": null,
+          "target_price_new": 3300
+        }
+      ],
+      "recommendation_headlines": [
+        "台積電評等為 Overweight，2027 年 6 月目標價為新台幣 3,300 元，估值採約 20 倍未來 12 個月本益比。",
+        "AI 先進製程需求、N3 與 N2 擴產及 A14 提前放量支撐營收成長，但新製程與美國廠擴張將增加成本壓力。"
+      ],
+      "reference_close": 2090,
+      "implied_upside_pct": null,
+      "upside_basis": null,
+      "push_reason": "Rubin 與 Trainium 3 放量放緩，加上 TPU 載板供應受限，券商下修 2026 至 2028 年 CoWoS 需求預估各 4%、5%、6%，預期封測廠積極擴產將使供需缺口於 2028 年大致消除。",
+      "summary": [
+        "J.P. Morgan 給予台積電 Overweight 評等，2027 年 6 月目標價為新台幣 3,300 元，反映 AI 需求及產能擴張帶動的營收成長。",
+        "券商自 2025 年第 1 季以來首次下修整體 CoWoS 需求預估，主因 NVIDIA 加速器需求不確定性升高、AWS Trainium 3 放量延後及 TPU 載板供應受限。",
+        "預估全球 CoWoS 用量於 2027 年年增 96%、2028 年年增 37%，隨日月光投控及 Amkor 積極擴產，供需缺口可望於 2028 年大致消除。",
+        "台積電 CoWoS 月產能預估於 2027、2028 年底分別達 19.5 萬及 22 萬片晶圓，2028 年擴產速度放緩，資源轉向大尺寸 CoWoS-L、CoPoS 與 SoIC。",
+        "NVIDIA Feynman 預計於 2028 年下半年導入 SoIC 堆疊，帶動台積電 SoIC 月產能由 2027 年底的 3.5 萬片增至 2028 年底的 7 萬片。",
+        "券商預估台積電 2027 至 2028 年資本支出將增至 900 億至 1,090 億美元，但 N2、A14 與美國廠快速擴張可能使未來兩年毛利率維持區間波動。"
+      ],
+      "key_points": [
+        "2026、2027、2028 年全球 CoWoS 用量分別預估為 120.4 萬、235.4 萬、323.2 萬片晶圓，年增率依序為 85%、96%、37%。",
+        "台積電體系 2026 至 2028 年 CoWoS 年用量預估分別為 113.4 萬、193.9 萬、248.2 萬片晶圓，均較前次預估下修 3%，其中包含部分委外製程。",
+        "其他封測廠 2026 至 2028 年 CoWoS 年用量預估分別為 7 萬、41.5 萬、75 萬片晶圓，未納入 Intel EMIB，且配置數字尚未調整良率損失。",
+        "日月光投控及 Amkor 預估於 2028 年合計新增約 4 萬片晶圓月產能，年底合計達 10 萬片，若近期購廠及擴產計畫落實，仍有上行空間。",
+        "NVIDIA 2026 至 2028 年 CoWoS 用量預估分別為 69 萬、119 萬、160.5 萬片晶圓，較前次下修 5%、4%、11%，截至報告發布時尚未發現其撤回台積電既有 CoWoS 或前段晶圓產能承諾。",
+        "NVIDIA Rubin Ultra 預計於 2027 年下半年採雙晶粒架構放量，Feynman 預計於 2028 年下半年採 A16 製程及兩組 SoIC 堆疊，每組包含 3 顆邏輯晶粒，使 CoWoS-L 封裝控制在約 6 至 7 倍光罩尺寸。",
+        "2027 年 NVIDIA Vera CPU 預估出貨 470 萬顆，主要採 CoWoS-R，Amkor 預計承接多數封裝量，日月光投控有望於 2028 年取得顯著份額。",
+        "AMD Venice CPU 涵蓋 96 至 256 核心，2027、2028 年出貨量預估分別為 390 萬、550 萬顆，台積電預計承接約 10% 的 Venice CoWoS-L 封裝量，其餘主要由日月光投控承接。",
+        "AMD MI450 放量受機櫃組裝及 Broadcom 擴展網路晶片供應影響，預計於 2028 年推出的 MI500 封裝規格已由原先規劃的 14 倍光罩尺寸縮減至約 9 倍。",
+        "Google TPU 2027、2028 年出貨量預估為 910 萬、1,130 萬顆，2028 年聯發科 TPUv8t 出貨預估上修 67% 至 220 萬顆，TPUv9 則下修 27% 至 240 萬顆。",
+        "AWS Trainium 3 生命週期出貨預估仍約 500 萬顆，其中約 130 萬顆延伸至 2028 年，Trainium 4 預估於 2028 年出貨 190 萬顆，封裝尺寸約為前代的兩倍。",
+        "Meta MTIA 2028 年出貨預估降至 90 萬顆，Microsoft MAIA 300 預估於 2027 年下半年出貨約 30 萬顆，2028 年增至 70 萬顆。",
+        "台積電 CoPoS 製程可能於 2027 年底定案、2029 年上半年量產，目前仍在設備驗證階段，另與景碩等載板夥伴探索直接於 ABF 載板製作 RDL 的類 EMIB-T 方案。",
+        "Apple WMCM 年用量預估由 2026 年的 41.7 萬片晶圓增至 2028 年的 104.4 萬片，模型假設各年產能利用率為 100%、良率為 98%。",
+        "台積電目標價採約 20 倍未來 12 個月本益比，高於過去五年平均本益比，估值前提為 AI 需求與產能成長加快。"
+      ],
+      "beneficiaries": [
+        {
+          "ticker": "2330",
+          "name": "台積電",
+          "reason": "AI 持續推升先進製程晶圓需求，N3、N2 擴產及 A14 提前放量可望支撐營收成長，Feynman 若依規畫導入 SoIC，亦將帶動先進封裝擴產，但新製程及海外設廠成本可能限制毛利率改善。"
+        },
+        {
+          "ticker": "3711",
+          "name": "日月光投控",
+          "reason": "受惠於 CoWoS 委外增加及自身產能擴張，預計承接 AMD Venice 多數封裝量，並有望於 2028 年取得 NVIDIA Vera CPU 顯著封裝份額，實際增量仍取決於擴產執行與客戶放量。"
+        },
+        {
+          "ticker": "AMKR",
+          "name": "Amkor",
+          "reason": "預計承接 2027 年 NVIDIA Vera CPU 多數封裝量，並可能於 2028 年通過 AMD Venice 認證及取得部分封裝量，後續受益程度取決於認證及擴產進度。"
+        },
+        {
+          "ticker": "6239",
+          "name": "力成",
+          "reason": "券商在 AMD 供應鏈配置預估中指出，2028 年部分 Venice CPU 封裝量可能轉由力成承接，屬預期中的委外分配，尚非確定訂單。"
+        },
+        {
+          "ticker": "2454",
+          "name": "聯發科",
+          "reason": "TPUv8t 產品生命週期延長及需求增強，帶動券商上修 2028 年相關 CoWoS 用量及晶片出貨預估，但 TPUv9 仍受載板供應及 EMIB-T 良率改善緩慢影響。"
+        },
+        {
+          "ticker": "AVGO",
+          "name": "Broadcom",
+          "reason": "TPUv8i、TPUv8iMax 需求穩定，加上 Nexus 等新 ASIC 出貨預期增強，帶動 2027、2028 年 CoWoS 用量預估上修，Anthropic 首代 ASIC 則尚未預期有顯著出貨。"
+        },
+        {
+          "ticker": "AMD",
+          "name": "AMD",
+          "reason": "Venice CPU 多元核心規格及強勁需求有望推升 2027 年市占率，但 MI450 加速器仍受下游機櫃組裝與網路晶片供應限制。"
+        }
+      ],
+      "risks": [
+        "AI 資本支出成長週期能持續多久仍有爭議，可能影響台積電評等與目標價的成立前提。",
+        "2026 年下半年 PC 與智慧型手機需求疲弱可能對台積電營運造成負面影響。",
+        "N2、A14 快速放量及美國晶圓廠擴張增加成本，可能使未來兩年毛利率改善受限。",
+        "美國 BIS 限制、NVIDIA 新銷售模式及 Rubin 放量速度增加 2027 至 2028 年需求不確定性。",
+        "若 AI 需求疑慮升高，封測廠可能放緩 2028 年擴產，但報告發布時尚未觀察到明顯保守跡象。",
+        "TPU 載板供應不足及 EMIB-T 良率改善緩慢，可能延遲 TPUv9 放量並壓低整體出貨。",
+        "AWS Trainium 3 面臨液冷導入挑戰及相對效能疑慮，AMD MI450 則受機櫃組裝與擴展網路晶片供應限制。",
+        "大尺寸 CoWoS-L 面臨有機中介層翹曲、單片晶圓可封裝數減少及成本上升，CoPoS 研發進展亦偏慢，類 EMIB-T 方案仍須改善載板良率與製程穩定性。",
+        "Broadcom 委外封裝認證進度慢於預期，部分 ASIC 專案亦有延後，可能影響封裝需求及供應鏈分配。"
+      ],
+      "forecast_changes": [
+        "2026、2027、2028 年全球 CoWoS 用量預估較前次分別下修 4%、5%、6%，至 120.4 萬、235.4 萬、323.2 萬片晶圓，為 2025 年第 1 季以來首次下修。",
+        "2026 至 2028 年台積電體系 CoWoS 用量預估各下修 3%，其他封測廠用量預估則分別下修 18%、11%、16%。",
+        "NVIDIA 2026 至 2028 年 CoWoS 用量預估分別下修 5%、4%、11%，GPU 出貨預估分別下修 6%、11%、14%，至 840 萬、910 萬、1,060 萬顆。",
+        "NVIDIA Rubin 2026 至 2028 年出貨預估分別調整 -24%、-3%、+50%，Rubin Ultra 2027、2028 年分別下修 25%、20%，Feynman 2028 年下修 18%。",
+        "AMD 2026 年 CoWoS 用量預估不變，2027、2028 年分別下修 7%、3%，2027 年 Venice CPU 出貨預估上修 6% 至 390 萬顆。",
+        "Broadcom 2027、2028 年 CoWoS 用量預估分別上修 3%、4%，至 43.2 萬、64 萬片晶圓。",
+        "世芯-KY 與 AWS 合計 CoWoS 用量預估於 2026 至 2028 年分別下修 9%、19%、13%，至 7.3 萬、14.5 萬、23 萬片晶圓。",
+        "Marvell 2026 至 2028 年 CoWoS 用量預估分別下修 11%、38%、31%，至 3.1 萬、2.5 萬、5.5 萬片晶圓。",
+        "聯發科 2027 年 CoWoS 用量預估下修 2% 至 16.7 萬片晶圓，2028 年因 TPUv8t 需求增強而上修 67% 至 9.2 萬片晶圓。",
+        "Google TPU 2027、2028 年總出貨預估分別下修 4%、1%，惟券商上修 2028 年 TPU 整體 CoWoS 用量預估，以反映 TPUv8t 及 TPUv8i 系列需求。",
+        "AWS Trainium 3 於 2026、2027 年出貨預估分別下修 14%、19%，Trainium 4 於 2028 年出貨預估下修 49% 至 190 萬顆。",
+        "Meta MTIA 2027、2028 年出貨預估分別下修 13%、17%，Microsoft MAIA 300 同期分別下修 57%、13%。",
+        "其他 ASIC 合計出貨預估於 2027、2028 年分別上修 125%、250%，至 180 萬、280 萬顆，包含 Microsoft MAIA 及 Nexus、Anthropic 等專案。",
+        "Apple 2028 年採用 WMCM 的 iPhone 數量及每片晶圓毛晶粒數預估均上修 5%，WMCM 用量與台積電 WMCM 產能預估不變。"
+      ],
+      "detail": "CoWoS 需求首次下修，2028 年供需可望趨於平衡\nJ.P. Morgan 自 2025 年第 1 季以來首次下修 CoWoS 需求預估。供應鏈目前僅見 AWS 小幅調整及 NVIDIA Rubin 放量較慢，尚未出現大規模削減，但券商因 NVIDIA 需求不確定性升高而採取較保守假設。伺服器 CPU 預估大致不變，Nexus 等新 ASIC 也能抵銷部分 TPU 供應限制。隨需求年增率由 2027 年的 96% 降至 2028 年的 37%，搭配封測廠積極擴產，供需缺口預計於 2028 年大致消除。\n若 Nexus、Anthropic、Meta 等 ASIC 放量優於預期，或更多雲端服務商繼 Microsoft Cobalt 200 CPU 後採用 CoWoS-R 等封裝，需求仍有上行空間。大尺寸 CoWoS-L 若造成額外良率損失，也可能增加晶圓投入需求。報告的配置模型尚未扣除各產品良率損失，亦未納入 Intel EMIB。\n\n台積電轉向高階封裝，封測廠承接更多擴產\n台積電預計於 2028 年降低一般 CoWoS 擴產速度，將資源集中於大尺寸 CoWoS-L、CoPoS 與 SoIC。日月光投控及 Amkor 則是新增供給的主要來源，若近期購廠和擴建計畫順利執行，2028 年底合計月產能可能超過目前預估的 10 萬片晶圓。券商尚未發現封測廠因 AI 需求疑慮而轉趨保守。\n台積電體系的用量統計包含自 2025 年起委由日月光投控旗下封測業者執行的部分 oS、BSM 製程，以及委由世界承接的中介層製程。其他封測廠則自 2026 年下半年起增加完整 CoWoS 製程承接量，因此體系配置與實際各製程執行者須分開理解。\n\nNVIDIA 放量延後與 SoIC 導入\nRubin 自 2026 年下半年起放量較慢，預計延續至 2027 年第 1 季。雖然尚未發現 NVIDIA 撤回台積電既有產能承諾，BIS 限制及新銷售模式仍促使券商調降中期預估。產品時程大致不變，Rubin Ultra 預計於 2027 年下半年放量，Feynman 接續於 2028 年下半年推出。\nFeynman 可能透過 A16 邏輯晶粒堆疊，將封裝控制在約 6 至 7 倍光罩尺寸，僅略高於 Rubin 系列的約 5.5 倍，有助維持 CoWoS-L 良率。模型尚未納入 2028 年 NVLink Switch CPO。CPU 方面，Vera 初期主要由 Amkor 封裝，日月光投控有望在擴產後提高份額，下一代 Rosa 則可能改用 CoWoS-L。\n\nAMD 伺服器 CPU 強勁，GPU 受下游限制\nVenice 的多元核心規格有助 AMD 於 2027 年提高伺服器 CPU 市占率。券商預期日月光投控將承接大部分 Venice 封裝，台積電約占其 CoWoS-L 用量一成，Amkor 可能於 2028 年完成認證，力成亦可能分得部分封裝量。\nMI450 前段製程在 2026 年第 2 季遭遇問題後已較為順利，現階段限制主要來自機櫃組裝及 Broadcom 網路晶片供應。後續 MI500 的封裝尺寸規畫縮小，顯示超大尺寸封裝仍面臨技術挑戰。\n\nTPU 需求強勁但產品世代受供應限制\nGoogle 內部需求及 Anthropic 等外部客戶使用量持續增加，2027 年出貨仍受載板供給限制。2028 年聯發科 TPUv8t 需求增強，加上 Broadcom TPUv8i、TPUv8iMax 需求穩定，使券商提高 TPU 的 CoWoS 用量預估，但 TPUv9 採用的 EMIB-T 良率改善較慢，整體 TPU 出貨預估仍遭下修。\n券商預期 2029 年後 TPU 數量可能停滯，規格則持續複雜化。Broadcom TPUv10i（Merope）可能採用 8 顆 N2 運算晶粒及 SoIC 堆疊 SRAM，搭配超過 10 倍光罩尺寸的 CoWoS-L。聯發科 TPUv10t（Quillfish）可能整合 8 顆運算晶粒及 6 顆 I/O 晶粒，選用 10 至 14 倍光罩尺寸的 EMIB-T 或 CoWoS-L，方案尚未確定。\n\nAWS、Meta、Microsoft 與新 ASIC 的需求分化\nTrainium 3 因液冷導入及相對效能疑慮而延後放量，生命週期總量預估未變，出貨期間則延長。多數相關 CoWoS 配置經由 AWS 或世芯-KY，Marvell 僅有少量 Trainium 3 配置，尚未看到 Trainium 4 配置。Trainium 4 預計於 2028 年投產，可能沿用 CoWoS-R，每個封裝整合 4 顆運算晶粒，主要採 PCIe 或 NVLink 互連。\nMeta MTIA 的 Iris 預計於 2027 年放量，Astrid、Apollo 則以 2028 年為主。Microsoft 由 Marvell 設計的 MAIA 300 初期放量偏弱，預期 2028 年加快。Anthropic 首代 ASIC 目前由 Broadcom 主導並採 Samsung Foundry SF2，2.5D 封裝方案未定，券商不預期首代有顯著出貨。相較之下，Nexus 等專案的出貨預期轉強。\nBroadcom 預計自 2027 年增加 Meta 等 ASIC 的 CoWoS-L 使用量，並嘗試由日月光投控及 Amkor 承接網路晶片封裝，但委外認證慢於預期，其與 Toppan 合作的新加坡自有封裝產能至 2028 年預計仍占有限比重。\n\n大尺寸 CoWoS-L、CoPoS 與類 EMIB-T 技術選擇\n台積電因應 AMD 及 ASIC 客戶的大尺寸需求，目前以供應鏈較成熟的 9 倍及 14 倍光罩尺寸 CoWoS-L 為主要候選方案。隨面積擴大，有機中介層翹曲及每片晶圓可封裝數下降，將使成本與良率控制更加困難。\nCoPoS 已進入多項設備驗證，製程可能於 2027 年底定案、2029 年上半年量產，但研發進展仍偏慢。台積電過去半年亦與景碩等夥伴探索在 ABF 載板直接製作 RDL 的類 EMIB-T 方案，若能改善載板良率並強化製程，可能以較低成本支援大型封裝，目前仍屬評估階段。\n\nSoIC 與 WMCM 的擴產方向\n台積電 SoIC 產能預估大致不變，主要擴產集中在 2028 年，以支援 Feynman 的 A16 邏輯對邏輯堆疊。隨 ASIC 遷移至 N2 及更先進節點，AI 加速器將在 SoIC 與 EMIB、CoPoS 等大尺寸方案間取捨，2028 年後可能擴及 MTIA 600 及部分 TPUv10。\nApple 高階 iPhone 18 機型預計自 2026 年下半年採用 WMCM，涵蓋可能搭載 N2 A20 Pro 的摺疊、Pro 及 Pro Max 機型。由於 LPDDR5 並排整合，封裝面積預計較 InFO 增加 50%，模型假設每片晶圓約 210 顆毛晶粒，台積電 WMCM 年產能預估於 2028 年達 106.5 萬片晶圓。\n\n先進製程投資與估值前提\nAI 帶動先進晶圓需求，新建 N3 廠、N2 快速放量及 A14 時程提前，支撐券商對台積電中期營收成長的正面看法。美國廠加快投產、潛在德州擴張及與 SpaceX／Terafab 合作的可能性，有助緩和競爭疑慮，但相關計畫尚存在不確定性。\n2027 年 6 月目標價採約 20 倍未來 12 個月本益比，高於五年歷史平均。新製程及美國廠快速擴張可能增加成本，使毛利率未來兩年維持區間波動。AI 資本支出成長週期及 2026 年下半年 PC、智慧型手機需求疲弱，是券商明列的評等與目標價下行風險。",
+      "research_sections": [
+        {
+          "heading": "CoWoS 需求下修與供需平衡時點",
+          "paragraphs": [
+            "J.P. Morgan 自 2025 年第 1 季以來首次下修 CoWoS 需求預估。雖然供應鏈尚未出現大規模削減，NVIDIA Rubin 與 AWS Trainium 3 放量較慢，加上 TPU 載板供應有限，使券商將 2026 至 2028 年整體用量預估分別下修 4%、5%、6%。",
+            "全球 CoWoS 用量預估於 2027 年達 235.4 萬片晶圓、2028 年達 323.2 萬片，年增率由 96% 放緩至 37%。隨封測廠積極擴產，供需缺口可能於 2028 年大致消除。",
+            "Nexus、Anthropic、Meta 等新 ASIC 若加快放量，或更多雲端服務商繼 Microsoft Cobalt 200 CPU 後採用 CoWoS 封裝，需求仍可能高於預估。大尺寸 CoWoS-L 的良率損失也可能增加晶圓投入量，目前配置模型尚未扣除良率損失，亦未納入 Intel EMIB。"
+          ]
+        },
+        {
+          "heading": "台積電與封測廠的產能分工",
+          "paragraphs": [
+            "台積電 CoWoS 月產能預計於 2027 年底達 19.5 萬片晶圓，2028 年底達 22 萬片。2028 年擴產速度預期放緩，資源轉向大型 CoWoS-L、CoPoS 及 SoIC。",
+            "日月光投控與 Amkor 預計於 2028 年新增合計約 4 萬片晶圓月產能，年底合計達 10 萬片。若近期購廠及擴建計畫落實，產能仍可能高於預估。報告發布時尚未見封測廠因 AI 需求疑慮放緩擴建。",
+            "台積電體系的 CoWoS 配置包含自 2025 年起委由日月光投控旗下封測業者執行的部分 oS、BSM 製程，以及委由世界承接的中介層製程。其他封測廠則自 2026 年下半年起增加完整 CoWoS 製程承接量。"
+          ]
+        },
+        {
+          "heading": "NVIDIA 的 Rubin 延後與 Feynman 堆疊設計",
+          "paragraphs": [
+            "Rubin 放量偏慢的情況預期由 2026 年下半年延續至 2027 年第 1 季。NVIDIA 尚未撤回已承諾的台積電前段晶圓或 CoWoS 產能，但 BIS 限制及新銷售模式增加需求不確定性，券商將 2026 至 2028 年 NVIDIA CoWoS 用量預估分別下修 5%、4%、11%。",
+            "雙晶粒 Rubin Ultra 預計於 2027 年下半年放量，Feynman 預計於 2028 年下半年推出。Feynman 可能採用兩組 SoIC 堆疊，每組包含 3 顆 A16 邏輯晶粒，使 CoWoS-L 封裝控制在約 6 至 7 倍光罩尺寸，接近 Rubin 系列約 5.5 倍的規格，有助維持可接受的良率。模型尚未納入 2028 年 NVLink Switch CPO。",
+            "Vera CPU 預估於 2027 年出貨 470 萬顆，主要採 CoWoS-R，Amkor 預計承接多數封裝量。日月光投控有望於 2028 年提高份額，下一代 Rosa CPU 可能改採 CoWoS-L。"
+          ]
+        },
+        {
+          "heading": "AMD Venice 市占成長與 MI450 下游限制",
+          "paragraphs": [
+            "Venice CPU 產品涵蓋 96 至 256 核心，券商預期其多元規格及強勁需求將使 AMD 於 2027 年提高市占率，2027、2028 年出貨分別預估為 390 萬、550 萬顆。",
+            "台積電預計承接約一成 Venice CoWoS-L 封裝量，其餘主要由日月光投控承接。Amkor 可能於 2028 年完成認證，力成亦可能分得部分封裝量。",
+            "MI450 前段製程在 2026 年第 2 季遭遇問題後已較順利，目前放量主要受下游機櫃組裝及 Broadcom 網路晶片供應限制。2028 年推出的 MI500 封裝規畫可能由原先 14 倍光罩尺寸縮小至 9 倍。"
+          ]
+        },
+        {
+          "heading": "TPU 需求、載板供應與下一代規格",
+          "paragraphs": [
+            "Google 內部需求持續成長，Anthropic 等外部客戶使用量亦增加，但 2027 年載板供應偏緊。2028 年聯發科 TPUv8t 及 Broadcom TPUv8i、TPUv8iMax 需求支撐 CoWoS 用量上修，採用 EMIB-T 的 TPUv9 卻因載板不足及良率改善緩慢而遭下修。",
+            "2028 年 TPUv8t 出貨預估上修 67% 至 220 萬顆，TPUv9 下修 27% 至 240 萬顆，整體 TPU 出貨預估下修 1% 至 1,130 萬顆。",
+            "券商預期 2029 年後 TPU 數量可能停滯，產品規格則更複雜。Broadcom TPUv10i（Merope）可能採 8 顆 N2 運算晶粒、SoIC 堆疊 SRAM 及超過 10 倍光罩尺寸的 CoWoS-L。聯發科 TPUv10t（Quillfish）可能採 8 顆運算晶粒與 6 顆 I/O 晶粒，搭配 10 至 14 倍光罩尺寸的 EMIB-T 或 CoWoS-L，最終方案尚未確定。"
+          ]
+        },
+        {
+          "heading": "AWS 產品遞延與其他 ASIC 專案分化",
+          "paragraphs": [
+            "AWS Trainium 3 因液冷導入挑戰及相對效能疑慮而延後放量，生命週期出貨仍預估約 500 萬顆，其中約 130 萬顆延伸至 2028 年。多數 CoWoS 配置經由 AWS 或世芯-KY，Marvell 僅有少量 Trainium 3 配置，尚未看到 Trainium 4 配置。",
+            "Trainium 4 預計於 2028 年投產，當年出貨預估為 190 萬顆。產品可能沿用 CoWoS-R，每個封裝整合 4 顆運算晶粒，尺寸約為前代兩倍，主要採 PCIe 或 NVLink 互連。",
+            "Meta MTIA 的 Iris 預計於 2027 年放量，Astrid、Apollo 則以 2028 年為主，2028 年合計出貨預估為 90 萬顆。由 Marvell 設計的 Microsoft MAIA 300 預計於 2027 年下半年出貨約 30 萬顆，2028 年增至 70 萬顆。",
+            "Anthropic 首代 ASIC 目前由 Broadcom 主導並採 Samsung Foundry SF2，2.5D 封裝方案尚未確定，券商不預期首代有顯著出貨。Nexus 等新 ASIC 的出貨預期則有所增強。",
+            "Broadcom 預計自 2027 年提高 Meta 等 ASIC 採用 CoWoS-L 的比重，並嘗試委由日月光投控及 Amkor 封裝網路晶片，但認證進度較慢。其與 Toppan 合作的新加坡自有封裝至 2028 年預計仍占有限比重。"
+          ]
+        },
+        {
+          "heading": "大型封裝的成本與技術路線",
+          "paragraphs": [
+            "面對 AMD 及 ASIC 客戶的大尺寸封裝需求，台積電目前優先評估供應鏈較成熟的 9 倍及 14 倍光罩尺寸 CoWoS-L。然而，有機中介層翹曲以及每片晶圓可封裝數下降，使尺寸放大後的成本與良率控制更具挑戰。",
+            "CoPoS 已有多項設備進行驗證，製程可能於 2027 年底定案，2029 年上半年開始量產，但目前進展仍偏慢。台積電過去半年亦與景碩等載板夥伴探索在 ABF 載板直接製作 RDL 的類 EMIB-T 方案，若能解決載板良率及製程穩定性問題，可能降低大型封裝成本。"
+          ]
+        },
+        {
+          "heading": "SoIC 擴產與 Apple WMCM 導入",
+          "paragraphs": [
+            "SoIC 產能預估大致不變，台積電月產能預計由 2027 年底的 3.5 萬片晶圓增至 2028 年底的 7 萬片，主要支援 Feynman 的 A16 邏輯對邏輯堆疊。隨 ASIC 遷移至 N2 及更先進節點，2028 年後 SoIC 應用可能擴及 MTIA 600 及部分 TPUv10。",
+            "Apple 高階 iPhone 18 機型預計自 2026 年下半年採用 WMCM，涵蓋可能搭載 N2 A20 Pro 的摺疊、Pro 與 Pro Max 機型。LPDDR5 並排整合使封裝面積預計較 InFO 增加 50%，模型假設每片晶圓約 210 顆毛晶粒、良率 98%、產能利用率 100%。",
+            "台積電 WMCM 年產能預估由 2026 年的 42.6 萬片晶圓增至 2028 年的 106.5 萬片，Apple 同期用量預估由 41.7 萬片增至 104.4 萬片。"
+          ]
+        },
+        {
+          "heading": "先進製程投資、估值與毛利率壓力",
+          "paragraphs": [
+            "J.P. Morgan 給予台積電 Overweight 評等，2027 年 6 月目標價為新台幣 3,300 元，採約 20 倍未來 12 個月本益比，高於過去五年平均。估值建立在 AI 需求增強及產能擴張加快帶動營收成長的前提上。",
+            "新建 N3 廠、N2 快速放量及 A14 提前導入，使券商預期 2027 至 2028 年資本支出將增至 900 億至 1,090 億美元。美國廠加快投產、潛在德州擴張及與 SpaceX／Terafab 合作的可能性，有助減輕競爭疑慮。",
+            "2026 至 2027 年 N2 放量、2028 年 A14 導入及美國廠擴張可能推高成本，使未來兩年毛利率維持區間波動。AI 資本支出成長週期的持續性，以及 2026 年下半年 PC 與智慧型手機需求疲弱，是券商明列的評等及目標價下行風險。"
+          ]
+        }
+      ],
+      "industry_sections": [],
+      "ai_layout_version": "ai-directed-v2",
+      "ai_model": "gpt-5.6-luna",
+      "ai_processed_at": "2026-12-21T09:03+08:00",
+      "quarterly_eps": [],
+      "financial_forecasts": [
+        {
+          "period": "2023",
+          "metric": "other",
+          "value": 134.0,
+          "unit": "千片晶圓／年",
+          "type": "actual",
+          "source": "company",
+          "scope": "全球 CoWoS",
+          "evidence": "Overall Total CoWoS Consumption 134 350 652 1,204 2,354 3,232",
+          "metric_name": "CoWoS 年用量"
+        },
+        {
+          "period": "2024",
+          "metric": "other",
+          "value": 350.0,
+          "unit": "千片晶圓／年",
+          "type": "actual",
+          "source": "company",
+          "scope": "全球 CoWoS",
+          "evidence": "Overall Total CoWoS Consumption 134 350 652 1,204 2,354 3,232",
+          "metric_name": "CoWoS 年用量"
+        },
+        {
+          "period": "2025",
+          "metric": "other",
+          "value": 652.0,
+          "unit": "千片晶圓／年",
+          "type": "actual",
+          "source": "company",
+          "scope": "全球 CoWoS",
+          "evidence": "Overall Total CoWoS Consumption 134 350 652 1,204 2,354 3,232",
+          "metric_name": "CoWoS 年用量"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 1204.0,
+          "unit": "千片晶圓／年",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球 CoWoS",
+          "evidence": "Overall Total CoWoS Consumption 134 350 652 1,204 2,354 3,232 -4% -5% -6%",
+          "metric_name": "CoWoS 年用量"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 2354.0,
+          "unit": "千片晶圓／年",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球 CoWoS",
+          "evidence": "Overall Total CoWoS Consumption 134 350 652 1,204 2,354 3,232 -4% -5% -6%",
+          "metric_name": "CoWoS 年用量"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 3232.0,
+          "unit": "千片晶圓／年",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球 CoWoS",
+          "evidence": "Overall Total CoWoS Consumption 134 350 652 1,204 2,354 3,232 -4% -5% -6%",
+          "metric_name": "CoWoS 年用量"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 85.0,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球 CoWoS",
+          "evidence": "yoy 161% 86% 85% 96% 37%",
+          "metric_name": "CoWoS 用量年增率"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 96.0,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球 CoWoS",
+          "evidence": "yoy 161% 86% 85% 96% 37%",
+          "metric_name": "CoWoS 用量年增率"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 37.0,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "全球 CoWoS",
+          "evidence": "yoy 161% 86% 85% 96% 37%",
+          "metric_name": "CoWoS 用量年增率"
+        },
+        {
+          "period": "2023",
+          "metric": "other",
+          "value": 134.0,
+          "unit": "千片晶圓／年",
+          "type": "actual",
+          "source": "company",
+          "scope": "台積電體系",
+          "evidence": "Total TSMC 134 285 632 1,134 1,939 2,482",
+          "metric_name": "CoWoS 年用量"
+        },
+        {
+          "period": "2024",
+          "metric": "other",
+          "value": 285.0,
+          "unit": "千片晶圓／年",
+          "type": "actual",
+          "source": "company",
+          "scope": "台積電體系",
+          "evidence": "Total TSMC 134 285 632 1,134 1,939 2,482",
+          "metric_name": "CoWoS 年用量"
+        },
+        {
+          "period": "2025",
+          "metric": "other",
+          "value": 632.0,
+          "unit": "千片晶圓／年",
+          "type": "actual",
+          "source": "company",
+          "scope": "台積電體系",
+          "evidence": "Total TSMC 134 285 632 1,134 1,939 2,482",
+          "metric_name": "CoWoS 年用量"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 1134.0,
+          "unit": "千片晶圓／年",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "台積電體系",
+          "evidence": "Total TSMC 134 285 632 1,134 1,939 2,482 -3% -3% -3%",
+          "metric_name": "CoWoS 年用量"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 1939.0,
+          "unit": "千片晶圓／年",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "台積電體系",
+          "evidence": "Total TSMC 134 285 632 1,134 1,939 2,482 -3% -3% -3%",
+          "metric_name": "CoWoS 年用量"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 2482.0,
+          "unit": "千片晶圓／年",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "台積電體系",
+          "evidence": "Total TSMC 134 285 632 1,134 1,939 2,482 -3% -3% -3%",
+          "metric_name": "CoWoS 年用量"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 70.0,
+          "unit": "千片晶圓／年",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "其他封測廠",
+          "evidence": "Total Others (OSATs) 0 65 20 70 415 750 -18% -11% -16%",
+          "metric_name": "CoWoS 年用量"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 415.0,
+          "unit": "千片晶圓／年",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "其他封測廠",
+          "evidence": "Total Others (OSATs) 0 65 20 70 415 750 -18% -11% -16%",
+          "metric_name": "CoWoS 年用量"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 750.0,
+          "unit": "千片晶圓／年",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "其他封測廠",
+          "evidence": "Total Others (OSATs) 0 65 20 70 415 750 -18% -11% -16%",
+          "metric_name": "CoWoS 年用量"
+        },
+        {
+          "period": "2027-Q4",
+          "metric": "other",
+          "value": 195.0,
+          "unit": "千片晶圓／月",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "台積電 CoWoS",
+          "evidence": "TSMC’s CoWoS capacity to reach ~195k wfpm by end-2027 and 220k wfpm by end-2028.",
+          "metric_name": "CoWoS 年底月產能"
+        },
+        {
+          "period": "2028-Q4",
+          "metric": "other",
+          "value": 220.0,
+          "unit": "千片晶圓／月",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "台積電 CoWoS",
+          "evidence": "TSMC’s CoWoS capacity to reach ~195k wfpm by end-2027 and 220k wfpm by end-2028.",
+          "metric_name": "CoWoS 年底月產能"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 40.0,
+          "unit": "千片晶圓／月",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "封測廠 CoWoS",
+          "evidence": "with ~40k wfpm expansion in 2028, with ASE and Amkor cumulative capacity reaching 100k wfpm.",
+          "metric_name": "CoWoS 新增月產能"
+        },
+        {
+          "period": "2028-Q4",
+          "metric": "other",
+          "value": 100.0,
+          "unit": "千片晶圓／月",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "日月光投控及 Amkor",
+          "evidence": "with ~40k wfpm expansion in 2028, with ASE and Amkor cumulative capacity reaching 100k wfpm.",
+          "metric_name": "CoWoS 合計月產能"
+        },
+        {
+          "period": "2027-Q4",
+          "metric": "other",
+          "value": 35.0,
+          "unit": "千片晶圓／月",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "台積電 SoIC",
+          "evidence": "with capacity reaching 35K wfpm by end-2027 and 70K wfpm by end-2028.",
+          "metric_name": "SoIC 年底月產能"
+        },
+        {
+          "period": "2028-Q4",
+          "metric": "other",
+          "value": 70.0,
+          "unit": "千片晶圓／月",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "台積電 SoIC",
+          "evidence": "with capacity reaching 35K wfpm by end-2027 and 70K wfpm by end-2028.",
+          "metric_name": "SoIC 年底月產能"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 426.0,
+          "unit": "千片晶圓／年",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "台積電 WMCM",
+          "evidence": "TSMC WMCM Capacity (k wafer per year) 426 735 1,065 0% 0% 0%",
+          "metric_name": "WMCM 年產能"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 735.0,
+          "unit": "千片晶圓／年",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "台積電 WMCM",
+          "evidence": "TSMC WMCM Capacity (k wafer per year) 426 735 1,065 0% 0% 0%",
+          "metric_name": "WMCM 年產能"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 1065.0,
+          "unit": "千片晶圓／年",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "台積電 WMCM",
+          "evidence": "TSMC WMCM Capacity (k wafer per year) 426 735 1,065 0% 0% 0%",
+          "metric_name": "WMCM 年產能"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 417.0,
+          "unit": "千片晶圓／年",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Apple WMCM",
+          "evidence": "Apple 0 0 0 417 720 1,044 0% 0% 0%",
+          "metric_name": "WMCM 年用量"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 720.0,
+          "unit": "千片晶圓／年",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Apple WMCM",
+          "evidence": "Apple 0 0 0 417 720 1,044 0% 0% 0%",
+          "metric_name": "WMCM 年用量"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 1044.0,
+          "unit": "千片晶圓／年",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Apple WMCM",
+          "evidence": "Apple 0 0 0 417 720 1,044 0% 0% 0%",
+          "metric_name": "WMCM 年用量"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 88.0,
+          "unit": "百萬支",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Apple WMCM",
+          "evidence": "Number of iPhones (M units) 88 151 219 0% 0% 5%",
+          "metric_name": "採用 WMCM 的 iPhone 數量"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 151.0,
+          "unit": "百萬支",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Apple WMCM",
+          "evidence": "Number of iPhones (M units) 88 151 219 0% 0% 5%",
+          "metric_name": "採用 WMCM 的 iPhone 數量"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 219.0,
+          "unit": "百萬支",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Apple WMCM",
+          "evidence": "Number of iPhones (M units) 88 151 219 0% 0% 5%",
+          "metric_name": "採用 WMCM 的 iPhone 數量"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 100.0,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "台積電 WMCM",
+          "evidence": "Utilization 100% 100% 100% 0% 0% 0%",
+          "metric_name": "WMCM 產能利用率"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 100.0,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "台積電 WMCM",
+          "evidence": "Utilization 100% 100% 100% 0% 0% 0%",
+          "metric_name": "WMCM 產能利用率"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 100.0,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "台積電 WMCM",
+          "evidence": "Utilization 100% 100% 100% 0% 0% 0%",
+          "metric_name": "WMCM 產能利用率"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 98.0,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "台積電 WMCM",
+          "evidence": "% Yield 98% 98% 98% 0% 0% 0%",
+          "metric_name": "WMCM 良率"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 98.0,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "台積電 WMCM",
+          "evidence": "% Yield 98% 98% 98% 0% 0% 0%",
+          "metric_name": "WMCM 良率"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 98.0,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "台積電 WMCM",
+          "evidence": "% Yield 98% 98% 98% 0% 0% 0%",
+          "metric_name": "WMCM 良率"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 210.0,
+          "unit": "顆／片",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Apple WMCM",
+          "evidence": "Gross Die per wafer 210 210 210 0% 0% 5%",
+          "metric_name": "每片晶圓毛晶粒數"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 210.0,
+          "unit": "顆／片",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Apple WMCM",
+          "evidence": "Gross Die per wafer 210 210 210 0% 0% 5%",
+          "metric_name": "每片晶圓毛晶粒數"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 210.0,
+          "unit": "顆／片",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Apple WMCM",
+          "evidence": "Gross Die per wafer 210 210 210 0% 0% 5%",
+          "metric_name": "每片晶圓毛晶粒數"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 690.0,
+          "unit": "千片晶圓／年",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "NVIDIA",
+          "evidence": "NVIDIA 70 192 400 690 1190 1605 -5% -4% -11%",
+          "metric_name": "CoWoS 年用量"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 1190.0,
+          "unit": "千片晶圓／年",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "NVIDIA",
+          "evidence": "NVIDIA 70 192 400 690 1190 1605 -5% -4% -11%",
+          "metric_name": "CoWoS 年用量"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 1605.0,
+          "unit": "千片晶圓／年",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "NVIDIA",
+          "evidence": "NVIDIA 70 192 400 690 1190 1605 -5% -4% -11%",
+          "metric_name": "CoWoS 年用量"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 655.0,
+          "unit": "千片晶圓／年",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "NVIDIA",
+          "evidence": "At TSMC 70 127 385 655 1040 1320 -3% -2% -6%",
+          "metric_name": "於台積電配置的 CoWoS 用量"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 1040.0,
+          "unit": "千片晶圓／年",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "NVIDIA",
+          "evidence": "At TSMC 70 127 385 655 1040 1320 -3% -2% -6%",
+          "metric_name": "於台積電配置的 CoWoS 用量"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 1320.0,
+          "unit": "千片晶圓／年",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "NVIDIA",
+          "evidence": "At TSMC 70 127 385 655 1040 1320 -3% -2% -6%",
+          "metric_name": "於台積電配置的 CoWoS 用量"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 35.0,
+          "unit": "千片晶圓／年",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "NVIDIA",
+          "evidence": "Outside TSMC (CoWoS-S/R) 0 65 15 35 150 285 -30% -17% -29%",
+          "metric_name": "台積電以外的 CoWoS-S／R 用量"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 150.0,
+          "unit": "千片晶圓／年",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "NVIDIA",
+          "evidence": "Outside TSMC (CoWoS-S/R) 0 65 15 35 150 285 -30% -17% -29%",
+          "metric_name": "台積電以外的 CoWoS-S／R 用量"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 285.0,
+          "unit": "千片晶圓／年",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "NVIDIA",
+          "evidence": "Outside TSMC (CoWoS-S/R) 0 65 15 35 150 285 -30% -17% -29%",
+          "metric_name": "台積電以外的 CoWoS-S／R 用量"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 95.0,
+          "unit": "千片晶圓／年",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "AMD",
+          "evidence": "AMD 10 45 52 95 355 570 0% -7% -3%",
+          "metric_name": "CoWoS 年用量"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 355.0,
+          "unit": "千片晶圓／年",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "AMD",
+          "evidence": "AMD 10 45 52 95 355 570 0% -7% -3%",
+          "metric_name": "CoWoS 年用量"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 570.0,
+          "unit": "千片晶圓／年",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "AMD",
+          "evidence": "AMD 10 45 52 95 355 570 0% -7% -3%",
+          "metric_name": "CoWoS 年用量"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 250.0,
+          "unit": "千片晶圓／年",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Broadcom",
+          "evidence": "Broadcom 40 70 96 250 432 640 0% 3% 4%",
+          "metric_name": "CoWoS 年用量"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 432.0,
+          "unit": "千片晶圓／年",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Broadcom",
+          "evidence": "Broadcom 40 70 96 250 432 640 0% 3% 4%",
+          "metric_name": "CoWoS 年用量"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 640.0,
+          "unit": "千片晶圓／年",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Broadcom",
+          "evidence": "Broadcom 40 70 96 250 432 640 0% 3% 4%",
+          "metric_name": "CoWoS 年用量"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 73.0,
+          "unit": "千片晶圓／年",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "世芯-KY 與 AWS 合計",
+          "evidence": "Alchip + AWS 7 14 5 73 145 230 -9% -19% -13%",
+          "metric_name": "CoWoS 年用量"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 145.0,
+          "unit": "千片晶圓／年",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "世芯-KY 與 AWS 合計",
+          "evidence": "Alchip + AWS 7 14 5 73 145 230 -9% -19% -13%",
+          "metric_name": "CoWoS 年用量"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 230.0,
+          "unit": "千片晶圓／年",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "世芯-KY 與 AWS 合計",
+          "evidence": "Alchip + AWS 7 14 5 73 145 230 -9% -19% -13%",
+          "metric_name": "CoWoS 年用量"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 31.0,
+          "unit": "千片晶圓／年",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Marvell（含 AWS Trainium 2）",
+          "evidence": "Marvell (incl AWS for Trn2) 2 13 75 31 25 55 -11% -38% -31%",
+          "metric_name": "CoWoS 年用量"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 25.0,
+          "unit": "千片晶圓／年",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Marvell（含 AWS Trainium 2）",
+          "evidence": "Marvell (incl AWS for Trn2) 2 13 75 31 25 55 -11% -38% -31%",
+          "metric_name": "CoWoS 年用量"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 55.0,
+          "unit": "千片晶圓／年",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Marvell（含 AWS Trainium 2）",
+          "evidence": "Marvell (incl AWS for Trn2) 2 13 75 31 25 55 -11% -38% -31%",
+          "metric_name": "CoWoS 年用量"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 30.0,
+          "unit": "千片晶圓／年",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "聯發科",
+          "evidence": "MediaTek 0 0 0 30 167 92 0% -2% 67%",
+          "metric_name": "CoWoS 年用量"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 167.0,
+          "unit": "千片晶圓／年",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "聯發科",
+          "evidence": "MediaTek 0 0 0 30 167 92 0% -2% 67%",
+          "metric_name": "CoWoS 年用量"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 92.0,
+          "unit": "千片晶圓／年",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "聯發科",
+          "evidence": "MediaTek 0 0 0 30 167 92 0% -2% 67%",
+          "metric_name": "CoWoS 年用量"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 8.4,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "NVIDIA",
+          "evidence": "Total NVDA GPU Units 1.7 4.5 6.2 8.4 9.1 10.6 -6% -11% -14%",
+          "metric_name": "GPU 出貨量"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 9.1,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "NVIDIA",
+          "evidence": "Total NVDA GPU Units 1.7 4.5 6.2 8.4 9.1 10.6 -6% -11% -14%",
+          "metric_name": "GPU 出貨量"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 10.6,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "NVIDIA",
+          "evidence": "Total NVDA GPU Units 1.7 4.5 6.2 8.4 9.1 10.6 -6% -11% -14%",
+          "metric_name": "GPU 出貨量"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 1.6,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "NVIDIA",
+          "evidence": "Rubin Series - - - 1.6 5.2 1.5 -24% -3% 50%",
+          "metric_name": "Rubin 出貨量"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 5.2,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "NVIDIA",
+          "evidence": "Rubin Series - - - 1.6 5.2 1.5 -24% -3% 50%",
+          "metric_name": "Rubin 出貨量"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 1.5,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "NVIDIA",
+          "evidence": "Rubin Series - - - 1.6 5.2 1.5 -24% -3% 50%",
+          "metric_name": "Rubin 出貨量"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 3.0,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "NVIDIA",
+          "evidence": "Rubin Ultra Series (2 die equivalent) - - - - 3.0 7.0 NA -25% -20%",
+          "metric_name": "Rubin Ultra 出貨量（雙晶粒等效）"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 7.0,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "NVIDIA",
+          "evidence": "Rubin Ultra Series (2 die equivalent) - - - - 3.0 7.0 NA -25% -20%",
+          "metric_name": "Rubin Ultra 出貨量（雙晶粒等效）"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 2.1,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "NVIDIA",
+          "evidence": "Feynman Series - - - - - 2.1 NA NA -18%",
+          "metric_name": "Feynman 出貨量"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 1.0,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "NVIDIA",
+          "evidence": "Vera CPU - - - 1.0 4.7 3.5 43% -6% 17%",
+          "metric_name": "Vera CPU 出貨量"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 4.7,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "NVIDIA",
+          "evidence": "Vera CPU - - - 1.0 4.7 3.5 43% -6% 17%",
+          "metric_name": "Vera CPU 出貨量"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 3.5,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "NVIDIA",
+          "evidence": "Vera CPU - - - 1.0 4.7 3.5 43% -6% 17%",
+          "metric_name": "Vera CPU 出貨量"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 2.9,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "NVIDIA",
+          "evidence": "Rosa CPU - - - - - 2.9 NA NA -28%",
+          "metric_name": "Rosa CPU 出貨量"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 0.7,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "AMD",
+          "evidence": "Total AMD GPU Units 0.1 0.5 0.7 0.7 1.4 2.3 0% -9% 2%",
+          "metric_name": "GPU 出貨量"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 1.4,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "AMD",
+          "evidence": "Total AMD GPU Units 0.1 0.5 0.7 0.7 1.4 2.3 0% -9% 2%",
+          "metric_name": "GPU 出貨量"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 2.3,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "AMD",
+          "evidence": "Total AMD GPU Units 0.1 0.5 0.7 0.7 1.4 2.3 0% -9% 2%",
+          "metric_name": "GPU 出貨量"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 0.5,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "AMD",
+          "evidence": "MI450 - - - 0.5 1.4 1.8 0% -9% 4%",
+          "metric_name": "MI450 出貨量"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 1.4,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "AMD",
+          "evidence": "MI450 - - - 0.5 1.4 1.8 0% -9% 4%",
+          "metric_name": "MI450 出貨量"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 1.8,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "AMD",
+          "evidence": "MI450 - - - 0.5 1.4 1.8 0% -9% 4%",
+          "metric_name": "MI450 出貨量"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 0.5,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "AMD",
+          "evidence": "MI500 - - 0.5 NA NA -6%",
+          "metric_name": "MI500 出貨量"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 0.4,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "AMD",
+          "evidence": "Venice CPU - 0.4 3.9 5.5 0% 6% 0%",
+          "metric_name": "Venice CPU 出貨量"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 3.9,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "AMD",
+          "evidence": "Venice CPU - 0.4 3.9 5.5 0% 6% 0%",
+          "metric_name": "Venice CPU 出貨量"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 5.5,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "AMD",
+          "evidence": "Venice CPU - 0.4 3.9 5.5 0% 6% 0%",
+          "metric_name": "Venice CPU 出貨量"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 4.6,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Google",
+          "evidence": "Total TPU Units 1.2 1.7 1.8 4.6 9.1 11.3 0% -4% -1%",
+          "metric_name": "TPU 出貨量"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 9.1,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Google",
+          "evidence": "Total TPU Units 1.2 1.7 1.8 4.6 9.1 11.3 0% -4% -1%",
+          "metric_name": "TPU 出貨量"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 11.3,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Google",
+          "evidence": "Total TPU Units 1.2 1.7 1.8 4.6 9.1 11.3 0% -4% -1%",
+          "metric_name": "TPU 出貨量"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 0.7,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "聯發科 TPUv8t",
+          "evidence": "v8t - Zebrafish - Mediatek ( 1 die solution) - - - 0.7 4.0 2.2 0% -2% 67%",
+          "metric_name": "TPUv8t 出貨量"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 4.0,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "聯發科 TPUv8t",
+          "evidence": "v8t - Zebrafish - Mediatek ( 1 die solution) - - - 0.7 4.0 2.2 0% -2% 67%",
+          "metric_name": "TPUv8t 出貨量"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 2.2,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "聯發科 TPUv8t",
+          "evidence": "v8t - Zebrafish - Mediatek ( 1 die solution) - - - 0.7 4.0 2.2 0% -2% 67%",
+          "metric_name": "TPUv8t 出貨量"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 1.3,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Broadcom TPUv8i",
+          "evidence": "v8i - Sunfish /Sunfish Ultra (in 2 die equivalent) - - 0.1 1.3 3.7 6.7 0% 0% -1%",
+          "metric_name": "TPUv8i 系列出貨量（雙晶粒等效）"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 3.7,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Broadcom TPUv8i",
+          "evidence": "v8i - Sunfish /Sunfish Ultra (in 2 die equivalent) - - 0.1 1.3 3.7 6.7 0% 0% -1%",
+          "metric_name": "TPUv8i 系列出貨量（雙晶粒等效）"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 6.7,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Broadcom TPUv8i",
+          "evidence": "v8i - Sunfish /Sunfish Ultra (in 2 die equivalent) - - 0.1 1.3 3.7 6.7 0% 0% -1%",
+          "metric_name": "TPUv8i 系列出貨量（雙晶粒等效）"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 2.4,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "聯發科 TPUv9",
+          "evidence": "v9 - Humufish - Mediatek (4 die solution) - - 2.4 NA NA -27%",
+          "metric_name": "TPUv9 出貨量"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 2.0,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "AWS",
+          "evidence": "Total Inferentia / Trainium Units 0.3 0.8 1.5 2.0 2.9 3.1 -10% -19% -15%",
+          "metric_name": "Inferentia／Trainium 合計出貨量"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 2.9,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "AWS",
+          "evidence": "Total Inferentia / Trainium Units 0.3 0.8 1.5 2.0 2.9 3.1 -10% -19% -15%",
+          "metric_name": "Inferentia／Trainium 合計出貨量"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 3.1,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "AWS",
+          "evidence": "Total Inferentia / Trainium Units 0.3 0.8 1.5 2.0 2.9 3.1 -10% -19% -15%",
+          "metric_name": "Inferentia／Trainium 合計出貨量"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 1.4,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "AWS",
+          "evidence": "Trainium 3 - - - 1.4 2.9 1.3 -14% -19% NA",
+          "metric_name": "Trainium 3 出貨量"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 2.9,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "AWS",
+          "evidence": "Trainium 3 - - - 1.4 2.9 1.3 -14% -19% NA",
+          "metric_name": "Trainium 3 出貨量"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 1.3,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "AWS",
+          "evidence": "Trainium 3 - - - 1.4 2.9 1.3 -14% -19% NA",
+          "metric_name": "Trainium 3 出貨量"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 1.9,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "AWS",
+          "evidence": "Trainium 4 - - - - - 1.9 NA NA -49%",
+          "metric_name": "Trainium 4 出貨量"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 0.2,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Meta",
+          "evidence": "Total MTIA units (with CoWoS) 0.2 0.7 0.9 0% -13% -17%",
+          "metric_name": "MTIA 出貨量（採用 CoWoS）"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 0.7,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Meta",
+          "evidence": "Total MTIA units (with CoWoS) 0.2 0.7 0.9 0% -13% -17%",
+          "metric_name": "MTIA 出貨量（採用 CoWoS）"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 0.9,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Meta",
+          "evidence": "Total MTIA units (with CoWoS) 0.2 0.7 0.9 0% -13% -17%",
+          "metric_name": "MTIA 出貨量（採用 CoWoS）"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 0.1,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Microsoft MAIA 300／Marvell",
+          "evidence": "Microsoft MAIA 300 - Marvell 0.1 0.3 0.7 0% -57% -13%",
+          "metric_name": "MAIA 300 出貨量"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 0.3,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Microsoft MAIA 300／Marvell",
+          "evidence": "Microsoft MAIA 300 - Marvell 0.1 0.3 0.7 0% -57% -13%",
+          "metric_name": "MAIA 300 出貨量"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 0.7,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "Microsoft MAIA 300／Marvell",
+          "evidence": "Microsoft MAIA 300 - Marvell 0.1 0.3 0.7 0% -57% -13%",
+          "metric_name": "MAIA 300 出貨量"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 0.2,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "其他 ASIC",
+          "evidence": "Total Other ASIC units 0.2 1.8 2.8 0% 125% 250%",
+          "metric_name": "其他 ASIC 合計出貨量"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 1.8,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "其他 ASIC",
+          "evidence": "Total Other ASIC units 0.2 1.8 2.8 0% 125% 250%",
+          "metric_name": "其他 ASIC 合計出貨量"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 2.8,
+          "unit": "百萬顆",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "其他 ASIC",
+          "evidence": "Total Other ASIC units 0.2 1.8 2.8 0% 125% 250%",
+          "metric_name": "其他 ASIC 合計出貨量"
+        }
+      ],
+      "validation_status": "verified",
+      "audit_version": "codex-structural-v1",
+      "source_text_hash": "d05a6d0b1c6903ecf7e8e040f0b7c58d6dc0dfe80e4093d5cbdfb22dbcd83e3c",
+      "telegram_attempted_at": "2026-12-21T09:03+08:00"
     }
   ],
   "_help": "由 Google Drive 券商報告自動整理。group_date 使用 Drive 收到日期做網站分組；date 保留報告本身日期。公司身分與目標價經來源驗證，僅 Telegram 推播；每個 Drive File ID 僅嘗試一次 AI 分析；Telegram 在發送前持久化一次性 claim，失敗不自動重送。",
