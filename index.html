@@ -227,6 +227,7 @@ html[data-theme="dark"] #marketMonitor .mm-logic-content{background:#22272e!impo
 #heat.page #heatMomentum .hm-sorted{color:#4b8fef;font-weight:600}
 </style>
 <link rel="stylesheet" href="./assets/market_layout.css?v=20261215-market-layout-1">
+<link rel="stylesheet" href="./assets/advanced_flows.css?v=20261221-1">
 <link rel="stylesheet" href="./assets/monitor_views.css?v=20261215-views-1">
 <link rel="stylesheet" href="./assets/earnings_view.css?v=20261221-metrics-1">
 <link rel="stylesheet" href="./assets/etf_view.css?v=20261215-views-1">
@@ -288,7 +289,13 @@ html[data-theme="dark"] #marketMonitor .mm-logic-content{background:#22272e!impo
 <div id="selfStatus" class="status"><span id="selfReportSearchMeta" role="status"></span><details id="selfReportHealth"></details></div>
 <div id="selfReportCards"></div>
 </section>
-<section id="flows" class="page"><div class="hero"><div><h1>籌碼日報</h1></div><span id="flowDate" class="badge"></span></div><div class="toolbar"><div class="tabs" aria-label="籌碼排行方式"><button class="tab active" data-flow-rank="amount" aria-pressed="true">絕對金額</button><button class="tab" data-flow-rank="market_cap" aria-pressed="false">占市值比例</button></div><div class="tabs"><button class="tab active" data-period="1d">當天</button><button class="tab" data-period="3d">近三日</button><button class="tab" data-period="5d">近五日</button></div><div class="tabs"><button class="tab active" data-inst="foreign">外資</button><button class="tab" data-inst="trust">投信</button><button class="tab" data-inst="dealer">自營商</button><button class="tab" data-inst="total">三大法人合計</button></div><div class="tabs"><button class="tab active" data-market="twse">上市</button><button class="tab" data-market="tpex">上櫃</button></div></div><div id="flowStatus" class="status"></div><p id="flowRankNote" class="muted" hidden></p><div class="flow-side-switch" role="group" aria-label="買賣超榜切換"><button type="button" data-flow-side="buy" aria-pressed="true">買超 TOP20</button><button type="button" data-flow-side="sell" aria-pressed="false">賣超 TOP20</button></div><div class="grid two flow-rank-grid" data-flow-view="buy"><div class="card tablewrap"><table><thead><tr><th>排名／股票</th><th>估算金額</th><th>張數</th><th>漲跌</th></tr></thead><tbody id="buyRows"></tbody></table></div><div class="card tablewrap"><table><thead><tr><th>排名／股票</th><th>估算金額</th><th>張數</th><th>漲跌</th></tr></thead><tbody id="sellRows"></tbody></table></div></div></section>
+<section id="flows" class="page"><div class="hero"><div><h1>籌碼日報</h1></div><span id="flowDate" class="badge"></span></div>
+<div id="flowMode" role="group" aria-label="籌碼檢視" hidden>
+  <button type="button" data-mode="daily" aria-pressed="true">買賣超排行</button>
+  <button type="button" data-mode="advanced" aria-pressed="false">進階籌碼</button>
+</div>
+<div id="advancedFlows" hidden></div>
+<div class="toolbar"><div class="tabs" aria-label="籌碼排行方式"><button class="tab active" data-flow-rank="amount" aria-pressed="true">絕對金額</button><button class="tab" data-flow-rank="market_cap" aria-pressed="false">占市值比例</button></div><div class="tabs"><button class="tab active" data-period="1d">當天</button><button class="tab" data-period="3d">近三日</button><button class="tab" data-period="5d">近五日</button></div><div class="tabs"><button class="tab active" data-inst="foreign">外資</button><button class="tab" data-inst="trust">投信</button><button class="tab" data-inst="dealer">自營商</button><button class="tab" data-inst="total">三大法人合計</button></div><div class="tabs"><button class="tab active" data-market="twse">上市</button><button class="tab" data-market="tpex">上櫃</button></div></div><div id="flowStatus" class="status"></div><p id="flowRankNote" class="muted" hidden></p><div class="flow-side-switch" role="group" aria-label="買賣超榜切換"><button type="button" data-flow-side="buy" aria-pressed="true">買超 TOP20</button><button type="button" data-flow-side="sell" aria-pressed="false">賣超 TOP20</button></div><div class="grid two flow-rank-grid" data-flow-view="buy"><div class="card tablewrap"><table><thead><tr><th>排名／股票</th><th>估算金額</th><th>張數</th><th>漲跌</th></tr></thead><tbody id="buyRows"></tbody></table></div><div class="card tablewrap"><table><thead><tr><th>排名／股票</th><th>估算金額</th><th>張數</th><th>漲跌</th></tr></thead><tbody id="sellRows"></tbody></table></div></div></section>
 <section id="volume" class="page"><div class="hero"><div><div class="kicker">VOLUME SURGE</div><h1>科技股突然放量</h1><p>今日成交量 ÷ 前五個交易日平均量</p></div><span id="volDate" class="badge"></span></div><div class="toolbar"><button id="advanced" class="tab">進階篩選 ＋</button></div><div id="volStatus" class="status"></div><div class="card tablewrap"><table><thead><tr><th>排行／股票</th><th>漲跌</th><th>今日量</th><th>5日量比</th><th>進階條件</th></tr></thead><tbody id="volRows"></tbody></table></div></section>
 <section id="turnover" class="page"><div class="hero"><div><div class="kicker">TURNOVER</div><h1>成交金額 TOP30</h1><p>採官方每日行情實際成交金額</p></div><span id="turnDate" class="badge"></span></div><div class="toolbar"><div class="tabs"><button class="tab active" data-turn="twse">上市</button><button class="tab" data-turn="tpex">上櫃</button></div></div><div class="card tablewrap"><table><thead><tr><th>排行／股票</th><th>成交金額</th><th>成交張數</th><th>收盤</th><th>漲跌</th></tr></thead><tbody id="turnRows"></tbody></table></div></section>
 <section id="marginLending" class="page"><div class="hero"><div><div class="kicker">MARGIN / SECURITIES LENDING</div><h1>融資／借券賣出異動</h1><p>融資與借券賣出｜先抓單日突然暴增，再找近期持續累積｜科技股上市、上櫃各 TOP30</p></div><div class="badges"><span class="badge">盤後更新</span><span id="mlDate" class="badge"></span></div></div><div class="toolbar"><div class="tabs"><button class="tab active" data-ml-kind="margin">融資增加</button><button class="tab" data-ml-kind="borrow">借券賣出增加</button></div><div class="tabs"><button class="tab active" data-ml-market="twse">上市</button><button class="tab" data-ml-market="tpex">上櫃</button></div></div><div id="mlStatus" class="status"></div><div id="mlLogic"></div><div id="mlCards" class="grid three"></div></section>
@@ -325,7 +332,7 @@ html[data-theme="dark"] #marketMonitor .mm-logic-content{background:#22272e!impo
 <link rel="stylesheet" href="./assets/ai_portfolio.css?v=20261215-rebound">
 <script src="./assets/ai_portfolio.js?v=20261217-halt-1"></script>
 
-<script src="./assets/app.js?v=20261220-sector-basis-v1"></script>
+<script src="./assets/app.js?v=20261221-flows-1"></script>
 <script src="./assets/margin_lending.js?v=20261215-market-layout-1"></script>
 <script src="./assets/ui_v2.js?v=20261221-compact-1"></script>
 <script>
@@ -390,7 +397,7 @@ html[data-theme="dark"] #marketMonitor .mm-logic-content{background:#22272e!impo
 <script src="./assets/tw_ratings.js?v=20261111-tabs-click-fix-v3"></script>
 <script src="./assets/font_scale_v2.js?v=20261215-market-layout-1"></script>
 <script src="./assets/daily_k.js?v=20261220-volume-readout-v1"></script>
-<script src="./assets/heatmap_sector_filter.js?v=20261220-sector-basis-v1"></script>
+<script src="./assets/heatmap_sector_filter.js?v=20261221-flows-1"></script>
 <script src="./assets/heatmap_trend_periods.js?v=20261127-load-opt-v1"></script>
 <script src="./assets/heatmap_period.js?v=20261003-otc-fix"></script>
 <script src="./assets/heatmap_breadth_mode.js?v=20261001-breadth-v1"></script>
@@ -723,7 +730,8 @@ function bind(){
 <script defer src="./assets/broker_research_nav.js?v=20261215-market-layout-1"></script>
 <script defer src="./assets/stock_cross_nav.js?v=20261215-views-1"></script>
 <script src="./assets/pattern_screen.js?v=20261215-market-layout-1"></script>
+<script type="module" src="./assets/advanced_flows.js?v=20261221-1"></script>
 <script defer src="./assets/flow_compact_ui.js?v=20261130-scheme-b-v3"></script>
-<script src="./assets/market_layout.js?v=20261220-report-header-1"></script>
+<script src="./assets/market_layout.js?v=20261221-flows-1"></script>
 </body>
 </html>
