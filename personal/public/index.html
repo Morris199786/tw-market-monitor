@@ -228,6 +228,8 @@ select {text-overflow:ellipsis;-webkit-appearance:none;appearance:none;padding-r
 .inventory-metrics b {font-size:16px;margin-left:auto}
 .inventory-basis,.inventory-legend,.perf-legend,.perf-selected-values {display:flex;flex-wrap:wrap;gap:2px 12px;font-size:13px;color:var(--muted)}
 .inventory-basis {justify-content:space-between}
+.preview-basis>span:first-child,.close-preview,.muted.close-preview {color:var(--blue);font-weight:600;font-size:13px}
+.hero .close-preview {grid-column:1/-1;margin-top:5px}
 .inventory-legend {margin:10px 0}
 .inventory-legend>span,.perf-legend>span {display:flex;align-items:center;gap:5px}
 .inventory-legend i,.perf-legend i {background:currentColor;width:9px;height:9px;border-radius:50%}
@@ -766,7 +768,16 @@ async function updateAccounts(list){
  else if(!current)show('new');
  else await refreshView();
 }
-// Use settled account returns only. Do not interpolate missing sessions.
+// A preview is view-only. Forms, plan generation and reconciliation always use current.state.
+let closePreview=null;
+function hasPendingClose(){
+ return current?.tracking==='manual'&&current.state.pending_close?.confirmed===true;
+}
+function displayState(){return closePreview||current.state}
+function previewLabel(){
+ return closePreview.last_close.replaceAll('-','/')+' 收盤試算 · 待正式結算';
+}
+// Use only dated points. Do not interpolate missing sessions.
 function appendTrend(hero,state){
  const data=state.performance?.curve?.slice(-20);
  if(!data||data.length<2||data.some(p=>!Number.isFinite(p.return)))return;
@@ -785,15 +796,65 @@ function appendTrend(hero,state){
  hero.append(chart);
 }
 function select(){
+ closePreview=null;
  resetWidget();
  $('flowform').reset();$('profileform').reset();$('costform').reset();
  $('profileform').elements.label.disabled=true;
  $('profilehint').textContent='展開後檢查本金是否可修改。';
  $('sessionfills').replaceChildren();$('historyform').reset();
- closeHistory();historyInfo=null;historySessions=[];$('gapnotice').replaceChildren();manualBuy=false;manualSell=false;$('fillform').elements.side.disabled=false;clearEditPreview();++openingSeq;lastOpening=null;suggestedShares=null;$('openprice').classList.add('hidden');$('openinghint').textContent='';$('profilesettings').open=false;$('profilesave').disabled=true;$('profileform').elements.capital.disabled=true;$('fillreference').textContent='';editTarget=null;$('fillchoice').disabled=false;$('canceledit').classList.add('hidden');$('fillsubmit').textContent='儲存成交';$('fillcost').open=false;latestPlan=null;ledgerRows=[];stockNames={};$('fillchoice').replaceChildren(new Option('從交易計畫選取',''));$('fillform').reset();$('fillform').elements.ticker.value='';setQuantity('fill');$('divterms').value='';current=accounts.find(a=>a.id===$('accounts').value)||null;$('summary').replaceChildren();$('planout').replaceChildren();$('ledgerout').replaceChildren();$('perfout').replaceChildren();$('claims').replaceChildren();syncPushSlots();syncIntradayPreference();$('notifyhint').textContent=current?.tracking==='paper'?'模擬帳戶不提供推播':pushReady?'依個別帳戶設定發送':'服務尚未啟用推播';if(!current){$('positions').replaceChildren();$('overviewplan').replaceChildren();return}const a=current.state;syncReportHeader();$('overviewplan').replaceChildren();const c=accountCosts();for(const [k,v] of Object.entries(c))$('costform').elements[k].value=k.endsWith('Rate')?v*100:v;$('ratefield').classList.toggle('hidden',current.mode!=='margin');updateEstimate();$('cancelclose').classList.toggle('hidden',!a.pending_close);$('closestatus').textContent=a.pending_close?'已確認 '+a.pending_close.session+' 成交，等待正式資料或公司行動核對。':'最後結算：'+(a.last_close||'尚未結算');const mv=a.positions.reduce((s,p)=>s+p.shares*p.mark,0),debt=a.positions.reduce((s,p)=>s+p.principal+p.interest,0);for(const [k,v] of [['預估出清淨值 · 新台幣',a.cash+mv+a.receivables-debt-liquidationCosts(a,c)],['帳面現金',a.cash],['股票市值',mv],['已實現損益',a.realized],['預估賣出損益',a.positions.reduce((s,p)=>s+liquidationEstimate(p,c).pnl,0)]]){const d=el('div');d.className='metric'+(k.startsWith('預估出清淨值')?' hero':'');const b=el('b',money(v));if(k.includes('損益')&&v!==0)b.className=v>0?'gain':'loss';d.append(el('small',k),b);if(k.startsWith('預估出清淨值')){const total=v-a.contributions;const t=el('small','預估出清總損益 '+(total>0?'+':'')+money(total));t.className='overview-total '+(total>0?'gain':total<0?'loss':'');d.append(t);appendTrend(d,a)}$('summary').append(d)}if(current.mode==='margin'){const debtRow=el('div');debtRow.className='status-line overview-debt';debtRow.append(el('small','融資餘額'),el('b',money(a.positions.reduce((s,p)=>s+Number(p.principal||0),0))));$('summary').append(debtRow)}const exposure=el('div');exposure.style.gridColumn='1/-1';const eq=a.cash+mv+a.receivables-debt;const pct=eq>0?mv/eq*100:0;const label=el('div');label.className='status-line';label.append(el('small','持股水位'),el('b',eq>0?fmt(pct)+'%':'—'));label.id='exposurelabel';const track=el('div');track.className='progress-track exposure-track';const fill=el('i');const scale=Math.max(current.mode==='margin'?200:100,Math.ceil(pct/25)*25);fill.style.width=Math.min(100,Math.max(0,pct/scale*100))+'%';track.append(fill);track.id='overviewexposure';track.dataset.scale=scale;const ticks=el('div');ticks.className='exposure-ticks';for(let i=0;i<=4;i++)ticks.append(el('small',fmt(scale*i/4)+'%'));exposure.append(label,track,ticks);
- const basis=el('small','以末次記帳價估算 · '+(a.last_close?'上次結算 '+a.last_close:'尚未結算'));exposure.append(basis);$('summary').append(exposure);renderHoldings();for(const c of a.claims||[]){const d=el('div');d.append(el('p',c.ticker+'｜除息 '+c.session+'｜應收 '+Math.round(c.amount).toLocaleString('zh-TW')+' 元｜'+(c.status==='paid'?'已收 '+fmt(c.received):'預定 '+c.payDate)));if(c.status==='receivable'){const btn=el('button','確認實際股利入帳');btn.onclick=()=>guarded(async()=>{const raw=prompt('輸入券商實際入帳淨額（元）',String(c.amount));if(raw===null||!raw.trim())return;await api(path('dividend'),'POST',{requestId:crypto.randomUUID(),revision:current.revision,claimId:c.id,amount:Number(raw)});await load();status('股利已入帳')});d.append(btn)}$('claims').append(d)}}
+ closeHistory();historyInfo=null;historySessions=[];$('gapnotice').replaceChildren();manualBuy=false;manualSell=false;$('fillform').elements.side.disabled=false;clearEditPreview();++openingSeq;lastOpening=null;suggestedShares=null;$('openprice').classList.add('hidden');$('openinghint').textContent='';$('profilesettings').open=false;$('profilesave').disabled=true;$('profileform').elements.capital.disabled=true;$('fillreference').textContent='';editTarget=null;$('fillchoice').disabled=false;$('canceledit').classList.add('hidden');$('fillsubmit').textContent='儲存成交';$('fillcost').open=false;latestPlan=null;ledgerRows=[];stockNames={};$('fillchoice').replaceChildren(new Option('從交易計畫選取',''));$('fillform').reset();$('fillform').elements.ticker.value='';setQuantity('fill');$('divterms').value='';current=accounts.find(a=>a.id===$('accounts').value)||null;$('summary').replaceChildren();$('planout').replaceChildren();$('ledgerout').replaceChildren();$('perfout').replaceChildren();$('claims').replaceChildren();syncPushSlots();syncIntradayPreference();$('notifyhint').textContent=current?.tracking==='paper'?'模擬帳戶不提供推播':pushReady?'依個別帳戶設定發送':'服務尚未啟用推播';if(!current){$('positions').replaceChildren();$('overviewplan').replaceChildren();return}const a=current.state;syncReportHeader();$('overviewplan').replaceChildren();const c=accountCosts();for(const [k,v] of Object.entries(c))$('costform').elements[k].value=k.endsWith('Rate')?v*100:v;$('ratefield').classList.toggle('hidden',current.mode!=='margin');updateEstimate();$('cancelclose').classList.toggle('hidden',!a.pending_close);$('closestatus').textContent=a.pending_close?'已確認 '+a.pending_close.session+' 成交，等待正式資料或公司行動核對。':'最後結算：'+(a.last_close||'尚未結算');renderSummary();
+ renderHoldings();for(const c of a.claims||[]){const d=el('div');d.append(el('p',c.ticker+'｜除息 '+c.session+'｜應收 '+Math.round(c.amount).toLocaleString('zh-TW')+' 元｜'+(c.status==='paid'?'已收 '+fmt(c.received):'預定 '+c.payDate)));if(c.status==='receivable'){const btn=el('button','確認實際股利入帳');btn.onclick=()=>guarded(async()=>{const raw=prompt('輸入券商實際入帳淨額（元）',String(c.amount));if(raw===null||!raw.trim())return;await api(path('dividend'),'POST',{requestId:crypto.randomUUID(),revision:current.revision,claimId:c.id,amount:Number(raw)});await load();status('股利已入帳')});d.append(btn)}$('claims').append(d)}}
+function renderSummary(){
+ const a=displayState(),c=accountCosts();
+ $('summary').replaceChildren();
+ const mv=a.positions.reduce((s,p)=>s+p.shares*p.mark,0);
+ const debt=a.positions.reduce((s,p)=>s+p.principal+p.interest,0);
+ const eq=a.cash+mv+a.receivables-debt;
+ for(const [k,v] of [
+  ['預估出清淨值 · 新台幣',eq-liquidationCosts(a,c)],['帳面現金',a.cash],
+  ['股票市值',mv],['已實現損益',a.realized],
+  ['預估賣出損益',a.positions.reduce((s,p)=>s+liquidationEstimate(p,c).pnl,0)]
+ ]){
+  const d=el('div'),hero=k.startsWith('預估出清淨值');
+  d.className=hero?'metric hero':'metric';
+  const b=el('b',money(v));
+  if(k.includes('損益')&&v!==0)b.className=v>0?'gain':'loss';
+  d.append(el('small',k),b);
+  if(hero){
+   const total=v-a.contributions;
+   const t=el('small','預估出清總損益 '+(total>0?'+':'')+money(total));
+   t.className='overview-total '+(total>0?'gain':total<0?'loss':'');
+   d.append(t);
+   if(closePreview){
+    const note=el('small',previewLabel());
+    note.className='close-preview';d.append(note);
+   }
+   appendTrend(d,a);
+  }
+  $('summary').append(d);
+ }
+ if(current.mode==='margin'){
+  const debtRow=el('div');debtRow.className='status-line overview-debt';
+  debtRow.append(el('small','融資餘額'),el('b',money(a.positions.reduce((s,p)=>s+Number(p.principal||0),0))));
+  $('summary').append(debtRow);
+ }
+ const exposure=el('div');exposure.style.gridColumn='1/-1';
+ const pct=eq>0?mv/eq*100:0;
+ const label=el('div');label.className='status-line';
+ label.append(el('small','持股水位'),el('b',eq>0?fmt(pct)+'%':'—'));
+ label.id='exposurelabel';
+ const track=el('div');track.className='progress-track exposure-track';
+ const fill=el('i'),scale=Math.max(current.mode==='margin'?200:100,Math.ceil(pct/25)*25);
+ fill.style.width=Math.min(100,Math.max(0,pct/scale*100))+'%';
+ track.append(fill);track.id='overviewexposure';track.dataset.scale=scale;
+ const ticks=el('div');ticks.className='exposure-ticks';
+ for(let i=0;i<=4;i++)ticks.append(el('small',fmt(scale*i/4)+'%'));
+ exposure.append(label,track,ticks);
+ if(!closePreview)exposure.append(el('small','以末次記帳價估算 · '+(a.last_close?'上次結算 '+a.last_close:'尚未結算')));
+ $('summary').append(exposure);
+}
 function renderHoldings(){
- const out=$('positions');if(!current)return;const a=current.state;out.replaceChildren();
+ const out=$('positions');if(!current)return;const a=displayState();out.replaceChildren();
  const c=accountCosts();const positions=a.positions.map(p=>{const net=liquidationEstimate(p,c);return {...p,...net,value:net.gross,ret:p.cost_basis>0?net.pnl/p.cost_basis:0}});
  const sort=$('holdsort').value;positions.sort((a,b)=>b[sort==='return'?'ret':sort]-a[sort==='return'?'ret':sort]);
  const total=positions.reduce((s,p)=>s+p.pnl,0),value=positions.reduce((s,p)=>s+p.value,0),basis=positions.reduce((s,p)=>s+p.cost_basis,0);
@@ -808,13 +869,13 @@ function renderHoldings(){
  const metrics=el('div');metrics.className='inventory-metrics';
  for(const [label,val,cls] of [['股票市值',money(value),''],['總持股成本',money(basis),''],['預估賣出損益',signed(total),sign(total)]]){const row=el('div');const amount=el('b',val);amount.className=cls;row.append(el('span',label),amount);metrics.append(row);}
  summary.append(ring,metrics);out.append(summary);
- const foot=el('div');foot.className='inventory-basis';foot.append(el('span',a.last_close?'末次記帳價 · 上次結算 '+a.last_close:'價格基準：末次記帳價'),el('span',current.mode==='margin'?'已預扣賣出費稅及應計利息':'已預扣賣出手續費及證交稅'));out.append(foot);
+ const foot=el('div');foot.className='inventory-basis';if(closePreview)foot.classList.add('preview-basis');foot.append(el('span',closePreview?previewLabel():a.last_close?'末次記帳價 · 上次結算 '+a.last_close:'價格基準：末次記帳價'),el('span',current.mode==='margin'?'已預扣賣出費稅及應計利息':'已預扣賣出手續費及證交稅'));out.append(foot);
  const legend=el('div');legend.className='inventory-legend';for(const [label,cls] of [['獲利','gain'],['虧損','loss'],['持平','']]){const item=el('span');const dot=el('i');dot.className=cls;item.append(dot,el('span',label));legend.append(item)}const hint=el('small','市值占比');legend.append(hint);out.append(legend);
  if(!positions.length){const empty=el('p','目前沒有持股');empty.className='empty';out.append(empty);return;}
  const guide=el('p',positions.length+' 檔持股 · 點選個股查看成本和費用');
  guide.className='muted';out.append(guide);
  const list=el('div');list.className='inventory-list';const header=el('div');header.className='inventory-columns inventory-header';
- for(const [top,bottom] of [['名稱',''],['記帳價','均價'],['數量',''],['淨損益','報酬率']]){const c=el('div');c.append(el('span',top));if(bottom)c.append(el('small',bottom));header.append(c);}list.append(header);
+ for(const [top,bottom] of [['名稱',''],[closePreview?'收盤價':'記帳價','均價'],['數量',''],['淨損益','報酬率']]){const c=el('div');c.append(el('span',top));if(bottom)c.append(el('small',bottom));header.append(c);}list.append(header);
  for(const p of positions){
   const d=el('details');d.className='inventory-row';const row=el('summary');row.className='inventory-columns';
   const name=el('div'),price=el('div'),shares=el('div'),result=el('div');
@@ -834,7 +895,66 @@ function renderHoldings(){
  }out.append(list);
 }
 $('holdsort').onchange=renderHoldings;
-async function refreshView(){if(view==='manage'){renderManage();return}if(!current)return;try{if(view==='fill'&&editTarget)return;if(view==='fill')await renderReport();else if(view==='overview')await renderOverviewPlan();else if(view==='plan')await renderPlan();else if(view==='ledger')await loadLedger();else if(view==='performance')await renderPerformance();else if(view==='holding'){renderHoldings();if(!current.state.positions.length)return;if(Object.keys(stockNames).length)return;const data=await api(path('names'));stockNames=data;renderHoldings()}}catch(e){status(friendlyError(e))}}
+// Read the preview only for the selected account and only on valuation screens.
+const valueViews=['overview','holding','performance'];
+async function readValuation(background=false){
+ const account=current,screen=view,pending=hasPendingClose();
+ const data=await api(path('performance')+(pending?'?closePreview=1':''));
+ if(current!==account||view!==screen)return null;
+ if(pending&&data.revision!==undefined&&data.revision!==account.revision){
+  // A scheduled close or an edit on another device changed the booked snapshot.
+  await load();
+  return null;
+ }
+ if(data.preview&&(!pending||data.revision!==account.revision||
+    data.asOf!==account.state.pending_close.session||!Array.isArray(data.positions))){
+  throw Error('收盤資料已變更，請重新整理。');
+ }
+ const previous=closePreview;
+ closePreview=data.preview?{
+  ...account.state,last_close:data.asOf,performance:data.performance,
+  positions:data.positions,cash:data.cash,receivables:data.receivables
+ }:null;
+ // Repeated checks should not close a holding detail or reset the chart zoom.
+ if(background&&previous?.last_close===closePreview?.last_close)return null;
+ if(previous||closePreview){renderSummary();renderHoldings()}
+ return data;
+}
+async function refreshView(){
+ if(view==='manage'){renderManage();return}
+ if(!current)return;
+ try{
+  if(view==='fill'&&editTarget)return;
+  if(view==='performance'){
+   $('perfout').replaceChildren(el('p','讀取最新績效…'));
+   const data=await readValuation();
+   if(data)renderPerformance(data);
+   return;
+  }
+  if(hasPendingClose()&&valueViews.includes(view)){
+   try{if(!await readValuation())return}
+   catch(e){status(friendlyError(e))}
+  }
+  if(view==='fill')await renderReport();
+  else if(view==='overview')await renderOverviewPlan();
+  else if(view==='plan')await renderPlan();
+  else if(view==='ledger')await loadLedger();
+  else if(view==='holding'){
+   renderHoldings();
+   if(!current.state.positions.length||Object.keys(stockNames).length)return;
+   const account=current,data=await api(path('names'));
+   if(current===account){stockNames=data;renderHoldings()}
+  }
+ }catch(e){status(friendlyError(e))}
+}
+function refreshPendingValue(){
+ if(busy||document.hidden||$('settings').open||!valueViews.includes(view)||!hasPendingClose())return;
+ guarded(async()=>{
+  const data=await readValuation(true);
+  if(data&&view==='performance')renderPerformance(data);
+  if(data&&view==='overview')await renderOverviewPlan();
+ });
+}
 $('profilesettings').ontoggle=async()=>{
  const account=current,f=$('profileform').elements;
  if(!$('profilesettings').open||!account||!f.label.disabled)return;
@@ -1761,7 +1881,7 @@ function renderLedger(){
  }
 }
 $('ledgerdate').onchange=()=>{closeHistory();renderLedger()};$('ledgerfilter').oninput=renderLedger;$('ledgerkind').onchange=renderLedger;$('getledger').onclick=()=>guarded(loadLedger);$('ledgerclear').onclick=()=>{$('ledgerfilter').value='';renderLedger()};$('ledgertabs').onclick=e=>{const b=e.target.closest('button[data-kind]');if(b){$('ledgerkind').value=b.dataset.kind;renderLedger()}};
-$('reconcileclose').onclick=()=>guarded(async()=>{if(!current)throw Error('請先建立帳戶');if(!confirm('確認 '+reportDate()+' 全部實際成交（含未成交及部分成交）均已核對券商紀錄？結算後如需更正，可使用補登成交。'))return;const terms=dividendTerms($('divterms').value);if(terms.length&&!confirm('確認輸入的股利條款均已核對正式公告或券商紀錄？'))return;const result=await api(path('reconcile'),'POST',{requestId:crypto.randomUUID(),revision:current.revision,session:reportDate(),confirmed:true,terms});$('divterms').value='';if(result.settlement==='settled')show('plan');await load();status(result.settlement==='settled'?'交易日結算已完成':result.settlement==='blocked'?'待人工核對：'+result.reason:'已確認，待收盤資料到齊後自動結算');});
+$('reconcileclose').onclick=()=>guarded(async()=>{if(!current)throw Error('請先建立帳戶');if(!confirm('確認 '+reportDate()+' 全部實際成交（含未成交及部分成交）均已核對券商紀錄？結算後如需更正，可使用補登成交。'))return;const terms=dividendTerms($('divterms').value);if(terms.length&&!confirm('確認輸入的股利條款均已核對正式公告或券商紀錄？'))return;const result=await api(path('reconcile'),'POST',{requestId:crypto.randomUUID(),revision:current.revision,session:reportDate(),confirmed:true,terms});$('divterms').value='';if(result.settlement==='settled')show('plan');await load();status(result.settlement==='settled'?'交易日結算已完成':result.settlement==='blocked'?'待人工核對：'+result.reason:'已確認，收盤價到齊後可在持股查看試算');});
 $('reopenprimary').onclick=()=>{$('reopenclose').click()};$('nextstrategy').onclick=()=>navigate('plan');$('reopenclose').onclick=()=>guarded(async()=>{if(!current||!confirm('重新開啟 '+reportDate()+' 的回報？已儲存的成交會保留，完成補登後請重新結算。'))return;try{await api(path('reopenclose'),'POST',{requestId:crypto.randomUUID(),revision:current.revision,session:reportDate(),confirmed:true});await load();status('已重新開啟回報，既有成交保留；舊推播策略不再適用，請重新結算。')}catch(e){$('closestatus').textContent=friendlyError(e);$('reopenmessage').textContent=friendlyError(e);throw e}});
 $('cancelclose').onclick=()=>guarded(cancelPending);
 async function cancelPending(){const session=current?.state.pending_close?.session;if(!session||!confirm('取消 '+session+' 的結算確認，重新開放成交回報？'))return;await api(path('cancelclose'),'POST',{requestId:crypto.randomUUID(),revision:current.revision,session});await load();status('已取消待結算確認')}
@@ -1862,20 +1982,22 @@ function buildPerformanceChart(points){
  });
  draw();return wrap;
 }
-async function renderPerformance(){
- const account=current?.id,out=$('perfout');out.replaceChildren(el('p','讀取最新績效…'));const p=await api(path('performance'));if(current?.id!==account||view!=='performance')return;out.replaceChildren();
- const v=p.valuation,r=p.performance,rows=r?.curve||[];const hero=el('div');hero.className='perf-comparison';const total=r?(r.unit-1)*100:null,bench=rows.at(-1)?.benchmarkReturn;for(const [label,n,suffix] of [['個人報酬',total,'%'],['同期加權',bench,'%'],['超額報酬',Number.isFinite(total)&&Number.isFinite(bench)?total-bench:null,' 個百分點']]){const item=el('div'),b=el('strong',Number.isFinite(n)?(n>0?'+':'')+n.toFixed(2)+(suffix==='%'?'%':''):'—');b.className=n>0?'gain':n<0?'loss':'';item.append(el('small',label),b);if(suffix!=='%')item.append(el('small','百分點'));hero.append(item)}out.append(hero);const basisNote=el('p','報酬與回撤依日結淨值計算。預估出清金額已扣賣出費稅。');basisNote.className='muted';out.append(basisNote);
- const asof=el('p',p.asOf?'資料截至 '+p.asOf.replaceAll('-','/')+' 收盤':'尚未完成首次結算');asof.className='muted perf-asof';out.prepend(asof);
- const grid=el('div');grid.className='grid';const exitCost=liquidationCosts(current.state,accountCosts()),netEquity=v.equity-exitCost;
+function renderPerformance(p){
+ const out=$('perfout');out.replaceChildren();
+ const v=p.valuation,r=p.performance,rows=r?.curve||[];const hero=el('div');hero.className='perf-comparison';const total=r?(r.unit-1)*100:null,bench=rows.at(-1)?.benchmarkReturn;for(const [label,n,suffix] of [['個人報酬',total,'%'],['同期加權',bench,'%'],['超額報酬',Number.isFinite(total)&&Number.isFinite(bench)?total-bench:null,' 個百分點']]){const item=el('div'),b=el('strong',Number.isFinite(n)?(n>0?'+':'')+n.toFixed(2)+(suffix==='%'?'%':''):'—');b.className=n>0?'gain':n<0?'loss':'';item.append(el('small',label),b);if(suffix!=='%')item.append(el('small','百分點'));hero.append(item)}out.append(hero);const basisNote=el('p',p.preview?'報酬與回撤含本次試算。預估出清金額已扣賣出費稅。':'報酬與回撤依日結淨值計算。預估出清金額已扣賣出費稅。');basisNote.className='muted';out.append(basisNote);
+ const asof=el('p',p.preview?previewLabel():p.asOf?'資料截至 '+p.asOf.replaceAll('-','/')+' 收盤':'尚未完成首次結算');asof.className='muted perf-asof'+(p.preview?' close-preview':'');out.prepend(asof);
+ const grid=el('div');grid.className='grid';const exitCost=liquidationCosts(displayState(),accountCosts()),netEquity=v.equity-exitCost;
  for(const [k,value] of [['最大回撤',r?fmt(r.mdd*100)+'%':'—'],['預估出清總損益',money(netEquity-p.contributions)+' 元'],['預估出清淨值',money(netEquity)+' 元'],['預估賣出費稅',money(exitCost)+' 元'],...(current.mode==='margin'?[['融資應計利息',money(v.interest)+' 元']]:[])]){const d=el('div');d.className='metric';const b=el('b',value);const n=k==='已實現損益'?v.realized:k==='未實現損益'?v.unrealized:k==='預估出清總損益'?netEquity-p.contributions:null;if(n!==null)b.className=n>0?'gain':n<0?'loss':'';d.append(el('small',k),b);grid.append(d)}
  if(!rows.length){out.append(grid,el('p','完成首次結算後，就能在此查看績效走勢。'));return}
  const points=[{session:'起始基準',return:0,benchmarkReturn:0},...rows];
  const chart=buildPerformanceChart(points);
  out.append(el('h2','累計報酬曲線'),chart,grid);
  const monthly=new Map();for(const x of rows)monthly.set(x.session.slice(0,7),x);let prev=1;const ms=[];for(const [m,x] of monthly){const u=1+x.return/100;ms.push([m,fmt((u/prev-1)*100)+'%',money(x.equity)]);prev=u}const mdiv=el('div');table(mdiv,['月份','月報酬（已記錄期間）','期末淨值'],ms.reverse());out.append(el('h2','月績效'),mdiv);
- const d=el('div');table(d,['日期','淨值','報酬率','加權報酬','回撤','持股水位'],rows.slice(-60).reverse().map(x=>[x.session,money(x.equity),fmt(x.return)+'%',Number.isFinite(x.benchmarkReturn)?fmt(x.benchmarkReturn)+'%':'—',fmt(x.drawdown)+'%',fmt(x.exposure)+'%']));out.append(el('h2','最近 60 筆日結'),d)
+ const d=el('div');table(d,['日期','淨值','報酬率','加權報酬','回撤','持股水位'],rows.slice(-60).reverse().map(x=>[x.session+(p.preview&&x.session===p.asOf?' 試算':''),money(x.equity),fmt(x.return)+'%',Number.isFinite(x.benchmarkReturn)?fmt(x.benchmarkReturn)+'%':'—',fmt(x.drawdown)+'%',fmt(x.exposure)+'%']));out.append(el('h2',p.preview?'最近 60 筆（含試算）':'最近 60 筆日結'),d)
 }
 
 show('overview');
+setInterval(refreshPendingValue,90000);
+document.addEventListener('visibilitychange',refreshPendingValue);
 guarded(async()=>{const r=await fetch('/api/config'),c=await r.json();if(!c.ready){status('服務尚未完成私人資料庫與LINE驗證設定。此頁不接收個人資料。');return}await liff.init({liffId:c.liffId});if(!liff.isLoggedIn()){liff.login();return}token=liff.getIDToken();if(!token)throw Error('LINE 身分驗證未完成');pushReady=c.pushEnabled;status('');await load();$('app').classList.remove('hidden')});
 </script></body></html>
