@@ -8,6 +8,8 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;", "<":"&lt;", "
 const labels = {trust: "投信", foreign: "外資"};
 const sources = {custom: "./data/advanced_flows.json", all: "./data/market_flows.json"};
 const marketNames = {twse: "上市", tpex: "上櫃"};
+const comparisonColumns = {total: "納入檔數", trust: "投信高強度", watch: "投信觀察", foreign: "外資高強度"};
+const comparisonSort = {custom: null, all: null};
 const pageSize = 50;
 const lots = new Intl.NumberFormat("zh-TW", {maximumFractionDigits: 0, signDisplay: "exceptZero"});
 const pct = (n, boundaries = [scope.threshold]) => {
@@ -104,14 +106,38 @@ function highlights(rows, sectors) {
   return notes.length ? `<div class="af-highlights">${notes.join("。")}。</div>` : "";
 }
 
+function comparisonHeading(key, label) {
+  const sort = comparisonSort[scope.type];
+  const active = sort?.key === key;
+  const descending = active && sort.descending;
+  const direction = active ? (descending ? "desc" : "asc") : "none";
+  const current = active ? (descending ? "目前由多到少，" : "目前由少到多，") : "";
+  const action = descending ? "由少到多" : "由多到少";
+  return `<button type="button" data-comparison-sort="${key}" aria-pressed="${active}"
+    aria-label="${label}，${current}按檔數${action}排序">${label.slice(0,2)}<span>${label.slice(2)}</span><i aria-hidden="true" data-direction="${direction}"></i></button>`;
+}
+
 function comparison(sectors) {
   const all = scope.type === "all";
   const label = all ? "市場" : "族群";
+  const sort = comparisonSort[scope.type];
+  // Keep the default order for ties and the original list for the summary.
+  const ordered = sort ? [...sectors].sort((a, b) => {
+    if (sort.key !== "total" && (!a.total || !b.total)) return b.total - a.total;
+    return (a[sort.key] - b[sort.key]) * (sort.descending ? -1 : 1);
+  }) : sectors;
   return `<div class="af-box af-sectors">
-    <h3>${label}比較 <small>${all ? "上市、上櫃普通股" : "各族群符合條件的檔數"}</small></h3>
-    <div class="af-sector"><span>${label}</span><span>納入檔數</span><span>投信</span><button type="button" data-watch-help aria-haspopup="dialog" aria-label="投信觀察的說明">投信觀察<span aria-hidden="true">!</span></button><span>外資</span></div>
+    <h3>${label}比較
+      ${sort ? '<button type="button" data-reset-comparison>恢復預設排序</button>' :
+        `<small>${all ? "上市、上櫃普通股" : "依高強度合計排序"}</small>`}
+      <button type="button" data-watch-help aria-haspopup="dialog"><span aria-hidden="true">!</span>指標說明</button>
+    </h3>
+    <p class="af-comparison-rule">高強度＝近 20 日淨買超占股本超過 <b>${scope.threshold}%</b> 的檔數</p>
+    <div class="af-sector af-sector-head"><span>${label}${all ? "" : ` (${sectors.length})`}</span>
+      ${Object.entries(comparisonColumns).map(([key, title]) => comparisonHeading(key, title)).join("")}
+    </div>
     <div class="af-sector-list">
-    ${sectors.map(s => {
+    ${ordered.map(s => {
       const values = `<span>${s.total}</span><b class="af-trust">${s.total ? s.trust : "—"}</b>
         <span>${s.total ? s.watch : "—"}</span><b class="af-foreign">${s.total ? s.foreign : "—"}</b>`;
       return all
@@ -120,6 +146,13 @@ function comparison(sectors) {
     }).join("")}
     </div>
   </div>`;
+}
+
+function sortComparison(key) {
+  const previous = comparisonSort[scope.type];
+  comparisonSort[scope.type] = key ? {key, descending: previous?.key !== key || !previous.descending} : null;
+  find(".af-sectors").outerHTML = comparison(sectorStats(selected.rows));
+  find(`[data-comparison-sort="${key || "total"}"]`).focus({preventScroll:true});
 }
 
 function signals(rows) {
@@ -206,12 +239,15 @@ function showWatchHelp() {
   const dialog = document.createElement("dialog");
   dialog.className = "af-watch-help";
   dialog.setAttribute("aria-labelledby", "afWatchTitle");
-  dialog.innerHTML = `<h3 id="afWatchTitle">哪些股票列入投信觀察？</h3>
-    <p>近 20 個交易日投信合計買超，且淨買超占發行股數的比例大於 0%、低於目前門檻 ${scope.threshold}%。</p>
-    <div class="af-example"><strong>目前選取範圍共 ${names.length} 檔</strong>
+  dialog.innerHTML = `<h3 id="afWatchTitle">${scope.type === "all" ? "市場" : "族群"}比較怎麼看？</h3>
+    <p>表格顯示股票檔數。高強度衡量近期的淨買超力道，無法據此判斷持股集中度。</p>
+    <p><b>納入檔數</b>　近 20 個交易日法人資料完整且有發行股數的股票檔數。</p>
+    <p><b>投信高強度、外資高強度</b>　分別計算投信、外資近 20 個交易日淨買超股數占發行股數超過 ${scope.threshold}% 的股票檔數。同一檔股票可同時計入兩欄。</p>
+    <p><b>投信觀察</b>　投信同期淨買超占股本大於 0% 且低於 ${scope.threshold}% 的股票。剛好等於門檻時，觀察和高強度都不計入。</p>
+    <div class="af-example"><strong>目前範圍內有 ${names.length} 檔列入投信觀察</strong>
       <div>${names.slice(0,3).map(row => esc(row.name) + " " + pct(row.trust.pct)).join("、")}${names.length > 3 ? " 等" : ""}</div>
     </div>
-    <p>表中的「投信」和「外資」只計入超過 ${scope.threshold}% 的股票。一檔股票可能同時符合投信觀察和外資高強度。</p>
+    <p>${scope.type === "custom" ? "預設將投信和外資高強度檔數相加，由多到少排列。" : ""}點數字欄的欄名可由多到少排序，再點一次改為由少到多。</p>
     <form method="dialog"><button autofocus>關閉</button>
       ${names.length ? '<button value="view">查看投信觀察名單</button>' : ""}</form>`;
   panel.append(dialog);
@@ -382,6 +418,8 @@ panel.addEventListener("click", event => {
     find(".af-detail").scrollIntoView({block:"start"});
   } else if (button.hasAttribute("data-return-custom")) {
     changeScope("custom", scope.sectors ?? sectorNames);
+  } else if (button.dataset.comparisonSort || button.hasAttribute("data-reset-comparison")) {
+    sortComparison(button.dataset.comparisonSort);
   } else if (button.hasAttribute("data-watch-help")) showWatchHelp();
   else if (button.dataset.pace) showPaceHelp(button.dataset.pace);
   else if (type === "custom") chooseSectors();

@@ -24,6 +24,31 @@ DEFERRED = {
 }
 
 
+def check_comparison_sort(page):
+    card = page.locator(".af-sectors")
+    rows = card.locator(".af-sector-list .af-sector")
+    original = rows.all_text_contents()
+    columns = [("total", "納入檔數"), ("trust", "投信高強度"),
+               ("watch", "投信觀察"), ("foreign", "外資高強度")]
+    for index, (key, label) in enumerate(columns, start=2):
+        button = card.locator(f"button[data-comparison-sort={key}]")
+        expect(button).to_contain_text(label)
+        cells = card.locator(f".af-sector-list .af-sector > :nth-child({index})")
+        values = cells.all_text_contents()
+        counts = [v for v in values if v != "—"]
+        assert counts, label
+        for descending in (True, False):
+            button.click()
+            expect(button).to_have_attribute("aria-pressed", "true")
+            expect(button).to_have_accessible_name(
+                f"{label}，目前由多到少，按檔數由少到多排序" if descending else
+                f"{label}，目前由少到多，按檔數由多到少排序")
+            ordered = sorted(counts, key=lambda v: int(v.replace(",", "")), reverse=descending)
+            assert cells.all_text_contents() == ordered + ["—"] * values.count("—"), (key, descending)
+    card.locator("[data-reset-comparison]").click()
+    assert rows.all_text_contents() == original
+
+
 def exercise(browser):
     page = browser.new_page(viewport={"width": 390, "height": 850}, locale="zh-TW", is_mobile=True)
     requests, errors = set(), []
@@ -66,8 +91,6 @@ def exercise(browser):
     # In portrait tablet view the comparison spans the full row. Its four
     # counts should share the space and stay aligned with the scrollable rows.
     page.set_viewport_size({"width": 894, "height": 1166})
-    header = q(".af-sectors > .af-sector")
-    expect(header.locator("span:nth-child(2)")).to_have_text("納入檔數")
     first_sector = q(".af-sector-list [data-sector]").first
     name = first_sector.get_attribute("data-sector")
     included = sum(name in row["sectors"] for row in snapshot["rows"])
@@ -80,6 +103,17 @@ def exercise(browser):
             [...head.children].slice(1).every((cell, i) =>
                 Math.abs(center(cell) - center(row.children[i+1])) < 1);
     }""")
+    # Comparison sorting must leave the summary and stock search intact.
+    summary = q(".af-highlights").all_text_contents()
+    q('[data-filter="group"]').select_option("all")
+    search = q("#advancedFlows input[type=search]")
+    ticker = q("#afResults [data-stock]").first.get_attribute("data-stock")
+    search.fill(ticker)
+    check_comparison_sort(page)
+    expect(search).to_have_value(ticker)
+    expect(q('[data-filter="group"]')).to_have_value("all")
+    assert q(".af-highlights").all_text_contents() == summary
+    search.fill("")
     page.set_viewport_size({"width": 390, "height": 850})
 
     q("#advancedFlows [data-scope=custom]").click()
@@ -103,9 +137,14 @@ def exercise(browser):
     dialog.locator("[data-select-all]").click()
     expect(dialog.locator("input:checked")).to_have_count(count)
     dialog.locator("[data-apply]").click()
+    q("#afThreshold").select_option("0.5")
+    expect(q(".af-comparison-rule")).to_contain_text("0.5%")
     q("[data-watch-help]").click()
+    expect(q("dialog.af-watch-help")).to_contain_text("高強度")
+    expect(q("dialog.af-watch-help")).to_contain_text("0.5%")
     expect(q("dialog.af-watch-help")).to_contain_text("大於 0%")
     page.keyboard.press("Escape")
+    q("#afThreshold").select_option("1")
     q('[data-filter="group"]').select_option("all")
     q("#afResults [data-pace]").first.click()
     expect(q("dialog.af-pace-help")).to_contain_text("近 5 日淨買超 ÷ 近 20 日淨買超")
@@ -132,14 +171,13 @@ def exercise(browser):
     expect(q(".af-meta")).to_contain_text(
         f'納入 {len(full["rows"]):,} / {len(full["rows"]) + len(full["excluded"]):,} 檔')
     expect(q(".af-exchange")).to_have_count(2)
-    expect(header.locator("span:nth-child(2)")).to_have_text("納入檔數")
+    check_comparison_sort(page)
     assert "market_flows.json" in requests
     assert not any(name.startswith("market_flow_history_") for name in requests)
     expect(q("#afResults tbody tr")).to_have_count(50)
     first = q("#afResults [data-stock]").first.get_attribute("data-stock")
     q('[data-af-page="1"]').click()
     assert q("#afResults [data-stock]").first.get_attribute("data-stock") != first
-    search = q("#advancedFlows input[type=search]")
     for entry in [extra] + extras[:1]:
         ticker = entry["ticker"]
         search.fill(ticker)
