@@ -20,10 +20,10 @@
     const back = document.getElementById('backHomeBtn');
     if (!back || !head || nav?.parentNode !== head) return;
 
-    // Keep both existing controls clear of ETF amounts, earnings tables and broker charts.
+    // Keep both existing controls clear of tables and charts.
     // When leaving these views, return the controls to their original locations.
     const actions = head.querySelector('.header-actions');
-    const views = document.querySelectorAll('#etfFlow, #selfReports, #reports');
+    const views = document.querySelectorAll('#etfFlow, #selfReports, #reports, #flows');
     function place(btn, target) {
       if (!btn || !target || btn.parentElement === target) return;
       if (target === document.body) {
@@ -37,7 +37,8 @@
     }
     function dock() {
       const overChart = document.getElementById('stockDetailModal')?.classList.contains('open');
-      const inView = !overChart && actions && [...views].some(view => view.classList.contains('active'));
+      const inView = !overChart && actions && [...views].some(view =>
+        view.classList.contains('active') && (view.id !== 'flows' || view.classList.contains('advanced-mode')));
       place(document.getElementById('toTop'), inView ? actions : document.body);
       place(back, smallScreen.matches && !overChart ? head : inView ? actions : document.body);
     }

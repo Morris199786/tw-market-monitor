@@ -520,6 +520,9 @@ function setupFlowPresentation() {
 /* ----------------------------- 籌碼日報 ----------------------------- */
 
 async function flows(force = false) {
+  if ($("#flows").classList.contains("advanced-mode")) {
+    return window.refreshAdvancedFlows(force);
+  }
   setupFlowPresentation();
   const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;", "'":"&#39;"}[c]));
   const d = await J(
