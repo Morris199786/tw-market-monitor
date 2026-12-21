@@ -31,11 +31,16 @@ def check_sector_scroll(page, count):
     more = card.locator("[data-sector-more]")
     initial = f"1–6 / {count}"
     expect(card.locator(".af-sector-nav")).to_be_visible()
+    expect(listing).to_have_css("scrollbar-width", "none")
+    thumb = card.locator(".af-sector-rail i")
+    expect(thumb).to_be_visible()
+    start = thumb.evaluate("el => getComputedStyle(el).transform")
     expect(visible).to_have_text(initial)
     expect(more).to_contain_text("看更多")
     more.click()
     expect(visible).not_to_have_text(initial)
     expect(listing).not_to_have_js_property("scrollTop", 0)
+    expect(thumb).not_to_have_css("transform", start)
 
     # Changing sort starts at the first row even if the list was scrolled.
     card.locator("[data-comparison-sort=trust]").click()
