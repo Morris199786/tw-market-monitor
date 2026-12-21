@@ -61,7 +61,7 @@ def exercise(browser):
     expect(q(".af-asof")).to_contain_text(f"籌碼截至 {end}")
     expect(q(".af-asof")).to_contain_text(f"最後更新 {updated:%m/%d %H:%M}")
     expect(q(".af-scope button")).to_have_count(2)
-    expect(q(".af-scope [data-scope=all]")).to_have_text("全部追蹤股")
+    expect(q(".af-scope [data-scope=all]")).to_have_text("全台股")
     q("#advancedFlows [data-scope=custom]").click()
     dialog = q('dialog[aria-label="自選族群"]')
     count = len(snapshot["sectorNames"])
@@ -98,6 +98,44 @@ def exercise(browser):
     assert "flow_history.json" in requests
     assert "stock_detail.json" not in requests
     page.keyboard.press("Escape")
+
+    # The market feed and per-stock series must be lazy and cover non-heatmap stocks.
+    assert "market_flows.json" not in requests
+    assert not any(name.startswith("market_flow_history_") for name in requests)
+    full = json.loads((ROOT / "data/market_flows.json").read_text())
+    assert full["dates"] == snapshot["dates"]
+    tracked = {r["ticker"] for r in snapshot["rows"] + snapshot["excluded"]}
+    extra = next(r for r in full["rows"] if r["ticker"] not in tracked)
+    extras = [r for r in full["excluded"] if 0 < r["availableDays"] < 20]
+    q(".af-scope [data-scope=all]").click()
+    expect(q("#advancedFlows")).to_have_attribute("data-universe", "all")
+    expect(q(".af-meta")).to_contain_text(
+        f'納入 {len(full["rows"]):,} / {len(full["rows"]) + len(full["excluded"]):,} 檔')
+    expect(q(".af-exchange")).to_have_count(2)
+    assert "market_flows.json" in requests
+    assert not any(name.startswith("market_flow_history_") for name in requests)
+    expect(q("#afResults tbody tr")).to_have_count(50)
+    first = q("#afResults [data-stock]").first.get_attribute("data-stock")
+    q('[data-af-page="1"]').click()
+    assert q("#afResults [data-stock]").first.get_attribute("data-stock") != first
+    search = q("#advancedFlows input[type=search]")
+    for entry in [extra] + extras[:1]:
+        ticker = entry["ticker"]
+        search.fill(ticker)
+        expect(q("#afResults tbody tr")).to_have_count(1)
+        expect(q("#afResults")).to_contain_text(entry["name"])
+        if "availableDays" in entry:
+            expect(q("#afResults")).to_contain_text(f'{entry["availableDays"]} / 20 日')
+            expect(q("#afResults [data-pace]")).to_have_count(0)
+        q(f'#afResults [data-stock="{ticker}"]').click()
+        expect(q(".stock-flow-table tbody tr")).to_have_count(20)
+        expect(q("#stockDetailSubtitle")).to_contain_text(end)
+        assert f"market_flow_history_{ticker[-1]}.json" in requests
+        page.keyboard.press("Escape")
+    q(".af-scope [data-scope=custom]").click()
+    dialog.locator("[data-apply]").click()
+    expect(q("#advancedFlows")).to_have_attribute("data-universe", "custom")
+    expect(q(".af-sector-list [data-sector]")).to_have_count(count)
 
     for destination, files in DEFERRED.items():
         assert requests.isdisjoint(files), (destination, requests.intersection(files))

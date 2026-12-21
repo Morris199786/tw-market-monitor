@@ -52,7 +52,10 @@ window.fetchSharedJson = async function(path) {
 // Revalidate the small public feeds with the server. Show the dated, last good
 // copy while loading on a return visit, including in browsers with a slow radio.
 const dailyFlowPath = "./data/institutional_compact.json";
-const flowPaths = new Set([dailyFlowPath, "./data/advanced_flows.json", "./data/flow_history.json"]);
+const flowPaths = new Set([
+  dailyFlowPath, "./data/advanced_flows.json", "./data/flow_history.json", "./data/market_flows.json",
+  ...Array.from({length: 10}, (_, i) => "./data/market_flow_history_" + i + ".json")
+]);
 const lastSavedFlow = new Map();
 window.flowCache = {
   read(path) {

@@ -10,7 +10,12 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import update_all
-from build_advanced_flows import build_history, build_snapshot, IncompleteMarket, publish, publish_daily
+from build_advanced_flows import (build_history, build_market_feeds, build_snapshot,
+                                  IncompleteMarket, publish, publish_daily)
+
+
+FEEDS = ("institutional_compact.json", "advanced_flows.json", "flow_history.json",
+         "market_flows.json", *(f"market_flow_history_{i}.json" for i in range(10)))
 
 
 def sample():
@@ -25,7 +30,7 @@ def sample():
         records[15].update(trust_lots=-0.034, foreign_lots=12)
         detail["stocks"][ticker] = dict(name=ticker, sectors=["網通", "衛星"],
                                         market="twse" if i < 3 else "tpex", institutional=records)
-        master["stocks"][ticker] = {"shares_issued": 1_000_000}
+        master["stocks"][ticker] = dict(market=detail["stocks"][ticker]["market"], shares_issued=1_000_000)
 
     daily = {"date": days[-1], "periods": {}}
     for n in (1, 3, 5):
@@ -39,6 +44,22 @@ def sample():
             for market in ("twse", "tpex")
         }
     return detail, master, daily
+
+
+def write_history(root, detail, master):
+    folder = root / "history" / "institutional"
+    folder.mkdir(parents=True)
+    paths = []
+    for i, day in enumerate(detail["dates_by_period"]["20"]):
+        source = dict(date=day, twse={}, tpex={},
+                      source_status=dict(twse="available", tpex="available"),
+                      verified_sources=dict(twse="dated-v2", tpex="dated-v2"))
+        for ticker, listing in master["stocks"].items():
+            source[listing["market"]][ticker] = dict(
+                ticker=ticker, foreign=-250, trust=1000 + i, dealer=0, total=750 + i)
+        paths.append(folder / f"{day}.json")
+        paths[-1].write_text(json.dumps(source))
+    return paths
 
 
 class AdvancedFlows(unittest.TestCase):
@@ -137,6 +158,76 @@ class AdvancedFlows(unittest.TestCase):
         self.assertEqual(series["history"][4], [0, 0, 0.5, 0.5])
         self.assertEqual(series["history"][15], [12, -0.034, 0.5, 12.466])
 
+    def test_market_includes_untracked_common_shares_and_follows_exchange_switch(self):
+        detail, master, _ = sample()
+        for ticker in ("2892", "0050", "9103", "12345", "123A"):
+            master["stocks"][ticker] = dict(market="twse", name="甲公司", shares_issued=2_000_000)
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            first = write_history(root, detail, master)[0]
+            source = json.loads(first.read_bytes())
+            source["tpex"]["2892"] = source["twse"].pop("2892")
+            first.write_text(json.dumps(source))
+            (root / "daily_k").mkdir()
+            (root / "daily_k/1000.json").write_text("{}")
+            feeds = build_market_feeds(root, detail, master, "2026-11-27T18:10+08:00")
+        market = feeds["market_flows.json"]
+        self.assertEqual(market["scope"], "twse_tpex")
+        rows = {row["ticker"]: row for row in market["rows"]}
+        self.assertEqual(set(rows), set(detail["stocks"]) | {"2892"})
+        self.assertEqual(market["excluded"], [])
+        self.assertEqual(rows["2892"], dict(ticker="2892", name="甲公司", market="twse", sectors=[],
+                                            issued=2_000_000, trust=[20_190, 5_085], foreign=[-5000, -1250]))
+        self.assertEqual(rows["1000"]["sectors"], ["網通", "衛星"])
+        for i in range(10):
+            shard = feeds[f"market_flow_history_{i}.json"]
+            self.assertEqual(shard["dates"], market["dates"])
+            self.assertEqual(shard["as_of_date"], market["as_of_date"])
+            self.assertEqual(set(shard["stocks"]), {t for t in rows if t.endswith(str(i))})
+        stock = feeds["market_flow_history_2.json"]["stocks"]["2892"]
+        self.assertEqual(stock["history"][0], [-0.25, 1, 0, 0.75])
+        self.assertFalse(stock["has_kline"])
+        self.assertTrue(feeds["market_flow_history_0.json"]["stocks"]["1000"]["has_kline"])
+
+    def test_market_preserves_gaps_and_excludes_invalid_denominators(self):
+        detail, master, _ = sample()
+        del master["stocks"]["1003"]["shares_issued"]
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            paths = write_history(root, detail, master)
+            for i in range(3):
+                source = json.loads(paths[i].read_bytes())
+                if i == 0:
+                    source["tpex"]["1000"] = source["twse"]["1000"]
+                elif i == 1:
+                    del source["twse"]["1001"]
+                else:
+                    source["twse"]["1002"]["trust"] = None
+                paths[i].write_text(json.dumps(source))
+            feeds = build_market_feeds(root, detail, master, None)
+        missing = {r["ticker"]: r["availableDays"] for r in feeds["market_flows.json"]["excluded"]}
+        self.assertEqual(missing, {"1000": 19, "1001": 19, "1002": 19, "1003": 20})
+        for i in range(3):
+            history = feeds[f"market_flow_history_{i}.json"]["stocks"][str(1000 + i)]["history"]
+            self.assertIsNone(history[i])
+            self.assertEqual(history.count(None), 1)
+            self.assertEqual(history[-1], [-0.25, 1.019, 0, 0.769])
+
+    def test_market_requires_both_exchange_reports_for_exact_calendar(self):
+        detail, master, _ = sample()
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            day = write_history(root, detail, master)[0]
+            source = json.loads(day.read_bytes())
+            for change in ({"date": detail["as_of_date"]}, {"tpex": {}}, {"verified_sources": {}},
+                           {"source_status": {"twse": "unavailable", "tpex": "available"}}):
+                day.write_text(json.dumps(dict(source, **change)))
+                with self.subTest(change=change), self.assertRaises(IncompleteMarket):
+                    build_market_feeds(root, detail, master, None)
+            day.unlink()
+            with self.assertRaises(IncompleteMarket):
+                build_market_feeds(root, detail, master, None)
+
     def test_publication_cutoff_taipei(self):
         detail, master, daily = sample()
         for clock, source, allowed in (
@@ -155,46 +246,53 @@ class AdvancedFlows(unittest.TestCase):
                 (root / "institutional.json").write_text(json.dumps(dict(daily, updated_at=source)))
                 (root / "stock_detail.json").write_text(json.dumps(detail))
                 (root / "master.json").write_text(json.dumps(master))
+                write_history(root, detail, master)
                 now = datetime.fromisoformat(clock)
                 for entry in (publish_daily, publish):
                     self.assertEqual(bool(entry(root, now=now)), allowed)
-                    for file in ("institutional_compact.json", "advanced_flows.json", "flow_history.json"):
+                    for file in FEEDS:
                         self.assertEqual((root / file).exists(), allowed)
                     if allowed:
-                        advanced = json.loads((root / "advanced_flows.json").read_bytes())
-                        self.assertEqual(advanced["updated_at"], source)
+                        for filename in ("advanced_flows.json", "market_flows.json"):
+                            self.assertEqual(json.loads((root / filename).read_bytes())["updated_at"], source)
 
     def test_no_regression_if_any_feed_newer(self):
         detail, master, daily = sample()
         for filename, key in (("institutional_compact.json", "date"),
                               ("advanced_flows.json", "as_of_date"),
-                              ("flow_history.json", "as_of_date")):
+                              ("flow_history.json", "as_of_date"),
+                              ("market_flows.json", "as_of_date"),
+                              ("market_flow_history_9.json", "as_of_date")):
             with self.subTest(filename=filename), TemporaryDirectory() as folder:
                 root = Path(folder)
                 (root / "institutional.json").write_text(json.dumps(daily))
                 (root / "stock_detail.json").write_text(json.dumps(detail))
                 (root / "master.json").write_text(json.dumps(master))
+                write_history(root, detail, master)
                 (root / filename).write_text(json.dumps({key: "2026-11-30"}))
                 self.assertFalse(publish(root, now=datetime(2026, 12, 1)))
                 self.assertEqual(json.loads((root / filename).read_bytes())[key], "2026-11-30")
-                self.assertEqual(len(list(root.iterdir())), 4)
+                self.assertEqual(len(list(root.glob("*.json"))), 4)
 
     def test_atomic_publication_and_recovery(self):
         detail, master, daily = sample()
         with TemporaryDirectory() as folder:
             root = Path(folder)
-            compact = root / "institutional_compact.json"
             advanced = root / "advanced_flows.json"
             source = root / "institutional.json"
             stocks = root / "stock_detail.json"
             source.write_text(json.dumps(daily))
             stocks.write_text(json.dumps(detail))
             (root / "master.json").write_text(json.dumps(master))
+            last = write_history(root, detail, master)[-1]
             self.assertTrue(publish(root, now=datetime(2026, 12, 1)))
-            history = root / "flow_history.json"
-            first = advanced.read_bytes(), compact.read_bytes(), history.read_bytes()
-            self.assertNotIn(b"\n", first[0])
-            group = json.loads(first[1])["periods"]["3d"]["tpex"]["trust"]
+
+            def published():
+                return {name: (root / name).read_bytes() for name in FEEDS}
+
+            first = published()
+            self.assertNotIn(b"\n", first["advanced_flows.json"])
+            group = json.loads(first["institutional_compact.json"])["periods"]["3d"]["tpex"]["trust"]
             self.assertEqual(group["market_cap_ranking"]["eligible_count"], 3)
             self.assertEqual(group["market_cap_ranking"]["buy"][0],
                              dict(ticker="1000", shares=1000, amount_100m=0.0001, market_cap_pct=1))
@@ -205,7 +303,7 @@ class AdvancedFlows(unittest.TestCase):
             daily["periods"]["1d"]["twse"]["foreign"]["complete"] = False
             source.write_text(json.dumps(daily))
             self.assertFalse(publish(root, now=datetime(2026, 12, 1)))
-            self.assertEqual((advanced.read_bytes(), compact.read_bytes(), history.read_bytes()), first)
+            self.assertEqual(published(), first)
 
             daily["periods"]["1d"]["twse"]["foreign"]["complete"] = True
             daily["updated_at"] = "2026-11-27T18:42+08:00"
@@ -214,30 +312,37 @@ class AdvancedFlows(unittest.TestCase):
             detail["dates_by_period"]["20"][-1] = "2026-11-30"
             stocks.write_text(json.dumps(detail))
             self.assertFalse(publish(root, now=datetime(2026, 12, 1)))
-            self.assertEqual((advanced.read_bytes(), compact.read_bytes(), history.read_bytes()), first)
+            self.assertEqual(published(), first)
             detail["dates_by_period"]["20"][-1] = previous
 
             for ticker in ("1000", "1001", "1002"):
                 detail["stocks"][ticker]["institutional"][-1]["available"] = False
             stocks.write_text(json.dumps(detail))
             self.assertFalse(publish(root, now=datetime(2026, 12, 1)))
-            self.assertEqual((advanced.read_bytes(), compact.read_bytes(), history.read_bytes()), first)
+            self.assertEqual(published(), first)
 
             for ticker in ("1000", "1001", "1002"):
                 detail["stocks"][ticker]["institutional"][-1].update(available=True, trust_lots=1)
             stocks.write_text(json.dumps(detail))
 
+            raw = json.loads(last.read_bytes())
+            raw["twse"]["1000"].update(trust=2000, total=1750)
+            last.write_text(json.dumps(raw))
             replace = Path.replace
-            def fail_last(path, target):
-                if target == history:
+
+            def fail_replace(path, target):
+                if target == root / filename:
                     raise OSError("simulated write failure")
                 return replace(path, target)
 
-            with patch.object(Path, "replace", fail_last), self.assertRaises(OSError):
-                publish(root, now=datetime(2026, 12, 1))
-            self.assertEqual((advanced.read_bytes(), compact.read_bytes(), history.read_bytes()), first)
+            for filename in ("flow_history.json", "market_flow_history_9.json"):
+                with patch.object(Path, "replace", fail_replace), self.assertRaises(OSError):
+                    publish(root, now=datetime(2026, 12, 1))
+                self.assertEqual(published(), first)
             self.assertTrue(publish(root, now=datetime(2026, 12, 1)))
             self.assertEqual(json.loads(advanced.read_bytes())["rows"][0]["trust"], [11_001, 966])
+            self.assertEqual(json.loads((root / "market_flows.json").read_bytes())["rows"][0]["trust"],
+                             [21_171, 6_066])
 
 
 if __name__ == "__main__":

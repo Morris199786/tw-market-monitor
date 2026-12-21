@@ -119,3 +119,18 @@ test('published shares preserve the original ratios, including odd lots, and rej
   assert.throws(() => readSnapshot({...snapshot, dates:[dates[1], ...dates.slice(1)]}));
   assert.throws(() => readSnapshot({...snapshot, rows:[{...row, trust:[1, null]}]}));
 });
+
+test('market scope includes stocks without a heatmap tag and keeps partial records out of rankings', () => {
+  const row = {ticker:'1102', name:'亞泥', market:'twse', sectors:[], issued:1_000_000,
+    trust:[20_000, 13_000], foreign:[-800, -400]};
+  const partial = {ticker:'6230', name:'尼得科超眾', market:'twse', sectors:[], availableDays:19};
+  const feed = {schema:1, scope:'twse_tpex', dates, as_of_date:dates.at(-1), sectorNames:['衛星'],
+    rows:[row], excluded:[partial]};
+  const view = readSnapshot(feed);
+  assert.equal(selectScope(view, null).rows[0].market, 'twse');
+  assert.equal(selectScope(view, null).rows.length, 1);
+  assert.equal(selectScope(view, null).excluded[0].availableDays, 19);
+  assert.deepEqual(selectScope(view, ['衛星']), {rows:[], excluded:[]});
+  assert.throws(() => readSnapshot({...feed, excluded:[{...partial, ticker:row.ticker}]}));
+  assert.throws(() => readSnapshot({...feed, excluded:[{...partial, availableDays:null}]}));
+});
