@@ -40,6 +40,17 @@ def _totals(days, key):
     return [sum(shares), sum(shares[-5:])]
 
 
+def _sector_returns_5d(detail, dates):
+    """The final point is already the cumulative percentage for the five sessions."""
+    aligned = detail["dates_by_period"].get("5") == dates[-5:]
+    returns = {}
+    for name, sector in detail["sectors"].items():
+        series = (sector.get("returns_by_period") or {}).get("5")
+        value = series[-1] if aligned and isinstance(series, list) and len(series) == 5 else None
+        returns[name] = value if type(value) in (int, float) and math.isfinite(value) else None
+    return returns
+
+
 def build_snapshot(detail, master):
     dates = detail["dates_by_period"]["20"]
     if (len(dates) != 20 or dates != sorted(set(dates)) or dates[-1] != detail["as_of_date"]
@@ -92,7 +103,8 @@ def build_snapshot(detail, master):
 
     return {"schema": 1, "as_of_date": dates[-1], "updated_at": detail.get("updated_at"),
             "master_updated_at": master.get("updated_at"), "dates": dates,
-            "sectorNames": list(detail["sectors"]), "rows": rows, "excluded": excluded}
+            "sectorNames": list(detail["sectors"]), "sectorReturns5d": _sector_returns_5d(detail, dates),
+            "rows": rows, "excluded": excluded}
 
 
 def build_history(detail):

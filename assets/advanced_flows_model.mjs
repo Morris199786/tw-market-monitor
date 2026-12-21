@@ -1,8 +1,16 @@
 // Use the sector membership and the trading calendar of the same close snapshot.
-export const focusSectors = [
-  "低軌衛星", "機器人／自動化", "網通／交換器", "工業電腦／Edge AI",
-  "AI 與應用軟體／資安", "系統整合／雲端服務"
-];
+export function sectorChoices({sectorNames, sectorReturns5d}) {
+  // Keep the original order on ties. A missing quote is different from a flat return.
+  return sectorNames.map(name => {
+    const value = sectorReturns5d?.[name];
+    return {name, change: Number.isFinite(value) ? value : null};
+  }).sort((a, b) => {
+    if (a.change === b.change) return 0;
+    if (a.change === null) return 1;
+    if (b.change === null) return -1;
+    return b.change - a.change;
+  });
+}
 
 function validDates(dates, asOf) {
   return Array.isArray(dates) && dates.length === 20 && dates[19] === asOf &&

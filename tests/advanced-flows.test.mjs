@@ -1,6 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {buildUniverse, classify, momentum, readSnapshot, selectScope} from '../assets/advanced_flows_model.mjs';
+import {buildUniverse, classify, momentum, readSnapshot, sectorChoices, selectScope} from '../assets/advanced_flows_model.mjs';
+
+test('picker reorders each close, keeps ties stable and places missing returns below losses', () => {
+  const sectorNames = Object.freeze(['缺值', '平盤', '跌', '漲一', '漲二', '無報價']);
+  const sectorReturns5d = {缺值: null, 平盤: 0, 跌: -1.5, 漲一: 3, 漲二: 3};
+  const names = returns => sectorChoices({sectorNames, sectorReturns5d: returns}).map(s => s.name);
+  assert.deepEqual(names(sectorReturns5d), ['漲一', '漲二', '平盤', '跌', '缺值', '無報價']);
+  assert.deepEqual(names({...sectorReturns5d, 漲二: 12}).slice(0, 2), ['漲二', '漲一']);
+  assert.deepEqual(names(undefined), sectorNames);
+});
 
 const dates = Array.from({length: 20}, (_, i) =>
   new Date(Date.UTC(2026, 10, 2 + i + 2 * Math.floor(i / 5))).toISOString().slice(0, 10));

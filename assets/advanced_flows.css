@@ -114,9 +114,21 @@ html[data-theme=dark] #advancedFlows .af-foreign { --af-color:#69cfc3 }
 #advancedFlows .af-watch-help form button:first-child { flex:none; white-space:nowrap; width:auto; color:var(--ink); background:var(--market-subtle) }
 #advancedFlows .af-loading, #flows .flow-rank-card:has(.af-loading) { min-height:120px }
 #flows .af-loading { background:repeating-linear-gradient(transparent 0 36px,var(--market-border) 36px 37px); color:var(--muted) }
-#advancedFlows .af-checks { display:grid; grid-template-columns:1fr 1fr; max-height:55vh; overflow:auto }
-#advancedFlows .af-checks label { display:flex; gap:8px; align-items:center; padding:9px; cursor:pointer }
-#advancedFlows .af-checks input { width:17px; height:17px; flex:none }
+#advancedFlows dialog.af-picker[open] { display:flex; flex-direction:column; width:min(470px,94vw); max-height:85dvh }
+#advancedFlows .af-picker h3 { margin-bottom:4px }
+#advancedFlows .af-return-header {
+  display:flex; justify-content:space-between; align-items:center; padding:7px 6px;
+  color:var(--muted); font-size:13px; border-bottom:1px solid var(--market-border);
+}
+#advancedFlows .af-checks { max-height:55vh; overflow:auto; overscroll-behavior:contain }
+#advancedFlows .af-checks label {
+  display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:10px; align-items:center;
+  min-height:44px; padding:8px 6px; cursor:pointer; border-bottom:1px solid var(--market-border);
+}
+#advancedFlows .af-checks label:hover { background:var(--market-subtle) }
+#advancedFlows .af-checks input { width:17px; height:17px; margin:0 }
+#advancedFlows .af-checks span { overflow-wrap:anywhere }
+#advancedFlows .af-checks b { white-space:nowrap; font-weight:600; font-variant-numeric:tabular-nums }
 #advancedFlows dialog footer { text-align:right; margin-top:12px }
 #advancedFlows button:disabled { opacity:.5; cursor:default }
 
@@ -158,7 +170,6 @@ html[data-theme=dark] #advancedFlows .af-foreign { --af-color:#69cfc3 }
   }
 }
 @media(max-width:580px) {
-  #advancedFlows .af-checks { grid-template-columns:1fr }
   #advancedFlows .af-signals { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) }
   #advancedFlows .af-signals strong { grid-column:1/-1 }
   #advancedFlows .af-signals button { padding:8px 3px }

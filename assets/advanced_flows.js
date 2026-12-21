@@ -1,4 +1,4 @@
-import {readSnapshot, classify, focusSectors, momentum, selectScope} from "./advanced_flows_model.mjs?v=20261221-3";
+import {readSnapshot, classify, sectorChoices, momentum, selectScope} from "./advanced_flows_model.mjs?v=20261221-4";
 
 const page = document.getElementById("flows");
 const modes = document.getElementById("flowMode");
@@ -121,10 +121,14 @@ function signals(rows) {
   return links.length ? `<div class="af-signals"><strong>高強度動向</strong>${links.join("")}</div>` : "";
 }
 
+function range(n) {
+  const dates = universe.dates;
+  return dates.at(-n).slice(5).replace("-", "/") + "–" + dates.at(-1).slice(5).replace("-", "/");
+}
+
 function coverage() {
   const {rows, excluded} = selected;
   const dates = universe.dates;
-  const range = n => dates[20 - n].slice(5).replace("-", "/") + "–" + dates[19].slice(5).replace("-", "/");
   return `<div class="af-meta">
     <div class="af-asof"><span>籌碼截至 <strong>${dates[19]}</strong></span>
       <span>最後更新 <strong>${esc(window.flowCache.time(snapshot.updated_at))}</strong></span></div>
@@ -149,10 +153,8 @@ function renderPanel() {
   panel.innerHTML = `
     <div class="af-tools">
       <div class="af-scope" role="group" aria-label="研究範圍">
-        <button type="button" data-scope="custom" aria-haspopup="dialog" aria-label="自選族群" aria-pressed="${scope.type === "custom"}">${scope.type === "custom" && !scope.sectors ? "全部族群" : "自選族群"} ▾</button>
-        <button type="button" data-scope="focus" aria-pressed="${scope.type === "focus"}">三大產業</button>
+        <button type="button" data-scope="custom" aria-haspopup="dialog" aria-label="自選族群" aria-pressed="${scope.type === "custom"}">自選族群 ▾</button>
         <button type="button" data-scope="all" aria-pressed="${scope.type === "all"}">全部追蹤股</button>
-
       </div>
       <label>20 日淨買超占股本門檻 <select id="afThreshold">${[0.5,1,2,3].map(n => `<option value="${n}"${n === scope.threshold ? " selected" : ""}>${n}%</option>`).join("")}</select></label>
     </div>
@@ -286,11 +288,15 @@ function changeScope(type, sectors) {
 
 function chooseSectors() {
   const dialog = document.createElement("dialog");
+  dialog.className = "af-picker";
   dialog.setAttribute("aria-label", "自選族群");
   dialog.innerHTML = `<h3>自選族群 <span class="af-bulk">
     <button type="button" data-select-all>全選</button><button type="button" data-clear>取消全選</button></span></h3>
-    <div class="af-checks">${sectorNames.map(name => `
-      <label><input type="checkbox" value="${esc(name)}" ${(!scope.sectors || scope.sectors.includes(name)) ? "checked" : ""}>${esc(name)}</label>
+    <div class="af-return-header"><span>${range(5)}</span><span>近 5 日漲跌幅 ↓</span></div>
+    <div class="af-checks">${sectorChoices(snapshot).map(({name, change}) => `
+      <label><input type="checkbox" value="${esc(name)}" ${(!scope.sectors || scope.sectors.includes(name)) ? "checked" : ""}>
+        <span>${esc(name)}</span><b class="${color(change)}">${change === null ? "—" : (change > 0 ? "+" : "") + change.toFixed(2) + "%"}</b>
+      </label>
     `).join("")}</div>
     <footer><button type="button" data-cancel>取消</button><button type="button" data-apply></button></footer>`;
   panel.append(dialog);
@@ -328,7 +334,7 @@ panel.addEventListener("click", event => {
   if (button.hasAttribute("data-watch-help")) showWatchHelp();
   else if (button.dataset.pace) showPaceHelp(button.dataset.pace);
   else if (type === "custom") chooseSectors();
-  else if (type) changeScope(type, type === "focus" ? focusSectors : null);
+  else if (type === "all") changeScope("all", null);
   else if (sector) changeScope("custom", [sector]);
   else if (group) {
     Object.assign(filters, defaults, {investor, group, signal: signal || ""});
@@ -365,7 +371,7 @@ panel.addEventListener("input", ({target}) => {
 });
 
 function display(data, note) {
-  const sameRun = data?.updated_at && data.updated_at === snapshot?.updated_at &&
+  const sameRun = snapshot?.sectorReturns5d && data?.updated_at && data.updated_at === snapshot.updated_at &&
     data.as_of_date === snapshot.as_of_date && data.master_updated_at === snapshot.master_updated_at;
   if (!universe || (data !== snapshot && !sameRun)) {
     universe = readSnapshot(data);
