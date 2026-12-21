@@ -36,6 +36,7 @@
 
   let activeTicker = "";
   let detailOrigin = "heatmap";
+  let marketFlow = false;
   let activePeriod = DEFAULT_PERIOD;
   let activeDetailTab = "trend";
 
@@ -154,10 +155,12 @@
 
   // Read the published flows window only when opening a stock from 籌碼日報.
   // The heatmap may already have a newer price date before the 18:00 close job.
-  async function loadFlowStock(ticker) {
-    const path = "./data/flow_history.json";
+  async function loadFlowStock(ticker, allMarket) {
+    const path = allMarket
+      ? `./data/market_flow_history_${ticker.slice(-1)}.json`
+      : "./data/flow_history.json";
     const displayedDate = () => document.querySelector(
-      "#flows.advanced-mode #advancedFlows, #flows:not(.advanced-mode) #flowDate"
+      allMarket ? "#advancedFlows" : "#flows.advanced-mode #advancedFlows, #flows:not(.advanced-mode) #flowDate"
     )?.dataset.date;
     let data = await window.J(path);
     if (displayedDate() && data.as_of_date !== displayedDate()) {
@@ -167,6 +170,8 @@
     }
     const stock = data.stocks?.[ticker];
     if (!stock) return {stocks:{}};
+    if (allMarket && (data.dates?.length !== 20 || data.dates[19] !== data.as_of_date ||
+        stock.history?.length !== 20)) throw new Error("全台股籌碼交易日不完整");
     const institutional = data.dates.map((day, i) => {
       const row = stock.history[i];
       return {date:day, date_label:day.slice(5).replace("-", "/"), available:!!row,
@@ -1061,7 +1066,7 @@
     const next = index < 0 ? null : detailList[index + delta];
     if (!next) return;
     openStockDetail(next.ticker, next.sector, detailOrigin, detailList, {
-      period: activePeriod, tab: activeDetailTab, flow: flowExpanded,
+      period: activePeriod, tab: activeDetailTab, flow: flowExpanded, marketFlow,
       kline: window.DailyK?.captureSettings?.()
     });
   }
@@ -1187,6 +1192,8 @@
     detailList = list.slice();
     activeTicker = ticker;
     detailOrigin = origin;
+    marketFlow = origin === "chips" && (preserve?.marketFlow ??
+      Boolean($('#flows.advanced-mode #advancedFlows[data-universe="all"]')));
     activeSector = sectorName || "";
 
     activePeriod =
@@ -1194,7 +1201,7 @@
         ? 20
         : DEFAULT_PERIOD;
 
-    activeDetailTab = "kline";
+    activeDetailTab = marketFlow ? "flow" : "kline";
     flowExpanded = detailOrigin === "chips";
     if (preserve) {
       activePeriod = preserve.period;
@@ -1233,7 +1240,7 @@
     }
 
     try {
-      const data = origin === "chips" ? await loadFlowStock(ticker) : await loadStockDetail();
+      const data = origin === "chips" ? await loadFlowStock(ticker, marketFlow) : await loadStockDetail();
 
       if (request !== detailRequest || activeTicker !== ticker) return;
 
@@ -1292,7 +1299,8 @@
       }
 
       renderStockDetail(preserve?.kline);
-      prefetchDetailNeighbors();
+      // A neighboring market-wide result may not have a daily K file.
+      if (!marketFlow) prefetchDetailNeighbors();
     } catch (error) {
       if (request !== detailRequest || activeTicker !== ticker) return;
       console.error(
@@ -1311,9 +1319,25 @@
   }
 
   window.StockNavChart={
-    capture:()=>{const modal=$("#stockDetailModal");return modal?.classList.contains('open')?{ticker:activeTicker,sector:activeSector,origin:detailOrigin,list:detailList.slice(),period:activePeriod,tab:activeDetailTab,flow:flowExpanded,scroll:$("#stockDetailBody")?.scrollTop||0}:null;},
+    capture:()=>{const modal=$("#stockDetailModal");return modal?.classList.contains('open')?{ticker:activeTicker,sector:activeSector,origin:detailOrigin,marketFlow,list:detailList.slice(),period:activePeriod,tab:activeDetailTab,flow:flowExpanded,scroll:$("#stockDetailBody")?.scrollTop||0}:null;},
     hide:()=>{const modal=$("#stockDetailModal");if(modal){modal.classList.remove('open');modal.setAttribute('aria-hidden','true');}document.documentElement.style.overflow='';},
-    restore:async saved=>{if(!saved)return;if(activeTicker!==saved.ticker||activePeriod!==saved.period||activeDetailTab!==saved.tab){await openStockDetail(saved.ticker,saved.sector,saved.origin,saved.list||[]);activePeriod=saved.period;activeDetailTab=saved.tab;flowExpanded=saved.flow;renderStockDetail();}detailList=saved.list||[];updateDetailSteps();const modal=ensureStockDetailModal();modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.documentElement.style.overflow='hidden';const body=$("#stockDetailBody");if(body)body.scrollTop=saved.scroll;},
+    restore: async saved => {
+      if (!saved) return;
+      if (activeTicker !== saved.ticker || detailOrigin !== saved.origin ||
+          marketFlow !== saved.marketFlow || activePeriod !== saved.period || activeDetailTab !== saved.tab ||
+          (marketFlow && activeDetailData?.as_of_date !== $("#advancedFlows")?.dataset.date)) {
+        await openStockDetail(saved.ticker, saved.sector, saved.origin, saved.list || [], saved);
+        if (activeTicker !== saved.ticker) return;
+      }
+      detailList = saved.list || [];
+      updateDetailSteps();
+      const modal = ensureStockDetailModal();
+      modal.classList.add("open");
+      modal.setAttribute("aria-hidden", "false");
+      document.documentElement.style.overflow = "hidden";
+      const body = $("#stockDetailBody");
+      if (body) body.scrollTop = saved.scroll;
+    },
     openChips:(code,list)=>openStockDetail(code, "", "chips", list),
     open:(code,sector='',list=[])=>openStockDetail(code,sector,'heatmap',list)
   };
@@ -1333,6 +1357,8 @@
 
     if (!stock) return;
 
+    const hasKline = !marketFlow || stock.has_kline === true;
+    if (!hasKline) activeDetailTab = "flow";
     window.DailyK?.destroy();
 
     body.innerHTML = `
@@ -1462,6 +1488,7 @@
       body.querySelector(
         '[data-detail-tab="trend"]'
       )?.remove();
+      if (!hasKline) body.querySelector('[data-detail-tab="kline"]')?.remove();
 
       const flowTab = body.querySelector(
         '[data-detail-tab="flow"]'
@@ -1476,8 +1503,7 @@
       );
 
       if (tabs) {
-        tabs.style.gridTemplateColumns =
-          "repeat(2, minmax(0, 1fr))";
+        tabs.style.gridTemplateColumns = hasKline ? "repeat(2, minmax(0, 1fr))" : "1fr";
       }
 
       body.querySelector(

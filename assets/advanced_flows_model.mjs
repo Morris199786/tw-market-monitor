@@ -37,12 +37,21 @@ export function readSnapshot(data) {
   if (data?.schema !== 1 || !validDates(data.dates, data.as_of_date) ||
       !data.rows?.length || !data.sectorNames?.length ||
       !Array.isArray(data.excluded)) throw new Error("進階籌碼資料格式不完整");
-  const rows = data.rows.map(({ticker, name, sectors, issued, trust, foreign}) => {
+  if (data.scope === "twse_tpex") {
+    const all = [...data.rows, ...data.excluded];
+    const tickers = new Set(all.map(r => r.ticker));
+    if (tickers.size !== all.length || all.some(r => !["twse", "tpex"].includes(r.market)) ||
+        data.excluded.some(r => !Number.isInteger(r.availableDays) || r.availableDays < 0 || r.availableDays > 20)) {
+      throw new Error("上市櫃籌碼資料格式不完整");
+    }
+  }
+  const rows = data.rows.map(({ticker, name, sectors, market, issued, trust, foreign}) => {
     if (!(Number.isSafeInteger(issued) && issued > 0) ||
         ![trust, foreign].every(a => Array.isArray(a) && a.length === 2 && a.every(Number.isSafeInteger))) {
       throw new Error("缺少發行股數或法人資料");
     }
-    return {ticker, name, sectors, trust: fromShares(...trust, issued), foreign: fromShares(...foreign, issued)};
+    return {ticker, name, sectors, ...(market && {market}),
+      trust: fromShares(...trust, issued), foreign: fromShares(...foreign, issued)};
   });
   return {dates:data.dates, rows, excluded:data.excluded};
 }

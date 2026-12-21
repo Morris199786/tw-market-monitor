@@ -1,4 +1,4 @@
-import {readSnapshot, classify, sectorChoices, momentum, selectScope} from "./advanced_flows_model.mjs?v=20261221-4";
+import {readSnapshot, classify, sectorChoices, momentum, selectScope} from "./advanced_flows_model.mjs?v=20261221-5";
 
 const page = document.getElementById("flows");
 const modes = document.getElementById("flowMode");
@@ -6,7 +6,9 @@ const panel = document.getElementById("advancedFlows");
 const find = selector => panel.querySelector(selector);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"}[c]));
 const labels = {trust: "投信", foreign: "外資"};
-const source = "./data/advanced_flows.json";
+const sources = {custom: "./data/advanced_flows.json", all: "./data/market_flows.json"};
+const marketNames = {twse: "上市", tpex: "上櫃"};
+const pageSize = 50;
 const lots = new Intl.NumberFormat("zh-TW", {maximumFractionDigits: 0, signDisplay: "exceptZero"});
 const pct = (n, boundaries = [scope.threshold]) => {
   if (n === null) return "—";
@@ -68,6 +70,13 @@ function leaders(rows, investor, scale) {
 }
 
 function sectorStats(rows) {
+  if (scope.type === "all") {
+    return Object.entries(marketNames).map(([market, name]) => {
+      const members = rows.filter(row => row.market === market);
+      const total = members.length + selected.excluded.filter(row => row.market === market).length;
+      return {name, total: members.length, listed: total, ...counts(members)};
+    });
+  }
   return (scope.sectors ?? sectorNames).map(name => {
     const members = rows.filter(row => row.sectors.includes(name));
     return {name, total: members.length, ...counts(members)};
@@ -76,7 +85,7 @@ function sectorStats(rows) {
 
 function highlights(rows, sectors) {
   const notes = [];
-  if (sectors.length > 1) {
+  if (scope.type === "custom" && sectors.length > 1) {
     for (const [key, label] of Object.entries(labels)) {
       const max = Math.max(...sectors.map(s => s[key]));
       if (!max) continue;
@@ -96,14 +105,19 @@ function highlights(rows, sectors) {
 }
 
 function comparison(sectors) {
+  const all = scope.type === "all";
+  const label = all ? "市場" : "族群";
   return `<div class="af-box af-sectors">
-    <h3>族群比較 <small>各族群符合條件的檔數</small></h3>
-    <div class="af-sector"><span>族群</span><span>有效</span><span>投信</span><button type="button" data-watch-help aria-haspopup="dialog" aria-label="投信觀察的說明">投信觀察<span aria-hidden="true">!</span></button><span>外資</span></div>
+    <h3>${label}比較 <small>${all ? "上市、上櫃普通股" : "各族群符合條件的檔數"}</small></h3>
+    <div class="af-sector"><span>${label}</span><span>有效</span><span>投信</span><button type="button" data-watch-help aria-haspopup="dialog" aria-label="投信觀察的說明">投信觀察<span aria-hidden="true">!</span></button><span>外資</span></div>
     <div class="af-sector-list">
-    ${sectors.map(s => `<button type="button" class="af-sector" data-sector="${esc(s.name)}">
-      <span>${esc(s.name)}</span><span>${s.total}</span>
-      <b class="af-trust">${s.total ? s.trust : "—"}</b><span>${s.total ? s.watch : "—"}</span><b class="af-foreign">${s.total ? s.foreign : "—"}</b>
-    </button>`).join("")}
+    ${sectors.map(s => {
+      const values = `<span>${s.total}</span><b class="af-trust">${s.total ? s.trust : "—"}</b>
+        <span>${s.total ? s.watch : "—"}</span><b class="af-foreign">${s.total ? s.foreign : "—"}</b>`;
+      return all
+        ? `<div class="af-sector af-exchange"><span>${s.name} <small>${s.listed.toLocaleString("zh-TW")} 檔</small></span>${values}</div>`
+        : `<button type="button" class="af-sector" data-sector="${esc(s.name)}"><span>${esc(s.name)}</span>${values}</button>`;
+    }).join("")}
     </div>
   </div>`;
 }
@@ -133,8 +147,8 @@ function coverage() {
     <div class="af-asof"><span>籌碼截至 <strong>${dates[19]}</strong></span>
       <span>最後更新 <strong>${esc(window.flowCache.time(snapshot.updated_at))}</strong></span></div>
     <span>20 日 ${range(20)}　5 日 ${range(5)}</span>
-    ${scope.type === "custom" ? `<span>已選 ${activeSectors().length} 個族群</span>` : ""}
-    <span>納入 ${rows.length} / ${rows.length + excluded.length} 檔</span>
+    ${scope.type === "custom" ? `<span>已選 ${activeSectors().length} 個族群</span>` : "<span>上市、上櫃普通股</span>"}
+    <span>納入 ${rows.length.toLocaleString("zh-TW")} / ${(rows.length + excluded.length).toLocaleString("zh-TW")} 檔</span>
     <span id="afFreshness" role="status"></span>
   </div>`;
 }
@@ -154,7 +168,7 @@ function renderPanel() {
     <div class="af-tools">
       <div class="af-scope" role="group" aria-label="研究範圍">
         <button type="button" data-scope="custom" aria-haspopup="dialog" aria-label="自選族群" aria-pressed="${scope.type === "custom"}">自選族群 ▾</button>
-        <button type="button" data-scope="all" aria-pressed="${scope.type === "all"}">全部追蹤股</button>
+        <button type="button" data-scope="all" aria-pressed="${scope.type === "all"}">全台股</button>
       </div>
       <label>20 日淨買超占股本門檻 <select id="afThreshold">${[0.5,1,2,3].map(n => `<option value="${n}"${n === scope.threshold ? " selected" : ""}>${n}%</option>`).join("")}</select></label>
     </div>
@@ -243,7 +257,13 @@ function showPaceHelp(ticker) {
   dialog.showModal();
 }
 
-function renderTable() {
+function stockCell(row) {
+  const tags = [marketNames[row.market], ...row.sectors].filter(Boolean);
+  return `<td><button type="button" data-stock="${esc(row.ticker)}">${esc(row.name)} <small>${esc(row.ticker)}</small></button>
+    <small>${esc(tags.join("、") || "未分類")}</small></td>`;
+}
+
+function renderTable(pageNumber = 0) {
   const {investor, group, signal, sort, query} = filters;
   const other = investor === "trust" ? "foreign" : "trust";
   const search = query.trim().toLowerCase();
@@ -252,20 +272,38 @@ function renderTable() {
     (r.ticker + r.name).toLowerCase().includes(search));
   const score = r => r[investor][sort] ?? -Infinity;
   rows.sort((a,b) => score(b) - score(a) || b[investor].pct - a[investor].pct);
+  // Keep incomplete stocks searchable without ranking them as zero net buying.
+  const rankingCount = rows.length;
+  if (scope.type === "all" && group === "all" && !signal) {
+    rows.push(...selected.excluded.filter(r => (r.ticker + r.name).toLowerCase().includes(search)));
+  }
+  const pages = scope.type === "all" ? Math.ceil(rows.length / pageSize) : 1;
+  const visible = pages > 1 ? rows.slice(pageNumber * pageSize, (pageNumber + 1) * pageSize) : rows;
   const headings = ["股票／族群", "20 日淨張數", "5 日淨張數", labels[investor] + "買超占股本", "近 5 日占比", "近期動向", labels[other] + "買超占股本"];
-  find("#afCount").textContent = labels[investor] + " · " + rows.length + " 檔";
+  find("#afCount").textContent = labels[investor] + " · " + rows.length.toLocaleString("zh-TW") + " 檔" +
+    (rows.length > rankingCount ? "（" + (rows.length - rankingCount) + " 檔未排名）" : "");
   find("#afResults").innerHTML = rows.length ? `<table>
     <thead><tr>${headings.map(h => `<th scope="col">${h}</th>`).join("")}</tr></thead>
-    <tbody>${rows.map(row => {
+    <tbody>${visible.map(row => {
+      if (row.availableDays !== undefined) {
+        const note = row.availableDays < 20 ? `法人資料 ${row.availableDays} / 20 日` : "缺發行股數";
+        return `<tr>${stockCell(row)}<td colspan="6" class="af-incomplete">${note}，未列入排名</td></tr>`;
+      }
       const m = row[investor];
       const cells = [lots.format(m.month), lots.format(m.week), pct(m.pct), paceButton(row, investor), momentum(m) || "—", pct(row[other].pct)];
       const colors = [color(m.month), color(m.week), color(m.pct), "", "", color(row[other].pct)];
       return `<tr>
-        <td><button type="button" data-stock="${esc(row.ticker)}">${esc(row.name)} <small>${esc(row.ticker)}</small></button>
-        <small>${esc(row.sectors.join("、") || "未分類")}</small></td>
+        ${stockCell(row)}
         ${cells.map((value,i) => `<td class="${colors[i]}" data-label="${headings[i+1]}">${value}</td>`).join("")}
       </tr>`;
     }).join("")}</tbody></table>` : '<p>沒有符合條件的個股，請調整篩選或搜尋內容。</p>';
+  if (pages > 1) {
+    find("#afResults").insertAdjacentHTML("beforeend", `<div class="af-pagination">
+      <button data-af-page="${pageNumber - 1}" ${pageNumber === 0 ? "disabled" : ""}>上一頁</button>
+      <span>${pageNumber + 1} / ${pages} 頁</span>
+      <button data-af-page="${pageNumber + 1}" ${pageNumber + 1 >= pages ? "disabled" : ""}>下一頁</button>
+    </div>`);
+  }
   panel.querySelectorAll(".af-kpis button").forEach(button => {
     button.setAttribute("aria-pressed", String(button.dataset.group === group &&
       (group === "dual" || button.dataset.investor === investor)));
@@ -273,17 +311,25 @@ function renderTable() {
 }
 
 function changeScope(type, sectors) {
+  const switching = type !== scope.type;
   scope.type = type;
-  scope.sectors = type === "custom" && sectors.length === sectorNames.length ? null : sectors;
+  if (type === "custom") scope.sectors = sectors.length === sectorNames.length ? null : sectors;
   const investor = filters.investor;
   Object.assign(filters, defaults);
-  if (type === "custom") {
+  if (type === "all") {
+    filters.group = "all";
+  } else if (universe) {
     const n = counts(selectScope(universe, sectors).rows);
     if (n[investor]) filters.investor = investor;
     else if (n.foreign) filters.investor = "foreign";
     else if (!n.trust) filters.group = "all";
   }
-  renderPanel();
+  if (switching) {
+    // A cached watchlist must never be shown under the full-market label.
+    snapshot = universe = selected = null;
+    delete panel.dataset.date;
+    refresh();
+  } else renderPanel();
 }
 
 function chooseSectors() {
@@ -331,7 +377,12 @@ panel.addEventListener("click", event => {
   const button = event.target.closest("button");
   if (!button) return;
   const {scope: type, sector, investor, group, stock, signal} = button.dataset;
-  if (button.hasAttribute("data-watch-help")) showWatchHelp();
+  if (button.dataset.afPage !== undefined) {
+    renderTable(Number(button.dataset.afPage));
+    find(".af-detail").scrollIntoView({block:"start"});
+  } else if (button.hasAttribute("data-return-custom")) {
+    changeScope("custom", scope.sectors ?? sectorNames);
+  } else if (button.hasAttribute("data-watch-help")) showWatchHelp();
   else if (button.dataset.pace) showPaceHelp(button.dataset.pace);
   else if (type === "custom") chooseSectors();
   else if (type === "all") changeScope("all", null);
@@ -371,6 +422,7 @@ panel.addEventListener("input", ({target}) => {
 });
 
 function display(data, note) {
+  if ((data?.scope === "twse_tpex") !== (scope.type === "all")) throw new Error("籌碼範圍錯誤");
   const sameRun = snapshot?.sectorReturns5d && data?.updated_at && data.updated_at === snapshot.updated_at &&
     data.as_of_date === snapshot.as_of_date && data.master_updated_at === snapshot.master_updated_at;
   if (!universe || (data !== snapshot && !sameRun)) {
@@ -381,12 +433,15 @@ function display(data, note) {
   }
   find("#afFreshness").textContent = note;
   panel.dataset.date = data.as_of_date;
+  panel.dataset.universe = scope.type;
 }
 
 async function refresh(force = false) {
   const id = ++request;
+  const source = sources[scope.type];
+  const back = scope.type === "all" ? '<button data-return-custom>返回自選族群</button>' : "";
   if (!universe) {
-    panel.innerHTML = '<div class="af-loading" role="status">載入進階籌碼…</div>';
+    panel.innerHTML = `<div class="af-loading" role="status">載入${scope.type === "all" ? "全台股" : "進階籌碼"}…${back}</div>`;
     const cached = window.flowCache.read(source);
     if (cached) {
       try { display(cached, "上次資料，更新中…"); } catch { universe = null; }
@@ -406,7 +461,7 @@ async function refresh(force = false) {
   } catch {
     const retry = '<button data-retry>重試</button>';
     if (universe) find("#afFreshness").innerHTML = "更新失敗，顯示上次資料 " + retry;
-    else panel.innerHTML = `<p role="alert">無法載入進階籌碼。${retry}</p>`;
+    else panel.innerHTML = `<p role="alert">無法載入進階籌碼。${retry} ${back}</p>`;
   }
 }
 

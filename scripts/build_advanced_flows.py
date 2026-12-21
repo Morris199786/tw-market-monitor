@@ -126,6 +126,64 @@ def _read(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def build_market_feeds(folder, detail, master, updated_at):
+    """Use the exchange listings, not the smaller heatmap and leaderboard universe."""
+    stocks = {}
+    for ticker, listing in master["stocks"].items():
+        # The listing master includes depositary receipts (91xx). ETFs start with 0.
+        if (len(ticker) != 4 or not ticker.isascii() or not ticker.isdigit()
+                or ticker.startswith(("0", "91")) or listing.get("market") not in MARKETS):
+            continue
+        tracked = detail["stocks"].get(ticker, {})
+        stocks[ticker] = {"name": tracked.get("name") or listing.get("name") or ticker,
+                          "market": listing["market"], "sectors": tracked.get("sectors") or [],
+                          "institutional": []}
+    if not stocks:
+        raise IncompleteMarket("No listed common stocks")
+
+    dates = detail["dates_by_period"]["20"]
+    for day in dates:
+        path = folder / "history" / "institutional" / f"{day}.json"
+        if not path.is_file():
+            raise IncompleteMarket(f"Missing institutional history for {day}")
+        source = _read(path)
+        if (source.get("date") != day
+                or source.get("verified_sources", {}).get("tpex") != "dated-v2"
+                or any(not source.get(m) or source.get("source_status", {}).get(m) != "available"
+                       for m in MARKETS)):
+            raise IncompleteMarket(f"Invalid or missing exchange report for {day}")
+        for ticker, stock in stocks.items():
+            # A company may have switched exchanges during the window. Never
+            # resolve ambiguous duplicates or absent rows by inserting a zero.
+            matches = [source[m][ticker] for m in MARKETS if ticker in source[m]]
+            if len(matches) != 1:
+                continue
+            row = matches[0]
+            if row.get("ticker") != ticker or any(type(row.get(k)) is not int for k in KINDS):
+                continue
+            stock["institutional"].append({"date": day, "available": True,
+                                            **{k + "_lots": row[k] / 1000 for k in KINDS}})
+
+    # Only sector membership and the exact close calendar come from stock_detail.
+    market_detail = dict(detail, stocks=stocks, updated_at=updated_at)
+    snapshot = build_snapshot(market_detail, master)
+    snapshot["scope"] = "twse_tpex"
+    for entry in snapshot["rows"] + snapshot["excluded"]:
+        stock = stocks[entry["ticker"]]
+        entry["market"] = stock["market"]
+        if "reason" in entry:
+            del entry["reason"]
+            entry["availableDays"] = len(stock["institutional"])
+
+    # Fetch one small history file on stock open, never all twenty market reports.
+    shards = [{"as_of_date": dates[-1], "dates": dates, "stocks": {}} for _ in range(10)]
+    for ticker, stock in build_history(market_detail)["stocks"].items():
+        stock["has_kline"] = (folder / "daily_k" / f"{ticker}.json").is_file()
+        shards[int(ticker[-1])]["stocks"][ticker] = stock
+    return {"market_flows.json": snapshot,
+            **{f"market_flow_history_{i}.json": shard for i, shard in enumerate(shards)}}
+
+
 def _local(value):
     return value.astimezone(TAIPEI) if value.tzinfo else value.replace(tzinfo=TAIPEI)
 
@@ -144,10 +202,11 @@ def _ready(data, now):
         return False
 
 
-def _publish_feeds(folder, daily, advanced, history):
+def _publish_feeds(folder, daily, advanced, history, market_feeds):
     feeds = [(folder / "institutional_compact.json", daily, "date"),
              (folder / "advanced_flows.json", advanced, "as_of_date"),
              (folder / "flow_history.json", history, "as_of_date")]
+    feeds.extend((folder / filename, data, "as_of_date") for filename, data in market_feeds.items())
     for path, _, field in feeds:
         if path.exists() and _read(path)[field] > daily["date"]:
             print(f"Retained all feeds: incoming {daily['date']} is older than {path.name}")
@@ -220,12 +279,14 @@ def publish_daily(data_dir=DATA, now=None):
         print("Retained all feeds: stock detail and institutional dates differ")
         return None
     try:
-        advanced = build_snapshot(detail, _read(data_dir / "master.json"))
+        master = _read(data_dir / "master.json")
+        advanced = build_snapshot(detail, master)
+        market_feeds = build_market_feeds(data_dir, detail, master, data.get("updated_at"))
     except IncompleteMarket as exc:
         print(f"Retained all feeds: {exc}")
         return None
     advanced["updated_at"] = data.get("updated_at")
-    return dates if _publish_feeds(data_dir, data, advanced, build_history(detail)) else None
+    return dates if _publish_feeds(data_dir, data, advanced, build_history(detail), market_feeds) else None
 
 
 def publish(data_dir=DATA, now=None):
