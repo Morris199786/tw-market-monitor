@@ -96,6 +96,19 @@ class AdvancedFlows(unittest.TestCase):
                 self.assertIn(day["date"][5:], result["excluded"][0]["reason"])
                 self.assertIn("發行股數", result["excluded"][1]["reason"])
 
+    def test_sector_returns_use_last_point_of_matching_five_sessions(self):
+        detail, master, _ = sample()
+        periods = detail["dates_by_period"]
+        periods["5"] = periods["20"][-5:]
+        detail["sectors"]["網通"]["returns_by_period"] = {"5": [1, 2, 3, 4, -2.6]}
+        detail["sectors"]["衛星"]["returns_by_period"] = {"5": [5, 4, 3, 2, 0]}
+        self.assertEqual(build_snapshot(detail, master)["sectorReturns5d"], {"網通": -2.6, "衛星": 0})
+        for invalid in ([1, 2, 3, 4], [1, 2, 3, 4, None], [1, 2, 3, 4, float("nan")]):
+            detail["sectors"]["網通"]["returns_by_period"]["5"] = invalid
+            self.assertEqual(build_snapshot(detail, master)["sectorReturns5d"], {"網通": None, "衛星": 0})
+        periods["5"] = periods["20"][-6:-1]
+        self.assertIsNone(build_snapshot(detail, master)["sectorReturns5d"]["衛星"])
+
     def test_incomplete_market_blocks_partial_window(self):
         detail, master, _ = sample()
         for ticker in ("1003", "1004"):

@@ -42,6 +42,11 @@ def exercise(browser):
     page.route("**/*", serve)
     page.goto("https://market.test/?page=flows", wait_until="networkidle")
     page.locator("#buyRows tr").first.wait_for()
+    # Existing visitors can have a cached snapshot from the same close without sector returns.
+    snapshot = json.loads((ROOT / "data/advanced_flows.json").read_text())
+    previous = dict(snapshot)
+    del previous["sectorReturns5d"]
+    page.evaluate("data => window.flowCache.save('./data/advanced_flows.json', data)", previous)
     page.locator('#flowMode [data-mode="advanced"]').click()
     page.locator("#afResults").wait_for()
     # Check after deferred callbacks too, not just at DOMContentLoaded.
@@ -49,17 +54,29 @@ def exercise(browser):
     assert "institutional_compact.json" in requests
     assert "advanced_flows.json" in requests
     assert requests.isdisjoint({"stock_detail.json", "master.json", "institutional.json", "flow_history.json"})
-    snapshot = json.loads((ROOT / "data/advanced_flows.json").read_text())
     end = snapshot["as_of_date"]
     updated = datetime.fromisoformat(snapshot["updated_at"]).astimezone(ZoneInfo("Asia/Taipei"))
     q = page.locator
     expect(q("#flowDate")).to_have_attribute("data-date", end)
     expect(q(".af-asof")).to_contain_text(f"籌碼截至 {end}")
     expect(q(".af-asof")).to_contain_text(f"最後更新 {updated:%m/%d %H:%M}")
+    expect(q(".af-scope button")).to_have_count(2)
+    expect(q(".af-scope [data-scope=all]")).to_have_text("全部追蹤股")
     q("#advancedFlows [data-scope=custom]").click()
     dialog = q('dialog[aria-label="自選族群"]')
     count = len(snapshot["sectorNames"])
     expect(dialog.locator("input:checked")).to_have_count(count)
+    expect(dialog.locator(".af-return-header")).to_contain_text("近 5 日漲跌幅")
+    changes = snapshot["sectorReturns5d"]
+    expected = sorted(snapshot["sectorNames"], key=lambda name: (
+        changes[name] is None, -(changes[name] or 0)))
+    labels = dialog.locator(".af-checks label")
+    assert labels.locator("input").evaluate_all("boxes => boxes.map(b => b.value)") == expected
+    assert labels.locator("b").all_text_contents() == [
+        "—" if value is None else f"{value:+.2f}%" if value else "0.00%"
+        for value in (changes[name] for name in expected)
+    ]
+    assert requests.isdisjoint({"stock_detail.json", "flow_history.json"})
     dialog.locator("[data-clear]").click()
     expect(dialog.locator("input:checked")).to_have_count(0)
     expect(dialog.locator("[data-apply]")).to_be_disabled()
