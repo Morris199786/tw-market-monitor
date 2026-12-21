@@ -109,7 +109,7 @@ function comparison(sectors) {
   const label = all ? "市場" : "族群";
   return `<div class="af-box af-sectors">
     <h3>${label}比較 <small>${all ? "上市、上櫃普通股" : "各族群符合條件的檔數"}</small></h3>
-    <div class="af-sector"><span>${label}</span><span>有效</span><span>投信</span><button type="button" data-watch-help aria-haspopup="dialog" aria-label="投信觀察的說明">投信觀察<span aria-hidden="true">!</span></button><span>外資</span></div>
+    <div class="af-sector"><span>${label}</span><span>納入檔數</span><span>投信</span><button type="button" data-watch-help aria-haspopup="dialog" aria-label="投信觀察的說明">投信觀察<span aria-hidden="true">!</span></button><span>外資</span></div>
     <div class="af-sector-list">
     ${sectors.map(s => {
       const values = `<span>${s.total}</span><b class="af-trust">${s.total ? s.trust : "—"}</b>
