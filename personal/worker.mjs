@@ -6,7 +6,7 @@ import {daily} from './push.mjs';
 import {correctionRequest,pendingCorrections} from './strategy-correction.mjs';
 import {dispatchRank} from './rank-push.mjs';
 import {dispatchDualStop} from './dual-stop-alert.mjs';
-import {captureRankFiles,rankFileResponse} from './rank-files.mjs';
+import {captureRankFiles,rankFileResponse,rankQuoteLoader} from './rank-files.mjs';
 
 const combined='19,20,30 0,5 * * MON-FRI';
 export function scheduledTask(event){
@@ -37,15 +37,16 @@ export default {
  async scheduled(event,env,ctx){
   const task=scheduledTask(event);
   if(task==='skip')return;
+  const options={scheduledTime:event.scheduledTime};
   if(task==='rank-files' || (task==='intraday' && event.cron===combined)){
-   const files=captureRankFiles(env,{scheduledTime:event.scheduledTime})
+   options.quoteLoader=rankQuoteLoader(env.DB);
+   const files=captureRankFiles(env,options)
     .then(r=>console.log('TOP5_FILES_1320',JSON.stringify(r)));
    if(task==='rank-files')return files;
    ctx.waitUntil(files);
   }
   if(task==='intraday'){
-   const options={scheduledTime:event.scheduledTime};
-   ctx.waitUntil(dispatchDualStop(env,options).then(r=>console.log('PERSONAL_DUAL_STOP',JSON.stringify(r))));
+   ctx.waitUntil(dispatchDualStop(env,{scheduledTime:event.scheduledTime}).then(r=>console.log('PERSONAL_DUAL_STOP',JSON.stringify(r))));
    ctx.waitUntil(dispatchRank(env,options).then(r=>console.log('PERSONAL_RANK_PREVIEW',JSON.stringify(r))));
    return;
   }

@@ -125,3 +125,30 @@ test('same-day high-risk stop and candidate preview remain independent even if p
  assert.equal(tasks.length,2);
  await Promise.all(tasks);
 });
+
+test('one scheduled market read serves both archives and both opted-in rankings, never stop alerts',async t=>{
+ const {db,env}=setup(t);
+ const requests=[],messages=[];
+ const now=stamp+5000;
+ t.mock.method(Date,'now',()=>now);
+ t.mock.method(globalThis,'fetch',async(url,init)=>{
+   if(new URL(url).hostname==='mis.twse.com.tw'){
+     requests.push(url);
+     const common={d:'20261224',ex:'tse',t:'13:20:02'};
+     const rows=[{...common,c:'t00',z:100}];
+     for(let i=0;i<7;i++)rows.push({...common,c:String(2300+i),z:110+i,h:117,l:107,v:1});
+     return Response.json({msgArray:rows});
+   }
+   assert.equal(url,'https://api.line.me/v2/bot/message/push');
+   messages.push(JSON.parse(init.body).messages[0].text);
+   return new Response(null,{status:200});
+ });
+ const tasks=[];
+ await worker.scheduled({cron:'19,20,30 0,5 * * MON-FRI',scheduledTime:stamp},env,{waitUntil:p=>tasks.push(p)});
+ await Promise.all(tasks);
+ assert.equal(requests.length,1);
+ assert.equal(messages.length,2);
+ for(const text of messages)assert.match(text,/盤中價量/);
+ assert.equal(db.prepare("SELECT count(*) n FROM rank_1320_files WHERE json_extract(payload,'$.status')='ok'").get().n,2);
+ assert.equal(db.prepare('SELECT count(*) n FROM intraday_deliveries').get().n,0);
+});

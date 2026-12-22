@@ -51,3 +51,10 @@ CREATE TABLE IF NOT EXISTS rank_1320_files (
  payload TEXT NOT NULL CHECK(json_valid(payload)),
  PRIMARY KEY(session,mode)
 );
+
+-- One unpublished batch of verified market observations for the 13:20 retry.
+-- Separate from published rankings and from all accounts and subscriptions.
+CREATE TABLE IF NOT EXISTS rank_1320_samples (
+ id INTEGER PRIMARY KEY CHECK(id=1),
+ session TEXT NOT NULL, payload TEXT NOT NULL CHECK(json_valid(payload))
+);

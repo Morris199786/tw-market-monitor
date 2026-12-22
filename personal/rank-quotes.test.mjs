@@ -28,7 +28,8 @@ test('13:20 real MIS executions, separate markets, TAIEX stamp and share volume'
   assert.equal(got.asOf, stamp('13:20:05'));
   assert.equal(got.index, 38267.23);
   assert.equal(got.stocks.size, 3);
-  assert.deepEqual(got.stocks.get('2330'), {price:95, high:101, low:94, time:stamp('13:20:01'), volume:121000});
+  assert.equal(got.day,day);
+  assert.deepEqual(got.stocks.get('2330'), {market:'tse',price:95, high:101, low:94, time:stamp('13:20:01'), volume:121000});
   assert.equal(got.stocks.get('3105').price,97);
 });
 
@@ -89,4 +90,84 @@ test('bounds Worker concurrency, requests and per-request batch size', async () 
   assert.equal(n,16);
   assert.equal(peak,3);
   assert.equal(largest,100);
+});
+
+test('same-session seed contributes verified trades only, always refreshes the index and prioritizes gaps',async()=>{
+  const seed=await preview({'2330':entry},async()=>response(index,stock));
+  const original=seed.stocks.get('2330');
+  const stocks={'2330':entry};
+  for(const [i,patch] of [
+    {market:undefined},{market:'otc'},{time:stamp('13:00:09')},{time:clock()+1000},
+    {time:stamp('13:20:00')-86400000},{volume:0},{volume:1.5},{high:90},{low:100},
+    {price:'95'},{price:NaN},{limitUpPrice:100}
+  ].entries()){
+    const code=String(3000+i);
+    stocks[code]=entry;
+    seed.stocks.set(code,{...original,...patch});
+  }
+  seed.stocks.set('9999',original);
+  const requests=[];
+  const got=await preview(stocks,async url=>{
+    requests.push(requested(url));
+    return response({...index,t:'13:20:08',z:'38270'},{...stock,c:'3000'});
+  },{seed});
+  assert.deepEqual(requests[0],['tse_t00.tw',...Object.keys(stocks).slice(1).map(c=>'tse_'+c+'.tw')]);
+  assert.equal(got.index,38270);
+  assert.deepEqual([...got.stocks.keys()],['2330','3000']);
+  assert.equal(seed.stocks.get('3000').market,undefined);
+  const current=await preview({'2330':entry},async url=>{
+    assert.deepEqual(requested(url),['tse_t00.tw']);
+    return response({...index,z:'38271',t:'13:20:09'});
+  },{seed});
+  assert.equal(current.index,38271);
+  assert.equal((await preview({'2330':entry},async()=>response(index),{seed:{...seed,day:'2026-12-16'}})).stocks.size,0);
+});
+
+test('partial staging can recover without an index, live never accepts a missing or expired index',async()=>{
+  const stocks={'2330':entry};
+  let time=stamp('13:19:05');
+  const seed=await preview(stocks,async()=>response({...stock,t:'13:19:04'}),{
+    prepare:true,keepPartial:true,clock:()=>time,pause:async ms=>{time+=ms}
+  });
+  assert.equal(seed.index,null);
+  assert.equal(seed.asOf,0);
+  assert.equal(seed.stocks.size,1);
+  assert.ok(time<stamp('13:19:58'));
+  const recovered=await preview(stocks,async()=>response(index),{seed});
+  assert.equal(recovered.stocks.size,1);
+  const absent=async()=>response({...index,z:'-'});
+  assert.equal((await preview(stocks,absent,{seed:recovered})).index,38267.23);
+  for(const partial of [seed,{...recovered,asOf:clock()+1000},{...recovered,day:'2026-12-16'}]){
+    await assert.rejects(preview(stocks,absent,{seed:partial,keepPartial:true}),/TAIEX/);
+  }
+  await assert.rejects(preview(stocks,absent,{clock:()=>stamp('13:21:01'),
+    pause:async()=>{},seed:{...recovered,asOf:stamp('13:19:30')}}),/TAIEX/);
+});
+
+test('recovers after more than five samples and logs only counts for remaining gaps',async t=>{
+  const logs=[];
+  t.mock.method(console,'warn',(...args)=>logs.push(args.join(' ')));
+  let n=0,time=clock();
+  const got=await preview({'2330':entry,'2317':entry},async()=>{
+    n++;
+    if(n===1)throw Error('private detail');
+    if(n===2)return response();
+    return response(index,n>5?stock:{...stock,z:'-',tlong:clock(),a:'98_',b:'96_'});
+  },{clock:()=>time,pause:async ms=>{time+=ms}});
+  assert.equal(got.stocks.size,1);
+  assert.ok(n>5 && n<=16);
+  assert.equal(logs.length,1);
+  assert.match(logs[0],/"network":1.*"empty":1.*"noTrade":3.*"missing":1/);
+  assert.doesNotMatch(logs[0],/private detail|2330|2317/);
+});
+
+test('five rounds suffice at 95% for each pool, a smaller pool below threshold still retries',async()=>{
+  const rows=Array.from({length:20},(_,i)=>({...stock,c:String(3000+i)}));
+  for(const cashCount of [20,19]){
+    let calls=0;
+    const stocks=Object.fromEntries(rows.map(({c},i)=>[c,{...entry,cash:i<cashCount}]));
+    const got=await preview(stocks,async()=>response(index,...rows.slice(++calls>5?0:1)));
+    assert.equal(calls,cashCount===20?5:6);
+    assert.equal(got.stocks.size,cashCount===20?19:20);
+  }
 });

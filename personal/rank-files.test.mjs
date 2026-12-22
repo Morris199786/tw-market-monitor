@@ -53,7 +53,7 @@ test('early MIS batches, one snapshot per model, embargo on both paths, no recap
   const status=await capture(-60000,{quoteLoader:undefined,request:async url=>{
     requests++;
     assert.equal(new URL(url).hostname,'mis.twse.com.tw');
-    const common={d:'20261224',ex:'tse',t:'13:19:20'};
+    const common={d:'20261224',ex:'tse',t:'13:19:04'};
     const rows=[{...common,c:'t00',z:'100'}];
     for(const [c,q] of stocks) rows.push({...common,c,z:String(q.price),v:'2',h:q.high,l:q.low,
       u:c==='2305'?'109':c==='2306'?'111':'-'});
@@ -84,7 +84,7 @@ test('early MIS batches, one snapshot per model, embargo on both paths, no recap
     assert.equal(first.ticker,mode==='cash'?'2305':'2306');
     assert.equal(first.limit_up,mode==='cash');
     assert.equal(first.price,first.close);
-    assert.equal(first.quote_time,day+(mode==='cash'?'T13:19:20':'T13:19:48')+'+08:00');
+    assert.equal(first.quote_time,day+(mode==='cash'?'T13:19:04':'T13:19:48')+'+08:00');
     assert.equal(data.top5.at(-1).limit_up,null);
     assert.deepEqual(await (await read(mode,0,day)).json(),data);
     assert.deepEqual(await (await read(mode,86400000)).json(),data);
@@ -179,4 +179,54 @@ test('Worker cron and public routes work together without a subscription, includ
     }
     assert.deepEqual(requests,['mis.twse.com.tw']);
   }
+});
+
+test('13:20 can complete two individually insufficient batches without publishing partial prices',async t=>{
+  const {capture,read,env,stocks}=setup(t);
+  // Run both cron paths through the real quote loader, with an index outage
+  // and a temporarily missing execution in the preparation minute.
+  const request=async url=>{
+    const channels=new URL(url).searchParams.get('ex_ch').split('|');
+    const common={d:'20261224',ex:'tse',t:'13:19:03'};
+    const rows=[{...common,c:'t00',z:'-'}];
+    for(const [c,q] of stocks)if(channels.includes('tse_'+c+'.tw')){
+      rows.push({...common,c,z:c==='2300'?'-':q.price,v:'2',h:q.high,l:q.low});
+    }
+    return Response.json({msgArray:rows});
+  };
+  const early=await capture(-60000,{quoteLoader:undefined,request});
+  assert.equal(early.cash,'retry');
+  assert.equal(early.margin,'retry');
+  for(const mode of ['cash','margin']){
+    const waiting=await (await read(mode)).json();
+    assert.equal(waiting.status,'pending');
+    assert.deepEqual(waiting.top5,[]);
+    assert.equal((await read(mode,1000,day)).status,404);
+  }
+  const batches=[];
+  const late=await capture(5000,{quoteLoader:undefined,request:async url=>{
+    batches.push(new URL(url).searchParams.get('ex_ch').split('|'));
+    const common={d:'20261224',ex:'tse',t:'13:20:04'};
+    return Response.json({msgArray:[{...common,c:'t00',z:100},{...common,c:'2300',z:104,v:2,h:104,l:101}]});
+  }});
+  assert.deepEqual(batches,[['tse_t00.tw','tse_2300.tw']]);
+  for(const mode of ['cash','margin']){
+    assert.equal(late[mode],'ok');
+    const data=await (await read(mode,6000)).json();
+    assert.equal(data.covered,data.universe);
+    assert.equal(data.top5.length,5);
+    assert.equal(data.top5[0].quote_time,day+'T13:19:03+08:00');
+    assert.equal(data.updated_at,day+'T13:20:05+08:00');
+  }
+  assert.equal(rankFileResponse(new Request('https://example.org/api/rank_1320_samples'),env),null);
+});
+
+test('a corrupt preparation batch cannot block a fresh complete 13:20 capture',async t=>{
+  const {env,capture,read,stocks}=setup(t);
+  await env.DB.prepare("INSERT INTO rank_1320_samples VALUES(1,?,?)").bind(day,'{"stocks":42}').run();
+  const common={d:'20261224',ex:'tse',t:'13:20:01'};
+  const rows=[{...common,c:'t00',z:100}];
+  for(const [c,q] of stocks)rows.push({...common,c,z:q.price,v:2,h:q.high,l:q.low});
+  await capture(3000,{quoteLoader:undefined,request:async()=>Response.json({msgArray:rows})});
+  for(const mode of ['cash','margin'])assert.equal((await (await read(mode,5000)).json()).status,'ok');
 });
