@@ -5,14 +5,14 @@
       "2026-12-21"
     ],
     "retry_dates": [],
-    "provisional": null
+    "provisional": "2026-12-22"
   },
-  "updated_at": "2026-12-22T19:36+08:00",
+  "updated_at": "2026-12-22T20:07+08:00",
   "version": "2026-12-21-v44-attention-reconciliation",
   "monitor_start_date": "2026-09-26",
-  "candidate_count": 573,
+  "candidate_count": 574,
   "parsed_count": 271,
-  "parse_failed_count": 258,
+  "parse_failed_count": 259,
   "parse_failed": [
     {
       "ticker": "2017",
@@ -2193,6 +2193,20 @@
       "source": "mops_ajax",
       "match_reason": "direct_self_report",
       "source_error": "https://mopsov.twse.com.tw:ConnectTimeout;https://mops.twse.com.tw:detail_validation_failed",
+      "eps_parse_status": "unrecognized_layout",
+      "eps_parse_reason": "eps_label_not_found",
+      "monthly_eps": null,
+      "quarter_eps": null
+    },
+    {
+      "ticker": "6231",
+      "name": "系微",
+      "publish_date": "2026-10-29",
+      "publish_time": "22:33:36",
+      "subject": "6231 系微 115/10/29 22:33:36 公告本公司115年第三季自結損益",
+      "source": "mops_ajax",
+      "match_reason": "direct_self_report",
+      "source_error": "https://mopsov.twse.com.tw:detail_validation_failed;https://mops.twse.com.tw:detail_validation_failed",
       "eps_parse_status": "unrecognized_layout",
       "eps_parse_reason": "eps_label_not_found",
       "monthly_eps": null,
@@ -12385,6 +12399,32 @@
       "eps": null,
       "_eps_parse_revision": "2026-12-21-attention-v5",
       "_eps_parse_fingerprint": "84685540df26ca1513e1b7723915499d808dd0fcf33472dae416b635440859cd"
+    },
+    {
+      "ticker": "6231",
+      "name": "系微",
+      "publish_date": "2026-10-29",
+      "publish_time": "22:33:36",
+      "subject": "6231 系微 115/10/29 22:33:36 公告本公司115年第三季自結損益",
+      "detail": "",
+      "market": "",
+      "source": "mops_ajax",
+      "source_url": "",
+      "source_error": "https://mopsov.twse.com.tw:detail_validation_failed;https://mops.twse.com.tw:detail_validation_failed",
+      "match_reason": "direct_self_report",
+      "eps": null,
+      "monthly_eps": null,
+      "monthly_eps_yoy": null,
+      "monthly_period": null,
+      "quarter_eps": null,
+      "quarter_eps_yoy": null,
+      "quarter_period": null,
+      "monthly_eps_yoy_text": null,
+      "quarter_eps_yoy_text": null,
+      "eps_parse_status": "unrecognized_layout",
+      "eps_parse_reason": "eps_label_not_found",
+      "_eps_parse_revision": "2026-12-21-attention-v5",
+      "_eps_parse_fingerprint": "681f0662bce68eaf8c868cbdd329881dc36f61aa9772dd58d15d1d44e61d7693"
     },
     {
       "ticker": "2062",

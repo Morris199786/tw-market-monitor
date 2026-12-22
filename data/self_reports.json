@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22T19:36+08:00",
+  "updated_at": "2026-12-22T20:07+08:00",
   "monitor_start_date": "2026-09-26",
   "filter_version": "2026-12-21-v44-attention-reconciliation",
   "source_mode": "MOPS daily and rolling backscan + TWSE/TPEx announcement feeds + company rescue; attention disclosures only",
@@ -10,13 +10,13 @@
         "2026-12-21"
       ],
       "retry_dates": [],
-      "provisional": null
+      "provisional": "2026-12-22"
     },
     "attention_pending": [],
     "attention_pending_count": 0,
-    "candidate_count": 573,
+    "candidate_count": 574,
     "parsed_count": 271,
-    "parse_failed_count": 258,
+    "parse_failed_count": 259,
     "parse_failed": [
       {
         "ticker": "2017",
@@ -2203,6 +2203,20 @@
         "quarter_eps": null
       },
       {
+        "ticker": "6231",
+        "name": "系微",
+        "publish_date": "2026-10-29",
+        "publish_time": "22:33:36",
+        "subject": "6231 系微 115/10/29 22:33:36 公告本公司115年第三季自結損益",
+        "source": "mops_ajax",
+        "match_reason": "direct_self_report",
+        "source_error": "https://mopsov.twse.com.tw:detail_validation_failed;https://mops.twse.com.tw:detail_validation_failed",
+        "eps_parse_status": "unrecognized_layout",
+        "eps_parse_reason": "eps_label_not_found",
+        "monthly_eps": null,
+        "quarter_eps": null
+      },
+      {
         "ticker": "2062",
         "name": "橋椿",
         "publish_date": "2026-10-29",
@@ -3635,8 +3649,8 @@
   "source_status": {
     "mops": {
       "ok": true,
-      "rows": 15,
-      "self_reports": 6,
+      "rows": 13,
+      "self_reports": 5,
       "debug": [
         {
           "mode": "daily_broad",
@@ -3645,8 +3659,8 @@
           "payload": 1,
           "keyword": "",
           "ticker": "",
-          "rows": 276,
-          "dated_rows": 272,
+          "rows": 284,
+          "dated_rows": 280,
           "hits": 2
         },
         {
@@ -3684,13 +3698,13 @@
         },
         {
           "mode": "daily_broad",
-          "date": "2026-10-28",
+          "date": "2026-10-29",
           "base": "https://mopsov.twse.com.tw",
           "payload": 1,
           "keyword": "",
           "ticker": "",
-          "rows": 276,
-          "dated_rows": 272,
+          "rows": 285,
+          "dated_rows": 281,
           "hits": 17
         },
         {
@@ -3722,11 +3736,11 @@
             "2026-12-21",
             "2026-12-20",
             "2026-12-19",
-            "2026-10-28",
+            "2026-10-29",
             "2026-11-18",
             "2026-10-19"
           ],
-          "next_date": "2026-10-29",
+          "next_date": "2026-10-30",
           "retry_dates": [
             "2026-11-18",
             "2026-10-19"
