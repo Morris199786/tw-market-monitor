@@ -198,7 +198,11 @@ function buildTwFz14(funds,breadth,futures,baseline){
     const fz=z3<=-1.5&&b5<=-8,acc=za<=-2,div=z5<=-1.5&&p5>0,cashDiv=z3<=-1&&cash3>0;
     if(fz)lastHit=i;
     const remain=Math.max(0,5-(i-lastHit)),hold=remain>0;
-    const add=fz||acc||div||cashDiv||hold?10:0;
+    // A fresh TX warning takes precedence over any existing five-session hold.
+    // Pure hold days keep the full bonus. A discounted trigger still starts the clock.
+    const fresh=fz||acc||div||cashDiv;
+    const cashBuy=f.foreign>0, breadthImproved=b5>=TW_RECOVERY_RULE.breadthRise5;
+    const add=fresh ? 10-(cashBuy?5:0)-(breadthImproved?5:0) : (hold?10:0);
     const recovery=prev===3&&z3>=1.5&&b5>=0,sub=recovery?5:0;
     const score=r.score+add-sub,trigger=score>=65?3:score>=52?2:score>=38?1:0;
     const level=prev===3&&score>=60?3:trigger;
@@ -208,7 +212,7 @@ function buildTwFz14(funds,breadth,futures,baseline){
     out.set(f.date,{...r,model:'FZ14',futuresReady:true,baseScore:r.score,baseLevel:r.level,score,trigger,level,reason:label,basis,
       prevScore1:out.get(rows[i-1]?.date)?.score??null,prevScore5:out.get(rows[i-5]?.date)?.score??null,
       components:{...r.components,futuresWarning:add,futuresRecovery:-sub},
-      futures:{net:net[i],d3:d3[i],d5:d5[i],z3,z5,accelerationZ:za,breadth5:b5,price5:p5,cash3,fz,acc,div,cashDiv,remain,recovery,add,sub}});
+      futures:{net:net[i],d3:d3[i],d5:d5[i],z3,z5,accelerationZ:za,breadth5:b5,price5:p5,cash3,fz,acc,div,cashDiv,fresh,cashBuy,breadthImproved,remain,recovery,add,sub}});
     prev=level;
   }
   return out;

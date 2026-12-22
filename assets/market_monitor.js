@@ -1049,7 +1049,7 @@ function joinTwBreadth(current,history){
   const factors = details.querySelector('[data-factors]');
   details.replaceChildren(details.querySelector('summary'), factors);
   details.querySelector('summary').textContent = 'FZ14 燈號與每日狀態｜判斷規則';
-  details.insertAdjacentHTML('beforeend', `<p><b>綜合風險評分</b>　20MA 廣度變化速度 35%、外資現貨警戒持續性 25%、20MA 廣度水準 20%、距近120日高點回撤 20%。過去10日基礎分數≥42每次加2分（最多12分）；外資先惡化且廣度5日下降≥12pp加4分；現貨5日累計 Z≤−2加3分。</p><p><b>期貨預警（+10分，上限10）</b>：大台 TX 外資未平倉淨部位＝多單−空單；任一成立即加10分：①3日變化Z≤−1.5且20MA廣度5日下降≥8pp；②5日變化減前5日變化（加速度）Z≤−2；③指數5日上漲且期貨5日變化Z≤−1.5；④外資現貨3日累計買超且期貨3日變化Z≤−1。所有 Z 使用之前60個交易日同指標、排除當日、母體標準差。</p><p><b>警戒延續與解除</b>：①觸發後加10分共5個交易日（含當日，重新觸發重計）；與其餘預警取最大值、不累加。前一日為紅燈且3日期貨變化Z≥1.5、20MA廣度5日持平或改善時扣5分。黃38／橘52／紅65分；紅燈須低於60才解除。分數不是機率，不封頂。</p><p><b>歷史適用</b>：期貨資料來源 FinMind TX，僅大台，不含小微台。2018/09/12 前及資料不足時，期貨不納入評分。</p><p><b>每日狀態</b>：廣度5日改善≥15pp／惡化≤−15pp；融資5日相對大盤≤−3pp且當日上市櫃融資餘額下降為去槓桿加速；≥3pp且當日融資增加為槓桿加速、當日融資減少為去槓桿不足。當日融資持平或資料不足不顯示融資標籤。試單機會：前15日曾紅燈、當日廣度5日改善≥15pp、近10日曾有融資5日相對指數≤−3pp；僅首次觸發顯示，後續10日觀察去重。融資單獨提示不納入FZ14分數。</p><p>歷史燈號僅供風險觀察，不保證未來表現。</p>`);
+  details.insertAdjacentHTML('beforeend', `<p><b>綜合風險評分</b>　20MA 廣度變化速度 35%、外資現貨警戒持續性 25%、20MA 廣度水準 20%、距近120日高點回撤 20%。過去10日基礎分數≥42每次加2分（最多12分）；外資先惡化且廣度5日下降≥12pp加4分；現貨5日累計 Z≤−2加3分。</p><p><b>期貨預警（0、5 或 10 分）</b>　大台 TX 外資未平倉淨部位＝多單−空單。符合以下任一條件即為異常惡化。①3日變化Z≤−1.5且20MA廣度5日下降≥8pp；②5日變化減前5日變化（加速度）Z≤−2；③指數5日上漲且期貨5日變化Z≤−1.5；④外資現貨3日累計買超且期貨3日變化Z≤−1。所有 Z 使用之前60個交易日同指標、排除當日、母體標準差。</p><p><b>異常惡化當日</b>　從 10 分起算。當日外資現貨買超減 5 分，20MA 廣度較 5 個交易日前上升至少 15 個百分點再減 5 分。兩項都符合時加 0 分。</p><p><b>警戒延續與解除</b>　條件①啟動 5 個交易日的警戒，含當日，再次觸發①時重新起算。只有延續時加 10 分，若當天也有異常惡化則只按當日條件計分。前一日為紅燈且3日期貨變化Z≥1.5、20MA廣度5日持平或改善時扣5分。黃38／橘52／紅65分；紅燈須低於60才解除。分數不是機率，不封頂。</p><p><b>歷史適用</b>：期貨資料來源 FinMind TX，僅大台，不含小微台。2018/09/12 前及資料不足時，期貨不納入評分。</p><p><b>每日狀態</b>：廣度5日改善≥15pp／惡化≤−15pp；融資5日相對大盤≤−3pp且當日上市櫃融資餘額下降為去槓桿加速；≥3pp且當日融資增加為槓桿加速、當日融資減少為去槓桿不足。當日融資持平或資料不足不顯示融資標籤。試單機會：前15日曾紅燈、當日廣度5日改善≥15pp、近10日曾有融資5日相對指數≤−3pp；僅首次觸發顯示，後續10日觀察去重。融資單獨提示不納入FZ14分數。</p><p>歷史燈號僅供風險觀察，不保證未來表現。</p>`);
   riskCard.classList.add('mm-risk-card');
   riskCard.setAttribute('aria-live', 'polite');
   const composite = document.createElement('section');
@@ -1081,7 +1081,7 @@ function joinTwBreadth(current,history){
       <div class="mm-dialog-head"><div><strong data-mm-dialog-title>當日模型分析</strong><small data-mm-dialog-subtitle></small></div><button type="button" class="mm-dialog-close" data-mm-dialog-close aria-label="關閉明細">✕</button></div>
       <div class="mm-dialog-content" data-mm-dialog-content></div>
     </dialog>
-    <p class="mm-composite-footnote">紅／黃底：警戒（期貨紅底：異常惡化；黃底：警戒延續）；綠底：當日融資去槓桿（相對大盤 ≤−2pp）；60MA 橘／藍綠：過熱／超跌。</p>
+    <p class="mm-composite-footnote">紅／黃底：警戒（期貨紅底為異常惡化，加 0、5 或 10 分，黃底為警戒延續，加 10 分）；綠底：當日融資去槓桿（相對大盤 ≤−2pp）；60MA 橘／藍綠：過熱／超跌。</p>
     <section class="mm-history" aria-label="歷史重大跌勢燈號回測">
       <div class="mm-history-heading"><div><span class="mb-eyebrow">HISTORICAL DRAWDOWNS</span><h2>歷史重大跌勢｜燈號時間軸</h2><p>各次重大跌勢的高低點、首次警戒日期、當時跌幅及燈號變化。</p></div></div>
       <div class="mm-history-filters"><label>警報分類 <select data-history-filter aria-label="歷史跌勢警報篩選"><option value="all">全部跌勢</option><option value="early">紅燈：回撤 5% 前</option><option value="mid">紅燈：回撤 5～10%</option><option value="late">紅燈：回撤 10% 後</option><option value="miss">未亮紅燈</option></select></label><span data-history-count></span></div>
@@ -1267,6 +1267,11 @@ function joinTwBreadth(current,history){
       appendMetric(fg,'期貨加速度',t.acc?'觸發':'未觸發',t.acc);
       appendMetric(fg,'價格／期貨背離',t.div?'觸發':'未觸發',t.div);
       appendMetric(fg,'現貨／期貨背離',t.cashDiv?'觸發':'未觸發',t.cashDiv);
+      if(t.fresh){
+        appendMetric(fg,'當日外資現貨買超',t.cashBuy?'−5 分':'未符合',false,t.cashBuy);
+        appendMetric(fg,'廣度五日改善 ≥ 15pp',t.breadthImproved?'−5 分':'未符合',false,t.breadthImproved);
+        appendMetric(fg,'異常惡化加分','+'+t.add+' 分',t.add>0);
+      }
       appendMetric(fg,'警戒延續（含當日）',t.remain+' 日',t.remain>0);
       appendMetric(fg,'回補確認',t.recovery?'觸發':'未觸發',false,t.recovery);
     }
@@ -1430,7 +1435,7 @@ function joinTwBreadth(current,history){
       } else day.append(h('small','mm-day-score','資料待齊'));
       if(showFutures){
         const t=r?.futures;
-        const fresh=!!(t&&(t.fz||t.acc||t.div||t.cashDiv));
+        const fresh=!!t?.fresh;
         const daily=futuresDaily.get(d),change=daily?.change;
         const td=appendCell(tr,daily?.net,0,' 口',fresh?'mm-cbad':t?.add?'mm-cwarn':'');
         td.classList.add('mm-futures-cell');
@@ -1441,10 +1446,10 @@ function joinTwBreadth(current,history){
           line.append(h('span','mm-futures-label','日變化'),h('span','mm-futures-delta '+tone,value));
           td.append(line);
         }
-        const adjustment=t?t.add-t.sub:0;
-        if(fresh||t?.add||adjustment!==0){
+        if(fresh||t?.add||t?.sub){
           const status=fresh?'異常惡化':t.add?'警戒延續':'回補';
-          td.append(h('small','mm-futures-adjust '+(fresh?'is-alert':t.add?'is-hold':'is-up'),status+' '+(adjustment>0?'+':'')+adjustment+'分'));
+          const points=fresh||t.add?'+'+t.add+'分'+(t.sub?'，回補 −'+t.sub+'分':''):'−'+t.sub+'分';
+          td.append(h('small','mm-futures-adjust '+(fresh?'is-alert':t.add?'is-hold':'is-up'),status+' '+points));
         }else if(!t&&Number.isFinite(daily?.net))td.append(h('small','mm-futures-adjust','未納入評分'));
       }
       appendCell(tr,f.foreign,2,'',colorLight(f.foreign_light));
