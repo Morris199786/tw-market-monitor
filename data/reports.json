@@ -169989,6 +169989,203 @@
         "report_date": "2026-09-30",
         "evidence": "收盤價               182.50"
       }
+    },
+    {
+      "visualizations": [
+        {
+          "type": "kpi",
+          "title": "AT&S先進IC載板長期協議",
+          "items": [
+            {
+              "label": "雲端客戶承諾投資金額",
+              "value": "逾4",
+              "unit": "億美元"
+            },
+            {
+              "label": "約定採購期間",
+              "value": 7,
+              "unit": "年"
+            }
+          ],
+          "note": "截至2026年12月21日報告所述已簽署協議，數字為雲端客戶承諾，未揭露實際撥款金額及採購量。"
+        },
+        {
+          "type": "flow",
+          "title": "先進載板產能取得方式與協商進度",
+          "note": "依2026年12月21日報告整理，區分已簽署長約與尚未定案的供應商接洽。",
+          "nodes": [
+            {
+              "id": "hyperscaler",
+              "label": "大型超大規模雲端業者",
+              "description": "未揭露名稱，已承諾投資及長期採購。"
+            },
+            {
+              "id": "ats",
+              "label": "AT&S",
+              "description": "已簽署先進IC載板長期協議，未納入研究覆蓋。"
+            },
+            {
+              "id": "intel",
+              "label": "Intel",
+              "description": "尋求確保EMIB-T載板產能。"
+            },
+            {
+              "id": "potential_suppliers",
+              "label": "潛在新增載板供應商",
+              "description": "供應商名稱未揭露，協商尚未定案。"
+            }
+          ],
+          "links": [
+            {
+              "from": "hyperscaler",
+              "to": "ats",
+              "label": "已簽約，承諾投資逾4億美元及7年約定採購"
+            },
+            {
+              "from": "intel",
+              "to": "potential_suppliers",
+              "label": "接洽EMIB-T產能，尚未定案"
+            }
+          ]
+        }
+      ],
+      "emphasis": [
+        "高容值MLCC供應進入2027年仍將非常緊張",
+        "0402、47µF微型高容值產品",
+        "微型化會限制生產良率",
+        "確保未來ABF載板產能",
+        "客戶承諾投資逾4億美元",
+        "並在7年內採購約定數量",
+        "相關洽談尚未定案",
+        "矽電容良率仍限制整體載板良率改善"
+      ],
+      "id": "17n0bEoBde_iofRPVNPMxekMB0xq94VKV",
+      "source_file_id": "17n0bEoBde_iofRPVNPMxekMB0xq94VKV",
+      "source_name": "261221_ms_MLCC-ABF.pdf",
+      "source_url": "https://drive.google.com/file/d/17n0bEoBde_iofRPVNPMxekMB0xq94VKV/view?usp=drivesdk",
+      "group_date": "2026-12-22",
+      "received_at": "2026-12-22T09:04:37+08:00",
+      "date": "2026-12-21",
+      "broker": "Morgan Stanley",
+      "report_type": "sector",
+      "title": "Key takeaways from MLCC and ABF supply chain",
+      "action": "sector",
+      "ticker": "",
+      "name": "",
+      "rating": "In-Line",
+      "target_price_old": null,
+      "target_price_new": null,
+      "stock_views": [],
+      "recommendation_headlines": [],
+      "reference_close": null,
+      "implied_upside_pct": null,
+      "upside_basis": null,
+      "push_reason": "ASIC平台所需0402、47µF高容值MLCC受限於供應商數量及生產良率，預計至2027年仍是供應瓶頸，更多雲端業者也開始透過預付款或投資爭取ABF載板產能。",
+      "summary": [
+        "Morgan Stanley預期高容值MLCC供應進入2027年仍將非常緊張，尤其是ASIC平台使用的0402、47µF微型高容值產品。",
+        "亞洲供應鏈調查顯示，更多雲端服務供應商（CSP）願意比照晶片廠商，透過預付款或直接投資載板供應商，確保未來ABF載板產能。",
+        "AT&S近期與一家大型超大規模雲端業者簽訂先進IC載板長期協議，客戶承諾投資逾4億美元，並在7年內採購約定數量。",
+        "Intel可能正在尋求新增EMIB-T載板供應商，但相關洽談尚未定案，矽電容良率仍限制整體載板良率改善。",
+        "Morgan Stanley對大中華區科技硬體產業的觀點為In-Line（與大盤同步），本期正文未提出台灣個股推薦或目標價。"
+      ],
+      "key_points": [
+        "高階MLCC供應持續緊張，報告預期高容值產品進入2027年仍是關鍵供應瓶頸。",
+        "ASIC平台使用的微型高容值MLCC規格為0402、47µF，具備製造能力的供應商有限。",
+        "MLCC微型化會限制生產良率，並需要投入更多製造產能。",
+        "亞洲供應鏈調查顯示，更多CSP願意採取預付款或投資載板供應商的方式，提前確保未來ABF載板產能。",
+        "AT&S已與一家大型超大規模雲端業者簽署先進IC載板長約，客戶承諾投資逾4億美元，並於7年內採購約定數量，報告未揭露具體採購量。",
+        "Intel持續接觸潛在新載板供應商，以確保EMIB-T產能，相關協商尚未完成。",
+        "矽電容良率持續制約整體載板良率提升，報告未提供具體良率數據。"
+      ],
+      "beneficiaries": [],
+      "risks": [
+        "微型高容值MLCC供應商有限，加上小型化限制生產良率並增加產能需求，可能使ASIC平台相關零組件供應瓶頸延續至2027年。",
+        "Intel與潛在EMIB-T載板供應商的洽談尚未定案，新增供應來源及產能仍具不確定性。",
+        "矽電容良率持續限制整體載板良率改善。"
+      ],
+      "forecast_changes": [],
+      "detail": "ASIC平台微型高容值MLCC供應受限\nMorgan Stanley預期，進入2027年，高容值積層陶瓷電容（MLCC）仍將是關鍵供應瓶頸，其中以ASIC平台使用的0402、47µF產品最為突出。這類零組件僅有少數供應商具備製造能力，且微型化會限制生產良率，需要投入更多製造產能，因此高階產品供應持續緊張。\n\nCSP透過資金投入與長約確保ABF載板產能\n亞洲供應鏈調查顯示，繼晶片廠商之後，更多CSP願意向載板供應商支付預付款或直接投資，以確保未來產能。AT&S近期與一家大型超大規模雲端業者簽訂先進IC載板長期協議，客戶承諾投資逾4億美元，並於7年內採購約定數量。該案例顯示雲端客戶已透過投資及長期採購承諾爭取供應保障，報告未揭露客戶名稱及具體採購量，AT&S亦未納入Morgan Stanley研究覆蓋。\n\nIntel尋求EMIB-T供應來源與良率改善限制\n亞洲供應鏈調查指出，Intel持續與潛在新載板供應商接洽，希望確保EMIB-T產能，但協商尚未定案，無法確認新增供應商或訂單歸屬。製造端方面，矽電容良率仍限制整體載板良率改善，顯示供應來源拓展與製程良率均存在尚待解決的問題。",
+      "research_sections": [
+        {
+          "heading": "ASIC平台微型高容值MLCC供應受限",
+          "paragraphs": [
+            "Morgan Stanley預期，進入2027年，高容值積層陶瓷電容（MLCC）仍將是關鍵供應瓶頸，尤其是ASIC平台所需的0402、47µF微型高容值產品。",
+            "具備這類產品製造能力的供應商有限，而微型化又會限制生產良率，並需要投入更多製造產能，使高階MLCC供應持續緊張。"
+          ]
+        },
+        {
+          "heading": "CSP透過預付款與投資確保ABF載板產能",
+          "paragraphs": [
+            "亞洲供應鏈調查顯示，更多雲端服務供應商開始比照晶片廠商，願意向載板供應商支付預付款或直接投資，以確保未來ABF載板產能。",
+            "AT&S近期與一家大型超大規模雲端業者簽訂先進IC載板長期協議，客戶承諾投資逾4億美元，並在7年內採購約定數量。報告未揭露客戶名稱及具體採購量，AT&S亦未納入Morgan Stanley研究覆蓋。"
+          ]
+        },
+        {
+          "heading": "Intel拓展EMIB-T供應來源仍待定案",
+          "paragraphs": [
+            "供應鏈調查顯示，Intel持續接觸潛在新載板供應商，以確保EMIB-T產能，但相關協商尚未完成，目前無法確認新增供應商或訂單歸屬。",
+            "製造端仍面臨矽電容良率限制，整體載板良率的改善因此受到制約。"
+          ]
+        }
+      ],
+      "industry_sections": [
+        {
+          "heading": "微型高容值MLCC可能成為2027年ASIC供應瓶頸",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Morgan Stanley預期高階MLCC供應緊張將延續至2027年，主要瓶頸集中於ASIC平台使用的0402、47µF微型高容值產品。"
+            },
+            {
+              "type": "paragraph",
+              "text": "供應限制來自製造能力與生產良率兩方面。僅有少數供應商能夠製造此類產品，而縮小元件尺寸又會限制良率，使生產所需的製造產能增加。"
+            }
+          ]
+        },
+        {
+          "heading": "雲端業者加入ABF載板產能爭取行列",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "亞洲供應鏈調查顯示，更多CSP願意採取與晶片廠商相似的方式，透過預付款或直接投資載板供應商，確保未來ABF載板產能。"
+            },
+            {
+              "type": "paragraph",
+              "text": "AT&S近期簽訂的先進IC載板長約提供了實際案例。一家大型超大規模雲端業者承諾投資逾4億美元，並在7年內採購約定數量。報告未揭露客戶身分、具體採購量或投資撥付時程，亦未將AT&S納入研究覆蓋。"
+            }
+          ]
+        },
+        {
+          "heading": "Intel新增EMIB-T供應商尚未確定，矽電容良率仍是限制",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Intel可能透過增加載板供應來源確保EMIB-T產能。亞洲供應鏈調查顯示，Intel仍在與潛在新供應商接洽，相關協商尚未定案，因此尚無法確認供應商名單及訂單分配。"
+            },
+            {
+              "type": "paragraph",
+              "text": "供應鏈調查同時指出，矽電容良率持續限制整體載板良率提升。即使供應來源拓展有所進展，製程良率仍是報告指出的供應限制。"
+            }
+          ]
+        },
+        {
+          "heading": "大中華區科技硬體產業觀點",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Morgan Stanley對大中華區科技硬體產業給予In-Line觀點，預期未來12至18個月產業表現與相關大盤基準同步。本期正文未提出台灣個股推薦、評等調整、目標價或財測修正。"
+            }
+          ]
+        }
+      ],
+      "ai_layout_version": "ai-directed-v2",
+      "ai_model": "gpt-5.6-luna",
+      "ai_processed_at": "2026-12-22T09:52+08:00",
+      "quarterly_eps": [],
+      "financial_forecasts": [],
+      "validation_status": "verified",
+      "audit_version": "codex-structural-v1",
+      "source_text_hash": "cc7767416c4b9da45b67a3ca1d44dd49908b0c69d5b58bc4d4551ac6d5ba9c21"
     }
   ],
   "_help": "由 Google Drive 券商報告自動整理。group_date 使用 Drive 收到日期做網站分組；date 保留報告本身日期。公司身分與目標價經來源驗證，僅 Telegram 推播；每個 Drive File ID 僅嘗試一次 AI 分析；Telegram 在發送前持久化一次性 claim，失敗不自動重送。",
