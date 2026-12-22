@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22T15:05+08:00",
+  "updated_at": "2026-12-22T15:35+08:00",
   "monitor_start_date": "2026-09-26",
   "filter_version": "2026-12-21-v44-attention-reconciliation",
   "source_mode": "MOPS daily and rolling backscan + TWSE/TPEx announcement feeds + company rescue; attention disclosures only",
@@ -3635,7 +3635,7 @@
   "source_status": {
     "mops": {
       "ok": true,
-      "rows": 8,
+      "rows": 10,
       "self_reports": 4,
       "debug": [
         {
@@ -3645,8 +3645,8 @@
           "payload": 1,
           "keyword": "",
           "ticker": "",
-          "rows": 53,
-          "dated_rows": 52,
+          "rows": 77,
+          "dated_rows": 76,
           "hits": 2
         },
         {
@@ -3662,6 +3662,17 @@
         },
         {
           "mode": "daily_broad",
+          "date": "2026-10-19",
+          "base": "https://mopsov.twse.com.tw",
+          "payload": 1,
+          "keyword": "",
+          "ticker": "",
+          "rows": 144,
+          "dated_rows": 143,
+          "hits": 11
+        },
+        {
+          "mode": "daily_broad",
           "date": "2026-12-21",
           "base": "https://mopsov.twse.com.tw",
           "payload": 1,
@@ -3673,14 +3684,14 @@
         },
         {
           "mode": "daily_broad",
-          "date": "2026-10-19",
+          "date": "2026-10-20",
           "base": "https://mopsov.twse.com.tw",
           "payload": 1,
           "keyword": "",
           "ticker": "",
-          "rows": 144,
-          "dated_rows": 143,
-          "hits": 11
+          "rows": 170,
+          "dated_rows": 166,
+          "hits": 6
         },
         {
           "mode": "daily_broad",
@@ -3711,12 +3722,14 @@
             "2026-12-21",
             "2026-12-20",
             "2026-12-19",
-            "2026-10-19",
-            "2026-11-18"
+            "2026-10-20",
+            "2026-11-18",
+            "2026-10-19"
           ],
-          "next_date": "2026-10-20",
+          "next_date": "2026-10-21",
           "retry_dates": [
-            "2026-11-18"
+            "2026-11-18",
+            "2026-10-19"
           ],
           "unverified_dates": [],
           "incomplete_details": [
