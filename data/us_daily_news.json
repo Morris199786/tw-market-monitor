@@ -1,6 +1,314 @@
 {
   "reports": [
     {
+      "date": "2026-12-22",
+      "session": "post",
+      "updated_at": "2026-12-22T00:09:29Z",
+      "events": [
+        {
+          "dedup_key": "2026-12-21-house-chip-export-331-0",
+          "tickers": [
+            "NVDA",
+            "AMD",
+            "AMAT",
+            "LRCX",
+            "KLAC",
+            "ASML"
+          ],
+          "companies": [
+            {
+              "ticker": "NVDA",
+              "name": "輝達",
+              "role": "hurt",
+              "note": "Blackwell列限制級、H200列管制級"
+            },
+            {
+              "ticker": "AMD",
+              "name": "超微",
+              "role": "hurt",
+              "note": "高階AI晶片對中出口同受限"
+            },
+            {
+              "ticker": "AMAT",
+              "name": "應用材料",
+              "role": "hurt",
+              "note": "MATCH法案限制設備流向對手國"
+            },
+            {
+              "ticker": "LRCX",
+              "name": "科林研發",
+              "role": "hurt",
+              "note": "MATCH法案限制設備流向對手國"
+            },
+            {
+              "ticker": "KLAC",
+              "name": "科磊",
+              "role": "hurt",
+              "note": "MATCH法案限制設備流向對手國"
+            },
+            {
+              "ticker": "ASML",
+              "name": "艾司摩爾",
+              "role": "related",
+              "note": "非美設備商被要求比照限制"
+            }
+          ],
+          "sector": "AI 運算／半導體設備",
+          "kind": "監管／出口管制",
+          "impact": "風險",
+          "title": "更新：眾議院以331比0通過晶片出口管制法案、送交川普簽署；Blackwell列「限制級」、H200列「管制級」，設備股 科磊 KLAC、應用材料 AMAT、科林研發 LRCX 同日跌逾3%",
+          "analysis": "事件與發布日期：美國眾議院在美東12/21（週一）以「暫停議事規則」程序、331票對0票通過《出口管制現代化法案》（Export Controls Modernization Act），參議院已於12/20無異議通過，法案送交川普總統簽署（ABC News、CASRAI整理CBS與Yahoo Finance報導）。12/21盤前本站已收錄參院通過與眾院待表決，本篇為表決結果的更新。重要新增事實：一、法案依國會訂定的效能指標把晶片分兩級：「限制級」（Restricted）包含輝達 NVDA 的先進Blackwell晶片，「管制級」（Covered）包含較舊的H200（ABC News）；二、法案整合三項原本分開的提案：Chip Security Act（出口晶片須有位置驗證或防轉運偵測）、AI Overwatch Act（國會對可賣給中國的晶片有更多話語權）、MATCH Act（要求盟國限制對中國出售AI晶片製造設備，否則外國公司可能被納入美國出口管制）。白宮未直接表態，報導稱預期總統會簽署。管理層說法：本場未讀到輝達、超微或設備廠對表決結果的回應；眾院外委會主席Mast稱這是「國會史上最全面的出口管制方案」。數據（富途，12/21正常時段）：科磊 KLAC -3.8%、應用材料 AMAT -3.2%、科林研發 LRCX -3.1%、艾司摩爾 ASML -1.8%、超微 AMD -1.5%、輝達 NVDA +0.2%，半導體ETF SOXX -0.8%，那斯達克指數 +0.5%；設備股弱於大盤約4個百分點，但當天沒有找到直接把跌勢歸因於法案的報導，因果未證實。基本面影響（推論）：簽署後，AI晶片對中國的出口限制由行政規則升為法律，政府日後放寬的彈性變小；H200列入「管制級」代表較舊產品對中銷售也受法律框架約束，對輝達、超微中國營收的影響取決於兩級的實際許可規則。設備方面，MATCH法案把壓力延伸到盟國，美系設備廠（應用材料、科林研發、科磊）與非美設備商（艾司摩爾）在中國的銷售範圍都可能再縮小。供應鏈影響：位置驗證若要內建在晶片或系統，可能增加設計與出貨合規成本；商務部長Lutnick先前已表示正準備類似GPS的追蹤要求。風險與未確認事項：法案全文本場未讀到，兩級晶片的效能門檻、設備範圍、生效日期與罰則未確認；總統尚未簽署；依ABC News與CASRAI整理。",
+          "sources": [
+            {
+              "title": "ABC News｜眾議院一致通過晶片出口管制方案",
+              "url": "https://abcnews.com/Politics/house-vote-senate-passed-chip-export-control-package/story?id=139093252"
+            },
+            {
+              "title": "CASRAI｜眾議院331比0通過AI晶片出口管制（整理CBS、Yahoo）",
+              "url": "https://casrai.org/news/house-passes-ai-chip-export-controls-after-nvidia-hearings"
+            }
+          ],
+          "charts": [
+            {
+              "type": "bar",
+              "orientation": "horizontal",
+              "title": "12/21正常時段漲跌幅：AI晶片與設備股（富途）",
+              "unit": "%",
+              "points": [
+                {
+                  "label": "那斯達克指數",
+                  "value": 0.52
+                },
+                {
+                  "label": "輝達 NVDA",
+                  "value": 0.16
+                },
+                {
+                  "label": "半導體ETF SOXX",
+                  "value": -0.82
+                },
+                {
+                  "label": "超微 AMD",
+                  "value": -1.54
+                },
+                {
+                  "label": "艾司摩爾 ASML",
+                  "value": -1.8
+                },
+                {
+                  "label": "科林研發 LRCX",
+                  "value": -3.07
+                },
+                {
+                  "label": "應用材料 AMAT",
+                  "value": -3.2
+                },
+                {
+                  "label": "科磊 KLAC",
+                  "value": -3.78
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-21-amzn-vistra-beaver-valley-smr",
+          "tickers": [
+            "VST",
+            "AMZN",
+            "XE"
+          ],
+          "companies": [
+            {
+              "ticker": "VST",
+              "name": "Vistra能源",
+              "role": "benefit",
+              "note": "現有核電廠20年長約售電"
+            },
+            {
+              "ticker": "XE",
+              "name": "X-energy",
+              "role": "benefit",
+              "note": "12座Xe-100進入可行性評估"
+            },
+            {
+              "ticker": "AMZN",
+              "name": "亞馬遜",
+              "role": "related",
+              "note": "買方，鎖定約1.9GW電力"
+            }
+          ],
+          "sector": "電力／儲能／資料中心能源",
+          "kind": "重大合約",
+          "impact": "利多",
+          "title": "Vistra能源 VST 與亞馬遜 AMZN 簽Beaver Valley核電廠約1,900MW、20年購電協議；另與X-energy XE 評估在廠址加建12座Xe-100小型核反應爐、最多960MW，Vistra收漲6.5%",
+          "analysis": "事件與發布日期：Vistra能源 VST 在美東12/21發布新聞稿（同日以8-K附件申報SEC），宣布與亞馬遜 AMZN、X-energy XE 簽署商業協議。重要新增事實：一、亞馬遜另簽一份20年購電協議（PPA），買下賓州Shippingport的Beaver Valley核電廠現有發電容量，約1,900MW（Power Magazine：兩座機組合計1,872MW）；新聞稿未揭露起始日與電價。二、三方啟動可行性評估，研究在同一廠址加建12座X-energy Xe-100小型模組化反應爐（SMR），最多新增960MW併入PJM電網；Vistra與X-energy將以共同開發協議推進，亞馬遜透過與Vistra的資金協議支持開發費用。三、若可行性確認，亞馬遜將在新電廠運轉後簽長期購電協議；仍需可行性確認、Vistra與亞馬遜做最終投資決策，並走完許可程序（新聞稿未提核管會建廠許可的時程）。管理層說法：Vistra執行長Jim Burke表示「客戶帶動的發電技術需求可以讓投資更快發生」；AWS的Kerry Person稱新核能容量是以零碳電力滿足用電成長的關鍵，亞馬遜與X-energy的合作目標是2039年前在美國新增5GW以上核能。數據（富途，12/21正常時段）：Vistra能源 VST 由139.86美元漲到148.90美元、+6.5%；X-energy XE +9.3%；亞馬遜 AMZN +2.0%。基本面影響：對Vistra，20年長約把約1.9GW既有核能產出鎖定給單一大型買家，提高長期現金流的能見度（直接受惠，但價格未揭露，無法估算營收）；SMR部分目前只是可行性評估，不是確定訂單，也沒有資本支出金額，不能算進營收。對X-energy，除了與Energy Northwest在華盛頓州的Cascade專案、與AEP在印第安納州的專案（Power Magazine），又多一個潛在部署地點（推論）。對亞馬遜，屬資料中心電力的長期採購，代表電力成本支出增加，但換得穩定的零碳供電。供應鏈影響：若最終建廠，核級設備、燃料與工程服務需求會增加（推論）。風險與未確認事項：PPA電價與起始日未揭露；Power Magazine提到Vistra與Meta的20年購電協議也涵蓋Beaver Valley，兩份合約如何分配容量本場未核實；SMR從可行性評估到最終投資決策、NRC許可與完工，時程未揭露。",
+          "sources": [
+            {
+              "title": "SEC 8-K｜Vistra、亞馬遜與X-energy推進Beaver Valley核能專案",
+              "url": "https://www.sec.gov/Archives/edgar/data/0001692819/000114036126048913/ef20088225_ex99-1.htm"
+            },
+            {
+              "title": "Power Magazine｜X-energy SMR將用於亞馬遜與Vistra賓州核能專案",
+              "url": "https://www.powermag.com/x-energy-smrs-touted-for-amazon-vistra-nuclear-project-in-pennsylvania/"
+            }
+          ],
+          "charts": [
+            {
+              "type": "bar",
+              "orientation": "vertical",
+              "title": "Beaver Valley容量：已簽長約與評估中的新增容量",
+              "unit": "MW",
+              "points": [
+                {
+                  "label": "現有機組（亞馬遜20年PPA）",
+                  "value": 1872
+                },
+                {
+                  "label": "12座Xe-100（可行性評估、上限）",
+                  "value": 960
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-21-asts-carrier-jv-first-partner",
+          "tickers": [
+            "ASTS",
+            "SPCX"
+          ],
+          "companies": [
+            {
+              "ticker": "ASTS",
+              "name": "AST SpaceMobile",
+              "role": "benefit",
+              "note": "獲三大電信合資公司選為首家衛星夥伴"
+            },
+            {
+              "ticker": "SPCX",
+              "name": "SpaceX",
+              "role": "related",
+              "note": "直連手機衛星服務的競爭對手"
+            }
+          ],
+          "sector": "太空／國防／無人系統",
+          "kind": "合作／潛在訂單",
+          "impact": "利多",
+          "title": "AT&T、Verizon與T-Mobile的衛星合資公司選定AST SpaceMobile ASTS 為首家直連手機衛星夥伴，商用服務目標2027年；財務條款未揭露、正式合約尚待簽署，股價收漲16.8%",
+          "analysis": "事件與發布日期：AT&T、T-Mobile與Verizon成立、旨在消除美國收訊死角的合資公司，於美東12/21宣布選定AST SpaceMobile ASTS 為第一家「策略性衛星直連手機（D2D）夥伴」（Benzinga、Barron's）。重要新增事實：一、雙方只達成原則性共識，仍需談判並簽署正式協議，財務條款未揭露；二、合資公司是非獨家合作，三家電信既有的衛星合約繼續有效，合資公司也還在找其他衛星夥伴，Barron's稱可能包括SpaceX；三、其他電信業者可透過合資公司購買AST在美國的服務；四、AST目前在軌13顆衛星，已向未改裝手機提供接近100 Mbps的峰值速率，商用服務預計2027年開始，前提是衛星順利發射並取得監管核准；公司目標明年年中前與合資公司網路完成整合。管理層說法：合資公司臨時執行長Paul Roth表示，與AST合作是實現「連接全球用戶」願景的第一步。數據（富途，12/21正常時段）：AST SpaceMobile ASTS 由28.12美元漲到32.83美元、+16.8%，盤中一度漲逾20%；同日標普500指數 +0.7%；SpaceX SPCX -1.5%。Barron's引述市場共識：AST 2027年營收預估約5.15億美元，年初約9億美元，下修主因是發射延誤；2029年預估營收23億美元。基本面影響：對AST是商業化的重要驗證，等於拿到美國三大電信一起背書的入口，可望擴大美國市場的潛在用戶（直接受惠，但屬合作意向，不是確定營收）。營收要等正式合約、衛星發射進度與監管核准，2027年才開始商用。SpaceX同時在發展手機直連衛星並收購頻譜，合資公司非獨家，競爭格局仍未定（連帶觀察）。供應鏈影響：AST需要更多發射與衛星製造，先前發射供應商Blue Origin延誤，AST已提出自有火箭計畫（Barron's）。風險與未確認事項：正式合約條款、分潤或預付款未揭露；衛星發射時程與FCC等監管核准未確定；分析師平均目標價由5月約88美元降到約58美元，看多比例約35%（Barron's）。",
+          "sources": [
+            {
+              "title": "Barron's（富途轉載）｜AST SpaceMobile加入電信業者對抗SpaceX的陣營",
+              "url": "https://news.futunn.com/post/1007947315"
+            },
+            {
+              "title": "Benzinga｜AST SpaceMobile週一大漲原因",
+              "url": "https://www.benzinga.com/trading-ideas/movers/26/12/64341602/ast-spacemobile-stock-soars-monday-heres-why"
+            }
+          ],
+          "charts": [
+            {
+              "type": "bar",
+              "orientation": "vertical",
+              "title": "AST SpaceMobile 2027年營收市場共識（Barron's）",
+              "unit": "億美元",
+              "points": [
+                {
+                  "label": "2026年初共識",
+                  "value": 9.0
+                },
+                {
+                  "label": "目前共識",
+                  "value": 5.15
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-21-nbis-cantor-downgrade-capacity",
+          "tickers": [
+            "NBIS",
+            "BE",
+            "MSFT",
+            "META"
+          ],
+          "companies": [
+            {
+              "ticker": "NBIS",
+              "name": "Nebius",
+              "role": "hurt",
+              "note": "產能延誤、Q4營收恐低於指引"
+            },
+            {
+              "ticker": "BE",
+              "name": "Bloom Energy",
+              "role": "related",
+              "note": "Vineland燃料電池部署被迫調整"
+            },
+            {
+              "ticker": "MSFT",
+              "name": "微軟",
+              "role": "related",
+              "note": "Nebius大客戶，延遲條款未揭露"
+            },
+            {
+              "ticker": "META",
+              "name": "Meta",
+              "role": "related",
+              "note": "Nebius大客戶，延遲條款未揭露"
+            }
+          ],
+          "sector": "NeoCloud／AI 算力",
+          "kind": "券商評等",
+          "impact": "風險",
+          "title": "Cantor把Nebius NBIS 降為中立、目標價182→125美元：2026年底並網容量估約560MW、低於原先800–1,000MW，第四季營收恐低於指引下緣；Nebius收跌6.4%",
+          "analysis": "事件與發布日期：Cantor Fitzgerald分析師Brett Knoblauch在美東12/21把Nebius NBIS 評等由「加碼」降為「中立」，目標價由182美元降到125美元（Benzinga、MT Newswires經富途轉載，報告原文本場未讀到）。重要新增事實（分析師說法）：一、產能：預估2026年底並網容量約560MW，低於先前預期的800至1,000MW；延誤主要在賓州Vineland，以及代管設備的第三方共置機房；在Vineland，營運商DataOne提前撤掉臨時電源，迫使Nebius調整Bloom Energy BE 燃料電池的部署（報導用詞為scale，未說明增減），共置（colocation）交付也延到2027上半年。二、營收：第四季營收預估下修約15%、可能低於指引區間下緣、比原指引少20%以上，2027年營收預估下修約7%（集中上半年），認為公司2027年120億至130億美元營收目標有風險。三、獲利品質：第三季營收9.808億美元中約3.25億美元是一次性輕資產費用，扣除後約6.56億美元，季增約12%，遠低於帳面68%。四、資金：2026年資本支出指引已由200億至250億美元上調到約270億美元，第三季就支出73億美元；估2027年需約225億美元資金，計畫中的150億美元資產擔保債目前只完成7.75億美元。五、賓州專案首批260MW原訂2027年10月投產，但電網文件顯示對應輸電工程要到2028年5月，分析師基本情境假設2028年年中才有收入。管理層說法：管理層表示沒有任何專案取消，密蘇里、芬蘭與阿拉巴馬的自建專案按時或超前，尚未承認賓州延期。數據（富途，12/21正常時段）：Nebius NBIS 由106.17美元跌到99.37美元、-6.4%，同族群CoreWeave CRWV -1.2%，弱約5個百分點；Bloom Energy BE -1.0%。基本面影響：Cantor認為問題不在需求，而在產能交付與融資；每延遲一個月，簽約時已定價合約的報酬率就下降。若延遲觸發客戶預付款相關義務，可能影響現金流，但Nebius未揭露與微軟 MSFT、Meta META 合約中的退款、違約金或退出條款（推論與未確認）。供應鏈影響：Vineland臨時電源提前撤除後，Bloom Energy燃料電池在該案的部署被迫調整，對其出貨的影響方向與金額未揭露（相關，未確認）；第三方共置與外部電力開發商的交付能力成為NeoCloud擴產瓶頸。風險與未確認事項：以上數字多為分析師估計，非公司指引；分析師表示若2月年化營收突破70億美元、大規模完成資產擔保融資並說明賓州時程，看法會轉正。",
+          "sources": [
+            {
+              "title": "Benzinga｜Nebius股價大跌：發生了什麼",
+              "url": "https://www.benzinga.com/trading-ideas/movers/26/12/64349125/nebius-stock-tumbles-whats-going-on"
+            },
+            {
+              "title": "Benzinga｜分析師不再看好Nebius、點出2027年產能疑慮",
+              "url": "https://www.benzinga.com/analyst-stock-ratings/downgrades/26/12/64348690/nebius-analyst-is-no-longer-bullish-cites-capacity-concerns-through-2027"
+            },
+            {
+              "title": "MT Newswires（富途轉載）｜Cantor降評後Nebius股價下跌",
+              "url": "https://news.futunn.com/post/1007954205"
+            }
+          ],
+          "charts": [
+            {
+              "type": "bar",
+              "orientation": "vertical",
+              "title": "Nebius 2026年底並網容量：先前預期與Cantor預估",
+              "unit": "MW",
+              "points": [
+                {
+                  "label": "先前預期下緣",
+                  "value": 800
+                },
+                {
+                  "label": "先前預期上緣",
+                  "value": 1000
+                },
+                {
+                  "label": "Cantor預估",
+                  "value": 560
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "coverage": {
+        "verified_events": 4,
+        "limitations": "今天台灣日期10篇上限，本場是今天第一場，寫4篇，剩6篇。美東12/21無FOMC會議，BLS、BEA無主要數據；本場未收錄經濟數據。收盤後未見股票池成分公布財報或重大申報，盤後無股票池成分漲跌達3%。富途自選股正常時段異動、未單獨成篇：T1 Energy TE -15.4%（非正式股票池，12/17已增資，本日原因未核實）；Applied Digital APLD -7.3%、Astera Labs ALAB -6.7%、Eos能源 EOSE -6.1%、Galaxy Digital GLXY -4.3%、POET POET -4.9% 原因未核實；Planet Labs PL +6.9%、Unusual Machines UMAC +5.6%、Kratos KTOS +3.9% 原因未核實；Cloudflare NET +6.2%，未找到新事實，不另成篇。Anthropic ANT 12/21納入那指100當天跌約4%，屬既有公告與行情，不另成篇。博通替OpenAI晶片安排融資的報導為10月舊聞；瑞銀看好Bloom Energy的報導為10月舊聞，均不收錄。出口管制法案全文本場未讀到；Cantor對Nebius的報告原文未讀，依Benzinga整理。本場未逐檔查核108檔IR頁面。"
+      }
+    },
+    {
       "date": "2026-12-21",
       "session": "pre",
       "updated_at": "2026-12-21T13:50:51Z",
@@ -6664,6 +6972,10 @@
     "2026-12-20-senate-chip-export-bills",
     "2026-12-18-googl-gemini-helium",
     "2026-12-18-bernstein-cloud-capex-925b",
-    "2026-12-18-jupiter-pipeline-may-2027"
+    "2026-12-18-jupiter-pipeline-may-2027",
+    "2026-12-21-house-chip-export-331-0",
+    "2026-12-21-amzn-vistra-beaver-valley-smr",
+    "2026-12-21-asts-carrier-jv-first-partner",
+    "2026-12-21-nbis-cantor-downgrade-capacity"
   ]
 }
