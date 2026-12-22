@@ -4,6 +4,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import worker from './worker.mjs';
+import {settlePending} from './settlement.mjs';
 import {initial} from './ledger.mjs';
 import {flexMessage} from './flex.mjs';
 import {message} from './push.mjs';
@@ -48,10 +49,10 @@ function scenario(t,mode){
     if(url==='https://api.line.me/oauth2/v2.1/verify')
       return Response.json({iss:'https://access.line.me',aud:'mock',sub:'owner',exp:Date.now()/1000+7200});
     if(new URL(url).hostname!=='mis.twse.com.tw'){unexpected.push(url);throw Error('Unexpected request')}
-    return Response.json({msgArray:top.map(c=>({c,ex:'tse',d:'20261221',t:'13:20:00',z:price(c),u:upper(c),v:1000,h:price(c),l:98}))});
+    return Response.json({msgArray:[...top,...holdings].map(c=>({c,y:100,ex:'tse',d:day.replaceAll('-',''),t:'13:20:00',z:price(c),u:upper(c),v:1000,h:price(c),l:98}))});
   });
   t.after(()=>assert.deepEqual(unexpected,[]));
-  return async function run({readWidget=true,purchase=null,qualifies=false}={}){
+  return async function run({readWidget=true,purchase=null,qualifies=false,afterSale}={}){
     t.mock.timers.setTime(stamp('10:00:00'));
     const sql=new DatabaseSync(':memory:');
     t.after(()=>sql.close());
@@ -71,19 +72,20 @@ function scenario(t,mode){
     const snap={as_of_date:day,updated_at:day+'T13:19:50+08:00',model:mode==='cash'?'F-H2.5':'VC-P2',
       price_mode:'intraday_preview',status:'ok',next_trading_day:next,covered:340,universe:344,top5};
     sql.prepare('INSERT INTO rank_1320_files(session,mode,payload) VALUES(?,?,?)').run(day,mode,JSON.stringify(snap));
-    async function api(path,body,headers={}){
+    async function api(path,body,headers={},expected=200){
       const req=new Request('https://example.test/api/'+path,{
         headers:{authorization:'Bearer '+(path.startsWith('widget')?token:'mock-login'),...headers},
         ...(body?{method:'POST',body:JSON.stringify(body)}:{})
       });
       const res=await worker.fetch(req,env);
       const data=await res.json();
-      assert.equal(res.status,200,path+' '+(data.error||''));
+      assert.equal(res.status,expected,path+' '+(data.error||''));
       return data;
     }
     assert.ok((await api('accounts/a/plan')).locked);
     let {revision}=await api('accounts/a/fill',{requestId:'sale',revision:0,
       fill:{session:day,side:'sell',ticker:'2330',shares:5000,price:100,source:'manual_sell'}});
+    if(afterSale)return afterSale({api,stamp,sql,env,revision});
     if(readWidget){
       // Even a temporary reservation or an insert followed by a rollback must fail.
       sql.exec('PRAGMA query_only=ON');
@@ -168,6 +170,75 @@ function scenario(t,mode){
 }
 
 for(const mode of ['cash','margin']){
+  test(mode+' intraday confirmation preserves tail eligibility, corrected sales and a single real close',async t=>{
+    await scenario(t,mode)({afterSale:async({api,stamp,sql,env,revision})=>{
+      const setTime=time=>t.mock.timers.setTime(stamp(time));
+      const confirm=async(requestId,revision)=>{
+        const r=await api('accounts/a/reconcile',{requestId,revision,session:day,confirmed:true,terms:[]});
+        assert.equal(r.settlement,'waiting');
+        assert.deepEqual(r.state.pending_close,{session:day,terms:[],confirmed:true});
+        assert.equal(r.state.last_close,previous);
+        return r;
+      };
+      const widget=()=>api('widget/plan',null,{'X-M7-Tail':'1','X-M7-Plan':'1'});
+      const picks=async()=>{
+        const p=await widget();
+        assert.equal(p.session,day);
+        assert.equal(p.tail?.status,'ready');
+        assert.equal(p.tail.missing,0);
+        return p.tail.rows.filter(r=>r.shares).map(r=>[r.ticker,r.shares]);
+      };
+      setTime('12:29:00');
+      const first=await confirm('first',revision);
+      // Retrying the same request is safe. A new one cannot overwrite terms.
+      const retry=await api('accounts/a/reconcile',{requestId:'first',revision,session:day,confirmed:true,terms:[]});
+      assert.equal(retry.revision,first.revision);
+      await api('accounts/a/reconcile',{requestId:'second',revision:first.revision,session:day,confirmed:true,terms:[{}]},{},409);
+      const fill={session:day,side:'sell',source:'manual_sell',ticker:'2330',price:90,shares:2000};
+      await api('accounts/a/edit',{requestId:'premature',targetId:'sale',revision:first.revision,session:day,fill},{},409);
+      setTime('13:19:59');
+      assert.equal((await widget()).tail,undefined);
+      setTime('13:20:01');
+      sql.exec('PRAGMA query_only=ON');
+      assert.deepEqual(await picks(),[['8272',mode==='cash'?4300:4000]]);
+      sql.exec('PRAGMA query_only=OFF');
+      const reopened=await api('accounts/a/cancelclose',{requestId:'open',revision:first.revision,session:day});
+      assert.equal(reopened.state.pending_close,undefined);
+      assert.deepEqual(reopened.state.editDay,first.state.editDay);
+      assert.equal(reopened.state.editDay.events[0].id,'sale');
+      assert.equal(reopened.state.positions.some(p=>p.ticker==='2330'),false);
+
+      // Correct the full exit to a partial fill. A later fill clears the position again.
+      const partial=await api('accounts/a/edit',{requestId:'edit',targetId:'sale',revision:reopened.revision,session:day,fill});
+      assert.equal(partial.state.positions.find(p=>p.ticker==='2330').shares,3000);
+      assert.equal((await widget()).tail,undefined);
+      const final=await api('accounts/a/fill',{requestId:'rest',revision:partial.revision,fill:{...fill,shares:3000}});
+      const again=await confirm('second',final.revision);
+      assert.equal(again.state.editDay.events.length,2);
+      assert.deepEqual(await picks(),[['8272',mode==='cash'?3800:3000]]);
+      setTime('13:25:00');
+      assert.equal((await widget()).tail,undefined);
+
+      // Even if evidence is present early, confirmation must not advance the ledger.
+      const quotes=Object.fromEntries(holdings.map(k=>[k,{session:day,close:100,previousClose:100,reference:100,corporateAction:false}]));
+      sql.prepare('INSERT INTO close_evidence(session,payload) VALUES(?,?)')
+        .run(day,JSON.stringify({session:day,previousSession:previous,quotes,taiex:40000,previousTaiex:39500}));
+      const booked=()=>sql.prepare("SELECT COUNT(*) n FROM ledger WHERE json_extract(payload,'$.phase')='settled'").get().n;
+      setTime('13:29:59');
+      assert.equal((await settlePending(env)).waiting,1);
+      assert.equal((await api('accounts/a/performance?closePreview=1')).preview,false);
+      assert.equal(booked(),0);
+      setTime('14:00:00');
+      assert.equal((await settlePending(env)).settled,1);
+      assert.equal((await settlePending(env)).settled,0);
+      assert.equal(booked(),1);
+      const {state}=await api('accounts/a');
+      assert.equal(state.last_close,day);
+      assert.equal(state.pending_close,undefined);
+      assert.equal(state.performance.curve.length,1);
+    }});
+  });
+
   test(mode+' tail reads after a sale leave settlement and the entire next-day plan unchanged',async t=>{
     const run=scenario(t,mode);
     const control=await run({readWidget:false});
