@@ -91,10 +91,14 @@ function noTradeMessage(p,positions){
  return actual.some(h=>holds.some(o=>o.ticker===h.ticker))?'原持股續抱':'持股暫停交易';
 }
 
-export function widgetSummary(p,mode,clock,positions){
+export function widgetSummary(p,mode,clock,positions,tail=null){
  const progress=p.progress||[];
  const orders=progress.filter(o=>o.remaining>0&&!o.budget_exhausted).map(o=>order(o,mode));
- const review=orders.length>0&&orders.every(o=>!o.shares);
+ // Installed plan-aware clients hide the entire tail in review mode. Use
+ // their mixed layout to keep the zero-share ETF as a budget note only.
+ const hasTail=tail?.status==='ready'&&tail.session===p.execution_session&&
+  (tail.exits?.length||tail.rows?.some(r=>r.shares>0));
+ const review=orders.length>0&&orders.every(o=>!o.shares)&&!hasTail;
  let status=p.waitingSignal?'waiting':p.referenceOnly?'reference':review?'review':orders.length?'ready':progress.length?'done':'empty';
  const message=status==='empty'?noTradeMessage(p,positions):null;
  if(status==='empty'&&!message)status='reference';

@@ -284,6 +284,115 @@ def check_close_preview(page, accounts, api, mode, navigate, inspect):
     expect(selector).to_be_enabled()
 
 
+def check_intraday_report(page, accounts, api, mode, navigate, inspect):
+    """Confirm during the session, keep earlier fills, add a fill and confirm again."""
+    find = page.locator
+    index = next(i for i, a in enumerate(accounts) if a['id'] == mode)
+    original = accounts[index]
+    state = dict(original['state'])
+    account = accounts[index] = dict(original, state=state)
+    base = f'/api/accounts/{mode}/'
+    original_ledger = api[base + 'ledger']
+    ledger = api[base + 'ledger'] = list(original_ledger) if mode == 'margin' else []
+    posts = []
+
+    def submit(route):
+        req = route.request
+        action = req.url.split('/')[-1]
+        if req.method != 'POST' or action not in ('reconcile', 'cancelclose', 'fill', 'reopenclose'):
+            return route.fallback()
+        body = req.post_data_json
+        assert body['revision'] == account['revision'] and body['requestId']
+        assert body.get('fill', body)['session'] == TODAY
+        account['revision'] += 1
+        posts.append(action)
+        if action == 'reconcile':
+            assert body['confirmed'] and not state.get('pending_close')
+            state['pending_close'] = dict(session=TODAY, confirmed=True, terms=[])
+            return route.fulfill(json=dict(account, settlement='waiting'))
+        if action == 'cancelclose':
+            del state['pending_close']
+        elif action == 'reopenclose':
+            assert body['confirmed'] and state['last_close'] == TODAY
+            state['last_close'] = LAST
+        else:
+            fill = body['fill']
+            assert not state.get('pending_close') and fill['ticker'] == '2317' and fill['shares'] == 1000
+            ledger.append(dict(id=body['requestId'], revision=account['revision'], kind='buy', payload=fill))
+        route.fulfill(json=account)
+
+    def accept(button):
+        page.once('dialog', lambda dialog: dialog.accept())
+        find(button).click()
+        expect(find('#accounts')).to_be_enabled()
+
+    page.route(ORIGIN + base + '*', submit)
+    page.clock.set_fixed_time(TODAY + 'T01:00:00Z')
+    navigate('fill')
+    find('#refresh').click()
+    expect(find('#accounts')).to_be_enabled()
+    expect(find('#reportcloseblock')).to_contain_text('09:00')
+    expect(find('#reconcileclose')).to_have_text('完成 12/16 結算')
+    accept('#reconcileclose')
+    expect(find('#reportstate')).to_have_text('已確認，待結算')
+    expect(find('#reportentryblock')).to_be_hidden()
+    expect(find('#reportcloseblock')).to_be_hidden()
+    expect(find('#pendingreport')).to_contain_text('收盤資料到齊後自動結算')
+    expect(page.get_by_role('button', name='重新開放修改')).to_have_count(1)
+    expect(find('#sessionfills')).to_contain_text('2454' if ledger else '當日無成交')
+    inspect('confirmed')
+    accept('#cancelclose')
+    expect(find('#reportstate')).to_have_text('待確認')
+    expect(find('#sessionfills')).to_contain_text('2454' if ledger else '尚未登錄成交')
+    find('#fillchoice').select_option('1')
+    find('#fillquantity').fill('1000' if mode == 'cash' else '1')
+    find('#fillform [name=price]').fill('199')
+    accept('#fillsubmit')
+    expect(find('#sessionfills')).to_contain_text('2317')
+    accept('#reconcileclose')
+    expect(find('#reportstate')).to_have_text('已確認，待結算')
+    expect(find('#sessionfills .session-fill-row')).to_have_count(len(original_ledger) + 1 if mode == 'margin' else 1)
+    # Once posted the established reopen operation is still used within the reporting window.
+    del state['pending_close']
+    state['last_close'] = TODAY
+    account['revision'] += 1
+    find('#refresh').click()
+    expect(find('#reportstate')).to_have_text('已結算')
+    expect(find('#cancelclose')).to_be_hidden()
+    expect(find('#accounts')).to_be_enabled()
+    accept('#reopenprimary')
+    expect(find('#sessionfills')).to_contain_text('2317')
+    assert posts == ['reconcile', 'cancelclose', 'fill', 'reconcile', 'reopenclose']
+    page.unroute(ORIGIN + base + '*', submit)
+    # Later broker entry is valid, but only an opening stock sold out today frees a slot.
+    page.clock.set_fixed_time(TODAY + 'T05:43:00Z')
+    start = state['positions']
+    sale = dict(session=TODAY, ticker='2454', side='sell', shares=10000, price=1820)
+    for trade, deleted, sold_out, eligible in [
+        (sale, False, True, True),
+        (dict(sale, shares=1000), False, False, False),
+        (dict(sale, ticker='2317'), False, True, False),
+        (dict(sale, ticker='0050', rebound=True), False, True, False),
+        (sale, True, True, False),
+    ]:
+        state['editDay'] = dict(session=TODAY, baseline=dict(positions=start),
+                                events=[dict(kind='fill', fill=trade, deleted=deleted)])
+        state['positions'] = [p for p in start if not sold_out or p['ticker'] != trade['ticker']]
+        find('#refresh').click()
+        expect(find('#accounts')).to_be_enabled()
+        find('#manualbuy').click()
+        expect(find('#tailtag')).to_be_visible(visible=eligible)
+        if eligible:
+            find('#tailreplacement').check()
+            find('#planfill').click()
+            expect(find('#tailreplacement')).not_to_be_checked()
+    accounts[index] = original
+    api[base + 'ledger'] = original_ledger
+    page.clock.set_fixed_time(TODAY + 'T03:00:00Z')
+    find('#refresh').click()
+    expect(find('#accounts')).to_be_enabled()
+
+
 def walk(browser, width, height, failures):
     mobile = width < 600
     context = browser.new_context(
@@ -574,6 +683,7 @@ def walk(browser, width, height, failures):
         expect(find('#perfout')).to_contain_text('2026/12/15')
         inspect('zoom')
         check_close_preview(page, accounts, api, mode, navigate, inspect)
+        check_intraday_report(page, accounts, api, mode, navigate, inspect)
         print(f'{width}px {mode} walkthrough complete', flush=True)
     check_account_actions(page, accounts, inspect)
     accounts.clear()

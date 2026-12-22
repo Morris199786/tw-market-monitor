@@ -18,11 +18,26 @@ export function reportingSession(clock){
  for(let i=0;i<31;i++){d.setUTCDate(d.getUTCDate()-1);const p=d.toISOString().slice(0,10);if(isTradingDay(p))return p;}return null;
 }
 export function confirmClose(state,session,terms,clock){
- if(!isTradingDay(session)||session!==reportingSession(clock)||(session===clock.session&&clock.minute<13*60+30))throw Error('交易日 13:30 起至下個交易日 09:00 前可確認成交。');
+ if(!isTradingDay(session)||session!==reportingSession(clock))throw Error('交易日 09:00 起至下個交易日 09:00 前可確認成交。');
  if(state.last_close&&state.last_close>=session)throw Error('已結算');
  if(state.pending_close&&state.pending_close.session!==session)throw Error('尚有前日待結算');
+ if(state.pending_close)throw Error('已確認成交，請先到成交頁選「重新開放修改」。');
  if(!Array.isArray(terms)||terms.length>20)throw Error('invalid terms');
  return {...state,pending_close:{session,terms,confirmed:true},revision:state.revision+1};
+}
+// A confirmation locks edits, not today's read-only plan. Never bypass an
+// outstanding earlier close, a gap in the ledger or a malformed confirmation.
+export function confirmedForSession(state,day){
+ const p=state.pending_close;
+ return p?.confirmed===true&&p.session===day&&isTradingDay(day)&&
+  (!state.last_close||nextTradingDay(state.last_close)===day)&&
+  (!state.editDay||state.editDay.session===day);
+}
+// Both the read-only estimate and the ledger require a completed session,
+// even if a close_evidence row was accidentally published during trading.
+function closeReached(day){
+ const clock=taipeiClock();
+ return day<clock.session||(day===clock.session&&clock.minute>=810);
 }
 // Both paths value an independent copy with the same dated quotes, broker
 // adjustments, share units and financing interest. No strategy decisions here.
@@ -56,7 +71,7 @@ function markClose(state,evidence,fills){
 // The returned marks must never be used as the next ledger or planning state.
 export async function previewClose(db,account,state){
  const p=state.pending_close;
- if(account.archived||account.tracking!=='manual'||p?.confirmed!==true||!isTradingDay(p.session))return null;
+ if(account.archived||account.tracking!=='manual'||p?.confirmed!==true||!isTradingDay(p.session)||!closeReached(p.session))return null;
  try{
   const row=await db.prepare('SELECT payload FROM close_evidence WHERE session=?').bind(p.session).first();
   if(!row)return null;
@@ -110,6 +125,7 @@ export async function settlementSignal(db,session){
 export async function processPending(db,a){
  const state=JSON.parse(a.state),p=state.pending_close;
  if(!p)return {status:'none'};
+ if(!closeReached(p.session))return {status:'waiting'};
  const row=await db.prepare('SELECT payload FROM close_evidence WHERE session=?').bind(p.session).first();
  if(!row)return {status:'waiting'};
  const fills=await effectiveFills(db,a.id,p.session);

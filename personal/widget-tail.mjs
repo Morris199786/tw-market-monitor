@@ -1,11 +1,12 @@
 // Read-only supplement for opted-in widget clients. No order is created or
 // reserved. The immutable 13:20 rank and the current quote serve different jobs.
 import {isTradingDay,nextTradingDay} from './calendar.mjs';
+import {confirmedForSession} from './settlement.mjs';
 import {costs,commission,reboundTicker} from './costs.mjs';
-import {dualStop,readyAccount} from './dual-stop-alert.mjs';
+import {dualStop,readyAccount,stopPosition} from './dual-stop-alert.mjs';
 import {applyFill} from './ledger.mjs';
 import {appendEvent} from './day-edit.mjs';
-import {sessionUnits,splitPosition,suspension} from './exchange-events.mjs';
+import {suspension} from './exchange-events.mjs';
 import {valuation} from './accounting.mjs';
 
 const positive=x=>Number.isFinite(x)&&x>0;
@@ -151,10 +152,7 @@ async function checkStops(account,state,day,request,clock){
   for(const p of positions){
     const q=live.get(p.ticker);
     if(!q?.reference){missing++;continue}
-    // applyFill marks a partially sold position at its fill price. Validate
-    // the exchange reference against the actual prior close, not that mark.
-    const prior=state.editDay?.baseline?.positions.find(x=>x.ticker===p.ticker);
-    const check=prior&&p.entry_date<day?{...p,mark:splitPosition(prior,day).mark}:p;
+    const check=stopPosition(state,p,day);
     const hit=dualStop(check,q,{day});
     if(!hit){
       const tolerance=check.splitEffective===day ? .251 : Math.max(.011,check.mark*.00001);
@@ -212,12 +210,13 @@ export async function widgetTail(db,account,state,plan,at,{request=fetch,clock=D
   const day=at.session,mode=account.mode;
   if(at.minute<800||at.minute>=805||!isTradingDay(day)||account.tracking!=='manual'||
      plan.execution_session!==day||plan.referenceOnly||plan.waitingSignal||state.mode!==mode||
-     !model[mode]||state.pending_close||state.last_close>=day)return null;
+     !model[mode]||state.last_close>=day||
+     (state.pending_close&&!confirmedForSession(state,day)))return null;
   const end=Date.parse(day+'T13:25:00+08:00');
   if(clock()<end-300000||clock()>=end)return null;
   const slots=vacancies(state,plan,day);
   const {exits,missing,live:heldQuotes}=includeStops
-    ?await checkStops(account,sessionUnits(state,day),day,request,clock)
+    ?await checkStops(account,state,day,request,clock)
     :{exits:[],missing:0};
   async function result(status,message,rows=[]){
     if(includeStops||rows.length){

@@ -1,5 +1,6 @@
 import {exchangeEvents,splitPosition,suspension} from './exchange-events.mjs';
 import {isTradingDay,nextTradingDay} from './calendar.mjs';
+import {confirmedForSession} from './settlement.mjs';
 const fmt=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
 const local=n=>fmt.format(new Date(n));
 const valid=n=>typeof n==='number'&&Number.isFinite(n)&&n>0;
@@ -18,6 +19,14 @@ export function quoteFromMIS(row,day,now){
 }
 // Dedicated 0050 trades exit on the rebound plan, outside stock-specific stop alerts.
 const legacyETF=p=>p.ticker==='0050'&&p.rebound===true;
+// A partial fill updates mark to the execution price. Keep the current cost
+// and remaining shares, but verify the quote against the prior closing mark.
+export function stopPosition(state,position,day){
+ const p=splitPosition(position,day);
+ if(state.editDay?.session!==day||!(p.entry_date<day))return p;
+ const prior=state.editDay.baseline?.positions?.find(x=>x.ticker===p.ticker);
+ return prior?{...p,mark:splitPosition(prior,day).mark}:p;
+}
 export function dualStop(position,q,{day}){
  if(legacyETF(position)||suspension(position.ticker,day))return null;
  position=splitPosition(position,day);
@@ -40,7 +49,8 @@ export function dualStop(position,q,{day}){
  return {...q,cost,holdReturn,dayReturn,shares:position.shares};
 }
 export function readyAccount(a,state,day){
- return !a.archived&&a.tracking==='manual'&&!state.pending_close&&Array.isArray(state.positions)&&state.positions.length>0&&(!state.editDay||state.editDay.session===day)&&((!state.last_close&&state.positions.every(p=>p.entry_date===day))||nextTradingDay(state.last_close)===day);
+ if(state.pending_close&&!confirmedForSession(state,day))return false;
+ return !a.archived&&a.tracking==='manual'&&Array.isArray(state.positions)&&state.positions.length>0&&(!state.editDay||state.editDay.session===day)&&((!state.last_close&&state.positions.every(p=>p.entry_date===day))||nextTradingDay(state.last_close)===day);
 }
 export async function fetchQuotes(tickers,day,{request=fetch,clock=Date.now}={}){
  const results=new Map();
@@ -83,7 +93,7 @@ export async function dispatchDualStop(env,{scheduledTime=Date.now(),clock=Date.
  for(const {a,state} of accounts){
   try{
    if(local(clock()).slice(11,19)>'13:22:00'){result.skipped++;continue;}
-   const exits=state.positions.map(p=>dualStop(p,quotes.get(p.ticker),{day})).filter(Boolean);
+   const exits=state.positions.map(p=>dualStop(stopPosition(state,p,day),quotes.get(p.ticker),{day})).filter(Boolean);
    if(!exits.length)continue;
    result.alerts++;
    const retry=crypto.randomUUID();

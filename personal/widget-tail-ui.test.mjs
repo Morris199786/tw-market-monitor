@@ -224,3 +224,24 @@ test('only official top-up buys carry the reason through the widget, LINE Flex a
     }
   }
 });
+
+test('a zero-share ETF budget review never hides a live tail or becomes a buy',async()=>{
+  for(const mode of ['cash','margin']){
+    const {tail}=withWarning(mode==='cash'?'F-H2.5':'VC-P2');
+    const clock={session:day,minute:800};
+    const p={execution_session:day,progress:[{ticker:'00992A',side:'buy',rebound:true,
+      remaining:1000,max_at_limit:0,limit_price:13.58,price:12.35}]};
+    assert.equal(widgetSummary(p,mode,clock,[]).status,'review');
+    assert.equal(widgetSummary(p,mode,clock,[],{...tail,rows:[],exits:[]}).status,'review');
+    assert.equal(widgetSummary(p,mode,clock,[],{...tail,session:'2026-12-18'}).status,'review');
+    const data={...widgetSummary(p,mode,clock,[],tail),tail};
+    assert.equal(data.status,'ready');
+    assert.equal(data.orders[0].shares,0);
+    for(const size of ['small','medium','large',null]){
+      const {text}=await run(data,size);
+      assert.match(text,/停損預警.*2454/);
+      if(!size)assert.match(text,/請核對預算 00992A/);
+      assert.doesNotMatch(text,/買 00992A/);
+    }
+  }
+});

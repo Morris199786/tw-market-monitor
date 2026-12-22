@@ -12,7 +12,7 @@ import {flexMessage} from './flex.mjs';
 import {appendEvent,revise,effectiveLedger,effectiveFills} from './day-edit.mjs';
 import {costs,normalizeFill} from './costs.mjs';
 import {receiveDividend} from './corporate.mjs';
-import {taipeiClock,reportingSession,confirmClose,processPending,previewClose} from './settlement.mjs';
+import {taipeiClock,reportingSession,confirmClose,processPending,previewClose,confirmedForSession} from './settlement.mjs';
 import {remainingOrders,sharesAtPrice,validatePlannedFill} from './progress.mjs';
 import {isTradingDay,nextTradingDay} from './calendar.mjs';
 import {plan} from './engine.mjs';
@@ -59,6 +59,14 @@ async function lockedResult(db,a,saved,session,{reportOnly=false}={}){
 async function currentPlan(db,a,state,clock,{freeze=false,widget=false}={}){
  const {id,owner}=a;
  const s=await db.prepare('SELECT * FROM signals WHERE execution_session>=? AND session<=? ORDER BY session DESC LIMIT 1').bind(clock.session,clock.session).first();
+ if(a.tracking==='manual'&&clock.minute>=540&&clock.minute<810&&confirmedForSession(state,clock.session)){
+  // Only the plan reader can ignore today's edit lock. Use actual fills,
+  // never create a new locked plan or substitute tomorrow's signal here.
+  state={...state};
+  delete state.pending_close;
+  freeze=false;
+  if(s?.execution_session!==clock.session)return waitingForSignal(state,clock);
+ }
  const signal=s&&checkedSignal(s);
  // At the close the widget must stop showing today's orders immediately,
  // even during the gap before the new signal lands.
@@ -93,8 +101,12 @@ export async function handle(req,env){
    const summary=await withWidgetOpenings(widgetSummary(p,account.mode,clock,state.positions),clock);
    if(req.headers.get('X-M7-Tail')==='1'||u.searchParams.get('tail')==='1'){
     try{
-     const tail=await widgetTail(env.DB,account,state,p,clock,{includeStops:req.headers.get('X-M7-Plan')==='1'});
-     if(tail)return json({...summary,tail});
+     const includeStops=req.headers.get('X-M7-Plan')==='1';
+     const tail=await widgetTail(env.DB,account,state,p,clock,{includeStops});
+     if(tail){
+      const view=includeStops&&summary.status==='review'?widgetSummary(p,account.mode,clock,state.positions,tail):summary;
+      return json({...view,tail});
+     }
     }catch{ /* An optional estimate must never suppress the original orders. */ }
    }
    return json(summary);
@@ -265,7 +277,7 @@ export async function handle(req,env){
    if(a.tracking!=='manual'||!validId(b.requestId)||(b.targetId!=null&&!validId(b.targetId))||b.revision!==a.revision)throw fail('帳戶已變更或操作無效，請更新後重試',409);
    const access=await historyAccess(db,a,state);
    const settle=b.operation==='settle';
-   if(!access.available)throw fail('請先取消待結算確認，再補登或更正成交。',409);
+   if(!access.available)throw fail('請先到成交頁選「重新開放修改」，再補登或更正。',409);
    if(!isTradingDay(b.session)||b.session<access.created)throw fail('請選擇開戶後的交易日',409);
    if(settle){
     if(b.session!==access.catchUp||b.targetId!=null||b.fill!=null)throw fail('請依序核對最早尚未結算的交易日。',409);
@@ -359,7 +371,7 @@ export async function handle(req,env){
    }else if(action==='cancelclose'){
     if(!state.pending_close||state.pending_close.session!==b.session)throw fail('此結算狀態已變更，請更新後重試',409);
     confirmedState={...state,revision:state.revision+1};delete confirmedState.pending_close;
-   }else if(state.pending_close)throw fail('已確認成交，等待結算期間不可變更帳戶；如需更正請先取消確認',409);
+   }else if(state.pending_close)throw fail('已確認成交，如需更正請先到成交頁選「重新開放修改」。',409);
    if(action==='fill'){
     if(state.last_close&&state.last_close>=session)throw fail('今日已結算，不可再新增成交',409);
     if(b.fill?.session!==session||!isTradingDay(session))throw fail('僅能回報當日交易日實際成交');
