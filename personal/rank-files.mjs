@@ -28,10 +28,43 @@ function ranked(mode,base,quotes,now) {
   return {...snapshot(mode,base.date,'ok',now),covered,universe,top5};
 }
 
+// Scope the promise to one scheduled event. The archive and opt-in ranking
+// can run concurrently, but must not compete for two batches of MIS requests.
+export function rankQuoteLoader(db){
+  let shared;
+  return (base,options)=>{
+    if(options.prepare)return fetchRankQuotes(base,{...options,keepPartial:true});
+    return shared??=resumeQuotes(db,base,options);
+  };
+}
+
+async function resumeQuotes(db,base,options){
+  let seed;
+  try{
+    const row=await db.prepare('SELECT payload FROM rank_1320_samples WHERE id=1 AND session=?').bind(base.date).first();
+    if(row){
+      const data=JSON.parse(row.payload);
+      seed={...data,stocks:new Map(data.stocks)};
+    }
+  }catch{console.warn('TOP5_SAMPLE_READ_FAILED',base.date)}
+  // The reader checks the market, day, time and price again at consumption.
+  return fetchRankQuotes(base,{...options,seed});
+}
+
+async function keepSamples(db,day,quotes){
+  if(quotes?.day!==day||!quotes.stocks?.size)return;
+  const payload=JSON.stringify({day,index:quotes.index,asOf:quotes.asOf,stocks:[...quotes.stocks]});
+  try{
+    await db.prepare('INSERT INTO rank_1320_samples(id,session,payload) VALUES(1,?,?) '+
+      'ON CONFLICT(id) DO UPDATE SET session=excluded.session,payload=excluded.payload '+
+      'WHERE excluded.session>=rank_1320_samples.session').bind(day,payload).run();
+  }catch{console.warn('TOP5_SAMPLE_WRITE_FAILED',day)}
+}
+
 // Only a scheduled event can capture. Never fetch on a public read, backfill
 // from the close, or let a retry replace an already published ranking.
 export async function captureRankFiles({DB}, {
-  scheduledTime,clock=Date.now,quoteLoader=fetchRankQuotes,pause=wait,request=fetch
+  scheduledTime,clock=Date.now,quoteLoader=rankQuoteLoader(DB),pause=wait,request=fetch
 }={}) {
   const stamp=local(scheduledTime), day=stamp.slice(0,10), slot=stamp.slice(11,16);
   const start=release(day), prepare=slot==='13:19';
@@ -43,27 +76,32 @@ export async function captureRankFiles({DB}, {
   const modes=Object.keys(models).filter(mode=>!results.some(row=>row.mode===mode));
   if (!modes.length) return {day,complete:true};
 
-  let base,quotes;
+  let base,quotes,stage='base';
   try {
     const row=await DB.prepare('SELECT payload FROM rank_base WHERE id=1 AND session=?').bind(day).first();
     base=JSON.parse(row?.payload);
     if (base.schema!==1 || base.date!==day || !isTradingDay(base.previous) ||
         nextTradingDay(base.previous)!==day) throw Error('stale history');
-    // Allow five MIS samples spaced 5.2s apart plus network and storage time.
-    const delay=start-35000-clock();
+    stage='quotes';
+    // Begin after the first refresh of the 13:19 minute.
+    const delay=start-55000-clock();
     if (prepare && delay>0) await pause(delay);
     if (clock() < start+(prepare ? -2500 : 90000)) {
       quotes=await quoteLoader(base,{clock,pause,request,prepare});
     }
   } catch {
-    console.warn('TOP5_HISTORY_OR_QUOTES_MISSING',day,slot);
+    console.warn('TOP5_HISTORY_OR_QUOTES_MISSING',day,slot,stage);
   }
   const captured=clock(), status={day,slot};
   for (const mode of modes) {
     let file;
     if (quotes && captured < start+(prepare ? 0 : 120000)) {
       try { file=ranked(mode,base,quotes,captured); }
-      catch { console.warn('TOP5_INCOMPLETE',day,mode,slot); }
+      catch {
+        const pool=Object.keys(base.stocks).filter(t=>base.stocks[t]?.[mode]===true);
+        console.warn('TOP5_INCOMPLETE',day,mode,slot,{index:!!quotes.index,
+          covered:pool.filter(t=>quotes.stocks?.has(t)).length,universe:pool.length});
+      }
     }
     if (!file && prepare) { status[mode]='retry'; continue; }
     file ??= snapshot(mode,day,'unavailable',local(captured).startsWith(day) ? captured : null);
@@ -74,6 +112,7 @@ export async function captureRankFiles({DB}, {
     ).bind(day,mode,JSON.stringify(file)).run();
     status[mode]=file.status;
   }
+  if(prepare&&modes.some(mode=>status[mode]==='retry'))await keepSamples(DB,day,quotes);
   return status;
 }
 
