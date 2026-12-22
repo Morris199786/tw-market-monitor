@@ -1,6 +1,1049 @@
 {
-  "updated_at": "2026-12-22T09:01+08:00",
+  "updated_at": "2026-12-22T09:55+08:00",
   "items": [
+    {
+      "visualizations": [
+        {
+          "type": "kpi",
+          "title": "AT&S先進IC載板長期協議",
+          "items": [
+            {
+              "label": "雲端客戶承諾投資金額",
+              "value": "逾4",
+              "unit": "億美元"
+            },
+            {
+              "label": "約定採購期間",
+              "value": 7,
+              "unit": "年"
+            }
+          ],
+          "note": "截至2026年12月21日報告所述已簽署協議，數字為雲端客戶承諾，未揭露實際撥款金額及採購量。"
+        },
+        {
+          "type": "flow",
+          "title": "先進載板產能取得方式與協商進度",
+          "note": "依2026年12月21日報告整理，區分已簽署長約與尚未定案的供應商接洽。",
+          "nodes": [
+            {
+              "id": "hyperscaler",
+              "label": "大型超大規模雲端業者",
+              "description": "未揭露名稱，已承諾投資及長期採購。"
+            },
+            {
+              "id": "ats",
+              "label": "AT&S",
+              "description": "已簽署先進IC載板長期協議，未納入研究覆蓋。"
+            },
+            {
+              "id": "intel",
+              "label": "Intel",
+              "description": "尋求確保EMIB-T載板產能。"
+            },
+            {
+              "id": "potential_suppliers",
+              "label": "潛在新增載板供應商",
+              "description": "供應商名稱未揭露，協商尚未定案。"
+            }
+          ],
+          "links": [
+            {
+              "from": "hyperscaler",
+              "to": "ats",
+              "label": "已簽約，承諾投資逾4億美元及7年約定採購"
+            },
+            {
+              "from": "intel",
+              "to": "potential_suppliers",
+              "label": "接洽EMIB-T產能，尚未定案"
+            }
+          ]
+        }
+      ],
+      "emphasis": [
+        "高容值MLCC供應進入2027年仍將非常緊張",
+        "0402、47µF微型高容值產品",
+        "微型化會限制生產良率",
+        "確保未來ABF載板產能",
+        "客戶承諾投資逾4億美元",
+        "並在7年內採購約定數量",
+        "相關洽談尚未定案",
+        "矽電容良率仍限制整體載板良率改善"
+      ],
+      "id": "17n0bEoBde_iofRPVNPMxekMB0xq94VKV",
+      "source_file_id": "17n0bEoBde_iofRPVNPMxekMB0xq94VKV",
+      "source_name": "261221_ms_MLCC-ABF.pdf",
+      "source_url": "https://drive.google.com/file/d/17n0bEoBde_iofRPVNPMxekMB0xq94VKV/view?usp=drivesdk",
+      "group_date": "2026-12-22",
+      "received_at": "2026-12-22T09:04:37+08:00",
+      "date": "2026-12-21",
+      "broker": "Morgan Stanley",
+      "report_type": "sector",
+      "title": "Key takeaways from MLCC and ABF supply chain",
+      "action": "sector",
+      "ticker": "",
+      "name": "",
+      "rating": "In-Line",
+      "target_price_old": null,
+      "target_price_new": null,
+      "stock_views": [],
+      "recommendation_headlines": [],
+      "reference_close": null,
+      "implied_upside_pct": null,
+      "upside_basis": null,
+      "push_reason": "ASIC平台所需0402、47µF高容值MLCC受限於供應商數量及生產良率，預計至2027年仍是供應瓶頸，更多雲端業者也開始透過預付款或投資爭取ABF載板產能。",
+      "summary": [
+        "Morgan Stanley預期高容值MLCC供應進入2027年仍將非常緊張，尤其是ASIC平台使用的0402、47µF微型高容值產品。",
+        "亞洲供應鏈調查顯示，更多雲端服務供應商（CSP）願意比照晶片廠商，透過預付款或直接投資載板供應商，確保未來ABF載板產能。",
+        "AT&S近期與一家大型超大規模雲端業者簽訂先進IC載板長期協議，客戶承諾投資逾4億美元，並在7年內採購約定數量。",
+        "Intel可能正在尋求新增EMIB-T載板供應商，但相關洽談尚未定案，矽電容良率仍限制整體載板良率改善。",
+        "Morgan Stanley對大中華區科技硬體產業的觀點為In-Line（與大盤同步），本期正文未提出台灣個股推薦或目標價。"
+      ],
+      "key_points": [
+        "高階MLCC供應持續緊張，報告預期高容值產品進入2027年仍是關鍵供應瓶頸。",
+        "ASIC平台使用的微型高容值MLCC規格為0402、47µF，具備製造能力的供應商有限。",
+        "MLCC微型化會限制生產良率，並需要投入更多製造產能。",
+        "亞洲供應鏈調查顯示，更多CSP願意採取預付款或投資載板供應商的方式，提前確保未來ABF載板產能。",
+        "AT&S已與一家大型超大規模雲端業者簽署先進IC載板長約，客戶承諾投資逾4億美元，並於7年內採購約定數量，報告未揭露具體採購量。",
+        "Intel持續接觸潛在新載板供應商，以確保EMIB-T產能，相關協商尚未完成。",
+        "矽電容良率持續制約整體載板良率提升，報告未提供具體良率數據。"
+      ],
+      "beneficiaries": [],
+      "risks": [
+        "微型高容值MLCC供應商有限，加上小型化限制生產良率並增加產能需求，可能使ASIC平台相關零組件供應瓶頸延續至2027年。",
+        "Intel與潛在EMIB-T載板供應商的洽談尚未定案，新增供應來源及產能仍具不確定性。",
+        "矽電容良率持續限制整體載板良率改善。"
+      ],
+      "forecast_changes": [],
+      "detail": "ASIC平台微型高容值MLCC供應受限\nMorgan Stanley預期，進入2027年，高容值積層陶瓷電容（MLCC）仍將是關鍵供應瓶頸，其中以ASIC平台使用的0402、47µF產品最為突出。這類零組件僅有少數供應商具備製造能力，且微型化會限制生產良率，需要投入更多製造產能，因此高階產品供應持續緊張。\n\nCSP透過資金投入與長約確保ABF載板產能\n亞洲供應鏈調查顯示，繼晶片廠商之後，更多CSP願意向載板供應商支付預付款或直接投資，以確保未來產能。AT&S近期與一家大型超大規模雲端業者簽訂先進IC載板長期協議，客戶承諾投資逾4億美元，並於7年內採購約定數量。該案例顯示雲端客戶已透過投資及長期採購承諾爭取供應保障，報告未揭露客戶名稱及具體採購量，AT&S亦未納入Morgan Stanley研究覆蓋。\n\nIntel尋求EMIB-T供應來源與良率改善限制\n亞洲供應鏈調查指出，Intel持續與潛在新載板供應商接洽，希望確保EMIB-T產能，但協商尚未定案，無法確認新增供應商或訂單歸屬。製造端方面，矽電容良率仍限制整體載板良率改善，顯示供應來源拓展與製程良率均存在尚待解決的問題。",
+      "research_sections": [
+        {
+          "heading": "ASIC平台微型高容值MLCC供應受限",
+          "paragraphs": [
+            "Morgan Stanley預期，進入2027年，高容值積層陶瓷電容（MLCC）仍將是關鍵供應瓶頸，尤其是ASIC平台所需的0402、47µF微型高容值產品。",
+            "具備這類產品製造能力的供應商有限，而微型化又會限制生產良率，並需要投入更多製造產能，使高階MLCC供應持續緊張。"
+          ]
+        },
+        {
+          "heading": "CSP透過預付款與投資確保ABF載板產能",
+          "paragraphs": [
+            "亞洲供應鏈調查顯示，更多雲端服務供應商開始比照晶片廠商，願意向載板供應商支付預付款或直接投資，以確保未來ABF載板產能。",
+            "AT&S近期與一家大型超大規模雲端業者簽訂先進IC載板長期協議，客戶承諾投資逾4億美元，並在7年內採購約定數量。報告未揭露客戶名稱及具體採購量，AT&S亦未納入Morgan Stanley研究覆蓋。"
+          ]
+        },
+        {
+          "heading": "Intel拓展EMIB-T供應來源仍待定案",
+          "paragraphs": [
+            "供應鏈調查顯示，Intel持續接觸潛在新載板供應商，以確保EMIB-T產能，但相關協商尚未完成，目前無法確認新增供應商或訂單歸屬。",
+            "製造端仍面臨矽電容良率限制，整體載板良率的改善因此受到制約。"
+          ]
+        }
+      ],
+      "industry_sections": [
+        {
+          "heading": "微型高容值MLCC可能成為2027年ASIC供應瓶頸",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Morgan Stanley預期高階MLCC供應緊張將延續至2027年，主要瓶頸集中於ASIC平台使用的0402、47µF微型高容值產品。"
+            },
+            {
+              "type": "paragraph",
+              "text": "供應限制來自製造能力與生產良率兩方面。僅有少數供應商能夠製造此類產品，而縮小元件尺寸又會限制良率，使生產所需的製造產能增加。"
+            }
+          ]
+        },
+        {
+          "heading": "雲端業者加入ABF載板產能爭取行列",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "亞洲供應鏈調查顯示，更多CSP願意採取與晶片廠商相似的方式，透過預付款或直接投資載板供應商，確保未來ABF載板產能。"
+            },
+            {
+              "type": "paragraph",
+              "text": "AT&S近期簽訂的先進IC載板長約提供了實際案例。一家大型超大規模雲端業者承諾投資逾4億美元，並在7年內採購約定數量。報告未揭露客戶身分、具體採購量或投資撥付時程，亦未將AT&S納入研究覆蓋。"
+            }
+          ]
+        },
+        {
+          "heading": "Intel新增EMIB-T供應商尚未確定，矽電容良率仍是限制",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Intel可能透過增加載板供應來源確保EMIB-T產能。亞洲供應鏈調查顯示，Intel仍在與潛在新供應商接洽，相關協商尚未定案，因此尚無法確認供應商名單及訂單分配。"
+            },
+            {
+              "type": "paragraph",
+              "text": "供應鏈調查同時指出，矽電容良率持續限制整體載板良率提升。即使供應來源拓展有所進展，製程良率仍是報告指出的供應限制。"
+            }
+          ]
+        },
+        {
+          "heading": "大中華區科技硬體產業觀點",
+          "blocks": [
+            {
+              "type": "paragraph",
+              "text": "Morgan Stanley對大中華區科技硬體產業給予In-Line觀點，預期未來12至18個月產業表現與相關大盤基準同步。本期正文未提出台灣個股推薦、評等調整、目標價或財測修正。"
+            }
+          ]
+        }
+      ],
+      "ai_layout_version": "ai-directed-v2",
+      "ai_model": "gpt-5.6-luna",
+      "ai_processed_at": "2026-12-22T09:52+08:00",
+      "quarterly_eps": [],
+      "financial_forecasts": [],
+      "validation_status": "verified",
+      "audit_version": "codex-structural-v1",
+      "source_text_hash": "cc7767416c4b9da45b67a3ca1d44dd49908b0c69d5b58bc4d4551ac6d5ba9c21",
+      "telegram_attempted_at": "2026-12-22T09:55+08:00",
+      "telegram_sent_at": "2026-12-22T09:55+08:00",
+      "target_price_action": "unknown"
+    },
+    {
+      "visualizations": [
+        {
+          "type": "line",
+          "title": "智邦2025至2028年營收趨勢",
+          "labels": [
+            "2025實績",
+            "2026預估",
+            "2027預估",
+            "2028預估"
+          ],
+          "values": [
+            248320,
+            416485,
+            526019,
+            633295
+          ],
+          "note": "單位為新台幣百萬元，2026至2028年為Morgan Stanley預估。"
+        },
+        {
+          "type": "bar",
+          "title": "智邦2026至2028年EPS預估與市場共識比較",
+          "labels": [
+            "2026年",
+            "2027年",
+            "2028年"
+          ],
+          "series": [
+            {
+              "name": "Morgan Stanley預估",
+              "values": [
+                86.27,
+                112.87,
+                137.07
+              ]
+            },
+            {
+              "name": "Refinitiv市場共識",
+              "values": [
+                85.61,
+                117.12,
+                160.56
+              ]
+            }
+          ],
+          "note": "單位為新台幣元／股，兩組數值均為年度預估。"
+        },
+        {
+          "type": "line",
+          "title": "智邦2025至2028年EBITDA與ModelWare淨利",
+          "labels": [
+            "2025實績",
+            "2026預估",
+            "2027預估",
+            "2028預估"
+          ],
+          "series": [
+            {
+              "name": "EBITDA",
+              "values": [
+                33894,
+                63595,
+                83758,
+                100872
+              ]
+            },
+            {
+              "name": "ModelWare淨利",
+              "values": [
+                26342,
+                48217,
+                63087,
+                76607
+              ]
+            }
+          ],
+          "note": "單位為新台幣百萬元，2026至2028年為Morgan Stanley預估。"
+        },
+        {
+          "type": "table",
+          "title": "智邦基準估值與歷史估值比較",
+          "headers": [
+            "指標",
+            "2019至2025年歷史基準",
+            "本次基準估值"
+          ],
+          "rows": [
+            [
+              "營業利益年複合成長率",
+              "32%",
+              "45%（2025至2028年預估）"
+            ],
+            [
+              "本益比",
+              "22倍",
+              "20倍（2027年預估EPS）"
+            ],
+            [
+              "PEG",
+              "平均0.7倍",
+              "約0.4倍"
+            ]
+          ],
+          "note": "本次基準估值採Morgan Stanley的2027年EPS預估，營業利益成長率比較期間依原報告列示。"
+        },
+        {
+          "type": "table",
+          "title": "智邦年度獲利能力與估值指標",
+          "headers": [
+            "指標",
+            "2025實績",
+            "2026預估",
+            "2027預估",
+            "2028預估"
+          ],
+          "rows": [
+            [
+              "ROE（%）",
+              72.6,
+              83.7,
+              66.7,
+              53.6
+            ],
+            [
+              "本益比（倍）",
+              25,
+              21.3,
+              16.3,
+              13.4
+            ],
+            [
+              "股價淨值比（倍）",
+              11.4,
+              10.9,
+              7.2,
+              5.1
+            ],
+            [
+              "EV/EBITDA（倍）",
+              17.7,
+              14.7,
+              10.6,
+              8.3
+            ],
+            [
+              "股息殖利率（%）",
+              0.9,
+              1.1,
+              1.4,
+              1.7
+            ],
+            [
+              "自由現金流殖利率（%）",
+              4.5,
+              4.2,
+              5.8,
+              7.1
+            ],
+            [
+              "期末槓桿率（%）",
+              -101.7,
+              -96,
+              -95,
+              -94.8
+            ]
+          ],
+          "note": "取自報告首頁年度財務表，2026至2028年為Morgan Stanley預估，表列本益比與目標估值採用的20倍本益比用途不同。"
+        }
+      ],
+      "emphasis": [
+        "美國實體清單別名事件對智邦營運的影響應可控",
+        "管理層表示目前營運未受影響",
+        "2027年既有客戶及潛在新客戶的網路交換器需求將帶動強勁成長",
+        "EPS新台幣112.87元",
+        "2027年預估EPS的20倍本益比",
+        "2025至2028年營業利益預估年複合成長率達45%",
+        "對應PEG約0.4倍"
+      ],
+      "id": "1MTyGObvtNq90wVpzWFvi8_LIAAzR-sDf",
+      "source_file_id": "1MTyGObvtNq90wVpzWFvi8_LIAAzR-sDf",
+      "source_name": "261221_ms_accton.pdf",
+      "source_url": "https://drive.google.com/file/d/1MTyGObvtNq90wVpzWFvi8_LIAAzR-sDf/view?usp=drivesdk",
+      "group_date": "2026-12-22",
+      "received_at": "2026-12-22T09:04:32+08:00",
+      "date": "2026-12-21",
+      "broker": "Morgan Stanley",
+      "report_type": "company",
+      "title": "智邦｜Our Thoughts on Recent Developments",
+      "action": "none",
+      "ticker": "2345",
+      "name": "智邦",
+      "rating": "Overweight",
+      "target_price_old": null,
+      "target_price_new": 2250,
+      "stock_views": [
+        {
+          "ticker": "2345",
+          "name": "智邦",
+          "rating": "Overweight",
+          "action": "none",
+          "target_price_old": null,
+          "target_price_new": 2250
+        }
+      ],
+      "recommendation_headlines": [
+        "Morgan Stanley 將智邦列為首選股（Top Pick），評等為 Overweight，目標價新台幣2,250元。",
+        "預期美國實體清單別名事件對營運影響可控，2027年網路交換器業務可望帶動強勁成長。"
+      ],
+      "reference_close": 1840,
+      "implied_upside_pct": 22,
+      "upside_basis": null,
+      "push_reason": "公司已終止與遭美國列入實體清單的物流商所有商業合約並尋求更正別名，券商認為營運影響可控，預期2027年交換器業務仍將帶動強勁成長。",
+      "summary": [
+        "Morgan Stanley 認為美國實體清單別名事件對智邦營運的影響應可控，將其列為首選股，評等為 Overweight，目標價新台幣2,250元，較2026年12月18日收盤價具22%上漲空間。",
+        "智邦表示遭誤列為 Fortune Global Logistics 的別名，已終止雙方所有商業合約，並正透過美國出口管制律師尋求更正，管理層表示目前營運未受影響。",
+        "Morgan Stanley 預期2027年既有客戶及潛在新客戶的網路交換器需求將帶動強勁成長，預估全年營收新台幣526,019百萬元、EPS新台幣112.87元。",
+        "目標價以2027年預估EPS的20倍本益比為基礎，主要依據為2025至2028年營業利益預估年複合成長率達45%。"
+      ],
+      "key_points": [
+        "美國商務部工業與安全局（BIS）於2026年12月18日修訂出口管理條例（EAR），新增47個實體至實體清單，智邦名稱出現在新增實體 Fortune Global Logistics 的別名欄位。",
+        "智邦正式否認與 Fortune Global Logistics 存在別名、子公司或關係企業關係，雙方亦無股權投資、所有權、管理或實質控制關係。",
+        "智邦已立即終止與該物流商的所有商業合約，包括倉庫租賃、報關及運輸服務協議，並正委請美國出口管制律師向BIS最終使用者審查委員會（ERC）提出更正申請。",
+        "Morgan Stanley 預估2026、2027及2028年營收分別為新台幣416,485、526,019及633,295百萬元，EPS分別為新台幣86.27、112.87及137.07元。",
+        "Refinitiv市場共識預估2026、2027及2028年EPS分別為新台幣85.61、117.12及160.56元，2027及2028年均高於Morgan Stanley預估。",
+        "Morgan Stanley 預估2026、2027及2028年ModelWare淨利分別為新台幣48,217、63,087及76,607百萬元，ROE分別為83.7%、66.7%及53.6%。",
+        "基準估值採2027年預估EPS的20倍本益比，對應PEG約0.4倍，低於2019至2025年平均0.7倍，該歷史期間本益比為22倍、營業利益年複合成長率為32%。",
+        "Morgan Stanley 對大中華科技硬體產業的觀點為In-Line，智邦個股評等為Overweight。"
+      ],
+      "beneficiaries": [
+        {
+          "ticker": "2345",
+          "name": "智邦",
+          "reason": "Morgan Stanley 列為首選股，預期2027年既有客戶的網路交換器業務及潛在新客戶需求可帶動強勁成長，並判斷實體清單別名事件的營運影響應可控；新客戶貢獻仍屬潛在機會。"
+        }
+      ],
+      "risks": [
+        "截至報告發布時，智邦仍在尋求更正美國實體清單的別名紀錄，尚未確認BIS已完成移除。",
+        "資料中心資本支出弱於預期，可能使交換器需求低於預期。",
+        "網路交換器規格升級速度慢於預期。",
+        "InfiniBand在AI網路中的市占率提升。",
+        "客製化AI加速器成長弱於預期。",
+        "ODM直接供貨商業模式的採用程度低於預期。"
+      ],
+      "forecast_changes": [],
+      "detail": "美國實體清單別名爭議與公司處置\n2026年12月18日，美國BIS修訂出口管理條例，將47個實體新增至實體清單，其中Fortune Global Logistics的別名欄位列有智邦。智邦聲明該列示有誤，否認雙方存在股權、所有權、管理或實質控制關係，並強調公司並非該物流商的別名、子公司或關係企業。\n\n智邦已立即終止雙方所有商業合約，涵蓋倉庫租賃、報關與運輸服務，並正委請美國出口管制律師向BIS最終使用者審查委員會申請移除別名。管理層表示目前營運未受影響，將持續遵守全球適用法規。Morgan Stanley據此判斷事件對業務的影響應可控，但報告尚未確認更正程序完成。\n\n2027年網路交換器成長動能\nMorgan Stanley預期智邦2027年將再度迎來強勁成長，主要動能來自既有客戶的網路交換器業務及潛在新客戶需求。新客戶仍屬可能的增量來源，報告未確認相關訂單。券商預估2027年營收達新台幣526,019百萬元、EPS達新台幣112.87元，低於Refinitiv市場共識EPS新台幣117.12元；2028年券商EPS預估亦低於市場共識。\n\n獲利成長與本益比估值\nMorgan Stanley認為本益比可較適切反映智邦獲利成長動能，因此以2027年預估EPS的20倍本益比作為基準估值，目標價為新台幣2,250元。估值依據為2025至2028年營業利益預估年複合成長率45%，對應PEG約0.4倍。相較之下，2019至2025年營業利益年複合成長率為32%，本益比為22倍，平均PEG為0.7倍。報告將智邦列為首選股，未明確說明本次評等或目標價是否調整。\n\nAI網路競爭與成長情境\n若資料中心資本支出強於預期、交換器規格升級加快、InfiniBand在AI網路的市占率下降、客製化AI加速器成長加速，或ODM直接供貨模式採用程度提高，均可能帶來上行空間。反之，若資本支出轉弱、規格升級放緩、InfiniBand市占提升，或客製化AI加速器與ODM直接供貨模式發展不及預期，則構成下行風險。",
+      "research_sections": [
+        {
+          "heading": "美國實體清單別名爭議與更正進度",
+          "paragraphs": [
+            "2026年12月18日，美國商務部工業與安全局（BIS）修訂出口管理條例，新增47個實體至實體清單。智邦的名稱出現在其中一家新增實體Fortune Global Logistics的別名欄位。",
+            "智邦正式聲明該列示有誤，否認自身為該物流商的別名、子公司或關係企業，並表示雙方不存在股權投資、所有權、管理及實質控制關係。",
+            "公司已立即終止雙方所有商業合約，包括倉庫租賃、報關及運輸服務協議，並正委請美國出口管制律師向BIS最終使用者審查委員會申請移除別名。管理層表示營運未受影響，將持續遵守全球適用法規。Morgan Stanley認為事件影響應可控，但報告未確認BIS已完成更正。"
+          ]
+        },
+        {
+          "heading": "交換器需求支撐2027年成長",
+          "paragraphs": [
+            "Morgan Stanley預期2027年既有客戶的網路交換器業務將帶動智邦再度強勁成長，潛在新客戶亦可能提供增量需求，但目前尚未確認相關訂單。",
+            "券商預估2027年營收達新台幣526,019百萬元、ModelWare淨利達新台幣63,087百萬元、EPS達新台幣112.87元。2028年營收及EPS預估進一步升至新台幣633,295百萬元及137.07元。",
+            "Refinitiv市場共識對2027及2028年的EPS預估分別為新台幣117.12及160.56元，均高於Morgan Stanley的同期預估。"
+          ]
+        },
+        {
+          "heading": "營業利益成長支撐20倍目標本益比",
+          "paragraphs": [
+            "Morgan Stanley將智邦列為首選股，給予Overweight評等及新台幣2,250元目標價，相較2026年12月18日收盤價新台幣1,840元，報告列示的上漲空間為22%。",
+            "券商認為本益比可反映公司的獲利成長動能，以2027年預估EPS的20倍本益比估值，主要依據為2025至2028年營業利益預估年複合成長率45%，對應PEG約0.4倍。2019至2025年的營業利益年複合成長率為32%，當時本益比為22倍，平均PEG為0.7倍。"
+          ]
+        },
+        {
+          "heading": "資料中心投資與AI網路技術競爭",
+          "paragraphs": [
+            "資料中心資本支出增加、交換器規格升級加速、InfiniBand在AI網路市占率下降、客製化AI加速器成長強勁，以及ODM直接供貨模式採用程度提高，均為報告列出的上行情境。",
+            "若資料中心投資及交換器規格升級不及預期，或InfiniBand在AI網路取得更多市占，智邦的成長可能承壓。客製化AI加速器成長及ODM直接供貨模式採用程度低於預期，亦屬下行風險。"
+          ]
+        }
+      ],
+      "industry_sections": [],
+      "ai_layout_version": "ai-directed-v2",
+      "ai_model": "gpt-5.6-luna",
+      "ai_processed_at": "2026-12-22T09:55+08:00",
+      "quarterly_eps": [],
+      "financial_forecasts": [
+        {
+          "period": "2025",
+          "metric": "eps",
+          "value": 47.13,
+          "unit": "新台幣元/股",
+          "type": "actual",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "EPS (NT$)**              47.13 86.27 112.87 137.07"
+        },
+        {
+          "period": "2026",
+          "metric": "eps",
+          "value": 86.27,
+          "unit": "新台幣元/股",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "EPS (NT$)**              47.13 86.27 112.87 137.07"
+        },
+        {
+          "period": "2027",
+          "metric": "eps",
+          "value": 112.87,
+          "unit": "新台幣元/股",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "EPS (NT$)**              47.13 86.27 112.87 137.07"
+        },
+        {
+          "period": "2028",
+          "metric": "eps",
+          "value": 137.07,
+          "unit": "新台幣元/股",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "EPS (NT$)**              47.13 86.27 112.87 137.07"
+        },
+        {
+          "period": "2025",
+          "metric": "eps",
+          "value": 45.42,
+          "unit": "新台幣元/股",
+          "type": "actual",
+          "source": "consensus",
+          "scope": "company",
+          "evidence": "EPS (NT$)§               45.42 85.61 117.12 160.56"
+        },
+        {
+          "period": "2026",
+          "metric": "eps",
+          "value": 85.61,
+          "unit": "新台幣元/股",
+          "type": "forecast",
+          "source": "consensus",
+          "scope": "company",
+          "evidence": "EPS (NT$)§               45.42 85.61 117.12 160.56"
+        },
+        {
+          "period": "2027",
+          "metric": "eps",
+          "value": 117.12,
+          "unit": "新台幣元/股",
+          "type": "forecast",
+          "source": "consensus",
+          "scope": "company",
+          "evidence": "EPS (NT$)§               45.42 85.61 117.12 160.56"
+        },
+        {
+          "period": "2028",
+          "metric": "eps",
+          "value": 160.56,
+          "unit": "新台幣元/股",
+          "type": "forecast",
+          "source": "consensus",
+          "scope": "company",
+          "evidence": "EPS (NT$)§               45.42 85.61 117.12 160.56"
+        },
+        {
+          "period": "2025",
+          "metric": "revenue",
+          "value": 248320.0,
+          "unit": "新台幣百萬元",
+          "type": "actual",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "Revenue, net (NT$ mn) 248,320 416,485 526,019 633,295"
+        },
+        {
+          "period": "2026",
+          "metric": "revenue",
+          "value": 416485.0,
+          "unit": "新台幣百萬元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "Revenue, net (NT$ mn) 248,320 416,485 526,019 633,295"
+        },
+        {
+          "period": "2027",
+          "metric": "revenue",
+          "value": 526019.0,
+          "unit": "新台幣百萬元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "Revenue, net (NT$ mn) 248,320 416,485 526,019 633,295"
+        },
+        {
+          "period": "2028",
+          "metric": "revenue",
+          "value": 633295.0,
+          "unit": "新台幣百萬元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "Revenue, net (NT$ mn) 248,320 416,485 526,019 633,295"
+        },
+        {
+          "period": "2025",
+          "metric": "other",
+          "value": 33894.0,
+          "unit": "新台幣百萬元",
+          "type": "actual",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "EBITDA (NT$ mn)         33,894 63,595 83,758 100,872",
+          "metric_name": "EBITDA"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 63595.0,
+          "unit": "新台幣百萬元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "EBITDA (NT$ mn)         33,894 63,595 83,758 100,872",
+          "metric_name": "EBITDA"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 83758.0,
+          "unit": "新台幣百萬元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "EBITDA (NT$ mn)         33,894 63,595 83,758 100,872",
+          "metric_name": "EBITDA"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 100872.0,
+          "unit": "新台幣百萬元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "EBITDA (NT$ mn)         33,894 63,595 83,758 100,872",
+          "metric_name": "EBITDA"
+        },
+        {
+          "period": "2025",
+          "metric": "net_income",
+          "value": 26342.0,
+          "unit": "新台幣百萬元",
+          "type": "actual",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "ModelWare net inc (NT 26,342 48,217 63,087 76,607\n$ mn)"
+        },
+        {
+          "period": "2026",
+          "metric": "net_income",
+          "value": 48217.0,
+          "unit": "新台幣百萬元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "ModelWare net inc (NT 26,342 48,217 63,087 76,607\n$ mn)"
+        },
+        {
+          "period": "2027",
+          "metric": "net_income",
+          "value": 63087.0,
+          "unit": "新台幣百萬元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "ModelWare net inc (NT 26,342 48,217 63,087 76,607\n$ mn)"
+        },
+        {
+          "period": "2028",
+          "metric": "net_income",
+          "value": 76607.0,
+          "unit": "新台幣百萬元",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "ModelWare net inc (NT 26,342 48,217 63,087 76,607\n$ mn)"
+        },
+        {
+          "period": "2025",
+          "metric": "roe",
+          "value": 72.6,
+          "unit": "%",
+          "type": "actual",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "ROE (%)                   72.6     83.7    66.7    53.6"
+        },
+        {
+          "period": "2026",
+          "metric": "roe",
+          "value": 83.7,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "ROE (%)                   72.6     83.7    66.7    53.6"
+        },
+        {
+          "period": "2027",
+          "metric": "roe",
+          "value": 66.7,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "ROE (%)                   72.6     83.7    66.7    53.6"
+        },
+        {
+          "period": "2028",
+          "metric": "roe",
+          "value": 53.6,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "ROE (%)                   72.6     83.7    66.7    53.6"
+        },
+        {
+          "period": "2025",
+          "metric": "other",
+          "value": 25.0,
+          "unit": "倍",
+          "type": "actual",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "P/E                       25.0     21.3    16.3    13.4",
+          "metric_name": "P/E"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 21.3,
+          "unit": "倍",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "P/E                       25.0     21.3    16.3    13.4",
+          "metric_name": "P/E"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 16.3,
+          "unit": "倍",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "P/E                       25.0     21.3    16.3    13.4",
+          "metric_name": "P/E"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 13.4,
+          "unit": "倍",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "P/E                       25.0     21.3    16.3    13.4",
+          "metric_name": "P/E"
+        },
+        {
+          "period": "2025",
+          "metric": "other",
+          "value": 11.4,
+          "unit": "倍",
+          "type": "actual",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "P/BV                      11.4     10.9     7.2     5.1",
+          "metric_name": "P/BV"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 10.9,
+          "unit": "倍",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "P/BV                      11.4     10.9     7.2     5.1",
+          "metric_name": "P/BV"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 7.2,
+          "unit": "倍",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "P/BV                      11.4     10.9     7.2     5.1",
+          "metric_name": "P/BV"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 5.1,
+          "unit": "倍",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "P/BV                      11.4     10.9     7.2     5.1",
+          "metric_name": "P/BV"
+        },
+        {
+          "period": "2025",
+          "metric": "other",
+          "value": 622.3,
+          "unit": "%",
+          "type": "actual",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "RNOA (%)                 622.3(1,508.6) 3,453.2 1,429.0",
+          "metric_name": "RNOA"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": -1508.6,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "RNOA (%)                 622.3(1,508.6) 3,453.2 1,429.0",
+          "metric_name": "RNOA"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 3453.2,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "RNOA (%)                 622.3(1,508.6) 3,453.2 1,429.0",
+          "metric_name": "RNOA"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 1429.0,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "RNOA (%)                 622.3(1,508.6) 3,453.2 1,429.0",
+          "metric_name": "RNOA"
+        },
+        {
+          "period": "2025",
+          "metric": "other",
+          "value": 17.7,
+          "unit": "倍",
+          "type": "actual",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "EV/EBITDA                 17.7     14.7    10.6     8.3",
+          "metric_name": "EV/EBITDA"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 14.7,
+          "unit": "倍",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "EV/EBITDA                 17.7     14.7    10.6     8.3",
+          "metric_name": "EV/EBITDA"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 10.6,
+          "unit": "倍",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "EV/EBITDA                 17.7     14.7    10.6     8.3",
+          "metric_name": "EV/EBITDA"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 8.3,
+          "unit": "倍",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "EV/EBITDA                 17.7     14.7    10.6     8.3",
+          "metric_name": "EV/EBITDA"
+        },
+        {
+          "period": "2025",
+          "metric": "other",
+          "value": 0.9,
+          "unit": "%",
+          "type": "actual",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "Div yld (%)                 0.9     1.1     1.4     1.7",
+          "metric_name": "Div yld"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 1.1,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "Div yld (%)                 0.9     1.1     1.4     1.7",
+          "metric_name": "Div yld"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 1.4,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "Div yld (%)                 0.9     1.1     1.4     1.7",
+          "metric_name": "Div yld"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 1.7,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "Div yld (%)                 0.9     1.1     1.4     1.7",
+          "metric_name": "Div yld"
+        },
+        {
+          "period": "2025",
+          "metric": "other",
+          "value": 4.5,
+          "unit": "%",
+          "type": "actual",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "FCF yld ratio (%)**         4.5     4.2     5.8     7.1",
+          "metric_name": "FCF yld ratio"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": 4.2,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "FCF yld ratio (%)**         4.5     4.2     5.8     7.1",
+          "metric_name": "FCF yld ratio"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": 5.8,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "FCF yld ratio (%)**         4.5     4.2     5.8     7.1",
+          "metric_name": "FCF yld ratio"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": 7.1,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "FCF yld ratio (%)**         4.5     4.2     5.8     7.1",
+          "metric_name": "FCF yld ratio"
+        },
+        {
+          "period": "2025",
+          "metric": "other",
+          "value": -101.7,
+          "unit": "%",
+          "type": "actual",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "Leverage (EOP) (%)     (101.7) (96.0) (95.0) (94.8)",
+          "metric_name": "Leverage (EOP)"
+        },
+        {
+          "period": "2026",
+          "metric": "other",
+          "value": -96.0,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "Leverage (EOP) (%)     (101.7) (96.0) (95.0) (94.8)",
+          "metric_name": "Leverage (EOP)"
+        },
+        {
+          "period": "2027",
+          "metric": "other",
+          "value": -95.0,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "Leverage (EOP) (%)     (101.7) (96.0) (95.0) (94.8)",
+          "metric_name": "Leverage (EOP)"
+        },
+        {
+          "period": "2028",
+          "metric": "other",
+          "value": -94.8,
+          "unit": "%",
+          "type": "forecast",
+          "source": "broker",
+          "scope": "company",
+          "evidence": "Leverage (EOP) (%)     (101.7) (96.0) (95.0) (94.8)",
+          "metric_name": "Leverage (EOP)"
+        }
+      ],
+      "validation_status": "verified",
+      "audit_version": "codex-structural-v1",
+      "source_text_hash": "2c6acd5f0fecdefdc066e38dc031105a2524360946bc630e2d19530740938106",
+      "telegram_attempted_at": "2026-12-22T09:55+08:00",
+      "telegram_sent_at": "2026-12-22T09:55+08:00",
+      "target_price_action": "unknown"
+    },
     {
       "visualizations": [
         {
@@ -169989,1045 +171032,6 @@
         "report_date": "2026-09-30",
         "evidence": "收盤價               182.50"
       }
-    },
-    {
-      "visualizations": [
-        {
-          "type": "kpi",
-          "title": "AT&S先進IC載板長期協議",
-          "items": [
-            {
-              "label": "雲端客戶承諾投資金額",
-              "value": "逾4",
-              "unit": "億美元"
-            },
-            {
-              "label": "約定採購期間",
-              "value": 7,
-              "unit": "年"
-            }
-          ],
-          "note": "截至2026年12月21日報告所述已簽署協議，數字為雲端客戶承諾，未揭露實際撥款金額及採購量。"
-        },
-        {
-          "type": "flow",
-          "title": "先進載板產能取得方式與協商進度",
-          "note": "依2026年12月21日報告整理，區分已簽署長約與尚未定案的供應商接洽。",
-          "nodes": [
-            {
-              "id": "hyperscaler",
-              "label": "大型超大規模雲端業者",
-              "description": "未揭露名稱，已承諾投資及長期採購。"
-            },
-            {
-              "id": "ats",
-              "label": "AT&S",
-              "description": "已簽署先進IC載板長期協議，未納入研究覆蓋。"
-            },
-            {
-              "id": "intel",
-              "label": "Intel",
-              "description": "尋求確保EMIB-T載板產能。"
-            },
-            {
-              "id": "potential_suppliers",
-              "label": "潛在新增載板供應商",
-              "description": "供應商名稱未揭露，協商尚未定案。"
-            }
-          ],
-          "links": [
-            {
-              "from": "hyperscaler",
-              "to": "ats",
-              "label": "已簽約，承諾投資逾4億美元及7年約定採購"
-            },
-            {
-              "from": "intel",
-              "to": "potential_suppliers",
-              "label": "接洽EMIB-T產能，尚未定案"
-            }
-          ]
-        }
-      ],
-      "emphasis": [
-        "高容值MLCC供應進入2027年仍將非常緊張",
-        "0402、47µF微型高容值產品",
-        "微型化會限制生產良率",
-        "確保未來ABF載板產能",
-        "客戶承諾投資逾4億美元",
-        "並在7年內採購約定數量",
-        "相關洽談尚未定案",
-        "矽電容良率仍限制整體載板良率改善"
-      ],
-      "id": "17n0bEoBde_iofRPVNPMxekMB0xq94VKV",
-      "source_file_id": "17n0bEoBde_iofRPVNPMxekMB0xq94VKV",
-      "source_name": "261221_ms_MLCC-ABF.pdf",
-      "source_url": "https://drive.google.com/file/d/17n0bEoBde_iofRPVNPMxekMB0xq94VKV/view?usp=drivesdk",
-      "group_date": "2026-12-22",
-      "received_at": "2026-12-22T09:04:37+08:00",
-      "date": "2026-12-21",
-      "broker": "Morgan Stanley",
-      "report_type": "sector",
-      "title": "Key takeaways from MLCC and ABF supply chain",
-      "action": "sector",
-      "ticker": "",
-      "name": "",
-      "rating": "In-Line",
-      "target_price_old": null,
-      "target_price_new": null,
-      "stock_views": [],
-      "recommendation_headlines": [],
-      "reference_close": null,
-      "implied_upside_pct": null,
-      "upside_basis": null,
-      "push_reason": "ASIC平台所需0402、47µF高容值MLCC受限於供應商數量及生產良率，預計至2027年仍是供應瓶頸，更多雲端業者也開始透過預付款或投資爭取ABF載板產能。",
-      "summary": [
-        "Morgan Stanley預期高容值MLCC供應進入2027年仍將非常緊張，尤其是ASIC平台使用的0402、47µF微型高容值產品。",
-        "亞洲供應鏈調查顯示，更多雲端服務供應商（CSP）願意比照晶片廠商，透過預付款或直接投資載板供應商，確保未來ABF載板產能。",
-        "AT&S近期與一家大型超大規模雲端業者簽訂先進IC載板長期協議，客戶承諾投資逾4億美元，並在7年內採購約定數量。",
-        "Intel可能正在尋求新增EMIB-T載板供應商，但相關洽談尚未定案，矽電容良率仍限制整體載板良率改善。",
-        "Morgan Stanley對大中華區科技硬體產業的觀點為In-Line（與大盤同步），本期正文未提出台灣個股推薦或目標價。"
-      ],
-      "key_points": [
-        "高階MLCC供應持續緊張，報告預期高容值產品進入2027年仍是關鍵供應瓶頸。",
-        "ASIC平台使用的微型高容值MLCC規格為0402、47µF，具備製造能力的供應商有限。",
-        "MLCC微型化會限制生產良率，並需要投入更多製造產能。",
-        "亞洲供應鏈調查顯示，更多CSP願意採取預付款或投資載板供應商的方式，提前確保未來ABF載板產能。",
-        "AT&S已與一家大型超大規模雲端業者簽署先進IC載板長約，客戶承諾投資逾4億美元，並於7年內採購約定數量，報告未揭露具體採購量。",
-        "Intel持續接觸潛在新載板供應商，以確保EMIB-T產能，相關協商尚未完成。",
-        "矽電容良率持續制約整體載板良率提升，報告未提供具體良率數據。"
-      ],
-      "beneficiaries": [],
-      "risks": [
-        "微型高容值MLCC供應商有限，加上小型化限制生產良率並增加產能需求，可能使ASIC平台相關零組件供應瓶頸延續至2027年。",
-        "Intel與潛在EMIB-T載板供應商的洽談尚未定案，新增供應來源及產能仍具不確定性。",
-        "矽電容良率持續限制整體載板良率改善。"
-      ],
-      "forecast_changes": [],
-      "detail": "ASIC平台微型高容值MLCC供應受限\nMorgan Stanley預期，進入2027年，高容值積層陶瓷電容（MLCC）仍將是關鍵供應瓶頸，其中以ASIC平台使用的0402、47µF產品最為突出。這類零組件僅有少數供應商具備製造能力，且微型化會限制生產良率，需要投入更多製造產能，因此高階產品供應持續緊張。\n\nCSP透過資金投入與長約確保ABF載板產能\n亞洲供應鏈調查顯示，繼晶片廠商之後，更多CSP願意向載板供應商支付預付款或直接投資，以確保未來產能。AT&S近期與一家大型超大規模雲端業者簽訂先進IC載板長期協議，客戶承諾投資逾4億美元，並於7年內採購約定數量。該案例顯示雲端客戶已透過投資及長期採購承諾爭取供應保障，報告未揭露客戶名稱及具體採購量，AT&S亦未納入Morgan Stanley研究覆蓋。\n\nIntel尋求EMIB-T供應來源與良率改善限制\n亞洲供應鏈調查指出，Intel持續與潛在新載板供應商接洽，希望確保EMIB-T產能，但協商尚未定案，無法確認新增供應商或訂單歸屬。製造端方面，矽電容良率仍限制整體載板良率改善，顯示供應來源拓展與製程良率均存在尚待解決的問題。",
-      "research_sections": [
-        {
-          "heading": "ASIC平台微型高容值MLCC供應受限",
-          "paragraphs": [
-            "Morgan Stanley預期，進入2027年，高容值積層陶瓷電容（MLCC）仍將是關鍵供應瓶頸，尤其是ASIC平台所需的0402、47µF微型高容值產品。",
-            "具備這類產品製造能力的供應商有限，而微型化又會限制生產良率，並需要投入更多製造產能，使高階MLCC供應持續緊張。"
-          ]
-        },
-        {
-          "heading": "CSP透過預付款與投資確保ABF載板產能",
-          "paragraphs": [
-            "亞洲供應鏈調查顯示，更多雲端服務供應商開始比照晶片廠商，願意向載板供應商支付預付款或直接投資，以確保未來ABF載板產能。",
-            "AT&S近期與一家大型超大規模雲端業者簽訂先進IC載板長期協議，客戶承諾投資逾4億美元，並在7年內採購約定數量。報告未揭露客戶名稱及具體採購量，AT&S亦未納入Morgan Stanley研究覆蓋。"
-          ]
-        },
-        {
-          "heading": "Intel拓展EMIB-T供應來源仍待定案",
-          "paragraphs": [
-            "供應鏈調查顯示，Intel持續接觸潛在新載板供應商，以確保EMIB-T產能，但相關協商尚未完成，目前無法確認新增供應商或訂單歸屬。",
-            "製造端仍面臨矽電容良率限制，整體載板良率的改善因此受到制約。"
-          ]
-        }
-      ],
-      "industry_sections": [
-        {
-          "heading": "微型高容值MLCC可能成為2027年ASIC供應瓶頸",
-          "blocks": [
-            {
-              "type": "paragraph",
-              "text": "Morgan Stanley預期高階MLCC供應緊張將延續至2027年，主要瓶頸集中於ASIC平台使用的0402、47µF微型高容值產品。"
-            },
-            {
-              "type": "paragraph",
-              "text": "供應限制來自製造能力與生產良率兩方面。僅有少數供應商能夠製造此類產品，而縮小元件尺寸又會限制良率，使生產所需的製造產能增加。"
-            }
-          ]
-        },
-        {
-          "heading": "雲端業者加入ABF載板產能爭取行列",
-          "blocks": [
-            {
-              "type": "paragraph",
-              "text": "亞洲供應鏈調查顯示，更多CSP願意採取與晶片廠商相似的方式，透過預付款或直接投資載板供應商，確保未來ABF載板產能。"
-            },
-            {
-              "type": "paragraph",
-              "text": "AT&S近期簽訂的先進IC載板長約提供了實際案例。一家大型超大規模雲端業者承諾投資逾4億美元，並在7年內採購約定數量。報告未揭露客戶身分、具體採購量或投資撥付時程，亦未將AT&S納入研究覆蓋。"
-            }
-          ]
-        },
-        {
-          "heading": "Intel新增EMIB-T供應商尚未確定，矽電容良率仍是限制",
-          "blocks": [
-            {
-              "type": "paragraph",
-              "text": "Intel可能透過增加載板供應來源確保EMIB-T產能。亞洲供應鏈調查顯示，Intel仍在與潛在新供應商接洽，相關協商尚未定案，因此尚無法確認供應商名單及訂單分配。"
-            },
-            {
-              "type": "paragraph",
-              "text": "供應鏈調查同時指出，矽電容良率持續限制整體載板良率提升。即使供應來源拓展有所進展，製程良率仍是報告指出的供應限制。"
-            }
-          ]
-        },
-        {
-          "heading": "大中華區科技硬體產業觀點",
-          "blocks": [
-            {
-              "type": "paragraph",
-              "text": "Morgan Stanley對大中華區科技硬體產業給予In-Line觀點，預期未來12至18個月產業表現與相關大盤基準同步。本期正文未提出台灣個股推薦、評等調整、目標價或財測修正。"
-            }
-          ]
-        }
-      ],
-      "ai_layout_version": "ai-directed-v2",
-      "ai_model": "gpt-5.6-luna",
-      "ai_processed_at": "2026-12-22T09:52+08:00",
-      "quarterly_eps": [],
-      "financial_forecasts": [],
-      "validation_status": "verified",
-      "audit_version": "codex-structural-v1",
-      "source_text_hash": "cc7767416c4b9da45b67a3ca1d44dd49908b0c69d5b58bc4d4551ac6d5ba9c21",
-      "telegram_attempted_at": "2026-12-22T09:55+08:00"
-    },
-    {
-      "visualizations": [
-        {
-          "type": "line",
-          "title": "智邦2025至2028年營收趨勢",
-          "labels": [
-            "2025實績",
-            "2026預估",
-            "2027預估",
-            "2028預估"
-          ],
-          "values": [
-            248320,
-            416485,
-            526019,
-            633295
-          ],
-          "note": "單位為新台幣百萬元，2026至2028年為Morgan Stanley預估。"
-        },
-        {
-          "type": "bar",
-          "title": "智邦2026至2028年EPS預估與市場共識比較",
-          "labels": [
-            "2026年",
-            "2027年",
-            "2028年"
-          ],
-          "series": [
-            {
-              "name": "Morgan Stanley預估",
-              "values": [
-                86.27,
-                112.87,
-                137.07
-              ]
-            },
-            {
-              "name": "Refinitiv市場共識",
-              "values": [
-                85.61,
-                117.12,
-                160.56
-              ]
-            }
-          ],
-          "note": "單位為新台幣元／股，兩組數值均為年度預估。"
-        },
-        {
-          "type": "line",
-          "title": "智邦2025至2028年EBITDA與ModelWare淨利",
-          "labels": [
-            "2025實績",
-            "2026預估",
-            "2027預估",
-            "2028預估"
-          ],
-          "series": [
-            {
-              "name": "EBITDA",
-              "values": [
-                33894,
-                63595,
-                83758,
-                100872
-              ]
-            },
-            {
-              "name": "ModelWare淨利",
-              "values": [
-                26342,
-                48217,
-                63087,
-                76607
-              ]
-            }
-          ],
-          "note": "單位為新台幣百萬元，2026至2028年為Morgan Stanley預估。"
-        },
-        {
-          "type": "table",
-          "title": "智邦基準估值與歷史估值比較",
-          "headers": [
-            "指標",
-            "2019至2025年歷史基準",
-            "本次基準估值"
-          ],
-          "rows": [
-            [
-              "營業利益年複合成長率",
-              "32%",
-              "45%（2025至2028年預估）"
-            ],
-            [
-              "本益比",
-              "22倍",
-              "20倍（2027年預估EPS）"
-            ],
-            [
-              "PEG",
-              "平均0.7倍",
-              "約0.4倍"
-            ]
-          ],
-          "note": "本次基準估值採Morgan Stanley的2027年EPS預估，營業利益成長率比較期間依原報告列示。"
-        },
-        {
-          "type": "table",
-          "title": "智邦年度獲利能力與估值指標",
-          "headers": [
-            "指標",
-            "2025實績",
-            "2026預估",
-            "2027預估",
-            "2028預估"
-          ],
-          "rows": [
-            [
-              "ROE（%）",
-              72.6,
-              83.7,
-              66.7,
-              53.6
-            ],
-            [
-              "本益比（倍）",
-              25,
-              21.3,
-              16.3,
-              13.4
-            ],
-            [
-              "股價淨值比（倍）",
-              11.4,
-              10.9,
-              7.2,
-              5.1
-            ],
-            [
-              "EV/EBITDA（倍）",
-              17.7,
-              14.7,
-              10.6,
-              8.3
-            ],
-            [
-              "股息殖利率（%）",
-              0.9,
-              1.1,
-              1.4,
-              1.7
-            ],
-            [
-              "自由現金流殖利率（%）",
-              4.5,
-              4.2,
-              5.8,
-              7.1
-            ],
-            [
-              "期末槓桿率（%）",
-              -101.7,
-              -96,
-              -95,
-              -94.8
-            ]
-          ],
-          "note": "取自報告首頁年度財務表，2026至2028年為Morgan Stanley預估，表列本益比與目標估值採用的20倍本益比用途不同。"
-        }
-      ],
-      "emphasis": [
-        "美國實體清單別名事件對智邦營運的影響應可控",
-        "管理層表示目前營運未受影響",
-        "2027年既有客戶及潛在新客戶的網路交換器需求將帶動強勁成長",
-        "EPS新台幣112.87元",
-        "2027年預估EPS的20倍本益比",
-        "2025至2028年營業利益預估年複合成長率達45%",
-        "對應PEG約0.4倍"
-      ],
-      "id": "1MTyGObvtNq90wVpzWFvi8_LIAAzR-sDf",
-      "source_file_id": "1MTyGObvtNq90wVpzWFvi8_LIAAzR-sDf",
-      "source_name": "261221_ms_accton.pdf",
-      "source_url": "https://drive.google.com/file/d/1MTyGObvtNq90wVpzWFvi8_LIAAzR-sDf/view?usp=drivesdk",
-      "group_date": "2026-12-22",
-      "received_at": "2026-12-22T09:04:32+08:00",
-      "date": "2026-12-21",
-      "broker": "Morgan Stanley",
-      "report_type": "company",
-      "title": "智邦｜Our Thoughts on Recent Developments",
-      "action": "none",
-      "ticker": "2345",
-      "name": "智邦",
-      "rating": "Overweight",
-      "target_price_old": null,
-      "target_price_new": 2250,
-      "stock_views": [
-        {
-          "ticker": "2345",
-          "name": "智邦",
-          "rating": "Overweight",
-          "action": "none",
-          "target_price_old": null,
-          "target_price_new": 2250
-        }
-      ],
-      "recommendation_headlines": [
-        "Morgan Stanley 將智邦列為首選股（Top Pick），評等為 Overweight，目標價新台幣2,250元。",
-        "預期美國實體清單別名事件對營運影響可控，2027年網路交換器業務可望帶動強勁成長。"
-      ],
-      "reference_close": 1840,
-      "implied_upside_pct": 22,
-      "upside_basis": null,
-      "push_reason": "公司已終止與遭美國列入實體清單的物流商所有商業合約並尋求更正別名，券商認為營運影響可控，預期2027年交換器業務仍將帶動強勁成長。",
-      "summary": [
-        "Morgan Stanley 認為美國實體清單別名事件對智邦營運的影響應可控，將其列為首選股，評等為 Overweight，目標價新台幣2,250元，較2026年12月18日收盤價具22%上漲空間。",
-        "智邦表示遭誤列為 Fortune Global Logistics 的別名，已終止雙方所有商業合約，並正透過美國出口管制律師尋求更正，管理層表示目前營運未受影響。",
-        "Morgan Stanley 預期2027年既有客戶及潛在新客戶的網路交換器需求將帶動強勁成長，預估全年營收新台幣526,019百萬元、EPS新台幣112.87元。",
-        "目標價以2027年預估EPS的20倍本益比為基礎，主要依據為2025至2028年營業利益預估年複合成長率達45%。"
-      ],
-      "key_points": [
-        "美國商務部工業與安全局（BIS）於2026年12月18日修訂出口管理條例（EAR），新增47個實體至實體清單，智邦名稱出現在新增實體 Fortune Global Logistics 的別名欄位。",
-        "智邦正式否認與 Fortune Global Logistics 存在別名、子公司或關係企業關係，雙方亦無股權投資、所有權、管理或實質控制關係。",
-        "智邦已立即終止與該物流商的所有商業合約，包括倉庫租賃、報關及運輸服務協議，並正委請美國出口管制律師向BIS最終使用者審查委員會（ERC）提出更正申請。",
-        "Morgan Stanley 預估2026、2027及2028年營收分別為新台幣416,485、526,019及633,295百萬元，EPS分別為新台幣86.27、112.87及137.07元。",
-        "Refinitiv市場共識預估2026、2027及2028年EPS分別為新台幣85.61、117.12及160.56元，2027及2028年均高於Morgan Stanley預估。",
-        "Morgan Stanley 預估2026、2027及2028年ModelWare淨利分別為新台幣48,217、63,087及76,607百萬元，ROE分別為83.7%、66.7%及53.6%。",
-        "基準估值採2027年預估EPS的20倍本益比，對應PEG約0.4倍，低於2019至2025年平均0.7倍，該歷史期間本益比為22倍、營業利益年複合成長率為32%。",
-        "Morgan Stanley 對大中華科技硬體產業的觀點為In-Line，智邦個股評等為Overweight。"
-      ],
-      "beneficiaries": [
-        {
-          "ticker": "2345",
-          "name": "智邦",
-          "reason": "Morgan Stanley 列為首選股，預期2027年既有客戶的網路交換器業務及潛在新客戶需求可帶動強勁成長，並判斷實體清單別名事件的營運影響應可控；新客戶貢獻仍屬潛在機會。"
-        }
-      ],
-      "risks": [
-        "截至報告發布時，智邦仍在尋求更正美國實體清單的別名紀錄，尚未確認BIS已完成移除。",
-        "資料中心資本支出弱於預期，可能使交換器需求低於預期。",
-        "網路交換器規格升級速度慢於預期。",
-        "InfiniBand在AI網路中的市占率提升。",
-        "客製化AI加速器成長弱於預期。",
-        "ODM直接供貨商業模式的採用程度低於預期。"
-      ],
-      "forecast_changes": [],
-      "detail": "美國實體清單別名爭議與公司處置\n2026年12月18日，美國BIS修訂出口管理條例，將47個實體新增至實體清單，其中Fortune Global Logistics的別名欄位列有智邦。智邦聲明該列示有誤，否認雙方存在股權、所有權、管理或實質控制關係，並強調公司並非該物流商的別名、子公司或關係企業。\n\n智邦已立即終止雙方所有商業合約，涵蓋倉庫租賃、報關與運輸服務，並正委請美國出口管制律師向BIS最終使用者審查委員會申請移除別名。管理層表示目前營運未受影響，將持續遵守全球適用法規。Morgan Stanley據此判斷事件對業務的影響應可控，但報告尚未確認更正程序完成。\n\n2027年網路交換器成長動能\nMorgan Stanley預期智邦2027年將再度迎來強勁成長，主要動能來自既有客戶的網路交換器業務及潛在新客戶需求。新客戶仍屬可能的增量來源，報告未確認相關訂單。券商預估2027年營收達新台幣526,019百萬元、EPS達新台幣112.87元，低於Refinitiv市場共識EPS新台幣117.12元；2028年券商EPS預估亦低於市場共識。\n\n獲利成長與本益比估值\nMorgan Stanley認為本益比可較適切反映智邦獲利成長動能，因此以2027年預估EPS的20倍本益比作為基準估值，目標價為新台幣2,250元。估值依據為2025至2028年營業利益預估年複合成長率45%，對應PEG約0.4倍。相較之下，2019至2025年營業利益年複合成長率為32%，本益比為22倍，平均PEG為0.7倍。報告將智邦列為首選股，未明確說明本次評等或目標價是否調整。\n\nAI網路競爭與成長情境\n若資料中心資本支出強於預期、交換器規格升級加快、InfiniBand在AI網路的市占率下降、客製化AI加速器成長加速，或ODM直接供貨模式採用程度提高，均可能帶來上行空間。反之，若資本支出轉弱、規格升級放緩、InfiniBand市占提升，或客製化AI加速器與ODM直接供貨模式發展不及預期，則構成下行風險。",
-      "research_sections": [
-        {
-          "heading": "美國實體清單別名爭議與更正進度",
-          "paragraphs": [
-            "2026年12月18日，美國商務部工業與安全局（BIS）修訂出口管理條例，新增47個實體至實體清單。智邦的名稱出現在其中一家新增實體Fortune Global Logistics的別名欄位。",
-            "智邦正式聲明該列示有誤，否認自身為該物流商的別名、子公司或關係企業，並表示雙方不存在股權投資、所有權、管理及實質控制關係。",
-            "公司已立即終止雙方所有商業合約，包括倉庫租賃、報關及運輸服務協議，並正委請美國出口管制律師向BIS最終使用者審查委員會申請移除別名。管理層表示營運未受影響，將持續遵守全球適用法規。Morgan Stanley認為事件影響應可控，但報告未確認BIS已完成更正。"
-          ]
-        },
-        {
-          "heading": "交換器需求支撐2027年成長",
-          "paragraphs": [
-            "Morgan Stanley預期2027年既有客戶的網路交換器業務將帶動智邦再度強勁成長，潛在新客戶亦可能提供增量需求，但目前尚未確認相關訂單。",
-            "券商預估2027年營收達新台幣526,019百萬元、ModelWare淨利達新台幣63,087百萬元、EPS達新台幣112.87元。2028年營收及EPS預估進一步升至新台幣633,295百萬元及137.07元。",
-            "Refinitiv市場共識對2027及2028年的EPS預估分別為新台幣117.12及160.56元，均高於Morgan Stanley的同期預估。"
-          ]
-        },
-        {
-          "heading": "營業利益成長支撐20倍目標本益比",
-          "paragraphs": [
-            "Morgan Stanley將智邦列為首選股，給予Overweight評等及新台幣2,250元目標價，相較2026年12月18日收盤價新台幣1,840元，報告列示的上漲空間為22%。",
-            "券商認為本益比可反映公司的獲利成長動能，以2027年預估EPS的20倍本益比估值，主要依據為2025至2028年營業利益預估年複合成長率45%，對應PEG約0.4倍。2019至2025年的營業利益年複合成長率為32%，當時本益比為22倍，平均PEG為0.7倍。"
-          ]
-        },
-        {
-          "heading": "資料中心投資與AI網路技術競爭",
-          "paragraphs": [
-            "資料中心資本支出增加、交換器規格升級加速、InfiniBand在AI網路市占率下降、客製化AI加速器成長強勁，以及ODM直接供貨模式採用程度提高，均為報告列出的上行情境。",
-            "若資料中心投資及交換器規格升級不及預期，或InfiniBand在AI網路取得更多市占，智邦的成長可能承壓。客製化AI加速器成長及ODM直接供貨模式採用程度低於預期，亦屬下行風險。"
-          ]
-        }
-      ],
-      "industry_sections": [],
-      "ai_layout_version": "ai-directed-v2",
-      "ai_model": "gpt-5.6-luna",
-      "ai_processed_at": "2026-12-22T09:55+08:00",
-      "quarterly_eps": [],
-      "financial_forecasts": [
-        {
-          "period": "2025",
-          "metric": "eps",
-          "value": 47.13,
-          "unit": "新台幣元/股",
-          "type": "actual",
-          "source": "broker",
-          "scope": "company",
-          "evidence": "EPS (NT$)**              47.13 86.27 112.87 137.07"
-        },
-        {
-          "period": "2026",
-          "metric": "eps",
-          "value": 86.27,
-          "unit": "新台幣元/股",
-          "type": "forecast",
-          "source": "broker",
-          "scope": "company",
-          "evidence": "EPS (NT$)**              47.13 86.27 112.87 137.07"
-        },
-        {
-          "period": "2027",
-          "metric": "eps",
-          "value": 112.87,
-          "unit": "新台幣元/股",
-          "type": "forecast",
-          "source": "broker",
-          "scope": "company",
-          "evidence": "EPS (NT$)**              47.13 86.27 112.87 137.07"
-        },
-        {
-          "period": "2028",
-          "metric": "eps",
-          "value": 137.07,
-          "unit": "新台幣元/股",
-          "type": "forecast",
-          "source": "broker",
-          "scope": "company",
-          "evidence": "EPS (NT$)**              47.13 86.27 112.87 137.07"
-        },
-        {
-          "period": "2025",
-          "metric": "eps",
-          "value": 45.42,
-          "unit": "新台幣元/股",
-          "type": "actual",
-          "source": "consensus",
-          "scope": "company",
-          "evidence": "EPS (NT$)§               45.42 85.61 117.12 160.56"
-        },
-        {
-          "period": "2026",
-          "metric": "eps",
-          "value": 85.61,
-          "unit": "新台幣元/股",
-          "type": "forecast",
-          "source": "consensus",
-          "scope": "company",
-          "evidence": "EPS (NT$)§               45.42 85.61 117.12 160.56"
-        },
-        {
-          "period": "2027",
-          "metric": "eps",
-          "value": 117.12,
-          "unit": "新台幣元/股",
-          "type": "forecast",
-          "source": "consensus",
-          "scope": "company",
-          "evidence": "EPS (NT$)§               45.42 85.61 117.12 160.56"
-        },
-        {
-          "period": "2028",
-          "metric": "eps",
-          "value": 160.56,
-          "unit": "新台幣元/股",
-          "type": "forecast",
-          "source": "consensus",
-          "scope": "company",
-          "evidence": "EPS (NT$)§               45.42 85.61 117.12 160.56"
-        },
-        {
-          "period": "2025",
-          "metric": "revenue",
-          "value": 248320.0,
-          "unit": "新台幣百萬元",
-          "type": "actual",
-          "source": "broker",
-          "scope": "company",
-          "evidence": "Revenue, net (NT$ mn) 248,320 416,485 526,019 633,295"
-        },
-        {
-          "period": "2026",
-          "metric": "revenue",
-          "value": 416485.0,
-          "unit": "新台幣百萬元",
-          "type": "forecast",
-          "source": "broker",
-          "scope": "company",
-          "evidence": "Revenue, net (NT$ mn) 248,320 416,485 526,019 633,295"
-        },
-        {
-          "period": "2027",
-          "metric": "revenue",
-          "value": 526019.0,
-          "unit": "新台幣百萬元",
-          "type": "forecast",
-          "source": "broker",
-          "scope": "company",
-          "evidence": "Revenue, net (NT$ mn) 248,320 416,485 526,019 633,295"
-        },
-        {
-          "period": "2028",
-          "metric": "revenue",
-          "value": 633295.0,
-          "unit": "新台幣百萬元",
-          "type": "forecast",
-          "source": "broker",
-          "scope": "company",
-          "evidence": "Revenue, net (NT$ mn) 248,320 416,485 526,019 633,295"
-        },
-        {
-          "period": "2025",
-          "metric": "other",
-          "value": 33894.0,
-          "unit": "新台幣百萬元",
-          "type": "actual",
-          "source": "broker",
-          "scope": "company",
-          "evidence": "EBITDA (NT$ mn)         33,894 63,595 83,758 100,872",
-          "metric_name": "EBITDA"
-        },
-        {
-          "period": "2026",
-          "metric": "other",
-          "value": 63595.0,
-          "unit": "新台幣百萬元",
-          "type": "forecast",
-          "source": "broker",
-          "scope": "company",
-          "evidence": "EBITDA (NT$ mn)         33,894 63,595 83,758 100,872",
-          "metric_name": "EBITDA"
-        },
-        {
-          "period": "2027",
-          "metric": "other",
-          "value": 83758.0,
-          "unit": "新台幣百萬元",
-          "type": "forecast",
-          "source": "broker",
-          "scope": "company",
-          "evidence": "EBITDA (NT$ mn)         33,894 63,595 83,758 100,872",
-          "metric_name": "EBITDA"
-        },
-        {
-          "period": "2028",
-          "metric": "other",
-          "value": 100872.0,
-          "unit": "新台幣百萬元",
-          "type": "forecast",
-          "source": "broker",
-          "scope": "company",
-          "evidence": "EBITDA (NT$ mn)         33,894 63,595 83,758 100,872",
-          "metric_name": "EBITDA"
-        },
-        {
-          "period": "2025",
-          "metric": "net_income",
-          "value": 26342.0,
-          "unit": "新台幣百萬元",
-          "type": "actual",
-          "source": "broker",
-          "scope": "company",
-          "evidence": "ModelWare net inc (NT 26,342 48,217 63,087 76,607\n$ mn)"
-        },
-        {
-          "period": "2026",
-          "metric": "net_income",
-          "value": 48217.0,
-          "unit": "新台幣百萬元",
-          "type": "forecast",
-          "source": "broker",
-          "scope": "company",
-          "evidence": "ModelWare net inc (NT 26,342 48,217 63,087 76,607\n$ mn)"
-        },
-        {
-          "period": "2027",
-          "metric": "net_income",
-          "value": 63087.0,
-          "unit": "新台幣百萬元",
-          "type": "forecast",
-          "source": "broker",
-          "scope": "company",
-          "evidence": "ModelWare net inc (NT 26,342 48,217 63,087 76,607\n$ mn)"
-        },
-        {
-          "period": "2028",
-          "metric": "net_income",
-          "value": 76607.0,
-          "unit": "新台幣百萬元",
-          "type": "forecast",
-          "source": "broker",
-          "scope": "company",
-          "evidence": "ModelWare net inc (NT 26,342 48,217 63,087 76,607\n$ mn)"
-        },
-        {
-          "period": "2025",
-          "metric": "roe",
-          "value": 72.6,
-          "unit": "%",
-          "type": "actual",
-          "source": "broker",
-          "scope": "company",
-          "evidence": "ROE (%)                   72.6     83.7    66.7    53.6"
-        },
-        {
-          "period": "2026",
-          "metric": "roe",
-          "value": 83.7,
-          "unit": "%",
-          "type": "forecast",
-          "source": "broker",
-          "scope": "company",
-          "evidence": "ROE (%)                   72.6     83.7    66.7    53.6"
-        },
-        {
-          "period": "2027",
-          "metric": "roe",
-          "value": 66.7,
-          "unit": "%",
-          "type": "forecast",
-          "source": "broker",
-          "scope": "company",
-          "evidence": "ROE (%)                   72.6     83.7    66.7    53.6"
-        },
-        {
-          "period": "2028",
-          "metric": "roe",
-          "value": 53.6,
-          "unit": "%",
-          "type": "forecast",
-          "source": "broker",
-          "scope": "company",
-          "evidence": "ROE (%)                   72.6     83.7    66.7    53.6"
-        },
-        {
-          "period": "2025",
-          "metric": "other",
-          "value": 25.0,
-          "unit": "倍",
-          "type": "actual",
-          "source": "broker",
-          "scope": "company",
-          "evidence": "P/E                       25.0     21.3    16.3    13.4",
-          "metric_name": "P/E"
-        },
-        {
-          "period": "2026",
-          "metric": "other",
-          "value": 21.3,
-          "unit": "倍",
-          "type": "forecast",
-          "source": "broker",
-          "scope": "company",
-          "evidence": "P/E                       25.0     21.3    16.3    13.4",
-          "metric_name": "P/E"
-        },
-        {
-          "period": "2027",
-          "metric": "other",
-          "value": 16.3,
-          "unit": "倍",
-          "type": "forecast",
-          "source": "broker",
-          "scope": "company",
-          "evidence": "P/E                       25.0     21.3    16.3    13.4",
-          "metric_name": "P/E"
-        },
-        {
-          "period": "2028",
-          "metric": "other",
-          "value": 13.4,
-          "unit": "倍",
-          "type": "forecast",
-          "source": "broker",
-          "scope": "company",
-          "evidence": "P/E                       25.0     21.3    16.3    13.4",
-          "metric_name": "P/E"
-        },
-        {
-          "period": "2025",
-          "metric": "other",
-          "value": 11.4,
-          "unit": "倍",
-          "type": "actual",
-          "source": "broker",
-          "scope": "company",
-          "evidence": "P/BV                      11.4     10.9     7.2     5.1",
-          "metric_name": "P/BV"
-        },
-        {
-          "period": "2026",
-          "metric": "other",
-          "value": 10.9,
-          "unit": "倍",
-          "type": "forecast",
-          "source": "broker",
-          "scope": "company",
-          "evidence": "P/BV                      11.4     10.9     7.2     5.1",
-          "metric_name": "P/BV"
-        },
-        {
-          "period": "2027",
-          "metric": "other",
-          "value": 7.2,
-          "unit": "倍",
-          "type": "forecast",
-          "source": "broker",
-          "scope": "company",
-          "evidence": "P/BV                      11.4     10.9     7.2     5.1",
-          "metric_name": "P/BV"
-        },
-        {
-          "period": "2028",
-          "metric": "other",
-          "value": 5.1,
-          "unit": "倍",
-          "type": "forecast",
-          "source": "broker",
-          "scope": "company",
-          "evidence": "P/BV                      11.4     10.9     7.2     5.1",
-          "metric_name": "P/BV"
-        },
-        {
-          "period": "2025",
-          "metric": "other",
-          "value": 622.3,
-          "unit": "%",
-          "type": "actual",
-          "source": "broker",
-          "scope": "company",
-          "evidence": "RNOA (%)                 622.3(1,508.6) 3,453.2 1,429.0",
-          "metric_name": "RNOA"
-        },
-        {
-          "period": "2026",
-          "metric": "other",
-          "value": -1508.6,
-          "unit": "%",
-          "type": "forecast",
-          "source": "broker",
-          "scope": "company",
-          "evidence": "RNOA (%)                 622.3(1,508.6) 3,453.2 1,429.0",
-          "metric_name": "RNOA"
-        },
-        {
-          "period": "2027",
-          "metric": "other",
-          "value": 3453.2,
-          "unit": "%",
-          "type": "forecast",
-          "source": "broker",
-          "scope": "company",
-          "evidence": "RNOA (%)                 622.3(1,508.6) 3,453.2 1,429.0",
-          "metric_name": "RNOA"
-        },
-        {
-          "period": "2028",
-          "metric": "other",
-          "value": 1429.0,
-          "unit": "%",
-          "type": "forecast",
-          "source": "broker",
-          "scope": "company",
-          "evidence": "RNOA (%)                 622.3(1,508.6) 3,453.2 1,429.0",
-          "metric_name": "RNOA"
-        },
-        {
-          "period": "2025",
-          "metric": "other",
-          "value": 17.7,
-          "unit": "倍",
-          "type": "actual",
-          "source": "broker",
-          "scope": "company",
-          "evidence": "EV/EBITDA                 17.7     14.7    10.6     8.3",
-          "metric_name": "EV/EBITDA"
-        },
-        {
-          "period": "2026",
-          "metric": "other",
-          "value": 14.7,
-          "unit": "倍",
-          "type": "forecast",
-          "source": "broker",
-          "scope": "company",
-          "evidence": "EV/EBITDA                 17.7     14.7    10.6     8.3",
-          "metric_name": "EV/EBITDA"
-        },
-        {
-          "period": "2027",
-          "metric": "other",
-          "value": 10.6,
-          "unit": "倍",
-          "type": "forecast",
-          "source": "broker",
-          "scope": "company",
-          "evidence": "EV/EBITDA                 17.7     14.7    10.6     8.3",
-          "metric_name": "EV/EBITDA"
-        },
-        {
-          "period": "2028",
-          "metric": "other",
-          "value": 8.3,
-          "unit": "倍",
-          "type": "forecast",
-          "source": "broker",
-          "scope": "company",
-          "evidence": "EV/EBITDA                 17.7     14.7    10.6     8.3",
-          "metric_name": "EV/EBITDA"
-        },
-        {
-          "period": "2025",
-          "metric": "other",
-          "value": 0.9,
-          "unit": "%",
-          "type": "actual",
-          "source": "broker",
-          "scope": "company",
-          "evidence": "Div yld (%)                 0.9     1.1     1.4     1.7",
-          "metric_name": "Div yld"
-        },
-        {
-          "period": "2026",
-          "metric": "other",
-          "value": 1.1,
-          "unit": "%",
-          "type": "forecast",
-          "source": "broker",
-          "scope": "company",
-          "evidence": "Div yld (%)                 0.9     1.1     1.4     1.7",
-          "metric_name": "Div yld"
-        },
-        {
-          "period": "2027",
-          "metric": "other",
-          "value": 1.4,
-          "unit": "%",
-          "type": "forecast",
-          "source": "broker",
-          "scope": "company",
-          "evidence": "Div yld (%)                 0.9     1.1     1.4     1.7",
-          "metric_name": "Div yld"
-        },
-        {
-          "period": "2028",
-          "metric": "other",
-          "value": 1.7,
-          "unit": "%",
-          "type": "forecast",
-          "source": "broker",
-          "scope": "company",
-          "evidence": "Div yld (%)                 0.9     1.1     1.4     1.7",
-          "metric_name": "Div yld"
-        },
-        {
-          "period": "2025",
-          "metric": "other",
-          "value": 4.5,
-          "unit": "%",
-          "type": "actual",
-          "source": "broker",
-          "scope": "company",
-          "evidence": "FCF yld ratio (%)**         4.5     4.2     5.8     7.1",
-          "metric_name": "FCF yld ratio"
-        },
-        {
-          "period": "2026",
-          "metric": "other",
-          "value": 4.2,
-          "unit": "%",
-          "type": "forecast",
-          "source": "broker",
-          "scope": "company",
-          "evidence": "FCF yld ratio (%)**         4.5     4.2     5.8     7.1",
-          "metric_name": "FCF yld ratio"
-        },
-        {
-          "period": "2027",
-          "metric": "other",
-          "value": 5.8,
-          "unit": "%",
-          "type": "forecast",
-          "source": "broker",
-          "scope": "company",
-          "evidence": "FCF yld ratio (%)**         4.5     4.2     5.8     7.1",
-          "metric_name": "FCF yld ratio"
-        },
-        {
-          "period": "2028",
-          "metric": "other",
-          "value": 7.1,
-          "unit": "%",
-          "type": "forecast",
-          "source": "broker",
-          "scope": "company",
-          "evidence": "FCF yld ratio (%)**         4.5     4.2     5.8     7.1",
-          "metric_name": "FCF yld ratio"
-        },
-        {
-          "period": "2025",
-          "metric": "other",
-          "value": -101.7,
-          "unit": "%",
-          "type": "actual",
-          "source": "broker",
-          "scope": "company",
-          "evidence": "Leverage (EOP) (%)     (101.7) (96.0) (95.0) (94.8)",
-          "metric_name": "Leverage (EOP)"
-        },
-        {
-          "period": "2026",
-          "metric": "other",
-          "value": -96.0,
-          "unit": "%",
-          "type": "forecast",
-          "source": "broker",
-          "scope": "company",
-          "evidence": "Leverage (EOP) (%)     (101.7) (96.0) (95.0) (94.8)",
-          "metric_name": "Leverage (EOP)"
-        },
-        {
-          "period": "2027",
-          "metric": "other",
-          "value": -95.0,
-          "unit": "%",
-          "type": "forecast",
-          "source": "broker",
-          "scope": "company",
-          "evidence": "Leverage (EOP) (%)     (101.7) (96.0) (95.0) (94.8)",
-          "metric_name": "Leverage (EOP)"
-        },
-        {
-          "period": "2028",
-          "metric": "other",
-          "value": -94.8,
-          "unit": "%",
-          "type": "forecast",
-          "source": "broker",
-          "scope": "company",
-          "evidence": "Leverage (EOP) (%)     (101.7) (96.0) (95.0) (94.8)",
-          "metric_name": "Leverage (EOP)"
-        }
-      ],
-      "validation_status": "verified",
-      "audit_version": "codex-structural-v1",
-      "source_text_hash": "2c6acd5f0fecdefdc066e38dc031105a2524360946bc630e2d19530740938106",
-      "telegram_attempted_at": "2026-12-22T09:55+08:00"
     }
   ],
   "_help": "由 Google Drive 券商報告自動整理。group_date 使用 Drive 收到日期做網站分組；date 保留報告本身日期。公司身分與目標價經來源驗證，僅 Telegram 推播；每個 Drive File ID 僅嘗試一次 AI 分析；Telegram 在發送前持久化一次性 claim，失敗不自動重送。",
