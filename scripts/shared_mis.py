@@ -11,7 +11,7 @@ EXCHANGES = {'twse': ('tse',), 'tpex': ('otc',)}
 INDICES = ('tse_t00.tw', 'otc_o00.tw')
 BATCH_SIZE = 50
 CACHE_SECONDS = 300
-PASS_SECONDS = 85
+PASS_SECONDS = 95
 
 
 def channel(row):
@@ -87,6 +87,9 @@ def fetch_rows(tickers, master, include_indices=False, covered=None):
         covered = set(cache.get('covered', []))
     stamp = cache.get('timestamp', time.time())
     deadline = time.monotonic() + PASS_SECONDS
+    # A fast sweep alone can starve slow responses. Give outstanding batches
+    # a longer read timeout on the shared turnover pass, within the same budget.
+    read_timeout = 18 if cache.get('with_indices') else 10
     # Finish a first pass over all exchanges before retrying. A second consumer
     # (turnover) can recover outstanding channels without refetching good ones.
     for attempt in range(3):
@@ -101,7 +104,8 @@ def fetch_rows(tickers, master, include_indices=False, covered=None):
             try:
                 params = {'ex_ch': '|'.join(batch), 'json': '1', 'delay': '0',
                           '_': str(int(time.time() * 1000))}
-                data = get_json(MIS, params=params, timeout=6, tries=1)
+                started = time.monotonic()
+                data = get_json(MIS, params=params, timeout=(4, read_timeout), tries=1)
                 arr = data.get('msgArray')
                 if not isinstance(arr, list) or not arr or data.get('rtcode') not in (None, '0000'):
                     raise ValueError('missing MIS data')
@@ -124,6 +128,8 @@ def fetch_rows(tickers, master, include_indices=False, covered=None):
                         rows[ch] = row
                 # Stale individual securities in an otherwise current response
                 # (e.g. suspended trading) are not gaps in the network response.
+                print('MIS batch', len(batch), 'received', len(received),
+                      'elapsed', round(time.monotonic() - started, 2))
                 if received:
                     stale.update(outdated - received)
             time.sleep(.25)
