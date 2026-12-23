@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-23T16:36+08:00",
+  "updated_at": "2026-12-23T17:06+08:00",
   "monitor_start_date": "2026-09-26",
   "filter_version": "2026-12-21-v44-attention-reconciliation",
   "source_mode": "MOPS daily and rolling backscan + TWSE/TPEx announcement feeds + company rescue; attention disclosures only",
@@ -3693,7 +3693,7 @@
   "source_status": {
     "mops": {
       "ok": true,
-      "rows": 14,
+      "rows": 13,
       "self_reports": 7,
       "debug": [
         {
@@ -3703,9 +3703,9 @@
           "payload": 1,
           "keyword": "",
           "ticker": "",
-          "rows": 158,
-          "dated_rows": 157,
-          "hits": 6
+          "rows": 190,
+          "dated_rows": 189,
+          "hits": 7
         },
         {
           "mode": "daily_broad",
@@ -3753,17 +3753,6 @@
         },
         {
           "mode": "daily_broad",
-          "date": "2026-11-13",
-          "base": "https://mopsov.twse.com.tw",
-          "payload": 1,
-          "keyword": "",
-          "ticker": "",
-          "rows": 496,
-          "dated_rows": 493,
-          "hits": 13
-        },
-        {
-          "mode": "daily_broad",
           "date": "2026-12-20",
           "base": "https://mopsov.twse.com.tw",
           "payload": 1,
@@ -3774,17 +3763,28 @@
           "hits": 0
         },
         {
+          "mode": "daily_broad",
+          "date": "2026-11-14",
+          "base": "https://mopsov.twse.com.tw",
+          "payload": 1,
+          "keyword": "",
+          "ticker": "",
+          "rows": 7,
+          "dated_rows": 6,
+          "hits": 0
+        },
+        {
           "mode": "backscan",
           "dates": [
             "2026-12-23",
             "2026-12-22",
             "2026-12-21",
             "2026-12-20",
-            "2026-11-13",
+            "2026-11-14",
             "2026-11-18",
             "2026-10-19"
           ],
-          "next_date": "2026-11-14",
+          "next_date": "2026-11-15",
           "retry_dates": [
             "2026-11-18",
             "2026-10-19"
