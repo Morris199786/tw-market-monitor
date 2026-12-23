@@ -71,6 +71,20 @@ class RankBaseTests(unittest.TestCase):
         self.assertFalse(data['stocks']['3008']['cash'])
         self.assertTrue(data['stocks']['3008']['margin'])
 
+    def test_new_heatmap_members_enter_next_session_without_duplicating_d500(self):
+        with patch.object(base, 'history', return_value=sample('2026-12-22')), \
+                patch.object(base, 'heat_ids', return_value={'2330'}), \
+                patch.object(base, 'read_pool', return_value=POOL):
+            opened = base.build('2026-12-22', '2026-12-23')
+        with patch.object(base, 'history', return_value=sample('2026-12-23')), \
+                patch.object(base, 'heat_ids', return_value={'2330', '3008', '5483'}), \
+                patch.object(base, 'read_pool', return_value=POOL):
+            tomorrow = base.build('2026-12-23', '2026-12-24')
+        self.assertFalse(opened['stocks']['3008']['cash'])
+        self.assertNotIn('5483', opened['stocks'])
+        self.assertEqual(set(tomorrow['stocks']), {'2330', '3008', '5483'})
+        self.assertTrue(all(v['cash'] and v['margin'] for v in tomorrow['stocks'].values()))
+
     def test_each_prior_rank_uses_that_days_margin_membership(self):
         rows, index = sample('2027-01-06')
         with patch.object(base, 'read_pool', return_value=POOL):

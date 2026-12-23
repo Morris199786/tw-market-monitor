@@ -1,5 +1,6 @@
 // CI only. This data is separate from signals, personal accounts and orders.
 import fs from 'node:fs';
+import {sessionOpened,verifyActiveBase} from './active-session.mjs';
 import {isTradingDay,nextTradingDay} from './calendar.mjs';
 
 const {CLOUDFLARE_ACCOUNT_ID:account,CLOUDFLARE_API_TOKEN:token,PERSONAL_CLOSE_SESSION:previous}=process.env;
@@ -31,10 +32,22 @@ async function query(sql,params=[]){
 const ddl=fs.readFileSync('personal/intraday-schema.sql','utf8').match(/CREATE TABLE IF NOT EXISTS rank_base \([^;]+;/)?.[0];
 if(!ddl)throw Error('Missing rank schema');
 await query(ddl);
+const opened=sessionOpened(base.date);
 await query(`INSERT INTO rank_base (id,session,payload) VALUES(1,?,?)
   ON CONFLICT(id) DO UPDATE SET session=excluded.session,payload=excluded.payload
-  WHERE excluded.session>=rank_base.session AND excluded.payload<>rank_base.payload`,[base.date,payload]);
+  WHERE (excluded.session>rank_base.session OR (excluded.session=rank_base.session AND ?=0))
+    AND excluded.payload<>rank_base.payload`,[base.date,payload,Number(opened)]);
 const [stored]=await query('SELECT session,payload FROM rank_base WHERE id=1');
-if(stored?.session!==base.date||stored.payload!==payload)throw Error('Rank inputs not verified');
+if(stored?.session!==base.date)throw Error('Rank inputs not verified');
+if(stored.payload!==payload){
+ if(!opened)throw Error('Rank inputs not verified');
+ const active=JSON.parse(stored.payload);
+ const close=JSON.parse(fs.readFileSync('personal/verified_close.json','utf8'));
+ if(close.session!==previous)throw Error('Wrong close session');
+ verifyActiveBase(active,close);
+ console.log('PRESERVED_ACTIVE_RANK_BASE',base.date,'cash',Object.values(active.stocks).filter(s=>s.cash).length,
+   'margin',Object.values(active.stocks).filter(s=>s.margin).length);
+ process.exit(0);
+}
 console.log('RANK_BASE_VERIFIED',base.previous,base.date,'cash',Object.values(base.stocks).filter(x=>x.cash).length,
   'margin',Object.values(base.stocks).filter(x=>x.margin).length);
