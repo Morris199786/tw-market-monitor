@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-23T22:06+08:00",
+  "updated_at": "2026-12-23T22:40+08:00",
   "monitor_start_date": "2026-09-26",
   "filter_version": "2026-12-21-v44-attention-reconciliation",
   "source_mode": "MOPS daily and rolling backscan + TWSE/TPEx announcement feeds + company rescue; attention disclosures only",
@@ -30,7 +30,7 @@
       }
     ],
     "attention_pending_count": 1,
-    "candidate_count": 585,
+    "candidate_count": 586,
     "parsed_count": 274,
     "parse_failed_count": 261,
     "parse_failed": [
@@ -3693,7 +3693,7 @@
   "source_status": {
     "mops": {
       "ok": true,
-      "rows": 14,
+      "rows": 16,
       "self_reports": 8,
       "debug": [
         {
@@ -3703,8 +3703,8 @@
           "payload": 1,
           "keyword": "",
           "ticker": "",
-          "rows": 297,
-          "dated_rows": 293,
+          "rows": 298,
+          "dated_rows": 294,
           "hits": 7
         },
         {
@@ -3753,14 +3753,14 @@
         },
         {
           "mode": "daily_broad",
-          "date": "2026-11-24",
+          "date": "2026-11-25",
           "base": "https://mopsov.twse.com.tw",
           "payload": 1,
           "keyword": "",
           "ticker": "",
-          "rows": 175,
-          "dated_rows": 171,
-          "hits": 18
+          "rows": 215,
+          "dated_rows": 209,
+          "hits": 8
         },
         {
           "mode": "daily_broad",
@@ -3780,11 +3780,11 @@
             "2026-12-22",
             "2026-12-21",
             "2026-12-20",
-            "2026-11-24",
+            "2026-11-25",
             "2026-10-19",
             "2026-11-18"
           ],
-          "next_date": "2026-11-25",
+          "next_date": "2026-11-26",
           "retry_dates": [
             "2026-10-19",
             "2026-11-18"
@@ -3799,7 +3799,13 @@
           "detail_budget_exhausted": false
         }
       ],
-      "rejected": [],
+      "rejected": [
+        {
+          "reason": "invalid_header",
+          "date": "2026-11-25",
+          "text": "911868 同方友友-DR 115/11/25 15:28:37 係因有價證券於集中交易市場達公布注意交易資訊標準，故公布基本資料及相關財務業務 等 重大訊息，以利投資人區別瞭解。"
+        }
+      ],
       "error": ""
     },
     "twse": {
@@ -3812,7 +3818,7 @@
       "ok": false,
       "rows": 0,
       "self_reports": 0,
-      "error": "RuntimeError(\"GET failed: https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap04_O: HTTPSConnectionPool(host='www.tpex.org.tw', port=443): Read timed out. (read timeout=12)\")"
+      "error": "RuntimeError(\"GET failed: https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap04_O: HTTPSConnectionPool(host='www.tpex.org.tw', port=443): Read timed out. (read timeout=4)\")"
     }
   },
   "items": [
