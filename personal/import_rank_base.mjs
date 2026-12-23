@@ -42,7 +42,9 @@ if(stored?.session!==base.date)throw Error('Rank inputs not verified');
 if(stored.payload!==payload){
  if(!opened)throw Error('Rank inputs not verified');
  const active=JSON.parse(stored.payload);
- verifyActiveBase(active,base);
+ const close=JSON.parse(fs.readFileSync('personal/verified_close.json','utf8'));
+ if(close.session!==previous)throw Error('Wrong close session');
+ verifyActiveBase(active,close);
  console.log('PRESERVED_ACTIVE_RANK_BASE',base.date,'cash',Object.values(active.stocks).filter(s=>s.cash).length,
    'margin',Object.values(active.stocks).filter(s=>s.margin).length);
  process.exit(0);
