@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import {membershipOnly,sessionOpened} from './active-session.mjs';
 import {createHash,randomBytes} from 'node:crypto';
 import {validateSignal,reboundSupplement} from './ingest.mjs';
 import {nextTradingDay} from './calendar.mjs';
@@ -28,6 +29,10 @@ const rows=(await query('SELECT session,execution_session,payload FROM signals W
 if(rows.length!==1||rows[0].session!==signal.date||rows[0].execution_session!==execution)throw Error('Immutable signal conflict');
 if(rows[0].payload!==payload){
  const stored=JSON.parse(rows[0].payload),legacy=structuredClone(signal);
+ if(sessionOpened(execution)&&membershipOnly(stored,signal,execution)){
+  console.log('PRESERVED_ACTIVE_SIGNAL_MEMBERSHIP',signal.date,execution,Object.keys(stored.stocks).length,Object.keys(signal.stocks).length);
+  process.exit(0);
+ }
  // Reruns must never rewrite an imported close or recreate any orders.
  const {rebound,etf0050,etf00992A,...withoutOverlay}=signal;
  if(reboundSupplement(stored,signal)){
