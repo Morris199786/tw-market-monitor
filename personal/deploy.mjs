@@ -36,6 +36,22 @@ if(!columns.result[0].results.some(column=>column.name==='archived')){
 const audit=await cf('/d1/database/'+db.uuid+'/query','POST',{sql:"SELECT name FROM sqlite_master WHERE type='table' AND name IN ('accounts','signals','plans','ledger','deliveries','close_evidence','notification_tests','delivery_slots') ORDER BY name"});
 if(audit.result[0].results.length!==8)throw Error('D1_SCHEMA_INCOMPLETE');
 console.log('D1_SCHEMA_OK');
+// Report only market coverage and acquisition counts, never account data.
+try{
+ const day=new Date(Date.now()+8*3600000).toISOString().slice(0,10);
+ const audit=await cf('/d1/database/'+db.uuid+'/query','POST',{sql:`SELECT
+    (SELECT count(*) FROM rank_1320_files WHERE session=? AND json_extract(payload,'$.status')='ok') AS ranked,
+    (SELECT count(*) FROM rank_base WHERE session=?) AS inputs,
+    count(*) AS batches, max(json_array_length(payload,'$.stocks')) AS valid_trades,
+    max(json_extract(payload,'$.asOf')>0) AS has_index,
+    max(CAST(json_extract(payload,'$.stats.requests') AS INTEGER)) AS requests,
+    max(CAST(json_extract(payload,'$.stats.network') AS INTEGER)) AS network,
+    max(CAST(json_extract(payload,'$.stats.noTrade') AS INTEGER)) AS no_trade,
+    max(CAST(json_extract(payload,'$.stats.http') AS INTEGER)) AS http_errors
+    FROM rank_1320_samples WHERE session=?`,params:[day,day,day]});
+ console.log('RANK_SOURCE_CHECK',day,JSON.stringify(audit.result[0].results[0]));
+}catch{console.warn('RANK_SOURCE_CHECK_UNAVAILABLE')}
+
 wr('deploy');
 console.log('PERSONAL_DEPLOY_OK push='+cfg.vars.ENABLE_PUSH);
 

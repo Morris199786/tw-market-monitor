@@ -152,3 +152,19 @@ test('one scheduled market read serves both archives and both opted-in rankings,
  assert.equal(db.prepare("SELECT count(*) n FROM rank_1320_files WHERE json_extract(payload,'$.status')='ok'").get().n,2);
  assert.equal(db.prepare('SELECT count(*) n FROM intraday_deliveries').get().n,0);
 });
+
+test('a valid published pool survives a second market outage and is the ranking sent once',async t=>{
+ const {db,env,opts,messages}=setup(t);
+ const file={as_of_date:day,updated_at:day+'T13:19:41+08:00',next_trading_day:'2026-12-28',
+   model:'VC-P2',price_mode:'intraday_preview',status:'ok',covered:7,universe:7,
+   top5:[{ticker:'2301',rank:1,price:104,name:'已核對',quote_time:day+'T13:19:35+08:00'}]};
+ const save=db.prepare('INSERT INTO rank_1320_files VALUES(?,?,?)');
+ save.run(day,'margin',JSON.stringify(file));
+ save.run(day,'cash',JSON.stringify({...file,model:'F-H2.5',as_of_date:previous}));
+ const broken={...opts,quoteLoader:async()=>{throw Error('unavailable')}};
+ assert.equal((await dispatchRank(env,broken)).unavailable,1);
+ assert.match(Object.fromEntries(messages).bob,/2301 已核對/);
+ assert.match(Object.fromEntries(messages).alice,/資料不足/);
+ assert.equal((await dispatchRank(env,broken)).sent,0);
+ assert.equal(messages.length,2);
+});

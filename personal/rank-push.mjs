@@ -1,5 +1,6 @@
 import {isTradingDay,nextTradingDay} from './calendar.mjs';
 import {rankCandidates} from './intraday-rank.mjs';
+import {verifiedRanking} from './rank-files.mjs';
 import {fetchRankQuotes} from './rank-quotes.mjs';
 
 const taipei = new Intl.DateTimeFormat('sv-SE', {
@@ -33,8 +34,23 @@ async function rankings(db, day, modes, options) {
   const base = JSON.parse(row.payload);
   if (base.schema!==1 || base.date!==day || !isTradingDay(base.previous) ||
       nextTradingDay(base.previous)!==day) return result;
-  const quotes = await options.quoteLoader(base, options);
+  // The widget and LINE must agree when an immutable public list is ready.
+  // An outage in one pool must not hide the other pool's valid result.
+  for(const mode of modes){
+    try{
+      const saved=await db.prepare('SELECT payload FROM rank_1320_files WHERE mode=? AND session=?').bind(mode,day).first();
+      if(!saved)continue;
+      const file=verifiedRanking(saved,day,mode,options.clock());
+      if(file.top5.some(r=>!base.stocks[r.ticker]?.[mode]||!Number.isFinite(r.price)||r.price<=0))continue;
+      result.set(mode,{top:file.top5,covered:file.covered,universe:file.universe});
+    }catch{ /* A missing or damaged snapshot still needs the live calculation. */ }
+  }
+  if(result.size===modes.size)return result;
+  let quotes;
+  try{quotes=await options.quoteLoader(base, options)}
+  catch{console.warn('RANK_DATA_UNAVAILABLE',day);return result}
   for (const mode of modes) {
+    if(result.has(mode))continue;
     try {
       result.set(mode,rankCandidates(base,quotes,mode));
     } catch {
