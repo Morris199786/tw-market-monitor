@@ -1,22 +1,11 @@
 {
-  "as_of_date": "2026-12-22",
-  "updated_at": "2026-12-23T07:39+08:00",
+  "as_of_date": "2026-12-23",
+  "updated_at": "2026-12-23T21:39+08:00",
   "unit": {
     "yi": "億元 (1e8 TWD)",
     "futures": "contracts"
   },
   "days": [
-    {
-      "date": "2026-11-25",
-      "maintenance_ratio": 161.96,
-      "margin_change_yi": -203.36,
-      "margin_balance_yi": 5620.2,
-      "foreign_spot_yi": -1236.55,
-      "futures_net": -105709,
-      "futures_change": -2527,
-      "futures_long": 11439,
-      "futures_short": 117148
-    },
     {
       "date": "2026-11-26",
       "maintenance_ratio": 170.07,
@@ -225,24 +214,35 @@
       "futures_change": 2322,
       "futures_long": 3849,
       "futures_short": 109015
+    },
+    {
+      "date": "2026-12-23",
+      "maintenance_ratio": 163.88,
+      "margin_change_yi": -44.75,
+      "margin_balance_yi": 5521.2,
+      "foreign_spot_yi": 104.37,
+      "futures_net": -98603,
+      "futures_change": 6563,
+      "futures_long": 6379,
+      "futures_short": 104982
     }
   ],
   "credit": {
-    "date": "2026-12-22",
-    "call_accounts": 101,
-    "call_amount": 0.02422,
-    "notified_call_accounts": 12,
-    "disposal_accounts": 15,
-    "disposal_amount": 0.197246,
-    "credit_accounts": 52513
+    "date": "2026-12-23",
+    "call_accounts": 300,
+    "call_amount": 2.19122,
+    "notified_call_accounts": 198,
+    "disposal_accounts": 40,
+    "disposal_amount": 0.318528,
+    "credit_accounts": 55626
   },
   "risk": {
-    "date": "2026-12-22",
+    "date": "2026-12-23",
     "level": 1,
     "name": "黃燈",
-    "score": 44.9,
-    "chg1": -5.8,
-    "chg5": -28.3,
+    "score": 45.1,
+    "chg1": 0.1,
+    "chg5": -18.8,
     "futures_ready": true,
     "tags": [
       {
@@ -251,11 +251,6 @@
       }
     ],
     "history": [
-      {
-        "date": "2026-11-25",
-        "score": 80.3,
-        "level": 3
-      },
       {
         "date": "2026-11-26",
         "score": 77,
@@ -349,6 +344,11 @@
       {
         "date": "2026-12-22",
         "score": 44.9,
+        "level": 1
+      },
+      {
+        "date": "2026-12-23",
+        "score": 45.1,
         "level": 1
       }
     ]
