@@ -83,6 +83,16 @@ class MisFetchTests(unittest.TestCase):
         self.assertEqual(len(rows), len(master) + 2)
         self.assertLessEqual(max(map(len, self.requests())), 50)
 
+    def test_uncovered_stocks_first_and_independent_index_retry(self):
+        missing = {'tse_' + str(i) + '.tw' for i in range(2000, 2100)}
+        missing.update(shared_mis.INDICES)
+        covered = {str(i) for i in range(2000, 2050)}
+        retry = list(shared_mis.batches(missing, covered, 1))
+        self.assertCountEqual(retry[0], shared_mis.INDICES)
+        ordered = [ch for batch in retry[1:] for ch in batch]
+        self.assertTrue(all(ch[4:-3] not in covered for ch in ordered[:50]))
+        self.assertCountEqual(retry[0]+ordered, missing)
+
 
 if __name__ == '__main__':
     unittest.main()

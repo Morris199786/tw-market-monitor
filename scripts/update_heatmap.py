@@ -171,18 +171,18 @@ def main(rows=None):
         return
     tdcc_totals = latest_tdcc_totals()
     tickers = sorted({str(s['ticker']) for sector in cfg.get('sectors', []) for s in sector.get('stocks', [])})
-    if rows is None:
-        rows = fetch_rows(tickers, master, include_indices=True)
-    day = now_tpe().strftime('%Y%m%d')
-    if now.strftime('%Y%m%d') != day:
-        return False
-    quotes = fetch_heatmap_quotes(tickers, master, rows)
-    indices = fetch_index_quotes(rows)
-    fresh_count = len(quotes)
+    day = now.strftime('%Y%m%d')
     old_day = str(previous.get('updated_at', ''))[:10].replace('/', '').replace('-', '')
     old_quotes, old_indices = pending_quotes(day, master) if old_day != day else ({}, {})
     old_quotes.update(previous_quotes())
     old_indices.update(previous_index_quotes())
+    if rows is None:
+        rows = fetch_rows(tickers, master, include_indices=True, covered=set(old_quotes))
+    if now_tpe().strftime('%Y%m%d') != day:
+        return False
+    quotes = fetch_heatmap_quotes(tickers, master, rows)
+    indices = fetch_index_quotes(rows)
+    fresh_count = len(quotes)
     for ticker in tickers:
         if ticker not in quotes and ticker in old_quotes:
             quotes[ticker] = {**old_quotes[ticker], 'quote_source': 'previous_heatmap'}
