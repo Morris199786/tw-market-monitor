@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import math
 from datetime import datetime, time
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -111,9 +112,21 @@ def progress_metric(turnover, avg5, progress):
 
 
 def fetch_intraday_turnover(tickers, master):
-    from shared_mis import fetch_rows
+    from shared_mis import fetch_rows, run_cache, priced, channel
+    cache = run_cache()
+    shared = cache.get('with_indices', False)
+    rows = fetch_rows(tickers, master, include_indices=shared)
+    if shared:
+        before = {k for k, r in cache['rows'].items() if priced(r)}
+        recovered = {channel(r) for r in rows if priced(r)} - before
+        if recovered:
+            # Re-evaluate both stock coverage and index completeness, without
+            # another network pass. The same publication checks still apply.
+            import update_heatmap
+            print('MIS turnover recovered channels:', len(recovered))
+            update_heatmap.main(rows=rows)
     out = {}
-    for quote in fetch_rows(tickers, master):
+    for quote in rows:
         ticker = str(quote.get("c") or "").strip()
         if ticker not in tickers:
             continue
@@ -130,8 +143,11 @@ def fetch_intraday_turnover(tickers, master):
         # MIS v = 盤中累積成交張數
         # 目前免費來源無可靠累積成交金額/VWAP欄位，因此盤中仍採：
         # 當下價格 × 累積成交張數 × 1000
-        lots = num(quote.get("v"))
-        if price > 0 and lots >= 0:
+        try:
+            lots = float(str(quote.get("v")).replace(",", ""))
+        except ValueError:
+            continue
+        if math.isfinite(price) and math.isfinite(lots) and price > 0 and lots >= 0:
             out[ticker] = price * lots * 1000.0
 
     return out
@@ -189,6 +205,7 @@ def main():
     intraday = market_is_open
     progress = session_progress(now)
 
+    carried = set()
     if official_today:
         stock_turnover_today = {
             str(ticker): num(row.get("turnover"))
@@ -199,6 +216,21 @@ def main():
         estimated = False
     else:
         stock_turnover_today = fetch_intraday_turnover(tickers, master)
+        if not any(value > 0 for value in stock_turnover_today.values()):
+            print("WARNING: no positive MIS turnover, keeping prior snapshot")
+            return
+        prior = load_json(OUT_PATH, {})
+        if prior.get("date") == today and prior.get("estimated"):
+            for row in prior.get("stocks", []):
+                ticker = row.get("ticker")
+                value = row.get("turnover")
+                if (ticker in tickers and ticker not in stock_turnover_today
+                        and isinstance(value, (int, float)) and math.isfinite(value) and value > 0):
+                    stock_turnover_today[ticker] = value
+                    carried.add(ticker)
+        if len(stock_turnover_today) < 0.95 * len(tickers):
+            print("WARNING: insufficient MIS turnover, keeping prior snapshot")
+            return
         source = (
             "TWSE_MIS_price_x_accumulated_volume"
             if intraday
@@ -282,6 +314,7 @@ def main():
             "progress_ratio": round(progress_ratio, 4) if progress_ratio is not None else None,
             "progress_pct": round(progress_pct, 1) if progress_pct is not None else None,
             "sectors": ticker_to_sectors.get(ticker, []),
+            "same_day_fallback": ticker in carried,
         })
 
     out_stocks.sort(

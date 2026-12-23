@@ -27,11 +27,11 @@ jobs:
         uses: actions/checkout@v4
         with:
           ref: main
-          fetch-depth: 0
+          fetch-depth: 1
 
       - name: Sync latest main
         run: |
-          git fetch origin main
+          git fetch --depth=1 origin main
           git reset --hard origin/main
 
       - name: Setup Python
@@ -143,6 +143,26 @@ jobs:
               print("stock_detail already contains all sector stocks")
           PY
 
+      - name: Verify heatmap before publishing
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          from sources import now_tpe
+          path = 'data/heatmap.json'
+          if not subprocess.run(['git', 'diff', '--quiet', '--', path]).returncode:
+              print('::warning::No new price snapshot; retaining the last verified heatmap')
+          else:
+              data = json.loads(Path(path).read_text())
+              today = now_tpe()
+              rows = [r for s in data['sectors'] for r in s['stocks']]
+              valid = [r for r in rows if (r.get('price') or 0) > 0 and r.get('change_pct') is not None]
+              assert data['updated_at'].startswith(today.strftime('%Y/%m/%d'))
+              assert rows and len(valid) >= .95 * len(rows) and data['coverage']['fresh'] > 0
+              assert all(data['indices'][k]['date'] == today.strftime('%Y%m%d') for k in ('twse', 'tpex'))
+              print('HEATMAP_READY', data['updated_at'], len(valid), len(rows), data['coverage'])
+          PY
+
       - name: Verify sector turnover output
         run: |
           python - <<'PY'
@@ -196,7 +216,7 @@ jobs:
           generated=$(mktemp -d)
           trap 'rm -rf "$generated"' EXIT
           paths=()
-          for path in data/master.json data/heatmap.json data/stock_detail.json data/sector_turnover.json data/history/official-taiex-close.json data/history/official-tpex-close.json; do
+          for path in data/master.json data/heatmap.json data/heatmap_pending.json data/stock_detail.json data/sector_turnover.json data/history/official-taiex-close.json data/history/official-tpex-close.json; do
             if [[ -f "$path" ]] && { ! git diff --quiet -- "$path" || ! git ls-files --error-unmatch "$path" >/dev/null 2>&1; }; then
               paths+=("$path")
               cp --parents "$path" "$generated"
@@ -204,8 +224,12 @@ jobs:
           done
           if (( ${#paths[@]} == 0 )); then exit 0; fi
           for attempt in 1 2 3 4 5; do
-            git fetch origin main
+            git fetch --depth=1 origin main
             git reset --hard origin/main
+            if ! git diff --quiet "$base" HEAD -- data/sectors.json; then
+              echo "::error::Sector membership changed during refresh; retry with latest main"
+              exit 1
+            fi
             for path in "${paths[@]}"; do
               original=$(git rev-parse --verify --quiet "$base:$path" 2>/dev/null || true)
               current=$(git rev-parse --verify --quiet "HEAD:$path" 2>/dev/null || true)

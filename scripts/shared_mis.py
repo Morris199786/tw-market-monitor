@@ -1,45 +1,119 @@
-"""Shared raw MIS evidence for a single invocation, never persisted to production."""
+"""Raw MIS rows live only in the current run. Never cache an attempted batch as complete."""
+import math
 import os
 import time
 from pathlib import Path
-from sources import MIS, get_json, now_tpe, load_json, save_json
+
+from sources import MIS, get_json, load_json, n, now_tpe, save_json
+
+
+EXCHANGES = {'twse': ('tse',), 'tpex': ('otc',)}
+INDICES = ('tse_t00.tw', 'otc_o00.tw')
+BATCH_SIZE = 50
+CACHE_SECONDS = 300
+PASS_SECONDS = 85
+
 
 def channel(row):
-    ex=str(row.get('ex','')).lower()
-    code=str(row.get('c','')).strip()
-    return f'{ex}_{code}.tw' if ex in ('tse','otc') and code else ''
+    ex = str(row.get('ex', '')).lower()
+    code = str(row.get('c', '')).strip()
+    return f'{ex}_{code}.tw' if ex in ('tse', 'otc') and code else ''
+
+
+def dated(row, day):
+    return str(row.get('d', '')).replace('-', '').replace('/', '') == day
+
+
+def positive(value):
+    number = n(value)
+    return math.isfinite(number) and number > 0
+
+
+def priced(row):
+    if not positive(row.get('y')):
+        return False
+    if positive(row.get('z')):
+        return True
+    return channel(row) not in INDICES and any(
+        positive(part) for key in ('b', 'a') for part in str(row.get(key, '')).split('_')
+    )
+
+
+def run_cache():
+    raw = os.environ.get('MIS_RUN_CACHE')
+    if not raw:
+        return {}
+    cache = load_json(Path(raw), {})
+    if (cache.get('date') == now_tpe().strftime('%Y%m%d')
+            and 0 <= time.time() - cache.get('timestamp', 0) <= CACHE_SECONDS):
+        return cache
+    return {}
+
 
 def fetch_rows(tickers, master, include_indices=False):
-    wanted=set()
+    wanted = set(INDICES if include_indices else ())
     for t in tickers:
-        market=master.get(t,{}).get('market')
-        for ex in (('tse',) if market=='twse' else ('otc',) if market=='tpex' else ('tse','otc')):
-            wanted.add(f'{ex}_{t}.tw')
-    if include_indices: wanted.update(('tse_t00.tw','otc_o00.tw'))
-    day=now_tpe().strftime('%Y%m%d')
-    raw=os.environ.get('MIS_RUN_CACHE')
-    path=Path(raw) if raw else None
-    old=load_json(path,{}) if path else {}
-    if old.get('date')!=day or not 0<=time.time()-old.get('timestamp',0)<=300: old={}
-    rows=old.get('rows',{})
-    attempted=set(old.get('attempted',[]))
-    missing=sorted(wanted-attempted)
-    stamp=old.get('timestamp',time.time())
-    for i in range(0,len(missing),120):
-        batch=missing[i:i+120]
-        for delay in (0,2,5):
-            if delay: time.sleep(delay)
-            try:
-                data=get_json(MIS,params={'ex_ch':'|'.join(batch),'json':'1','delay':'0'},timeout=25,tries=1)
-                arr=data.get('msgArray')
-                if not isinstance(arr,list) or not arr: raise RuntimeError('empty MIS response')
-                for r in arr:
-                    ch=channel(r)
-                    if ch in batch and str(r.get('d','')).replace('-','').replace('/','')==day:
-                        rows[ch]=r
-                attempted.update(batch)
+        market = master.get(t, {}).get('market')
+        exchanges = EXCHANGES.get(market, ('tse', 'otc'))
+        wanted.update(f'{ex}_{t}.tw' for ex in exchanges)
+
+    day = now_tpe().strftime('%Y%m%d')
+    cache = run_cache()
+    rows = {ch: row for ch, row in cache.get('rows', {}).items()
+            if channel(row) == ch and dated(row, day)}
+    stale = set(cache.get('stale', []))
+    stamp = cache.get('timestamp', time.time())
+    deadline = time.monotonic() + PASS_SECONDS
+    # Finish a first pass over all exchanges before retrying. A second consumer
+    # (turnover) can recover outstanding channels without refetching good ones.
+    for attempt in range(3):
+        missing = sorted((ch for ch in wanted - stale
+                          if ch not in rows or not priced(rows[ch])),
+                         key=lambda ch: (ch not in INDICES, ch))
+        if not missing or time.monotonic() >= deadline:
+            break
+        if attempt:
+            time.sleep(attempt)
+        # Regroup on retry so a repeatedly failing request is not sent verbatim.
+        size = BATCH_SIZE if not attempt else 40
+        for start in range(0, len(missing), size):
+            if time.monotonic() >= deadline:
                 break
-            except Exception as e: print('MIS batch retry',repr(e))
-        time.sleep(.2)
-    if path: save_json(path,{'date':day,'timestamp':stamp,'rows':rows,'attempted':sorted(attempted)})
-    return [rows[ch] for ch in sorted(wanted) if ch in rows]
+            batch = missing[start:start+size]
+            try:
+                params = {'ex_ch': '|'.join(batch), 'json': '1', 'delay': '0',
+                          '_': str(int(time.time() * 1000))}
+                data = get_json(MIS, params=params, timeout=6, tries=1)
+                arr = data.get('msgArray')
+                if not isinstance(arr, list) or not arr or data.get('rtcode') not in (None, '0000'):
+                    raise ValueError('missing MIS data')
+            except (RuntimeError, OSError, ValueError, AttributeError) as exc:
+                reason = 'timeout' if 'timed out' in str(exc).lower() else type(exc).__name__
+                print('MIS request failed', 'pass', attempt + 1, 'size', len(batch), reason)
+            else:
+                outdated, received = set(), set()
+                for row in arr:
+                    if not isinstance(row, dict):
+                        continue
+                    ch = channel(row)
+                    if ch not in batch:
+                        continue
+                    if not dated(row, day):
+                        outdated.add(ch)
+                        continue
+                    received.add(ch)
+                    if ch not in rows or not priced(rows[ch]):
+                        rows[ch] = row
+                # Stale individual securities in an otherwise current response
+                # (e.g. suspended trading) are not gaps in the network response.
+                if received:
+                    stale.update(outdated - received)
+            time.sleep(.25)
+    raw = os.environ.get('MIS_RUN_CACHE')
+    if raw:
+        save_json(Path(raw), {'date': day, 'timestamp': stamp, 'rows': rows,
+                             'stale': sorted(stale),
+                             'with_indices': include_indices or cache.get('with_indices', False)})
+    result = [rows[ch] for ch in sorted(wanted) if ch in rows]
+    print('MIS coverage', sum(priced(r) for r in result), '/', len(wanted))
+    return result

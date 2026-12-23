@@ -1,13 +1,15 @@
-from sources import *
-import time
-from datetime import datetime
+import math
+
+from sources import ROOT, fetch_master, load_json, n, now_tpe, ordinary_ticker, save_json
+from shared_mis import fetch_rows
 
 INDEX_CHANNELS = {'twse': 'tse_t00.tw', 'tpex': 'otc_o00.tw'}
 
 
 def NumberLike(v):
     try:
-        return float(v)
+        value = float(v)
+        return value if math.isfinite(value) else 0.0
     except (TypeError, ValueError):
         return 0.0
 
@@ -26,17 +28,17 @@ def latest_tdcc_totals():
 def first_book_price(raw):
     for part in str(raw or '').split('_'):
         value = n(part)
-        if value > 0:
+        if math.isfinite(value) and value > 0:
             return value
     return 0.0
 
 
-
-def fetch_heatmap_quotes(tickers, master):
-    from shared_mis import fetch_rows
+def fetch_heatmap_quotes(tickers, master, rows=None):
+    if rows is None:
+        rows = fetch_rows(tickers, master, include_indices=True)
     out, quality = {}, {}
     today = now_tpe().strftime('%Y%m%d')
-    for row in fetch_rows(tickers, master, include_indices=True):
+    for row in rows:
         ticker = str(row.get('c', '')).strip()
         if str(row.get('d') or '').replace('-', '').replace('/', '') != today:
             continue
@@ -44,19 +46,20 @@ def fetch_heatmap_quotes(tickers, master):
             continue
         previous, traded = n(row.get('y')), n(row.get('z'))
         bid, ask = first_book_price(row.get('b')), first_book_price(row.get('a'))
-        if traded > 0:
+        if math.isfinite(traded) and traded > 0:
             price, source, score = traded, 'mis_trade', 3
         elif bid > 0 or ask > 0:
             price = (bid + ask) / 2 if bid > 0 and ask > 0 else (bid or ask)
             source, score = 'mis_book', 2
         else:
             continue
-        if previous <= 0 or price <= 0 or score < quality.get(ticker, -1):
+        if not math.isfinite(previous) or previous <= 0 or price <= 0 or score < quality.get(ticker, -1):
             continue
         out[ticker] = {
             'price': price, 'prev_close': previous,
             'change_pct': (price / previous - 1) * 100,
-            'exchange': row.get('ex', ''), 'quote_source': source
+            'exchange': row.get('ex', ''), 'quote_source': source,
+            'quote_time': str(row.get('t') or '')
         }
         quality[ticker] = score
     return out
@@ -74,16 +77,17 @@ def previous_quotes():
         for row in sector.get('stocks', []):
             ticker = str(row.get('ticker') or '')
             if ordinary_ticker(ticker) and NumberLike(row.get('price')) > 0 and row.get('change_pct') is not None:
-                out[ticker] = {'price': float(row['price']), 'change_pct': float(row['change_pct'])}
+                out[ticker] = {'price': float(row['price']), 'change_pct': float(row['change_pct']),
+                               'quote_time': row.get('quote_time', '')}
     return out
 
 
-def fetch_index_quotes():
-    from shared_mis import fetch_rows
-    data = {'msgArray': fetch_rows([], {}, include_indices=True)}
+def fetch_index_quotes(rows=None):
+    if rows is None:
+        rows = fetch_rows([], {}, include_indices=True)
     today = now_tpe().strftime('%Y%m%d')
     out = {}
-    for row in data.get('msgArray', []):
+    for row in rows:
         channel = str(row.get('ch') or '').lower()
         market = next((key for key, value in INDEX_CHANNELS.items() if channel == value.lower()), None)
         if not market:
@@ -131,7 +135,25 @@ def previous_index_quotes():
     return out
 
 
-def main():
+def pending_quotes(day, master):
+    # Only normalized evidence, never MIS responses or prior-day prices.
+    pending = load_json(ROOT / 'data/heatmap_pending.json', {})
+    if pending.get('date') != day:
+        return {}, {}
+    quotes = {}
+    for ticker, row in pending.get('quotes', {}).items():
+        expected = {'twse': 'tse', 'tpex': 'otc'}.get(master.get(ticker, {}).get('market'))
+        if (expected and row.get('exchange') == expected and NumberLike(row.get('price')) > 0
+                and isinstance(row.get('change_pct'), (float, int)) and math.isfinite(row['change_pct'])):
+            quotes[ticker] = row
+    indices = {k: {**v, 'live': False, 'source': 'previous_heatmap'}
+               for k, v in pending.get('indices', {}).items()
+               if k in INDEX_CHANNELS and v.get('date') == day
+               and NumberLike(v.get('price')) > 0 and NumberLike(v.get('prev_close')) > 0}
+    return quotes, indices
+
+
+def main(rows=None):
     cfg = load_json(ROOT / 'data/sectors.json', {})
     master = load_json(ROOT / 'data/master.json', {}).get('stocks', {})
     if not master:
@@ -149,20 +171,23 @@ def main():
         return
     tdcc_totals = latest_tdcc_totals()
     tickers = sorted({str(s['ticker']) for sector in cfg.get('sectors', []) for s in sector.get('stocks', [])})
-    quotes = fetch_heatmap_quotes(tickers, master)
-    old_quotes = previous_quotes()
-    previous_fallback = 0
+    if rows is None:
+        rows = fetch_rows(tickers, master, include_indices=True)
+    day = now_tpe().strftime('%Y%m%d')
+    if now.strftime('%Y%m%d') != day:
+        return False
+    quotes = fetch_heatmap_quotes(tickers, master, rows)
+    indices = fetch_index_quotes(rows)
+    fresh_count = len(quotes)
+    old_day = str(previous.get('updated_at', ''))[:10].replace('/', '').replace('-', '')
+    old_quotes, old_indices = pending_quotes(day, master) if old_day != day else ({}, {})
+    old_quotes.update(previous_quotes())
+    old_indices.update(previous_index_quotes())
     for ticker in tickers:
-        if ticker in quotes or ticker not in old_quotes:
-            continue
-        quotes[ticker] = {
-            **old_quotes[ticker], 'exchange': master.get(ticker, {}).get('market', ''),
-            'quote_source': 'previous_heatmap'
-        }
-        previous_fallback += 1
-
-    indices = fetch_index_quotes()
-    for market, quote in previous_index_quotes().items():
+        if ticker not in quotes and ticker in old_quotes:
+            quotes[ticker] = {**old_quotes[ticker], 'quote_source': 'previous_heatmap'}
+    previous_fallback = len(quotes) - fresh_count
+    for market, quote in old_indices.items():
         indices.setdefault(market, quote)
 
     sectors = []
@@ -201,6 +226,8 @@ def main():
             })
         member_tags = {str(row['ticker']): row.get('tags', []) for row in sector.get('stocks', [])}
         for member in members:
+            if member['ticker'] in quotes:
+                member['quote_time'] = quotes[member['ticker']].get('quote_time', '')
             member['tags'] = member_tags.get(member['ticker'], [])
             if member['market_cap'] is not None and capsum:
                 member['weight'] = member['market_cap'] / capsum
@@ -213,18 +240,24 @@ def main():
     valid_new = sum(NumberLike(r.get('price')) > 0 and r.get('change_pct') is not None for sector in sectors for r in sector['stocks'])
     total_new = sum(len(sector['stocks']) for sector in sectors)
     # Reject incomplete or empty publication, including holidays and upstream failures.
-    if not total_new or valid_new < total_new * 0.95 or not all(k in indices for k in INDEX_CHANNELS):
-        print('WARNING: heatmap publication skipped; keeping last snapshot', valid_new, total_new, list(indices))
-        return
-    # Do not let yesterday's more complete close block today's valid live quotes.
-    # Same-session missing quotes are already recovered by previous_quotes();
-    # the 95% floor and both dated index quotes remain mandatory.
+    if (not fresh_count or not total_new or valid_new < total_new * 0.95
+            or len(quotes) < len(tickers) * 0.95 or not all(k in indices for k in INDEX_CHANNELS)):
+        # Carry partial first snapshots across runs without changing the public
+        # heatmap or its timestamp. Once published, heatmap.json is the fallback.
+        if old_day != day and (quotes or indices):
+            save_json(ROOT / 'data/heatmap_pending.json',
+                      {'date': day, 'quotes': quotes, 'indices': indices})
+        print('WARNING: heatmap publication skipped; keeping last snapshot',
+              valid_new, total_new, list(indices), 'fresh', fresh_count)
+        return False
     if valid_old and valid_new < valid_old:
         print('WARNING: heatmap partial coverage; publishing dated quotes', valid_new, valid_old,
               'missing', sorted({r['ticker'] for sector in sectors for r in sector['stocks'] if r.get('price') is None or r.get('change_pct') is None}))
     save_json(ROOT / 'data/heatmap.json', {
         'updated_at': now_tpe().strftime('%Y/%m/%d %H:%M'),
         'method': 'market_cap_weighted',
+        'coverage': {'unique': len(tickers), 'fresh': fresh_count, 'same_day': previous_fallback,
+                     'missing': len(tickers) - len(quotes)},
         'source': 'TWSE MIS + retry + correct-market quotes + TDCC share fallback',
         'indices': indices,
         'index_quotes': indices,
@@ -233,6 +266,7 @@ def main():
     print('heatmap', len(sectors), 'quotes', len(quotes), 'indices', list(indices),
           'previous_fallback', previous_fallback,
           'missing', sum(len(x['missing']) for x in sectors))
+    return True
 
 
 if __name__ == '__main__':
