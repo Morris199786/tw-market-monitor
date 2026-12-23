@@ -18,8 +18,15 @@ function seed(mode='cash'){
   const quotes=names.map(c=>({c,ex:'otc',d:'20261221',t:'13:20:45',z:c==='2111'?120:116,h:120,l:100,u:120,v:53000}));
   const context={a,state,plan,snapshot,quotes,at:{session:day,minute:801},calls:[],revision:7,now:start+60000};
   const db={prepare(sql){
-    assert.match(sql,/^SELECT (payload FROM rank_1320_files|revision FROM accounts)/);
+    assert.match(sql,/^SELECT (payload FROM rank_1320_(files|samples)|revision FROM accounts)/);
     return {bind:(...args)=>({first(){
+      if(sql.includes('rank_1320_samples')){
+        assert.deepEqual(args,[day]);
+        context.sampleReads=(context.sampleReads||0)+1;
+        if(context.sampleError)throw Error('samples unavailable');
+        if(context.afterRead)context.afterRead();
+        return context.samples?{payload:JSON.stringify(context.samples)}:null;
+      }
       if(sql.includes('accounts')){
         assert.deepEqual(args,['isolated']);
         return {revision:context.revision};
@@ -244,4 +251,132 @@ test('hypothetical sales use net proceeds, reserved orders and financing before 
   const partial=await y.run();
   assert.equal(partial.exits.length,1);
   assert.deepEqual(picked(partial),[]);
+});
+
+function sampledCase(mode='cash'){
+  const x=seed(mode);
+  x.snapshot.top5=x.snapshot.top5.slice(2,3);
+  const [row]=x.snapshot.top5;
+  row.rank=1;
+  row.quote_time=day+'T13:19:15+08:00';
+  x.quotes=[{...x.quotes[2],z:'-',y:110,a:'119_',b:'115_'}];
+  x.q={price:116,reference:110,volume:53000000,market:'otc',high:120,low:100,
+    limitUpPrice:120,time:start+30000};
+  x.samples={day,stocks:[['2111',x.q]]};
+  return x;
+}
+
+test('same-day executions fill missing widget quotes without treating the book as a trade',async()=>{
+  for(const mode of ['cash','margin']){
+    const x=sampledCase(mode);
+    const expected=[['2111',116,mode==='cash'?4300:4000]];
+    const r=await x.run();
+    assert.deepEqual(picked(r),expected);
+    assert.equal(r.rows[0].quoteTime,'13:20:30');
+    assert.equal(x.sampleReads,1);
+    assert.equal(x.calls.length,1);
+    assert.doesNotMatch(JSON.stringify(r),/samples|market|reference|volume|isolated|positions/);
+    Object.assign(x.quotes[0],{t:'13:19:29',z:110});
+    assert.deepEqual(picked(await x.run()),expected);
+    x.quotes=[];
+    assert.deepEqual(picked(await x.run()),expected);
+    x.error=true;
+    assert.deepEqual(picked(await x.run()),expected);
+    x.q.price=120;
+    const result=await x.run();
+    assert.deepEqual(picked(result),[]);
+    assert.equal(result.rows[0].reason,'漲停');
+  }
+});
+
+test('unverified samples, older days, invalid limits and conflicts cannot become replacement orders',async()=>{
+  for(const patch of [{market:'other'},{market:'tse'},{market:null},{volume:0},{volume:1.5},{price:0},
+      {price:'-'},{reference:0},{reference:111},{limitUpPrice:null},{limitUpPrice:121},{low:118},{high:115},
+      {high:121},{time:start-86400000},{time:start+60001},{time:start-30001}]){
+    const x=sampledCase();
+    Object.assign(x.q,patch);
+    assert.deepEqual(picked(await x.run()),[],JSON.stringify(patch));
+  }
+  for(const change of [
+    x=>x.samples.day='2026-12-18',
+    x=>x.samples.stocks.push(['2111',x.q]),
+    x=>x.samples.stocks=[null],
+    x=>x.sampleError=true,
+    x=>x.snapshot.top5[0].quote_time=day+'T13:20:31+08:00',
+    x=>x.snapshot.top5[0].quote_time=day+'T13:20:30+08:00',
+    x=>x.snapshot.top5[0].limit_up_price=121,
+    x=>x.quotes.push({...x.quotes[0],ex:'tse'}),
+    x=>x.quotes[0].d='20261218',
+    x=>x.quotes[0].v++,
+    x=>x.quotes[0].t='13:21:01',
+    x=>x.quotes[0].z=125,
+    x=>x.quotes[0].h=110
+  ]){
+    const x=sampledCase();
+    change(x);
+    assert.deepEqual(picked(await x.run()),[],String(change));
+  }
+});
+
+test('widget samples must remain within 90 seconds and the execution and display windows',async()=>{
+  const x=sampledCase();
+  x.quotes=[];
+  x.q.time=start-30000;
+  assert.equal(picked(await x.run()).length,1);
+  x.afterRead=()=>x.now++;
+  assert.deepEqual(picked(await x.run()),[]);
+  x.at.minute=800;
+  x.now=start;
+  x.snapshot.top5[0].quote_time=day+'T13:18:58+08:00';
+  x.q.time=start-61000;
+  assert.deepEqual(picked(await x.run()),[]);
+  x.q.time=start-60000;
+  assert.equal(picked(await x.run()).length,1);
+  x.now=start+299000;
+  x.q.time=x.now;
+  x.at.minute=804;
+  x.afterRead=()=>x.now=start+300000;
+  assert.equal(await x.run(),null);
+});
+
+test('direct executions have priority and duplicate prints cannot be resolved with archived samples',async()=>{
+  const x=sampledCase();
+  x.quotes[0].z=110;
+  assert.deepEqual(picked(await x.run()),[['2111',110,4500]]);
+  assert.equal(x.sampleReads,undefined);
+  x.quotes[0].z=120;
+  assert.equal((await x.run()).rows[0].reason,'漲停');
+  x.quotes[0].z=110;
+  x.quotes.push({...x.quotes[0],z:114});
+  assert.deepEqual(picked(await x.run()),[]);
+});
+
+test('a fresh prior-close verified print can restore a stop and a separate conditional quote in one read',async()=>{
+  const x=stopCase();
+  const cached=sampledCase();
+  x.snapshot=cached.snapshot;
+  x.quotes=[{...x.q,z:'-'},...cached.quotes];
+  const held={market:'tse',reference:93,price:85,limitUpPrice:102,high:94,low:84,volume:800000,time:start+39000};
+  x.samples={day,stocks:[['3100',held],...cached.samples.stocks]};
+  const r=await x.run();
+  assert.equal(r.missing,0);
+  assert.equal(r.exits[0].quoteTime,'13:20:39');
+  assert.equal(r.rows[0].conditional,true);
+  assert.equal(x.sampleReads,1);
+  for(const patch of [{reference:90},{time:start-31000},{market:'otc'}]){
+    const original={...held};
+    Object.assign(held,patch);
+    const bad=await x.run();
+    assert.equal(bad.missing,1);
+    assert.deepEqual(bad.exits,[]);
+    assert.deepEqual(picked(bad),[]);
+    Object.assign(held,original);
+  }
+  x.error=true;
+  held.reference=90;
+  assert.equal((await x.run()).missing,1);
+  x.error=false;
+  x.quotes[0].z=90;
+  held.reference=93;
+  assert.equal(await x.run(),null);
 });

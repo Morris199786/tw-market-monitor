@@ -40,8 +40,8 @@ function setup(t) {
 
 test('production cron routes the early slot only to files and keeps the other slots',()=>{
   const cron=JSON.parse(readFileSync(new URL('./wrangler.jsonc',import.meta.url),'utf8')).triggers.crons[0];
-  assert.equal(cron,'19,20,30 0,5 * * MON-FRI');
-  for(const [time,expected] of [['00:19','skip'],['00:20','skip'],['00:30','morning'],
+  assert.equal(cron,'0-21,30 0,5 * * MON-FRI');
+  for(const [time,expected] of [['00:01','skip'],['05:00','rank-warm'],['05:18','rank-warm'],['05:21','rank-files'],['00:19','skip'],['00:20','skip'],['00:30','morning'],
       ['05:19','rank-files'],['05:20','intraday'],['05:30','skip']]){
     assert.equal(scheduledTask({cron,scheduledTime:Date.parse(day+'T'+time+':00Z')}),expected);
   }
@@ -229,4 +229,62 @@ test('a corrupt preparation batch cannot block a fresh complete 13:20 capture',a
   for(const [c,q] of stocks)rows.push({...common,c,z:q.price,v:2,h:q.high,l:q.low});
   await capture(3000,{quoteLoader:undefined,request:async()=>Response.json({msgArray:rows})});
   for(const mode of ['cash','margin'])assert.equal((await (await read(mode,5000)).json()).status,'ok');
+});
+
+test('warm ticks only collect real executions, silent even with LINE enabled, and feed the 13:19 capture',async t=>{
+  const {env,read}=setup(t);
+  const cron=JSON.parse(readFileSync(new URL('./wrangler.jsonc',import.meta.url),'utf8')).triggers.crons[0];
+  let now=start-20*60000+2000;
+  const requests=[];
+  t.mock.method(Date,'now',()=>now);
+  t.mock.method(globalThis,'fetch',async url=>{
+    const req=new URL(url),channels=req.searchParams.get('ex_ch').split('|');
+    requests.push([req.hostname,channels]);
+    return Response.json({msgArray:channels.map(ch=>{
+      const c=ch.slice(4,-3),index=c==='t00',n=Number(c)-2300;
+      const traded=now<start-120000?n<4:n>=4;
+      return {ex:'tse',d:'20261224',t:new Date(now+28800000).toISOString().slice(11,19),
+        c,z:index?100:traded?104+n:'-',v:4,h:111,l:101,u:111,y:103};
+    })});
+  });
+  const run=async ms=>{
+    const tasks=[];
+    const result=await worker.scheduled({cron,scheduledTime:ms},{...env,ENABLE_INTRADAY_PUSH:'true'},{waitUntil:p=>tasks.push(p)});
+    assert.equal(tasks.length,0);
+    return result;
+  };
+  assert.equal((await run(start-20*60000)).sampled,4);
+  now=start-120000+1000;
+  assert.equal((await run(start-120000)).sampled,7);
+  assert.equal((await run(start-180000)).inactive,true);
+  assert.equal((await read('cash',-1,day)).status,404);
+  assert.equal((await (await read('margin')).json()).status,'pending');
+  now=start-9000;
+  const ready=await run(start-60000);
+  assert.equal(ready.cash,'ok');
+  assert.equal(ready.margin,'ok');
+  assert.deepEqual(requests.map(r=>r[0]),Array(3).fill('mis.twse.com.tw'));
+  assert.deepEqual(requests[2][1],['tse_t00.tw']);
+  const data=await (await read('margin')).json();
+  assert.equal(data.covered,7);
+  assert.equal(data.top5.length,5);
+  now=start+62000;
+  assert.equal((await run(start+60000)).complete,true);
+  assert.equal(requests.length,3);
+});
+
+test('13:21 repairs an unavailable pool only, never publishes late or on a holiday',async t=>{
+  const {capture,read,stocks,count}=setup(t);
+  const last=stocks.get('2306');
+  stocks.delete('2306');
+  assert.equal((await capture(2000)).margin,'unavailable');
+  const original=await (await read('cash',3000)).json();
+  stocks.set('2306',last);
+  stocks.get('2305').price=101;
+  assert.equal((await capture(62000)).margin,'ok');
+  assert.deepEqual(await (await read('cash',63000)).json(),original);
+  assert.equal((await (await read('margin',63000)).json()).covered,7);
+  assert.equal((await capture(92000)).inactive,true);
+  assert.equal((await capture(86400000-600000)).inactive,true);
+  assert.equal(count(),2);
 });

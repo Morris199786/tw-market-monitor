@@ -1,6 +1,7 @@
 // Read-only supplement for opted-in widget clients. No order is created or
 // reserved. The immutable 13:20 rank and the current quote serve different jobs.
-import {isTradingDay,nextTradingDay} from './calendar.mjs';
+import {isTradingDay} from './calendar.mjs';
+import {verifiedRanking} from './rank-files.mjs';
 import {confirmedForSession} from './settlement.mjs';
 import {costs,commission,reboundTicker} from './costs.mjs';
 import {dualStop,readyAccount,stopPosition} from './dual-stop-alert.mjs';
@@ -55,39 +56,89 @@ function vacancies(state,plan,day) {
   return {held,sold,reserved,pending,net,budgets:[...gross.values()].slice(replaced.size,replaced.size+count)};
 }
 
-function marketRows(row,day,mode,now){
-  const s=JSON.parse(row.payload);
-  const stamp=Date.parse(s.updated_at),start=Date.parse(day+'T13:19:00+08:00');
-  if(s.as_of_date!==day||s.model!==model[mode]||s.price_mode!=='intraday_preview'||
-     s.status!=='ok'||s.next_trading_day!==nextTradingDay(day)||
-     !Number.isFinite(stamp)||stamp<start||stamp>=start+180000||stamp>now||
-     !Number.isInteger(s.universe)||s.universe<=0||!Number.isInteger(s.covered)||
-     s.covered<.95*s.universe||s.covered>s.universe||!Array.isArray(s.top5)||s.top5.length>5||
-     new Set(s.top5.map(x=>x.ticker)).size!==s.top5.length||
-     s.top5.some((x,i)=>x.rank!==i+1||!tickerOK(x.ticker)||typeof x.name!=='string'||!x.name.trim()))
-    throw Error('Invalid intraday ranking');
-  return s.top5;
+// A single optional read per widget request. Only raw executions from the
+// current session are eligible, never the rank price, index or order book.
+async function readSamples(db,day){
+  try{
+    const row=await db.prepare('SELECT payload FROM rank_1320_samples WHERE id=1 AND session=?').bind(day).first();
+    if(!row)return;
+    const data=JSON.parse(row.payload);
+    if(data?.day!==day||!Array.isArray(data.stocks))return;
+    const samples=new Map();
+    for(const [ticker,q] of data.stocks){
+      if(tickerOK(ticker))samples.set(ticker,samples.has(ticker)?null:q);
+    }
+    return samples;
+  }catch{ /* Sample storage must not break a direct MIS quote. */ }
+}
+
+function sampledTrade(row,q,observed,day,now,stops){
+  if(!q||!['tse','otc'].includes(q.market))return;
+  const {time:stamp,price,high,low,volume,limitUpPrice:upper,reference}=q;
+  if(!Number.isSafeInteger(stamp)||stamp%1000!==0||stamp<Date.parse(day+'T13:19:00+08:00')||
+     stamp>=Date.parse(day+'T13:25:00+08:00')||stamp>now||now-stamp>90000||
+     !Number.isSafeInteger(volume)||volume<=0||![price,high,low,upper].every(positive)||
+     low>price||price>high||high>upper||!positive(reference)||reference>upper)return;
+  // The ranked trade is evidence of a print. Do not go back in time if
+  // the most recent sample predates it, or contradict it at the same time.
+  if(!stops&&row.quote_time){
+    const ranked=Date.parse(row.quote_time);
+    if(!Number.isFinite(ranked)||stamp<ranked||(stamp===ranked&&row.price!==price))return;
+  }
+  // A symbol with a current book but no print can use a matching sample.
+  // A conflicting or duplicated market response cannot be repaired this way.
+  if(observed){
+    const r=observed;
+    const u=misValue(r.u),y=misValue(r.y),h=misValue(r.h),l=misValue(r.l),v=misValue(r.v);
+    if(r.ex!==q.market||r.d!==day.replaceAll('-','')||!/^13:[0-2]\d:[0-5]\d$/.test(r.t)||
+       (u&&u!==upper)||(y&&y!==reference))return;
+    const at=Date.parse(day+'T'+r.t+'+08:00');
+    if(!Number.isFinite(at)||at>now)return;
+    // Only a blank last trade or an expired, strictly older print is a gap.
+    if(r.z!=='-'&&(!misValue(r.z)||now-at<=90000||at>=stamp))return;
+    if(at>=stamp){
+      if((h&&high!==h)||(l&&low!==l)||(v&&v*1000!==volume))return;
+    }else if((h&&h>high)||(l&&l<low)||(v&&v*1000>volume))return;
+  }
+  const fields=stops?{ticker:row.ticker,name:String(observed?.n||row.ticker).slice(0,32),reference,low}:{};
+  return {price,upper,quoteTime:time(stamp),...fields};
 }
 
 // Separate MIS reads for held symbols and the public top five. Only exchange
 // symbols travel to MIS, never account identifiers, amounts or credentials.
-async function quotes(rows,day,request,clock,stops=false){
-  const wanted=new Set(rows.map(r=>r.ticker));
+async function marketPrints(wanted,request,clock){
   const channels=[...wanted].sort().flatMap(k=>['tse_'+k+'.tw','otc_'+k+'.tw']);
   const url='https://mis.twse.com.tw/stock/api/getStockInfo.jsp?ex_ch='+encodeURIComponent(channels.join('|'))+'&json=1&delay=0&_='+clock();
   const res=await request(url,{headers:{accept:'application/json',referer:'https://mis.twse.com.tw/stock/fibest.jsp','user-agent':'Mozilla/5.0'},
-    redirect:'error',signal:AbortSignal.timeout(2000)});
+    redirect:'error',signal:AbortSignal.timeout(3000)});
   if(!res.ok)throw Error('Missing live market');
-  const data=await res.json(),now=clock(),result=new Map();
+  const data=await res.json();
   if(!Array.isArray(data?.msgArray)||(data.rtcode!=null&&data.rtcode!=='0000'))throw Error('Invalid market');
-  for(const r of data.msgArray){
-    if(!wanted.has(r?.c)||!['tse','otc'].includes(r.ex)||r.d!==day.replaceAll('-','')||
+  return data.msgArray;
+}
+
+async function quotes(rows,day,request,clock,samples,stops=false){
+  const wanted=new Set(rows.map(r=>r.ticker));
+  const prints=await marketPrints(wanted,request,clock).catch(()=>[]);
+  const now=clock(),result=new Map(),observed=new Map();
+  for(const r of prints){
+    if(!wanted.has(r?.c))continue;
+    observed.set(r.c,observed.has(r.c)?null:r);
+    if(!['tse','otc'].includes(r.ex)||r.d!==day.replaceAll('-','')||
        !/^13:(?:1[89]|2[0-4]):[0-5]\d$/.test(r.t))continue;
     const age=now-Date.parse(day+'T'+r.t+'+08:00');
     const price=misValue(r.z),upper=misValue(r.u),high=misValue(r.h),low=misValue(r.l);
     if(age<0||age>90000||(stops&&r.t<'13:19:00')||!price||!upper||!high||!low||!misValue(r.v)||low>price||price>high||high>upper)continue;
     const fields=stops?{ticker:r.c,name:String(r.n||r.c).slice(0,32),reference:misValue(r.y),low}:{};
     result.set(r.c,result.has(r.c)?null:{price,upper,quoteTime:r.t,...fields});
+  }
+  const missing=rows.filter(r=>!result.has(r.ticker)&&observed.get(r.ticker)!==null);
+  if(missing.length){
+    const saved=await samples(),readAt=clock();
+    if(saved)for(const row of missing){
+      const q=sampledTrade(row,saved.get(row.ticker),observed.get(row.ticker),day,readAt,stops);
+      if(q)result.set(row.ticker,q);
+    }
   }
   return result;
 }
@@ -142,12 +193,12 @@ function allocate(state,slots,rows,live,day){
 
 // A 1.5 read checks actual holdings independently of the top-five list and
 // the LINE notification preference. Never infer an exit from predicted ranks.
-async function checkStops(account,state,day,request,clock){
+async function checkStops(account,state,day,request,clock,samples){
   const positions=state.positions.filter(p=>(stock(p)||p.ticker==='00992A'&&p.rebound===true)&&!suspension(p.ticker,day));
   const exits=[];
   if(!positions.length)return {exits,missing:0};
   if(!readyAccount(account,state,day)||positions.length>30)return {exits,missing:positions.length};
-  const live=await quotes(positions,day,request,clock,true).catch(()=>new Map());
+  const live=await quotes(positions,day,request,clock,samples,true).catch(()=>new Map());
   let missing=0;
   for(const p of positions){
     const q=live.get(p.ticker);
@@ -214,9 +265,11 @@ export async function widgetTail(db,account,state,plan,at,{request=fetch,clock=D
      (state.pending_close&&!confirmedForSession(state,day)))return null;
   const end=Date.parse(day+'T13:25:00+08:00');
   if(clock()<end-300000||clock()>=end)return null;
+  let saved;
+  const samples=()=>saved??=readSamples(db,day);
   const slots=vacancies(state,plan,day);
   const {exits,missing,live:heldQuotes}=includeStops
-    ?await checkStops(account,state,day,request,clock)
+    ?await checkStops(account,state,day,request,clock,samples)
     :{exits:[],missing:0};
   async function result(status,message,rows=[]){
     if(includeStops||rows.length){
@@ -225,7 +278,7 @@ export async function widgetTail(db,account,state,plan,at,{request=fetch,clock=D
     }
     const now=clock();
     if(now>=end||now<end-300000)return null;
-    if(includeStops&&[...exits,...rows.filter(r=>r.shares)].some(r=>
+    if([...exits,...rows.filter(r=>r.shares)].some(r=>
         now-Date.parse(day+'T'+r.quoteTime+'+08:00')>90000))
       return {session:day,asOf:time(now),expires:'13:25',status:'unavailable',
         message:'行情已過期，點開重查',rows:[],exits:[],missing:missing+exits.length};
@@ -247,9 +300,12 @@ export async function widgetTail(db,account,state,plan,at,{request=fetch,clock=D
     const record=await db.prepare('SELECT payload FROM rank_1320_files WHERE mode=? AND session=?').bind(mode,day).first();
     if(!record&&at.minute<802)return result('pending','預估榜準備中，點開重查');
     if(!record)return result('unavailable','預估榜尚未備妥');
-    const list=marketRows(record,day,mode,clock());
+    if(JSON.parse(record.payload)?.status==='unavailable'){
+      return result('unavailable',at.minute<802?'行情不足，13:22 前可重查':'行情不足，本次暫停換股試算');
+    }
+    const list=verifiedRanking(record,day,mode,clock()).top5;
     if(!list.length)return result('empty','本次沒有符合條件的股票');
-    const live=await quotes(list,day,request,clock);
+    const live=await quotes(list,day,request,clock,samples);
     const rows=replacements(state,plan,slots,projected,list,live,day);
     if(!live.size)return result('unavailable','行情待確認，點開重查',rows);
     return rows.some(r=>r.shares)
@@ -274,5 +330,5 @@ export async function tailTagAllowed(db,state,fill){
   newNames.add(fill.ticker);
   if(newNames.size>exited.size)return false;
   const record=await db.prepare('SELECT payload FROM rank_1320_files WHERE mode=? AND session=?').bind(state.mode,day).first();
-  return !!record&&marketRows(record,day,state.mode,Date.now()).some(row=>row.ticker===fill.ticker);
+  return !!record&&verifiedRanking(record,day,state.mode,Date.now()).top5.some(row=>row.ticker===fill.ticker);
 }

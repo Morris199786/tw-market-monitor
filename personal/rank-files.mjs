@@ -28,14 +28,25 @@ function ranked(mode,base,quotes,now) {
   return {...snapshot(mode,base.date,'ok',now),covered,universe,top5};
 }
 
+export function verifiedRanking(row,day,mode,now){
+  const s=JSON.parse(row.payload);
+  const stamp=Date.parse(s.updated_at),start=Date.parse(day+'T13:19:00+08:00');
+  if(s.as_of_date!==day||s.model!==models[mode]||s.price_mode!=='intraday_preview'||
+     s.status!=='ok'||s.next_trading_day!==nextTradingDay(day)||
+     !Number.isFinite(stamp)||stamp<start||stamp>=start+180000||stamp>now||
+     !Number.isInteger(s.universe)||s.universe<=0||!Number.isInteger(s.covered)||
+     s.covered<.95*s.universe||s.covered>s.universe||!Array.isArray(s.top5)||s.top5.length>5||
+     new Set(s.top5.map(x=>x.ticker)).size!==s.top5.length||
+     s.top5.some((x,i)=>x.rank!==i+1||typeof x.ticker!=='string'||!/^[1-9]\d{3,5}$/.test(x.ticker)||typeof x.name!=='string'||!x.name.trim()))
+    throw Error('Invalid intraday ranking');
+  return s;
+}
+
 // Scope the promise to one scheduled event. The archive and opt-in ranking
 // can run concurrently, but must not compete for two batches of MIS requests.
 export function rankQuoteLoader(db){
   let shared;
-  return (base,options)=>{
-    if(options.prepare)return fetchRankQuotes(base,{...options,keepPartial:true});
-    return shared??=resumeQuotes(db,base,options);
-  };
+  return (base,options)=>shared??=resumeQuotes(db,base,options);
 }
 
 async function resumeQuotes(db,base,options){
@@ -48,16 +59,20 @@ async function resumeQuotes(db,base,options){
     }
   }catch{console.warn('TOP5_SAMPLE_READ_FAILED',base.date)}
   // The reader checks the market, day, time and price again at consumption.
-  return fetchRankQuotes(base,{...options,seed});
+  return fetchRankQuotes(base,{...options,seed,keepPartial:true});
 }
 
-async function keepSamples(db,day,quotes){
-  if(quotes?.day!==day||!quotes.stocks?.size)return;
-  const payload=JSON.stringify({day,index:quotes.index,asOf:quotes.asOf,stocks:[...quotes.stocks]});
+async function keepSamples(db,day,quotes,captured){
+  if(quotes?.day!==day||!(quotes.stocks instanceof Map))return;
+  const payload=JSON.stringify({day,captured,index:quotes.index,asOf:quotes.asOf,stats:quotes.stats,stocks:[...quotes.stocks]});
   try{
     await db.prepare('INSERT INTO rank_1320_samples(id,session,payload) VALUES(1,?,?) '+
       'ON CONFLICT(id) DO UPDATE SET session=excluded.session,payload=excluded.payload '+
-      'WHERE excluded.session>=rank_1320_samples.session').bind(day,payload).run();
+      `WHERE excluded.session>rank_1320_samples.session OR
+       (excluded.session=rank_1320_samples.session AND
+        coalesce(json_extract(rank_1320_samples.payload,'$.captured'),0)< ? AND
+        (json_array_length(excluded.payload,'$.stocks')>0 OR
+         json_array_length(rank_1320_samples.payload,'$.stocks')=0))`).bind(day,payload,captured).run();
   }catch{console.warn('TOP5_SAMPLE_WRITE_FAILED',day)}
 }
 
@@ -68,14 +83,21 @@ export async function captureRankFiles({DB}, {
 }={}) {
   const stamp=local(scheduledTime), day=stamp.slice(0,10), slot=stamp.slice(11,16);
   const start=release(day), prepare=slot==='13:19';
-  if ((!prepare && slot!=='13:20') || !isTradingDay(day) || clock()<start-(prepare?60000:0) ||
-      (prepare && clock()>=start)) return {inactive:true};
-  const {results}=await DB.prepare(
-    "SELECT mode FROM rank_1320_files WHERE session=? AND json_extract(payload,'$.status')='ok'"
-  ).bind(day).all();
-  const modes=Object.keys(models).filter(mode=>!results.some(row=>row.mode===mode));
-  if (!modes.length) return {day,complete:true};
-
+  const warm=slot>='13:00'&&slot<'13:19',retry=slot==='13:21';
+  const now=clock();
+  if(!isTradingDay(day)||now<scheduledTime||(!warm&&!prepare&&!retry&&slot!=='13:20')||
+     (warm&&Math.floor(now/60000)!==Math.floor(scheduledTime/60000))||
+     (prepare&&now>=start)||(retry&&now>=start+90000))return {inactive:true};
+  // Only the two release minutes and their preparation may write rankings.
+  // No warm-up is allowed to touch subscriptions, orders or notifications.
+  let modes=Object.keys(models);
+  if(!warm){
+    const {results}=await DB.prepare(
+      "SELECT mode FROM rank_1320_files WHERE session=? AND json_extract(payload,'$.status')='ok'"
+    ).bind(day).all();
+    modes=modes.filter(mode=>!results.some(row=>row.mode===mode));
+    if(!modes.length)return {day,complete:true};
+  }
   let base,quotes,stage='base';
   try {
     const row=await DB.prepare('SELECT payload FROM rank_base WHERE id=1 AND session=?').bind(day).first();
@@ -87,18 +109,22 @@ export async function captureRankFiles({DB}, {
     const delay=start-55000-clock();
     if (prepare && delay>0) await pause(delay);
     if (clock() < start+(prepare ? -2500 : 90000)) {
-      quotes=await quoteLoader(base,{clock,pause,request,prepare});
+      quotes=await quoteLoader(base,{clock,pause,request,prepare,warm});
     }
   } catch {
     console.warn('TOP5_HISTORY_OR_QUOTES_MISSING',day,slot,stage);
   }
   const captured=clock(), status={day,slot};
+  if(warm){
+    if(captured<start-60000)await keepSamples(DB,day,quotes,captured);
+    return {day,slot,sampled:quotes?.stocks?.size??0};
+  }
   for (const mode of modes) {
     let file;
     if (quotes && captured < start+(prepare ? 0 : 120000)) {
       try { file=ranked(mode,base,quotes,captured); }
       catch {
-        const pool=Object.keys(base.stocks).filter(t=>base.stocks[t]?.[mode]===true);
+        const pool=Object.keys(base.stocks||{}).filter(t=>base.stocks[t]?.[mode]===true);
         console.warn('TOP5_INCOMPLETE',day,mode,slot,{index:!!quotes.index,
           covered:pool.filter(t=>quotes.stocks?.has(t)).length,universe:pool.length});
       }
@@ -112,7 +138,7 @@ export async function captureRankFiles({DB}, {
     ).bind(day,mode,JSON.stringify(file)).run();
     status[mode]=file.status;
   }
-  if(prepare&&modes.some(mode=>status[mode]==='retry'))await keepSamples(DB,day,quotes);
+  await keepSamples(DB,day,quotes,captured);
   return status;
 }
 

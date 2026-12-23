@@ -8,11 +8,14 @@ import {dispatchRank} from './rank-push.mjs';
 import {dispatchDualStop} from './dual-stop-alert.mjs';
 import {captureRankFiles,rankFileResponse,rankQuoteLoader} from './rank-files.mjs';
 
-const combined='19,20,30 0,5 * * MON-FRI';
+const previous='19,20,30 0,5 * * MON-FRI';
+const combined='0-21,30 0,5 * * MON-FRI';
 export function scheduledTask(event){
  const d=new Date(event.scheduledTime),h=d.getUTCHours(),m=d.getUTCMinutes();
- if(event.cron===combined || event.cron==='20,30 0,5 * * MON-FRI'){
-  if(h===5 && m===19 && event.cron===combined)return 'rank-files';
+ if(event.cron===combined || event.cron===previous || event.cron==='20,30 0,5 * * MON-FRI'){
+  if(event.cron===combined && h===5 && m<19)return 'rank-warm';
+  if(h===5 && ((m===19 && [previous,combined].includes(event.cron)) ||
+     (m===21 && event.cron===combined)))return 'rank-files';
   if(h===5 && m===20)return 'intraday';
   if(h===0 && m===30)return 'morning';
   return 'skip';
@@ -38,11 +41,11 @@ export default {
   const task=scheduledTask(event);
   if(task==='skip')return;
   const options={scheduledTime:event.scheduledTime};
-  if(task==='rank-files' || (task==='intraday' && event.cron===combined)){
+  if(task==='rank-warm'||task==='rank-files'||(task==='intraday'&&[combined,previous].includes(event.cron))){
    options.quoteLoader=rankQuoteLoader(env.DB);
    const files=captureRankFiles(env,options)
-    .then(r=>console.log('TOP5_FILES_1320',JSON.stringify(r)));
-   if(task==='rank-files')return files;
+    .then(r=>{console.log('TOP5_FILES_1320',JSON.stringify(r));return r});
+   if(task!=='intraday')return files;
    ctx.waitUntil(files);
   }
   if(task==='intraday'){

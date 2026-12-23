@@ -87,9 +87,9 @@ test('bounds Worker concurrency, requests and per-request batch size', async () 
     return response(index);
   });
   assert.equal(got.stocks.size,0);
-  assert.equal(n,16);
-  assert.equal(peak,3);
-  assert.equal(largest,100);
+  assert.equal(n,32);
+  assert.equal(peak,5);
+  assert.equal(largest,30);
 });
 
 test('same-session seed contributes verified trades only, always refreshes the index and prioritizes gaps',async()=>{
@@ -138,7 +138,10 @@ test('partial staging can recover without an index, live never accepts a missing
   const absent=async()=>response({...index,z:'-'});
   assert.equal((await preview(stocks,absent,{seed:recovered})).index,38267.23);
   for(const partial of [seed,{...recovered,asOf:clock()+1000},{...recovered,day:'2026-12-16'}]){
-    await assert.rejects(preview(stocks,absent,{seed:partial,keepPartial:true}),/TAIEX/);
+    const incomplete=await preview(stocks,absent,{seed:partial,keepPartial:true});
+    assert.equal(incomplete.index,null);
+    assert.equal(incomplete.asOf,0);
+    await assert.rejects(preview(stocks,absent,{seed:partial}),/TAIEX/);
   }
   await assert.rejects(preview(stocks,absent,{clock:()=>stamp('13:21:01'),
     pause:async()=>{},seed:{...recovered,asOf:stamp('13:19:30')}}),/TAIEX/);
@@ -170,4 +173,93 @@ test('five rounds suffice at 95% for each pool, a smaller pool below threshold s
     assert.equal(calls,cashCount===20?5:6);
     assert.equal(got.stocks.size,cashCount===20?19:20);
   }
+});
+
+test('warm-up preserves only the latest real execution and never supplies an index',async()=>{
+  const stocks={'2330':entry};
+  let seed;
+  for (const [at,print,price,reference] of [
+    ['13:00:01','13:00:00',95,'93'],
+    ['13:01:00','13:01:00','-','96'],
+    ['13:02:00','13:02:00',96,'94'],
+    ['13:03:00','13:01:15',97,'95']
+  ]) {
+    const calls=[];
+    seed=await preview(stocks,async url=>{
+      calls.push(requested(url));
+      return response(index,{...stock,t:print,z:price,y:reference,u:'102'});
+    },{warm:true,seed,clock:()=>stamp(at)});
+    assert.equal(seed.index,null);
+    assert.equal(seed.asOf,0);
+    assert.deepEqual(calls,[['tse_2330.tw']]);
+    const q=seed.stocks.get('2330');
+    assert.equal(q.price,at<'13:02:00'?95:96);
+    assert.equal(q.reference,at<'13:02:00'?93:94);
+    assert.equal(q.limitUpPrice,102);
+  }
+  for(const time of ['12:59:59','13:19:00','13:20:00']){
+    await assert.rejects(preview(stocks,async()=>response(stock),{warm:true,clock:()=>stamp(time)}),/window/);
+  }
+});
+
+test('427 symbols with slow replies, intermittent trades and outages recover across minutes',async t=>{
+  t.mock.method(console,'warn',()=>{});
+  const codes=Array.from({length:427},(_,i)=>String(3000+i));
+  const stocks=Object.fromEntries(codes.map((c,i)=>[c,{...entry,cash:i<353}]));
+  const seen=new Map();
+  let seed, now, inflight=0, peak=0, batches=[];
+  const request=async url=>{
+    const batch=requested(url);
+    batches.push(batch);
+    const benchmark=batch.includes('tse_t00.tw');
+    const done=now+(benchmark?1100:16_000);
+    peak=Math.max(peak,++inflight);
+    await new Promise(setImmediate);
+    now=Math.max(now,done);
+    inflight--;
+    const time=new Date(now+8*3600000).toISOString().slice(11,19);
+    if(benchmark)return response({...index,t:time});
+    return response(...batch.map(ch=>{
+      const c=ch.slice(4,-3),count=1+(seen.get(c)||0);
+      seen.set(c,count);
+      return {...stock,c,t:time,z:(+c+count)%3===0?'-':95,y:'92',u:'103'};
+    }));
+  };
+  const run=async (time,opts)=>{
+    batches=[];
+    now=stamp(time);
+    seed=await preview(stocks,request,{seed,clock:()=>now,pause:async ms=>{now+=ms},...opts});
+    assert.ok(batches.every(batch=>batch.length<=30));
+    assert.ok(batches.length<=32);
+    if(opts.warm){
+      assert.ok(now-stamp(time)<=48_000);
+      assert.ok(batches.length<=10);
+      assert.equal(batches.some(b=>b.includes('tse_t00.tw')),false);
+      assert.equal(seed.index,null);
+    }else{
+      assert.deepEqual(batches[0],['tse_t00.tw']);
+      assert.ok(batches.filter(b=>b.includes('tse_t00.tw')).every(b=>b.length===1));
+      assert.equal(seed.index,38267.23);
+      assert.ok(now-seed.asOf<=90_000);
+    }
+  };
+  for(let minute=0;minute<19;minute++){
+    if(minute===1||minute===14)continue;
+    await run('13:'+String(minute).padStart(2,'0')+':01',{warm:true});
+    if(!minute)assert.ok(seed.stocks.size<353);
+  }
+  assert.equal(peak,5);
+  assert.equal(seen.size,427);
+  assert.ok([...seen.values()].every(n=>n>=2));
+  assert.equal(seed.stocks.size,427);
+  // Exercise the exact 13:19 and 13:20 paths, including a late gap.
+  seed.stocks.delete('3001');
+  seed.stocks.delete('3426');
+  await run('13:19:05',{prepare:true});
+  assert.ok(now<stamp('13:20:00'));
+  assert.ok(seed.stocks.size>=.95*427);
+  assert.ok(codes.slice(0,353).filter(c=>seed.stocks.has(c)).length>=.95*353);
+  await run('13:20:01',{});
+  assert.ok(now<stamp('13:21:00'));
+  assert.ok([...seed.stocks.values()].every(q=>now-q.time<=20*60_000&&q.reference===92));
 });

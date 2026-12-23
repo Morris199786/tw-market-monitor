@@ -1,0 +1,45 @@
+name: Read-only post-close ranking check
+on:
+  pull_request:
+    paths:
+      - 'personal/rank-quotes.mjs'
+      - 'scripts/check_tail_close.py'
+      - '.github/workflows/tail-close-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/
+            /personal/export_rank_base.py
+            /personal/intraday-rank.mjs
+            /data/history/stock-trend-market/
+            /data/history/official-taiex-close.json
+            /data/master.json
+            /data/sectors.json
+            /data/vcp2_d500_pool.json
+            /data/daily_k/
+      - uses: actions/checkout@v4
+        with:
+          ref: ec3174c6a1c9eb12fd0c3de1908c2065ccf8c3d2
+          path: isolated-calendar
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /personal/calendar.mjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install 'requests>=2.32,<3'
+      - name: Compare closing candidates without publishing or sending
+        env:
+          TAIL_CALENDAR: isolated-calendar/personal/calendar.mjs
+        run: python -B scripts/check_tail_close.py
