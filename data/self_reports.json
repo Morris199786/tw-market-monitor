@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-24T22:06+08:00",
+  "updated_at": "2026-12-24T22:37+08:00",
   "monitor_start_date": "2026-09-26",
   "filter_version": "2026-12-21-v44-attention-reconciliation",
   "source_mode": "MOPS daily and rolling backscan + TWSE/TPEx announcement feeds + company rescue; attention disclosures only",
@@ -3737,17 +3737,6 @@
           "hits": 6
         },
         {
-          "mode": "company_rescue",
-          "date": "2026-12-23",
-          "base": "https://mopsov.twse.com.tw",
-          "payload": 1,
-          "keyword": "",
-          "ticker": "8932",
-          "rows": 3,
-          "dated_rows": 1,
-          "hits": 1
-        },
-        {
           "mode": "daily_broad",
           "date": "2026-10-19",
           "base": "https://mopsov.twse.com.tw",
@@ -3804,14 +3793,14 @@
         },
         {
           "mode": "daily_broad",
-          "date": "2026-12-16",
+          "date": "2026-12-17",
           "base": "https://mopsov.twse.com.tw",
           "payload": 1,
           "keyword": "",
           "ticker": "",
-          "rows": 319,
-          "dated_rows": 313,
-          "hits": 5
+          "rows": 313,
+          "dated_rows": 308,
+          "hits": 6
         },
         {
           "mode": "backscan",
@@ -3820,11 +3809,11 @@
             "2026-12-23",
             "2026-12-22",
             "2026-12-21",
-            "2026-12-16",
+            "2026-12-17",
             "2026-10-19",
             "2026-11-18"
           ],
-          "next_date": "2026-12-17",
+          "next_date": "2026-12-18",
           "retry_dates": [
             "2026-10-19",
             "2026-11-18"
@@ -3850,10 +3839,10 @@
       "error": ""
     },
     "tpex": {
-      "ok": true,
-      "rows": 75,
-      "self_reports": 5,
-      "error": ""
+      "ok": false,
+      "rows": 0,
+      "self_reports": 0,
+      "error": "RuntimeError(\"GET failed: https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap04_O: HTTPSConnectionPool(host='www.tpex.org.tw', port=443): Read timed out. (read timeout=12)\")"
     }
   },
   "items": [
