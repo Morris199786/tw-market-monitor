@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-24T21:35+08:00",
+  "updated_at": "2026-12-24T22:02+08:00",
   "monitor_start_date": "2026-09-26",
   "filter_version": "2026-12-21-v44-attention-reconciliation",
   "source_mode": "MOPS daily and rolling backscan + TWSE/TPEx announcement feeds + company rescue; attention disclosures only",
@@ -3722,7 +3722,7 @@
   "source_status": {
     "mops": {
       "ok": true,
-      "rows": 16,
+      "rows": 17,
       "self_reports": 9,
       "debug": [
         {
@@ -3735,6 +3735,17 @@
           "rows": 309,
           "dated_rows": 302,
           "hits": 6
+        },
+        {
+          "mode": "company_rescue",
+          "date": "2026-12-23",
+          "base": "https://mopsov.twse.com.tw",
+          "payload": 1,
+          "keyword": "",
+          "ticker": "8932",
+          "rows": 3,
+          "dated_rows": 1,
+          "hits": 1
         },
         {
           "mode": "daily_broad",
@@ -3793,14 +3804,14 @@
         },
         {
           "mode": "daily_broad",
-          "date": "2026-12-15",
+          "date": "2026-12-16",
           "base": "https://mopsov.twse.com.tw",
           "payload": 1,
           "keyword": "",
           "ticker": "",
-          "rows": 282,
-          "dated_rows": 277,
-          "hits": 14
+          "rows": 319,
+          "dated_rows": 313,
+          "hits": 5
         },
         {
           "mode": "backscan",
@@ -3809,11 +3820,11 @@
             "2026-12-23",
             "2026-12-22",
             "2026-12-21",
-            "2026-12-15",
+            "2026-12-16",
             "2026-10-19",
             "2026-11-18"
           ],
-          "next_date": "2026-12-16",
+          "next_date": "2026-12-17",
           "retry_dates": [
             "2026-10-19",
             "2026-11-18"
@@ -3839,10 +3850,10 @@
       "error": ""
     },
     "tpex": {
-      "ok": false,
-      "rows": 0,
-      "self_reports": 0,
-      "error": "RuntimeError(\"GET failed: https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap04_O: HTTPSConnectionPool(host='www.tpex.org.tw', port=443): Read timed out. (read timeout=12)\")"
+      "ok": true,
+      "rows": 75,
+      "self_reports": 5,
+      "error": ""
     }
   },
   "items": [
@@ -5502,7 +5513,8 @@
       "eps_parse_status": "parsed",
       "_eps_parse_revision": "2026-12-21-attention-v5",
       "_eps_parse_fingerprint": "5ec0bf41379f3c90dc242aee6593be28c2d8b8c9648eef00c8e851d076f8608c",
-      "eps_parse_reason": ""
+      "eps_parse_reason": "",
+      "market": ""
     },
     {
       "market": "twse",
@@ -7667,7 +7679,8 @@
       "eps_parse_status": "parsed",
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
-      "_eps_parse_fingerprint": "ce21fbd72bffaa303fd4b2783615d8c2d0dcb9322c0997a668dd90e31561f97d"
+      "_eps_parse_fingerprint": "ce21fbd72bffaa303fd4b2783615d8c2d0dcb9322c0997a668dd90e31561f97d",
+      "market": ""
     },
     {
       "ticker": "6887",
@@ -7854,7 +7867,8 @@
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
       "_eps_parse_fingerprint": "b35423d000603f348da43075ec82acfcef9c5a356db4e9380fbe068239ad2a5f",
-      "source_error": ""
+      "source_error": "",
+      "market": ""
     },
     {
       "ticker": "6426",
@@ -7905,7 +7919,8 @@
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
       "_eps_parse_fingerprint": "503e146caebaef491d1d8e274a718ebac1fca6419553495f4893615c60c25ca8",
-      "source_error": ""
+      "source_error": "",
+      "market": ""
     },
     {
       "ticker": "4919",
@@ -7930,7 +7945,8 @@
       "eps": -0.52,
       "_eps_parse_revision": "2026-12-21-attention-v5",
       "_eps_parse_fingerprint": "afb012d71bcc5dbeae35b93d18d9098bc3136a3ad7aa4d4e7d5bca8f9c8030ed",
-      "source_error": ""
+      "source_error": "",
+      "market": ""
     },
     {
       "ticker": "6451",
@@ -7955,7 +7971,8 @@
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
       "_eps_parse_fingerprint": "0b67e99aca2d021d63346b4258704ee14a341e044da13e6c0f164c5d146a9c59",
-      "source_error": ""
+      "source_error": "",
+      "market": ""
     },
     {
       "ticker": "5284",
@@ -7980,7 +7997,8 @@
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
       "_eps_parse_fingerprint": "156a522549d1bb2e2e17bc5549065d9de8805a77217e15b7e15eb41647e89596",
-      "source_error": ""
+      "source_error": "",
+      "market": ""
     },
     {
       "ticker": "3189",
@@ -8005,7 +8023,8 @@
       "eps": 1.85,
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
-      "_eps_parse_fingerprint": "887f7e86fe9c620e8ae822947e8da61ba57933cfc0b53313c895badb12f625d5"
+      "_eps_parse_fingerprint": "887f7e86fe9c620e8ae822947e8da61ba57933cfc0b53313c895badb12f625d5",
+      "market": ""
     },
     {
       "ticker": "6209",
@@ -8030,7 +8049,8 @@
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
       "_eps_parse_fingerprint": "7791cb73c8b18680581f694eb10dbee01589aa7a9ff9b0e2a244da76d568311f",
-      "source_error": ""
+      "source_error": "",
+      "market": ""
     },
     {
       "ticker": "8042",
@@ -8055,7 +8075,8 @@
       "eps_parse_status": "parsed",
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
-      "_eps_parse_fingerprint": "2e8a75871729fdb9f066d12e9513e4e7f7c3a0551a99da61e2c3a3bdabc3b13c"
+      "_eps_parse_fingerprint": "2e8a75871729fdb9f066d12e9513e4e7f7c3a0551a99da61e2c3a3bdabc3b13c",
+      "market": ""
     },
     {
       "ticker": "5013",
@@ -8081,6 +8102,7 @@
       "_eps_parse_revision": "2026-12-21-attention-v5",
       "_eps_parse_fingerprint": "01c85cb2cf2774de66e977dce2ade25cf82c97af3a7eb04afc7f97ab983f3588",
       "source_error": "",
+      "market": "",
       "previous_month_period": "2026-08",
       "previous_month_eps": 0.56,
       "previous_month_source_url": "https://mopsov.twse.com.tw/mops/web/ajax_t05sr01_1?firstin=true&TYPEK=all&step=1&COMPANY_ID=5013&SPOKE_DATE=20261006&SPOKE_TIME=144341&SEQ_NO=1&skey=5013202610061"
@@ -8215,7 +8237,8 @@
       "eps_parse_status": "parsed",
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
-      "_eps_parse_fingerprint": "3038b6fdf50a568f214d122b1b8e382a4e803b4eef3be0e53ada75f4c45d3643"
+      "_eps_parse_fingerprint": "3038b6fdf50a568f214d122b1b8e382a4e803b4eef3be0e53ada75f4c45d3643",
+      "market": ""
     },
     {
       "market": "twse",
@@ -8295,7 +8318,8 @@
       "eps_parse_status": "parsed",
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
-      "_eps_parse_fingerprint": "cff5f887a897a491d07f1f3e2ab318d30e16c1ff826cb65cc90a077effd40fbe"
+      "_eps_parse_fingerprint": "cff5f887a897a491d07f1f3e2ab318d30e16c1ff826cb65cc90a077effd40fbe",
+      "market": ""
     },
     {
       "market": "twse",
@@ -8349,7 +8373,8 @@
       "eps_parse_status": "parsed",
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
-      "_eps_parse_fingerprint": "54e542db53dab64162601071dee7b26eb9986a49c5da1fd46127e14e12ae0ba2"
+      "_eps_parse_fingerprint": "54e542db53dab64162601071dee7b26eb9986a49c5da1fd46127e14e12ae0ba2",
+      "market": ""
     },
     {
       "ticker": "8291",
@@ -8374,7 +8399,8 @@
       "eps_parse_status": "parsed",
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
-      "_eps_parse_fingerprint": "d693b1ff2c10f75d912950b1dd3270e46e18e3de51e57d3c120de0549a96a138"
+      "_eps_parse_fingerprint": "d693b1ff2c10f75d912950b1dd3270e46e18e3de51e57d3c120de0549a96a138",
+      "market": ""
     },
     {
       "ticker": "3691",
@@ -8399,7 +8425,8 @@
       "eps_parse_status": "parsed",
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
-      "_eps_parse_fingerprint": "89c6ab4bfb572dcd7fa41e26a476291bc2d298d11da667f7a7aaee2d0a445509"
+      "_eps_parse_fingerprint": "89c6ab4bfb572dcd7fa41e26a476291bc2d298d11da667f7a7aaee2d0a445509",
+      "market": ""
     },
     {
       "ticker": "8099",
@@ -8424,7 +8451,8 @@
       "eps_parse_status": "parsed",
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
-      "_eps_parse_fingerprint": "5240d751c29d072096bb7542ea279f9f5027a9e5da2a43093301f5ce2102e6db"
+      "_eps_parse_fingerprint": "5240d751c29d072096bb7542ea279f9f5027a9e5da2a43093301f5ce2102e6db",
+      "market": ""
     },
     {
       "ticker": "7704",
@@ -8449,7 +8477,8 @@
       "eps_parse_status": "parsed",
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
-      "_eps_parse_fingerprint": "8196994c64364348726c7edb12abb8e3d9ec3c9a777ebd64b87a0fb89c07094f"
+      "_eps_parse_fingerprint": "8196994c64364348726c7edb12abb8e3d9ec3c9a777ebd64b87a0fb89c07094f",
+      "market": ""
     },
     {
       "ticker": "2465",
@@ -8474,7 +8503,8 @@
       "eps_parse_status": "parsed",
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
-      "_eps_parse_fingerprint": "202cf2e15f24e08f642ae28f8328730c4fd93a8f38bcb86b7719d698e9786ffa"
+      "_eps_parse_fingerprint": "202cf2e15f24e08f642ae28f8328730c4fd93a8f38bcb86b7719d698e9786ffa",
+      "market": ""
     },
     {
       "ticker": "4741",
@@ -8498,7 +8528,8 @@
       "eps_parse_status": "parsed",
       "_eps_parse_revision": "2026-12-21-attention-v5",
       "_eps_parse_fingerprint": "bc720db3bce87edee71c4b1f70b1e74b29b920031dc930277c257478ad8d1d68",
-      "eps_parse_reason": ""
+      "eps_parse_reason": "",
+      "market": ""
     },
     {
       "ticker": "6873",
@@ -8549,7 +8580,8 @@
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
       "_eps_parse_fingerprint": "15393ed46b54c8a7303ce444f3114d7ee3b9a89989bb846883a70dd46c4d2262",
-      "source_error": ""
+      "source_error": "",
+      "market": ""
     },
     {
       "ticker": "1569",
@@ -8574,7 +8606,8 @@
       "eps_parse_status": "parsed",
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
-      "_eps_parse_fingerprint": "f2debcca3e41ca702d6e75a2118414505de43c1cf677ddf001ddf7b91e8fc5ff"
+      "_eps_parse_fingerprint": "f2debcca3e41ca702d6e75a2118414505de43c1cf677ddf001ddf7b91e8fc5ff",
+      "market": ""
     },
     {
       "ticker": "3374",
@@ -8599,7 +8632,8 @@
       "eps_parse_status": "parsed",
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
-      "_eps_parse_fingerprint": "dc7e0c039e94fe56f24cc6dda61fc4d8c8ac729e67524a1c3c56323344847aa1"
+      "_eps_parse_fingerprint": "dc7e0c039e94fe56f24cc6dda61fc4d8c8ac729e67524a1c3c56323344847aa1",
+      "market": ""
     },
     {
       "market": "twse",
@@ -8650,7 +8684,8 @@
       "eps_parse_status": "parsed",
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
-      "_eps_parse_fingerprint": "3c3e6461c02c017c5d5e1e78c64b8bb5346ea2595fc88b3ae9a76bbc402e3fdd"
+      "_eps_parse_fingerprint": "3c3e6461c02c017c5d5e1e78c64b8bb5346ea2595fc88b3ae9a76bbc402e3fdd",
+      "market": ""
     },
     {
       "ticker": "4577",
@@ -8675,7 +8710,8 @@
       "eps_parse_status": "parsed",
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
-      "_eps_parse_fingerprint": "f4e5132c54e01941da41377713f0483ac48b5b6577e25d98a190028e33179280"
+      "_eps_parse_fingerprint": "f4e5132c54e01941da41377713f0483ac48b5b6577e25d98a190028e33179280",
+      "market": ""
     },
     {
       "ticker": "8089",
@@ -8700,7 +8736,8 @@
       "monthly_eps_yoy_text": "-0%",
       "eps": -0.01,
       "_eps_parse_revision": "2026-12-21-attention-v5",
-      "_eps_parse_fingerprint": "f6fe80a6f35ff069265797a9c17afece115c28adfbc7767bb674c572d2127ff1"
+      "_eps_parse_fingerprint": "f6fe80a6f35ff069265797a9c17afece115c28adfbc7767bb674c572d2127ff1",
+      "market": ""
     },
     {
       "market": "twse",
@@ -8754,7 +8791,8 @@
       "eps_parse_status": "parsed",
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
-      "_eps_parse_fingerprint": "10a1f224e8d22c69682ea7a998d56bd6af5513c2ab50aa213727ecb2423ffa36"
+      "_eps_parse_fingerprint": "10a1f224e8d22c69682ea7a998d56bd6af5513c2ab50aa213727ecb2423ffa36",
+      "market": ""
     },
     {
       "ticker": "6751",
@@ -8779,7 +8817,8 @@
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
       "_eps_parse_fingerprint": "01fb5b27557def6bfc731cc603300de020d9b3cded6007baa963096038da225b",
-      "source_error": ""
+      "source_error": "",
+      "market": ""
     },
     {
       "market": "twse",
@@ -8830,7 +8869,8 @@
       "eps_parse_status": "parsed",
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
-      "_eps_parse_fingerprint": "43d3466be5c013a986f3f26d762ec8f3c12ee51dfb433a5973638a252d3a7ac2"
+      "_eps_parse_fingerprint": "43d3466be5c013a986f3f26d762ec8f3c12ee51dfb433a5973638a252d3a7ac2",
+      "market": ""
     },
     {
       "market": "twse",
@@ -8985,7 +9025,8 @@
       "eps_parse_status": "parsed",
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
-      "_eps_parse_fingerprint": "6f756be3ccb62498b7253bd8cdf6993951a8572831f7f4cfd9b7a738c9e11082"
+      "_eps_parse_fingerprint": "6f756be3ccb62498b7253bd8cdf6993951a8572831f7f4cfd9b7a738c9e11082",
+      "market": ""
     },
     {
       "market": "twse",
@@ -9036,7 +9077,8 @@
       "quarter_eps_yoy": null,
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
-      "_eps_parse_fingerprint": "8e2dc99dbcdfe38c991a59953c7c9ee08ef50dbc2215fe8ea5d22fb98846d4d0"
+      "_eps_parse_fingerprint": "8e2dc99dbcdfe38c991a59953c7c9ee08ef50dbc2215fe8ea5d22fb98846d4d0",
+      "market": ""
     },
     {
       "ticker": "4960",
@@ -9113,6 +9155,7 @@
       "_eps_parse_revision": "2026-12-21-attention-v5",
       "_eps_parse_fingerprint": "ffa9a773ecf04e9073d9b3871627e9f5ec969edd52a5192ced5887c9a4b31161",
       "eps_parse_reason": "",
+      "market": "",
       "previous_month_period": "2026-08",
       "previous_month_eps": -0.07,
       "previous_month_source_url": "https://mopsov.twse.com.tw/mops/web/ajax_t05sr01_1?firstin=true&TYPEK=otc&step=1&COMPANY_ID=5205&SPOKE_DATE=20261008&SPOKE_TIME=151212&SEQ_NO=2&skey=5205202610082"
@@ -9140,7 +9183,8 @@
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
       "_eps_parse_fingerprint": "6ada5560868658f61ad13d7e54aeaaffb9d1faaedee83d5e09d4ba5f61c895ab",
-      "source_error": ""
+      "source_error": "",
+      "market": ""
     },
     {
       "ticker": "6148",
@@ -9165,7 +9209,8 @@
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
       "_eps_parse_fingerprint": "caef05a97061816e20dc8138390a00f0a532dd10189b0a8d6b104f6e104d8049",
-      "source_error": ""
+      "source_error": "",
+      "market": ""
     },
     {
       "ticker": "8437",
@@ -9190,7 +9235,8 @@
       "eps_parse_status": "parsed",
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
-      "_eps_parse_fingerprint": "c119c57edfaef34acc08bb7c504b032a066cff3efd05af5f3240a5f72fad6a8f"
+      "_eps_parse_fingerprint": "c119c57edfaef34acc08bb7c504b032a066cff3efd05af5f3240a5f72fad6a8f",
+      "market": ""
     },
     {
       "ticker": "6269",
@@ -9241,7 +9287,8 @@
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
       "_eps_parse_fingerprint": "752b9a0dd36525e2feeed9a78b7c5a5562817e1ae4d6966f365a90cc234a24d1",
-      "source_error": ""
+      "source_error": "",
+      "market": ""
     },
     {
       "ticker": "6716",
@@ -9266,7 +9313,8 @@
       "eps_parse_status": "parsed",
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
-      "_eps_parse_fingerprint": "50c2bbd6d9ae40ef41d05da277df7614063138b37862a98364d93252ed1201a8"
+      "_eps_parse_fingerprint": "50c2bbd6d9ae40ef41d05da277df7614063138b37862a98364d93252ed1201a8",
+      "market": ""
     },
     {
       "ticker": "4542",
@@ -9292,6 +9340,7 @@
       "_eps_parse_revision": "2026-12-21-attention-v5",
       "_eps_parse_fingerprint": "f2fea30f8bf2ac3c56d2af5c1ae0fc5467f6cff7d393f3f5075645a828dc2892",
       "source_error": "",
+      "market": "",
       "previous_month_period": "2026-08",
       "previous_month_eps": 0.61,
       "previous_month_source_url": "https://mopsov.twse.com.tw/mops/web/ajax_t05sr01_1?firstin=true&TYPEK=all&step=1&COMPANY_ID=4542&SPOKE_DATE=20260929&SPOKE_TIME=151712&SEQ_NO=1&skey=4542202609291"
@@ -9344,7 +9393,8 @@
       "eps_parse_status": "parsed",
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
-      "_eps_parse_fingerprint": "9b7cc657bba7937961621c8ea4d03e3a4273f044dae368b2423b3de1b64f2264"
+      "_eps_parse_fingerprint": "9b7cc657bba7937961621c8ea4d03e3a4273f044dae368b2423b3de1b64f2264",
+      "market": ""
     },
     {
       "ticker": "3455",
@@ -9370,6 +9420,7 @@
       "_eps_parse_revision": "2026-12-21-attention-v5",
       "_eps_parse_fingerprint": "fa4e8aa3399b0f114e31a9d5342a3710f3cf0b0cdec322732cdbaf165466efe7",
       "source_error": "",
+      "market": "",
       "previous_month_period": "2026-08",
       "previous_month_eps": 0.64,
       "previous_month_source_url": "https://mopsov.twse.com.tw/mops/web/ajax_t05sr01_1?firstin=true&TYPEK=all&step=1&COMPANY_ID=3455&SPOKE_DATE=20261002&SPOKE_TIME=152033&SEQ_NO=1&skey=3455202610021"
@@ -9397,7 +9448,8 @@
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
       "_eps_parse_fingerprint": "ffa76511caeb56ffb671cf8f4e755fef9515c73f5971a8a7bb482a2b63e37892",
-      "source_error": ""
+      "source_error": "",
+      "market": ""
     },
     {
       "ticker": "2221",
@@ -9422,7 +9474,8 @@
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
       "_eps_parse_fingerprint": "de6354b79d382a7bf6f4fa1de625bfcdbade58eca1c7c823c7141ffacf452877",
-      "source_error": ""
+      "source_error": "",
+      "market": ""
     },
     {
       "ticker": "1815",
@@ -9447,7 +9500,8 @@
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
       "_eps_parse_fingerprint": "23b9686e525cd26dbdf6f9d138643686cdeef5bda6adbca11a010bd971334c7f",
-      "source_error": ""
+      "source_error": "",
+      "market": ""
     },
     {
       "ticker": "6531",
@@ -9472,7 +9526,8 @@
       "eps_parse_status": "parsed",
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
-      "_eps_parse_fingerprint": "65e293c8f88c72c656d442d004267636c0e578e026dba020387fe0640356bc35"
+      "_eps_parse_fingerprint": "65e293c8f88c72c656d442d004267636c0e578e026dba020387fe0640356bc35",
+      "market": ""
     },
     {
       "ticker": "6217",
@@ -9497,7 +9552,8 @@
       "eps": -0.3,
       "_eps_parse_revision": "2026-12-21-attention-v5",
       "_eps_parse_fingerprint": "bede59f8aa4a4a23ac4001b3d478821104fcdf07e3f2d52d93d66a744bf6eae5",
-      "source_error": ""
+      "source_error": "",
+      "market": ""
     },
     {
       "market": "twse",
@@ -9678,7 +9734,8 @@
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
       "_eps_parse_fingerprint": "b211b6b822a67fb4dc4cb12ead00c4f35b0c7fac907ca57b8a848bea38dba331",
-      "source_error": ""
+      "source_error": "",
+      "market": ""
     },
     {
       "ticker": "3564",
@@ -9703,7 +9760,8 @@
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
       "_eps_parse_fingerprint": "32358f934a08e3080e2c4ffb298c98ab9549d71f4ec7984fb2d63c6a4d222f99",
-      "source_error": ""
+      "source_error": "",
+      "market": ""
     },
     {
       "market": "twse",
@@ -9780,7 +9838,8 @@
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
       "_eps_parse_fingerprint": "cb40fa848605e1820f45b235ff2d6206ee89db7afacf22f86e2490d864030e2f",
-      "source_error": ""
+      "source_error": "",
+      "market": ""
     },
     {
       "ticker": "3265",
@@ -9805,7 +9864,8 @@
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
       "_eps_parse_fingerprint": "5420c38f2fa8afdf90885f7349327a2ac36f824f8f4c7b9c1709a4408cb7e0e9",
-      "source_error": ""
+      "source_error": "",
+      "market": ""
     },
     {
       "ticker": "7772",
@@ -9830,7 +9890,8 @@
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
       "_eps_parse_fingerprint": "dfa6a092e57e73d9d08d22a071002e760fe3200cf8d18fc5f2a819d40aa43d77",
-      "source_error": ""
+      "source_error": "",
+      "market": ""
     },
     {
       "ticker": "3362",
@@ -9855,7 +9916,8 @@
       "monthly_eps_yoy_text": "-485.7%",
       "eps": -0.81,
       "_eps_parse_revision": "2026-12-21-attention-v5",
-      "_eps_parse_fingerprint": "497a540a034ca56c4c37f9b71a479fa86f1e15a578ee13d84cb2b53c540942d5"
+      "_eps_parse_fingerprint": "497a540a034ca56c4c37f9b71a479fa86f1e15a578ee13d84cb2b53c540942d5",
+      "market": ""
     },
     {
       "ticker": "3624",
@@ -9879,7 +9941,8 @@
       "eps_parse_status": "parsed",
       "_eps_parse_revision": "2026-12-21-attention-v5",
       "_eps_parse_fingerprint": "14fc7d378b1897abf2df58236d8cb8bb5438504ced997aef08f679a2bf8aadc1",
-      "eps_parse_reason": ""
+      "eps_parse_reason": "",
+      "market": ""
     },
     {
       "ticker": "5228",
@@ -9903,7 +9966,8 @@
       "eps_parse_status": "parsed",
       "_eps_parse_revision": "2026-12-21-attention-v5",
       "_eps_parse_fingerprint": "7234bac979742b7477f08e97287bd6be0d1717b39974aa8e4cd2e89bf956a8dd",
-      "eps_parse_reason": ""
+      "eps_parse_reason": "",
+      "market": ""
     },
     {
       "ticker": "3597",
@@ -9928,7 +9992,8 @@
       "eps_parse_status": "parsed",
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
-      "_eps_parse_fingerprint": "14eb01ce44f3ac9d3daf6b337e109e18d452999a68735700c5675ae51b307344"
+      "_eps_parse_fingerprint": "14eb01ce44f3ac9d3daf6b337e109e18d452999a68735700c5675ae51b307344",
+      "market": ""
     },
     {
       "ticker": "5475",
@@ -9953,7 +10018,8 @@
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
       "_eps_parse_fingerprint": "9ffce0732dd04da2d7c8cc25118e83746e6878458f2b226de135306d7ccf63bc",
-      "source_error": ""
+      "source_error": "",
+      "market": ""
     },
     {
       "market": "twse",
@@ -10004,7 +10070,8 @@
       "eps_parse_status": "parsed",
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
-      "_eps_parse_fingerprint": "110ee54b5ebc7b7210d596ecb224e85a9f71864157520f974d18c1d7d667b05b"
+      "_eps_parse_fingerprint": "110ee54b5ebc7b7210d596ecb224e85a9f71864157520f974d18c1d7d667b05b",
+      "market": ""
     },
     {
       "market": "twse",
@@ -10081,7 +10148,8 @@
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
       "_eps_parse_fingerprint": "108430e3e75a65542795d283d272d233b129b06cfb717558df073269a7560794",
-      "source_error": ""
+      "source_error": "",
+      "market": ""
     },
     {
       "ticker": "5205",
@@ -10105,7 +10173,8 @@
       "eps_parse_status": "parsed",
       "_eps_parse_revision": "2026-12-21-attention-v5",
       "_eps_parse_fingerprint": "481b50deacf9e79c4b7f8a47abde95e6629767c26a374def964327f09bb7f851",
-      "eps_parse_reason": ""
+      "eps_parse_reason": "",
+      "market": ""
     },
     {
       "ticker": "4760",
@@ -10130,7 +10199,8 @@
       "eps_parse_status": "parsed",
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
-      "_eps_parse_fingerprint": "da8f12d846f6147e20550b215f0352bb9a7d28b820b60a6a1d3fe2848a994b11"
+      "_eps_parse_fingerprint": "da8f12d846f6147e20550b215f0352bb9a7d28b820b60a6a1d3fe2848a994b11",
+      "market": ""
     },
     {
       "ticker": "8111",
@@ -10155,7 +10225,8 @@
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
       "_eps_parse_fingerprint": "8de928eb667bac2dd89f2bcd9e770343787ca503b68e14494a47a3d31cbb571c",
-      "source_error": ""
+      "source_error": "",
+      "market": ""
     },
     {
       "market": "twse",
@@ -10232,7 +10303,8 @@
       "eps_parse_status": "parsed",
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
-      "_eps_parse_fingerprint": "998388832918600a3f72ec8fc4781f8b1bdc76ef0988ff9f37ae715aad915b15"
+      "_eps_parse_fingerprint": "998388832918600a3f72ec8fc4781f8b1bdc76ef0988ff9f37ae715aad915b15",
+      "market": ""
     },
     {
       "market": "twse",
@@ -10387,7 +10459,8 @@
       "eps_parse_status": "parsed",
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
-      "_eps_parse_fingerprint": "a68f42b7b139969ee92c40d77d9dc40d285eb1a494eb068d2dc95a855b5fe33e"
+      "_eps_parse_fingerprint": "a68f42b7b139969ee92c40d77d9dc40d285eb1a494eb068d2dc95a855b5fe33e",
+      "market": ""
     },
     {
       "ticker": "4174",
@@ -10412,7 +10485,8 @@
       "eps_parse_status": "parsed",
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
-      "_eps_parse_fingerprint": "f616b824f374bab2515b94ddc03571086927106cf0784ef555789d81507f8d88"
+      "_eps_parse_fingerprint": "f616b824f374bab2515b94ddc03571086927106cf0784ef555789d81507f8d88",
+      "market": ""
     },
     {
       "market": "twse",
@@ -10567,7 +10641,8 @@
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
       "_eps_parse_fingerprint": "6fde050d74e353a80c396d53400bd458218da72210cbc4db860f155fb428be2b",
-      "source_error": ""
+      "source_error": "",
+      "market": ""
     },
     {
       "ticker": "6708",
@@ -10592,7 +10667,8 @@
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
       "_eps_parse_fingerprint": "61ffbd763e65d3543201fc75a25ca4367e611d7c5fd8c4ec5b96c9dcd6074ae7",
-      "source_error": ""
+      "source_error": "",
+      "market": ""
     },
     {
       "market": "twse",
@@ -10643,7 +10719,8 @@
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
       "_eps_parse_fingerprint": "a93d2f1fc6b59a4e01942931a9aa7112079052e0b3eea586710f6b013f039590",
-      "source_error": ""
+      "source_error": "",
+      "market": ""
     },
     {
       "ticker": "8046",
@@ -10668,7 +10745,8 @@
       "quarter_eps_yoy": null,
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
-      "_eps_parse_fingerprint": "d22aaecb36a9ae9962d39887d6b7b92b68311244e6e1f545a59022472d581d45"
+      "_eps_parse_fingerprint": "d22aaecb36a9ae9962d39887d6b7b92b68311244e6e1f545a59022472d581d45",
+      "market": ""
     },
     {
       "ticker": "6643",
@@ -10693,7 +10771,8 @@
       "quarter_eps_yoy": null,
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
-      "_eps_parse_fingerprint": "16827ce45d35587723e43f12911b0b4b1d686338d15f91f83a55b082b714ff73"
+      "_eps_parse_fingerprint": "16827ce45d35587723e43f12911b0b4b1d686338d15f91f83a55b082b714ff73",
+      "market": ""
     },
     {
       "ticker": "3455",
@@ -10718,7 +10797,8 @@
       "eps_parse_status": "parsed",
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
-      "_eps_parse_fingerprint": "501177ee03dae83949c466cfe9d5b1c712426abbb15c989e7a565c98fcb68cf3"
+      "_eps_parse_fingerprint": "501177ee03dae83949c466cfe9d5b1c712426abbb15c989e7a565c98fcb68cf3",
+      "market": ""
     },
     {
       "ticker": "8084",
@@ -10742,7 +10822,8 @@
       "eps_parse_status": "parsed",
       "_eps_parse_revision": "2026-12-21-attention-v5",
       "_eps_parse_fingerprint": "9767be32349bdaac1c61207969a4a7367895964e6b41be4339398217ebeeb318",
-      "eps_parse_reason": ""
+      "eps_parse_reason": "",
+      "market": ""
     },
     {
       "ticker": "8201",
@@ -10767,7 +10848,8 @@
       "eps_parse_status": "parsed",
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
-      "_eps_parse_fingerprint": "1c366bf0b7679e1b261262940cfc7f6c4d21ab949a2677331f0aaa470e7d818a"
+      "_eps_parse_fingerprint": "1c366bf0b7679e1b261262940cfc7f6c4d21ab949a2677331f0aaa470e7d818a",
+      "market": ""
     },
     {
       "ticker": "6672",
@@ -10792,7 +10874,8 @@
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
       "_eps_parse_fingerprint": "8484be9750390d0705223722fa9a277b5a3098f443ff4e51589354db16a848fd",
-      "source_error": ""
+      "source_error": "",
+      "market": ""
     },
     {
       "ticker": "3219",
@@ -10817,7 +10900,8 @@
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
       "_eps_parse_fingerprint": "84477c2a68ea38754f9ec3e5e4c368f17aa147ccaf19f077905f001a30b18928",
-      "source_error": ""
+      "source_error": "",
+      "market": ""
     },
     {
       "market": "twse",
@@ -10998,7 +11082,8 @@
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
       "_eps_parse_fingerprint": "a7f15ad9f2a39ed5a1d8b1a8a9763883bdab8735e064e15b7134f1bf58d0e5dd",
-      "source_error": ""
+      "source_error": "",
+      "market": ""
     },
     {
       "market": "twse",
@@ -11123,7 +11208,8 @@
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
       "_eps_parse_fingerprint": "c0773f9d91f9defaac844836932e22669fb623bb19989153c5a89b36ea8ee725",
-      "source_error": ""
+      "source_error": "",
+      "market": ""
     },
     {
       "ticker": "4542",
@@ -11148,7 +11234,8 @@
       "eps_parse_status": "parsed",
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
-      "_eps_parse_fingerprint": "008284a8cb792901c50d7dea5a68098d55edcc83053ab79f3d6236ad1f095700"
+      "_eps_parse_fingerprint": "008284a8cb792901c50d7dea5a68098d55edcc83053ab79f3d6236ad1f095700",
+      "market": ""
     },
     {
       "market": "twse",
@@ -11198,7 +11285,8 @@
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-21-attention-v5",
       "_eps_parse_fingerprint": "aaa1805dd364390f0ab90181561c4cc32d7c98a5768b11ff2044205e04ced3f2",
-      "source_error": ""
+      "source_error": "",
+      "market": ""
     }
   ]
 }
