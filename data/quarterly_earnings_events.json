@@ -5578,7 +5578,7 @@
   "universe_scope": "上市上櫃科技普通股＋熱力圖成分股",
   "universe_count": 997,
   "version": "2026-11-09-official-ytd-margin-recovery",
-  "updated_at": "2026-12-24T14:06+08:00",
+  "updated_at": "2026-12-24T14:34+08:00",
   "upcoming": [],
   "reports": [
     {
@@ -25026,14 +25026,15 @@
       "source": "mops_official",
       "official_announcement_date": "2026-11-03",
       "released_metrics": {},
-      "eps": -0.46,
+      "eps": -0.41,
       "gross_margin": 44.319346,
-      "eps_basis": "cumulative_difference",
+      "eps_basis": "attention_single_quarter",
       "prev_period": "2026-Q2",
       "prev_eps": 0.05,
       "prev_gross_margin": 45.749581,
       "prev_eps_basis": "cumulative_difference",
-      "data_status": "complete"
+      "data_status": "complete",
+      "eps_source_url": "https://mopsov.twse.com.tw/mops/web/ajax_t05sr01_1?firstin=true&TYPEK=otc&step=1&COMPANY_ID=7819&SPOKE_DATE=20261224&SPOKE_TIME=142712&SEQ_NO=1&skey=7819202612241"
     },
     {
       "ticker": "2344",
@@ -26864,7 +26865,7 @@
       "prev_gross_margin": 55.59788,
       "prev_eps_basis": "cumulative_difference",
       "data_status": "complete",
-      "eps_source_url": "https://mopsov.twse.com.tw/mops/web/ajax_t05sr01_1?firstin=true&TYPEK=all&step=1&COMPANY_ID=3491&SPOKE_DATE=20261203&SPOKE_TIME=152446&SEQ_NO=2&skey=3491202612032"
+      "eps_source_url": "https://mopsov.twse.com.tw/mops/web/ajax_t05sr01_1?firstin=true&TYPEK=otc&step=1&COMPANY_ID=3491&SPOKE_DATE=20261224&SPOKE_TIME=142643&SEQ_NO=1&skey=3491202612241"
     },
     {
       "ticker": "3260",
@@ -28253,24 +28254,56 @@
   ],
   "diagnostics": {
     "source_errors": [
-      "announcement_scan/2026-10-24~2026-10-31:ValueError:announcement schema unavailable",
+      "planned_date/4583/2026-10-27:unavailable",
+      "planned_date/8131/2026-10-27:unavailable",
       "planned_date/6994/2026-11-05:unavailable",
       "planned_date/3149/2026-11-05:unavailable",
       "planned_date/2067/2026-12-09:unavailable",
-      "planned_date/2067/2026-12-10:unavailable"
+      "planned_date/2067/2026-12-10:unavailable",
+      "detail/3027/2026-12-18",
+      "daily_mops:ConnectTimeout"
     ],
     "historical_errors": [],
     "coverage": {
-      "2026-10-24~2026-10-31": "failed",
+      "2026-10-24~2026-10-31": "ok",
       "2026-11-01~2026-11-30": "ok",
       "2026-12-01~2026-12-24": "ok"
     },
     "calendar_errors": [],
     "missing_field_backup": {
-      "attempted": 0,
+      "attempted": 9,
       "fields_filled": 0,
       "targets": 12,
-      "errors": []
+      "errors": [
+        {
+          "key": "6405|2026-Q2",
+          "notes": [
+            "ConnectTimeout:HTTPSConnectionPool(host='www.onano-nm.com', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError("
+          ]
+        },
+        {
+          "key": "6405|2026-Q3",
+          "notes": [
+            "ConnectTimeout:HTTPSConnectionPool(host='www.onano-nm.com', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError("
+          ]
+        },
+        {
+          "key": "8291|2026-Q2",
+          "notes": [
+            "ConnectTimeout:HTTPSConnectionPool(host='www.shinemore.com.tw', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutEr"
+          ]
+        },
+        {
+          "key": "8291|2026-Q3",
+          "notes": [
+            "ConnectTimeout:HTTPSConnectionPool(host='www.shinemore.com.tw', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutEr",
+            "TimeoutError:financial_news_company_page",
+            "TimeoutError:financial_news_discovery",
+            "TimeoutError:financial_news_discovery",
+            "TimeoutError:news_discovery"
+          ]
+        }
+      ]
     }
   },
   "retention_note": "依季度保留：1–3月前一年Q4；4–6月Q1；7–9月Q2；10–12月Q3"
