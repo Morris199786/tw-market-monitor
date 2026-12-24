@@ -5578,7 +5578,7 @@
   "universe_scope": "上市上櫃科技普通股＋熱力圖成分股",
   "universe_count": 997,
   "version": "2026-11-09-official-ytd-margin-recovery",
-  "updated_at": "2026-12-24T15:07+08:00",
+  "updated_at": "2026-12-24T15:41+08:00",
   "upcoming": [],
   "reports": [
     {
@@ -8113,12 +8113,13 @@
       "released_metrics": {},
       "eps": 0.46,
       "gross_margin": 18.315727,
-      "eps_basis": "cumulative_difference",
+      "eps_basis": "attention_single_quarter",
       "prev_period": "2026-Q2",
       "prev_eps": -0.2,
       "prev_gross_margin": 20.092728,
       "prev_eps_basis": "attention_single_quarter",
       "data_status": "complete",
+      "eps_source_url": "https://mopsov.twse.com.tw/mops/web/ajax_t05sr01_1?firstin=true&TYPEK=otc&step=1&COMPANY_ID=6163&SPOKE_DATE=20261224&SPOKE_TIME=152057&SEQ_NO=1&skey=6163202612241",
       "prev_eps_source_url": "https://mopsov.twse.com.tw/mops/web/ajax_t05sr01_1?firstin=true&TYPEK=all&step=1&COMPANY_ID=6163&SPOKE_DATE=20261109&SPOKE_TIME=152636&SEQ_NO=1&skey=6163202611091"
     },
     {
@@ -24027,12 +24028,13 @@
       "released_metrics": {},
       "eps": 0.95,
       "gross_margin": 14.230393,
-      "eps_basis": "cumulative_difference",
+      "eps_basis": "attention_single_quarter",
       "prev_period": "2026-Q2",
       "prev_eps": 0.71,
       "prev_gross_margin": 16.629457,
       "prev_eps_basis": "cumulative_difference",
-      "data_status": "complete"
+      "data_status": "complete",
+      "eps_source_url": "https://mopsov.twse.com.tw/mops/web/ajax_t05sr01_1?firstin=true&TYPEK=otc&step=1&COMPANY_ID=3558&SPOKE_DATE=20261224&SPOKE_TIME=151648&SEQ_NO=1&skey=3558202612241"
     },
     {
       "ticker": "6776",
@@ -28254,28 +28256,22 @@
   ],
   "diagnostics": {
     "source_errors": [
-      "announcement_scan/2026-10-24~2026-10-31:ValueError:announcement schema unavailable",
-      "announcement_scan/2026-11-01~2026-11-30:ValueError:announcement schema unavailable",
-      "announcement_scan/2026-12-01~2026-12-24:ValueError:announcement schema unavailable",
-      "mops_board_schedule:2026-Q3/sii:JSONDecodeError:Expecting value: line 1 column 1 (char 0)",
-      "mops_board_schedule:2026-Q3/otc:JSONDecodeError:Expecting value: line 1 column 1 (char 0)",
-      "mops_board_schedule:2026-Q2/sii:JSONDecodeError:Expecting value: line 1 column 1 (char 0)",
-      "mops_board_schedule:2026-Q2/otc:JSONDecodeError:Expecting value: line 1 column 1 (char 0)"
+      "planned_date/4583/2026-10-27:unavailable",
+      "planned_date/8131/2026-10-27:unavailable",
+      "planned_date/6994/2026-11-05:unavailable",
+      "planned_date/3149/2026-11-05:unavailable",
+      "planned_date/2067/2026-12-09:unavailable",
+      "planned_date/2067/2026-12-10:unavailable"
     ],
-    "historical_errors": [
-      "twse/2026-Q1: ValueError",
-      "tpex/2026-Q1: ValueError",
-      "twse/2026-Q2: ValueError",
-      "tpex/2026-Q2: ValueError"
-    ],
+    "historical_errors": [],
     "coverage": {
-      "2026-10-24~2026-10-31": "failed",
-      "2026-11-01~2026-11-30": "failed",
-      "2026-12-01~2026-12-24": "failed"
+      "2026-10-24~2026-10-31": "ok",
+      "2026-11-01~2026-11-30": "ok",
+      "2026-12-01~2026-12-24": "ok"
     },
     "calendar_errors": [],
     "missing_field_backup": {
-      "attempted": 3,
+      "attempted": 0,
       "fields_filled": 0,
       "targets": 12,
       "errors": []
