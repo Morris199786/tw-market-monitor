@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-24T19:06+08:00",
+  "updated_at": "2026-12-24T19:35+08:00",
   "monitor_start_date": "2026-09-26",
   "filter_version": "2026-12-21-v44-attention-reconciliation",
   "source_mode": "MOPS daily and rolling backscan + TWSE/TPEx announcement feeds + company rescue; attention disclosures only",
@@ -3722,8 +3722,8 @@
   "source_status": {
     "mops": {
       "ok": true,
-      "rows": 17,
-      "self_reports": 10,
+      "rows": 15,
+      "self_reports": 9,
       "debug": [
         {
           "mode": "daily_broad",
@@ -3732,8 +3732,8 @@
           "payload": 1,
           "keyword": "",
           "ticker": "",
-          "rows": 296,
-          "dated_rows": 289,
+          "rows": 304,
+          "dated_rows": 297,
           "hits": 6
         },
         {
@@ -3804,14 +3804,14 @@
         },
         {
           "mode": "daily_broad",
-          "date": "2026-12-10",
+          "date": "2026-12-11",
           "base": "https://mopsov.twse.com.tw",
           "payload": 1,
           "keyword": "",
           "ticker": "",
-          "rows": 227,
-          "dated_rows": 222,
-          "hits": 16
+          "rows": 163,
+          "dated_rows": 159,
+          "hits": 10
         },
         {
           "mode": "backscan",
@@ -3820,11 +3820,11 @@
             "2026-12-23",
             "2026-12-22",
             "2026-12-21",
-            "2026-12-10",
+            "2026-12-11",
             "2026-10-19",
             "2026-11-18"
           ],
-          "next_date": "2026-12-11",
+          "next_date": "2026-12-12",
           "retry_dates": [
             "2026-10-19",
             "2026-11-18"
