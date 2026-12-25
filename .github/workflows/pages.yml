@@ -52,12 +52,6 @@ jobs:
         with:
           ref: main
 
-      # Small derived files for the browser. The page falls back to the full
-      # data files without them, so a failure here must not block a release.
-      - name: Build browser data indexes
-        continue-on-error: true
-        run: node scripts/build_site_data.mjs
-
       - name: Configure Pages
         uses: actions/configure-pages@v5
 

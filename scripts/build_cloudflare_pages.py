@@ -3,6 +3,7 @@
 import gzip
 import json
 import shutil
+import subprocess
 import zlib
 from pathlib import Path
 
@@ -66,6 +67,17 @@ def build_insider_note_pool(folder):
     write(manifest_path, manifest)
     print(f'Insider note pool: {len(indices):,} unique notes, {len(packed):,} bytes')
 
+def build_site_data():
+    """Add small browser indexes, hashed from the published copies of the data.
+
+    The page uses the full files without them, so a failure must not block a release.
+    """
+    try:
+        subprocess.run(['node', str(ROOT / 'scripts/build_site_data.mjs'), str(OUT)], check=True, timeout=120)
+    except (OSError, subprocess.SubprocessError) as error:
+        shutil.rmtree(OUT / 'data/site', ignore_errors=True)
+        print(f'Optional browser indexes skipped ({type(error).__name__})')
+
 def main():
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -80,6 +92,7 @@ def main():
     from report_coverage import index_public
     index_public(ROOT / 'data', OUT / 'data', write)
     build_insider_note_pool(OUT / 'data/us_insider')
+    build_site_data()
     # Byte splitting preserves the complete ledger (all fields, all history),
     # including future schema changes, without splitting UTF-8 incorrectly.
     source = OUT / 'data/ai_portfolio.json'

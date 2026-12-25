@@ -1,4 +1,4 @@
-// 網站發布前執行：由 data/ 產生瀏覽器用的小檔案，寫入 data/site/。
+// 由 build_cloudflare_pages.py 在發布時執行：用 data/ 產生瀏覽器用的小檔案，寫入 data/site/。
 // 只整理既有資料，不改動來源檔；產生的檔案只隨網站發布，不提交回 repo。
 //   manifest.json        各資料檔的內容雜湊；內容沒變，瀏覽器就不重新下載
 //   home.json            總覽「今日篇數／家數」需要的欄位，僅保留近期資料
@@ -127,4 +127,4 @@ export function build(root = ROOT, now = new Date()) {
   return files;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) build();
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) build(process.argv[2] ? resolve(process.argv[2]) : ROOT);
