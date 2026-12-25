@@ -313,6 +313,54 @@ function stockAmountSummary(v){
  const tail=v.missing?`<p class="ef-note ef-stock-missing">另有 ${v.missing} 筆缺少當日均價或非台幣標的，合計僅含可估算紀錄。</p>`:'';
  return `<div class="ef-stock-net"><small>${v.missing?'可估算部分':'估算'}${netLabel(v.net)}金額</small><strong class="${color(v.net)}">${netAmount(v.missing&&!v.priced?null:v.net)}</strong><span>${v.buyers} 檔增加 · ${v.sellers} 檔減少</span></div><div class="ef-stock-totals"><div><small>增持金額${v.missing?'（可估算）':''}</small><strong class="ef-positive">${estimatedTwd(v.missing&&!v.priced?null:v.buy)}</strong></div><div><small>減持金額${v.missing?'（可估算）':''}</small><strong class="ef-negative">${estimatedTwd(v.missing&&!v.priced?null:v.sell)}</strong></div></div>${tail}`;
 }
+// Lay out recent daily changes. Taiwan-dollar amounts when any day can be priced,
+// otherwise lots, so overseas stocks still show their direction.
+function stockTrend(events,dates,prices){
+ const days=dates.slice(-20);if(days.length<2)return '';
+ const total=stockFlowSummary(events.filter(v=>days.includes(v.date)),prices),useAmount=total.priced>0||!total.missing;
+ const points=days.map(date=>{
+  const list=events.filter(v=>v.date===date),sum=stockFlowSummary(list,prices);
+  return {date,missing:useAmount&&sum.missing,value:useAmount?sum.net:list.reduce((n,v)=>n+(v.delta||0),0)};
+ });
+ const short=d=>d.slice(5).replace('-','/');
+ const say=n=>useAmount?netAmount(n):wholeLots(Math.abs(n))+' 張';
+ const read=n=>n?`${netLabel(n)} ${say(n)}`:'沒有淨變動';
+ const top=Math.max(0,...points.map(v=>v.value)),low=Math.max(0,...points.map(v=>-v.value));
+ const sum=points.reduce((n,v)=>n+v.value,0);
+ const note=useAmount&&total.missing?`另有 ${total.missing} 筆無法估算金額，未計入圖中。`:'';
+ const sumText=`${days.length} 日合計${read(sum)}`;
+ let body=empty(`近 ${days.length} 個資料日沒有可顯示的淨增減`);
+ if(top||low){
+  const width=330,step=width/days.length,head=top?16:2,foot=low?16:2,scale=92/(top+low),zero=head+top*scale,plotEnd=zero+low*scale+foot;
+  const middle=i=>Math.min(width-34,Math.max(34,(i+.5)*step));
+  const peak=(value,y)=>{if(!value)return '';const i=points.findIndex(v=>Math.abs(v.value-value)<1e-6);return `<text x="${middle(i)}" y="${y}" text-anchor="middle">${useAmount?estimatedTwd(value):signedLots(value)+' 張'}</text>`;};
+  const bars=points.map((v,i)=>{
+   const h=v.value?Math.max(1.5,Math.abs(v.value)*scale):0,text=`${short(v.date)} ${read(v.value)}${v.missing?'（部分缺價）':''}`;
+   return `<g data-trend-day="${esc(text)}"><title>${esc(text)}</title><rect class="ef-trend-hit" x="${i*step}" y="0" width="${step}" height="${plotEnd}"/><rect class="${v.value>0?'ef-trend-up':'ef-trend-down'}" x="${i*step+1.5}" y="${v.value>0?zero-h:zero}" width="${step-3}" height="${h}" rx="1.5"/></g>`;
+  }).join('');
+  body=`<svg class="ef-trend" viewBox="0 0 ${width} ${plotEnd+18}" role="img" aria-label="${esc(`近 ${days.length} 個資料日每日淨增減，${sumText}`)}"><line x1="0" x2="${width}" y1="${zero}" y2="${zero}"/>${bars}<g class="ef-trend-peak">${peak(top,11)}${peak(-low,plotEnd-3)}</g><g class="ef-trend-axis"><text x="0" y="${plotEnd+14}">${short(days[0])}</text><text x="${width}" y="${plotEnd+14}" text-anchor="end">${short(days.at(-1))}</text></g></svg>`;
+ }
+ return card(`近 ${days.length} 日進出`,`<p class="ef-note ef-trend-read" role="status">${sumText}${top||low?' · 點長條看單日':''}</p>${body}${note?`<p class="ef-note">${note}</p>`:''}`,'紅色為淨增持、綠色為淨減持。固定顯示最近 20 個資料日，不隨上方期間變動。','efStockTrend');
+}
+// Current holders come from the holdings files: a fund that never changed its
+// position has no event, but still holds the stock.
+async function stockHolders(events,prices,periodLabel){
+ const scope=funds(),results=await Promise.allSettled(scope.map(f=>get('etfs/'+f.code+'.json')));
+ const failed=results.filter(v=>v.status==='rejected').length;
+ const rows=scope.flatMap((f,i)=>{
+  if(results[i].status==='rejected')return [];
+  const own=events.filter(v=>v.etf===f.code&&v.delta),held=results[i].value.holdings.find(h=>h[0]===state.stock);
+  if(!own.length&&!held)return [];
+  const sum=stockFlowSummary(own,prices);
+  return [{f,held,changed:own.length>0,delta:own.reduce((n,v)=>n+v.delta,0),amount:sum.missing?null:sum.net}];
+ });
+ const line=v=>`<div class="ef-flow-row"><button type="button" class="ef-link" data-fund="${esc(v.f.code)}"><strong>${esc(v.f.name)}</strong><small>${esc(v.f.code)}・${v.held?`持有 ${wholeLots(v.held[2])} 張${v.held[3]==null?'':`・權重 ${Number(v.held[3]).toFixed(2)}%`}`:'已無持股'}</small></button>${v.changed?`<div><b class="${color(v.delta)}">${v.amount===null?signedLots(v.delta)+' 張':estimatedTwd(v.amount)}</b><small>${v.amount===null?'金額無法估算':signedLots(v.delta)+' 張'}</small></div>`:''}</div>`;
+ const active=rows.filter(v=>v.changed).sort((a,b)=>Math.abs(b.amount??0)-Math.abs(a.amount??0)||Math.abs(b.delta)-Math.abs(a.delta));
+ const idle=rows.filter(v=>!v.changed).sort((a,b)=>b.held[2]-a.held[2]);
+ const scopeName={TW:'台股',GLOBAL:'海外'}[state.region]||'';
+ const list=`<p class="ef-note">${esc(periodLabel)}合計 · 目前 ${rows.filter(v=>v.held).length} 檔${scopeName}主動式 ETF 持有</p>${failed?`<p class="ef-warning">有 ${failed} 檔 ETF 資料讀取失敗，名單不完整，請重新載入。</p>`:''}<div class="ef-flow-list">${active.map(line).join('')||empty('此期間沒有 ETF 增減持股')}${idle.length?`<button type="button" class="ef-idle-toggle" data-toggle-idle aria-expanded="false" aria-controls="efIdleFunds">${active.length?'其餘 ':''}${idle.length} 檔持有但沒有變動</button><div id="efIdleFunds" hidden>${idle.map(line).join('')}</div>`:''}</div>`;
+ return card('哪些 ETF 在買賣',list,'依期間內買賣相抵後的估算金額排序。持有張數與權重為各 ETF 最新快照。','efStockHolders');
+}
 async function stockView(detailsOnly=false){
  await loadTopFlows();const prices=await getMarketPrices();
  const s=await stockFile(state.stock);const form=detailsOnly?'':finder('stock')+topFlowsMarkup();
@@ -330,9 +378,11 @@ async function stockView(detailsOnly=false){
  const controls=`<div class="ef-buttons">${[[5,'近5日'],[10,'近10日'],[30,'近30日'],[250,'全部'],['custom','自訂']].map(([k,t])=>button(t,'log-days',k,state.logDays===k)).join('')}</div>${state.logDays==='custom'?`<form id="efStockDates" class="ef-stock-dates"><label>起日<input type="date" name="start" value="${esc(state.customStart||dates.at(-30)||dates[0]||'')}" required></label><label>迄日<input type="date" name="end" value="${esc(state.customEnd||dates.at(-1)||'')}" required></label><button>套用</button></form>`:''}`;
  const summary=card(`${esc(state.stock)} ${esc(name)}`,`<div data-stock-nav-code="${esc(state.stock)}" data-stock-nav-name="${esc(name)}"></div>`+`<p class="ef-note">${esc(periodLabel)} · ${esc(selected[0]||'—')}～${esc(selected.at(-1)||'—')}</p>${controls}${stockAmountSummary(stockFlowSummary(allRows,prices))}<details class="ef-stock-method"><summary>計算方式與資料日期</summary><p>金額＝每日持股增減股數 × 該日市場成交均價，僅為估算，非 ETF 實際成交。持股差額可能受申贖及公司行動影響。缺價不當作零；海外標的不混入台幣合計。</p><p>期間依基金範圍共同的資料日期篩選；各 ETF 最新快照日分別列於明細。增加／減少家數可重疊，代表期間曾有該方向變動。全部顯示來源最近最多250個資料日。</p></details>`,'','efStockOverview');
  const filter=`<div class="ef-buttons">${[['all','全部'],['buy','增加'],['sell','減少']].map(([k,t])=>button(t,'filter',k,state.filter===k)).join('')}</div><p class="ef-note">${rows.length} 筆紀錄 · ${groups.size} 個日期；上方摘要涵蓋整個期間，不隨增減篩選變動。</p>`;
- const mobile=visibleDays.map((d,i)=>{const events=groups.get(d),tot=stockFlowSummary(events,prices);return `<details class="ef-stock-day" ${i===0?'open':''}><summary><span><strong>${esc(d)}</strong><small>${events.length} 筆 · ${tot.buyers} 檔增加／${tot.sellers} 檔減少</small></span><span class="ef-stock-day-value ${color(tot.net)}">${tot.missing?'部分合計 · ':''}${netLabel(tot.net)}<strong>${netAmount(tot.missing&&!tot.priced?null:tot.net)}</strong><small>展開／收合 ▾</small></span></summary><div>${events.map(v=>`<article class="ef-stock-entry"><div class="ef-stock-entry-head"><div>${fundLink(v.etf)}<small>最新快照 ${esc(fund(v.etf)?.latest||'—')}</small></div><div class="ef-stock-entry-value"><strong class="${color(v.delta)}">${estimatedTwd(stockEventAmount(v,prices))}</strong><small>${v.delta>0?'增加':v.delta<0?'減少':'不變'} ${fmt(Math.abs(v.delta)/1000,3)} 張</small></div></div><details class="ef-stock-entry-detail"><summary>持股、權重與近5／10／30日明細</summary><dl><div><dt>剩餘持股</dt><dd>${v.shares==null?'—':fmt(v.shares/1000,3)+' 張'}</dd></div><div><dt>持股權重</dt><dd>${v.weight==null?'—':fmt(v.weight,2)+'%'}</dd></div><div><dt>當日權重變化</dt><dd>${v.weightDelta==null?'—':signed(v.weightDelta,2)+' 百分點'}</dd></div><div><dt>近5日權重變化</dt><dd>${v.weight5==null?'—':signed(v.weight5,2)+' 百分點'}</dd></div>${[5,10,30].map(n=>`<div><dt>近${n}日持股增減</dt><dd>${v['flow'+n]==null?'—':signed(v['flow'+n]/1000,3)+' 張'}</dd></div>`).join('')}</dl><p class="ef-note">近5／10／30日增減依該 ETF 自己的資料日回算。</p></details></article>`).join('')}</div></details>`;}).join('')||empty('此期間沒有符合的持股紀錄');
+ const mobile=visibleDays.map(d=>{const events=groups.get(d),tot=stockFlowSummary(events,prices);return `<details class="ef-stock-day"><summary><span><strong>${esc(d)}</strong><small>${events.length} 筆 · ${tot.buyers} 檔增加／${tot.sellers} 檔減少</small></span><span class="ef-stock-day-value ${color(tot.net)}">${tot.missing?'部分合計 · ':''}${netLabel(tot.net)}<strong>${netAmount(tot.missing&&!tot.priced?null:tot.net)}</strong></span></summary><div>${events.map(v=>`<article class="ef-stock-entry"><div class="ef-stock-entry-head"><div>${fundLink(v.etf)}<small>最新快照 ${esc(fund(v.etf)?.latest||'—')}</small></div><div class="ef-stock-entry-value"><strong class="${color(v.delta)}">${estimatedTwd(stockEventAmount(v,prices))}</strong><small>${v.delta>0?'增加':v.delta<0?'減少':'不變'} ${fmt(Math.abs(v.delta)/1000,3)} 張</small></div></div><details class="ef-stock-entry-detail"><summary>持股、權重與近5／10／30日明細</summary><dl><div><dt>剩餘持股</dt><dd>${v.shares==null?'—':fmt(v.shares/1000,3)+' 張'}</dd></div><div><dt>持股權重</dt><dd>${v.weight==null?'—':fmt(v.weight,2)+'%'}</dd></div><div><dt>當日權重變化</dt><dd>${v.weightDelta==null?'—':signed(v.weightDelta,2)+' 百分點'}</dd></div><div><dt>近5日權重變化</dt><dd>${v.weight5==null?'—':signed(v.weight5,2)+' 百分點'}</dd></div>${[5,10,30].map(n=>`<div><dt>近${n}日持股增減</dt><dd>${v['flow'+n]==null?'—':signed(v['flow'+n]/1000,3)+' 張'}</dd></div>`).join('')}</dl><p class="ef-note">近5／10／30日增減依該 ETF 自己的資料日回算。</p></details></article>`).join('')}</div></details>`;}).join('')||empty('此期間沒有符合的持股紀錄');
  const body=shown.map(v=>tr([esc(v.date),fundLink(v.etf),`<span class="${color(v.delta)}">${estimatedTwd(stockEventAmount(v,prices))}</span>`,signed(v.delta/1000,3),signed(v.flow5==null?null:v.flow5/1000,3),signed(v.flow10==null?null:v.flow10/1000,3),signed(v.flow30==null?null:v.flow30/1000,3),v.shares==null?'—':fmt(v.shares/1000,3),v.weight==null?'—':fmt(v.weight,2)+'%',v.weightDelta==null?'—':signed(v.weightDelta,2)+' 百分點',v.weight5==null?'—':signed(v.weight5,2)+' 百分點',esc(fund(v.etf)?.latest||'—')]));
- return form+summary+card('每日持股變化',filter+`<div class="ef-stock-mobile">${mobile}</div><div class="ef-stock-desktop">${table(['日期','ETF','估算增減金額','當日增減（張）','近5日（張）','近10日（張）','近30日（張）','剩餘持股（張）','權重','當日權重變化','近5日權重變化','ETF最新快照'],body)}</div>`+(visibleDays.length<groups.size?`<button type="button" data-stock-more>再顯示10個日期</button>`:''),'','efStockLog');
+ const holders=await stockHolders(allRows,prices,periodLabel);
+ const trend=stockTrend(s.events.filter(v=>allowed.has(v.etf)),dates,prices);
+ return form+summary+`<div class="ef-stock-insight">${trend}${holders}</div>`+card('每日持股變化',filter+`<div class="ef-stock-mobile">${mobile}</div><div class="ef-stock-desktop">${table(['日期','ETF','估算增減金額','當日增減（張）','近5日（張）','近10日（張）','近30日（張）','剩餘持股（張）','權重','當日權重變化','近5日權重變化','ETF最新快照'],body)}</div>`+(visibleDays.length<groups.size?`<button type="button" data-stock-more>再顯示10個日期</button>`:''),'','efStockLog');
 }
 async function rankingView(){
  let data=await get('ranking.json');
@@ -414,7 +464,7 @@ async function openTopBuyStock(code){
  const oldHeight=overview.getBoundingClientRect().height;
  overview.style.minHeight=oldHeight+'px';
  overview.innerHTML='<div class="ef-card-heading"><h3>'+esc(code+' '+name)+'</h3></div><p class="ef-note" role="status">載入個股資料…</p>';
- const log=content.querySelector('#efStockLog');if(log)log.style.visibility='hidden';
+ for(const old of content.querySelectorAll('.ef-stock-insight,#efStockLog'))old.style.visibility='hidden';
  content.setAttribute('aria-busy','true');
  positionHistory('#efStockOverview','instant');
  try{
@@ -448,6 +498,12 @@ async function render(scrollTarget='',restoreFocus=null){
  }catch(e){if(seq===serial)root.innerHTML=header()+'<div id="efContent" aria-live="polite">'+empty('載入失敗：'+e.message)+'</div>';}
 }
 root.addEventListener('click',e=>{
+ const day=e.target.closest('[data-trend-day]');
+ if(day){
+  for(const v of day.parentNode.querySelectorAll('[data-selected]'))v.removeAttribute('data-selected');
+  day.setAttribute('data-selected','');
+  root.querySelector('.ef-trend-read').textContent=day.dataset.trendDay;return;
+ }
  const b=e.target.closest('button');
  if(b?.hasAttribute('data-clear-etf-input')||b?.hasAttribute('data-clear-stock-input')||b?.hasAttribute('data-clear-history-input')){
   const input=root.querySelector(b.hasAttribute('data-clear-history-input')?'#efHistoryInput':b.hasAttribute('data-clear-etf-input')?'#efFundInput':'#efStockInput');

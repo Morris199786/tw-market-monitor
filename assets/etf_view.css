@@ -351,3 +351,19 @@ html body #etfFlow.page #efContent .ef-quick-funds button:is(:hover,[aria-presse
 #etfFlow .ef-holdings td:last-child {font-weight:650}
 #etfFlow .ef-weight {display:block;position:relative;padding-bottom:4px}
 #etfFlow .ef-weight i {position:absolute;right:0;bottom:0;height:3px;border-radius:2px;background:var(--mv-blue);opacity:.45}
+/* 個股：近 20 日進出與各 ETF 合計，每日明細收成一行。 */
+#etfFlow .ef-trend {display:block;width:100%;max-width:560px}
+#etfFlow .ef-trend line {stroke:var(--mv-line)}
+#etfFlow .ef-trend-hit {fill:transparent}
+#etfFlow .ef-trend [data-trend-day] {cursor:pointer}
+#etfFlow .ef-trend .ef-trend-up {fill:var(--ef-up)}
+#etfFlow .ef-trend .ef-trend-down {fill:var(--ef-down)}
+#etfFlow .ef-trend [data-selected] .ef-trend-hit {fill:var(--mv-soft)}
+#etfFlow .ef-trend text {font-size:11px;fill:var(--mv-muted);pointer-events:none}
+#etfFlow .ef-trend .ef-trend-peak text {fill:var(--mv-ink)}
+#etfFlow .ef-stock-day>summary>span:first-child>small::after {content:"";display:inline-block;width:5px;height:5px;margin-left:8px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+#etfFlow .ef-stock-day[open]>summary>span:first-child>small::after {transform:rotate(225deg)}
+@media(min-width:960px) {
+ #etfFlow .ef-stock-insight {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+ #etfFlow .ef-stock-insight>:only-child {grid-column:1/-1}
+}
