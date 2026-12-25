@@ -36,6 +36,27 @@ if(!columns.result[0].results.some(column=>column.name==='archived')){
 const audit=await cf('/d1/database/'+db.uuid+'/query','POST',{sql:"SELECT name FROM sqlite_master WHERE type='table' AND name IN ('accounts','signals','plans','ledger','deliveries','close_evidence','notification_tests','delivery_slots') ORDER BY name"});
 if(audit.result[0].results.length!==8)throw Error('D1_SCHEMA_INCOMPLETE');
 console.log('D1_SCHEMA_OK');
+// Exercise the actual holdings read against public close evidence only. Use
+// synthetic exchange probes, never holdings, ledger rows, or user identifiers.
+{
+ const {inventoryAtClose}=await import('./inventory.mjs');
+ const market={prepare(sql){
+  if(!/^WITH latest AS|^SELECT c\.session/.test(sql)||!sql.includes('FROM close_evidence'))throw Error('Unexpected inventory probe');
+  return {bind(...params){
+   const read=async()=>(await cf('/d1/database/'+db.uuid+'/query','POST',{sql,params})).result[0];
+   return {first:async()=>(await read()).results[0],all:read};
+  }};
+ }};
+ const {taipeiClock,reportingSession}=await import('./settlement.mjs');
+ const clock=taipeiClock(),end=reportingSession({...clock,minute:clock.minute>=810?clock.minute:0});
+ const history=await cf('/d1/database/'+db.uuid+'/query','POST',{
+  sql:'SELECT session FROM close_evidence WHERE session<=? ORDER BY session DESC LIMIT 3',params:[end]});
+ const baseline=history.result[0].results.at(-1)?.session;
+ const sample=['2330','2395','4576','6231','8234','8272'].map(ticker=>({ticker,entry_date:baseline,shares:1}));
+ const proof=baseline&&await inventoryAtClose(market,{positions:sample,mode:'cash',last_close:baseline},clock);
+ if(proof)console.log('INVENTORY_CLOSE_CHECK',proof.asOf,JSON.stringify(Object.fromEntries(proof.positions.map(p=>[p.ticker,p.mark??null]))));
+ else console.log('INVENTORY_CLOSE_CHECK no historical evidence');
+}
 // Report only market coverage and acquisition counts, never account data.
 try{
  const day=new Date(Date.now()+8*3600000).toISOString().slice(0,10);

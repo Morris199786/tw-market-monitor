@@ -195,6 +195,63 @@ def check_account_actions(page, accounts, inspect):
                        for key in ['margin', 'margin', 'old', 'cash']]
 
 
+def check_inventory(page, accounts, api, mode, navigate, inspect):
+    """Refresh independently of confirmation. Inventory marks must never change account history."""
+    find = page.locator
+    account = next(a for a in accounts if a['id'] == mode)
+    state = account['state']
+    old, day = state['positions'], state['last_close']
+    key = f'/api/accounts/{mode}/performance?closePreview=1&inventory=1'
+    if mode == 'cash':
+        inputs = [('2395', '研華', 550, 757, 807), ('6870', '騰雲', 500, 531, 531)]
+        state['last_close'] = '2026-12-22'
+    else:
+        inputs = [('6231', '系微', 2000, 285, 281), ('8272', '全景軟體', 2000, 220.5, 221.5)]
+        state['last_close'] = '2026-12-23'
+    state['positions'] = [dict(old[i], ticker=t, name=n, shares=q, mark=book,
+                               principal=0, interest=0, cost_basis=q * book)
+                          for i, (t, n, q, book, close) in enumerate(inputs)]
+    marks = [dict(p, mark=row[-1]) for p, row in zip(state['positions'], inputs)]
+    if mode == 'cash':
+        marks[-1]['valuationAsOf'] = '2026-12-16'
+    navigate('holding')
+    find('#refresh').click()
+    expect(find('#accounts')).to_be_enabled()
+    expect(find('.inventory-list')).to_contain_text(f'{inputs[0][-2]:.2f}')
+    api[key] = dict(revision=account['revision'], preview=False, asOf=state['last_close'],
+                    inventory=dict(positions=marks, asOf='2026-12-24', partial=False))
+    find('#refresh').click()
+    expect(find('#accounts')).to_be_enabled()
+    stock = sum(p['mark'] * p['shares'] for p in marks)
+    pnl = stock * (1 - .003399) - sum(p['cost_basis'] for p in marks)
+    expect(find('.inventory-list')).to_contain_text(f'{inputs[0][-1]:.2f}')
+    if mode == 'cash':
+        expect(find('.valuation-date')).to_contain_text('2026/12/16')
+    inspect('latest-close')
+    for region in ['#positions', '#summary']:
+        if region == '#summary':
+            navigate('overview')
+        expect(find(region)).to_contain_text('12/24 收盤估值')
+        expect(find(region)).to_contain_text('上次結算 ' + state['last_close'][5:].replace('-', '/'))
+        expect(find(region)).to_contain_text(f'{stock:,.0f}')
+        expect(find(region)).to_contain_text(f'{pnl:,.0f}')
+    # A change to one quote can arrive on the same day on a foreground refresh.
+    api[key]['inventory']['partial'] = True
+    marks[0].update(mark=inputs[0][-2], valuationFallback='缺少收盤價，沿用記帳價')
+    page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+    expect(find('#summary')).to_contain_text('部分沿用記帳價')
+    expect(find('#summary .exposure-target')).to_be_visible()
+    navigate('holding')
+    expect(find('#positions')).to_contain_text('缺少收盤價，沿用記帳價')
+    navigate('performance')
+    expect(find('#perfout')).to_contain_text('2026/12/15')
+    expect(find('#perfout')).not_to_contain_text('12/24 收盤估值')
+    del api[key]
+    state['positions'], state['last_close'] = old, day
+    find('#refresh').click()
+    expect(find('#accounts')).to_be_enabled()
+
+
 def check_close_preview(page, accounts, api, mode, navigate, inspect):
     """A pending close changes displayed prices without changing the report or another account."""
     find = page.locator
@@ -416,6 +473,11 @@ def walk(browser, width, height, failures):
         url = urlsplit(req.url)
         path = url.path
         if path.endswith('/performance') and url.query:
+            if url.query == 'closePreview=1&inventory=1' and path + '?' + url.query not in api:
+                pending = api.get(path + '?closePreview=1')
+                selected = next(a for a in accounts if a['id'] == path.split('/')[-2])
+                values = pending or dict(api[path], revision=selected['revision'], preview=False)
+                return route.fulfill(json=dict(values, inventory=None))
             path += '?' + url.query
         if req.url == ORIGIN + '/M7.js':
             return route.fulfill(content_type='text/javascript', body=(PUBLIC / 'M7.js').read_text())
@@ -682,6 +744,7 @@ def walk(browser, width, height, failures):
         chart.press('End')
         expect(find('#perfout')).to_contain_text('2026/12/15')
         inspect('zoom')
+        check_inventory(page, accounts, api, mode, navigate, inspect)
         check_close_preview(page, accounts, api, mode, navigate, inspect)
         check_intraday_report(page, accounts, api, mode, navigate, inspect)
         print(f'{width}px {mode} walkthrough complete', flush=True)

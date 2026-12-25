@@ -19,6 +19,7 @@ import {plan} from './engine.mjs';
 import {withHeldQuotes} from './held-quotes.mjs';
 import {initial,applyFill} from './ledger.mjs';
 import {valuation,performanceFlow} from './accounting.mjs';
+import {inventoryAtClose} from './inventory.mjs';
 const json=(x,status=200)=>new Response(JSON.stringify(x),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'}});
 const fail=(msg,status=400)=>Object.assign(new Error(msg),{status});
 const validId=x=>typeof x==='string'&&/^[a-zA-Z0-9_-]{1,100}$/.test(x);
@@ -257,7 +258,15 @@ export async function handle(req,env){
    const requested=u.searchParams.get('closePreview')==='1';
    const preview=requested?await previewClose(db,a,state):null;
    const display=preview||state;
+   const inventoryRequested=requested&&u.searchParams.get('inventory')==='1'&&!a.archived;
+   let inventory=null;
+   if(inventoryRequested){
+    inventory=await inventoryAtClose(db,display);
+    const active=await own(db,id,owner);
+    if(active.revision!==a.revision||active.archived)return json({revision:active.revision,inventory:null});
+   }
    return json({
+    ...(inventoryRequested?{inventory}:{}),
     asOf:display.last_close||null,valuation:valuation(display),
     performance:display.performance||null,contributions:display.contributions,
     ...(requested?{preview:!!preview,revision:a.revision}:{}),

@@ -1,4 +1,5 @@
 import {reboundTicker} from './costs.mjs';
+import {rightsOnly} from './exchange-events.mjs';
 // Reconstruct ex-date entitlements from actual executions, never closing holdings alone.
 export function openingShares(positions,fills,session){
  const qty=new Map(positions.map(p=>[p.ticker,p.shares]));
@@ -39,7 +40,9 @@ export function prepareCorporateClose(account,fills,evidence,terms=[]){
  for(const [ticker,shares] of Object.entries(opening)){
   const q=evidence.quotes[ticker];
   if(!q||typeof q.corporateAction!=='boolean')throw Error('缺少期初持股官方參考價 '+ticker);
-  if(!q.corporateAction)continue;
+  // Optional subscriptions are not dividends. Do not create shares, debit
+  // cash, or infer any participation from an exchange reference reset.
+  if(!q.corporateAction||rightsOnly(ticker,session,q))continue;
   const e=terms.find(x=>x.ticker===ticker);
   // Include ex-date full sales when checking the cash-only ETF sleeve.
   const cashRebound=reboundTicker(ticker)&&(
@@ -54,7 +57,7 @@ export function prepareCorporateClose(account,fills,evidence,terms=[]){
  for(const p of a.positions){
   const q=evidence.quotes[p.ticker];
   if(!q||typeof q.corporateAction!=='boolean')throw Error('缺少官方收盤價 '+p.ticker);
-  if(q.corporateAction&&opening[p.ticker]&&!used.has(p.ticker))throw Error('未核對公司行動 '+p.ticker);
+  if(q.corporateAction&&opening[p.ticker]&&!used.has(p.ticker)&&!rightsOnly(p.ticker,session,q))throw Error('未核對公司行動 '+p.ticker);
   quotes[p.ticker]={...q,corporateAction:false};
  }
  return {account:a,quotes,opening};

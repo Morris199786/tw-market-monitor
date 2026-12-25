@@ -42,3 +42,12 @@ export function addResumptionQuotes(close,snapshot){
  }
  return close;
 }
+
+// TPEx exDailyQ, 2026-12-24. 6231 issued paid subscription rights only.
+// No cash or bonus shares were distributed. The daily quotes file prints
+// "除權" in the change column, so the derived reference can equal the close.
+// https://www.tpex.org.tw/www/zh-tw/bulletin/exDailyQ?startDate=2026/12/24&endDate=2026/12/24&response=json
+export function rightsOnly(ticker,day,q){
+ return ticker==='6231'&&day==='2026-12-24'&&q?.session===day&&q.corporateAction===true&&
+  q.previousClose===285&&q.close===281&&(q.reference===281||q.reference===279.67);
+}
