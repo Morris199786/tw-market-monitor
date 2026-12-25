@@ -146,6 +146,8 @@ html[data-theme=dark] #advancedFlows .af-foreign { --af-color:#69cfc3 }
   display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-size:13px; margin-bottom:14px;
 }
 #advancedFlows .af-signals strong { margin-right:6px }
+#advancedFlows .af-signal-row { display:contents }
+#advancedFlows .af-signal-row em { display:none }
 #advancedFlows .af-signals button {
   border:1px solid var(--market-border); background:var(--market-surface); padding:7px 10px; color:var(--market-action);
 }
@@ -215,7 +217,11 @@ html[data-theme=dark] #advancedFlows .af-foreign { --af-color:#69cfc3 }
 @media(max-width:760px) {
   #flowMode:not([hidden]), #advancedFlows .af-scope { width:100% }
   #flowMode button, #advancedFlows .af-scope button { flex:1; padding:6px 2px; min-height:38px }
-  #advancedFlows .af-tools label { width:100% }
+  #advancedFlows .af-wide { display:none }
+  #advancedFlows .af-tools { flex-wrap:nowrap }
+  #advancedFlows .af-tools .af-scope { flex:1; width:auto; min-width:0 }
+  #advancedFlows .af-tools label { flex-wrap:nowrap; gap:6px; font-size:13px; white-space:nowrap; color:var(--muted) }
+  #advancedFlows .af-meta { margin:8px 0 10px; gap:2px 12px }
   #advancedFlows .af-kpis, #advancedFlows .af-filters { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px }
   #advancedFlows .af-kpis button { grid-template-columns:1fr auto; padding:10px; font-size:13px }
   #advancedFlows .af-kpis b { grid-area:1/2/3/3; font-size:21px }
@@ -225,28 +231,45 @@ html[data-theme=dark] #advancedFlows .af-foreign { --af-color:#69cfc3 }
   #advancedFlows select, #advancedFlows input[type=search] { font-size:16px; padding:6px 4px }
   #advancedFlows .af-sector { min-height:38px }
   #advancedFlows .af-sector-list { max-height:228px }
-  #advancedFlows table, #advancedFlows tbody { display:block }
-  #advancedFlows thead { display:none }
-  #advancedFlows tbody tr {
-    display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); border-top:1px solid var(--market-border);
-    padding:10px 0; gap:8px 5px;
+  /* Two lines per stock. The header uses the same grid, so labels appear once. */
+  #advancedFlows :is(table,thead,tbody) { display:block }
+  #advancedFlows .af-detail tr {
+    display:grid; grid-template-columns:minmax(0,1.42fr) minmax(0,1fr) minmax(0,1.12fr) minmax(0,.95fr);
+    gap:0 6px; align-items:start; padding:9px 0; border-top:1px solid var(--market-border);
   }
-  #advancedFlows td { padding:0; border:0; font-size:13px; white-space:normal; overflow-wrap:anywhere }
-  #advancedFlows td:first-child { max-width:none; grid-column:1/-1 }
-  #advancedFlows td button { font-size:16px }
+  #advancedFlows .af-detail thead tr { padding:7px 0 }
+  #advancedFlows .af-detail :is(th,td) {
+    padding:0; border:0; font-size:13px; line-height:1.5; text-align:right; white-space:nowrap;
+  }
+  #advancedFlows .af-detail th { font-size:12px; background:none !important }
+  #advancedFlows .af-detail :is(th,td):first-child { grid-area:1/1/3/2; max-width:none; text-align:left; white-space:normal }
+  #advancedFlows .af-detail :is(th,td):nth-child(2) { grid-area:1/2 }
+  #advancedFlows .af-detail :is(th,td):nth-child(3) { grid-area:2/2 }
+  #advancedFlows .af-detail :is(th,td):nth-child(4) { grid-area:1/4 }
+  #advancedFlows .af-detail :is(th,td):nth-child(5) { grid-area:2/3 }
+  #advancedFlows .af-detail :is(th,td):nth-child(6) { grid-area:1/3 }
+  #advancedFlows .af-detail :is(th,td):nth-child(7) { grid-area:2/4 }
+  /* Wrap words rather than overlap on narrow phones or at large text sizes. */
+  #advancedFlows .af-detail :is(th,td:nth-child(6)) { white-space:normal }
+  #advancedFlows .af-detail td.af-incomplete { grid-area:1/2/3/5; white-space:normal }
+  #advancedFlows .af-detail th:nth-child(4) { color:var(--ink) !important }
+  #advancedFlows .af-detail td:nth-child(4) { font-size:15px }
+  #advancedFlows td:first-child button { padding:0; font-size:16px; line-height:1.35 }
+  #advancedFlows td:first-child > small { line-height:1.35; text-wrap:balance }
+  /* The underlined value opens the explanation; the overlay enlarges its tap area. */
   #advancedFlows td button[data-pace] {
-    justify-content:flex-start; min-height:36px; margin:-8px 0; overflow-wrap:anywhere; max-width:100%;
+    position:relative; min-width:0; min-height:0; color:var(--muted);
+    text-decoration:underline dotted; text-underline-offset:3px;
   }
-  #advancedFlows td:nth-child(3n+2) { text-align:left }
-  #advancedFlows td:not(:first-child)::before {
-    content:attr(data-label); display:block; font-size:11px; font-weight:450; color:var(--muted);
-  }
+  #advancedFlows td button[data-pace] span { display:none }
+  #advancedFlows td button[data-pace]::after { content:""; position:absolute; inset:-14px -4px -10px -30px }
 }
 @media(max-width:580px) {
-  #advancedFlows .af-signals { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) }
+  #advancedFlows .af-signals { display:grid; grid-template-columns:auto repeat(3,minmax(0,1fr)) }
   #advancedFlows .af-signals strong { grid-column:1/-1 }
+  #advancedFlows .af-signal-row em { display:block; grid-column:1; align-self:center; font-style:normal; font-weight:650 }
   #advancedFlows .af-signals button { padding:8px 3px }
-  #advancedFlows .af-bar { grid-template-columns:1fr auto; min-height:42px; gap:2px; padding:3px 0; font-size:12px }
+  #advancedFlows .af-bar { grid-template-columns:1fr auto; min-height:34px; gap:2px; padding:3px 0; font-size:12px }
   #advancedFlows .af-bar b { min-width:0 }
   #advancedFlows .af-track { grid-area:2/1/3/3; height:4px }
   #advancedFlows h3 { font-size:15px; gap:0 6px }

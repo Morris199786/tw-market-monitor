@@ -225,11 +225,14 @@ function signals(rows) {
   const links = [];
   for (const investor of Object.keys(labels)) {
     const strong = rows.filter(row => matches(row, investor, "strong"));
+    const buttons = [];
     for (const signal of ["近週集中", "由賣轉買", "近週轉賣"]) {
       const count = strong.filter(r => momentum(r[investor]) === signal).length;
-      if (count) links.push(`<button type="button" data-group="strong" data-investor="${investor}" data-signal="${signal}">
-        ${labels[investor]}${signal} <b>${count}</b></button>`);
+      if (count) buttons.push(`<button type="button" data-group="strong" data-investor="${investor}" data-signal="${signal}"
+        aria-label="${labels[investor]}${signal} ${count} 檔"><span class="af-wide">${labels[investor]}</span>${signal} <b>${count}</b></button>`);
     }
+    // Phones show the investor once per row instead of in every button.
+    if (buttons.length) links.push(`<span class="af-signal-row"><em aria-hidden="true">${labels[investor]}</em>${buttons.join("")}</span>`);
   }
   return links.length ? `<div class="af-signals"><strong>高強度動向</strong>${links.join("")}</div>` : "";
 }
@@ -269,7 +272,7 @@ function renderPanel() {
         <button type="button" data-scope="custom" aria-haspopup="dialog" aria-label="自選族群" aria-pressed="${scope.type === "custom"}">自選族群 ▾</button>
         <button type="button" data-scope="all" aria-pressed="${scope.type === "all"}">全台股</button>
       </div>
-      <label>20 日淨買超占股本門檻 <select id="afThreshold">${[0.5,1,2,3].map(n => `<option value="${n}"${n === scope.threshold ? " selected" : ""}>${n}%</option>`).join("")}</select></label>
+      <label><span><span class="af-wide">20 日淨買超占股本</span>門檻</span> <select id="afThreshold" aria-label="20 日淨買超占股本門檻">${[0.5,1,2,3].map(n => `<option value="${n}"${n === scope.threshold ? " selected" : ""}>${n}%</option>`).join("")}</select></label>
     </div>
     ${coverage()}
     ${!rows.length ? '<p role="status">此範圍沒有可計算的個股，請切換族群。</p>' : `
@@ -382,7 +385,9 @@ function renderTable(pageNumber = 0) {
   }
   const pages = scope.type === "all" ? Math.ceil(rows.length / pageSize) : 1;
   const visible = pages > 1 ? rows.slice(pageNumber * pageSize, (pageNumber + 1) * pageSize) : rows;
-  const headings = ["股票／族群", "20 日淨張數", "5 日淨張數", labels[investor] + "買超占股本", "近 5 日占比", "近期動向", labels[other] + "買超占股本"];
+  const share = key => `${labels[key]}<span class="af-wide">買超</span>占股本`;
+  const lotsHeading = days => `${days} 日<span class="af-wide">淨</span>張數`;
+  const headings = ["股票／族群", lotsHeading(20), lotsHeading(5), share(investor), "近 5 日占比", "近期動向", share(other)];
   find("#afCount").textContent = labels[investor] + " · " + rows.length.toLocaleString("zh-TW") + " 檔" +
     (rows.length > rankingCount ? "（" + (rows.length - rankingCount) + " 檔未排名）" : "");
   find("#afResults").innerHTML = rows.length ? `<table>
@@ -397,7 +402,7 @@ function renderTable(pageNumber = 0) {
       const colors = [color(m.month), color(m.week), color(m.pct), "", "", color(row[other].pct)];
       return `<tr>
         ${stockCell(row)}
-        ${cells.map((value,i) => `<td class="${colors[i]}" data-label="${headings[i+1]}">${value}</td>`).join("")}
+        ${cells.map((value,i) => `<td class="${colors[i]}">${value}</td>`).join("")}
       </tr>`;
     }).join("")}</tbody></table>` : '<p>沒有符合條件的個股，請調整篩選或搜尋內容。</p>';
   if (pages > 1) {
