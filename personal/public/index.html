@@ -774,11 +774,24 @@ async function updateAccounts(list){
  else await refreshView();
 }
 // A preview is view-only. Forms, plan generation and reconciliation always use current.state.
-let closePreview=null;
+let closePreview=null,inventoryPreview=null,overviewTarget=null;
 function hasPendingClose(){
  return current?.tracking==='manual'&&current.state.pending_close?.confirmed===true;
 }
-function displayState(){return closePreview||current.state}
+// Only the summary and holdings use these marks. Performance and orders keep
+// their own accounting basis, even when a newer close has already arrived.
+function inventoryState(){
+ const state=closePreview||current.state;
+ return inventoryPreview?{...state,positions:inventoryPreview.positions}:state;
+}
+function inventoryLabel(){
+ const booked=current.state.last_close;
+ if(!inventoryPreview)return closePreview?previewLabel():'記帳價估值 · '+(booked?'上次結算 '+booked:'尚未結算');
+ const {asOf,partial}=inventoryPreview;
+ const short=day=>day.slice(day.slice(0,4)===asOf.slice(0,4)?5:0).replaceAll('-','/');
+ const settled=booked===asOf?'':booked?' · 上次結算 '+short(booked):' · 尚未結算';
+ return short(asOf)+(partial?' 部分沿用記帳價':' 收盤估值')+settled;
+}
 function previewLabel(){
  return closePreview.last_close.replaceAll('-','/')+' 收盤試算 · 待正式結算';
 }
@@ -801,7 +814,7 @@ function appendTrend(hero,state){
  hero.append(chart);
 }
 function select(){
- closePreview=null;
+ closePreview=null;inventoryPreview=null;overviewTarget=null;
  resetWidget();
  $('flowform').reset();$('profileform').reset();$('costform').reset();
  $('profileform').elements.label.disabled=true;
@@ -810,7 +823,7 @@ function select(){
  closeHistory();historyInfo=null;historySessions=[];$('gapnotice').replaceChildren();manualBuy=false;manualSell=false;$('fillform').elements.side.disabled=false;clearEditPreview();++openingSeq;lastOpening=null;suggestedShares=null;$('openprice').classList.add('hidden');$('openinghint').textContent='';$('profilesettings').open=false;$('profilesave').disabled=true;$('profileform').elements.capital.disabled=true;$('fillreference').textContent='';editTarget=null;$('fillchoice').disabled=false;$('canceledit').classList.add('hidden');$('fillsubmit').textContent='儲存成交';$('fillcost').open=false;latestPlan=null;ledgerRows=[];stockNames={};$('fillchoice').replaceChildren(new Option('從交易計畫選取',''));$('fillform').reset();$('fillform').elements.ticker.value='';setQuantity('fill');$('divterms').value='';current=accounts.find(a=>a.id===$('accounts').value)||null;$('summary').replaceChildren();$('planout').replaceChildren();$('ledgerout').replaceChildren();$('perfout').replaceChildren();$('claims').replaceChildren();syncPushSlots();syncIntradayPreference();$('notifyhint').textContent=current?.tracking==='paper'?'模擬帳戶不提供推播':pushReady?'依個別帳戶設定發送':'服務尚未啟用推播';if(!current){$('positions').replaceChildren();$('overviewplan').replaceChildren();return}const a=current.state;syncReportHeader();$('overviewplan').replaceChildren();const c=accountCosts();for(const [k,v] of Object.entries(c))$('costform').elements[k].value=k.endsWith('Rate')?v*100:v;$('ratefield').classList.toggle('hidden',current.mode!=='margin');updateEstimate();$('closestatus').textContent='最後結算：'+(a.last_close||'尚未結算');renderSummary();
  renderHoldings();for(const c of a.claims||[]){const d=el('div');d.append(el('p',c.ticker+'｜除息 '+c.session+'｜應收 '+Math.round(c.amount).toLocaleString('zh-TW')+' 元｜'+(c.status==='paid'?'已收 '+fmt(c.received):'預定 '+c.payDate)));if(c.status==='receivable'){const btn=el('button','確認實際股利入帳');btn.onclick=()=>guarded(async()=>{const raw=prompt('輸入券商實際入帳淨額（元）',String(c.amount));if(raw===null||!raw.trim())return;await api(path('dividend'),'POST',{requestId:crypto.randomUUID(),revision:current.revision,claimId:c.id,amount:Number(raw)});await load();status('股利已入帳')});d.append(btn)}$('claims').append(d)}}
 function renderSummary(){
- const a=displayState(),c=accountCosts();
+ const a=inventoryState(),c=accountCosts();
  $('summary').replaceChildren();
  const mv=a.positions.reduce((s,p)=>s+p.shares*p.mark,0);
  const debt=a.positions.reduce((s,p)=>s+p.principal+p.interest,0);
@@ -830,8 +843,8 @@ function renderSummary(){
    const t=el('small','預估出清總損益 '+(total>0?'+':'')+money(total));
    t.className='overview-total '+(total>0?'gain':total<0?'loss':'');
    d.append(t);
-   if(closePreview){
-    const note=el('small',previewLabel());
+   if(inventoryPreview||closePreview){
+    const note=el('small',inventoryLabel());
     note.className='close-preview';d.append(note);
    }
    appendTrend(d,a);
@@ -855,11 +868,12 @@ function renderSummary(){
  const ticks=el('div');ticks.className='exposure-ticks';
  for(let i=0;i<=4;i++)ticks.append(el('small',fmt(scale*i/4)+'%'));
  exposure.append(label,track,ticks);
- if(!closePreview)exposure.append(el('small','以末次記帳價估算 · '+(a.last_close?'上次結算 '+a.last_close:'尚未結算')));
+ if(!inventoryPreview&&!closePreview)exposure.append(el('small',inventoryLabel()));
  $('summary').append(exposure);
+ drawOverviewTarget();
 }
 function renderHoldings(){
- const out=$('positions');if(!current)return;const a=displayState();out.replaceChildren();
+ const out=$('positions');if(!current)return;const a=inventoryState();out.replaceChildren();
  const c=accountCosts();const positions=a.positions.map(p=>{const net=liquidationEstimate(p,c);return {...p,...net,value:net.gross,ret:p.cost_basis>0?net.pnl/p.cost_basis:0}});
  const sort=$('holdsort').value;positions.sort((a,b)=>b[sort==='return'?'ret':sort]-a[sort==='return'?'ret':sort]);
  const total=positions.reduce((s,p)=>s+p.pnl,0),value=positions.reduce((s,p)=>s+p.value,0),basis=positions.reduce((s,p)=>s+p.cost_basis,0);
@@ -874,13 +888,13 @@ function renderHoldings(){
  const metrics=el('div');metrics.className='inventory-metrics';
  for(const [label,val,cls] of [['股票市值',money(value),''],['總持股成本',money(basis),''],['預估賣出損益',signed(total),sign(total)]]){const row=el('div');const amount=el('b',val);amount.className=cls;row.append(el('span',label),amount);metrics.append(row);}
  summary.append(ring,metrics);out.append(summary);
- const foot=el('div');foot.className='inventory-basis';if(closePreview)foot.classList.add('preview-basis');foot.append(el('span',closePreview?previewLabel():a.last_close?'末次記帳價 · 上次結算 '+a.last_close:'價格基準：末次記帳價'),el('span',current.mode==='margin'?'已預扣賣出費稅及應計利息':'已預扣賣出手續費及證交稅'));out.append(foot);
+ const foot=el('div');foot.className='inventory-basis';if(inventoryPreview||closePreview)foot.classList.add('preview-basis');foot.append(el('span',inventoryLabel()),el('span',current.mode==='margin'?'已預扣賣出費稅及應計利息':'已預扣賣出手續費及證交稅'));out.append(foot);
  const legend=el('div');legend.className='inventory-legend';for(const [label,cls] of [['獲利','gain'],['虧損','loss'],['持平','']]){const item=el('span');const dot=el('i');dot.className=cls;item.append(dot,el('span',label));legend.append(item)}const hint=el('small','市值占比');legend.append(hint);out.append(legend);
  if(!positions.length){const empty=el('p','目前沒有持股');empty.className='empty';out.append(empty);return;}
  const guide=el('p',positions.length+' 檔持股 · 點選個股查看成本和費用');
  guide.className='muted';out.append(guide);
  const list=el('div');list.className='inventory-list';const header=el('div');header.className='inventory-columns inventory-header';
- for(const [top,bottom] of [['名稱',''],[closePreview?'收盤價':'記帳價','均價'],['數量',''],['淨損益','報酬率']]){const c=el('div');c.append(el('span',top));if(bottom)c.append(el('small',bottom));header.append(c);}list.append(header);
+ for(const [top,bottom] of [['名稱',''],[inventoryPreview?.partial?'估值價':inventoryPreview||closePreview?'收盤價':'記帳價','均價'],['數量',''],['淨損益','報酬率']]){const c=el('div');c.append(el('span',top));if(bottom)c.append(el('small',bottom));header.append(c);}list.append(header);
  for(const p of positions){
   const d=el('details');d.className='inventory-row';const row=el('summary');row.className='inventory-columns';
   const name=el('div'),price=el('div'),shares=el('div'),result=el('div');
@@ -890,8 +904,8 @@ function renderHoldings(){
   shares.append(el('strong',quantityText(p.shares)));
   const pnl=el('strong',signed(p.pnl));pnl.className=sign(p.pnl);const rate=el('small',pct(p.ret*100));rate.className=sign(p.pnl);result.append(pnl,rate);result.className='inventory-result';
   row.append(name,price,shares,result);
-  if(p.valuationAsOf){
-   const note=el('small','依 '+p.valuationAsOf.replaceAll('-','/')+' 收盤價估值');
+  if(p.valuationFallback||p.valuationAsOf){
+   const note=el('small',p.valuationFallback||'依 '+p.valuationAsOf.replaceAll('-','/')+' 收盤價估值');
    note.className='valuation-date';row.append(note);
   }
   d.append(row);
@@ -900,14 +914,17 @@ function renderHoldings(){
  }out.append(list);
 }
 $('holdsort').onchange=renderHoldings;
-// Read the preview only for the selected account and only on valuation screens.
-const valueViews=['overview','holding','performance'];
+// Fetch a dated inventory independently of the user's settlement status.
+function needsInventory(){
+ return current?.state.positions.length>0&&(view==='overview'||view==='holding');
+}
 async function readValuation(background=false){
- const account=current,screen=view,pending=hasPendingClose();
- const data=await api(path('performance')+(pending?'?closePreview=1':''));
+ const account=current,screen=view,pending=hasPendingClose(),inventory=needsInventory();
+ const query=inventory?'?closePreview=1&inventory=1':pending?'?closePreview=1':'';
+ const data=await api(path('performance')+query);
  if(current!==account||view!==screen)return null;
- if(pending&&data.revision!==undefined&&data.revision!==account.revision){
-  // A scheduled close or an edit on another device changed the booked snapshot.
+ if(data.revision!==undefined&&data.revision!==account.revision){
+  // Another device or the settlement job may have changed the account.
   await load();
   return null;
  }
@@ -915,14 +932,23 @@ async function readValuation(background=false){
     data.asOf!==account.state.pending_close.session||!Array.isArray(data.positions))){
   throw Error('收盤資料已變更，請重新整理。');
  }
- const previous=closePreview;
+ const prices=inventory?data.inventory:null;
+ if(prices&&(data.revision!==account.revision||!Array.isArray(prices.positions)||
+    !/^\d{4}-\d{2}-\d{2}$/.test(prices.asOf)||prices.asOf<(data.asOf||''))){
+  throw Error('持股資料已變更，請重新整理。');
+ }
+ const previous=closePreview,priorPrices=inventoryPreview;
  closePreview=data.preview?{
   ...account.state,last_close:data.asOf,performance:data.performance,
   positions:data.positions,cash:data.cash,receivables:data.receivables
  }:null;
+ if(inventory)inventoryPreview=prices||null;
  // Repeated checks should not close a holding detail or reset the chart zoom.
- if(background&&previous?.last_close===closePreview?.last_close)return null;
- if(previous||closePreview){renderSummary();renderHoldings()}
+ if(background&&previous?.last_close===closePreview?.last_close&&
+    JSON.stringify(priorPrices)===JSON.stringify(inventoryPreview))return null;
+ if(screen!=='performance'&&(previous||closePreview||priorPrices||inventoryPreview)){
+  renderSummary();renderHoldings();
+ }
  return data;
 }
 async function refreshView(){
@@ -936,7 +962,7 @@ async function refreshView(){
    if(data)renderPerformance(data);
    return;
   }
-  if(hasPendingClose()&&valueViews.includes(view)){
+  if(needsInventory()||hasPendingClose()&&view==='overview'){
    try{if(!await readValuation())return}
    catch(e){status(friendlyError(e))}
   }
@@ -953,11 +979,11 @@ async function refreshView(){
  }catch(e){status(friendlyError(e))}
 }
 function refreshPendingValue(){
- if(busy||document.hidden||$('settings').open||!valueViews.includes(view)||!hasPendingClose())return;
+ if(busy||document.hidden||$('settings').open||!current)return;
+ if(!needsInventory()&&!(hasPendingClose()&&['overview','performance'].includes(view)))return;
  guarded(async()=>{
   const data=await readValuation(true);
   if(data&&view==='performance')renderPerformance(data);
-  if(data&&view==='overview')await renderOverviewPlan();
  });
 }
 $('profilesettings').ontoggle=async()=>{
@@ -1348,11 +1374,22 @@ $('planfill').onclick=()=>guarded(renderReport);
 function waitingPlanTitle(p){
  return p.execution_session?p.execution_session.slice(5).replace('-','/')+' 交易計畫':'交易計畫';
 }
-async function renderOverviewPlan(){const out=$('overviewplan'),account=current?.id;out.replaceChildren();if(!account)return;const box=el('div');box.className='overview-plan-card';const top=el('div');top.className='status-line';const title=el('strong','交易計畫');top.append(title);const b=el('button','查看策略 ›');b.type='button';b.onclick=()=>navigate('plan');top.append(b);box.append(top);const msg=el('p','讀取策略狀態…');msg.className='muted';box.append(msg);out.append(box);try{const p=await api(path('plan')+'?summary=1');if(current?.id!==account||view!=='overview')return;
+// Redrawing a valuation must not fetch or regenerate a strategy.
+function drawOverviewTarget(){
+ const track=$('overviewexposure'),label=$('exposurelabel');
+ if(!track||!label)return;
+ track.querySelector('.exposure-marker')?.remove();
+ label.querySelector('.exposure-target')?.remove();
+ if(!Number.isFinite(overviewTarget))return;
+ const mark=el('span');mark.className='exposure-marker';
+ mark.style.left=Math.min(100,Math.max(0,overviewTarget/Number(track.dataset.scale)*100))+'%';
+ track.append(mark);
+ const cap=el('small','模型目標 '+fmt(overviewTarget)+'%');cap.className='exposure-target';
+ label.append(cap);
+}
+async function renderOverviewPlan(){overviewTarget=null;drawOverviewTarget();const out=$('overviewplan'),account=current?.id;out.replaceChildren();if(!account)return;const box=el('div');box.className='overview-plan-card';const top=el('div');top.className='status-line';const title=el('strong','交易計畫');top.append(title);const b=el('button','查看策略 ›');b.type='button';b.onclick=()=>navigate('plan');top.append(b);box.append(top);const msg=el('p','讀取策略狀態…');msg.className='muted';box.append(msg);out.append(box);try{const p=await api(path('plan')+'?summary=1');if(current?.id!==account||view!=='overview')return;
  if(p.waitingSignal){
   title.textContent=waitingPlanTitle(p);msg.textContent=p.message;
-  $('exposurelabel')?.querySelector('.exposure-target')?.remove();
-  $('overviewexposure')?.querySelectorAll('.exposure-marker').forEach(n=>n.remove());
   return;
  }
  const orders=p.progress||p.orders||[],done=orders.filter(o=>!hasPendingOrder(o)).length;title.textContent=p.referenceOnly?'參考試算':p.locked?'正式交易計畫':'盤前預覽';
@@ -1362,7 +1399,7 @@ async function renderOverviewPlan(){const out=$('overviewplan'),account=current?
  }
  const partial=orders.filter(o=>o.filled>0&&hasPendingOrder(o)).length;
  msg.textContent=p.execution_session+' · '+(orders.length?'完成 '+done+' / '+orders.length+' 筆':'無新增買賣')+(partial?' · 部分成交 '+partial+' 筆':'');
- const progress=el('div');progress.className='progress-track';const fill=el('i');fill.style.width=(orders.length?done/orders.length*100:100)+'%';progress.append(fill);box.append(progress);const daily=el('div');daily.className='status-line';daily.append(el('small','大盤 '+marketLabel(p)),el('strong','FZ14 '+(reboundLabel(p).startsWith('反彈')?reboundLabel(p):'反彈'+reboundLabel(p))));box.append(daily);valuationNotes(box,p,true);const track=$('overviewexposure');if(track&&Number.isFinite(p.target)){const mark=el('span');mark.className='exposure-marker';mark.style.left=Math.min(100,Math.max(0,p.target/Number(track.dataset.scale)*100))+'%';track.append(mark);const cap=el('small','模型目標 '+fmt(p.target)+'%');cap.className='exposure-target';$('exposurelabel').querySelector('.exposure-target')?.remove();$('exposurelabel').append(cap)}}catch(e){if(current?.id===account)msg.textContent=friendlyError(e)}}
+ const progress=el('div');progress.className='progress-track';const fill=el('i');fill.style.width=(orders.length?done/orders.length*100:100)+'%';progress.append(fill);box.append(progress);const daily=el('div');daily.className='status-line';daily.append(el('small','大盤 '+marketLabel(p)),el('strong','FZ14 '+(reboundLabel(p).startsWith('反彈')?reboundLabel(p):'反彈'+reboundLabel(p))));box.append(daily);valuationNotes(box,p,true);overviewTarget=p.target;drawOverviewTarget()}catch(e){if(current?.id===account)msg.textContent=friendlyError(e)}}
 // Rebound is a separate cash ETF order in both strategies. Older frozen plans may have no signal.
 function reboundLabel(plan){
  const r=plan?.rebound;
@@ -2041,7 +2078,7 @@ function renderPerformance(p){
  const out=$('perfout');out.replaceChildren();
  const v=p.valuation,r=p.performance,rows=r?.curve||[];const hero=el('div');hero.className='perf-comparison';const total=r?(r.unit-1)*100:null,bench=rows.at(-1)?.benchmarkReturn;for(const [label,n,suffix] of [['個人報酬',total,'%'],['同期加權',bench,'%'],['超額報酬',Number.isFinite(total)&&Number.isFinite(bench)?total-bench:null,' 個百分點']]){const item=el('div'),b=el('strong',Number.isFinite(n)?(n>0?'+':'')+n.toFixed(2)+(suffix==='%'?'%':''):'—');b.className=n>0?'gain':n<0?'loss':'';item.append(el('small',label),b);if(suffix!=='%')item.append(el('small','百分點'));hero.append(item)}out.append(hero);const basisNote=el('p',p.preview?'報酬與回撤含本次試算。預估出清金額已扣賣出費稅。':'報酬與回撤依日結淨值計算。預估出清金額已扣賣出費稅。');basisNote.className='muted';out.append(basisNote);
  const asof=el('p',p.preview?previewLabel():p.asOf?'資料截至 '+p.asOf.replaceAll('-','/')+' 收盤':'尚未完成首次結算');asof.className='muted perf-asof'+(p.preview?' close-preview':'');out.prepend(asof);
- const grid=el('div');grid.className='grid';const exitCost=liquidationCosts(displayState(),accountCosts()),netEquity=v.equity-exitCost;
+ const grid=el('div');grid.className='grid';const exitCost=liquidationCosts(closePreview||current.state,accountCosts()),netEquity=v.equity-exitCost;
  for(const [k,value] of [['最大回撤',r?fmt(r.mdd*100)+'%':'—'],['預估出清總損益',money(netEquity-p.contributions)+' 元'],['預估出清淨值',money(netEquity)+' 元'],['預估賣出費稅',money(exitCost)+' 元'],...(current.mode==='margin'?[['融資應計利息',money(v.interest)+' 元']]:[])]){const d=el('div');d.className='metric';const b=el('b',value);const n=k==='已實現損益'?v.realized:k==='未實現損益'?v.unrealized:k==='預估出清總損益'?netEquity-p.contributions:null;if(n!==null)b.className=n>0?'gain':n<0?'loss':'';d.append(el('small',k),b);grid.append(d)}
  if(!rows.length){out.append(grid,el('p','完成首次結算後，就能在此查看績效走勢。'));return}
  const points=[{session:'起始基準',return:0,benchmarkReturn:0},...rows];
