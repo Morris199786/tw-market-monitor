@@ -4,7 +4,7 @@
   const frame=document.getElementById('brokerResearchFrame');
   const status=document.getElementById('brokerResearchLoadStatus');
   if(!section||!frame||!status)return;
-  let started=false,scheduled=false;
+  let started=false;
   const reports=document.getElementById('reports');
   function loadOnce(warm=false){
     const visible=!section.hidden&&reports?.classList.contains('active');
@@ -13,7 +13,6 @@
       return;
     }
     if(!visible&&!warm)return;
-    if(warm&&(!reports?.classList.contains('active')||document.hidden||navigator.connection?.saveData))return;
     started=true;
     status.hidden=true;status.textContent='';status.style.display='none';
     frame.addEventListener('load',()=>{
@@ -21,16 +20,14 @@
       if(!section.hidden)requestAnimationFrame(()=>{try{frame.contentWindow?.__resizeBrokerFrame?.()}catch{}});
     },{once:true});
     frame.loading='eager';
-    frame.setAttribute('scrolling','no');frame.src='./broker_research.html?v=20261130-compact-ui-v2';
+    frame.setAttribute('scrolling','no');frame.src='./broker_research.html?v=20261225-speed-1';
   }
-  function check(){
-    loadOnce();
-    if(started||scheduled||!reports?.classList.contains('active'))return;
-    scheduled=true;
-    const warm=()=>{scheduled=false;loadOnce(true)};
-    if(typeof requestIdleCallback==='function')requestIdleCallback(warm,{timeout:2500});
-    else setTimeout(warm,1200);
-  }
+  function check(){loadOnce();}
+  // This page repeats several MB of report data. Start it when the reader
+  // reaches for 視覺化, not while the report list is still loading.
+  for(const event of ['pointerover','pointerdown','focusin'])reports?.addEventListener(event,e=>{
+    if(e.target.closest?.('[data-report-mode="visual"]'))loadOnce(true);
+  },{passive:true});
   new MutationObserver(check).observe(section,{attributes:true,attributeFilter:['hidden']});
   document.addEventListener('research-mode-change',check);
   new MutationObserver(check).observe(reports,{attributes:true,attributeFilter:['class']});

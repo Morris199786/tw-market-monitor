@@ -337,15 +337,10 @@ async function load(force = false) {
   }
 
   // Independent supplements download concurrently; merge precedence stays unchanged.
-  const recoveredRequest = fetch('./data/quarterly_earnings_recovered.json', {cache:'no-store'}).catch(error=>{console.warn('歷史公告補回資料讀取失敗',error);return null;});
-  const opmRequest = fetch('./data/quarterly_opm.json?v=' + Date.now(), {cache:'no-store'}).catch(error=>{console.warn('OPM 補充資料暫不可用',error);return null;});
+  const recoveredRequest = window.siteFetch('./data/quarterly_earnings_recovered.json', {fresh:force}).catch(error=>{console.warn('歷史公告補回資料讀取失敗',error);return null;});
+  const opmRequest = window.siteFetch('./data/quarterly_opm.json', {fresh:force}).catch(error=>{console.warn('OPM 補充資料暫不可用',error);return null;});
   loadingPromise =
-    fetch(
-      `./data/quarterly_earnings.json?v=${Date.now()}`,
-      {
-        cache: "no-store"
-      }
-    )
+    window.siteFetch('./data/quarterly_earnings.json', {fresh:force})
     .then(r => {
 
       if (!r.ok) {
@@ -746,7 +741,7 @@ function currentReportingPeriod() {
 const knownStockNames = {'2330':'台積電','2317':'鴻海','2454':'聯發科','2308':'台達電','2383':'台光電','6213':'聯茂'};
 let stockNamePromise = null;
 async function ensureStockNames() {
-  if (!stockNamePromise) stockNamePromise = fetch('./data/self_reports_history.json',{cache:'no-store'})
+  if (!stockNamePromise) stockNamePromise = window.siteFetch('./data/self_reports_history.json')
     .then(r=>r.ok?r.json():{items:[]}).then(d=>{for(const x of (d.items||[])) if(x.ticker&&x.name&&!/^\d+$/.test(x.name))knownStockNames[String(x.ticker)]=x.name;})
     .catch(e=>console.warn('公司名稱對照資料讀取失敗',e));
   await stockNamePromise;

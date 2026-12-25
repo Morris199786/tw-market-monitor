@@ -126,7 +126,7 @@
     if(loading)return loading;
     loading=(async()=>{
       let shared=null;
-      try{const res=await fetch('./data/shared_financial_v1.json',{cache:'no-store'});if(res.ok)shared=await res.json();}catch(e){console.warn('[Shared financial catalog unavailable]',e);}
+      try{const res=await window.siteFetch('./data/shared_financial_v1.json');if(res.ok)shared=await res.json();}catch(e){console.warn('[Shared financial catalog unavailable]',e);}
       return Promise.allSettled(specs.map(async ([metric,file])=>{
       let rows=sharedRows(shared,metric);
       if(rows===null){

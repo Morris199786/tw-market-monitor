@@ -38,7 +38,7 @@ window.fetchSharedJson = async function(path) {
   const key = new URL(path, document.baseURI).href;
   let task = sharedJsonDownloads.get(key);
   if (!task) {
-    task = fetch(key, {cache:'no-store'}).then(r=>{
+    task = window.siteFetch(path).then(r=>{
       if (!r.ok) throw new Error('HTTP '+r.status+' ('+path+')');
       return r.text();
     });
@@ -115,8 +115,9 @@ async function J(p, options = {}) {
         data = await window.fetchSharedJson(p);
       } else {
         const conditional = flowPaths.has(p) && !force;
-        const url = conditional ? p : p + (p.includes("?") ? "&" : "?") + "v=" + Date.now();
-        const r = await fetch(url, { cache: conditional ? "no-cache" : "no-store" });
+        const r = await (conditional ? fetch(p, { cache: "no-cache" })
+          : p === "./data/self_reports.json" ? window.siteFetch(p, { fresh: force })
+          : fetch(p + (p.includes("?") ? "&" : "?") + "v=" + Date.now(), { cache: "no-store" }));
         if (!r.ok) throw new Error("HTTP " + r.status);
         data = await r.json();
       }

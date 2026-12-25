@@ -205,12 +205,7 @@
     try {
       if (force || !data || Date.now() - lastFetch > 60000) {
         if (!data) status.textContent = '讀取預測中…';
-        const r = await fetch(
-          './data/self_report_forecast.json?v=' + Date.now(),
-          {
-            cache: 'no-store'
-          }
-        );
+        const r = await window.siteFetch('./data/self_report_forecast.json', {fresh: true});
 
         if (!r.ok) {
           throw Error('HTTP ' + r.status);

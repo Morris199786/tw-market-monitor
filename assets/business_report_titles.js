@@ -307,8 +307,8 @@
     });
 
     Promise.all([
-      fetch(DATA_URL, { cache: 'no-store' }),
-      fetch('./data/report_company_registry.json', {cache:'no-store'}).then(r => r.ok ? r.json() : {}).catch(() => ({}))
+      window.siteFetch(DATA_URL),
+      window.siteFetch('./data/report_company_registry.json').then(r => r.ok ? r.json() : {}).catch(() => ({}))
     ])
       .then(([response, registry]) => {
         registryNames = new Map(Object.entries(registry || {}).filter(([code,x]) => /^\d{4,6}$/.test(code) && x?.name).map(([code,x]) => [code, String(x.name)]));

@@ -554,10 +554,11 @@ function render(linkedBroker = null) {
   recordingsButton.hidden = category !== '法說／訪談';
   recordingsButton.setAttribute('aria-pressed', String(recordingsOnly));
   panel.querySelectorAll('[data-category]').forEach(b => b.classList.toggle('active',b.dataset.category===category));
-  if (!loaded) { meta.textContent='載入研究報告中…'; return; }
+  if (!loaded && !previewing) { meta.textContent='載入研究報告中…'; return; }
   const found = rows.filter(matching);
   const counts = Object.fromEntries(categories.slice(1).map(c => [c,found.filter(r => classify(r)===c).length]));
   meta.textContent = `${query ? '搜尋結果' : category}｜${found.length} 筆` + (query ? '｜'+Object.entries(counts).map(([k,v])=>`${k} ${v}`).join('・') : '');
+  if (previewing) meta.textContent = `最新 ${found.length} 筆｜其餘報告載入中…`;
   if(query && topicSearching)meta.textContent+='｜搜尋全文中…';
   if(query && topicSearchError)meta.textContent+='｜'+topicSearchError;
   cards.replaceChildren();
@@ -583,7 +584,7 @@ function render(linkedBroker = null) {
     if(body.dataset.rendered)return;
     body.dataset.rendered='1';
     for (const m of group) {
-      const card=document.createElement('article');card.className='rm-card report-v2-card';
+      const card=document.createElement('article');card.className='rm-card report-v2-card';card.dataset.rmKey=String(m.id);
       if(m._business){window.MergedBusinessReports.renderCard(card,m._business);appendCoverage(card,m);body.appendChild(card);continue;}
       const story=readableText(matchedSummary(m),m);
       const snippet=topicSnippet(m);
@@ -619,7 +620,7 @@ function render(linkedBroker = null) {
     details.appendChild(body);cards.appendChild(details);n++;
   }
   more.hidden=grouped.size<=limit;
-  if (!found.length) cards.innerHTML='<div class="rm-empty">沒有符合條件的報告</div>';
+  if (!found.length) cards.innerHTML=`<div class="rm-empty">${previewing?'報告載入中…':'沒有符合條件的報告'}</div>`;
   updateDateLabel();
 }
 async function topicCandidates(term) {
@@ -680,7 +681,7 @@ async function fetchJSON(url) {
   const target = new URL(url, document.baseURI).href;
   if (['./data/reports.json','./data/research_meta.json'].includes(url) && window.fetchSharedJson) return window.fetchSharedJson(url);
   let response;
-  try { response = await fetch(target, {cache:'no-cache'}); }
+  try { response = await (/\/research_(?:shards|search)\//.test(url) ? fetch(target, {cache:'no-cache'}) : window.siteFetch(url)); }
   catch (e) { throw Error(`網路讀取失敗 (${url}): ${e.message}`); }
   if (!response.ok) throw Error(`HTTP ${response.status} (${url})`);
   try { return await response.json(); }
@@ -1527,34 +1528,81 @@ function showLinkedBroker(linked) {
   setTimeout(() => card.classList.remove('report-deep-highlight'), 4500);
 }
 
+// Rows for one set of sources. The complete list and the preview share this,
+// so the first cards do not change when the complete list arrives.
+function mergeRows(idx, live) {
+  let list=idx;
+  // 以券商報告實際使用的 reports.json 為唯一券商清單，避免「全部」漏件。
+  // 保留原索引列的順序，以免全文搜尋索引的列號失效。
+  if(live && Array.isArray(live.items)) {
+    list=idx.filter(r=>r.source_kind!=='broker');
+    list.push(...live.items.map((b,i)=>({
+      id:'live-broker-'+String(b.id||i), source_kind:'broker',market:'TW',report_type:b.report_type,
+      date:window.ReportDates.group(b),original_date:b.date,company:b.name||'',ticker:b.ticker||'',
+      title:b.title||b.name||'券商報告',source:b.broker||'',broker:b.broker||'',
+      story:Array.isArray(b.summary)?b.summary.join(' '):String(b.summary||''),
+      detail:b.detail||'',rating:b.rating||'',key_points:b.key_points||[],
+      _liveBroker:b
+    })));
+  }
+  return list.map(r=>({...r,original_date:r.original_date||r.date,date:r.source_kind==='broker'&&!r._liveBroker?window.ReportDates.group(r):brokerDay(r.date)}));
+}
+let previewing=false;
+async function showPreview() {
+  const [data, registry] = await Promise.all([
+    window.siteExtra?.('reports_recent.json') ?? null,
+    fetchJSON('./data/report_company_registry.json').catch(()=>({}))
+  ]);
+  if (data?.schema!==1 || loaded || !loading) return;
+  rows=mergeRows(data.research, data.reports).concat(window.MergedBusinessReports?.preview?.(data)||[])
+    .filter(r=>r.date>=data.since).sort(compareReportDate);
+  companyRegistry=registry;
+  buildCompanyAliases(registry);
+  previewing=true;
+  render();
+}
+// Keep what the reader already opened when the complete list replaces the preview.
+function openState() {
+  const open=[...cards.querySelectorAll('.rm-card')].map(card=>[card.dataset.rmKey,
+    [...card.querySelectorAll('details')].map(d=>d.open)]).filter(([,list])=>list.includes(true));
+  const groups=[...cards.querySelectorAll('.rm-date-group')].map(g=>[g.querySelector('.report-date-head b')?.textContent,g.open]);
+  return {open,groups,top:window.scrollY};
+}
+function restoreOpenState(state) {
+  for (const group of cards.querySelectorAll('.rm-date-group')) {
+    const saved=state.groups.find(([label])=>label===group.querySelector('.report-date-head b')?.textContent);
+    if (saved && saved[1]!==group.open) { group.open=saved[1]; if (group.open) group.dispatchEvent(new Event('toggle')); }
+  }
+  const byKey=new Map([...cards.querySelectorAll('.rm-card')].map(card=>[card.dataset.rmKey,card]));
+  for (const [key,list] of state.open) {
+    byKey.get(key)?.querySelectorAll('details').forEach((d,i)=>{
+      if (list[i]) { d.open=true; d.dispatchEvent(new Event('toggle')); }
+    });
+  }
+  if (root.classList.contains('active')) window.scrollTo({top:state.top,behavior:'instant'});
+}
+
 async function init(){
   if(loaded||loading)return;loading=true;
   meta.textContent='載入研究索引中…';
   try{
+    const startParams=new URLSearchParams(window.location.search);
+    if(!startParams.has('report')&&!startParams.has('research_id')) {
+      // Reading the complete files keeps a phone busy for seconds. Draw first.
+      const preview=showPreview().catch(e=>console.warn('Report preview unavailable',e));
+      await Promise.race([preview,new Promise(resolve=>setTimeout(resolve,1500))]);
+      if(previewing)await new Promise(resolve=>setTimeout(resolve,50));
+    }
     const businessLoad=window.MergedBusinessReports?.load?.().catch(e=>console.warn('Business preload failed',e));
     const [mf,idx,live,registry]=await loadResearchSources();
     researchPrefetch=null;
     if(!Array.isArray(idx))throw Error('研究索引格式錯誤');
-    manifest=mf;indexRows=idx;
-    const brokerItems=Array.isArray(live?.items)?live.items:[];
-    // 以券商報告實際使用的 reports.json 為唯一券商清單，避免「全部」漏件。
-    // 保留原索引列的順序，以免全文搜尋索引的列號失效。
-    if(live && Array.isArray(live.items)) {
-      rows=idx.filter(r=>r.source_kind!=='broker');
-      rows.push(...brokerItems.map((b,i)=>({
-        id:'live-broker-'+String(b.id||i), source_kind:'broker',market:'TW',report_type:b.report_type,
-        date:window.ReportDates.group(b),original_date:b.date,company:b.name||'',ticker:b.ticker||'',
-        title:b.title||b.name||'券商報告',source:b.broker||'',broker:b.broker||'',
-        story:Array.isArray(b.summary)?b.summary.join(' '):String(b.summary||''),
-        detail:b.detail||'',rating:b.rating||'',key_points:b.key_points||[],
-        _liveBroker:b
-      })));
-    } else {rows=idx;}
-    rows=rows.map(r=>({...r,original_date:r.original_date||r.date,date:r.source_kind==='broker'&&!r._liveBroker?window.ReportDates.group(r):brokerDay(r.date)}));
-    rows.sort(compareReportDate);
-    companyRegistry=registry;
     // Publish the initial list only after business metadata and analysis have joined.
     await businessLoad;
+    manifest=mf;indexRows=idx;
+    rows=mergeRows(idx,live);
+    rows.sort(compareReportDate);
+    companyRegistry=registry;
     await mergeBusiness(false);
     buildCompanyAliases(companyRegistry);
     // Keep both notification formats. An old broker ID belongs to reports.json,
@@ -1563,7 +1611,8 @@ async function init(){
     const linkedId = params.get('research_id');
     const brokerId = !linkedId && !query && !selectedDay && category === '全部' && params.get('report');
     const linkedBroker = brokerId && rows.find(r => r._liveBroker && String(r._liveBroker.id) === brokerId);
-    loaded=true;render(linkedBroker);drawCalendar();if(query)fullTextSearch();
+    const seen=previewing?openState():null;
+    previewing=false;loaded=true;render(linkedBroker);if(seen)restoreOpenState(seen);drawCalendar();if(query)fullTextSearch();
     if(!businessMerged)meta.textContent+='｜業務報告尚未完整載入';
     // Homepage memo metric counts 法說會 / call memo, not all reports.
     // 首頁三項統計由 index.html 統一讀取來源資料，不在此覆寫。
@@ -1580,6 +1629,7 @@ async function init(){
   } catch (error) {
     console.warn('Research index unavailable', error);
     loaded = false;
+    previewing = false;
     researchPrefetch = null;
     meta.textContent = '暫時無法取得研究報告，請稍後再試。';
     const retry = document.createElement('button');

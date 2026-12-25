@@ -192,8 +192,9 @@ html.embedded-research .top{display:none!important}
 .rs-topic h3{margin:0 0 3px;font-size:17px;color:#24364c}.rs-topic-meta{font-size:11px;color:#758397}.rs-entry{padding:10px 0;border-bottom:1px solid #edf1f5}.rs-entry:last-child{border-bottom:0}.rs-entry p{margin:0 0 5px;line-height:1.7;font-size:14px;overflow-wrap:anywhere}.rs-source{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11px;color:#748297}.rs-source a{color:#176ec9}.rs-entry details,.rs-topic>details{font-size:12px;margin-top:8px}.rs-topic summary{cursor:pointer;color:#365d80;font-weight:650}.rs-note{font-size:11px;color:#758397;margin:4px 0 10px;line-height:1.5}.rs-original{margin:10px 0}.rs-original summary{cursor:pointer;font-weight:650}
 @media(max-width:480px){.controls{grid-template-columns:1fr!important}.controls .field label{display:none}.controls .field:nth-child(2) select{font-size:13px!important}.research-tab{font-size:12px!important}.rs-topic{padding:10px 12px}}
 </style><script>if(window.parent!==window)document.documentElement.classList.add('embedded-research');</script>
+<script src="./assets/site_data.js?v=20261225-speed-1"></script>
 <script>/* One successful snapshot per iframe; consumers receive independent parsed objects. */
-(()=>{const tasks=new Map();window.BrokerPageJson=async function(path){let task=tasks.get(path);if(!task){task=fetch(path,{cache:'no-store'}).then(r=>{if(!r.ok)throw Error(path+' HTTP '+r.status);return r.text()});tasks.set(path,task);task.catch(()=>{if(tasks.get(path)===task)tasks.delete(path)});}return JSON.parse(await task)}})();</script>
+(()=>{const tasks=new Map();window.BrokerPageJson=async function(path){let task=tasks.get(path);if(!task){task=(window.siteFetch?window.siteFetch(path):fetch(path,{cache:'no-store'})).then(r=>{if(!r.ok)throw Error(path+' HTTP '+r.status);return r.text()});tasks.set(path,task);task.catch(()=>{if(tasks.get(path)===task)tasks.delete(path)});}return JSON.parse(await task)}})();</script>
 <script id="business-visual-merge-v2">
 /* Business reports: read-only integration for the broker research iframe. */
 (function(root){'use strict';
@@ -262,16 +263,16 @@ function mergeEPS(existing,reports){
  return {...existing,items:out};
 }
 let cached,baseEps,mergedReports;
-async function optional(path){try{const res=await fetch(path,{cache:'no-store'});if(!res.ok)throw Error(res.status);return await res.json()}catch(e){console.warn('Business visualization source unavailable:',path);return {items:[]}}}
+async function optional(path){try{const res=await (window.siteFetch?window.siteFetch(path):fetch(path,{cache:'no-store'}));if(!res.ok)throw Error(res.status);return await res.json()}catch(e){console.warn('Business visualization source unavailable:',path);return {items:[]}}}
 async function sources(){if(!cached)cached=Promise.all([optional('./data/business_reports_ai.json'),optional('./data/business_reports.json')]).then(([a,i])=>businessRows(a,i));return cached;}
-async function required(path){const r=await fetch(path,{cache:'no-store'});if(!r.ok)throw Error(path+' HTTP '+r.status);return r.json()}
+async function required(path){const r=await (window.siteFetch?window.siteFetch(path):fetch(path,{cache:'no-store'}));if(!r.ok)throw Error(path+' HTTP '+r.status);return r.json()}
 function originalEPS(){return baseEps ||= required('./data/broker_eps_forecasts.json')}
 function reports(){return mergedReports ||= Promise.all([required('./data/reports.json'),sources(),originalEPS().catch(()=>({items:[]})),root.SharedFinancialCatalog?.load?.()||Promise.resolve(null)]).then(([r,b,e,m])=>{const merged=mergeReports(r,b,e);return {...merged,items:merged.items.map(x=>root.SharedFinancialCatalog?.adapt?.(x,m)||x)};})}
 async function eps(){const j=await originalEPS();try{return mergeEPS(j,(await reports()).items)}catch(e){console.warn('Business EPS unavailable; keeping existing EPS',e);return j}}
 root.BusinessVisualMerge={reports,eps,businessRows,mergeReports,mergeEPS};
 })(typeof window==='undefined'?globalThis:window);
 </script>
-<script src="./assets/shared_financial_catalog.js?v=20261127-v3"></script>
+<script src="./assets/shared_financial_catalog.js?v=20261225-speed-1"></script>
 <style id="research-compact-visual-v1">
 /* Research iframe presentation only. Preserve all fields, filters, links, charts and tabs. */
 html.embedded-research{background:transparent}

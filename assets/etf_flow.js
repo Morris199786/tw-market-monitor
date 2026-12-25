@@ -3,10 +3,11 @@
 const root=document.getElementById('etfFlow');if(!root)return;
 const state={tab:'etf',region:'TW',code:'00981A',stock:'2330',window:1,range:63,historyRange:63,rank:63,rankRegion:'ALL',filter:'all',logDays:5,stockPage:10,customStart:'',customEnd:'',selected:{},page:80};
 const cache=new Map();let meta,base,stocksIndex,serial=0,quickRanking=[];
-let marketPrices=null;
-async function getMarketPrices(){
+let marketPrices=null,marketPricesTask=null;
+function getMarketPrices(){return marketPricesTask ||= readMarketPrices();}
+async function readMarketPrices(){
  if(marketPrices!==null)return marketPrices;
- try{const r=await fetch('./data/etf-flow-v2/market-prices.json',{cache:'no-store'});
+ try{const r=await window.siteFetch('./data/etf-flow-v2/market-prices.json');
   if(!r.ok)throw Error('HTTP '+r.status);const j=await r.json();
   marketPrices=j.schema===1&&j.prices&&typeof j.prices==='object'?j.prices:{};
  }catch(e){console.warn('ETF Flow 當日市場均價暫不可用',e);marketPrices={};}
@@ -23,7 +24,7 @@ let marketStockNames=new Map();
 const normalizeStockName=v=>String(v??'').normalize('NFKC').trim().replace(/\s+/g,'').toLocaleLowerCase();
 async function loadMarketStockNames(){
  try{
-  const res=await fetch('./data/stocks.json',{cache:'no-store'});
+  const res=await window.siteFetch('./data/stocks.json');
   if(!res.ok)throw Error('HTTP '+res.status);
   const json=await res.json();
   marketStockNames=new Map((Array.isArray(json.stocks)?json.stocks:[])
@@ -508,8 +509,15 @@ window.StockNavETF={
  restore:async saved=>{++stockNavEpoch;if(JSON.stringify(state)!==JSON.stringify(saved)){Object.assign(state,saved);await render();}},
  open:async code=>{const epoch=++stockNavEpoch;await boot();for(let i=0;!meta&&i<150;i++)await new Promise(r=>setTimeout(r,100));if(epoch!==stockNavEpoch)return;if(!meta)throw Error('ETF資料尚未載入');state.stock=code;state.tab='stock';state.region='ALL';state.filter='all';state.stockPage=10;state.page=80;await render();}
 };
+// The first view needs these files one after another. Request them together;
+// each reader still awaits and reports its own file.
+function warmFirstView(){
+ if(state.tab!=='etf')return;
+ for(const file of ['ranking.json','etfs/'+state.code+'.json'])void get(file).catch(()=>{});
+ void getMarketPrices();void stockFile(state.stock).catch(()=>{});
+}
 // Lazy load only when the existing navigation opens this section.
-let started=false;async function boot(){if(started||!root.classList.contains('active'))return;started=true;root.innerHTML='<p class="ef-note">載入主動式 ETF 資料…</p>';try{const r=await fetch('./data/etf-flow-v2/manifest.json',{cache:'no-store'});if(!r.ok)throw Error('manifest HTTP '+r.status);const m=await r.json();if(m.schema!==2||!/^versions\/[a-f0-9]{12}\/$/.test(m.path))throw Error('不支援的資料版本');base='./data/etf-flow-v2/'+m.path;const [nextMeta]=await Promise.all([get('meta.json'),loadMarketStockNames()]);meta=nextMeta;render();}catch(e){root.innerHTML=empty('ETF資料尚未就緒：'+e.message+'。請確認已上傳 data/etf-flow-v2 資料夾。');started=false;}}
+let started=false;async function boot(){if(started||!root.classList.contains('active'))return;started=true;root.innerHTML='<p class="ef-note">載入主動式 ETF 資料…</p>';try{const r=await fetch('./data/etf-flow-v2/manifest.json',{cache:'no-store'});if(!r.ok)throw Error('manifest HTTP '+r.status);const m=await r.json();if(m.schema!==2||!/^versions\/[a-f0-9]{12}\/$/.test(m.path))throw Error('不支援的資料版本');base='./data/etf-flow-v2/'+m.path;warmFirstView();const [nextMeta]=await Promise.all([get('meta.json'),loadMarketStockNames()]);meta=nextMeta;render();}catch(e){root.innerHTML=empty('ETF資料尚未就緒：'+e.message+'。請確認已上傳 data/etf-flow-v2 資料夾。');started=false;}}
 new MutationObserver(boot).observe(root,{attributes:true,attributeFilter:['class']});boot();
 })();
 

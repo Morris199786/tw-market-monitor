@@ -29,7 +29,7 @@ function additions(report,m){
 }
 function adapt(report,m){const rows=additions(report,m);return rows.length?{...report,financial_forecasts:[...(report.financial_forecasts||[]),...rows]}:report;}
 let pending,current=null;
-async function load(){if(!pending)pending=(async()=>{try{const res=await fetch('./data/shared_financial_v1.json',{cache:'no-store'});if(!res.ok)return null;const payload=await res.json();current=index(payload);return current;}catch(e){return null;}})();return pending;}
+async function load(){if(!pending)pending=(async()=>{try{const res=await (root.siteFetch?root.siteFetch('./data/shared_financial_v1.json'):fetch('./data/shared_financial_v1.json',{cache:'no-store'}));if(!res.ok)return null;const payload=await res.json();current=index(payload);return current;}catch(e){return null;}})();return pending;}
 function facts(report,m=current){
  if(!report||!(m instanceof Map))return [];
  return (m.get(id(report))||[]).filter(r=>String(r.ticker)===String(report.ticker)&&r.report_date===day(report));
