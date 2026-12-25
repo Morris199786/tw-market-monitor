@@ -619,20 +619,13 @@ html[data-theme=dark] #srForecastPanel .sr-performance thead th:last-child {
 }
 #selfReportCards .stock-cross-menu[open] > summary { background: var(--mv-tint); }
 #selfReportCards .stock-cross-menu[open] > summary::after { transform: translateY(2px) rotate(225deg); }
-#selfReportCards .sr-stats {
+#selfReportCards .sr-main {
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0,1fr);
-  min-width: 0;
+  grid-template-columns: minmax(0,1fr) minmax(0,204px);
+  gap: 0 12px;
+  align-items: end;
 }
-#selfReportCards .sr-stat { min-width: 0; padding-inline: 10px 4px; overflow-wrap: anywhere; }
-@supports (grid-template-rows: subgrid) {
-  #selfReportCards .sr-stats { grid-template-rows: auto auto auto; }
-  #selfReportCards .sr-stat { display: grid; grid-row: 1/-1; grid-template-rows: subgrid; }
-}
-#selfReportCards .sr-stat:first-child { padding-left: 0; }
-#selfReportCards .sr-stat:last-child { padding-right: 0; }
-#selfReportCards .sr-stat + .sr-stat { border-left: 1px solid var(--mv-line); }
+#selfReportCards .sr-main > :only-child { grid-column: 1/-1; }
 #selfReportCards .sr-label {
   color: var(--mv-muted);
   font-size: 13px;
@@ -651,11 +644,51 @@ html[data-theme=dark] #srForecastPanel .sr-performance thead th:last-child {
 #selfReportCards .sr-label a::after { content:""; position:absolute; inset:-10px -4px; }
 #selfReportCards .sr-label a:hover { text-decoration: underline; }
 #selfReportCards .sr-label svg { flex: none; margin-left: 3px; }
-#selfReportCards .sr-stat strong { display: block; font-size: 21px; font-weight: 700; }
-#selfReportCards .sr-stat strong small { font-size: 12px; font-weight: 500; color: var(--mv-muted); }
-#selfReportCards .sr-stat.is-pending strong { font-size: 16px; color: var(--mv-muted); }
-#selfReportCards .sr-delta { font-size: 12px; color: var(--mv-muted); margin-top: 3px; }
-#selfReportCards .sr-delta b { font-size: 13px; display:inline-block; max-width:100%; }
+#selfReportCards .sr-figure strong { display: block; font-size: 27px; font-weight: 750; line-height: 1.25; }
+#selfReportCards .sr-figure strong small { font-size: 13px; font-weight: 500; color: var(--mv-muted); }
+#selfReportCards .sr-figure.is-pending strong { font-size: 16px; color: var(--mv-muted); }
+#selfReportCards .sr-tag {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--mv-tint);
+  font-size: 13px;
+  font-weight: 700;
+}
+#selfReportCards .sr-tag.rise { background: #fdecec; }
+#selfReportCards .sr-tag.fall { background: #e6f4ec; }
+html[data-theme=dark] #selfReportCards .sr-tag.rise { background: #46232a; }
+html[data-theme=dark] #selfReportCards .sr-tag.fall { background: #133b33; }
+#selfReportCards {
+  --sr-bar: #b9c4d3; --sr-current: #1b57b5; --sr-quarter: #dfe8f7; --sr-outline: #6f8fc4; --sr-axis: #aab4c2;
+}
+html[data-theme=dark] #selfReportCards {
+  --sr-bar: #64748b; --sr-current: #8ab6ff; --sr-quarter: #22324d; --sr-outline: #7f9fd3; --sr-axis: #56657b;
+}
+#selfReportCards .sr-chart { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); gap: 4px; }
+#selfReportCards .sr-bar { min-width: 0; text-align: center; white-space: nowrap; }
+#selfReportCards .sr-plot { position: relative; }
+#selfReportCards .sr-plot i {
+  position: absolute;
+  left: 50%;
+  width: 22px;
+  margin-left: -11px;
+  border-radius: 4px 4px 0 0;
+  background: var(--sr-bar);
+}
+#selfReportCards .is-loss .sr-plot i { border-radius: 0 0 4px 4px; }
+#selfReportCards .sr-plot hr { position: absolute; inset-inline: -2px; margin: 0; border: 0; border-top: 1px solid var(--sr-axis); }
+#selfReportCards .sr-plot b { position: absolute; inset-inline: -4px; font-size: 12px; font-weight: 600; line-height: 1.2; }
+#selfReportCards .sr-bar-label { font-size: 11px; line-height: 1.4; color: var(--mv-muted); }
+#selfReportCards .sr-bar-label a { position: relative; color: var(--mv-blue); text-decoration: none; }
+#selfReportCards .sr-bar-label a::after { content: ""; position: absolute; inset: -40px -8px -10px; }
+#selfReportCards .sr-bar-label svg { width: 8px; height: 8px; margin-left: 2px; }
+#selfReportCards .is-current .sr-plot i { background: var(--sr-current); }
+#selfReportCards .is-current .sr-bar-label { color: var(--mv-ink); font-weight: 650; }
+#selfReportCards .is-quarter { margin-right: 2px; padding-right: 6px; border-right: 1px dashed var(--mv-line); }
+#selfReportCards .is-quarter .sr-plot i { box-sizing: border-box; border: 1.5px solid var(--sr-outline); background: var(--sr-quarter); }
+#selfReportCards .sr-foot { display: flex; flex-wrap: wrap; gap: 2px 16px; margin-top: 8px; font-size: 13px; color: var(--mv-muted); }
 #selfReportCards .rise { color: #b9313b; }
 #selfReportCards .fall { color: #087450; }
 html[data-theme=dark] #selfReportCards .rise { color: #ff9393; }
@@ -740,23 +773,17 @@ html[data-theme=dark] #selfReports .self-source-issue #selfReportHealth summary 
 @media(max-width:374px) {
   #selfReports #selfReportCards .self-report-card { padding:5px 10px 11px; }
   #selfReportCards .sr-line { gap:5px; }
-  #selfReportCards .sr-stat { padding-inline:6px 2px; }
   #selfReportCards .sr-label { font-size:12px; }
   #selfReportCards .sr-label svg { width:10px; margin-left:2px; }
-  #selfReportCards .sr-stat strong { font-size:19px; }
-  #selfReportCards .sr-delta b { font-size:12px; }
+  #selfReportCards .sr-main { grid-template-columns:minmax(0,1fr) minmax(0,176px); gap:0 6px; }
+  #selfReportCards .sr-figure strong { font-size:23px; }
+  #selfReportCards .sr-tag { padding-inline:5px; font-size:12px; }
+  #selfReportCards .sr-bar-label { font-size:10px; }
   #selfReports #selfReportDateFilter > button { padding:5px; }
 }
 @media(max-width:340px) {
   #selfReports #selfReportCalendarWidget .self-cal-trigger { gap:2px !important; padding: 6px 4px !important; font-size: 13px !important; }
   #selfReports #selfReportCalendarWidget .self-cal-trigger svg { width:15px; }
-}
-/* 有無前月資料都讓單月靠左、單季靠右，方便沿著同一側往下比對。 */
-@media(max-width:859px) {
-  #selfReportCards .sr-stat:last-child { text-align: right; }
-  #selfReportCards .sr-stat:last-child .sr-label { justify-content: flex-end; }
-  #selfReportCards .sr-stat:not(:first-child,:last-child) { padding-inline: 2px; text-align: center; }
-  #selfReportCards .sr-stat:not(:first-child,:last-child) .sr-label { justify-content: center; }
 }
 @media(min-width:860px) {
   #selfReports #selfReportCards .self-report-card {
@@ -768,5 +795,7 @@ html[data-theme=dark] #selfReports .self-source-issue #selfReportHealth summary 
   #selfReportCards .sr-line { display:grid; grid-template-columns:1fr auto; gap:4px; }
   #selfReportCards .sr-line [data-stock-nav-code] { grid-area:1/2/3; }
   #selfReportCards .eyebrow { margin:0; text-align:left; }
-  #selfReportCards .sr-stat { padding-left: 20px; }
+  #selfReportCards .sr-main { grid-template-columns:minmax(0,1fr) minmax(0,300px); }
+  #selfReportCards :is(.sr-main,.sr-foot) { grid-column:2; }
+  #selfReportCards .sr-line { grid-row:1/3; }
 }

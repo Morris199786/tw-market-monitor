@@ -750,49 +750,106 @@ function selfReportSearchRows(rows, query, selected) {
   });
 }
 
+function selfNumeric(v) {
+  return (typeof v === "number" || (typeof v === "string" && v.trim() !== "")) && Number.isFinite(Number(v));
+}
+
+function selfEpsText(value) {
+  const n = Number(value);
+  return Number(n.toFixed(2)) === n ? n.toFixed(2) : String(n);
+}
+
 function selfEpsMetric(x, kind, label) {
-  const esc = selfReportEscape;
   const previous = kind === "previous_month";
   const period = selfReportPeriod(x, kind);
-  const value = x[kind + "_eps"];
-  const numeric = v => (typeof v === "number" || (typeof v === "string" && v.trim() !== "")) &&
-    Number.isFinite(Number(v));
-  const valid = !!period && numeric(value) && ["parsed", "partial"].includes(x.eps_parse_status);
+  const valid = !!period && selfNumeric(x[kind + "_eps"]) && ["parsed", "partial"].includes(x.eps_parse_status);
   if (previous && !valid) return null;
-
-  const n = Number(value);
-  const amount = valid ? (Number(n.toFixed(2)) === n ? n.toFixed(2) : String(n)) : "待確認";
-  const growth = x[kind + "_eps_yoy"];
-  const rate = valid && numeric(growth) ? Number(growth) : null;
-  const change = rate === null ? (valid && x[kind + "_eps_yoy_text"] || "—")
-    : (rate > 0 ? "+" : "") + (Math.abs(rate) < 0.01 ? rate : Number(rate.toFixed(2))) + "%";
-  const tone = rate > 0 ? "rise" : rate < 0 ? "fall" : "";
   const year = period.slice(0,4);
-  const sameYear = year === String(x.publish_date).slice(0,4);
   const unit = kind === "quarter" ? period.slice(-2) : Number(period.slice(-2)) + "月";
-  const short = period ? (sameYear ? "" : year + "/") + unit + " EPS" : label;
-  const full = label + (period ? "（" + period + "）" : "");
   const url = previous ? x.previous_month_source_url : x.source_url;
-  const link = kind !== "quarter" && /^https:\/\/(?:mops|mopsov)\.twse\.com\.tw\//.test(url || "");
-  const caption = link
-    ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(full)}，${previous ? "前月" : "本次"}公告（另開視窗）">${esc(short)}<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a>`
-    : `<span title="${esc(full)}">${esc(short)}</span>`;
-  const html = `<div class="sr-stat${valid ? "" : " is-pending"}" role="group" aria-label="${esc(full)}">
-    <div class="sr-label">${caption}</div>
-    <strong>${esc(amount)}${valid ? '<small> 元</small>' : ''}</strong>
-    <div class="sr-delta">${previous ? "前月" : `年增 <b class="${tone}">${esc(change)}</b>`}</div>
-  </div>`;
-  // Keep the original period, number and filing date for the broker lookup.
-  const broker = valid && !previous
-    ? `<div class="sr-comparison" data-broker-kind="${kind}" data-broker-period="${esc(period)}" data-broker-value="${esc(value)}"><b>${esc(full)}</b></div>`
-    : "";
-  return {html, broker};
+  const prior = x[kind + "_eps_prior"];
+  return {
+    kind, period, valid, unit, previous,
+    value: valid ? Number(x[kind + "_eps"]) : null,
+    prior: valid && !previous && selfNumeric(prior) ? Number(prior) : null,
+    sameYear: year === String(x.publish_date).slice(0,4),
+    short: period ? (year === String(x.publish_date).slice(0,4) ? "" : year + "/") + unit + " EPS" : label,
+    full: label + (period ? "（" + period + "）" : ""),
+    url: kind !== "quarter" && /^https:\/\/(?:mops|mopsov)\.twse\.com\.tw\//.test(url || "") ? url : ""
+  };
+}
+
+function selfGrowth(rate) {
+  const size = Math.abs(rate);
+  const text = size < 0.05 && size ? String(size) : size.toFixed(size < 10 ? 1 : 0).replace(/\.0$/, "");
+  return {text: (rate < 0 ? "年減 " : rate > 0 ? "年增 " : "年增減 ") + text + "%", tone: rate > 0 ? "rise" : rate < 0 ? "fall" : ""};
+}
+
+/* 有去年同期數字時，盈虧轉折直接寫明。只有百分比時沿用公告的數字，不推測去年是盈是虧。 */
+function selfEpsChange(x, metric) {
+  if (!metric.valid) return {text: "—", tone: ""};
+  const {value, prior} = metric;
+  if (prior !== null) {
+    if (prior > 0 && value < 0) return {text: "盈轉虧", tone: "fall"};
+    if (prior < 0 && value > 0) return {text: "虧轉盈", tone: "rise"};
+    if (prior < 0 && value < 0 && prior !== value) {
+      return value < prior ? {text: "虧損擴大", tone: "fall"} : {text: "虧損縮小", tone: "rise"};
+    }
+  }
+  const rate = x[metric.kind + "_eps_yoy"];
+  if (!selfNumeric(rate)) return {text: x[metric.kind + "_eps_yoy_text"] || "—", tone: ""};
+  if (value < 0) {
+    const n = Number(rate);
+    return {text: "年增 " + (n > 0 ? "+" : "") + Number(n.toFixed(2)) + "%", tone: selfGrowth(n).tone};
+  }
+  return selfGrowth(Number(rate));
+}
+
+function selfSourceLink(metric, text, arrow = true) {
+  const esc = selfReportEscape;
+  if (!metric.url) return `<span title="${esc(metric.full)}">${esc(text)}</span>`;
+  return `<a href="${esc(metric.url)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(metric.full)}，${metric.previous ? "前月" : "本次"}公告（另開視窗）">${esc(text)}${arrow ? '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg>' : ""}</a>`;
+}
+
+/* 整季和單月共用同一把尺，整季另用外框和分隔線標示。 */
+function selfEpsChart(month, before, quarter) {
+  const esc = selfReportEscape;
+  const bars = [];
+  if (quarter.valid) bars.push({type: "quarter", value: quarter.value, label: quarter.unit + "整季", full: quarter.full});
+  if (month.prior !== null) bars.push({type: "", value: month.prior,
+    label: month.sameYear ? "去年" + month.unit : "去年同月", full: "去年同月 EPS"});
+  if (before) bars.push({type: "", value: before.value, label: before.unit, full: before.full, metric: before});
+  if (!month.valid || !bars.length) return "";
+  bars.push({type: "current", value: month.value, label: month.unit, full: month.full});
+
+  const height = 64, gap = 16;
+  const high = Math.max(0, ...bars.map(b => b.value)), low = Math.min(0, ...bars.map(b => b.value));
+  const scale = high === low ? 0 : (height - (high > 0 ? gap : 0) - (low < 0 ? gap : 0)) / (high - low);
+  const zero = high > 0 || !low ? gap + high * scale : 0;
+  const px = n => Number(n.toFixed(1)) + "px";
+  return `<div class="sr-chart" role="group" aria-label="EPS 比較，單位元">${bars.map(b => {
+    const size = b.value ? Math.max(2, Math.abs(b.value) * scale) : 0;
+    const down = b.value < 0;
+    const label = b.metric ? selfSourceLink(b.metric, b.label) : `<span title="${esc(b.full)}">${esc(b.label)}</span>`;
+    return `<div class="sr-bar${b.type ? " is-" + b.type : ""}${down ? " is-loss" : ""}">
+      <div class="sr-plot" style="height:${height}px"><i style="top:${px(down ? zero : zero - size)};height:${px(size)}"></i><hr style="top:${px(zero)}">
+        <b style="${down ? "top:" + px(zero + size + 1) : "bottom:" + px(height - zero + size + 1)}">${esc(selfEpsText(b.value))}</b></div>
+      <div class="sr-bar-label">${label}</div></div>`;
+  }).join("")}</div>`;
 }
 
 function selfReportRow(x, selected) {
   const esc = selfReportEscape;
-  const metrics = [selfEpsMetric(x, "monthly", "單月 EPS"),
-    selfEpsMetric(x, "previous_month", "前月 EPS"), selfEpsMetric(x, "quarter", "單季 EPS")].filter(Boolean);
+  const month = selfEpsMetric(x, "monthly", "單月 EPS");
+  const before = selfEpsMetric(x, "previous_month", "前月 EPS");
+  const quarter = selfEpsMetric(x, "quarter", "單季 EPS");
+  const change = selfEpsChange(x, month), quarterChange = selfEpsChange(x, quarter);
+  const chart = selfEpsChart(month, before, quarter);
+  const revenue = month.valid && selfNumeric(x.monthly_revenue_yoy) ? selfGrowth(Number(x.monthly_revenue_yoy)) : null;
+  const exact = m => m.valid && selfNumeric(x[m.kind + "_eps_yoy"]) ? ` title="公告年增 ${esc(x[m.kind + "_eps_yoy"])}%"` : "";
+  // Keep the original period, number and filing date for the broker lookup.
+  const broker = [month, quarter].filter(m => m.valid).map(m =>
+    `<div class="sr-comparison" data-broker-kind="${m.kind}" data-broker-period="${esc(m.period)}" data-broker-value="${esc(x[m.kind + "_eps"])}"><b>${esc(m.full)}</b></div>`).join("");
   const stamp = [x.publish_date, x.publish_time].filter(Boolean).join(" ");
   const time = String(x.publish_time || "");
   // Keep a machine-readable full date for comparisons, even with a date filter.
@@ -803,8 +860,19 @@ function selfReportRow(x, selected) {
       <span data-stock-nav-code="${esc(x.ticker)}" data-stock-nav-name="${esc(x.name)}"></span>
     </div>
     ${epsNewsSourceNote(x)}
-    <div class="sr-stats">${metrics.map(m => m.html).join("")}</div>
-    <details class="sr-analysis"><summary>券商預估比較</summary>${metrics.map(m => m.broker).join("")}</details>
+    <div class="sr-main">
+      <div class="sr-figure${month.valid ? "" : " is-pending"}" role="group" aria-label="${esc(month.full)}">
+        <div class="sr-label">${selfSourceLink(month, month.short)}</div>
+        <strong>${month.valid ? esc(selfEpsText(month.value)) + "<small> 元</small>" : "待確認"}</strong>
+        ${month.valid ? `<span class="sr-tag ${change.tone}"${exact(month)}>${esc(change.text)}</span>` : ""}
+      </div>
+      ${chart}
+    </div>
+    <div class="sr-foot">
+      ${revenue ? `<span>${esc(month.unit)}營收 <b class="${revenue.tone}">${esc(revenue.text)}</b></span>` : ""}
+      <span>${esc(quarter.short)} ${quarter.valid ? `<b class="${quarterChange.tone}"${exact(quarter)}>${esc(quarterChange.text)}</b>` : "<b>待確認</b>"}</span>
+    </div>
+    <details class="sr-analysis"><summary>券商預估比較</summary>${broker}</details>
   </article>`;
 }
 

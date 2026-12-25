@@ -10,7 +10,7 @@ LABEL = re.compile(
 MONTH = r'最近[一1]個?月|單月|本月|當月'
 QUARTER = r'最近[一1]個?季|單季|本季'
 YEAR = r'(?<!\d)(20\d\d|1\d\d)'
-QDATE = YEAR + r'\s*(?:年?\s*第?\s*([1-4一二三四])\s*季|[年./-]?\s*Q([1-4])(?!\d))'
+QDATE = YEAR + r'\s*(?:(?:年?\s*第?|/\s*第)\s*([1-4一二三四])\s*季|[年./-]?\s*Q([1-4])(?!\d))'
 MDATE = YEAR + r'\s*(?:年\s*(\d{1,2})\s*月(?!\s*\d{1,2}\s*日)|[/.]\s*(\d{1,2})(?!\d|\s*[/\.]\d)|-(\d{1,2})(?![\d-]))'
 RANGE = YEAR + r'\s*年\s*(\d{1,2})\s*月?\s*[~至-]\s*(?:' + YEAR + r'\s*年\s*)?(\d{1,2})\s*月'
 NUM = r'(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+'
@@ -113,6 +113,36 @@ def numeric(raw):
         return None
 
 
+REVENUE = re.compile(r'(?:營業收入|營收)(?:淨額)?\s*(?:\([^()]{1,12}\)\s*)*[:：]?\s*')
+
+
+def consistent(current, prior, rate):
+    """The published change must match both amounts within rounding."""
+    if None in (current, prior, rate) or prior == 0:
+        return False
+    implied = 100*(current-prior)/abs(prior)
+    digits = max(len(f'{abs(v):.10f}'.rstrip('0').split('.')[1]) for v in (current, prior))
+    unit = 0.5*10**-min(digits, 2)
+    return abs(implied-rate) <= 1.0+100*unit*(1+abs(current/prior))/abs(prior)
+
+
+def revenue_growth(header, change, prior=None):
+    """Read the revenue change from the same column as the EPS change."""
+    labels = list(REVENUE.finditer(header))
+    if len(labels) != 1:
+        return None
+    row = cells(header[labels[0].end():])
+    if len(row) <= change:
+        return None
+    rate = numeric(row[change])
+    if prior is None:
+        return rate if '%' in row[change] else None
+    amounts = numeric(row[change-2]), numeric(row[prior])
+    if '%' in row[change-2]+row[prior] or not consistent(*amounts, rate):
+        return None
+    return rate
+
+
 def read_table(text):
     """Return explicitly identified fields. Unknown columns stay absent."""
     body = re.split(r'\s[4-9]\s*[.、]\s*(?:有無|完整財務|其他應)', ' '.join(text.split()))[0]
@@ -123,14 +153,16 @@ def read_table(text):
     result = {}
     seen = set()
 
-    def emit(kind, period, value, growth=None):
+    def emit(kind, period, value, growth=None, prior=None, revenue=None):
         amount = numeric(value)
         if not period or '%' in value or amount is None:
             return
         if kind in seen:
             # Multiple competing rows are not safe to combine.
-            for suffix in ('period','eps','eps_yoy','eps_yoy_text'):
+            for suffix in ('period','eps','eps_yoy','eps_yoy_text','eps_prior'):
                 result[kind+'_'+suffix] = None
+            if kind == 'monthly':
+                result['monthly_revenue_yoy'] = None
             return
         seen.add(kind)
         result[kind+'_period'] = period
@@ -139,6 +171,13 @@ def read_table(text):
             rate = numeric(growth)
             result[kind+'_eps_yoy'] = rate
             result[kind+'_eps_yoy_text'] = growth if rate is None else f'{rate:+g}%'
+            # Loss-only rows may omit the sign, so their comparison is unclear.
+            base = numeric(prior) if prior and '%' not in prior and not loss_only else None
+            if consistent(amount, base, rate) or (rate is None and base is not None and '轉' in growth
+                                                  and (amount < 0) != (base < 0)):
+                result[kind+'_eps_prior'] = base
+        if kind == 'monthly' and revenue is not None:
+            result['monthly_revenue_yoy'] = revenue
 
     start = 0
     for label in LABEL.finditer(body):
@@ -171,8 +210,9 @@ def read_table(text):
                 # Never shift a comparison EPS into the next period.
                 if (len(months) == len(quarters) == 2 and len(row) in (6, 7)
                         and not any('%' in row[i] for i in (0, 1, 3, 4))):
-                    emit('monthly', mp, row[mi], row[2])
-                    emit('quarter', qp, row[3+qi], row[5])
+                    emit('monthly', mp, row[mi], row[2], row[1-mi],
+                         revenue_growth(header, 2, 1) if mi == 0 else None)
+                    emit('quarter', qp, row[3+qi], row[5], row[4-qi])
                 continue
             # Spaced minus: "- 0.78 -347%" vs "3.50 - 8.51" (missing YoY).
             if len(row) == 6 and row[0] == '-' and '%' in row[2] and '%' in row[4]:
@@ -184,11 +224,11 @@ def read_table(text):
             if len(row) in (4,5):
                 if '%' in row[0] or '%' in row[2]:
                     continue
-                emit('monthly', mp, row[0], row[1])
+                emit('monthly', mp, row[0], row[1], revenue=revenue_growth(header, 1))
                 emit('quarter', qp, row[2], row[3])
             elif len(row) in (6,7) and '%' in row[2] and '%' in row[5]:
-                emit('monthly', mp, row[0], row[2])
-                emit('quarter', qp, row[3], row[5])
+                emit('monthly', mp, row[0], row[2], row[1], revenue_growth(header, 2, 1))
+                emit('quarter', qp, row[3], row[5], row[4])
             elif len(row) == 3 and not any('%' in v for v in row) and re.search(r'四季|至',header):
                 emit('monthly', mp, row[0])
                 emit('quarter', qp, row[1])
@@ -222,9 +262,10 @@ def read_table(text):
             continue
         period, value = dates[index], row[index]
         if len(row) == 3 and '%' not in row[1]:
-            emit(kind, period, value, row[2])
+            emit(kind, period, value, row[2], row[1-index],
+                 revenue_growth(header, 2, 1) if index == 0 else None)
         elif len(row) in (2,3) and '%' in row[1]:
-            emit(kind, period, value, row[1])
+            emit(kind, period, value, row[1], revenue=revenue_growth(header, 1))
         elif len(row) in (1,2):
             emit(kind, period, value)
     return result

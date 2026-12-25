@@ -18,7 +18,7 @@ VERSION = "2026-12-21-v44-attention-reconciliation"
 # Bump only when EPS parsing behavior changes. The first run of this revision
 # audits existing official notices once; subsequent runs parse only changed
 # source text or notices without a completed check for this revision.
-EPS_PARSE_REVISION = "2026-12-21-attention-v5"
+EPS_PARSE_REVISION = "2026-12-25-attention-v6"
 EPS_PARSE_REVISION_KEY = "_eps_parse_revision"
 EPS_PARSE_FINGERPRINT_KEY = "_eps_parse_fingerprint"
 
@@ -253,6 +253,7 @@ def _empty_metrics():
         "eps", "monthly_eps", "monthly_eps_yoy", "monthly_period",
         "quarter_eps", "quarter_eps_yoy", "quarter_period",
         "monthly_eps_yoy_text", "quarter_eps_yoy_text",
+        "monthly_eps_prior", "quarter_eps_prior", "monthly_revenue_yoy",
     ))
     out["eps_parse_status"] = "unrecognized_layout"
     out["eps_parse_reason"] = ""
@@ -962,8 +963,10 @@ def attention_metrics(text, published=None):
         month = int(n[1:])*3 if kind == 'quarter' else int(n)
         end = f'{y}-{month:02d}-{monthrange(int(y),month)[1]:02d}'
         if end > published:
-            for suffix in ('eps','period','eps_yoy','eps_yoy_text'):
+            for suffix in ('eps','period','eps_yoy','eps_yoy_text','eps_prior'):
                 out[kind+'_'+suffix] = None
+            if kind == 'monthly':
+                out['monthly_revenue_yoy'] = None
     out['eps'] = out['monthly_eps']
     if out['monthly_eps'] is None:
         out.update(eps_parse_status='failed', eps_parse_reason='monthly_table_unverified')

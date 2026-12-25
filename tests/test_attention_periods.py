@@ -59,6 +59,28 @@ class AttentionPeriods(unittest.TestCase):
             row = read_table(label + cells)
             self.assertEqual((row['monthly_eps'], row['quarter_eps']), (-0.13, -0.78))
 
+    def test_slash_before_quarter_ordinal(self):
+        row = read_table('單月 最近一月單月 去年同月 (115/11) (114/11) 與去年同期增減% 每股盈餘(元) 0.53 0.77 -31.04% '
+                         '單季 最近一季單季 去年同期 115/第3季 114/第3季 與去年同期增減% 每股盈餘(元) 1.99 1.85 7.57% '
+                         '最近四季累計 114/第4季至115/第3季 每股盈餘(元) 7.69')
+        self.assertEqual((row['quarter_period'], row['quarter_eps'], row['quarter_eps_prior']), ('2026-Q3', 1.99, 1.85))
+        self.assertEqual((row['monthly_eps'], row['monthly_eps_prior']), (0.53, 0.77))
+
+    def test_prior_year_eps_and_revenue_must_match_the_published_change(self):
+        table = ('單月 115年11月 114年11月 營業收入(百萬元) 377 482 {} 稅前淨利(百萬元) -5 7 -171.43% '
+                 '每股盈餘(元) -0.03 {} -160%')
+        row = read_table(table.format('-21.78%', '0.05'))
+        self.assertEqual((row['monthly_eps_prior'], row['monthly_revenue_yoy']), (0.05, -21.78))
+        row = read_table(table.format('21.78%', '0.50'))
+        self.assertNotIn('monthly_eps_prior', row)
+        self.assertNotIn('monthly_revenue_yoy', row)
+
+    def test_percentage_only_table_never_invents_a_prior_year_eps(self):
+        row = read_table('最近一月 115年11月 最近一季 115年第3季 '
+                         '營業收入 542 -23.65% 1,861 -13.85% 7,274 每股盈餘 -0.10 44.44% -0.42 -7.69% -1.48')
+        self.assertEqual((row['monthly_eps'], row['monthly_revenue_yoy']), (-0.1, -23.65))
+        self.assertNotIn('monthly_eps_prior', row)
+
     def test_wrapped_ttm_header_does_not_hide_single_month(self):
         row = read_table('最近一月 與去年 最近一季 與去年 114年第4季至 '
                          '115年10月 同期增減 115年第3季 同期增減 115年第3季 '
