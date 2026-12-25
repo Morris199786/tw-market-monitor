@@ -321,3 +321,33 @@ html body #etfFlow.page #efContent .ef-quick-funds button:is(:hover,[aria-presse
 #etfFlow.page .stock-cross-card .ef-card-heading h3 {overflow-wrap:anywhere}
 #etfFlow.page .ef-chart-selection label {max-width:100%;min-width:0}
 #etfFlow.page .ef-chart-selection select {flex-shrink:1}
+
+/* 買賣排行：增持、減持並排，沿用持股增減的兩欄。 */
+#etfFlow.page .ef-buy-top .ef-top-windows {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;max-width:465px;margin:4px 0 8px;padding:3px;border-radius:9px;background:var(--mv-soft)}
+#etfFlow.page .ef-buy-top .ef-top-windows>button {min-height:38px;padding:6px;border:0!important;border-radius:7px;background:transparent!important;color:var(--mv-muted)!important;font-size:13px;font-weight:650;box-shadow:none!important}
+#etfFlow.page .ef-buy-top .ef-top-windows>button[aria-pressed=true] {background:var(--mv-card)!important;color:var(--mv-blue)!important}
+/* 淨申贖：金額直接看得到，沒有變動的收在最後。 */
+#etfFlow .ef-flow-head,#etfFlow .ef-flow-row {display:flex;justify-content:space-between;align-items:center;gap:12px}
+#etfFlow .ef-flow-head {padding:9px 7px;border-radius:9px;background:var(--mv-soft);color:var(--mv-muted);font-size:13px;font-weight:600}
+#etfFlow .ef-flow-row {padding:6px 7px;border-bottom:1px solid var(--mv-line)}
+#etfFlow.page .ef-flow-row .ef-link {flex:1;min-width:0;min-height:44px;padding:0;color:var(--mv-blue);overflow-wrap:anywhere}
+#etfFlow .ef-flow-row strong {display:block;font-size:14px}
+#etfFlow .ef-flow-row b {display:block;font-size:15px}
+#etfFlow .ef-flow-row small {display:block;margin-top:2px;color:var(--mv-muted);font-size:12px;font-weight:400}
+#etfFlow .ef-flow-row>div {flex-shrink:0;text-align:right;font-variant-numeric:tabular-nums}
+#etfFlow.page .ef-idle-toggle {width:100%;min-height:44px;padding:8px 7px;border:0;background:transparent;color:var(--mv-blue);font-size:14px;font-weight:600;text-align:left}
+#etfFlow .ef-idle-toggle::after {content:"";display:inline-block;width:6px;height:6px;margin-left:8px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:translateY(-3px) rotate(45deg)}
+#etfFlow .ef-idle-toggle[aria-expanded=true]::after {transform:rotate(225deg)}
+#etfFlow #efIdleFunds[hidden] {display:none}
+/* 全部持股：緊湊四欄，權重附長條。 */
+#etfFlow .ef-holdings table {table-layout:fixed;font-variant-numeric:tabular-nums}
+#etfFlow.page .ef-holdings :is(th,td) {padding:3px 4px;font-size:13px}
+#etfFlow.page .ef-holdings th {padding-block:9px;font-size:12px}
+#etfFlow .ef-holdings th:first-child {width:38%}
+#etfFlow .ef-holdings td:first-child {white-space:normal}
+#etfFlow.page .ef-holdings .ef-holding {min-height:36px;padding:2px 0;line-height:1.35;overflow-wrap:anywhere}
+#etfFlow .ef-holding strong {font-size:14px}
+#etfFlow .ef-holding small {color:var(--mv-muted);font-size:11px;font-weight:400}
+#etfFlow .ef-holdings td:last-child {font-weight:650}
+#etfFlow .ef-weight {display:block;position:relative;padding-bottom:4px}
+#etfFlow .ef-weight i {position:absolute;right:0;bottom:0;height:3px;border-radius:2px;background:var(--mv-blue);opacity:.45}
