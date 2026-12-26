@@ -380,6 +380,10 @@
       } catch (_) {}
       applyOrder(order);
     } else {
+      // No older order to migrate, so the first order saved here must stay as arranged.
+      try {
+        localStorage.setItem("tw-feature-order-20261202-moved", "1");
+      } catch (_) {}
       applyOrder(DEFAULT_ORDER);
     }
   }
