@@ -58,68 +58,75 @@ async function select(id){const s=model?.items.find(s=>s.id===id);if(!s)return;s
  chartDoc=doc;activeBar=doc.bars.length-1;renderDetail();
  }catch(e){if(ticket===request)d.innerHTML=`<p role="alert">K 線暫時無法顯示：${esc(e.message)}</p><button class="ps-small-btn" data-ps-id="${esc(s.id)}">重試</button>`;}
 }
-const circled='①②③④⑤⑥';
-const badge=m=>typeof m==='number'?circled[m-1]:m;
+const badge=m=>m;
 function stepList(s){
  return '<ol class="ps-steps" aria-label="為什麼符合">'+s.steps.map(t=>`<li class="${t.passed?'':'ps-step-wait'}"><span class="ps-step-mark">${t.mark?badge(t.mark):t.passed?'✓':'○'}</span><div><strong>${esc(t.title)}</strong><p>${esc(t.body)}</p><small>書：${esc(t.book)}（p.${esc(t.page)}）</small></div></li>`).join('')+'</ol>';
 }
-function renderDetail(){const s=selected,d=$('#psDetail');d.innerHTML=`<div class="ps-detail-head"><div><button type="button" class="ps-small-btn" id="psClose">← 回篩選結果</button><h2>${esc(s.name)} <small>${esc(s.ticker)}</small></h2><span class="ps-state ps-state-${esc(s.status)}">${esc(names[s.status])}</span></div><span data-stock-nav-code="${esc(s.ticker)}" data-stock-nav-name="${esc(s.name)}"></span></div>${siblings(s).length>1?`<div class="ps-switch" role="group" aria-label="切換型態">${siblings(s).map(i=>`<button type="button" data-ps-kind="${esc(i.id)}" aria-pressed="${i.id===s.id}">${esc(kindName[i.pattern]||i.label)}</button>`).join('')}</div>`:''}<p class="ps-note">${siblings(s).length>1?'':`<b>${esc(kindName[s.pattern]||s.label)}</b> · `}${s.start_date} 至 ${s.end_date} · 收盤 ${fmt(s.price)}</p><div class="ps-toolbar"><label>範圍<select id="psRange"><option value="0">整個型態</option><option value="80">近80日</option><option value="160">近160日</option><option value="260">近260日</option></select></label><label><input type="checkbox" id="psOverlay" checked>型態註解</label><label><input type="checkbox" id="psMA50" checked>MA50</label><label><input type="checkbox" id="psMA150">MA150</label><label><input type="checkbox" id="psMA200">MA200</label></div><div id="psReadout" class="ps-readout" aria-live="polite"></div><div class="ps-chart-scroll" tabindex="0" aria-label="K線；左右方向鍵逐日查看"><svg id="psChart" class="ps-chart" role="img"></svg></div><p class="ps-note">圖上的編號對應下方說明。點K棒可看當日量價。紅漲綠跌。</p><h3 class="ps-why">${s.bucket==='observation'?'哪些符合、還缺什麼':'為什麼符合'+esc(kindName[s.pattern]||s.label)}</h3>${stepList(s)}<details class="ps-rules"><summary>${s.trend.length===8?'趨勢樣板八項明細':'趨勢條件明細'}</summary><ul>${s.trend.map(c=>`<li>${c.passed?'✓':'○'} ${esc(c.label)} <small>（${fmt(c.value)} / 參考 ${fmt(c.reference)}）</small></li>`).join('')}</ul><p>${esc(s.stop_label)} ${fmt(s.stop)}：跌破代表型態失效，不是系統建議的停損價。</p></details>`;
+let focusMark=null;
+function renderDetail(){focusMark=null;const s=selected,d=$('#psDetail');d.innerHTML=`<div class="ps-detail-head"><div><button type="button" class="ps-small-btn" id="psClose">← 回篩選結果</button><h2>${esc(s.name)} <small>${esc(s.ticker)}</small></h2><span class="ps-state ps-state-${esc(s.status)}">${esc(names[s.status])}</span></div><span data-stock-nav-code="${esc(s.ticker)}" data-stock-nav-name="${esc(s.name)}"></span></div>${siblings(s).length>1?`<div class="ps-switch" role="group" aria-label="切換型態">${siblings(s).map(i=>`<button type="button" data-ps-kind="${esc(i.id)}" aria-pressed="${i.id===s.id}">${esc(kindName[i.pattern]||i.label)}</button>`).join('')}</div>`:''}<p class="ps-note">${siblings(s).length>1?'':`<b>${esc(kindName[s.pattern]||s.label)}</b> · `}${s.start_date} 至 ${s.end_date} · 收盤 ${fmt(s.price)}</p><div class="ps-toolbar"><select id="psRange" aria-label="顯示範圍"><option value="0">整個型態</option><option value="80">近80日</option><option value="160">近160日</option><option value="260">近260日</option></select><label><input type="checkbox" id="psOverlay" checked>註解</label><span class="ps-ma">均線<label><input type="checkbox" id="psMA50" checked>50</label><label><input type="checkbox" id="psMA150">150</label><label><input type="checkbox" id="psMA200">200</label></span></div><div id="psReadout" class="ps-readout" aria-live="polite"></div><div class="ps-chart-scroll" tabindex="0" aria-label="K線；左右方向鍵逐日查看"><svg id="psChart" class="ps-chart" role="img"></svg></div><div id="psMarks" class="ps-marks" role="group" aria-label="圖上編號"></div><p id="psMarkNote" class="ps-mark-note" aria-live="polite"></p><h3 class="ps-why">${s.bucket==='observation'?'哪些符合、還缺什麼':'為什麼符合'+esc(kindName[s.pattern]||s.label)}</h3>${stepList(s)}<details class="ps-rules"><summary>${s.trend.length===8?'趨勢樣板八項明細':'趨勢條件明細'}</summary><ul>${s.trend.map(c=>`<li>${c.passed?'✓':'○'} ${esc(c.label)} <small>（${fmt(c.value)} / 參考 ${fmt(c.reference)}）</small></li>`).join('')}</ul><p>${esc(s.stop_label)} ${fmt(s.stop)}：跌破代表型態失效，不是系統建議的停損價。</p></details>`;
  $('#psRange').value=String(range);drawChart();
 }
 function drawChart(){if(!chartDoc||!selected)return;const s=selected,all=chartDoc.bars,box=$('#psDetail .ps-chart-scroll');
  const offset=range?Math.max(0,all.length-range):Math.max(0,Math.min(s.start-Math.max(12,Math.round((all.length-s.start)*.25)),all.length-50));
- const bars=all.slice(offset),N=bars.length,room=Math.max(320,box.clientWidth-2),L=8,PAD=62,W=range?Math.max(room,N*7+L+PAD):room,narrow=W<520,H=narrow?430:480,R=W-PAD,T=34,B=H-138,VT=H-104,V=H-28,step=(R-L)/(N||1);
+ const bars=all.slice(offset),N=bars.length,room=Math.max(320,box.clientWidth-2),L=8,PAD=62,W=range?Math.max(room,N*7+L+PAD):room,narrow=W<520,H=narrow?420:480,R=W-PAD,T=12,B=H-112,VT=H-94,V=H-28,step=(R-L)/(N||1);
  const x=i=>L+(i-offset+.5)*step,ma=(i,n)=>i+1<n?null:all.slice(i-n+1,i+1).reduce((a,b)=>a+b.close,0)/n,overlays=$('#psOverlay').checked;
  const included=bars.flatMap(b=>[b.high,b.low]),ns=[50,150,200].filter(n=>$('#psMA'+n).checked);
  if(overlays)included.push(s.pivot,s.stop);
- const low=Math.min(...included),high=Math.max(...included),pad=(high-low||high*.05)*.13,y=v=>T+(high+pad-v)/(high-low+2*pad)*(B-T);
+ const low=Math.min(...included),high=Math.max(...included),pad=(high-low||high*.05)*.09,y=v=>T+(high+pad-v)/(high-low+2*pad)*(B-T);
  const volAvg=i=>{const p=all.slice(Math.max(0,i-49),i+1);return p.reduce((a,b)=>a+b.volume,0)/p.length;},vmax=Math.max(...bars.map(b=>b.volume),1),vy=v=>V-v/vmax*(V-VT);
  const blue='#3f74b5',gold='#a8741a',rose='#a34f72',dried=s.conditions.some(c=>c.label==='右側量縮'&&c.passed),green=dried?'#2b8067':gold;
  let svg=`<title>${esc(s.name+' '+s.label+' K線與型態註解')}</title><desc>${esc(s.steps.map(t=>t.title).join('；'))}</desc><defs><clipPath id="psPlot"><rect x="${L}" y="0" width="${R-L}" height="${H}"/></clipPath></defs>`;
- for(let j=0;j<5;j++){const p=low+(high-low)*j/4;svg+=`<path d="M${L},${y(p)}H${R}" stroke="currentColor" opacity=".1"/><text x="${R+5}" y="${y(p)+4}" opacity=".65">${fmt(p,p<100?2:0)}</text>`;}
+ const py=y(s.pivot),fy=Math.max(y(s.stop),py+21);
+ for(let j=0;j<5;j++){const p=low+(high-low)*j/4,near=overlays&&[py,fy].some(v=>Math.abs(v-y(p))<17);svg+=`<path d="M${L},${y(p)}H${R}" stroke="currentColor" opacity=".1"/>${near?'':`<text x="${R+5}" y="${y(p)+4}" opacity=".65">${fmt(p,p<100?2:0)}</text>`}`;}
  const inside=m=>m.b>=offset;
- if(overlays){svg+='<g clip-path="url(#psPlot)">';for(const m of s.marks.filter(inside))if(m.type==='box')svg+=`<rect x="${x(m.a)-step/2}" y="${y(m.high)}" width="${(m.b-m.a+1)*step}" height="${Math.max(2,y(m.low)-y(m.high))}" fill="${blue}" fill-opacity=".13" stroke="${blue}" stroke-dasharray="5 3"/>`;
-  svg+=`<rect x="${x(s.dry_start)-step/2}" y="${VT-4}" width="${(s.end-s.dry_start+1)*step}" height="${V-VT+4}" fill="${green}" fill-opacity=".16"/></g>`;}
+ // 點選編號時，只留那一個標示，其餘淡化。
+ const shade=k=>focusMark===null||focusMark===k?1:.15;
+ if(overlays){svg+='<g clip-path="url(#psPlot)">';for(const m of s.marks.filter(inside))if(m.type==='box')svg+=`<rect opacity="${shade(m.n)}" x="${x(m.a)-step/2}" y="${y(m.high)}" width="${(m.b-m.a+1)*step}" height="${Math.max(2,y(m.low)-y(m.high))}" fill="${blue}" fill-opacity=".1" stroke="${blue}" stroke-opacity=".6" stroke-dasharray="4 3"/>`;
+  svg+=`<rect opacity="${shade('量')}" x="${x(s.dry_start)-step/2}" y="${VT-4}" width="${(s.end-s.dry_start+1)*step}" height="${V-VT+4}" fill="${green}" fill-opacity=".18"/></g>`;}
  for(let k=0;k<N;k++){const b=bars[k],xx=x(offset+k),color=b.close>=b.open?'#c44459':'#22876d',w=Math.max(1,step*.62);svg+=`<path d="M${xx},${y(b.high)}V${y(b.low)}" stroke="${color}"/><rect x="${xx-w/2}" y="${y(Math.max(b.open,b.close))}" width="${w}" height="${Math.max(1,Math.abs(y(b.open)-y(b.close)))}" fill="${color}"/><rect x="${xx-w/2}" y="${vy(b.volume)}" width="${w}" height="${V-vy(b.volume)}" fill="${color}" opacity=".7"/>`;}
  svg+=`<polyline points="${bars.map((b,k)=>`${x(offset+k)},${vy(volAvg(offset+k))}`).join(' ')}" fill="none" stroke="#7d8898" stroke-width="1.3"/>`;
  svg+='<g clip-path="url(#psPlot)">';
  for(const n of ns){const color={50:'#d1a03d',150:'#a675ac',200:'#579aab'}[n];svg+=`<polyline points="${bars.map((b,k)=>{const v=ma(offset+k,n);return v===null||v<low-pad||v>high+pad?'':`${x(offset+k)},${y(v)}`;}).filter(Boolean).join(' ')}" fill="none" stroke="${color}" stroke-width="1.4"/>`;}
  svg+='</g>';
- const used=[],size=narrow?11.5:12.5;
- const width=t=>[...t].reduce((a,c)=>a+(c.charCodeAt(0)>255?size:size*.6),0)+12;
- // 標籤放在離目標最近、又最少蓋到K棒的位置，離遠了就畫引線。
- const sticks=bars.map((b,k)=>[x(offset+k)-step/2,y(b.high),x(offset+k)+step/2,y(b.low)]);
+ const sticks=bars.map((b,k)=>[x(offset+k)-step/2,y(b.high),x(offset+k)+step/2,y(b.low)]),used=[],D=16;
  const hit=(p,q)=>Math.max(0,Math.min(p[2],q[2])-Math.max(p[0],q[0]))*Math.max(0,Math.min(p[3],q[3])-Math.max(p[1],q[1]));
- function label(text,cx,cy,color,up){const w=width(text),h=size+9;let best=null;
-  for(let top=2;top+h<=B+7;top+=7)for(let left=L;left<=R-w;left+=9){const q=[left,top,left+w,top+h];
-   if(used.some(u=>hit([q[0]-3,q[1]-3,q[2]+3,q[3]+3],u)))continue;
-   const mx=Math.min(q[2],Math.max(q[0],cx)),my=Math.min(q[3],Math.max(q[1],cy)),gap=Math.hypot(mx-cx,my-cy);
-   const cost=gap+Math.abs(left+w/2-cx)*.25+sticks.reduce((t,k)=>t+hit(q,k),0)*.35+(gap<6?30:0)+((up?q[1]>cy:q[3]<cy)?25:0);
-   if(!best||cost<best.cost)best={q,mx,my,gap,cost};}
-  if(!best)return '';const q=best.q;used.push(q);
-  return `<g class="ps-chart-key">${best.gap>14?`<path d="M${cx},${cy}L${best.mx},${best.my}" stroke="${color}" stroke-dasharray="2 3"/>`:''}<rect x="${q[0]}" y="${q[1]}" width="${w}" height="${h}" rx="5" fill="var(--ps-card)" fill-opacity=".94" stroke="${color}"/><text x="${q[0]+w/2}" y="${q[1]+h-6.5}" text-anchor="middle" style="fill:${color};font-size:${size}px!important">${esc(text)}</text></g>`;}
- if(overlays){let labels='';const from=Math.max(L,x(Math.max(offset,s.pivot_at)));
-  svg+=`<path d="M${from},${y(s.pivot)}H${R}" stroke="${gold}" stroke-width="1.6" stroke-dasharray="7 4"/><path d="M${from},${y(s.stop)}H${R}" stroke="${rose}" stroke-width="1.2" stroke-dasharray="3 4"/>`;
+ // 只放小圓點，找離目標最近、不碰K棒的空位。
+ function dot(mark,cx,cy,color,up){let best=null;
+  for(let dy=-60;dy<=60;dy+=4)for(let dx=-44;dx<=44;dx+=4){const q=[cx+dx-D/2,cy+dy-D/2,cx+dx+D/2,cy+dy+D/2];
+   if(q[0]<L||q[2]>R||q[1]<1||q[3]>VT-5||used.some(u=>hit([q[0]-2,q[1]-2,q[2]+2,q[3]+2],u)))continue;
+   const far=Math.hypot(dx,dy),cost=far+(far<D/2+4?40:0)+((up?dy>0:dy<0)?14:0)+sticks.reduce((t,k)=>t+hit([q[0]-1,q[1]-1,q[2]+1,q[3]+1],k),0)*2;
+   if(!best||cost<best.cost)best={x:cx+dx,y:cy+dy,q,far,cost};}
+  if(!best)return '';used.push(best.q);
+  return `<g class="ps-dot" data-ps-mark="${mark}" opacity="${shade(mark)}">${best.far>20?`<path d="M${cx},${cy}L${best.x},${best.y}" stroke="${color}" stroke-dasharray="2 3"/>`:''}<circle cx="${best.x}" cy="${best.y}" r="${D/2}" fill="${color}"/><text x="${best.x}" y="${best.y+4}" text-anchor="middle" style="fill:#fff;font-size:11px!important">${mark}</text><circle cx="${best.x}" cy="${best.y}" r="18" fill="transparent"/></g>`;}
+ let dots='';const chips=[];
+ if(overlays){const from=Math.max(L,x(Math.max(offset,s.pivot_at)));
+  svg+=`<path d="M${from},${py}H${R}" stroke="${gold}" stroke-width="1.3" stroke-dasharray="6 4"/><path d="M${from},${y(s.stop)}H${R}" stroke="${rose}" stroke-dasharray="2 4"/><g clip-path="url(#psPlot)">`;
+  for(const m of s.marks.filter(inside)){const o=`opacity="${shade(m.n)*.8}" stroke="${blue}" stroke-width="1.6" fill="none"`;
+   chips.push([m.n,m.text.replace(/^收縮\d/,'收縮'),blue]);
+   if(m.type==='leg'){svg+=`<path d="M${x(m.a)},${y(m.ap)}L${x(m.b)},${y(m.bp)}" ${o}/>`;dots+=dot(m.n,x(m.b),y(m.bp),blue,!!m.up);}
+   else if(m.type==='arc'){const xa=x(m.a),xm=x(m.m),xb=x(m.b),ya=y(m.ap),ym=y(m.mp),yb=y(m.bp);svg+=`<path d="M${xa},${ya}C${xa+(xm-xa)*.25},${ym} ${xa+(xm-xa)*.6},${ym} ${xm},${ym}C${xm+(xb-xm)*.4},${ym} ${xm+(xb-xm)*.75},${ym} ${xb},${yb}" ${o}/>`;dots+=dot(m.n,xm,ym,blue,false);}
+   else dots+=dot(m.n,x((Math.max(offset,m.a)+m.b)/2),y(m.low),blue,false);}
+  svg+='</g>';
   const at=s.breakout_date?all.findIndex(b=>b.time===s.breakout_date):-1;
-  if(at>=offset){const b=all[at],up=y(b.low)+5;svg+=`<path d="M${x(at)},${up}l-6,10h12z" fill="${gold}"/><circle cx="${x(at)}" cy="${vy(b.volume)}" r="3.5" fill="${gold}"/>`;labels+=label(`突 ${s.breakout_volume_confirmed?'帶量突破':'突破但量不足'} ${fmt(s.breakout_ratio,1)}倍`,x(at),up+8,gold,false);}
-  svg+='<g clip-path="url(#psPlot)">';
-  for(const m of s.marks.filter(inside)){const tag=badge(m.n)+' '+m.text;
-   if(m.type==='leg'){svg+=`<path d="M${x(m.a)},${y(m.ap)}L${x(m.b)},${y(m.bp)}" stroke="${blue}" stroke-width="2.2"/><circle cx="${x(m.a)}" cy="${y(m.ap)}" r="3.2" fill="${blue}"/><circle cx="${x(m.b)}" cy="${y(m.bp)}" r="3.2" fill="${blue}"/>`;labels+=label(tag,x(m.b),y(m.bp),blue,!!m.up);}
-   else if(m.type==='arc'){const xa=x(m.a),xm=x(m.m),xb=x(m.b),ya=y(m.ap),ym=y(m.mp),yb=y(m.bp);svg+=`<path d="M${xa},${ya}C${xa+(xm-xa)*.25},${ym} ${xa+(xm-xa)*.6},${ym} ${xm},${ym}C${xm+(xb-xm)*.4},${ym} ${xm+(xb-xm)*.75},${ym} ${xb},${yb}" fill="none" stroke="${blue}" stroke-width="2.4"/>`;labels+=label(tag,xm,ym,blue,false);}
-   else labels+=label(tag,x((Math.max(offset,m.a)+m.b)/2),y(m.low),blue,false);}
-  svg+='</g>'+labels;
-  const py=y(s.pivot),fy=Math.max(y(s.stop),py+21),tag=(t,v,yy,c)=>`<g class="ps-chart-key"><rect x="${R+2}" y="${yy-10}" width="${PAD-3}" height="20" rx="4" fill="${c}"/><text x="${R+2+(PAD-3)/2}" y="${yy+4}" text-anchor="middle" style="fill:#fff">${t} ${fmt(v,v<100?2:v<1000?1:0)}</text></g>`;
+  if(s.dry_ratio!=null)chips.push(['量',`${dried?'量縮到':'未量縮'} ${Math.round(s.dry_ratio*100)}%`,green]);
+  if(at>=0)chips.push(['突',`${s.breakout_volume_confirmed?'帶量突破':'突破量不足'} ${fmt(s.breakout_ratio,1)}倍`,gold]);
+  if(at>=offset){svg+=`<circle opacity="${shade('突')}" cx="${x(at)}" cy="${vy(all[at].volume)}" r="3" fill="${gold}"/>`;dots+=dot('突',x(at),y(all[at].low),gold,false);}
+  const tag=(t,v,yy,c)=>`<g class="ps-chart-key"><rect x="${R+2}" y="${yy-10}" width="${PAD-3}" height="20" rx="4" fill="${c}"/><text x="${R+2+(PAD-3)/2}" y="${yy+4}" text-anchor="middle" style="fill:#fff">${t} ${fmt(v,v<100?2:v<1000?1:0)}</text></g>`;
   svg+=tag('買',s.pivot,py,gold)+tag('失',s.stop,fy,rose);
-  if(s.dry_ratio!=null){const t=`量 ${dried?'量縮':'未量縮'}，50日均量的${Math.round(s.dry_ratio*100)}%`,w=width(t),px=Math.min(R-w,Math.max(L,x((s.dry_start+s.end)/2)-w/2));svg+=`<g class="ps-chart-key"><rect x="${px}" y="${VT-24}" width="${w}" height="19" rx="5" fill="var(--ps-card)" stroke="${green}"/><text x="${px+w/2}" y="${VT-10.5}" text-anchor="middle" style="fill:${green}">${t}</text></g>`;}
  }
+ $('#psMarks').innerHTML=chips.map(([k,t,c])=>`<button type="button" data-ps-mark="${k}" aria-pressed="${focusMark===k}"><i style="background:${c}">${k}</i>${esc(t)}</button>`).join('');
+ const told=focusMark===null?[]:s.steps.filter(t=>t.mark===focusMark);
+ $('#psMarkNote').textContent=told.length?told.map(t=>t.title+'：'+t.body).join('；'):overlays?'點編號看說明，點K棒看當日量價。':'點K棒看當日量價。';
  svg+=`<text x="${R+5}" y="${VT+10}" opacity=".65">成交量</text><text x="${R+5}" y="${VT+24}" opacity=".65">灰:50均</text>`;
  const ticks=narrow&&!range?3:Math.max(3,Math.floor(W/170));
  for(let k=0;k<ticks;k++){const i=offset+Math.round((N-1)*k/(ticks-1));svg+=`<text x="${x(i)}" y="${H-9}" text-anchor="${k===0?'start':k===ticks-1?'end':'middle'}" opacity=".75">${all[i].time.slice(2)}</text>`;}
  for(let k=0;k<N;k++)svg+=`<rect data-bar="${offset+k}" x="${x(offset+k)-step/2}" y="${T}" width="${step}" height="${V-T}" fill="transparent"/>`;
- const node=$('#psChart');node.setAttribute('viewBox',`0 0 ${W} ${H}`);node.setAttribute('width',W);node.setAttribute('height',H);node.innerHTML=svg;readout(activeBar);box.scrollLeft=W;
+ svg+=dots;
+ const node=$('#psChart');node.setAttribute('viewBox',`0 0 ${W} ${H}`);node.setAttribute('width',W);node.setAttribute('height',H);node.innerHTML=svg;readout(activeBar);if(lastRange!==range+s.id){box.scrollLeft=W;lastRange=range+s.id;}
 }
-function readout(i){if(!chartDoc)return;activeBar=Math.min(chartDoc.bars.length-1,Math.max(0,i));const b=chartDoc.bars[activeBar];$('#psReadout').textContent=`${b.time}　開 ${fmt(b.open)}　高 ${fmt(b.high)}　低 ${fmt(b.low)}　收 ${fmt(b.close)}　量 ${fmt(b.volume,0)} 股`;}
-root.addEventListener('click',e=>{const kind=e.target.closest('[data-ps-kind]');if(kind){selected=model.items.find(i=>i.id===kind.dataset.psKind);renderDetail();return;}const tab=e.target.closest('[data-ps-bucket]');if(tab){bucket=tab.dataset.psBucket;$('#psDetail').hidden=true;renderList();return;}const card=e.target.closest('[data-ps-id]');if(card){select(card.dataset.psId);return;}if(e.target.closest('#psReload')){load();return;}if(e.target.closest('#psClose')){$('#psDetail').hidden=true;const back=siblings(selected).map(i=>root.querySelector(`[data-ps-id="${i.id}"]`)).find(Boolean);back?.scrollIntoView({block:'center'});back?.focus({preventScroll:true});return;}const candle=e.target.closest('[data-bar]');if(candle)readout(Number(candle.dataset.bar));});
+let lastRange='';
+function readout(i){if(!chartDoc)return;activeBar=Math.min(chartDoc.bars.length-1,Math.max(0,i));const b=chartDoc.bars[activeBar];$('#psReadout').textContent=`${b.time.slice(5).replace('-','/')} 開${fmt(b.open)} 高${fmt(b.high)} 低${fmt(b.low)} 收${fmt(b.close)} ${fmt(b.volume/1000,0)}張`;}
+root.addEventListener('click',e=>{const mk=e.target.closest('[data-ps-mark]');if(mk){const v=mk.dataset.psMark,k=/^\d$/.test(v)?Number(v):v;focusMark=focusMark===k?null:k;const keep=mk.tagName==='BUTTON';drawChart();if(keep)root.querySelector(`#psMarks [data-ps-mark="${v}"]`)?.focus({preventScroll:true});return;}const kind=e.target.closest('[data-ps-kind]');if(kind){selected=model.items.find(i=>i.id===kind.dataset.psKind);renderDetail();return;}const tab=e.target.closest('[data-ps-bucket]');if(tab){bucket=tab.dataset.psBucket;$('#psDetail').hidden=true;renderList();return;}const card=e.target.closest('[data-ps-id]');if(card){select(card.dataset.psId);return;}if(e.target.closest('#psReload')){load();return;}if(e.target.closest('#psClose')){$('#psDetail').hidden=true;const back=siblings(selected).map(i=>root.querySelector(`[data-ps-id="${i.id}"]`)).find(Boolean);back?.scrollIntoView({block:'center'});back?.focus({preventScroll:true});return;}const candle=e.target.closest('[data-bar]');if(candle)readout(Number(candle.dataset.bar));});
 root.addEventListener('change',e=>{if(['psPattern','psMarket','psState'].includes(e.target.id))renderList();if(['psOverlay','psMA50','psMA150','psMA200','psRange'].includes(e.target.id)){range=Number($('#psRange').value);drawChart();}});
 $('#psSearch').addEventListener('input',renderList);
 root.addEventListener('keydown',e=>{if(e.target.closest('.ps-chart-scroll')&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();readout(activeBar+(e.key==='ArrowRight'?1:-1));}});
