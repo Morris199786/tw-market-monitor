@@ -271,6 +271,49 @@
   }
 
 
+  // 上方下拉選單跟首頁卡片用同一個順序，總覽固定在最前面。
+  function syncMobileNav(
+    order
+  ) {
+    [
+      ["mobileNav", item => item.value],
+      ["mobilePageNavMenu", item => item.dataset.mobilePage]
+    ].forEach(
+      ([boxId, getId]) => {
+        const box =
+          document.getElementById(boxId);
+
+        if (!box) {
+          return;
+        }
+
+        const items =
+          [...box.children];
+
+        const rank = item => {
+          const id = getId(item);
+          if (id === "home") return -1;
+          const at = order.indexOf(id);
+          return at < 0 ? order.length : at;
+        };
+
+        const sorted =
+          [...items].sort(
+            (a, b) => rank(a) - rank(b)
+          );
+
+        if (
+          sorted.some((item, i) => item !== items[i])
+        ) {
+          const value = box.value;
+          box.append(...sorted);
+          if (boxId === "mobileNav") box.value = value;
+        }
+      }
+    );
+  }
+
+
   function applyOrder(
     order
   ) {
@@ -314,6 +357,7 @@
       );
 
     updateCardNumbers();
+    syncMobileNav(normalized);
   }
 
 

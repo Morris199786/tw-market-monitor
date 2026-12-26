@@ -80,6 +80,10 @@
 
     const items = Array.from(menu.querySelectorAll('[data-mobile-page]'));
     if (!items.length) return;
+    // Custom sorting moves the buttons, so arrow keys must follow their current order.
+    function refreshOrder() {
+      items.splice(0, items.length, ...menu.querySelectorAll('[data-mobile-page]'));
+    }
     function focusItem(index) {
       const item = items[(index + items.length) % items.length];
       for (const button of items) button.tabIndex = button === item ? 0 : -1;
@@ -98,6 +102,7 @@
 
     toggle.addEventListener('click', event => {
       if (!nav.classList.contains('open')) return;
+      refreshOrder();
       const current = Math.max(0, items.findIndex(item => item.classList.contains('active')));
       items.forEach((item, index) => { item.tabIndex = index === current ? 0 : -1; });
       if (event.detail === 0) focusItem(current);
@@ -105,6 +110,7 @@
     nav.addEventListener('keydown', event => {
       if (event.altKey || event.metaKey || event.ctrlKey) return;
       const target = event.target;
+      refreshOrder();
       const current = items.indexOf(target);
       const key = event.key;
       if (key === 'Escape' && nav.classList.contains('open')) {
