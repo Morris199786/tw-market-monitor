@@ -24,7 +24,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install requests
+      - run: pip install -r requirements.txt
       - run: python -m unittest discover -s tests -p test_minervini_patterns.py
       - name: Refresh all-market histories and identify patterns
         env:
@@ -47,6 +47,9 @@ jobs:
           git add data/pattern*.json data/pattern_history data/pattern_charts data/pattern_snapshots
           if git diff --cached --quiet; then exit 0; fi
           git commit -m 'data: independent all-market pattern screen'
+          # 抓資料時會順便更新共用的收盤檔；那些檔案由其他排程負責，不清掉會讓 rebase 失敗。
+          git reset -q --hard HEAD
+          git clean -fdq data
           for attempt in 1 2 3; do
             git pull --rebase origin main
             if git push origin HEAD:main; then exit 0; fi

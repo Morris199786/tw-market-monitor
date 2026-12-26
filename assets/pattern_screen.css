@@ -23,3 +23,14 @@
 #patterns .ps-buckets button{flex:1;min-height:46px;border:0;border-radius:10px;background:transparent;color:var(--ps-ink);font:inherit;font-weight:700;font-size:15px;padding:8px}
 #patterns .ps-buckets button[aria-pressed="true"]{background:#243b53;color:white}
 #patterns .ps-watch-note{font-size:12px;line-height:1.8;color:var(--muted,#758297);padding:9px;border-radius:8px;background:var(--ps-soft)}
+
+/* 圖下說明：編號與圖上註解一致 */
+#patterns .ps-rule-list{margin:6px 0 10px;padding-left:20px}#patterns .ps-rule-list li{margin:4px 0}
+#patterns .ps-why{font-size:17px;margin:20px 0 10px}
+#patterns .ps-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px}
+#patterns .ps-steps li{display:flex;gap:10px;padding:12px;border:1px solid var(--ps-line);border-radius:12px;background:var(--ps-soft);min-width:0}
+#patterns .ps-steps strong{font-size:15px;line-height:1.5}#patterns .ps-steps p{margin:3px 0;font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+#patterns .ps-steps small{display:block;font-size:12px;line-height:1.6;color:var(--muted,#758297)}
+#patterns .ps-step-mark{flex:0 0 28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#3f74b5;color:#fff;font-size:14px;font-weight:700}
+#patterns .ps-step-wait .ps-step-mark{background:#a8741a}
+#patterns .ps-detail .ps-rules ul{margin:8px 0;padding-left:18px}
