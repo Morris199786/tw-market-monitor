@@ -29,7 +29,7 @@ RULES = {
         'rs_proxy': '252日報酬在當日具足夠有效歷史的上市櫃個股中之百分位；非IBD原版評等',
     },
 }
-LABELS = {'vcp': 'VCP', 'cup': '杯狀帶柄', 'cheat': '3C（騙局）', 'flat': '平坦底部',
+LABELS = {'vcp': 'VCP', 'cup': '杯狀帶柄', 'cheat': '3C（提早買點）', 'flat': '平坦底部',
           'power': '強勢表現', 'ipo': '初選底部'}
 
 
@@ -391,20 +391,20 @@ def analyze(bars, rs, include_observations=False, new_listing=False):
             steps+=[dict(passed=True,**x) for x in s['steps']]
             steps.append(dict(title='成交量萎縮' if is_dry else '成交量尚未明顯萎縮',body='量能資料不足' if dry is None else f'右側均量為50日均量的 {dry*100:.0f}%，最低一天 {lowest*100:.0f}%',
                               book='最後收縮的均量低於50日均量，且有一兩天極度萎縮',page='269',passed=is_dry,mark='量'))
-            gap='正好在樞紐' if abs(distance)<.005 else f'目前{"高於" if distance>0 else "低於"}樞紐 {abs(distance):.1f}%'
+            gap='正好在買點' if abs(distance)<.005 else f'目前{"高於" if distance>0 else "低於"}買點 {abs(distance):.1f}%'
             far=breakout is not None and distance>5
-            steps.append(dict(title=f'樞紐價 {num(s["pivot"])}',body=gap,book='阻力最小的位置，等價格穿越後才行動',page='267–270',passed=True,mark='樞'))
+            steps.append(dict(title=f'買點 {num(s["pivot"])}',body=gap,book='書中稱樞紐點，是阻力最小的位置，等價格穿越後才行動',page='267–270',passed=True,mark='買'))
             if far:gap+='，已經漲離買點，此時進場屬於追價'
             steps[-1]['body']=gap
             if breakout is None:
-                steps.append(dict(title='尚未突破',body='等收盤站上樞紐並放量',book='務必等待實際突破，不提早進場',page='270',passed=False,mark='突'))
+                steps.append(dict(title='尚未突破',body='等收盤站上買點並放量',book='務必等待實際突破，不提早進場',page='270',passed=False,mark='突'))
             else:
-                steps.append(dict(title=f'{bars[breakout]["time"]} 收盤突破',body=f'當日量為前50日均量的 {ratio:.1f} 倍' if ratio else '缺量能資料',book='要帶著大量向上穿越樞紐',page='246、270',passed=confirmed,mark='突'))
+                steps.append(dict(title=f'{bars[breakout]["time"]} 收盤突破',body=f'當日量為前50日均量的 {ratio:.1f} 倍' if ratio else '缺量能資料',book='要帶著大量向上穿越樞紐（買點）',page='246、270',passed=confirmed,mark='突'))
             s.update(extended=far,dry_start=min(s['last_from']+1,end-5),status=status,trend=checks,rs=rs,distance_pct=round(distance,2),dry_ratio=round(dry,3) if dry is not None else None,
                 dry_lowest_ratio=round(lowest,3) if lowest is not None else None,
                 volume_ratio=round(bars[-1]['volume']/mean(b['volume'] for b in bars[-51:-1]),3) if mean(b['volume'] for b in bars[-51:-1]) else None,
                 breakout_date=bars[breakout]['time'] if breakout is not None else None,
-                breakout_ratio=round(ratio,2) if ratio else None,
+                breakout_ratio=round(ratio,1) if ratio else None,
                 breakout_volume_confirmed=confirmed,steps=steps,
                 conditions=[dict(label='新上市股趨勢條件' if new_listing else '趨勢樣板（含台股RS代理）8/8',passed=True),
                     dict(label='型態形狀符合',passed=True),
