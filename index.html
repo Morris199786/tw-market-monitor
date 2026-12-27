@@ -231,6 +231,8 @@ html[data-theme="dark"] #marketMonitor .mm-logic-content{background:#22272e!impo
 <link rel="stylesheet" href="./assets/monitor_views.css?v=20261215-views-1">
 <link rel="stylesheet" href="./assets/earnings_view.css?v=20261225-self-1">
 <link rel="stylesheet" href="./assets/etf_view.css?v=20261225-views-3">
+<link rel="stylesheet" href="./assets/holder_alerts.css?v=20261228a">
+<link rel="stylesheet" href="./assets/holder_badges.css?v=20261228a">
 </head>
 <body>
 <header><div class="head">
@@ -265,7 +267,7 @@ html[data-theme="dark"] #marketMonitor .mm-logic-content{background:#22272e!impo
 </div></header>
 <main>
 <section id="home" class="page active"><div class="hero"><div><div class="kicker">MARKET DASHBOARD</div><h1>台股市場監測</h1><p>法人籌碼、量價、大戶、AI 選股、自結與月營收監測</p></div><div class="badges"><span class="badge live">GitHub 自動更新</span></div></div><div id="featureRail" class="feature-rail"></div><div id="homeCards" class="grid four"></div><div class="section"><h2>目前強勢族群</h2><span>市值加權</span></div><div id="topSectors" class="grid three"></div></section>
-<section id="heat" class="page"><div class="hero"><div><h1>市場熱力圖</h1><p hidden>自訂產業鏈族群</p></div><div class="badges"><span id="heatTime" class="badge" title="交易日盤中每2分鐘更新"></span><details class="heat-info"><summary aria-label="熱力圖說明">ⓘ</summary><div>盤中每2分鐘更新。紅漲綠跌，金色為各族群近5日漲幅前2強。市值加權依實際市值占比；權重上限依族群家數限制單股權重。強勢股於收盤前10分鐘提供暫定排名，盤後更新正式排名。</div></details></div></div><div id="heatGrid" class="heatgrid"></div><div id="heatMomentum" hidden></div></section>
+<section id="heat" class="page"><div class="hero"><div><h1>市場熱力圖</h1><p hidden>自訂產業鏈族群</p></div><div class="badges"><span id="heatTime" class="badge" title="交易日盤中每2分鐘更新"></span><details class="heat-info"><summary aria-label="熱力圖說明">ⓘ</summary><div>盤中每2分鐘更新。紅漲綠跌，金色為各族群近5日漲幅前2強。紫色「雙重警示」表示同時符合兩項大戶減持條件，點標記可看原因與歷史表現。市值加權依實際市值占比；權重上限依族群家數限制單股權重。強勢股於收盤前10分鐘提供暫定排名，盤後更新正式排名。</div></details></div></div><div id="heatGrid" class="heatgrid"></div><div id="heatMomentum" hidden></div></section>
 <section id="reports" class="page"><div class="hero"><div><div class="kicker">BROKER RESEARCH</div><h1>產業資料庫</h1><p>券商報告、法說／訪談、業務報告與美股研究</p></div></div><div class="report-mode-tabs" role="tablist" aria-label="券商報告分類"><button id="reportModeReports" class="report-mode-tab active" type="button" data-report-mode="reports">資料庫</button><button id="reportModeRatings" class="report-mode-tab" type="button" data-report-mode="ratings">台股評等</button><button id="reportModeVisual" class="report-mode-tab" type="button" data-report-mode="visual">視覺化</button></div><div id="reportList" class="card"></div><div id="twRatingsPanel" class="tw-ratings-panel" hidden><div id="twRatingsStatus" class="status"></div><div id="twRatingsList"></div></div><div id="brokerResearch" class="broker-research-embedded" hidden>
   <div style="padding:0;margin-bottom:8px">
     <div id="brokerResearchLoadStatus" class="muted" style="display:none" hidden></div>
@@ -301,7 +303,7 @@ html[data-theme="dark"] #marketMonitor .mm-logic-content{background:#22272e!impo
 <section id="marginLending" class="page"><div class="hero"><div><div class="kicker">MARGIN / SECURITIES LENDING</div><h1>融資／借券賣出異動</h1><p>融資與借券賣出｜先抓單日突然暴增，再找近期持續累積｜科技股上市、上櫃各 TOP30</p></div><div class="badges"><span class="badge">盤後更新</span><span id="mlDate" class="badge"></span></div></div><div class="toolbar"><div class="tabs"><button class="tab active" data-ml-kind="margin">融資增加</button><button class="tab" data-ml-kind="borrow">借券賣出增加</button></div><div class="tabs"><button class="tab active" data-ml-market="twse">上市</button><button class="tab" data-ml-market="tpex">上櫃</button></div></div><div id="mlStatus" class="status"></div><div id="mlLogic"></div><div id="mlCards" class="grid three"></div></section>
 <section id="patterns" class="page"><div id="patternScreenRoot"></div></section>
 <section id="ai" class="page"><div class="hero ap-hero"><div><div class="kicker">MARGIN STRATEGY</div><h1>融資模擬投資組合</h1><p>強勢股選股、動態融資及 00992A 現金反彈單。</p></div></div><div id="aiPortfolioRoot"></div></section>
-<section id="holders" class="page"><div class="hero"><div><div class="kicker">LARGE HOLDERS</div><h1>本週大戶籌碼集中</h1><p>400張以上與千張以上持股比例增加幅度</p></div><span id="holderDate" class="badge">週六 17:00</span></div><div class="toolbar"><div class="tabs"><button class="tab active" data-hm="twse">上市</button><button class="tab" data-hm="tpex">上櫃</button></div><div class="tabs"><button class="tab active" data-hk="400">400張大戶增加</button><button class="tab" data-hk="1000">千張大戶增加</button></div></div><div id="holderStatus" class="status"></div><div class="card tablewrap"><table><thead><tr><th>排行／股票</th><th>大戶增加</th><th>本週漲跌幅</th><th>大戶比率</th></tr></thead><tbody id="holderRows"></tbody></table></div></section>
+<section id="holders" class="page"><div class="hero"><div><div class="kicker">LARGE HOLDERS</div><h1>本週大戶籌碼集中</h1><p>400張以上與千張以上持股比例增加幅度</p></div><span id="holderDate" class="badge">週六 15:00</span></div><div class="toolbar"><div class="tabs"><button class="tab active" data-hm="twse">上市</button><button class="tab" data-hm="tpex">上櫃</button></div><div class="tabs"><button class="tab active" data-hk="400">400張大戶增加</button><button class="tab" data-hk="1000">千張大戶增加</button></div></div><div id="holderStatus" class="status"></div><div class="card tablewrap"><table><thead><tr><th>排行／股票</th><th>大戶增加</th><th>本週漲跌幅</th><th>大戶比率</th></tr></thead><tbody id="holderRows"></tbody></table></div></section>
 <section id="monthlyRevenue" class="page" hidden><div class="hero"><div><div class="kicker">MONTHLY REVENUE</div><h1>月營收公布</h1><p>自訂科技族群｜最新已公布月份｜營收、MoM、YoY</p></div><div class="badges"><span id="revenueMonthBadge" class="badge"></span></div></div><div id="revenueStatus" class="status"></div><div id="revenueSectorTabs" class="week-strip"></div><div id="revenueSections"></div></section>
 <section id="marketMonitor" class="page"><div class="hero"><div><div class="kicker">MARKET MONITOR</div><h1>大盤監控</h1><p>每日外資、融資、廣度與四級動態風險燈號</p></div></div>
 <section class="card" data-tw-risk aria-label="大盤綜合燈號" style="padding:12px 16px;margin-bottom:10px"><div class="mm-risk-heading"><span>大盤綜合燈號</span><strong>載入中</strong><small></small></div><div data-summary></div><details><summary>燈號判斷依據與退燈條件</summary><p data-factors></p></details></section>
@@ -746,5 +748,7 @@ function bind(){
 <script type="module" src="./assets/advanced_flows.js?v=20261225-flows-10"></script>
 <script defer src="./assets/flow_compact_ui.js?v=20261130-scheme-b-v3"></script>
 <script src="./assets/market_layout.js?v=20261226-nav-order-1"></script>
+<script src="./assets/holder_alerts.js?v=20261228a"></script>
+<script src="./assets/holder_badges.js?v=20261228a"></script>
 </body>
 </html>

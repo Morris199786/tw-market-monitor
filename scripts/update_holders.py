@@ -1,11 +1,12 @@
 from sources import *
 from tech_universe import tech_tickers
+from holder_alerts import publish, TIER_VERSION, MIN_TURNOVER
 import csv
 import io
 import re
 from datetime import datetime, timedelta
 
-MIN_AVG_TURNOVER_5D = 10_000_000
+MIN_AVG_TURNOVER_5D = MIN_TURNOVER
 TURNOVER_LOOKBACK_DAYS = 5
 ARCHIVE_LOOKBACK_DAYS = 35
 MAX_HOLDER_INCREASE_PPT = 25.0
@@ -30,33 +31,44 @@ def normalized_date(value):
 def normalize_rows(rows):
     out = []
     for r in rows:
+        r = {str(k).lstrip("\ufeff").strip(): v for k, v in r.items()}
         t = str(field(r, ['證券代號', 'stockCode', 'SecurityCode']) or '').strip()
         if not ordinary_ticker(t):
             continue
         date = normalized_date(field(r, ['資料日期', 'date', 'DataDate']))
         level = iv(field(r, ['持股分級', 'level', 'HoldingLevel']))
-        shares = iv(field(r, ['股數', 'shares', 'Shares']))
+        shares = iv(field(r, ['股數', 'shares', 'Shares']), default=-1)
         pct = n(field(r, ['占集保庫存數比例%', '佔集保庫存數比例%', '占集保庫存數比例 (%)', 'percentage', 'Percentage']))
-        if date and level:
+        if date and level and shares >= 0:
             out.append((date, t, level, shares, pct))
     return out
 
 
 def aggregate(rows):
+    # Use counts instead of the source's rounded percentage. Missing tiers
+    # must not create artificial zero ratios and false weekly sell signals.
+    levels = {}
+    for date, ticker, level, shares, _ in rows:
+        if level not in (12, 13, 14, 15, 17):
+            continue
+        values = levels.setdefault((date, ticker), {})
+        if level in values:
+            raise ValueError(f'Duplicate TDCC level {date}/{ticker}/{level}')
+        values[level] = shares
     by = {}
-    for date, t, level, shares, pct in rows:
-        d = by.setdefault(t, {'date': date, 'total': 0, '400': 0, '1000': 0})
-        if level == 17:
-            d['total'] = shares
-        if level in (13, 14, 15):
-            d['400'] += shares
-        if level == 15:
-            d['1000'] += shares
-    for t, d in by.items():
-        total = d['total']
-        d['400_ratio'] = d['400'] / total * 100 if total else 0
-        d['1000_ratio'] = d['1000'] / total * 100 if total else 0
+    for (date, ticker), v in levels.items():
+        if len(v) != 5 or min(v.values()) < 0 or not v[17]:
+            continue
+        large = sum(v[i] for i in (12, 13, 14, 15))
+        if large > v[17]:
+            continue
+        by[ticker] = {'date': date, 'total': v[17], '400': large, '1000': v[15],
+                      '400_ratio': large / v[17] * 100, '1000_ratio': v[15] / v[17] * 100}
     return by
+
+
+def snapshot(date, stocks):
+    return {'date': date, 'stocks': stocks, 'tier_version': TIER_VERSION}
 
 
 def fetch_archive_date(date):
@@ -92,7 +104,7 @@ def fetch_archive_before(date):
     for back in range(1, 36):
         snap = fetch_archive_date((dt - timedelta(days=back)).strftime('%Y%m%d'))
         if snap:
-            return {'date': snap['date'], 'stocks': snap['stocks']}
+            return snapshot(snap['date'], snap['stocks'])
     return None
 
 
@@ -184,10 +196,19 @@ def holder_history_snapshots(latest_date):
     cutoff = (base - timedelta(days=HISTORY_DAYS)).strftime('%Y%m%d')
     directory = ROOT / 'data/history/holders'
     snapshots = {}
+    saved_weeks = set()
     for p in sorted(directory.glob('*.json')):
         data = load_json(p, {})
         day = normalized_date(data.get('date') or p.stem)
-        if day and cutoff <= day <= latest_date and data.get('stocks'):
+        if day and day <= latest_date and data.get('stocks'):
+            dt = datetime.strptime(day, '%Y%m%d').date()
+            if data.get('tier_version') == TIER_VERSION:
+                saved_weeks.add(dt - timedelta(days=dt.weekday()))
+            if day < cutoff:
+                continue
+            if data.get('tier_version') != TIER_VERSION:
+                print('Skipping uncorrected 600-share-tier snapshot', day)
+                continue
             snapshots[day] = data
 
     # One observation per calendar week. Probe Thu/Fri/Sat for holiday weeks.
@@ -198,7 +219,7 @@ def holder_history_snapshots(latest_date):
         monday = cursor - timedelta(days=cursor.weekday())
         key = monday.strftime('%Y%m%d')
         cursor = monday - timedelta(days=1)
-        if key in checked_weeks:
+        if key in checked_weeks or monday in saved_weeks:
             continue
         checked_weeks.add(key)
         if any(monday <= datetime.strptime(day, '%Y%m%d').date() < monday + timedelta(days=7)
@@ -210,7 +231,7 @@ def holder_history_snapshots(latest_date):
                 continue
             snap = fetch_archive_date(day.strftime('%Y%m%d'))
             if snap:
-                value = {'date': snap['date'], 'stocks': snap['stocks']}
+                value = snapshot(snap['date'], snap['stocks'])
                 save_json(directory / f"{snap['date']}.json", value)
                 snapshots[snap['date']] = value
                 break
@@ -238,7 +259,11 @@ def make_holder_history(snapshots, tickers):
 
 
 def main():
-    official_rows = normalize_rows(fetch_tdcc_distribution())
+    try:
+        official_rows = normalize_rows(fetch_tdcc_distribution())
+    except Exception as exc:
+        print('TDCC unavailable. Trying the existing archive fallback:', exc)
+        official_rows = []
     official_date = max((x[0] for x in official_rows), default=None)
     archive = fetch_latest_archive()
     archive_date = archive.get('date') if archive else None
@@ -266,8 +291,18 @@ def main():
         print('Keeping newer existing holders.json:', existing_date, '> selected', date)
         return
 
-    save_json(ROOT / f'data/history/holders/{date}.json', {'date': date, 'stocks': latest})
+    master = load_json(ROOT / 'data/master.json', {}).get('stocks', {})
+    if not master or len(master.keys() & latest.keys()) < .90 * len(master):
+        raise RuntimeError('Insufficient TDCC coverage. Retaining the last complete publication.')
+    save_json(ROOT / f'data/history/holders/{date}.json', snapshot(date, latest))
+    rebuild(date, source, official_date, archive_date)
+
+
+def rebuild(date, source, official_date, archive_date):
     snapshots = holder_history_snapshots(date)
+    if not snapshots or snapshots[-1]['date'] != date:
+        raise ValueError('Missing current, corrected TDCC snapshot')
+    latest = snapshots[-1]['stocks']
     older = [x for x in snapshots if x['date'] < date]
     prev = older[-1] if older else None
     if not prev:
@@ -286,6 +321,7 @@ def main():
     price_start = (market_snapshot_on_or_before(prev.get('date'), market_hist) if prev else None)
     price_end = (market_snapshot_on_or_before(date, market_hist) if prev else None)
     out = {
+        'tier_version': TIER_VERSION,
         'date': date,
         'previous_date': prev.get('date') if prev else None,
         'price_change_start_date': price_start.get('date') if price_start else None,
@@ -352,6 +388,13 @@ def main():
     out['holder_history'] = make_holder_history(snapshots, ranked_tickers)
     out['holder_history_window_days'] = HISTORY_DAYS
     out['holder_history_dates'] = [x['date'] for x in snapshots]
+    # Both feeds are included in the same atomic Weekly holders git commit.
+    # Seed the two lead-in observations so the oldest chart week can be scored.
+    earlier = sorted(path for path in (ROOT / 'data/history/holders').glob('????????.json')
+                     if path.stem < snapshots[0]['date'])
+    lead_in = [load_json(path) for path in earlier[-2:]]
+    publish(lead_in + snapshots, market_hist, master, display_names,
+            load_json(ROOT / 'data/sectors.json'), make_holder_history)
     save_json(ROOT / 'data/holders.json', out)
     print('holders', date, 'source', source, 'previous', out['previous_date'],
           'weekly-price', out['price_change_start_date'], '->',

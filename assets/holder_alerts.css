@@ -1,0 +1,153 @@
+/* 大戶籌碼：保留增持排行榜的版面，所有選擇器均限定在此功能。 */
+#holders.ha-active > :is(.toolbar, .tablewrap, #holderStatus, .page-update-meta),
+#holders.ha-active .hero > :is(.badge, .badges),
+#holders.ha-active .hero p, #holderAlerts[hidden]{display:none!important}
+
+#holderModes, #holderAlerts, #holderSignalDialog{
+  --ha-text:#53657b;--ha-accent:#2359c4;--ha-rise:#c82b39;--ha-fall:#077651;
+  color:var(--ink);line-height:1.55;font-size:14px;font-variant-numeric:tabular-nums;
+}
+html[data-theme="dark"] :is(#holderModes,#holderAlerts,#holderSignalDialog){
+  --ha-text:#acb9c9;--ha-accent:#8fbbff;--ha-rise:#ff878c;--ha-fall:#5dd7a5;
+}
+:is(#holderModes,#holderAlerts,#holderSignalDialog) :is(button,input,select){
+  border-radius:9px;border:1px solid var(--line);font:inherit;color:inherit;background:var(--card);
+  min-height:38px;padding:7px 12px;cursor:pointer;
+}
+:is(#holderModes,#holderAlerts,#holderSignalDialog) :is(button,select,input):focus-visible{
+  outline:2px solid var(--ha-accent);outline-offset:1px;
+}
+:is(#holderModes,#holderAlerts,#holderSignalDialog) button:hover{border-color:var(--ha-accent)}
+#holderModes{
+  display:flex;align-items:center;gap:18px;margin:0 0 16px;border-bottom:1px solid var(--line);
+}
+#holderModes button{
+  background:transparent;color:var(--ha-text);font-weight:650;border:none;
+  border-radius:0;border-bottom:3px solid transparent;padding:8px 2px;white-space:nowrap;
+}
+#holderModes button[aria-pressed=true]{color:var(--ha-accent);border-bottom-color:currentColor}
+#holderModes [data-ha-help]{
+  border:1px solid var(--line);margin:0 0 5px auto;background:var(--card);
+  border-radius:20px;font-size:13px;min-height:32px;padding:4px 12px;
+}
+:is(#holderAlerts,#holderSignalDialog) .ha-between,
+#holderAlerts .ha-controls, #holderAlerts .ha-picker, #holderSignalDialog .ha-modal-head{
+  display:flex;align-items:center;flex-wrap:wrap;gap:8px;
+}
+:is(#holderAlerts,#holderSignalDialog) .ha-between{justify-content:space-between}
+#holderAlerts .ha-between{margin-bottom:12px}
+:is(#holderAlerts,#holderSignalDialog) :is(small,.ha-note),#holderAlerts .ha-picker{
+  font-size:13px;color:var(--ha-text);
+}
+#holderAlerts .ha-picker select{font-weight:650;color:var(--ink)}
+#holderAlerts .ha-box, #holderAlerts .ha-cards button{
+  border-radius:14px;box-shadow:var(--shadow);background:var(--card);border:1px solid var(--line);overflow:hidden;
+}
+#holderAlerts .ha-cards{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 17px;
+}
+#holderAlerts .ha-cards button{
+  display:grid;grid-template-columns:1fr auto;justify-items:start;align-items:center;
+  padding:12px 18px;text-align:left;
+}
+#holderAlerts .ha-cards button:is([aria-pressed=true],:hover){
+  border-color:var(--ha-accent);box-shadow:inset 0 0 0 1px var(--ha-accent);
+}
+#holderAlerts .ha-cards strong{font-size:25px}
+#holderAlerts .ha-cards small{grid-column:1/-1}
+:is(#holderAlerts,#holderSignalDialog) .ha-pill{
+  font-size:12px;font-weight:700;white-space:nowrap;padding:4px 9px;
+  display:inline-block;background:var(--ha-tint);border-radius:7px;color:var(--ha-fg);
+}
+.ha-both{--ha-tint:#f1e8ff;--ha-fg:#6726b2}
+.ha-turn{--ha-tint:#ffefd8;--ha-fg:#914400}
+.ha-whale{--ha-tint:#e5efff;--ha-fg:#1855a5}
+.ha-rebound{--ha-tint:#dcf5ed;--ha-fg:#076e55}
+html[data-theme="dark"] .ha-both{--ha-tint:#3f2b59;--ha-fg:#e3c4ff}
+html[data-theme="dark"] .ha-turn{--ha-tint:#4c321d;--ha-fg:#ffd399}
+html[data-theme="dark"] .ha-whale{--ha-tint:#203a5a;--ha-fg:#b5d7ff}
+html[data-theme="dark"] .ha-rebound{--ha-tint:#113f35;--ha-fg:#91f2ca}
+#holderAlerts .ha-intro{padding:14px 18px;margin:12px 0 17px}
+#holderAlerts .ha-intro .ha-pill{margin-right:6px}
+#holderAlerts .ha-controls{gap:7px}
+#holderAlerts .ha-box .ha-controls{padding:14px 18px}
+#holderAlerts .ha-controls button{font-size:13px}
+#holderAlerts .ha-controls [aria-pressed=true]{color:var(--card);background:var(--ink)}
+#holderAlerts .ha-controls input{margin-left:auto;cursor:text;max-width:100%;width:205px}
+#holderAlerts .ha-count{margin-left:5px}
+#holderAlerts .ha-note{margin:11px 2px 15px}
+#holderAlerts .ha-row{
+  display:grid;grid-template-columns:1.38fr 1.05fr repeat(4,1fr) 12px;text-align:right;
+  gap:10px;align-items:center;width:100%;background:transparent;border-radius:0;
+  border:none;border-top:1px solid var(--line);padding:13px 18px;
+}
+#holderAlerts .ha-row:is(:hover,.ha-head){background:var(--soft)}
+#holderAlerts .ha-row:focus-visible{outline-offset:-3px}
+#holderAlerts .ha-row>:nth-child(-n+2){text-align:left}
+#holderAlerts .ha-row small{display:block;font-size:12px}
+#holderAlerts .ha-head{padding-block:9px;font-size:12px;color:var(--ha-text)}
+#holderAlerts .ha-row [aria-hidden]{font-size:19px;color:var(--ha-text)}
+#holderAlerts .ha-empty{text-align:center;color:var(--ha-text);padding:18px}
+#holderAlerts .ha-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:22px}
+#holderAlerts .ha-summary{padding:16px 18px}
+:is(#holderAlerts,#holderSignalDialog) .ha-stats{
+  display:grid;grid-template-columns:repeat(4,auto);gap:10px;margin:13px 0;
+}
+:is(#holderAlerts,#holderSignalDialog) .ha-stats strong{display:block;font-size:18px}
+:is(#holderAlerts,#holderSignalDialog) .ha-neg{color:var(--ha-fall)}
+:is(#holderAlerts,#holderSignalDialog) .ha-pos{color:var(--ha-rise)}
+#holderSignalDialog{
+  color:var(--ink);background:var(--card);border-radius:20px;
+  width:min(590px,calc(100vw - 24px));border:1px solid var(--line);padding:0;
+  box-shadow:0 20px 60px #0004;max-height:90dvh;overscroll-behavior:contain;
+}
+#holderSignalDialog::backdrop{background:#07101db0}
+#holderSignalDialog .ha-modal-head{
+  padding:10px 20px;position:sticky;top:0;justify-content:space-between;
+  background:var(--card);border-bottom:1px solid var(--line);
+}
+#holderSignalDialog h2{font-size:19px;margin:0}
+#holderSignalDialog .ha-modal-head button{width:40px;height:40px;font-size:22px;line-height:1;border-radius:50%}
+#holderSignalDialog .ha-modal-content{padding:18px 20px}
+#holderSignalDialog h3{font-size:15px;border-top:1px solid var(--line);margin:17px 0 10px;padding-top:15px}
+#holderSignalDialog .ha-graph{color:var(--ha-accent);margin-top:6px}
+#holderSignalDialog .ha-rule + .ha-rule{margin-top:12px}
+#holderSignalDialog p{margin:6px 0;line-height:1.65}
+
+@media(max-width:850px){
+  #holderAlerts .ha-grid{grid-template-columns:1fr}
+  #holderAlerts .ha-row{padding-inline:12px;gap:6px}
+}
+@media(max-width:720px){
+  #holderModes{gap:0;justify-content:space-between}
+  #holderModes button{font-size:13px;padding-inline:0}
+  #holderModes [data-ha-help]{margin-left:0;font-size:12px;padding-inline:9px}
+  #holderAlerts .ha-between{gap:5px}
+  #holderAlerts .ha-cards{gap:6px;margin-bottom:14px}
+  #holderAlerts .ha-cards button{
+    grid-template-columns:1fr;padding:10px 1px 5px;border-radius:11px;justify-items:center;
+  }
+  #holderAlerts .ha-cards strong{font-size:22px}
+  #holderAlerts .ha-cards small{display:none}
+  #holderAlerts .ha-box .ha-controls{padding:11px}
+  #holderAlerts .ha-controls button{padding-inline:9px}
+  #holderAlerts .ha-controls input{width:100%;font-size:16px}
+  #holderAlerts .ha-row{grid-template-columns:1.3fr 1fr .9fr 12px;font-size:13px;gap:4px}
+  #holderAlerts .ha-row>:is(:nth-child(4),:nth-child(5)),
+  #holderAlerts .ha-list:not(.ha-settlement) .ha-row>:nth-child(6),
+  #holderAlerts .ha-settlement .ha-row>:nth-child(3){display:none}
+  #holderAlerts .ha-pill{font-size:11px;padding:4px 6px}
+  #holderAlerts .ha-summary{padding:14px}
+  :is(#holderAlerts,#holderSignalDialog) .ha-stats{gap:5px}
+  :is(#holderAlerts,#holderSignalDialog) .ha-stats strong{font-size:16px}
+  :is(#holderAlerts,#holderSignalDialog) :is(.ha-note,small){font-size:12px}
+  #holderSignalDialog .ha-modal-content{padding:14px}
+  #holderSignalDialog .ha-modal-head{padding-inline:14px}
+}
+@media(max-width:390px){
+  #holderModes button{font-size:12px}
+  #holderAlerts .ha-controls{gap:4px}
+  #holderAlerts .ha-controls button{font-size:12px;padding-inline:7px}
+  #holderAlerts .ha-count{margin-left:0}
+  :is(#holderAlerts,#holderSignalDialog) .ha-stats{grid-template-columns:repeat(2,1fr)}
+}
