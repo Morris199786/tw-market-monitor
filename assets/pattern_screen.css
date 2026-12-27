@@ -74,3 +74,80 @@
 #patterns .ps-marks i{width:22px;height:22px;border-radius:50%;color:#fff;font-style:normal;font-size:12px;font-weight:700;display:grid;place-items:center}
 #patterns .ps-marks button[aria-pressed="true"]{border-color:#3f74b5;background:var(--ps-soft);box-shadow:inset 0 0 0 1px #3f74b5}
 #patterns .ps-mark-note{margin:10px 0 0;font-size:14px;line-height:1.6;color:var(--muted,#758297)}
+
+/* Daily priority list and price evidence. Keep styles local to this page. */
+#patterns {--ps-dim:color-mix(in srgb,var(--ps-ink) 70%,var(--ps-card));--ps-accent:#24618d}
+[data-theme="dark"] #patterns {--ps-accent:#96c9f4}
+#patterns .ps-board {display:grid;gap:16px}
+#patterns .ps-lane {min-width:0}
+#patterns .ps-lane-head {display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 16px;margin:6px 0 10px}
+#patterns .ps-lane-head h2 {margin:0;font-size:18px;line-height:1.5}
+#patterns .ps-lane-head h2 small {font-size:13px;font-weight:500;margin-left:10px;color:var(--ps-accent)}
+#patterns .ps-lane-head>span,#patterns .ps-note,#patterns .ps-plan-numbers small,#patterns .ps-tags small,#patterns .ps-more,#patterns .ps-level-why {color:var(--ps-dim);font-size:13px}
+#patterns .ps-card-head {flex-wrap:wrap}
+#patterns .ps-card {padding:15px 16px;min-width:0;display:flex;flex-direction:column;align-items:stretch;font-variant-numeric:tabular-nums}
+#patterns .ps-card h3 {display:flex;align-items:center;flex-wrap:wrap}
+#patterns .ps-card .ps-rank {display:inline-grid;place-items:center;background:var(--ps-soft);border:1px solid var(--ps-line);color:var(--ps-accent);font-weight:700;font-size:13px;width:26px;height:26px;border-radius:50%;margin-right:8px}
+#patterns .ps-card .ps-watch-note {color:var(--ps-ink);font-size:14px;margin-bottom:12px}
+#patterns .ps-card .ps-hot {color:#875210}
+[data-theme="dark"] #patterns .ps-card .ps-hot {color:#ebc888}
+#patterns .ps-more {display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;margin-top:auto}
+#patterns .ps-more b {color:var(--ps-accent)}
+#patterns .ps-board .ps-grid {grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+#patterns .ps-board .ps-card:only-child {grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;column-gap:24px;align-items:center}
+#patterns .ps-board .ps-card:only-child .ps-metrics {grid-row:1/3;grid-column:2;margin:0}
+#patterns .ps-board .ps-card:only-child .ps-watch-note {margin-bottom:0}
+#patterns .ps-board .ps-card:only-child .ps-more {margin:auto 0 0;padding:8px 0}
+#patterns .ps-plan {background:var(--ps-soft);padding:14px 16px;border:1px solid var(--ps-line);border-radius:12px;line-height:1.6;font-variant-numeric:tabular-nums}
+#patterns .ps-lineup {display:flex;align-items:baseline;gap:4px 20px;flex-wrap:wrap;font-size:15px}
+#patterns .ps-lineup b {color:var(--ps-accent);font-size:17px}
+#patterns .ps-plan-numbers {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:10px 0;margin-top:8px;border-top:1px solid var(--ps-line);gap:6px}
+#patterns .ps-plan-numbers b {display:block;font-size:21px}
+#patterns .ps-plan-numbers small {display:block;font-weight:400;line-height:1.45}
+#patterns .ps-volume-plan {font-size:14px}
+#patterns .ps-plan .ps-note {margin:4px 0 0}
+#patterns .ps-chart [data-ps-level] {cursor:pointer}
+#patterns .ps-key-tag text {font-weight:600;font-size:11px!important}
+#patterns .ps-level-note {border-left:3px solid var(--ps-line);padding:8px 12px;font-size:14px;line-height:1.6;margin:10px 0;background:var(--ps-soft)}
+#patterns .ps-level-panel h3 {font-size:17px;margin:16px 0 2px}
+#patterns .ps-level-panel .ps-note {margin:4px 0 10px}
+#patterns .ps-level-list {display:grid;gap:6px;margin-bottom:10px}
+#patterns button.ps-level {background:var(--ps-card);border:1px solid var(--ps-line);border-radius:10px;min-height:50px;display:grid;grid-template-columns:155px 155px 1fr;align-items:center;gap:6px;text-align:left;padding:9px 14px;font-size:15px;color:inherit;line-height:1.55}
+#patterns .ps-level-name {display:flex;align-items:center;gap:8px;font-weight:600}
+#patterns .ps-level-name i {width:19px;height:4px;background:var(--level);border-radius:3px;flex-shrink:0}
+#patterns .ps-level strong {font-size:16px;font-variant-numeric:tabular-nums}
+#patterns .ps-level:hover,#patterns .ps-level[aria-pressed=true] {border-color:var(--level);background:color-mix(in srgb,var(--level) 8%,var(--ps-card))}
+#patterns .ps-level[aria-pressed=true] {box-shadow:inset 3px 0 var(--level)}
+#patterns .ps-tags,#patterns .ps-switch {flex-wrap:wrap}
+#patterns .ps-chart-scroll {scroll-margin-top:175px}
+@media(max-width:760px){
+ #patterns .ps-board .ps-card:only-child {display:flex;align-items:stretch}
+ #patterns .ps-board .ps-card:only-child .ps-metrics {margin-top:12px}
+ #patterns .ps-board .ps-card:only-child .ps-more {padding:10px 0 0}
+ #patterns button.ps-level {grid-template-columns:auto auto;gap:3px 8px;padding:9px 10px;font-size:14px}
+ #patterns .ps-level strong {justify-self:end;font-size:15px}
+ #patterns .ps-level-why {grid-column:1/-1}
+ #patterns .ps-steps,#patterns .ps-kinds,#patterns .ps-flow {grid-template-columns:minmax(0,1fr)}
+ #patterns .ps-card h3 {font-size:18px}
+ #patterns .ps-card .ps-state {font-size:12px}
+ #patterns .ps-plan {padding:10px}
+ #patterns .ps-plan-numbers small {font-size:12px}
+ #patterns .ps-plan-numbers b {font-size:17px}
+ #patterns .ps-coverage {padding:9px;gap:4px}
+ #patterns .ps-coverage span {font-size:12px}
+ #patterns .ps-buckets button {padding:8px 2px;font-size:14px}
+ #patterns .ps-top h1 {font-size:23px}
+ #patterns .ps-top p {font-size:12px}
+ #patterns .ps-detail {padding:10px}
+ #patterns .ps-controls {grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ #patterns .ps-controls input {grid-column:1/-1}
+ #patterns .ps-controls select {padding:4px;font-size:14px}
+}
+@media(max-width:380px){
+ #patterns .ps-plan-numbers small {font-size:11px}
+ #patterns .ps-metrics strong {font-size:16px}
+ #patterns .ps-level-name i {width:10px}
+ #patterns button.ps-level {grid-template-columns:minmax(0,1fr) auto}
+ #patterns .ps-buckets button {font-size:13px}
+ #patterns .ps-kind svg {flex-basis:72px;width:72px}
+}
