@@ -1177,7 +1177,7 @@ function openHolderChart(data, stockRow, initialThreshold) {
   dialog.onclick=e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}};
   const formatDate=d=>`${d.slice(0,4)}/${d.slice(4,6)}/${d.slice(6,8)}`;
   const delta=(a,b)=>a?.value!=null && b?.value!=null && a.time-b.time<=10*86400000 ? a.value-b.value : null;
-  const changeHtml=v=>v==null?'—':`<span class="${v>0?'hc-up':v<0?'hc-down':''}">${v>0?'+':''}${v.toFixed(2)} ppt</span>`;
+  const changeHtml=v=>v==null?'—':`<span class="${v>0?'hc-up':v<0?'hc-down':''}">${v>0?'+':''}${v.toFixed(2)} 百分點</span>`;
   const render=threshold=>{
     dialog.querySelectorAll('[data-hc]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.hc===threshold)));
     const points=holderHistoryPoints(data,String(stockRow.ticker),threshold);
@@ -1262,7 +1262,16 @@ async function holders(force = false) {
           </td>
 
           <td
-            data-label="同期股價"
+            data-label="大戶增加"
+            class="up"
+          >
+            +${Number(
+              x.delta || 0
+            ).toFixed(2)} 百分點
+          </td>
+
+          <td
+            data-label="本週漲跌幅"
             class="${cl(
               x.week_change_pct
             )}"
@@ -1272,19 +1281,10 @@ async function holders(force = false) {
             )}
           </td>
 
-          <td data-label="大戶比率">
+          <td data-label="大戶比率" class="holder-ratio">
             ${Number(
               x.ratio || 0
             ).toFixed(2)}%
-          </td>
-
-          <td
-            data-label="增加"
-            class="up"
-          >
-            +${Number(
-              x.delta || 0
-            ).toFixed(2)} ppt
           </td>
         </tr>
       `
