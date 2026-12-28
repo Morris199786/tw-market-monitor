@@ -43,7 +43,6 @@ html[data-theme="dark"] #ai.page #aiPortfolioRoot{--m7-blue:#8db7ed}
 #aiPortfolioRoot .m7-rebound b{margin-inline-start:auto;font-size:.96em}
 #aiPortfolioRoot .m7-rebound p{margin:6px 0 3px;color:inherit}
 #aiPortfolioRoot .m7-rebound a{display:inline-block;color:var(--m7-blue);font-size:.94em;padding-block:3px}
-#aiPortfolioRoot .m7-etf-note{max-width:16em;white-space:normal;overflow-wrap:anywhere}
 #aiPortfolioRoot .m7-rebound .m7-last-fill{border-top:1px solid var(--m7-line);padding-top:6px;font-size:.96em}
 
 /* 淨值與走勢、資金兩張卡，同一個數字只出現一次。 */
@@ -80,3 +79,28 @@ html[data-theme="dark"] #ai.page #aiPortfolioRoot{--m7-blue:#8db7ed}
 @media(min-width:900px){
 #ai.page #aiPortfolioRoot .m7-top{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:14px;align-items:start}
 }
+
+/* 交易紀錄：依日期分組，欄位和目前庫存一致。 */
+#ai.page #aiPortfolioRoot .m7-trade-grid{grid-template-columns:minmax(0,1.35fr) minmax(0,.9fr) minmax(0,1.15fr) 14px}
+#ai.page #aiPortfolioRoot .m7-trades .m7-trade-labels>span:not(:first-child){text-align:right}
+#ai.page #aiPortfolioRoot .m7-trade-day{padding:10px 4px 3px;border-bottom:1px solid var(--m7-line);font-size:13px;font-weight:650;color:var(--muted);font-variant-numeric:tabular-nums}
+#ai.page #aiPortfolioRoot .m7-trade-summary{align-items:start}
+#ai.page #aiPortfolioRoot .m7-trade-summary strong{margin:2px 0}
+#ai.page #aiPortfolioRoot .m7-trade-filters select{-webkit-appearance:none;appearance:none;min-height:42px;padding-right:28px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6' fill='none' stroke='%237b8798' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center}
+/* 下次名單：先說有沒有交易，三欄在手機放得下。 */
+#ai.page #aiPortfolioRoot .m7-plan-head{margin:8px 0 14px;padding:12px 14px 6px;border:1px solid var(--m7-line);border-radius:12px;background:var(--card)}
+#ai.page #aiPortfolioRoot .m7-plan-head>strong{display:block;font-size:19px;font-weight:750}
+#ai.page #aiPortfolioRoot .m7-plan-head>small{display:block;margin:2px 0 6px;font-size:13px;color:var(--muted)}
+#ai.page #aiPortfolioRoot .m7-plan-head .m7-fund-line{flex-wrap:wrap}
+#ai.page #aiPortfolioRoot .m7-plan-head .m7-fund-line:last-child{border-bottom:0}
+#ai.page #aiPortfolioRoot .m7-plan-head .m7-fund-line strong{margin-left:auto}
+#ai.page #aiPortfolioRoot .m7-plan-row{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1.35fr) minmax(56px,.6fr);gap:8px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--m7-line);font-variant-numeric:tabular-nums}
+#ai.page #aiPortfolioRoot .m7-plan-row>span{min-width:0;overflow-wrap:anywhere}
+#ai.page #aiPortfolioRoot .m7-plan-row>span:last-child{text-align:right}
+#ai.page #aiPortfolioRoot .m7-plan-row:not(.m7-trade-labels) small{display:block;margin-top:2px;color:var(--muted);font-size:12px}
+#ai.page #aiPortfolioRoot .m7-plan-action b{font-size:13.5px;font-weight:650}
+#ai.page #aiPortfolioRoot .m7-plan-row .m7-plan-note{grid-column:1/-1;margin:0;line-height:1.6}
+#ai.page #aiPortfolioRoot .m7-trades .m7-trade-row>summary{padding-block:8px}
+#ai.page #aiPortfolioRoot .m7-trades .m7-trade-stock{display:block}
+#ai.page #aiPortfolioRoot .m7-trades .m7-trade-stock :is(strong,small){display:inline}
+#ai.page #aiPortfolioRoot .m7-trades .m7-trade-stock>span{display:block;margin-top:2px}

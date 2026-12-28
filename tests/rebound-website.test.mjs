@@ -90,12 +90,36 @@ test('paper holdings and plan distinguish a verified suspension from a current p
     const html=await view(tab);
     assert.match(html,/停牌/);
     assert.match(html,/按 11\/23 收盤價 531\.00 元估值/);
-    assert.doesNotMatch(html,/<td>續抱<\/td>|<strong>531\.00<\/strong>/);
+    assert.doesNotMatch(html,/<b>續抱<\/b>|<strong>531\.00<\/strong>/);
   }
   delete position.suspension;
   delete data.next_decision.stocks['6870'].suspension;
-  assert.match(await view('plan'),/<td>續抱<\/td>/);
+  assert.match(await view('plan'),/<b>續抱<\/b>/);
   const html=await view('hold');
   assert.match(html,/<strong>531\.00<\/strong>/);
   assert.doesNotMatch(html,/停牌/);
+});
+
+test('plan leads with whether any order is due and the money it moves',async()=>{
+  const idle=await (await render(ledger()))('plan');
+  assert.match(idle,/沒有預計交易/);
+  assert.match(idle,/現金，維持不變/);
+  assert.doesNotMatch(idle,/預計買入|新增融資/);
+  const active=await (await render(ledger({confirm:true})))('plan');
+  assert.match(active,/預計買進 1 檔/);
+  assert.match(active,/預計買入/);
+  const first=active.match(/data-plan="(\w+)"/)[1];
+  assert.equal(first,'act');
+});
+test('trade journal groups fills by date and shows the exit reason without opening a row',async()=>{
+  const base={ticker:'6140',name:'訊達',shares:1000,gross:40000,fee:20,tax:0,principal:0,interest:0};
+  const html=await (await render(ledger({journal:[
+    {...base,date:'2026-11-23',kind:'buy',price:44,reason:'entry'},
+    {...base,date,kind:'sell',price:36,reason:'stop',realized_pnl:-8000},
+    {...base,ticker:'2471',date,kind:'sell',price:36,reason:'exit',realized_pnl:500},
+  ]})))('trades');
+  assert.equal(html.match(/class="m7-trade-day"/g).length,2);
+  assert.match(html,/2026\/11\/24（二）/);
+  assert.match(html,/現賣 · 停損/);
+  assert.match(html,/賣出 2 筆，獲利 1 筆/);
 });
