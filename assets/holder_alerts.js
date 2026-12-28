@@ -23,8 +23,14 @@
   const number = value => Number.isFinite(value) ? value.toLocaleString('zh-TW') : '—';
   const market = row => ({twse:'上市',tpex:'上櫃'})[row.market] || '';
   const pill = key => `<span class="ha-pill ha-${escape(key)}">${escape(tags[key])}</span>`;
-  const pct = (value, digits = 2) => Number.isFinite(value)
-    ? `<b class="${value < 0 ? 'ha-neg' : value > 0 ? 'ha-pos' : ''}">${value > 0 ? '+' : ''}${value.toFixed(digits)}${digits === 2 ? '%' : ''}</b>` : '—';
+  function signedChange(value, suffix) {
+    if (!Number.isFinite(value)) return '—';
+    const magnitude = Math.abs(value).toFixed(2);
+    if (magnitude === '0.00') return `<b>0.00${suffix}</b>`;
+    return `<b class="${value < 0 ? 'ha-neg' : 'ha-pos'}">${value < 0 ? '-' : '+'}${magnitude}${suffix}</b>`;
+  }
+  const pct = value => signedChange(value, '%');
+  const points = value => signedChange(value, '');
   const segment = (labels, attr, selected) => Object.entries(labels).map(([key,label]) =>
     `<button type="button" data-ha-${attr}="${key}" aria-pressed="${key === selected}">${label}</button>`
   ).join('');
@@ -113,12 +119,12 @@
   function explain(feed, week, row) {
     const key = row.tag;
     const hasChart = feed.holder_history?.[row.ticker]?.some(p => p.date === week.date);
-    const fields = [['本週股價',pct(row.w)],['上週 400 張',pct(row.lx,4)],['本週 400 張',pct(row.x,4)],['本週千張',pct(row.b,4)]];
+    const fields = [['本週股價',pct(row.w)],['上週 400 張',points(row.lx)],['本週 400 張',points(row.x)],['本週千張',points(row.b)]];
     modal(row.name+' '+row.ticker, `
       <div class="ha-between">${pill(key)}<small>訊號週 ${escape(fmtDate(week.date))} · ${market(row)}</small></div>
       <div class="ha-stats">${fields.map(([name,val]) =>
         `<span><small>${name}</small><strong>${val}</strong></span>`).join('')}</div>
-      <p class="ha-note">持股比增減以百分點表示。</p>
+      <p class="ha-note">持股比增減以百分點表示，警示依四捨五入前的數值判斷。</p>
       ${hasChart ? '<button type="button" class="ha-graph">查看近兩個月大戶走勢</button>' : ''}
       <h3>為什麼出現在名單？</h3><p>${rules[key]}</p>
       <h3>這筆訊號的下週表現　${outcome(row,week)}</h3>
@@ -155,7 +161,7 @@
       <div class="ha-row ha-head">${headings.map(t=>`<span>${t}</span>`).join('')}</div>
       ${rows.map(row => {
         const values = performance ? [number(row.open), number(row.close), outcome(row,week)]
-          : [pct(row.lx,4),pct(row.x,4),pct(row.b,4)];
+          : [points(row.lx),points(row.x),points(row.b)];
         return `<button type="button" class="ha-row" data-ha-stock="${escape(row.ticker)}" aria-haspopup="dialog">
           <span><b>${escape(row.name)}</b><small>${escape(row.ticker)} · ${market(row)}</small></span>
           <span>${pill(row.tag)}</span>
