@@ -85,10 +85,10 @@ function paintTwRisk(date){
  card.classList.add('mm-risk-card');card.setAttribute('aria-live','polite');
  const strong=card.querySelector('strong'),stamp=card.querySelector('small');
  if(strong)strong.textContent=risk?twRiskNames[risk.level]:'資料待齊';
- if(stamp)stamp.textContent=(date||'')+(risk?' · '+(risk.futuresReady?'FZ14':'期貨未納入'):'');
+ if(stamp)stamp.textContent=(date||'')+(risk&&!risk.futuresReady?' · 期貨未納入':'');
  const summary=card.querySelector('[data-summary]');if(summary){
    summary.replaceChildren();
-   summary.append(document.createTextNode(risk?risk.reason:'等待完整的歷史價格、外資及市場廣度資料'));
+   summary.append(document.createTextNode(risk?risk.reason.replace(/^FZ14｜/,''):'等待完整的歷史價格、外資及市場廣度資料'));
    if(risk){
      const d1=Number.isFinite(risk.prevScore1)?risk.score-risk.prevScore1:null;
      const d5=Number.isFinite(risk.prevScore5)?risk.score-risk.prevScore5:null;
@@ -106,7 +106,12 @@ function paintTwRisk(date){
        if(item.level===3)redDays++;
      }
      if(start){const episode=document.createElement('p');episode.className='mm-risk-episode';
-       episode.textContent='本次連續警戒：'+start+' 起｜最高 '+maxScore.toFixed(1)+' 分｜紅燈 '+redDays+' 日（以連續 3 個綠燈交易日分隔警戒事件）';
+let greens=0;while(riskSeries[riskSeries.length-1-greens]?.level===0)greens++;
+       const lead=document.createElement('b');
+       lead.textContent=greens?'前次警戒尚未解除：還需連續 '+(3-greens)+' 個綠燈日':'警戒中：連續 3 個綠燈日才算解除';
+       const rest=document.createElement('span');
+       rest.textContent=start.slice(5).replace('-','/')+' 起，最高 '+maxScore.toFixed(1)+' 分，紅燈共 '+redDays+' 日';
+       episode.append(lead,rest);
        summary.append(episode);
      }
      // Daily-only labels: never carry an old trial event through its 10-session window.
@@ -1077,21 +1082,20 @@ function joinTwBreadth(current,history){
   composite.className = 'mm-composite-page';
   composite.setAttribute('aria-label', '綜合指標每日監控');
   composite.innerHTML = `
-    <div class="mm-composite-intro"><span class="mb-eyebrow">COMPOSITE SIGNAL · FZ14</span><h2>綜合指標</h2>
-      <p>FZ14 四級風險評分｜外資期貨動態調節｜點燈號或反彈標記查看明細。</p></div>
     <div class="mm-composite-filters">
-      <label>年份 <select data-composite-year aria-label="綜合指標年份"></select></label>
-      <label>月份 <select data-composite-month aria-label="綜合指標月份"></select></label>
+      <h2>每日明細</h2>
+      <label><select data-composite-year aria-label="綜合指標年份"></select></label>
+      <label><select data-composite-month aria-label="綜合指標月份"></select></label>
       <button type="button" data-composite-refresh>重新整理</button>
     </div>
     <div class="mm-composite-status" data-composite-status role="status" hidden></div>
-    <p class="mm-table-hint">紅黃警戒｜綠色去槓桿觀察</p>
+    <p class="mm-table-hint">數字紅正綠負，底色代表風險。點燈號看明細</p>
     <div class="mm-composite-scroll" tabindex="0" role="region" aria-label="每日綜合原始指標，左右滑動，頁面上下捲動">
       <table class="mm-composite-table"><thead><tr>
         <th scope="col">日期／燈號<br>綜合分數</th>
-        <th scope="col" data-futures-col hidden>外資期貨淨部位<small>口數／日變化</small></th>
-        <th scope="col">外資日<br>買賣超（億）</th>
-        <th scope="col">融資日增減 <span class="mm-unit">億元</span><small>上市／上櫃、相對大盤</small></th>
+        <th scope="col" data-futures-col hidden>外資期貨<small>口數／日變化</small></th>
+        <th scope="col">外資<br>買賣超<small>億元</small></th>
+        <th scope="col">融資日增減<small>億元；相對大盤為百分點</small></th>
         <th scope="col">20 日<br>市場廣度</th>
         <th scope="col">60 日<br>市場廣度</th>
         <th scope="col">60MA<br>乖離率</th>
@@ -1114,20 +1118,20 @@ function joinTwBreadth(current,history){
   credit.hidden = true;
   tw.append(nav, composite, credit, panel);
   panel.innerHTML = `
-    <div class="mb-topline"><div><span class="mb-eyebrow">MARKET INTERNALS</span><h2 data-mb-title>市場寬度</h2><p data-mb-subtitle>用全市場成分股的參與程度，觀察指數背後的強弱</p></div><div class="mb-asof" data-mb-asof>資料載入中</div></div>
+    <div class="mb-topline"><div><h2 data-mb-title>市場廣度</h2></div><div class="mb-asof" data-mb-asof>資料載入中</div></div>
     <div class="mb-filters">
-      <label>市場 <select data-mb-market aria-label="市場"><option value="twse">上市</option><option value="tpex">上櫃</option><option value="all">上市櫃合計</option></select></label>
-      <label class="mb-ad-year-filter" hidden>統計年度 <select data-mb-ad-year aria-label="騰落線統計年度"></select></label>
-      <label class="mb-breadth-year-filter" hidden>統計年度 <select data-mb-breadth-year aria-label="市場寬度統計年度"></select></label>
-      <label>時間範圍 <select data-mb-period aria-label="顯示期間"><option value="1">近一個月</option><option value="3">近三個月</option><option value="6" selected>近六個月</option><option value="12">近一年</option><option value="0">全部</option></select></label>
-      <label class="mb-window-filter">均線 <select data-mb-window aria-label="市場寬度均線"><option value="both">20 日＋60 日</option><option value="20">只看 20 日</option><option value="60">只看 60 日</option></select></label>
+      <label><span>市場</span><select data-mb-market aria-label="市場"><option value="twse">上市</option><option value="tpex">上櫃</option><option value="all">合計</option></select></label>
+      <label class="mb-ad-year-filter" hidden><span>統計年度</span><select data-mb-ad-year aria-label="騰落線統計年度"></select></label>
+      <label class="mb-breadth-year-filter" hidden><span>統計年度</span><select data-mb-breadth-year aria-label="市場廣度統計年度"></select></label>
+      <label><span>時間範圍</span><select data-mb-period aria-label="顯示期間"><option value="1">近一個月</option><option value="3">近三個月</option><option value="6" selected>近六個月</option><option value="12">近一年</option><option value="0">全部</option></select></label>
+      <label class="mb-window-filter"><span>均線</span><select data-mb-window aria-label="市場廣度均線"><option value="both">兩條均線</option><option value="20">20 日線</option><option value="60">60 日線</option></select></label>
     </div>
     <div class="mb-content" aria-live="polite"></div>`;
   document.addEventListener('tw-market-risk-updated', () => {
     const area = panel.querySelector('[data-risk-date]');
     if (area) area.textContent = area.dataset.riskDate + ' · 大盤綜合 ' + (twRiskNames[twRiskByDate.get(area.dataset.riskDate)?.level] || '資料待齊');
   });
-  const names = ['綜合指標','台股儀表板','騰落線','市場寬度'];
+  const names = ['綜合指標','台股儀表板','騰落線','市場廣度'];
   const market = panel.querySelector('[data-mb-market]');
   const period = panel.querySelector('[data-mb-period]');
   const breadthYear = panel.querySelector('[data-mb-breadth-year]');
@@ -1139,6 +1143,7 @@ function joinTwBreadth(current,history){
   const h = (tag, cls, txt) => { const e=document.createElement(tag); if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e; };
   let data, loading, mode=0, focusIndex=null;
   let detailsOpen=false;
+  let guideOpen=false;
   let detailBasis=20;
   let lastViewKey='';
   // 每年第一個交易日前歸零：不沿用上一年的累計值。所有市場皆以各自每日淨家數計算。
@@ -1189,7 +1194,6 @@ function joinTwBreadth(current,history){
     }
     if(i===1){ if(typeof window.loadTwseCreditDashboard==='function')window.loadTwseCreditDashboard(credit);return; }
     panel.querySelector('[data-mb-title]').textContent=names[i];
-    panel.querySelector('[data-mb-subtitle]').textContent=i===2?'累計漲跌家數與指數對照，辨識市場廣度背離':'20／60 日均線以上股票占比，追蹤市場參與程度';
     panel.querySelector('.mb-breadth-year-filter').hidden=i!==3;
     panel.querySelector('.mb-window-filter').hidden=i!==3;
     panel.querySelector('.mb-ad-year-filter').hidden=i!==2;
@@ -1431,6 +1435,7 @@ function joinTwBreadth(current,history){
     }));
     const showFutures=selected.some(f=>Number.isFinite(futuresDaily.get(f.date)?.net));
     composite.querySelector('[data-futures-col]').hidden=!showFutures;
+    composite.querySelector('.mm-composite-table').classList.toggle('mm-has-futures',showFutures);
     const colCount=[...composite.querySelectorAll('.mm-composite-table thead th')].filter(th=>!th.hidden).length;
     compBody.replaceChildren();let calculated=0;
     const appendCell=(tr,value,digits=1,suffix='',tone='')=>{
@@ -1441,8 +1446,11 @@ function joinTwBreadth(current,history){
       td.append(val);
       return td;
     };
+    // 數字顏色只表示正負（紅正綠負）；風險一律用底色表示。
+    const signClass=v=>!Number.isFinite(v)||v===0?'mm-sign-zero':v>0?'mm-sign-up':'mm-sign-down';
+    const signCell=(td,v)=>{const el=td.querySelector('.mm-table-value');el.classList.add(signClass(v));if(v>0)el.textContent='+'+el.textContent;};
     const billionChange=(now,prior)=>Number.isFinite(now)&&Number.isFinite(prior)?(now-prior)/1e8:null;
-    for(const f of selected){
+    for(const f of [...selected].reverse()){
       const d=f.date,r=twRiskByDate.get(d),b=breadth.get(d),tr=compBody.insertRow();
       const day=h('th','mm-composite-date',d.slice(5).replace('-','/'));day.scope='row';day.dataset.session=d;tr.append(day);
       if(r){
@@ -1464,7 +1472,7 @@ function joinTwBreadth(current,history){
           const tone=Number.isFinite(change)?change>0?'is-up':change<0?'is-down':'':'';
           const value=Number.isFinite(change)?(change>0?'+':'')+rawNum(change,0,''):'—';
           const line=h('div','mm-futures-daily');
-          line.append(h('span','mm-futures-label','日變化'),h('span','mm-futures-delta '+tone,value));
+          line.append(h('span','mm-futures-delta '+tone+' '+signClass(change),value));
           td.append(line);
         }
         if(fresh||t?.add||t?.sub){
@@ -1473,7 +1481,7 @@ function joinTwBreadth(current,history){
           td.append(h('small','mm-futures-adjust '+(fresh?'is-alert':t.add?'is-hold':'is-up'),status+' '+points));
         }else if(!t&&Number.isFinite(daily?.net))td.append(h('small','mm-futures-adjust','未納入評分'));
       }
-      appendCell(tr,f.foreign,2,'',colorLight(f.foreign_light));
+      signCell(appendCell(tr,f.foreign,2,'',colorLight(f.foreign_light)),f.foreign);
       const tw=billionChange(f.twseMargin,f.twseMarginPrevious);
       const otc=billionChange(f.tpexMargin,f.tpexMarginPrevious);
       const margin=tr.insertCell();margin.className='mm-margin-raw';
@@ -1484,13 +1492,13 @@ function joinTwBreadth(current,history){
       for(const [marketLabel,num] of [['上市',tw],['上櫃',otc]]){
         const line=h('div','mm-margin-line');
         line.append(h('span','mm-margin-market',marketLabel));
-        const span=h('span','mm-margin-num',Number.isFinite(num)?(num>0?'+':'')+fmtRisk(num,2):'—');
+        const span=h('span','mm-margin-num '+signClass(num),Number.isFinite(num)?(num>0?'+':'')+fmtRisk(num,2):'—');
         if(!Number.isFinite(num))span.classList.add('mm-num-unavailable');
         line.append(span);pair.append(line);
       }
       margin.append(pair);
       const delta=h('div','mm-margin-relative',Number.isFinite(f.relative)?
-        '相對大盤 '+(f.relative>0?'+':'')+fmtRisk(f.relative,2)+'pp':'相對大盤 —');
+        '相對大盤 '+(f.relative>0?'+':'')+fmtRisk(f.relative,2):'相對大盤 —');
       if(isStrongDailyDeleverage(f))delta.classList.add('mm-margin-relative-good');
       margin.append(delta);
       // Breadth colors are display-only thresholds. No change to V12 computation.
@@ -1507,7 +1515,7 @@ function joinTwBreadth(current,history){
         if(bias60>15)biasCell.classList.add('mm-bias-overheat');
         else if(bias60< -15)biasCell.classList.add('mm-bias-oversold');
       }
-      appendCell(tr,b?.complete?b.net:null,0);
+      signCell(appendCell(tr,b?.complete?b.net:null,0),b?.complete?b.net:null);
     }
     if(!selected.length){const tr=compBody.insertRow(),td=tr.insertCell();td.colSpan=colCount;td.textContent='本月尚無交易日資料';}
     compStatus.textContent='';
@@ -1726,6 +1734,7 @@ function joinTwBreadth(current,history){
     b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',String(i===0));b.tabIndex=i===0?0:-1;
     b.addEventListener('click',()=>select(i));nav.append(b);
   });
+  let panelWidth=0;window.addEventListener('resize',()=>{const w=panel.clientWidth;if(!panel.hidden&&w&&w!==panelWidth){panelWidth=w;render();}});
   nav.addEventListener('keydown',event=>{
     const i=[...nav.children].indexOf(event.target);
     if(i<0||event.altKey||event.ctrlKey||event.metaKey)return;
@@ -1756,9 +1765,9 @@ function joinTwBreadth(current,history){
     if(period.value!=='0')dateCut.setUTCMonth(dateCut.getUTCMonth()-Number(period.value));
     const shown=source.map((r,i)=>({...r,_idx:i})).filter(r=>(!desiredYear||r.date.slice(0,4)===desiredYear)&&(period.value==='0'||r.date>=dateCut.toISOString().slice(0,10)));
     const available=shown.filter(r=>r.complete && (isBreadth?windows.some(n=>Number.isFinite(r['pct'+n])):Number.isFinite(r.ad)));
-    panel.querySelector('[data-mb-asof]').textContent=isBreadth?'資料截至 '+(data.as_of_date||last.date):'年度 '+desiredYear+' · 截至 '+last.date;
+    panel.querySelector('[data-mb-asof]').textContent=(isBreadth?(data.as_of_date||last.date):last.date).slice(5).replace('-','/')+' 收盤';
     if(data.archiveWarning)panel.querySelector('[data-mb-asof]').textContent+=data.archiveWarning;
-    detailsOpen=content.querySelector('details')?.open ?? detailsOpen;
+    detailsOpen=content.querySelector('details:not(.mb-guide)')?.open ?? detailsOpen;
     content.replaceChildren();
     if(!available.length){
       const empty=h('div','mb-empty',market.value==='all'?'上市櫃合計資料尚不完整，目前不能計算合計走勢。請先切換「上市」檢視；缺少的上櫃歷史資料需補齊。':'此期間資料尚未補齊，請稍後再試。');
@@ -1772,16 +1781,24 @@ function joinTwBreadth(current,history){
     overview.append(dateArea);
     const kpis=h('div','mb-kpis');overview.append(kpis);content.append(overview);
     const chartHeading=h('div','mb-chart-heading');
-    chartHeading.append(h('div','mb-chart-title',isBreadth?'市場寬度走勢':'騰落線與大盤指數'));
+    chartHeading.append(h('div','mb-chart-title',isBreadth?'市場廣度走勢':'騰落線與大盤指數'));
     const hint=h('small','mb-chart-hint','左右滑動，逐日查價');chartHeading.append(hint);
     const chartBox=h('section','mb-chart mb-chart-primary');chartBox.append(chartHeading);
     content.append(chartBox);
-    if(!isBreadth)chartBox.append(h('p','mb-index-note','每年首個交易日前歸零，不承接前一年。圖中兩條線另以顯示期間首筆有效資料作比較基準；左軸是家次、右軸是指數漲跌百分比。'));
-    if(isBreadth)chartBox.append(h('p','mb-index-note','參考區間：15% 以下為市場廣度偏低、85% 以上為偏高；屬觀察提示，不代表必然見底或見頂。'));
     const bottom=h('div','mb-bottom');content.append(bottom);
-    const note=h('div','mb-method');
-    note.textContent=isBreadth?'站上比例＝有效普通股中，收盤價高於各自 20／60 日均線的比率；變化以百分點表示。':'騰落線＝本年度每日（上漲家數－下跌家數）累計；每年重新歸零，不受前一年影響。';
-    bottom.append(note);
+    const guide=h('details','mb-details mb-guide');guide.append(h('summary','','這張圖怎麼看'));
+    guide.open=guideOpen;guide.addEventListener('toggle',()=>{guideOpen=guide.open;});
+    const guideList=h('ul');
+    for(const line of isBreadth?[
+      '站上比例＝有效普通股中，收盤價高於各自 20／60 日均線的比率。',
+      '15% 以下偏低、85% 以上偏高；屬觀察提示，不代表必然見底或見頂。',
+      '5 日、10 日變化以百分點表示。'
+    ]:[
+      '騰落線＝每日（上漲家數－下跌家數）累計，每年首個交易日前歸零，不承接前一年。',
+      '圖中兩條線以顯示期間首筆有效資料為基準；左軸是家次，右軸是指數漲跌百分比。',
+      '指數上漲但騰落線下滑，代表只有少數股票在撐盤。'
+    ])guideList.append(h('li','',line));
+    guide.append(guideList);bottom.append(guide);
     const details=h('details','mb-details');
     const summary=h('summary','', '每日明細');details.append(summary);
     bottom.append(details);
@@ -1797,9 +1814,9 @@ function joinTwBreadth(current,history){
         for(const n of windows){
           const v=r['pct'+n];
           const d5=change(source,idx,'pct'+n,5),d10=change(source,idx,'pct'+n,10);
-          kpis.append(metric(n+' 日線以上',Number.isFinite(v)?fmt(v)+'%':'—', '5 日 '+signed(d5)+' pp  ·  10 日 '+signed(d10)+' pp',Number.isFinite(v)?v<=15?'mb-low':v>=85?'mb-high':'':''));
+          kpis.append(metric(n+' 日線以上',Number.isFinite(v)?fmt(v)+'%':'—', '5 日 '+signed(d5)+' 百分點\n10 日 '+signed(d10)+' 百分點',Number.isFinite(v)?v<=15?'mb-low':v>=85?'mb-high':'':''));
         }
-        if(windows.length===1)kpis.append(metric('市場廣度方向', Number.isFinite(change(source,idx,'pct'+selectedWindow,5))?(change(source,idx,'pct'+selectedWindow,5)>0?'改善中':change(source,idx,'pct'+selectedWindow,5)<0?'轉弱中':'持平'):'資料不足',selectedWindow+' 日線以上比例 · 最近 5 個交易日'));
+        if(windows.length===1)kpis.append(metric('市場廣度方向', Number.isFinite(change(source,idx,'pct'+selectedWindow,5))?(change(source,idx,'pct'+selectedWindow,5)>0?'改善中':change(source,idx,'pct'+selectedWindow,5)<0?'轉弱中':'持平'):'資料不足',selectedWindow+' 日線以上比例，最近 5 個交易日'));
       }else{
         const adv=Number.isFinite(r.advances)?r.advances:null;
         const dec=Number.isFinite(r.declines)?r.declines:null;
@@ -1817,10 +1834,13 @@ function joinTwBreadth(current,history){
       const legend=h('div','mb-legend');box.append(legend);
       for(const line of series){const item=h('span','mb-legend-item',line.label);item.style.setProperty('--series',line.color);if(line.dashed)item.classList.add('mb-dashed');legend.append(item);}
       const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
-      svg.setAttribute('viewBox','0 0 760 288');svg.setAttribute('role','img');svg.setAttribute('tabindex','0');
+      const compact=box.clientWidth>0&&box.clientWidth<620;
+      const W=compact?box.clientWidth:760,H=compact?300:288;
+      svg.classList.toggle('mb-compact',compact);
+      svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.setAttribute('role','img');svg.setAttribute('tabindex','0');
       svg.setAttribute('aria-label',isBreadth?'20 日與 60 日均線以上比例趨勢，可用左右方向鍵切換日期':'騰落線與加權指數比較，可用左右方向鍵切換日期');box.append(svg);
       const make=(tag,attrs={},label,host=svg)=>{const e=document.createElementNS(svg.namespaceURI,tag);for(const[k,v]of Object.entries(attrs))e.setAttribute(k,String(v));if(label!==undefined)e.textContent=label;host.append(e);return e;};
-      const W=760,L=66,R=687,T=22,B=244;
+      const L=compact?(isBreadth?38:50):66,R=compact?W-(isBreadth?6:46):687,T=compact?12:22,B=compact?270:244;
       const x=i=>L+(R-L)*i/Math.max(1,shown.length-1);
       const yFor=(v,bounds)=>B-(v-bounds[0])/(bounds[1]-bounds[0]||1)*(B-T);
       function range(values,hard){
@@ -1835,19 +1855,19 @@ function joinTwBreadth(current,history){
         const v=primary[0]+(primary[1]-primary[0])*i/4;
         const y=yFor(v,primary);
         make('line',{x1:L,x2:R,y1:y,y2:y,class:'mb-grid-line'});
-        make('text',{x:L-10,y:y+4,'text-anchor':'end',class:'mb-axis-text'},config.label(v));
+        make('text',{x:L-(compact?6:10),y:y+4,'text-anchor':'end',class:'mb-axis-text'},config.label(v));
       }
       if(series.length>1 && config.rightAxis){
         const b=bounds[1];for(let i=0;i<5;i++){
           const v=b[0]+(b[1]-b[0])*i/4;
-          make('text',{x:R+8,y:yFor(v,b)+4,class:'mb-axis-text'},config.rightAxis(v));
+          make('text',{x:R+(compact?5:8),y:yFor(v,b)+4,class:'mb-axis-text'},config.rightAxis(v));
         }
       }
       if(isBreadth){
         [15,85].forEach(v=>{
           const y=yFor(v,primary);
           make('line',{x1:L,x2:R,y1:y,y2:y,class:'mb-threshold-line'});
-          make('text',{x:R-6,y:y-6,'text-anchor':'end',class:'mb-threshold-text'},v+'%');
+          make('text',{x:L+6,y:v>50?y-6:y+14,class:'mb-threshold-text'},(v>50?'偏高 ':'偏低 ')+v+'%');
         });
       }
       series.forEach((line,n)=>{
@@ -1859,9 +1879,9 @@ function joinTwBreadth(current,history){
         });
         make('path',{d,fill:'none',stroke:line.color,'stroke-width':2.7,'stroke-linejoin':'round','stroke-linecap':'round', ...(line.dashed?{'stroke-dasharray':'7 5'}:{})});
       });
-      make('text',{x:L,y:280,class:'mb-axis-text'},shown[0].date.slice(5));
-      make('text',{x:(L+R)/2,y:280,'text-anchor':'middle',class:'mb-axis-text'},shown[Math.floor((shown.length-1)/2)].date.slice(5));
-      make('text',{x:R,y:280,'text-anchor':'end',class:'mb-axis-text'},shown.at(-1).date.slice(5));
+      make('text',{x:L,y:H-8,class:'mb-axis-text'},shown[0].date.slice(5));
+      make('text',{x:(L+R)/2,y:H-8,'text-anchor':'middle',class:'mb-axis-text'},shown[Math.floor((shown.length-1)/2)].date.slice(5));
+      make('text',{x:R,y:H-8,'text-anchor':'end',class:'mb-axis-text'},shown.at(-1).date.slice(5));
       const cross=make('line',{x1:0,x2:0,y1:T,y2:B,class:'mb-crosshair'});
       const points=series.map(line=>make('circle',{r:4.5,fill:line.color,stroke:'var(--card,#fff)','stroke-width':2}));
       function position(idx){
@@ -1923,17 +1943,17 @@ function joinTwBreadth(current,history){
     if(isBreadth && windows.length===2){
       const basisLabel=h('label','mb-table-basis','變化依據');
       const basis=h('select','','');basis.setAttribute('aria-label','每日明細變化指標');
-      for(const n of [20,60])basis.add(new Option(n+' 日市場寬度',String(n)));
+      for(const n of [20,60])basis.add(new Option(n+' 日市場廣度',String(n)));
       basis.value=String(detailBasis);
       basis.addEventListener('change',()=>{detailBasis=Number(basis.value);render();});
       basisLabel.append(basis);bottom.insertBefore(basisLabel,details);
     }
     const basisWindow=windows.length===1?windows[0]:detailBasis;
-    const pp=(r,i,d)=>{const val=change(source,i,'pct'+basisWindow,d);return val===null?'—':signed(val)+' pp';};
+    const pp=(r,i,d)=>{const val=change(source,i,'pct'+basisWindow,d);return val===null?'—':signed(val);};
     const columns=isBreadth ? [
       ...windows.map(n=>({label:n+' 日線以上',get:r=>Number.isFinite(r['pct'+n])?fmt(r['pct'+n])+'%':'—'})),
-      {label:'5 日變化',get:(r,i)=>pp(r,i,5)},
-      {label:'10 日變化',get:(r,i)=>pp(r,i,10)}
+      {label:'5 日（百分點）',get:(r,i)=>pp(r,i,5)},
+      {label:'10 日（百分點）',get:(r,i)=>pp(r,i,10)}
     ] : [
       {label:'上漲',get:r=>fmt(r.advances,0)}, {label:'下跌',get:r=>fmt(r.declines,0)},
       {label:'當日淨值',get:r=>signed(r.net,0)}, {label:'累計騰落線',get:r=>fmt(r.ad,0)},

@@ -974,3 +974,41 @@ html[data-theme="dark"] #marketMonitor .mm-daily-signal.mm-daily-warning{color:#
  #marketMonitor .twd-chart-top select{margin-left:0;max-width:none;font-size:16px!important}
  #marketMonitor .twd-chart-top [data-twd-metric]{flex:1;min-width:0;width:100%;text-overflow:ellipsis}
 }
+
+/* 2026-12-28 大盤監控精簡：數字紅正綠負、底色代表風險；圖表依手機寬度繪製 */
+#marketMonitor .mm-risk-episode{margin:11px 0 0;padding:9px 11px;border-radius:10px;background:rgba(226,170,44,.12);color:var(--muted)}
+#marketMonitor .mm-risk-episode b{display:block;font-size:14px;color:#82590a}#marketMonitor .mm-risk-episode span{display:block;font-size:12px;margin-top:2px}
+html[data-theme="dark"] #marketMonitor .mm-risk-episode b{color:#f0c65f}
+#marketMonitor .mm-composite-filters{margin:20px 0 6px;flex-wrap:nowrap}
+#marketMonitor .mm-composite-filters h2{font-size:19px;margin:0 auto 0 0;white-space:nowrap}
+#marketMonitor .mm-composite-filters button{white-space:nowrap;font-size:13px}
+#marketMonitor .mm-composite-page .mm-composite-table .mm-sign-up{color:#b3283a!important}
+#marketMonitor .mm-composite-page .mm-composite-table .mm-sign-down{color:#11794f!important}
+#marketMonitor .mm-composite-page .mm-composite-table .mm-sign-zero{color:var(--muted)!important}
+html[data-theme="dark"] #marketMonitor .mm-composite-page .mm-composite-table .mm-sign-up{color:#ff9aa5!important}
+html[data-theme="dark"] #marketMonitor .mm-composite-page .mm-composite-table .mm-sign-down{color:#72dcae!important}
+#marketMonitor .mm-composite-page .mm-has-futures :is(th,td):nth-child(2){width:96px!important;min-width:96px!important}
+#marketMonitor .mm-composite-page .mm-has-futures :is(th,td):nth-child(3){width:80px!important;min-width:80px!important}
+#marketMonitor .mm-composite-page .mm-has-futures :is(th,td):nth-child(4){width:128px!important;min-width:128px!important}
+#marketMonitor .mm-composite-page .mm-has-futures :is(th,td):nth-child(6){width:98px!important;min-width:98px!important}
+#marketMonitor .mb-panel .mb-topline{flex-direction:row;align-items:baseline;margin:4px 0 10px}#marketMonitor .mb-panel .mb-topline h2{margin:0}
+#marketMonitor .mb-kpi-note{white-space:pre-line}
+#marketMonitor .mb-guide ul{margin:0;padding:0 18px 14px 34px;font-size:13px;line-height:1.7;color:var(--muted)}
+#marketMonitor .mb-bottom{display:grid;gap:10px}#marketMonitor .mb-bottom .mb-table-basis{margin:0}
+@media(max-width:720px){
+ #marketMonitor .mb-panel .mb-filters{display:flex;flex-wrap:nowrap;gap:6px;margin-bottom:12px}
+ #marketMonitor .mb-panel .mb-filters label{flex:1.15 1 0}#marketMonitor .mb-panel .mb-filters label:first-child{flex:.85 1 0}
+ #marketMonitor .mb-panel .mb-filters label[hidden]{display:none}
+ #marketMonitor .mb-panel .mb-filters span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #marketMonitor .mb-panel .mb-filters select{appearance:none;-webkit-appearance:none;text-align:center;text-align-last:center;padding:8px 4px;font-weight:600;min-height:44px}
+ #marketMonitor .mb-panel .mb-overview{padding:11px 12px;margin-bottom:10px}#marketMonitor .mb-panel .mb-inspect-date{margin-bottom:9px}
+ #marketMonitor .mb-panel .mb-kpi{gap:3px;padding:9px 10px}#marketMonitor .mb-panel .mb-kpi-note{font-size:11px;line-height:1.5}
+ #marketMonitor .mb-panel .mb-chart-heading{margin-bottom:8px}
+ #marketMonitor .mb-plot svg.mb-compact{max-height:none}
+}
+#marketMonitor .mb-details .mb-positive{color:#b3283a}#marketMonitor .mb-details .mb-negative{color:#11794f}
+html[data-theme="dark"] #marketMonitor .mb-details .mb-positive{color:#ff9aa5}html[data-theme="dark"] #marketMonitor .mb-details .mb-negative{color:#72dcae}
+#marketMonitor .mb-threshold-text{paint-order:stroke;stroke:var(--card,#fff);stroke-width:3px}
+@media(min-width:721px){#marketMonitor .mm-composite-page .mm-composite-table{width:100%!important;min-width:100%!important;table-layout:auto!important}}
+@media(max-width:380px){#marketMonitor .mm-composite-filters{gap:5px}#marketMonitor .mm-composite-filters h2{font-size:17px}#marketMonitor .mm-composite-filters button{padding-left:7px;padding-right:7px}#marketMonitor .mm-composite-filters label{margin:0}}
+@media(min-width:1000px){#marketMonitor .mm-composite-page .mm-has-futures.mm-composite-table :is(thead th,tbody th,tbody td):nth-child(1){width:11%!important}#marketMonitor .mm-composite-page .mm-has-futures.mm-composite-table :is(thead th,tbody th,tbody td):nth-child(2){width:14%!important}#marketMonitor .mm-composite-page .mm-has-futures.mm-composite-table :is(thead th,tbody th,tbody td):nth-child(3){width:12%!important}#marketMonitor .mm-composite-page .mm-has-futures.mm-composite-table :is(thead th,tbody th,tbody td):nth-child(4){width:16%!important}#marketMonitor .mm-composite-page .mm-has-futures.mm-composite-table :is(thead th,tbody th,tbody td):nth-child(5){width:11%!important}#marketMonitor .mm-composite-page .mm-has-futures.mm-composite-table :is(thead th,tbody th,tbody td):nth-child(6){width:11%!important}#marketMonitor .mm-composite-page .mm-has-futures.mm-composite-table :is(thead th,tbody th,tbody td):nth-child(7){width:12%!important}#marketMonitor .mm-composite-page .mm-has-futures.mm-composite-table :is(thead th,tbody th,tbody td):nth-child(8){width:13%!important}}
