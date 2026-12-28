@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28T16:35+08:00",
+  "updated_at": "2026-12-28T17:06+08:00",
   "monitor_start_date": "2026-09-26",
   "filter_version": "2026-12-21-v44-attention-reconciliation",
   "source_mode": "MOPS daily and rolling backscan + TWSE/TPEx announcement feeds + company rescue; attention disclosures only",
@@ -3712,7 +3712,7 @@
   "source_status": {
     "mops": {
       "ok": true,
-      "rows": 12,
+      "rows": 9,
       "self_reports": 3,
       "debug": [
         {
@@ -3722,9 +3722,20 @@
           "payload": 1,
           "keyword": "",
           "ticker": "",
-          "rows": 123,
-          "dated_rows": 122,
-          "hits": 3
+          "rows": 162,
+          "dated_rows": 161,
+          "hits": 4
+        },
+        {
+          "mode": "daily_broad",
+          "date": "2026-11-18",
+          "base": "https://mopsov.twse.com.tw",
+          "payload": 1,
+          "keyword": "",
+          "ticker": "",
+          "rows": 195,
+          "dated_rows": 191,
+          "hits": 4
         },
         {
           "mode": "daily_broad",
@@ -3739,17 +3750,6 @@
         },
         {
           "mode": "daily_broad",
-          "date": "2026-10-19",
-          "base": "https://mopsov.twse.com.tw",
-          "payload": 1,
-          "keyword": "",
-          "ticker": "",
-          "rows": 144,
-          "dated_rows": 143,
-          "hits": 11
-        },
-        {
-          "mode": "daily_broad",
           "date": "2026-12-25",
           "base": "https://mopsov.twse.com.tw",
           "payload": 1,
@@ -3761,14 +3761,14 @@
         },
         {
           "mode": "daily_broad",
-          "date": "2026-10-08",
+          "date": "2026-10-09",
           "base": "https://mopsov.twse.com.tw",
           "payload": 1,
           "keyword": "",
           "ticker": "",
-          "rows": 210,
-          "dated_rows": 209,
-          "hits": 22
+          "rows": 18,
+          "dated_rows": 15,
+          "hits": 1
         },
         {
           "mode": "daily_broad",
@@ -3799,20 +3799,20 @@
             "2026-12-27",
             "2026-12-26",
             "2026-12-25",
-            "2026-10-08",
-            "2026-12-23",
-            "2026-10-19"
-          ],
-          "next_date": "2026-10-09",
-          "retry_dates": [
+            "2026-10-09",
             "2026-11-18",
-            "2026-12-23",
-            "2026-10-19"
+            "2026-12-23"
+          ],
+          "next_date": "2026-10-10",
+          "retry_dates": [
+            "2026-10-19",
+            "2026-11-18",
+            "2026-12-23"
           ],
           "unverified_dates": [],
           "incomplete_details": [
             "8932|2026-12-23|15:25:37",
-            "7610|2026-10-19|16:26:58"
+            "7610|2026-11-18|16:08:55"
           ],
           "scan_budget_exhausted": false,
           "detail_budget_exhausted": false
