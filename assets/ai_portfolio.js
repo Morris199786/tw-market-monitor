@@ -131,7 +131,7 @@ function reboundPositionDetail(p){
  return [['持有目的','大盤反彈單'],...detail,['賣出稅率','0.1%']];
 }
 
-const tradeReasons={entry:'核心買入',tactical_entry:'戰術買入',tactical_trim:'戰術減碼',core_reserve:'保留核心資金',stop:'停損',rank:'換股',maintenance:'維持率調整',market_trim:'風險水位減碼',opening_cap:'曝險上限',exit:'出場'};
+const tradeReasons={entry:'核心買入',tactical_entry:'戰術買入',tactical_trim:'戰術減碼',core_reserve:'保留核心資金',stop:'停損',rank:'換股',maintenance:'維持率調整',market_trim:'風險水位減碼',opening_cap:'曝險上限',exit:'出場',manual:'手動'};
 const fullDay=d=>{const v=new Date(d+'T00:00:00Z');return Number.isNaN(+v)?esc(d):esc(d.replaceAll('-','/'))+'（'+'日一二三四五六'[v.getUTCDay()]+'）'};
 function tradeLedger(a){
  const full=[...(a.journal||[])].reverse(),dates=[...new Set(full.map(t=>t.date))].sort().reverse();
@@ -149,7 +149,7 @@ function tradeLedger(a){
   const buy=t.kind==='buy',p=pnl(t),sett=settlement(t),action=(t.principal>0?'資':'現')+(buy?'買':'賣')+(t.kind==='trim'?'（減碼）':'');
   const reason=isRebound(t)?reboundReason(t):tradeReasons[t.reason]||'—';
   if(t.date!==day){day=t.date;h+='<div class="m7-trade-day">'+fullDay(day)+'</div>'}
-  h+='<details class="m7-trade-row"><summary class="m7-trade-grid"><span class="m7-trade-stock"><strong>'+esc(t.name||t.ticker)+'</strong> <small>'+esc(t.ticker)+'</small><span class="'+(buy?'m7-up':'m7-down')+'">'+action+(isRebound(t)?' · 反彈':!buy&&tradeReasons[t.reason]?' · '+tradeReasons[t.reason]:'')+'</span></span><span class="m7-trade-numbers"><strong>'+price(t.price)+'</strong><small>'+shareText(t.shares)+'</small></span><span class="m7-trade-numbers"><strong>'+signedMoney(sett)+'</strong>'+(buy?'':'<small class="'+tone(p)+'">'+signedMoney(p)+'</small>')+'</span><span class="m7-trade-chevron" aria-hidden="true">⌄</span></summary><div class="m7-trade-details">'+table(['項目','金額／說明'],[...reboundTradeDetail(t),['成交總額',money(t.gross)],['手續費',money(t.fee)],['證交稅',money(t.tax)],[buy?'新增融資本金':'償還融資本金',money(t.principal)],['支付融資利息',money(t.interest)],['交割應收付',signedMoney(sett)],['已實現損益',buy?'—':signedMoney(p)],['交易原因',buy&&!isRebound(t)&&reason==='—'?'新建倉':reason],...(isRebound(t)&&t.rebound_date?[['反彈訊號日',esc(t.rebound_date)]]:[])])+'</div></details>';
+  h+='<details class="m7-trade-row"><summary class="m7-trade-grid"><span class="m7-trade-stock"><strong>'+esc(t.name||t.ticker)+'</strong> <small>'+esc(t.ticker)+'</small><span class="'+(buy?'m7-up':'m7-down')+'">'+action+(isRebound(t)?' · 反彈':(!buy||t.reason==='manual')&&tradeReasons[t.reason]?' · '+tradeReasons[t.reason]:'')+'</span></span><span class="m7-trade-numbers"><strong>'+price(t.price)+'</strong><small>'+shareText(t.shares)+'</small></span><span class="m7-trade-numbers"><strong>'+signedMoney(sett)+'</strong>'+(buy?'':'<small class="'+tone(p)+'">'+signedMoney(p)+'</small>')+'</span><span class="m7-trade-chevron" aria-hidden="true">⌄</span></summary><div class="m7-trade-details">'+table(['項目','金額／說明'],[...reboundTradeDetail(t),...(t.note?[['說明',esc(t.note)]]:[]),['成交總額',money(t.gross)],['手續費',money(t.fee)],['證交稅',money(t.tax)],[buy?'新增融資本金':'償還融資本金',money(t.principal)],['支付融資利息',money(t.interest)],['交割應收付',signedMoney(sett)],['已實現損益',buy?'—':signedMoney(p)],['交易原因',buy&&!isRebound(t)&&reason==='—'?'新建倉':reason],...(isRebound(t)&&t.rebound_date?[['反彈訊號日',esc(t.rebound_date)]]:[])])+'</div></details>';
  }
  return h+'<p class="m7-muted m7-trade-note">幣別：新台幣（元）；股數為模擬成交股數。應收付已扣除費稅、融資本金及實付利息；已實現損益按成本比例計算，不含另列股利。</p></div>';
 }
@@ -193,6 +193,7 @@ function draw(){
  if(tab==='plan'){
   const p=n.preview;
   if(!p||!['N7','VC-P2'].includes(p.model_version))body='<p class="m7-muted">新版交易計畫尚未產生。</p>';
+  else if(n.signal_date<a.date)body='<h3>下一交易日交易計畫</h3><div class="m7-plan-head"><strong>新計畫還沒產生</strong><small>持股已更新到 '+esc(shortDay(a.date))+'，等當天大盤資料到齊後，才會排出下一交易日的計畫。</small></div>';
   else{
    const state=new Map(positions.map(x=>[x.ticker,x.shares*x.mark]));
    const actions=new Map();
