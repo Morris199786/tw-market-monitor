@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28T22:04+08:00",
+  "updated_at": "2026-12-28T22:35+08:00",
   "monitor_start_date": "2026-09-26",
   "filter_version": "2026-12-21-v44-attention-reconciliation",
   "source_mode": "MOPS daily and rolling backscan + TWSE/TPEx announcement feeds + company rescue; attention disclosures only",
@@ -2511,7 +2511,7 @@
         "subject": "7610 聯友金屬-創 115/10/19 16:26:58 本公司可轉換公司聯友金屬一創(代號:76101)近期達公布 注意交易資訊標準，故公告相關訊息，以利投資人區別瞭解",
         "source": "mops_ajax",
         "match_reason": "direct_self_report",
-        "source_error": "https://mopsov.twse.com.tw:HTTPError;https://mops.twse.com.tw:detail_validation_failed",
+        "source_error": "https://mopsov.twse.com.tw:detail_validation_failed;https://mops.twse.com.tw:detail_validation_failed",
         "eps_parse_status": "unrecognized_layout",
         "eps_parse_reason": "eps_label_not_found",
         "monthly_eps": null,
@@ -3712,7 +3712,7 @@
   "source_status": {
     "mops": {
       "ok": true,
-      "rows": 11,
+      "rows": 12,
       "self_reports": 3,
       "debug": [
         {
@@ -3728,6 +3728,17 @@
         },
         {
           "mode": "daily_broad",
+          "date": "2026-10-19",
+          "base": "https://mopsov.twse.com.tw",
+          "payload": 1,
+          "keyword": "",
+          "ticker": "",
+          "rows": 144,
+          "dated_rows": 143,
+          "hits": 11
+        },
+        {
+          "mode": "daily_broad",
           "date": "2026-11-18",
           "base": "https://mopsov.twse.com.tw",
           "payload": 1,
@@ -3736,17 +3747,6 @@
           "rows": 195,
           "dated_rows": 191,
           "hits": 4
-        },
-        {
-          "mode": "daily_broad",
-          "date": "2026-12-23",
-          "base": "https://mopsov.twse.com.tw",
-          "payload": 1,
-          "keyword": "",
-          "ticker": "",
-          "rows": 299,
-          "dated_rows": 295,
-          "hits": 7
         },
         {
           "mode": "daily_broad",
@@ -3761,14 +3761,14 @@
         },
         {
           "mode": "daily_broad",
-          "date": "2026-10-20",
+          "date": "2026-10-21",
           "base": "https://mopsov.twse.com.tw",
           "payload": 1,
           "keyword": "",
           "ticker": "",
-          "rows": 170,
-          "dated_rows": 166,
-          "hits": 6
+          "rows": 152,
+          "dated_rows": 148,
+          "hits": 13
         },
         {
           "mode": "daily_broad",
@@ -3799,20 +3799,20 @@
             "2026-12-27",
             "2026-12-26",
             "2026-12-25",
-            "2026-10-20",
-            "2026-11-18",
-            "2026-12-23"
-          ],
-          "next_date": "2026-10-21",
-          "retry_dates": [
+            "2026-10-21",
             "2026-10-19",
-            "2026-11-18",
-            "2026-12-23"
+            "2026-11-18"
+          ],
+          "next_date": "2026-10-22",
+          "retry_dates": [
+            "2026-12-23",
+            "2026-10-19",
+            "2026-11-18"
           ],
           "unverified_dates": [],
           "incomplete_details": [
-            "8932|2026-12-23|15:25:37",
-            "7610|2026-11-18|16:08:55"
+            "7610|2026-11-18|16:08:55",
+            "7610|2026-10-19|16:26:58"
           ],
           "scan_budget_exhausted": false,
           "detail_budget_exhausted": false
