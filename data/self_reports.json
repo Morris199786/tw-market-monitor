@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28T21:06+08:00",
+  "updated_at": "2026-12-28T21:20+08:00",
   "monitor_start_date": "2026-09-26",
   "filter_version": "2026-12-21-v44-attention-reconciliation",
   "source_mode": "MOPS daily and rolling backscan + TWSE/TPEx announcement feeds + company rescue; attention disclosures only",
@@ -3712,7 +3712,7 @@
   "source_status": {
     "mops": {
       "ok": true,
-      "rows": 12,
+      "rows": 9,
       "self_reports": 3,
       "debug": [
         {
@@ -3728,6 +3728,17 @@
         },
         {
           "mode": "daily_broad",
+          "date": "2026-11-18",
+          "base": "https://mopsov.twse.com.tw",
+          "payload": 1,
+          "keyword": "",
+          "ticker": "",
+          "rows": 195,
+          "dated_rows": 191,
+          "hits": 4
+        },
+        {
+          "mode": "daily_broad",
           "date": "2026-12-23",
           "base": "https://mopsov.twse.com.tw",
           "payload": 1,
@@ -3736,17 +3747,6 @@
           "rows": 299,
           "dated_rows": 295,
           "hits": 7
-        },
-        {
-          "mode": "daily_broad",
-          "date": "2026-10-19",
-          "base": "https://mopsov.twse.com.tw",
-          "payload": 1,
-          "keyword": "",
-          "ticker": "",
-          "rows": 144,
-          "dated_rows": 143,
-          "hits": 11
         },
         {
           "mode": "daily_broad",
@@ -3783,13 +3783,13 @@
         },
         {
           "mode": "daily_broad",
-          "date": "2026-10-17",
+          "date": "2026-10-18",
           "base": "https://mopsov.twse.com.tw",
           "payload": 1,
           "keyword": "",
           "ticker": "",
-          "rows": 8,
-          "dated_rows": 7,
+          "rows": 13,
+          "dated_rows": 12,
           "hits": 0
         },
         {
@@ -3799,20 +3799,20 @@
             "2026-12-27",
             "2026-12-26",
             "2026-12-25",
-            "2026-10-17",
-            "2026-12-23",
-            "2026-10-19"
-          ],
-          "next_date": "2026-10-18",
-          "retry_dates": [
+            "2026-10-18",
             "2026-11-18",
-            "2026-12-23",
-            "2026-10-19"
+            "2026-12-23"
+          ],
+          "next_date": "2026-10-19",
+          "retry_dates": [
+            "2026-10-19",
+            "2026-11-18",
+            "2026-12-23"
           ],
           "unverified_dates": [],
           "incomplete_details": [
             "8932|2026-12-23|15:25:37",
-            "7610|2026-10-19|16:26:58"
+            "7610|2026-11-18|16:08:55"
           ],
           "scan_budget_exhausted": false,
           "detail_budget_exhausted": false
@@ -3828,10 +3828,10 @@
       "error": ""
     },
     "tpex": {
-      "ok": false,
-      "rows": 0,
+      "ok": true,
+      "rows": 3,
       "self_reports": 0,
-      "error": "RuntimeError(\"GET failed: https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap04_O: HTTPSConnectionPool(host='www.tpex.org.tw', port=443): Read timed out. (read timeout=4)\")"
+      "error": ""
     }
   },
   "items": [
@@ -5707,7 +5707,8 @@
       "source_error": "",
       "monthly_eps_prior": 0.74,
       "quarter_eps_prior": 1.33,
-      "monthly_revenue_yoy": 20.0
+      "monthly_revenue_yoy": 20.0,
+      "market": ""
     },
     {
       "market": "twse",
@@ -8115,7 +8116,8 @@
       "_eps_parse_fingerprint": "ce21fbd72bffaa303fd4b2783615d8c2d0dcb9322c0997a668dd90e31561f97d",
       "monthly_eps_prior": 0.52,
       "quarter_eps_prior": 0.02,
-      "monthly_revenue_yoy": -67.0
+      "monthly_revenue_yoy": -67.0,
+      "market": ""
     },
     {
       "ticker": "6887",
@@ -8323,7 +8325,8 @@
       "source_error": "",
       "monthly_eps_prior": -0.31,
       "quarter_eps_prior": -0.56,
-      "monthly_revenue_yoy": 87.53
+      "monthly_revenue_yoy": 87.53,
+      "market": ""
     },
     {
       "ticker": "6426",
@@ -8380,7 +8383,8 @@
       "source_error": "",
       "monthly_eps_prior": 0.1,
       "quarter_eps_prior": -0.03,
-      "monthly_revenue_yoy": -199.0
+      "monthly_revenue_yoy": -199.0,
+      "market": ""
     },
     {
       "ticker": "4919",
@@ -8408,7 +8412,8 @@
       "source_error": "",
       "monthly_eps_prior": null,
       "quarter_eps_prior": null,
-      "monthly_revenue_yoy": null
+      "monthly_revenue_yoy": null,
+      "market": ""
     },
     {
       "ticker": "6451",
@@ -8436,7 +8441,8 @@
       "source_error": "",
       "monthly_eps_prior": null,
       "quarter_eps_prior": null,
-      "monthly_revenue_yoy": 39.93
+      "monthly_revenue_yoy": 39.93,
+      "market": ""
     },
     {
       "ticker": "5284",
@@ -8464,7 +8470,8 @@
       "source_error": "",
       "monthly_eps_prior": null,
       "quarter_eps_prior": null,
-      "monthly_revenue_yoy": null
+      "monthly_revenue_yoy": null,
+      "market": ""
     },
     {
       "ticker": "3189",
@@ -8492,7 +8499,8 @@
       "_eps_parse_fingerprint": "887f7e86fe9c620e8ae822947e8da61ba57933cfc0b53313c895badb12f625d5",
       "monthly_eps_prior": null,
       "quarter_eps_prior": null,
-      "monthly_revenue_yoy": 44.48
+      "monthly_revenue_yoy": 44.48,
+      "market": ""
     },
     {
       "ticker": "6209",
@@ -8520,7 +8528,8 @@
       "source_error": "",
       "monthly_eps_prior": null,
       "quarter_eps_prior": null,
-      "monthly_revenue_yoy": 82.0
+      "monthly_revenue_yoy": 82.0,
+      "market": ""
     },
     {
       "ticker": "8042",
@@ -8548,7 +8557,8 @@
       "_eps_parse_fingerprint": "2e8a75871729fdb9f066d12e9513e4e7f7c3a0551a99da61e2c3a3bdabc3b13c",
       "monthly_eps_prior": 0.07,
       "quarter_eps_prior": 0.02,
-      "monthly_revenue_yoy": 26.0
+      "monthly_revenue_yoy": 26.0,
+      "market": ""
     },
     {
       "ticker": "5013",
@@ -8577,6 +8587,7 @@
       "monthly_eps_prior": 0.15,
       "quarter_eps_prior": 0.22,
       "monthly_revenue_yoy": 17.0,
+      "market": "",
       "previous_month_period": "2026-08",
       "previous_month_eps": 0.56,
       "previous_month_source_url": "https://mopsov.twse.com.tw/mops/web/ajax_t05sr01_1?firstin=true&TYPEK=all&step=1&COMPANY_ID=5013&SPOKE_DATE=20261006&SPOKE_TIME=144341&SEQ_NO=1&skey=5013202610061"
@@ -8726,7 +8737,8 @@
       "_eps_parse_fingerprint": "3038b6fdf50a568f214d122b1b8e382a4e803b4eef3be0e53ada75f4c45d3643",
       "monthly_eps_prior": 0.61,
       "quarter_eps_prior": 1.27,
-      "monthly_revenue_yoy": 22.0
+      "monthly_revenue_yoy": 22.0,
+      "market": ""
     },
     {
       "market": "twse",
@@ -8815,7 +8827,8 @@
       "_eps_parse_fingerprint": "cff5f887a897a491d07f1f3e2ab318d30e16c1ff826cb65cc90a077effd40fbe",
       "monthly_eps_prior": 1.31,
       "quarter_eps_prior": 0.68,
-      "monthly_revenue_yoy": 13.0
+      "monthly_revenue_yoy": 13.0,
+      "market": ""
     },
     {
       "market": "twse",
@@ -8875,7 +8888,8 @@
       "_eps_parse_fingerprint": "54e542db53dab64162601071dee7b26eb9986a49c5da1fd46127e14e12ae0ba2",
       "monthly_eps_prior": 0.13,
       "quarter_eps_prior": 0.98,
-      "monthly_revenue_yoy": 26.9
+      "monthly_revenue_yoy": 26.9,
+      "market": ""
     },
     {
       "ticker": "8291",
@@ -8903,7 +8917,8 @@
       "_eps_parse_fingerprint": "d693b1ff2c10f75d912950b1dd3270e46e18e3de51e57d3c120de0549a96a138",
       "monthly_eps_prior": null,
       "quarter_eps_prior": null,
-      "monthly_revenue_yoy": 18.0
+      "monthly_revenue_yoy": 18.0,
+      "market": ""
     },
     {
       "ticker": "3691",
@@ -8931,7 +8946,8 @@
       "_eps_parse_fingerprint": "89c6ab4bfb572dcd7fa41e26a476291bc2d298d11da667f7a7aaee2d0a445509",
       "monthly_eps_prior": -0.4,
       "quarter_eps_prior": -6.01,
-      "monthly_revenue_yoy": 64.34
+      "monthly_revenue_yoy": 64.34,
+      "market": ""
     },
     {
       "ticker": "8099",
@@ -8959,7 +8975,8 @@
       "_eps_parse_fingerprint": "5240d751c29d072096bb7542ea279f9f5027a9e5da2a43093301f5ce2102e6db",
       "monthly_eps_prior": 0.25,
       "quarter_eps_prior": 0.42,
-      "monthly_revenue_yoy": 123.46
+      "monthly_revenue_yoy": 123.46,
+      "market": ""
     },
     {
       "ticker": "7704",
@@ -8987,7 +9004,8 @@
       "_eps_parse_fingerprint": "8196994c64364348726c7edb12abb8e3d9ec3c9a777ebd64b87a0fb89c07094f",
       "monthly_eps_prior": 0.17,
       "quarter_eps_prior": 0.56,
-      "monthly_revenue_yoy": 26.92
+      "monthly_revenue_yoy": 26.92,
+      "market": ""
     },
     {
       "ticker": "2465",
@@ -9015,7 +9033,8 @@
       "_eps_parse_fingerprint": "202cf2e15f24e08f642ae28f8328730c4fd93a8f38bcb86b7719d698e9786ffa",
       "monthly_eps_prior": null,
       "quarter_eps_prior": null,
-      "monthly_revenue_yoy": null
+      "monthly_revenue_yoy": null,
+      "market": ""
     },
     {
       "ticker": "4741",
@@ -9043,7 +9062,8 @@
       "source_error": "",
       "monthly_eps_prior": 0.13,
       "quarter_eps_prior": -0.19,
-      "monthly_revenue_yoy": -4.2
+      "monthly_revenue_yoy": -4.2,
+      "market": ""
     },
     {
       "ticker": "6873",
@@ -9100,7 +9120,8 @@
       "source_error": "",
       "monthly_eps_prior": 0.3,
       "quarter_eps_prior": 0.34,
-      "monthly_revenue_yoy": 270.3
+      "monthly_revenue_yoy": 270.3,
+      "market": ""
     },
     {
       "ticker": "1569",
@@ -9128,7 +9149,8 @@
       "_eps_parse_fingerprint": "f2debcca3e41ca702d6e75a2118414505de43c1cf677ddf001ddf7b91e8fc5ff",
       "monthly_eps_prior": -0.35,
       "quarter_eps_prior": -2.28,
-      "monthly_revenue_yoy": 39.37
+      "monthly_revenue_yoy": 39.37,
+      "market": ""
     },
     {
       "ticker": "3374",
@@ -9156,7 +9178,8 @@
       "_eps_parse_fingerprint": "dc7e0c039e94fe56f24cc6dda61fc4d8c8ac729e67524a1c3c56323344847aa1",
       "monthly_eps_prior": 0.66,
       "quarter_eps_prior": 0.24,
-      "monthly_revenue_yoy": 21.0
+      "monthly_revenue_yoy": 21.0,
+      "market": ""
     },
     {
       "market": "twse",
@@ -9213,7 +9236,8 @@
       "_eps_parse_fingerprint": "3c3e6461c02c017c5d5e1e78c64b8bb5346ea2595fc88b3ae9a76bbc402e3fdd",
       "monthly_eps_prior": 1.17,
       "quarter_eps_prior": 3.58,
-      "monthly_revenue_yoy": null
+      "monthly_revenue_yoy": null,
+      "market": ""
     },
     {
       "ticker": "4577",
@@ -9241,7 +9265,8 @@
       "_eps_parse_fingerprint": "f4e5132c54e01941da41377713f0483ac48b5b6577e25d98a190028e33179280",
       "monthly_eps_prior": -0.08,
       "quarter_eps_prior": 0.01,
-      "monthly_revenue_yoy": 55.23
+      "monthly_revenue_yoy": 55.23,
+      "market": ""
     },
     {
       "ticker": "8089",
@@ -9269,7 +9294,8 @@
       "_eps_parse_fingerprint": "f6fe80a6f35ff069265797a9c17afece115c28adfbc7767bb674c572d2127ff1",
       "monthly_eps_prior": null,
       "quarter_eps_prior": -1.42,
-      "monthly_revenue_yoy": 49.59
+      "monthly_revenue_yoy": 49.59,
+      "market": ""
     },
     {
       "market": "twse",
@@ -9329,7 +9355,8 @@
       "_eps_parse_fingerprint": "10a1f224e8d22c69682ea7a998d56bd6af5513c2ab50aa213727ecb2423ffa36",
       "monthly_eps_prior": 0.16,
       "quarter_eps_prior": 0.58,
-      "monthly_revenue_yoy": 20.78
+      "monthly_revenue_yoy": 20.78,
+      "market": ""
     },
     {
       "ticker": "6751",
@@ -9357,7 +9384,8 @@
       "source_error": "",
       "monthly_eps_prior": -0.25,
       "quarter_eps_prior": 0.46,
-      "monthly_revenue_yoy": 157.0
+      "monthly_revenue_yoy": 157.0,
+      "market": ""
     },
     {
       "market": "twse",
@@ -9414,7 +9442,8 @@
       "_eps_parse_fingerprint": "43d3466be5c013a986f3f26d762ec8f3c12ee51dfb433a5973638a252d3a7ac2",
       "monthly_eps_prior": -0.08,
       "quarter_eps_prior": -0.6,
-      "monthly_revenue_yoy": 8.83
+      "monthly_revenue_yoy": 8.83,
+      "market": ""
     },
     {
       "market": "twse",
@@ -9587,7 +9616,8 @@
       "_eps_parse_fingerprint": "6f756be3ccb62498b7253bd8cdf6993951a8572831f7f4cfd9b7a738c9e11082",
       "monthly_eps_prior": 0.16,
       "quarter_eps_prior": 0.11,
-      "monthly_revenue_yoy": 47.0
+      "monthly_revenue_yoy": 47.0,
+      "market": ""
     },
     {
       "market": "twse",
@@ -9644,7 +9674,8 @@
       "_eps_parse_fingerprint": "8e2dc99dbcdfe38c991a59953c7c9ee08ef50dbc2215fe8ea5d22fb98846d4d0",
       "monthly_eps_prior": 0.19,
       "quarter_eps_prior": null,
-      "monthly_revenue_yoy": 21.0
+      "monthly_revenue_yoy": 21.0,
+      "market": ""
     },
     {
       "ticker": "4960",
@@ -9731,6 +9762,7 @@
       "monthly_eps_prior": null,
       "quarter_eps_prior": null,
       "monthly_revenue_yoy": -93.26,
+      "market": "",
       "previous_month_period": "2026-08",
       "previous_month_eps": -0.07,
       "previous_month_source_url": "https://mopsov.twse.com.tw/mops/web/ajax_t05sr01_1?firstin=true&TYPEK=otc&step=1&COMPANY_ID=5205&SPOKE_DATE=20261008&SPOKE_TIME=151212&SEQ_NO=2&skey=5205202610082"
@@ -9761,7 +9793,8 @@
       "source_error": "",
       "monthly_eps_prior": 0.07,
       "quarter_eps_prior": -0.53,
-      "monthly_revenue_yoy": 33.0
+      "monthly_revenue_yoy": 33.0,
+      "market": ""
     },
     {
       "ticker": "6148",
@@ -9789,7 +9822,8 @@
       "source_error": "",
       "monthly_eps_prior": 0.18,
       "quarter_eps_prior": 0.28,
-      "monthly_revenue_yoy": 5.36
+      "monthly_revenue_yoy": 5.36,
+      "market": ""
     },
     {
       "ticker": "8437",
@@ -9817,7 +9851,8 @@
       "_eps_parse_fingerprint": "c119c57edfaef34acc08bb7c504b032a066cff3efd05af5f3240a5f72fad6a8f",
       "monthly_eps_prior": 0.07,
       "quarter_eps_prior": -0.2,
-      "monthly_revenue_yoy": 47.5
+      "monthly_revenue_yoy": 47.5,
+      "market": ""
     },
     {
       "ticker": "6269",
@@ -9874,7 +9909,8 @@
       "source_error": "",
       "monthly_eps_prior": 0.42,
       "quarter_eps_prior": 0.66,
-      "monthly_revenue_yoy": 64.5
+      "monthly_revenue_yoy": 64.5,
+      "market": ""
     },
     {
       "ticker": "6716",
@@ -9902,7 +9938,8 @@
       "_eps_parse_fingerprint": "50c2bbd6d9ae40ef41d05da277df7614063138b37862a98364d93252ed1201a8",
       "monthly_eps_prior": 0.36,
       "quarter_eps_prior": 0.28,
-      "monthly_revenue_yoy": -26.76
+      "monthly_revenue_yoy": -26.76,
+      "market": ""
     },
     {
       "ticker": "4542",
@@ -9931,6 +9968,7 @@
       "monthly_eps_prior": 0.21,
       "quarter_eps_prior": 0.05,
       "monthly_revenue_yoy": -8.0,
+      "market": "",
       "previous_month_period": "2026-08",
       "previous_month_eps": 0.61,
       "previous_month_source_url": "https://mopsov.twse.com.tw/mops/web/ajax_t05sr01_1?firstin=true&TYPEK=all&step=1&COMPANY_ID=4542&SPOKE_DATE=20260929&SPOKE_TIME=151712&SEQ_NO=1&skey=4542202609291"
@@ -9989,7 +10027,8 @@
       "_eps_parse_fingerprint": "9b7cc657bba7937961621c8ea4d03e3a4273f044dae368b2423b3de1b64f2264",
       "monthly_eps_prior": -0.23,
       "quarter_eps_prior": -0.56,
-      "monthly_revenue_yoy": 20.59
+      "monthly_revenue_yoy": 20.59,
+      "market": ""
     },
     {
       "ticker": "3455",
@@ -10018,6 +10057,7 @@
       "monthly_eps_prior": 0.82,
       "quarter_eps_prior": -1.41,
       "monthly_revenue_yoy": 23.0,
+      "market": "",
       "previous_month_period": "2026-08",
       "previous_month_eps": 0.64,
       "previous_month_source_url": "https://mopsov.twse.com.tw/mops/web/ajax_t05sr01_1?firstin=true&TYPEK=all&step=1&COMPANY_ID=3455&SPOKE_DATE=20261002&SPOKE_TIME=152033&SEQ_NO=1&skey=3455202610021"
@@ -10048,7 +10088,8 @@
       "source_error": "",
       "monthly_eps_prior": 0.28,
       "quarter_eps_prior": -0.26,
-      "monthly_revenue_yoy": 34.46
+      "monthly_revenue_yoy": 34.46,
+      "market": ""
     },
     {
       "ticker": "2221",
@@ -10076,7 +10117,8 @@
       "source_error": "",
       "monthly_eps_prior": 0.26,
       "quarter_eps_prior": 0.49,
-      "monthly_revenue_yoy": 44.62
+      "monthly_revenue_yoy": 44.62,
+      "market": ""
     },
     {
       "ticker": "1815",
@@ -10104,7 +10146,8 @@
       "source_error": "",
       "monthly_eps_prior": 0.15,
       "quarter_eps_prior": -0.06,
-      "monthly_revenue_yoy": 82.14
+      "monthly_revenue_yoy": 82.14,
+      "market": ""
     },
     {
       "ticker": "6531",
@@ -10132,7 +10175,8 @@
       "_eps_parse_fingerprint": "65e293c8f88c72c656d442d004267636c0e578e026dba020387fe0640356bc35",
       "monthly_eps_prior": null,
       "quarter_eps_prior": null,
-      "monthly_revenue_yoy": null
+      "monthly_revenue_yoy": null,
+      "market": ""
     },
     {
       "ticker": "6217",
@@ -10160,7 +10204,8 @@
       "source_error": "",
       "monthly_eps_prior": 0.02,
       "quarter_eps_prior": -0.71,
-      "monthly_revenue_yoy": 0.86
+      "monthly_revenue_yoy": 0.86,
+      "market": ""
     },
     {
       "market": "twse",
@@ -10362,7 +10407,8 @@
       "source_error": "",
       "monthly_eps_prior": 1.36,
       "quarter_eps_prior": 4.16,
-      "monthly_revenue_yoy": 109.0
+      "monthly_revenue_yoy": 109.0,
+      "market": ""
     },
     {
       "ticker": "3564",
@@ -10390,7 +10436,8 @@
       "source_error": "",
       "monthly_eps_prior": 0.11,
       "quarter_eps_prior": 0.3,
-      "monthly_revenue_yoy": 53.91
+      "monthly_revenue_yoy": 53.91,
+      "market": ""
     },
     {
       "market": "twse",
@@ -10476,7 +10523,8 @@
       "source_error": "",
       "monthly_eps_prior": 0.34,
       "quarter_eps_prior": 0.67,
-      "monthly_revenue_yoy": 98.28
+      "monthly_revenue_yoy": 98.28,
+      "market": ""
     },
     {
       "ticker": "3265",
@@ -10504,7 +10552,8 @@
       "source_error": "",
       "monthly_eps_prior": 0.34,
       "quarter_eps_prior": 0.66,
-      "monthly_revenue_yoy": 11.4
+      "monthly_revenue_yoy": 11.4,
+      "market": ""
     },
     {
       "ticker": "7772",
@@ -10532,7 +10581,8 @@
       "source_error": "",
       "monthly_eps_prior": -0.15,
       "quarter_eps_prior": -0.07,
-      "monthly_revenue_yoy": 15.36
+      "monthly_revenue_yoy": 15.36,
+      "market": ""
     },
     {
       "ticker": "3362",
@@ -10560,7 +10610,8 @@
       "_eps_parse_fingerprint": "497a540a034ca56c4c37f9b71a479fa86f1e15a578ee13d84cb2b53c540942d5",
       "monthly_eps_prior": 0.21,
       "quarter_eps_prior": -1.51,
-      "monthly_revenue_yoy": -32.6
+      "monthly_revenue_yoy": -32.6,
+      "market": ""
     },
     {
       "ticker": "3624",
@@ -10588,7 +10639,8 @@
       "source_error": "",
       "monthly_eps_prior": 0.16,
       "quarter_eps_prior": -0.01,
-      "monthly_revenue_yoy": 67.4
+      "monthly_revenue_yoy": 67.4,
+      "market": ""
     },
     {
       "ticker": "5228",
@@ -10616,7 +10668,8 @@
       "source_error": "",
       "monthly_eps_prior": -0.23,
       "quarter_eps_prior": -0.35,
-      "monthly_revenue_yoy": 70.27
+      "monthly_revenue_yoy": 70.27,
+      "market": ""
     },
     {
       "ticker": "3597",
@@ -10644,7 +10697,8 @@
       "_eps_parse_fingerprint": "14eb01ce44f3ac9d3daf6b337e109e18d452999a68735700c5675ae51b307344",
       "monthly_eps_prior": -0.01,
       "quarter_eps_prior": -0.29,
-      "monthly_revenue_yoy": 32.37
+      "monthly_revenue_yoy": 32.37,
+      "market": ""
     },
     {
       "ticker": "5475",
@@ -10672,7 +10726,8 @@
       "source_error": "",
       "monthly_eps_prior": 0.01,
       "quarter_eps_prior": -0.12,
-      "monthly_revenue_yoy": 227.61
+      "monthly_revenue_yoy": 227.61,
+      "market": ""
     },
     {
       "market": "twse",
@@ -10729,7 +10784,8 @@
       "_eps_parse_fingerprint": "110ee54b5ebc7b7210d596ecb224e85a9f71864157520f974d18c1d7d667b05b",
       "monthly_eps_prior": -0.01,
       "quarter_eps_prior": -0.11,
-      "monthly_revenue_yoy": 32.87
+      "monthly_revenue_yoy": 32.87,
+      "market": ""
     },
     {
       "market": "twse",
@@ -10815,7 +10871,8 @@
       "source_error": "",
       "monthly_eps_prior": 0.15,
       "quarter_eps_prior": 0.13,
-      "monthly_revenue_yoy": 45.56
+      "monthly_revenue_yoy": 45.56,
+      "market": ""
     },
     {
       "ticker": "5205",
@@ -10843,7 +10900,8 @@
       "source_error": "",
       "monthly_eps_prior": -0.13,
       "quarter_eps_prior": null,
-      "monthly_revenue_yoy": 2659.26
+      "monthly_revenue_yoy": 2659.26,
+      "market": ""
     },
     {
       "ticker": "4760",
@@ -10871,7 +10929,8 @@
       "_eps_parse_fingerprint": "da8f12d846f6147e20550b215f0352bb9a7d28b820b60a6a1d3fe2848a994b11",
       "monthly_eps_prior": 0.74,
       "quarter_eps_prior": 0.47,
-      "monthly_revenue_yoy": 92.0
+      "monthly_revenue_yoy": 92.0,
+      "market": ""
     },
     {
       "ticker": "8111",
@@ -10899,7 +10958,8 @@
       "source_error": "",
       "monthly_eps_prior": 0.19,
       "quarter_eps_prior": -0.54,
-      "monthly_revenue_yoy": -8.11
+      "monthly_revenue_yoy": -8.11,
+      "market": ""
     },
     {
       "market": "twse",
@@ -10985,7 +11045,8 @@
       "_eps_parse_fingerprint": "998388832918600a3f72ec8fc4781f8b1bdc76ef0988ff9f37ae715aad915b15",
       "monthly_eps_prior": 0.04,
       "quarter_eps_prior": 0.2,
-      "monthly_revenue_yoy": 18.73
+      "monthly_revenue_yoy": 18.73,
+      "market": ""
     },
     {
       "market": "twse",
@@ -11158,7 +11219,8 @@
       "_eps_parse_fingerprint": "a68f42b7b139969ee92c40d77d9dc40d285eb1a494eb068d2dc95a855b5fe33e",
       "monthly_eps_prior": 0.22,
       "quarter_eps_prior": 0.22,
-      "monthly_revenue_yoy": 23.0
+      "monthly_revenue_yoy": 23.0,
+      "market": ""
     },
     {
       "ticker": "4174",
@@ -11186,7 +11248,8 @@
       "_eps_parse_fingerprint": "f616b824f374bab2515b94ddc03571086927106cf0784ef555789d81507f8d88",
       "monthly_eps_prior": -0.68,
       "quarter_eps_prior": -4.96,
-      "monthly_revenue_yoy": -23.43
+      "monthly_revenue_yoy": -23.43,
+      "market": ""
     },
     {
       "market": "twse",
@@ -11359,7 +11422,8 @@
       "source_error": "",
       "monthly_eps_prior": 0.04,
       "quarter_eps_prior": 0.01,
-      "monthly_revenue_yoy": -0.39
+      "monthly_revenue_yoy": -0.39,
+      "market": ""
     },
     {
       "ticker": "6708",
@@ -11387,7 +11451,8 @@
       "source_error": "",
       "monthly_eps_prior": 0.08,
       "quarter_eps_prior": -0.06,
-      "monthly_revenue_yoy": 37.74
+      "monthly_revenue_yoy": 37.74,
+      "market": ""
     },
     {
       "market": "twse",
@@ -11444,7 +11509,8 @@
       "source_error": "",
       "monthly_eps_prior": null,
       "quarter_eps_prior": null,
-      "monthly_revenue_yoy": -26.0
+      "monthly_revenue_yoy": -26.0,
+      "market": ""
     },
     {
       "ticker": "8046",
@@ -11472,7 +11538,8 @@
       "_eps_parse_fingerprint": "d22aaecb36a9ae9962d39887d6b7b92b68311244e6e1f545a59022472d581d45",
       "monthly_eps_prior": null,
       "quarter_eps_prior": null,
-      "monthly_revenue_yoy": 40.59
+      "monthly_revenue_yoy": 40.59,
+      "market": ""
     },
     {
       "ticker": "6643",
@@ -11500,7 +11567,8 @@
       "_eps_parse_fingerprint": "16827ce45d35587723e43f12911b0b4b1d686338d15f91f83a55b082b714ff73",
       "monthly_eps_prior": -0.38,
       "quarter_eps_prior": null,
-      "monthly_revenue_yoy": 72.55
+      "monthly_revenue_yoy": 72.55,
+      "market": ""
     },
     {
       "ticker": "3455",
@@ -11528,7 +11596,8 @@
       "_eps_parse_fingerprint": "501177ee03dae83949c466cfe9d5b1c712426abbb15c989e7a565c98fcb68cf3",
       "monthly_eps_prior": 1.23,
       "quarter_eps_prior": -1.41,
-      "monthly_revenue_yoy": 22.0
+      "monthly_revenue_yoy": 22.0,
+      "market": ""
     },
     {
       "ticker": "8084",
@@ -11556,7 +11625,8 @@
       "source_error": "",
       "monthly_eps_prior": null,
       "quarter_eps_prior": null,
-      "monthly_revenue_yoy": 145.14
+      "monthly_revenue_yoy": 145.14,
+      "market": ""
     },
     {
       "ticker": "8201",
@@ -11584,7 +11654,8 @@
       "_eps_parse_fingerprint": "1c366bf0b7679e1b261262940cfc7f6c4d21ab949a2677331f0aaa470e7d818a",
       "monthly_eps_prior": null,
       "quarter_eps_prior": null,
-      "monthly_revenue_yoy": 19.83
+      "monthly_revenue_yoy": 19.83,
+      "market": ""
     },
     {
       "ticker": "6672",
@@ -11612,7 +11683,8 @@
       "source_error": "",
       "monthly_eps_prior": null,
       "quarter_eps_prior": null,
-      "monthly_revenue_yoy": 133.24
+      "monthly_revenue_yoy": 133.24,
+      "market": ""
     },
     {
       "ticker": "3219",
@@ -11640,7 +11712,8 @@
       "source_error": "",
       "monthly_eps_prior": 0.45,
       "quarter_eps_prior": 0.89,
-      "monthly_revenue_yoy": 19.32
+      "monthly_revenue_yoy": 19.32,
+      "market": ""
     },
     {
       "market": "twse",
@@ -11842,7 +11915,8 @@
       "source_error": "",
       "monthly_eps_prior": 0.43,
       "quarter_eps_prior": 2.08,
-      "monthly_revenue_yoy": 67.72
+      "monthly_revenue_yoy": 67.72,
+      "market": ""
     },
     {
       "market": "twse",
@@ -11982,7 +12056,8 @@
       "source_error": "",
       "monthly_eps_prior": 0.6,
       "quarter_eps_prior": 3.52,
-      "monthly_revenue_yoy": 7.63
+      "monthly_revenue_yoy": 7.63,
+      "market": ""
     },
     {
       "ticker": "4542",
@@ -12010,7 +12085,8 @@
       "_eps_parse_fingerprint": "008284a8cb792901c50d7dea5a68098d55edcc83053ab79f3d6236ad1f095700",
       "monthly_eps_prior": 0.5,
       "quarter_eps_prior": 0.05,
-      "monthly_revenue_yoy": 195.0
+      "monthly_revenue_yoy": 195.0,
+      "market": ""
     },
     {
       "market": "twse",
@@ -12066,7 +12142,8 @@
       "source_error": "",
       "monthly_eps_prior": 0.16,
       "quarter_eps_prior": 0.04,
-      "monthly_revenue_yoy": 67.0
+      "monthly_revenue_yoy": 67.0,
+      "market": ""
     }
   ]
 }

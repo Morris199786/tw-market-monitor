@@ -4170,6 +4170,72 @@
           ]
         }
       ]
+    },
+    "2026-12-29": {
+      "asof": "2026-12-28",
+      "model_version": "2026-10-21-listed-rule-A-otc-original",
+      "picks": [
+        {
+          "ticker": "3596",
+          "name": "智易",
+          "market": "twse",
+          "probability": null,
+          "reasons": [
+            "A規則：前一交易日有效注意至少1次；排除純第10～13款；近30日有自結即排除；依近5/3日注意次數排序",
+            "近3日注意3次、近5日注意3次",
+            "近30日未公布自結",
+            "2026-11 尚未公告單月 EPS／自結"
+          ]
+        },
+        {
+          "ticker": "5388",
+          "name": "中磊",
+          "market": "twse",
+          "probability": null,
+          "reasons": [
+            "A規則：前一交易日有效注意至少1次；排除純第10～13款；近30日有自結即排除；依近5/3日注意次數排序",
+            "近3日注意3次、近5日注意3次",
+            "近30日未公布自結",
+            "2026-11 尚未公告單月 EPS／自結"
+          ]
+        },
+        {
+          "ticker": "7823",
+          "name": "奧義賽博-KY創",
+          "market": "twse",
+          "probability": null,
+          "reasons": [
+            "A規則：前一交易日有效注意至少1次；排除純第10～13款；近30日有自結即排除；依近5/3日注意次數排序",
+            "近3日注意2次、近5日注意2次",
+            "近30日未公布自結",
+            "2026-11 尚未公告單月 EPS／自結"
+          ]
+        },
+        {
+          "ticker": "3593",
+          "name": "力銘",
+          "market": "twse",
+          "probability": null,
+          "reasons": [
+            "A規則：前一交易日有效注意至少1次；排除純第10～13款；近30日有自結即排除；依近5/3日注意次數排序",
+            "近3日注意1次、近5日注意1次",
+            "近30日未公布自結",
+            "2026-11 尚未公告單月 EPS／自結"
+          ]
+        },
+        {
+          "ticker": "6588",
+          "name": "東典光電",
+          "market": "tpex",
+          "probability": 0.398967804878964,
+          "reasons": [
+            "最近注意交易距今0交易日",
+            "近3日注意3次、近5日注意3次、近20日注意4次",
+            "保留原有前日注意、近5日注意3次及舊模型評分",
+            "2026-11 尚未公告單月 EPS／自結"
+          ]
+        }
+      ]
     }
   },
   "settlements": {
@@ -6056,9 +6122,44 @@
           ]
         }
       },
+      "provisional": false,
+      "source": "site_history_signal_window_v2",
+      "verified_at": "2026-12-28T21:20:00+08:00"
+    },
+    "2026-12-28": {
+      "actuals": {
+        "twse": [],
+        "tpex": [
+          "8234"
+        ]
+      },
+      "metrics": {
+        "twse": {
+          "predictions": 7,
+          "hits": 0,
+          "actual": 0,
+          "precision": 0.0,
+          "recall": null,
+          "f1": 0.0,
+          "hit_tickers": [],
+          "missed_tickers": []
+        },
+        "tpex": {
+          "predictions": 1,
+          "hits": 1,
+          "actual": 1,
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1": 1.0,
+          "hit_tickers": [
+            "8234"
+          ],
+          "missed_tickers": []
+        }
+      },
       "provisional": true,
       "source": "site_history_signal_window_v2",
-      "verified_at": "2026-12-24T22:02:00+08:00"
+      "verified_at": "2026-12-28T21:20:00+08:00"
     }
   },
   "revisions": {
