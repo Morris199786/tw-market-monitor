@@ -5,14 +5,18 @@
     ['near', '即將突破', '已量縮，距樞紐 5% 內，等收盤確認。'],
     ['retest', '突破後等待回測', '已收過樞紐，分開核對突破量及整理期量縮。'],
     ['forming', '型態逐漸成熟', '仍需收斂、止穩或接近突破價。'],
-    ['extended', '已漲離原始買點', '高於原樞紐逾 5%，追蹤新整理。']
+    ['review','待確認','型態仍有條件未通過。'],
+    ['extended', '已漲離原始買點', '高於原樞紐逾 5%，追蹤新整理。'],
+    ['weak','結構偏弱','只保留判讀依據，不列優先。']
   ];
   const dry = s => s.conditions?.some(c => c.label === '右側量縮' && c.passed) === true;
   const freshLow = s => s.pattern === 'vcp' && !!s.as_of && s.segments?.at(-1)?.end_date === s.as_of;
   // Compare tick prices in cents so an exact 5% boundary remains inside.
   function group(s) {
     const close = Math.round(s.price * 100), pivot = Math.round(s.pivot * 100);
+    if (s.quality?.tier === 'weak') return 'weak';
     if (close * 100 > pivot * 105) return 'extended';
+    if (s.quality?.tier === 'review') return 'review';
     if (s.breakout_date) return 'retest';
     if (!freshLow(s) && dry(s) && close * 100 >= pivot * 95 && close <= pivot) return 'near';
     return 'forming';
@@ -39,6 +43,7 @@
   function next(s) {
     const p = s.pivot;
     if (group(s) === 'extended') return '已超過 5% 警戒線，等新的整理和樞紐。';
+    if (s.quality && s.quality.tier !== 'ready') return s.quality.reason+'。';
     if (s.breakout_date) {
       const missing = [];
       if (!dry(s)) missing.push('突破前未量縮');

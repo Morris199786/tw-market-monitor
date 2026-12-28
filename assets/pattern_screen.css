@@ -224,3 +224,15 @@
  #patterns .ps-buckets button{font-size:13px}
  #patterns .ps-periods button{font-size:13px}
 }
+
+#patterns .ps-action:is([data-group=weak],[data-group=review]){--tone:var(--p-warm)}
+#patterns .ps-tests{margin:6px 0 10px;padding:4px 0 8px;border-block:1px solid var(--p-line)}
+#patterns .ps-test-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px}
+#patterns .ps-test-items{display:flex;flex-wrap:wrap;gap:5px}
+#patterns .ps-test-items button{padding:4px 7px;border:1px solid var(--p-line);font-size:13px;border-radius:8px;min-height:40px;color:var(--p-warm)}
+#patterns .ps-test-items [data-pass=true]{color:var(--p-green)}
+#patterns .ps-test-items [aria-pressed=true]{border-color:currentColor;font-weight:600;background:var(--p-fill)}
+#patterns #psAllChecks[aria-expanded=true] svg{transform:rotate(180deg)}
+#patterns #psTestNote,#patterns #psOtherChecks p{font-size:14px;line-height:1.6;margin-top:7px}
+#patterns #psOtherChecks{margin-top:7px}
+#patterns #psOtherChecks p{color:var(--p-muted);font-size:13px}

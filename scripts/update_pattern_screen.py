@@ -6,6 +6,7 @@ from zoneinfo import ZoneInfo
 from concurrent.futures import ThreadPoolExecutor,as_completed
 import update_daily_k as candles
 from pattern_frames import build as build_frames
+from pattern_quality import ORDER, VERSION as QUALITY_VERSION
 from minervini_patterns import VERSION,RULES,clean_bars,trend,analyze,rs_ranks,limit_companies,separate_lists
 ROOT=Path(__file__).resolve().parents[1]
 TZ=ZoneInfo('Asia/Taipei')
@@ -70,20 +71,21 @@ def scan(root,as_of):
             s['sessions']=s['end']-s['start']+1
             items.append(s)
     order={'breakout':0,'near':1,'unconfirmed':2,'forming':3,'failed':4}
-    items.sort(key=lambda s:(order[s['status']],-(s['rs'] or 0),abs(s['distance_pct']),s['ticker']))
+    items.sort(key=lambda s:(ORDER[s['quality']['tier']],order[s['status']],-(s['rs'] or 0),abs(s['distance_pct']),s['ticker']))
     matched_stocks=len({i['ticker'] for i in items})
     qualified,observations=separate_lists(items,10)
     observation_matches=len({i['ticker'] for i in items if not i.get('qualified')})
     qualified_matches=len({i['ticker'] for i in items if i.get('qualified')})
     items=qualified+observations
     frames=build_frames(as_of,universe,{**histories,**listings},items)
+    frames['quality_version']=QUALITY_VERSION
     shown=set(frames['stocks']) | {s['ticker'] for s in items};charts=data/'pattern_charts'
     for old in charts.glob('*.json'):
         if old.stem not in shown:old.unlink()
     for t in sorted(shown):
         candles.write(charts/(t+'.json'),dict(ticker=t,as_of=as_of,price_basis=basis[t],bars=histories.get(t) or listings[t]))
     counts={reason:sum(v==reason for v in excluded.values()) for reason in sorted(set(excluded.values()))}
-    result=dict(schema=1,version=VERSION,as_of=as_of,generated_at=datetime.now(TZ).isoformat(timespec='seconds'),
+    result=dict(schema=1,version=VERSION,quality_version=QUALITY_VERSION,as_of=as_of,generated_at=datetime.now(TZ).isoformat(timespec='seconds'),
         scope='全上市／上櫃普通股；不含興櫃、ETF、權證及特別股',
         coverage=dict(registered=len(universe),eligible=len(histories)+len(listings),new_listings=len(listings),excluded=counts,trend_pass=tt,
             max_companies=10,matched_stocks=matched_stocks,rs_population=len(ranks),candidate_stocks=len({i['ticker'] for i in qualified}),patterns=len(qualified),

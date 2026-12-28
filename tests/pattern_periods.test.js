@@ -67,3 +67,23 @@ test('mixed-date or mismatched close disables the new view',()=>{
   assert.equal(P.valid(frames,snapshot),false);
   assert.equal(P.valid({...frames,as_of:'2026-01-08'},snapshot),false);
 });
+
+test('a weak rebound cannot lead the weekly or daily breakout sections',()=>{
+  const ctx=full();
+  ctx.week.base={stop:81, dry:false, quality:{tier:'weak',reason:'反彈前未站穩中線'}};
+  ctx.week.pivot=94;
+  const s={ticker:'2535',weeklyOnly:true,price:92.6,pivot:94,quality:ctx.week.base.quality};
+  assert.equal(P.classify(s,ctx),'weak');
+  assert.equal(watch.group(s),'weak');
+  assert.match(P.next(s,ctx),/反彈/);
+  const underReview={...s,price:93,quality:{tier:'review'}};
+  assert.equal(P.classify(underReview,ctx),'review');
+  assert.equal(watch.group(underReview),'review');
+});
+test('price and volume annotations use only the selected window',()=>{
+  const rows=[{low:85,volume:3},{low:81,volume:12}];
+  const check={passed:false,field:'volume',indices:[0,1,2]};
+  const markup=P.qualityMarks(check,rows,1,i=>i*10,v=>100-v,v=>400-v,5,400,10);
+  assert.match(markup,/cy="388"/);
+  assert.doesNotMatch(markup,/cy="397"|NaN|undefined/);
+});

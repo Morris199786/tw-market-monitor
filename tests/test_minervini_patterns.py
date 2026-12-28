@@ -106,4 +106,57 @@ class Shapes(unittest.TestCase):
  def test_first_base_only(self):
   b=path((0,50),(50,80),(65,68),(80,78));self.assertEqual(find_ipo(b,80)['pattern'],'ipo')
   b=path((0,50),(30,80),(50,68),(70,90),(85,78),(100,88));self.assertIsNone(find_ipo(b,100))
+class QualityReview(unittest.TestCase):
+ def flat(self):
+  from datetime import date,timedelta
+  closes=[92]*15+[92,93,92,92,93,93,93]
+  bars=[dict(time=str(date(2024,1,5)+timedelta(weeks=i)),open=p,close=p,
+             high=94,low=(86 if i<19 else 91),volume=50000,sessions=5,complete=True)
+        for i,p in enumerate(closes)]
+  for b in bars[-2:]:b['volume']=25000
+  return bars,dict(kind='flat',start=15,end=21,pivot=94,dry=True)
+
+ def test_finished_base_does_not_depend_on_breakout_or_future_price(self):
+  from pattern_quality import assess
+  bars,s=self.flat()
+  result=assess(bars,s,weekly=True)
+  self.assertEqual(result['tier'],'ready')
+  future=dict(bars[-1],high=150,close=143,volume=5000000)
+  self.assertEqual(assess(bars+[future],s,weekly=True),result)
+
+ def test_one_week_rebound_does_not_make_a_flat_base(self):
+  from pattern_quality import assess
+  bars,s=self.flat()
+  # 2535 week ending Dec 24, 2026. The upper edge reappears only on the last bar.
+  rows=[(92.6,88.6,92.4),(94,83,83),(90.1,81.4,86.5),(88.5,86.1,86.7),
+        (86.8,84.3,85.2),(87,81,86.1),(93.9,86.1,92.6)]
+  for b,(hi,lo,c) in zip(bars[-7:],rows):b.update(high=hi,low=lo,close=c,open=c)
+  bars[-1].update(volume=2100000,sessions=4)
+  s['dry']=False
+  result=assess(bars,s,weekly=True)
+  self.assertEqual(result['tier'],'weak')
+  failures={c['id'] for c in result['checks'] if not c['passed']}
+  self.assertTrue({'maturity','tests','lows','tight','spike','dry'}<=failures)
+  self.assertTrue(all(s['start']<=i<=s['end'] for c in result['checks'] for i in c['indices']))
+  self.assertEqual(result['primary'],'maturity')
+
+ def test_short_week_uses_daily_average_for_abnormal_volume(self):
+  from pattern_quality import assess
+  bars,s=self.flat()
+  bars[-1].update(volume=40000,sessions=1)
+  bars[-2]['volume']=50000
+  q=assess(bars,s,weekly=True)
+  self.assertTrue(next(c for c in q['checks'] if c['id']=='spike')['critical'])
+  self.assertEqual(q['tier'],'weak')
+
+ def test_price_wick_is_not_a_vcp_close_recovery(self):
+  from pattern_quality import assess
+  bars=[dict(time=f'2026-01-{i+1:02d}',high=h,low=l,close=c,volume=10000)
+        for i,(h,l,c) in enumerate([(100,95,97),(95,85,90),(87,80,84),(87,83,85),
+                                     (91,86,88),(89,85,87),(90,87,90)])]
+  s=dict(pattern='vcp',start=0,end=6,segments=[dict(start=0,end=2),dict(start=4,end=5)])
+  q=assess(bars,s,dry=True)
+  self.assertFalse(next(c for c in q['checks'] if c['id']=='geo_recovery')['passed'])
+  self.assertNotEqual(q['tier'],'ready')
+
 if __name__=='__main__':unittest.main()

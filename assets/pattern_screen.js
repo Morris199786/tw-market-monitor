@@ -20,7 +20,7 @@ const periods=window.PatternPeriods;
 let frames=null,period='day',view=null,viewSettings={};
 const barsNow=()=>view?.bars||chartDoc.bars;
 const context=s=>frames?.stocks[s.ticker];
-const groups={near:'等待突破',retest:'突破後觀察',forming:'整理中',extended:'已漲離突破價'};
+const groups={review:'型態待確認',weak:'結構偏弱',near:'等待突破',retest:'突破後觀察',forming:'整理中',extended:'已漲離突破價'};
 const icons={
  back:'M15 5l-7 7 7 7',arrow:'M9 5l7 7-7 7',down:'M5 9l7 7 7-7',
  refresh:'M20 11a8 8 0 1 0-2 6M20 4v7h-7',
@@ -66,20 +66,20 @@ root.innerHTML=`<div id="psList">
    <details class="ps-fold" id="psMultiHelp"><summary>跨週期怎麼看？</summary>
     <div class="ps-body"><p id="psFrameCoverage"></p>
      <p>「日」是原日線名單，「週」是另從全市場找出的週線底部。收盤與距離依該列週期的突破價計算。同檔只列一次，優先顯示日線型態。符合條件和觀察中只計日線。</p>
-     <p>週線觀察股須通過流動性檢查、最近完整週收高於走揚的 30 週線，且出現 VCP、杯狀帶柄或平坦底部。優先保留未漲離、已量縮、靠近突破價的前 10 檔。</p>
+     <p>週線觀察股須通過流動性檢查、最近完整週收高於走揚的 30 週線，且出現 VCP、杯狀帶柄或平坦底部。優先保留品質通過、未漲離且靠近突破價的前 10 檔。</p>
      <p>多週期共振須日線合格、最近完整週和月趨勢向上，且現價高於前 8 週和前 12 個月高點。趨勢共振不代表週、月已收盤突破。接近週線突破要有週底且距突破價不超過 5%。回測要有先前週突破，再觸及突破價上方 1% 內且現價守在上方 3% 內。</p>
-     <p>日線先突破代表上方還有週或月前高。漲離原突破價超過 5% 優先歸入最後一組。同組優先看週量縮、月趨勢、日線量價和距離。排序僅供研究，未經回測驗證。</p>
+     <p>日線先突破代表上方還有週或月前高。結構偏弱單獨列於最後，僅供複查。同組優先看週量縮、月趨勢、日線量價和距離。排序僅供研究，未經回測驗證。</p>
     </div>
    </details>
    <details class="ps-fold"><summary>掃描範圍與排序</summary>
     <div class="ps-body"><p id="psCoverage"></p><p id="psMissing"></p>
-     <p>兩份原始名單各取最多 10 家。優先觀察依序列出等待突破、突破後觀察、整理中、已漲離突破價。同公司只排一次，可在詳情切換型態。</p>
+     <p>日線符合條件、觀察中各取最多 10 家，先按型態品質排序。同公司只排一次，可在詳情切換型態。</p>
      <p>整理中的股票先看是否仍在創低及有無量縮。已突破者先看是否符合全部條件。條件相近時優先列出靠近突破價、相對強度較高的股票。</p>
      <p id="psBasis"></p>
     </div>
    </details>
    <details class="ps-fold"><summary>怎麼看這份名單？</summary>
-    <div class="ps-body"><p>「符合條件」代表趨勢、型態、量縮和帶量突破均已通過。漲離突破價超過 5% 仍保留紀錄。「觀察中」尚缺部分條件。</p>
+    <div class="ps-body"><p>「符合條件」代表趨勢、型態品質、量縮和帶量突破均已通過。漲離突破價超過 5% 仍保留紀錄。「觀察中」尚缺部分條件。型態名稱代表初篩輪廓，點進個股可核對每項品質條件。</p>
      <p>距離為負代表收盤低於突破價，正數代表已高於突破價。短線支撐是近期反覆止跌的價位，和整個型態的失效低點不同。</p>
      <p>依《超級績效》的趨勢樣板與六種型態篩選。短歷史股另檢查 50 日線與距高點。台股相對強度以一年報酬百分位代替 IBD 評等，門檻 70。</p>
      <p>近 20 日平均成交金額至少 1,000 萬元。整理均量低於 50 日均量且至少一天不超過一半，收盤突破當天成交量須達前 50 日均量 1.5 倍。</p>
@@ -112,7 +112,7 @@ async function load(){
   model=m;loaded=true;
   $('#psCrossTab').hidden=$('#psMultiHelp').hidden=!valid;
   $('#psFrameStatus').textContent=valid?'':'週月線資料尚未同步，暫時顯示日線。';
-  $('#psFrameCoverage').textContent=valid?`本次有 ${fmt(frames.reviewed,0)} 檔可檢查週趨勢，${frames.matches} 檔符合週線觀察條件。`:'';
+  $('#psFrameCoverage').textContent=valid?`本次有 ${fmt(frames.reviewed,0)} 檔可檢查週趨勢，${frames.matches} 檔通過週線初篩。`:'';
   const c=m.coverage;
   $('#psStatus').textContent=m.as_of.replaceAll('-','/')+' 收盤';
   $('#psCoverage').textContent=`${m.generated_at?.slice(0,16).replace('T',' ')||'—'} 更新。檢查 ${fmt(c.eligible,0)} 家，一般股 ${fmt(c.trend_pass,0)} 家通過趨勢檢查，兩種路徑合計 ${fmt(c.matched_stocks,0)} 家出現型態。`;
@@ -127,6 +127,7 @@ async function load(){
 
 function statusText(s){
  if(watch.group(s)==='extended')return '已漲離';
+ if(s.quality&&s.quality.tier!=='ready')return s.quality.label;
  if(s.weeklyOnly){
    const w=context(s).week;
    if(w.held&&s.price>=w.held)return '週線已突破';
@@ -140,12 +141,15 @@ function statusText(s){
 }
 function stockCard(s,index){
  const forms=(bucket==='cross'?(s.weeklyOnly?'週 · ':'日 · '):'')+[s,...siblings(s).filter(v=>v.id!==s.id)].map(shortName).join('、');
- const status=statusText(s);
+ const q=s.quality, limited=q&&q.tier!=='ready';
+ if(limited)index=0;
+ const status=limited?(watch.group(s)==='extended'?'已漲離':q.reason.replace('反彈近前高，底部未穩','寬幅反彈')):statusText(s);
+ const key=limited?'參考價':'突破價';
  const plan=(bucket==='cross'&&periods.next(s,context(s)))||nextStep(s);
- return `<button type="button" class="ps-card" data-ps-id="${esc(s.id)}" aria-label="${esc(s.name+' '+s.ticker+'，'+status+'，收盤 '+s.price+'，突破價 '+s.pivot+'，距離 '+gap(s)+'，查看詳情')}">
+ return `<button type="button" class="ps-card" data-ps-id="${esc(s.id)}" aria-label="${esc(s.name+' '+s.ticker+'，'+status+'，收盤 '+s.price+'，'+key+' '+s.pivot+'，距離 '+gap(s)+'，查看詳情')}">
   ${index?'<span class="ps-rank">'+index+'</span>':''}
   <span class="ps-company"><strong>${esc(s.name)}</strong> <small>${esc(s.ticker)}</small><span class="ps-secondary">${esc(forms)}<span class="ps-desktop"> · ${s.market==='twse'?'上市':'上櫃'}</span></span></span>
-  <span class="ps-compare"><strong>${fmt(s.price)}</strong><span class="ps-secondary">突破價 ${fmt(s.pivot)}</span></span>
+  <span class="ps-compare"><strong>${fmt(s.price)}</strong><span class="ps-secondary">${key} ${fmt(s.pivot)}</span></span>
   <span class="ps-diff"><strong>${gap(s)}</strong><span class="ps-secondary">${esc(status)}</span></span>
   <span class="ps-next ps-desktop">${esc(plan)}</span>
   ${icon('arrow')}
@@ -156,7 +160,7 @@ function lane(title,rows,ranked){
  return `<section class="ps-lane">
    <div class="ps-columns">
     <h2>${esc(title)} <small>${rows.length}</small></h2>
-    <span>收盤</span><span>距突破價</span><span class="ps-desktop">下一步</span>
+    <span>收盤</span><span>距離</span><span class="ps-desktop">下一步</span>
    </div>
    <div class="ps-stocks">${rows.map(s=>stockCard(s,ranked?ranked.indexOf(s)+1:0)).join('')}</div>
  </section>`;
@@ -188,10 +192,11 @@ function renderList(){
    qualified.length?'符合條件的 '+distinct(qualified)+' 檔已超過 5% 追價警戒線。':'目前還沒有股票通過全部條件。';
  $('#psBucketNote').textContent=bucket==='all'
    ?summary
-   :bucket==='qualified'?'四項條件都通過，仍需留意是否已漲離。':'趨勢和型態通過，仍在等量縮或突破。';
+   :bucket==='qualified'?'四項條件都通過，仍需留意是否已漲離。':'列出日線初篩結果，詳情可查哪些條件未通過。';
  const host=$('#psResults');
  if(cross){
-   $('#psBucketNote').textContent='日、週代表突破價來源。點股名切換日、週、月 K。';
+   const stable=combined.filter(s=>s.quality?.tier==='ready').length;
+   $('#psBucketNote').textContent='通過型態品質 '+stable+' 檔。日、週代表初篩週期。';
    host.innerHTML=Object.entries(periods.groups).map(([id,label])=>lane(label,combined.filter(s=>periods.classify(s,context(s))===id),combined)).join('');
  }else if(bucket==='all'){
    host.innerHTML=watch.groups.map(([id])=>lane(groups[id],ranked.filter(s=>watch.group(s)===id),ranked)).join('');
@@ -258,6 +263,7 @@ function nextStep(s,a){
  const zone=a?.levels.find(v=>v.id==='retest');
  const support=a?.levels.find(v=>v.id==='support');
  if(watch.group(s)==='extended')return '超過 5% 警戒線，等下一次整理。';
+ if(s.quality&&s.quality.tier!=='ready')return s.quality.reason+'。';
  if(s.breakout_date){
    const caveat=!watch.dry(s)&&!s.breakout_volume_confirmed?'突破量也不足。':'';
    return caveat+'回測時看 '+(zone?levelValue(zone):fmt(s.pivot))+' 元能否守穩。';
@@ -357,6 +363,56 @@ function rememberView(){
  viewSettings[period]={range, levels:$('#psLevels').checked, overlay:$('#psOverlay').checked,
    mas:periods.averages[period].filter(n=>$('#psMA'+n).checked)};
 }
+let focusCheck=null;
+const quality=()=>view?view.base?.quality:selected?.quality;
+function checkPanel(q){
+ if(!q)return '';
+ const ordered=[...q.checks].sort((a,b)=>
+    Number(b.id===q.primary)-Number(a.id===q.primary)||Number(a.passed)-Number(b.passed));
+ const chip=c=>`<button type="button" data-ps-check="${esc(c.id)}" data-pass="${c.passed}" aria-pressed="false">${c.passed?'✓':'×'} ${esc(c.label)}</button>`;
+ const passed=q.checks.filter(c=>c.passed).length;
+ return `<section class="ps-tests">
+  <div class="ps-test-head"><b>型態檢查 · ${passed}/${ordered.length} 通過</b>
+    <button class="ps-link" id="psAllChecks" type="button" aria-expanded="false" aria-controls="psOtherChecks">看全部 ${icon('down')}</button>
+  </div>
+  <div class="ps-test-items">${ordered.slice(0,3).map(chip).join('')}</div>
+  <div id="psTestNote" aria-live="polite"></div>
+  <div id="psOtherChecks" hidden>
+   <div class="ps-test-items">${ordered.slice(3).map(chip).join('')}</div>
+   <p>點檢查項目可定位 K 棒。所有項目通過才列為收斂通過。重大警訊或至少四項未過列為結構偏弱，其餘列為待確認。門檻是模型設定，未經勝率回測。</p>
+  </div>
+ </section>`;
+}
+function syncCheck(){
+ const box=$('#psTestNote');
+ if(!box)return;
+ const c=focusCheck;
+ for(const b of root.querySelectorAll('[data-ps-check]'))b.setAttribute('aria-pressed',String(c?.id===b.dataset.psCheck));
+ box.textContent=c?((c.critical?'重大警訊 · ':'')+c.detail):'點一項條件，在圖上查看對應 K 棒。';
+}
+function inspectCheck(id){
+ const item=quality()?.checks.find(c=>c.id===id);
+ if(!item)return;
+ focusCheck=focusCheck===item?null:item;
+ focusLevel=null;focusMark=null;
+ const rows=barsNow();
+ if(focusCheck){
+   $('#psOverlay').checked=true;
+   const indices=focusCheck.indices;
+   if(range&&Math.min(...indices)<rows.length-range){range=0;$('#psRange').value='0';}
+   activeBar=indices.at(-1)??rows.length-1;
+ }else activeBar=rows.length-1;
+ drawChart();
+ const scroll=$('.ps-chart-scroll');
+ const bar=scroll.querySelector('[data-bar="'+activeBar+'"]');
+ if(bar&&scroll.scrollWidth>scroll.clientWidth)scroll.scrollLeft=Number(bar.getAttribute('x'))-scroll.clientWidth/2;
+ if(focusCheck){
+   const header=document.querySelector('body > header');
+   const limit=(header?.offsetHeight||0)+6;
+   const rect=scroll.getBoundingClientRect();
+   if(rect.top<limit)window.scrollTo({top:window.scrollY+rect.top-limit,behavior:'instant'});
+ }
+}
 function renderDetail(){
  focusMark=null;focusLevel=null;fromRow=false;
  const s=selected,d=$('#psDetail'),ctx=context(s),u=periods.unit[period];
@@ -365,17 +421,31 @@ function renderDetail(){
  activeBar=bars.length-1;
  analysis=view||window.PatternLevels.analyze(s,bars);
  const choices=siblings(s),group=watch.group(s),daily=period==='day';
- const defaultRange=daily&&s.weeklyOnly?80:period==='week'&&bars.length>52&&(!view.base||view.base.start>=bars.length-52)?52:0;
+ const q=quality(),limited=q&&q.tier!=='ready';
+ const span=view?.base?bars.length-view.base.start:Infinity;
+ const defaultRange=daily&&s.weeklyOnly?80:period!=='week'?0:span<=22&&bars.length>26?26:bars.length>52&&(!view.base||span<=52)?52:0;
  const conf=viewSettings[period]||{range:defaultRange,mas:[{day:50,week:30,month:12}[period]],levels:true,overlay:true};
  range=conf.range;
+ focusCheck=limited&&conf.overlay&&(!range||q.start>=bars.length-range)?q.checks.find(c=>c.id===q.primary):null;
+ if(limited){
+   analysis={...analysis,levels:analysis.levels.map(l=>l.id==='pivot'?
+     {...l,short:'上緣',label:'初篩參考價'}:l)};
+   if(view)view=analysis;
+ }
  const ref=daily?(s.weeklyOnly?null:s.pivot):view.pivot;
- const reference=!view?'突破價':period==='week'&&view.base?'週突破價':u+'線前高';
+ const reference=limited?'參考價':!view?'突破價':period==='week'&&view.base?'週突破價':u+'線前高';
  const dist=ref?('距'+reference+' '+fmt(ref)+' 元 <b>'+pct((s.price/ref-1)*100)+'</b>'):(daily?'日線價量':'前高資料不足');
- const heading=!view?statusText(s):daily?'日線參考':!view.complete?'尚未收盤':!view.pivot?'資料不足':view.crossed?'已突破':view.held?'觀察回測':'待突破';
- let hint=!view?nextStep(s,analysis):daily?'週線入選，未列入日線名單。':periods.hint(view,period);
+ let heading=!view?statusText(s):daily?'日線參考':!view.complete?'尚未收盤':!view.pivot?'資料不足':view.crossed?'已突破':view.held?'觀察回測':'待突破';
+ let hint=!view?nextStep(s,analysis):daily?'週線初篩，未列入日線名單。':periods.hint(view,period);
  if(period==='week'&&view.base&&view.complete&&!view.crossed&&!view.held)hint=(view.base.dry?'已量縮，':'未量縮，')+hint;
  if(period==='week'&&s.weeklyOnly&&group==='extended')hint='已高出週突破價逾 5%，等下一次整理。';
- const name=!view?shortName(s):daily?'日線':view.base?.label||u+'線趨勢';
+ if(limited){
+   const far=ref&&s.price>ref*1.05;
+   heading=q.label;
+   hint=q.reason+(far?'，已漲離逾 5%。':'。');
+ }else if(q&&q.tier==='ready'&&daily&&group==='near')heading='收斂通過';
+ const name=limited?(view?(kindName[view.base.kind]||view.base.label):shortName(s))+' 初篩':
+   !view?shortName(s):daily?'日線':view.base?.label||u+'線趨勢';
  const ranged=periods.ranges[period].filter(n=>!view||n<bars.length);
  d.innerHTML=`<div class="ps-detail-head">
   ${backButton()}<h2>${esc(s.name)} <small>${esc(s.ticker)}</small></h2>
@@ -386,7 +456,7 @@ function renderDetail(){
   <span class="ps-distance">${dist}</span>
  </div>
  ${periodTabs(s,ctx)}
- <div class="ps-action" data-group="${view?(daily?'day':!view.complete?'extended':view.crossed?'retest':'trend'):group}">
+ <div class="ps-action" data-group="${limited?q.tier:view?(daily?'day':!view.complete?'extended':view.crossed?'retest':'trend'):group}">
   <strong>${heading}</strong>
   <span>${esc(hint)}</span>
  </div>
@@ -406,6 +476,7 @@ function renderDetail(){
    <div class="ps-chart-scroll" tabindex="0" aria-label="${u} K 線，左右方向鍵逐根查看"><svg id="psChart" class="ps-chart" role="img"></svg></div>
    <div id="psReadout" aria-live="polite"></div>
    <div id="psLevelNote" class="ps-level-note" aria-live="polite" hidden></div>
+   ${checkPanel(q)}
    <div id="psMarks" class="ps-marks" role="group" aria-label="圖上編號"></div>
    <p id="psMarkNote" class="ps-mark-note" aria-live="polite"></p>
   </div>
@@ -419,7 +490,7 @@ function renderDetail(){
 function toggleLevel(id,sourceRow){
  const a=analysis?.levels.find(v=>v.id===id);
  if(!a)return;
- focusLevel=focusLevel===id?null:id;focusMark=null;fromRow=sourceRow;
+ focusCheck=null;focusLevel=focusLevel===id?null:id;focusMark=null;fromRow=sourceRow;
  $('#psLevels').checked=true;
  const indices=a.indices.filter(i=>i>=0&&i<barsNow().length);
  if(focusLevel&&indices.length){
@@ -443,7 +514,7 @@ function keyLines(levels,x,y,L,R,T,B,W,offset,all){
    const [short,color]=levelStyle[a.id], active=focusLevel===a.id;
    const alpha=focusLevel===null||active?1:.21;
    const dash=({pivot:'',extended:'2 4',retest:'6 2',stop:'5 4'})[a.id]||'3 3';
-   const label=a.label==='缺口觀察'?'缺口':a.label==='突破後高點'?'高點':short;
+   const label=a.short||(a.label==='缺口觀察'?'缺口':a.label==='突破後高點'?'高點':short);
    const lineY=a.cy, top=a.high?y(a.high):lineY;
    const price=fmt(a.price,4);
    const path=`M${L},${lineY}H${R}`+(a.high?`M${L},${top}H${R}`:'');
@@ -463,6 +534,7 @@ function keyLines(levels,x,y,L,R,T,B,W,offset,all){
  return {lines,targets,tags};
 }
 function syncLevels(levels){
+ syncCheck();
  const focus=levels.find(a=>a.id===focusLevel);
  const note=$('#psLevelNote');
  note.hidden=!focus||fromRow;
@@ -480,7 +552,7 @@ function drawChart(){
    const enabled=$('#psLevels').checked;
    window.PatternFrameChart.draw({svg:$('#psChart'),frame:view,period,range,
      mas:periods.averages[period].filter(n=>$('#psMA'+n).checked),
-     levels:enabled,overlay:$('#psOverlay').checked,focus:focusLevel,active:activeBar});
+     levels:enabled,overlay:$('#psOverlay').checked,focus:focusLevel,active:activeBar,check:focusCheck});
    syncLevels(enabled?view.levels:[]);
    readout(activeBar);
    return;
@@ -558,7 +630,8 @@ function drawChart(){
    svg+=`<text x="${x(i)}" y="${H-9}" text-anchor="${k===0?'start':k===ticks-1?'end':'middle'}" opacity=".8">${day(all[i].time)}</text>`;
  }
  for(let k=0;k<N;k++)svg+=`<rect data-bar="${offset+k}" x="${x(offset+k)-step/2}" y="${T}" width="${step}" height="${V-T}" fill="transparent"/>`;
- svg+=keys.targets+(focusLevel?'':dots)+keys.tags;
+ svg+=keys.targets+(focusLevel||focusCheck?'':dots)+keys.tags;
+ svg+=periods.qualityMarks(focusCheck,all,offset,x,y,vy,T,V,step);
  const node=$('#psChart');
  node.setAttribute('viewBox',`0 0 ${W} ${H}`);node.setAttribute('width',W);node.setAttribute('height',H);node.innerHTML=svg;
  readout(activeBar);
@@ -580,6 +653,16 @@ function togglePanel(button,block){
 }
 root.addEventListener('click',e=>{
  const target=e.target;
+ const item=target.closest('[data-ps-check]');
+ if(item){inspectCheck(item.dataset.psCheck);return;}
+ if(target.closest('#psAllChecks')){
+   if(!$('#psOtherChecks').hidden&&$('#psOtherChecks [aria-pressed=true]')){
+     focusCheck=null;activeBar=barsNow().length-1;drawChart();
+   }
+   togglePanel('#psAllChecks','#psOtherChecks');
+   $('#psAllChecks').innerHTML=($('#psOtherChecks').hidden?'看全部 ':'收合 ')+icon('down');
+   return;
+ }
  if(target.closest('#psFilter')){togglePanel('#psFilter','#psFilters');return;}
  if(target.closest('#psSettings')){togglePanel('#psSettings','#psOptions');return;}
  if(target.closest('#psReset,[data-clear]')){
@@ -602,7 +685,7 @@ root.addEventListener('click',e=>{
  const mk=target.closest('[data-ps-mark]');
  if(mk){
    const v=mk.dataset.psMark,k=/^\d$/.test(v)?Number(v):v;
-   focusLevel=null;focusMark=focusMark===k?null:k;
+   focusCheck=null;focusLevel=null;focusMark=focusMark===k?null:k;
    drawChart();
    if(mk.tagName==='BUTTON')root.querySelector(`#psMarks [data-ps-mark="${v}"]`)?.focus({preventScroll:true});
    return;
@@ -639,7 +722,7 @@ root.addEventListener('change',e=>{
  if(['psPattern','psMarket','psState','psCrossFilter'].includes(e.target.id)){hideDetail();renderList();}
  if(['psOverlay','psLevels','psRange'].includes(e.target.id)||e.target.id.startsWith('psMA')){
    if(['psLevels','psRange'].includes(e.target.id)){focusLevel=null;activeBar=barsNow().length-1;}
-   if(e.target.id==='psOverlay')focusMark=null;
+   if(['psOverlay','psRange'].includes(e.target.id)){focusMark=null;focusCheck=null;}
    range=Number($('#psRange').value);drawChart();
  }
 });

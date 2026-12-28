@@ -5,6 +5,7 @@ from statistics import mean
 from minervini_patterns import liquid_enough
 from self_report_calendar import next_session
 from weekly_bases import detect
+from pattern_quality import ORDER, assess
 
 
 def calendar_after(as_of):
@@ -77,6 +78,8 @@ def frame(rows, period, following):
     unit, span, ma, lag, window = ('週',8,30,4,10) if weekly else ('月',12,12,1,6)
     average, rising = trend(closed, ma, lag)
     base = detect(closed) if weekly else monthly_base(closed)
+    if weekly and base:
+        base['quality']=assess(closed,base,weekly=True)
     levels = []
     def level(key, label, short, field, indices, color, note):
         if not indices:
@@ -165,7 +168,7 @@ def build(as_of, universe, histories, daily):
         if base and week['rising'] and close > base['stop'] and liquid_enough(bars):
             pivot = base['pivot']
             distance = (close/pivot-1)*100
-            key = (close*100 > pivot*105, not base['dry'], abs(distance), ticker)
+            key = (ORDER[base['quality']['tier']], close*100 > pivot*105, not base['dry'], abs(distance), ticker)
             picks.append((key, ticker, week))
         if listed:
             stocks[ticker] = dict(week=week,month=frame(bars,'month',following))
@@ -179,6 +182,6 @@ def build(as_of, universe, histories, daily):
         extra.append(dict(ticker=ticker, name=universe[ticker]['name'], market=universe[ticker]['market'],
                           id=ticker+'-weekly', weeklyOnly=True, price=bars[-1]['close'], as_of=as_of,
                           chart_path=f'data/pattern_charts/{ticker}.json', pattern=base['kind'],
-                          pivot=base['pivot'],stop=base['stop'],label=base['label']))
+                          pivot=base['pivot'],stop=base['stop'],label=base['label'],quality=base['quality']))
     return dict(schema=1,as_of=as_of,calendarVerified=verified,following=following,reviewed=reviewed,
                 matches=len(picks),weekly=[t for _,t,_ in sorted(picks)[:10]],extra=extra,stocks=stocks)

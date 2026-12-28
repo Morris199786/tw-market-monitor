@@ -39,7 +39,7 @@
     return tags;
   }
 
-  function draw({svg, frame, period, range=0, mas=[], levels=true, overlay=false, focus=null, active}) {
+  function draw({svg, frame, period, range=0, mas=[], levels=true, overlay=false, focus=null, active, check=null}) {
     const all = frame.bars;
     const w = Math.max(220, svg.parentElement.clientWidth), h = w < 530 ? 302 : 364;
     svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
@@ -158,7 +158,8 @@
       const date = (period !== 'month' ? all[i].time.slice(2) : all[i].time.slice(0,7)).replaceAll('-','/');
       plot += `<text x="${x(i)}" y="${h-9}" text-anchor="${anchor}" opacity=".8">${escape(date)}</text>`;
     }
-    svg.innerHTML = plot+`<g fill="none" pointer-events="none">${marks}</g>`+targets+tags;
+    const highlights=host.PatternPeriods.qualityMarks(check,all,offset,x,y,vy,top,volumeBottom,step);
+    svg.innerHTML = plot+`<g fill="none" pointer-events="none">${marks}</g>`+targets+tags+highlights;
   }
   host.PatternFrameChart = {draw};
 })(window);

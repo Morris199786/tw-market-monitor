@@ -4,8 +4,9 @@ All calculations and annotations use the same validated OHLCV bars.
 """
 import math
 from statistics import mean
+from pattern_quality import assess
 
-VERSION = 'minervini-v4-book-patterns'
+VERSION = 'minervini-v5-quality'
 # 頁碼為《超級績效：金融怪傑交易之道》中譯本印刷頁碼。
 RULES = {
     'book': ['趨勢樣板八項（p.106）', 'VCP：2–6次收縮、每次約為前次一半、右側量縮（p.239–248）',
@@ -384,6 +385,11 @@ def analyze(bars, rs, include_observations=False, new_listing=False):
             # Do not emit stale setups that never broke and were superseded.
             if age and breakout is None:continue
             if include_observations and status=='failed':continue
+            quality=assess(bars,s,dry=is_dry)
+            s['quality']=quality
+            if quality['tier']!='ready':
+                if not include_observations:continue
+                if status=='near':status='forming'
             passed=sum(c['passed'] for c in checks)
             steps=[dict(title='新上市股，改看50日線與距高點' if new_listing else f'趨勢樣板 {passed}/8 通過',
                         body='上市未滿一年無法計算200日均線' if new_listing else '確認處於第二階段上升趨勢；明細在下方',
@@ -407,7 +413,8 @@ def analyze(bars, rs, include_observations=False, new_listing=False):
                 breakout_ratio=round(ratio,1) if ratio else None,
                 breakout_volume_confirmed=confirmed,steps=steps,
                 conditions=[dict(label='新上市股趨勢條件' if new_listing else '趨勢樣板（含台股RS代理）8/8',passed=True),
-                    dict(label='型態形狀符合',passed=True),
+                    dict(label='型態輪廓符合',passed=True),
+                    dict(label='型態品質通過',passed=quality['tier']=='ready'),
                     dict(label='近20日均成交金額≥1,000萬元',passed=True),
                     dict(label='右側量縮',passed=is_dry),
                     dict(label='帶量突破樞紐（≥50日均量1.5倍）',passed=confirmed),

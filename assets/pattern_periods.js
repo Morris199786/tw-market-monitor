@@ -2,14 +2,14 @@
 (function(host){
 'use strict';
 const groups={aligned:'多週期共振',near:'接近週線突破',test:'突破後回測',early:'日線先突破',
-  weekly:'週線突破後觀察',waiting:'整理中',extended:'已漲離突破價'};
+  weekly:'週線突破後觀察',waiting:'整理中',review:'型態待確認',extended:'已漲離突破價',weak:'結構偏弱'};
 const unit={day:'日',week:'週',month:'月'};
 const averages={day:[50,150,200],week:[10,30,50],month:[6,12,24]};
 const ranges={day:[80,160,260],week:[26,52,104],month:[6,12,24]};
 const px=v=>Number.isFinite(v)?String(+v.toFixed(3)):'—';
 
 function valid(doc, model){
-  if(doc?.schema!==1||doc.as_of!==model.as_of||!doc.stocks||!Array.isArray(doc.extra))return false;
+  if(doc?.schema!==1||doc.as_of!==model.as_of||doc.quality_version!==model.quality_version||!doc.stocks||!Array.isArray(doc.extra))return false;
   return [...model.items,...doc.extra].every(s=>['week','month'].every(period=>{
     const frame=doc.stocks[s.ticker]?.[period],last=frame?.bars?.at(-1);
     return last && last.time===s.as_of && last.close===s.price && Array.isArray(frame.levels);
@@ -21,7 +21,10 @@ function classify(s,ctx){
   const p=s.price, high=w.pivot, hasDay=!s.weeklyOnly;
   const confirmedDay=hasDay && s.qualified && !!s.breakout_date && p>s.pivot;
   // Never use an unclosed candle to confirm a break of the current reference.
+  if(s.quality?.tier==='weak')return 'weak';
   if(Math.round(p*100)*100>Math.round(s.pivot*100)*105)return 'extended';
+  if(s.quality?.tier==='review')return 'review';
+  if(w.base?.quality && w.base.quality.tier!=='ready')return 'review';
   if(confirmedDay && w.rising && m.rising && w.ceiling && m.ceiling && p>Math.max(w.ceiling,m.ceiling))return 'aligned';
   if(w.base && w.rising && !w.held && p<=high && p>=high*.95 && p>w.base.stop)return 'near';
   if(w.held && p>=w.held && p<=w.held*1.03){
@@ -40,7 +43,7 @@ function rank(items,stocks,watch){
   const ranked=watch.rank(items);
   const priority=s=>{
     const ctx=stocks[s.ticker];
-    return [keys.indexOf(classify(s,ctx)), Number(!ctx.week.base?.dry),
+    return [keys.indexOf(classify(s,ctx)), s.quality?.checks?.filter(c=>!c.passed).length||0, Number(!ctx.week.base?.dry),
       Number(ctx.month.rising!==true), Number(!s.qualified && !watch.dry(s)),
       Math.abs(s.price/s.pivot-1)];
   };
@@ -53,6 +56,7 @@ function rank(items,stocks,watch){
 }
 
 function badge(frame,price){
+  if(frame.base?.quality && frame.base.quality.tier!=='ready')return frame.base.quality.label;
   if(!frame.pivot)return '資料不足';
   if(!frame.complete && price>frame.pivot)return '待收盤確認';
   if(frame.crossed)return '收過 '+px(frame.pivot);
@@ -63,6 +67,7 @@ function next(s,{week:w,month:m}){
   const group=classify(s,{week:w,month:m});
   const barrier=[w.ceiling,m.ceiling].filter(x=>x>=s.price).sort((a,b)=>a-b)[0];
   if(group==='extended')return '已高出突破價逾 5%，等下一次整理。';
+  if(group==='review'||group==='weak')return (s.quality?.tier==='ready'?w.base?.quality?.reason:s.quality?.reason)||'等待型態確認。';
   if(group==='near')return (w.base.dry?'週量已縮，':'週量尚未縮，')+'等週收高於 '+px(w.pivot)+' 元。';
   if(group==='early')return '日線已突破，留意上方 '+px(barrier)+' 元前高。';
   if(group==='test')return '回測 '+px(w.held)+' 元，觀察週收能否守穩。';
@@ -74,6 +79,7 @@ function next(s,{week:w,month:m}){
 }
 
 function hint(f,period){
+  if(f.base?.quality && f.base.quality.tier!=='ready')return f.base.quality.reason+'。';
   const u=unit[period], name=period==='week'&&f.base?'突破價':'前高';
   const p=px(f.pivot);
   if(!f.pivot)return '可用資料不足，暫不判斷突破。';
@@ -97,7 +103,26 @@ function dailyContext(rows){
   }
   return {bars,levels,base:null,complete:true,volumeWindow:50};
 }
-const api={groups,unit,averages,ranges,valid,classify,rank,badge,next,hint,dailyContext};
+// Both charts share the same absolute indices used by the frozen setup.
+function qualityMarks(check, bars, offset, x, y, vy, top, bottom, step){
+  if(!check)return '';
+  const color=check.passed?'var(--p-green)':'var(--p-warm)';
+  let marks='',prev=-Infinity;
+  for(const i of [...check.indices].sort((a,b)=>a-b)){
+    if(i<offset||i>=bars.length)continue;
+    const cx=x(i), volume=check.field==='volume';
+    const cy=volume?vy(bars[i].volume):y(bars[i][check.field]);
+    if(!Number.isFinite(cy))continue;
+    const width=Math.min(26,Math.max(3,step*.86));
+    marks+=`<rect x="${cx-width/2}" y="${top}" width="${width}" height="${bottom-top}" fill="${color}" opacity=".10"/>`;
+    if(cx-prev<9)continue;
+    prev=cx;
+    marks+=`<circle cx="${cx}" cy="${cy}" r="5" fill="var(--ps-card)" stroke="${color}" stroke-width="2.1"/>`;
+    if(!check.passed)marks+=`<path d="M${cx-2.2},${cy-2.2}l4.4,4.4m-4.4,0l4.4,-4.4" stroke="${color}" stroke-width="1.35"/>`;
+  }
+  return `<g class="ps-quality-points" pointer-events="none">${marks}</g>`;
+}
+const api={groups,unit,averages,ranges,valid,classify,rank,badge,next,hint,dailyContext,qualityMarks};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 else host.PatternPeriods=api;
 })(globalThis);
