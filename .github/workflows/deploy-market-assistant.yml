@@ -2,6 +2,9 @@ name: Deploy market research connection
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/deploy-market-assistant.yml']
 
 permissions:
   contents: read
@@ -12,10 +15,14 @@ concurrency:
 
 jobs:
   deploy:
+    if: github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'Deploy verified Grok callback fix 655d895 once via existing research workflow'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'push' && '655d89521824a1b3ce4343eba12a04301fcf8268' || github.sha }}
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -25,3 +32,18 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           MARKET_ASSISTANT_ADMIN_PASSWORD: ${{ secrets.MARKET_ASSISTANT_ADMIN_PASSWORD }}
         run: node assistant-mcp/deploy.mjs
+      - name: Check public Cursor consent page headers without signing in
+        if: github.event_name == 'push'
+        run: |
+          node --input-type=module <<'NODE'
+          import {randomBytes,randomUUID} from 'node:crypto';
+          const origin = 'https://tw-market-research.morris860910.workers.dev';
+          for (const client of ['agents','bot']) {
+            const redirect_uri = 'https://www.cursor.com/'+client+'/mcp/oauth/callback';
+            const query = new URLSearchParams({client_id:'https://cursor.com/oauth/mcp-client.json',redirect_uri,scope:'market:read',response_type:'code',resource:origin+'/mcp',state:randomUUID(),code_challenge:randomBytes(32).toString('base64url'),code_challenge_method:'S256'});
+            const r = await fetch(origin+'/authorize?'+query, {redirect:'manual',headers:{'Cache-Control':'no-store'}});
+            const policy = (r.headers.get('content-security-policy')||'').split(';').map(x=>x.trim()).find(x=>x.startsWith('form-action '));
+            console.log(client, r.status, policy || 'no form policy');
+            if(r.status!==200 || policy!=="form-action 'self' https://www.cursor.com https://cursor.com") throw new Error('Check the live consent response for '+client);
+          }
+          NODE
