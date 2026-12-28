@@ -263,3 +263,55 @@ html[data-theme=dark] #usInsiderRoot{--uii-accent:#8dbcf0;--uii-selected:#34506e
 
 /* Today's SEC filing, Eastern time. Keep trade color semantics intact. */
 #usInsiderRoot .uii-new-filing{display:inline-block;vertical-align:middle;margin-inline-end:3px;padding:1px 4px;border-radius:3px;font-size:9px;font-weight:750;line-height:1.3;letter-spacing:.02em;color:var(--uii-accent);background:color-mix(in srgb,var(--uii-accent) 12%,transparent);white-space:nowrap}
+
+/* 兩行式清單：交易排行、誰在買賣、交易明細共用。 */
+#usInsiderRoot .uii-meta{display:block;margin:4px 0 10px}
+#usInsiderRoot .uii-quick{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) auto;gap:8px}
+#usInsiderRoot .uii-tools{display:block;margin:10px 0 4px}
+#usInsiderRoot .uii-tools .uii-quick>*{width:100%;min-width:0;min-height:42px;padding:8px 10px;border:1px solid var(--uii-border)!important;border-radius:9px;font-size:14px;font-weight:500}
+#usInsiderRoot .uii-tools .uii-quick select{padding-right:26px!important}
+#usInsiderRoot .uii-tools .uii-quick button{padding-inline:14px;white-space:nowrap}
+#usInsiderRoot .uii-tools .uii-quick button[aria-expanded=true]{background:var(--uii-soft)}
+#usInsiderRoot .uii-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px;padding:8px;background:var(--uii-soft);border-radius:10px}
+#usInsiderRoot .uii-filters[hidden],#usInsiderRoot .uii-chart-range[hidden]{display:none}
+#usInsiderRoot .uii-filters .uii-purchase-help{grid-column:1/-1}
+#usInsiderRoot .uii-list-count{margin:12px 0 0;font-size:13px;color:var(--uii-muted)}
+#usInsiderRoot .uii-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--uii-border);font-variant-numeric:tabular-nums;line-height:1.4}
+#usInsiderRoot .uii-row>div:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+#usInsiderRoot .uii-row>div:last-child{flex-shrink:0;max-width:52%;text-align:right}
+#usInsiderRoot .uii-row strong{display:block;font-size:15px;font-weight:700}
+#usInsiderRoot .uii-row small{display:block;margin-top:2px;font-size:12.5px;font-weight:400;color:var(--uii-muted)}
+#usInsiderRoot .uii-row-title{display:block;font-size:13px;color:var(--uii-muted)}
+#usInsiderRoot .uii-row-title strong{display:inline}
+#usInsiderRoot .uii-row-title button.uii-stocklink{min-height:30px;padding:0;font-size:15.5px}
+#usInsiderRoot .uii-rank-results>.uii-row:last-child,#usInsiderRoot .uii-people>.uii-row:last-child{border-bottom:0}
+#usInsiderRoot .uii-size{display:block;height:4px;margin-top:6px;border-radius:2px;background:var(--uii-soft);overflow:hidden}
+#usInsiderRoot .uii-size i{display:block;height:100%;background:#c53b40;opacity:.75}
+#usInsiderRoot .uii-size i.buy{background:#269b62}
+#usInsiderRoot button.uii-more{width:100%;min-height:44px;margin-top:4px;padding:8px 0;border:0;background:transparent;color:#2771b6;font-size:14px;font-weight:650;text-align:left}
+#usInsiderRoot .uii-tag{display:inline-block;padding:1px 6px;border-radius:5px;background:var(--uii-soft);font-size:11.5px}
+#usInsiderRoot .uii-trade-row>summary{list-style:none;cursor:pointer}
+#usInsiderRoot .uii-trade-row>summary::-webkit-details-marker{display:none}
+#usInsiderRoot .uii-trade-row[open]>summary{border-bottom:0}
+#usInsiderRoot .uii-trade-parts{padding:0 10px 10px;border-bottom:1px solid var(--uii-border);font-size:13px}
+#usInsiderRoot .uii-trade-parts>small{color:var(--uii-muted);overflow-wrap:anywhere}
+#usInsiderRoot .uii-headline small{display:block;font-size:13px;color:var(--uii-muted)}
+#usInsiderRoot .uii-headline strong{display:block;margin:2px 0;font-size:28px;font-weight:750;line-height:1.25;font-variant-numeric:tabular-nums}
+#usInsiderRoot .uii-card>.uii-flow{display:flex;height:6px;margin:10px 0 0;border-radius:4px;overflow:hidden}
+#usInsiderRoot .uii-card>.uii-flow i:first-child{background:#269b62}
+#usInsiderRoot .uii-card>.uii-flow i:last-child{background:#c53b40}
+#usInsiderRoot .uii-card>.uii-summary{display:grid;gap:4px;margin:10px 0 0;padding:10px 12px;font-size:14px}
+#usInsiderRoot .uii-card>.uii-summary b{font-size:1em}
+#usInsiderRoot .uii-chart-range{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#usInsiderRoot .uii-stock-workspace .uii-stockfilters{margin:0}
+html[data-theme=dark] #usInsiderRoot button.uii-more{color:#8dbcf0}
+html[data-theme=dark] #usInsiderRoot .uii-inst-up,html[data-theme=dark] #usInsiderRoot .uii-inst-up small{color:#58c9a7}
+html[data-theme=dark] #usInsiderRoot .uii-inst-down,html[data-theme=dark] #usInsiderRoot .uii-inst-down small{color:#f18a93}
+@media(max-width:360px){
+#usInsiderRoot .uii-quick{gap:5px;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) auto}
+#usInsiderRoot .uii-tools .uii-quick>*{padding:8px 7px;font-size:13px}
+#usInsiderRoot .uii-tools .uii-quick select{padding-right:17px!important;background-position:right 2px center;background-size:13px}
+#usInsiderRoot .uii-tools .uii-quick button{padding-inline:9px}
+#usInsiderRoot .uii-row{gap:8px}
+#usInsiderRoot .uii-row small{font-size:12px}
+}

@@ -45,3 +45,54 @@ html[data-theme="dark"] #ai.page #aiPortfolioRoot{--m7-blue:#8db7ed}
 #aiPortfolioRoot .m7-rebound a{display:inline-block;color:var(--m7-blue);font-size:.94em;padding-block:3px}
 #aiPortfolioRoot .m7-etf-note{max-width:16em;white-space:normal;overflow-wrap:anywhere}
 #aiPortfolioRoot .m7-rebound .m7-last-fill{border-top:1px solid var(--m7-line);padding-top:6px;font-size:.96em}
+
+/* 淨值與走勢、資金、庫存三張卡，同一個數字只出現一次。 */
+#ai.page .page-update-meta{display:none!important}
+#ai.page #aiPortfolioRoot .m7-page-meta{margin:0 0 10px;font-size:13px;color:var(--muted)}
+#ai.page #aiPortfolioRoot .m7-page-meta button{min-height:32px;padding:0;border:0;background:none;color:var(--m7-blue);font-size:13px;font-weight:600}
+#ai.page #aiPortfolioRoot .m7-card{margin:0 0 12px;padding:12px 14px;border:1px solid var(--m7-line);border-radius:14px;background:var(--card);min-width:0}
+#ai.page #aiPortfolioRoot .m7-hero>small{display:block;font-size:12.5px;color:var(--muted)}
+#ai.page #aiPortfolioRoot .m7-hero-main{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 12px;font-variant-numeric:tabular-nums}
+#ai.page #aiPortfolioRoot .m7-hero-main strong{font-size:28px;font-weight:750;line-height:1.25}
+#ai.page #aiPortfolioRoot .m7-hero-main b{font-size:19px}
+#ai.page #aiPortfolioRoot .m7-hero .m7-compare{margin:12px 0 0}
+#ai.page #aiPortfolioRoot .m7-hero .m7-compare-kpis{font-size:12.5px}
+#ai.page #aiPortfolioRoot .m7-hero .m7-compare-kpis strong{display:block;font-size:15.5px}
+#ai.page #aiPortfolioRoot .m7-chart-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px}
+#ai.page #aiPortfolioRoot .m7-chart-readout{flex:1;min-width:0;font-size:12.5px}
+#ai.page #aiPortfolioRoot .m7-card .m7-muted{font-size:12.5px;margin:4px 0}
+#ai.page #aiPortfolioRoot .m7-card .m7-trade-heading{gap:10px;margin-bottom:6px}
+#ai.page #aiPortfolioRoot .m7-card .m7-trade-heading h3{flex-shrink:0;margin:0;font-size:16px}
+#ai.page #aiPortfolioRoot .m7-card .m7-trade-heading span{margin:0;text-align:right}
+#ai.page #aiPortfolioRoot .m7-level{position:relative;height:8px;margin:10px 0 8px;border-radius:4px;background:var(--soft)}
+#ai.page #aiPortfolioRoot .m7-level i{display:block;height:100%;border-radius:4px;background:#397cda}
+#ai.page #aiPortfolioRoot .m7-level b{position:absolute;top:-3px;width:2px;height:14px;margin-left:-1px;background:var(--ink)}
+#ai.page #aiPortfolioRoot .m7-fund-line{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:36px;padding:5px 0;border-bottom:1px solid var(--m7-line);font-size:14px;font-variant-numeric:tabular-nums}
+#ai.page #aiPortfolioRoot .m7-fund-line strong{font-size:15px}
+#ai.page #aiPortfolioRoot details.m7-rebound{margin:0 0 12px;padding:4px 14px}
+#ai.page #aiPortfolioRoot .m7-rebound>summary{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer;list-style:none}
+#ai.page #aiPortfolioRoot .m7-rebound>summary::-webkit-details-marker{display:none}
+#ai.page #aiPortfolioRoot .m7-rebound>summary::after,#ai.page #aiPortfolioRoot .m7-inv-row::after{content:"";flex-shrink:0;width:6px;height:6px;border:solid var(--muted);border-width:0 1.6px 1.6px 0;transform:translateY(-2px) rotate(45deg)}
+#ai.page #aiPortfolioRoot .m7-rebound[open]>summary::after,#ai.page #aiPortfolioRoot details[open]>.m7-inv-row::after{transform:translateY(2px) rotate(225deg)}
+#ai.page #aiPortfolioRoot .m7-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:4px}
+#ai.page #aiPortfolioRoot .m7-tabs button{min-width:0;padding-inline:2px;font-size:14px}
+#ai.page #aiPortfolioRoot .m7-inventory-sum{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-radius:10px;background:var(--soft)}
+#ai.page #aiPortfolioRoot .m7-inventory-sum small{display:block;font-size:12.5px;color:var(--muted)}
+#ai.page #aiPortfolioRoot .m7-inventory-sum strong{font-size:19px;font-variant-numeric:tabular-nums}
+#ai.page #aiPortfolioRoot .m7-inventory-sum strong span{font-size:15px}
+#ai.page #aiPortfolioRoot .m7-inventory-sum button{min-height:34px;padding:6px 9px;font-size:12.5px}
+#ai.page #aiPortfolioRoot .m7-inv-row{display:flex;align-items:center;gap:10px;padding:10px 0;cursor:pointer;list-style:none;font-variant-numeric:tabular-nums}
+#ai.page #aiPortfolioRoot .m7-inv-row::-webkit-details-marker{display:none}
+#ai.page #aiPortfolioRoot .m7-inv-row>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+#ai.page #aiPortfolioRoot .m7-inv-row>span:last-of-type{flex-shrink:0;text-align:right}
+#ai.page #aiPortfolioRoot .m7-inv-row b{font-size:15px}
+#ai.page #aiPortfolioRoot .m7-inv-row small{font-size:12.5px;color:var(--muted)}
+#ai.page #aiPortfolioRoot .m7-inv-row small.m7-up{color:var(--red)}
+#ai.page #aiPortfolioRoot .m7-inv-row small.m7-down{color:var(--green)}
+#ai.page #aiPortfolioRoot .m7-inv-row>span>small:last-child{display:block;margin-top:2px}
+#ai.page #aiPortfolioRoot .m7-inv-row small strong{font-size:inherit;color:var(--ink)}
+#ai.page #aiPortfolioRoot .m7-inv-row em{font-style:normal}
+#ai.page #aiPortfolioRoot .m7-guide-links{justify-content:flex-start;margin-top:14px}
+@media(min-width:900px){
+#ai.page #aiPortfolioRoot .m7-top{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:14px;align-items:start}
+}

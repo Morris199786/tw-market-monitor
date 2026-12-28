@@ -5,6 +5,8 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const money=n=>Number(n||0).toLocaleString('zh-TW',{maximumFractionDigits:0});
 const price=n=>Number.isFinite(n)?n.toLocaleString('zh-TW',{minimumFractionDigits:2,maximumFractionDigits:2}):'—';
 const pct=n=>Number.isFinite(n)?n.toFixed(2)+'%':'—';
+const signedPct=n=>Number.isFinite(n)?(n>0?'+':n<0?'−':'')+Math.abs(n).toFixed(2)+'%':'—';
+const shortDay=d=>/^\d{4}-\d{2}-\d{2}$/.test(d||'')?d.slice(5).replace('-','/'):'—';
 const tone=n=>n>0?'m7-up':n<0?'m7-down':'';
 const get=async path=>{const r=await fetch(path,{cache:'no-cache'});if(!r.ok)throw Error(path);return r.json()};
 const metric=(k,v,sub='')=>'<div class="m7-metric"><small>'+k+'</small><strong>'+v+'</strong><small>'+sub+'</small></div>';
@@ -17,8 +19,8 @@ function compare(a, historical=false){
  if(!base)return '<p class="m7-muted">同期指數資料尚未載入。</p>';
  const byDate=new Map(rows.map(r=>[r.date,r]));
  const points=[{date:base.date,m7:0,taiex:0,otc:0},...(a.curve||[]).filter(p=>p.date>base.date&&p.date<=end).map(p=>{const b=byDate.get(p.date);return {date:p.date,m7:(p.equity/a.initial-1)*100,taiex:b?.taiex>0?(b.taiex/base.taiex-1)*100:null,otc:b?.otc>0?(b.otc/base.otc-1)*100:null}})];
- const keys=['m7','taiex','otc'],names=['融資策略（歷史含N7）','加權指數','櫃買指數'],colors=['#397cda','#d09032','#15968a'];
- const last=points.at(-1),summary='<div class="m7-compare-kpis">'+keys.map((k,i)=>'<div><span style="color:'+colors[i]+'">●</span> '+names[i]+'<strong>'+pct(last[k])+'</strong></div>').join('')+'</div>';
+ const keys=['m7','taiex','otc'],names=['本帳戶','加權指數','櫃買指數'],colors=['#397cda','#d09032','#15968a'];
+ const last=points.at(-1),summary='<div class="m7-compare-kpis">'+keys.map((k,i)=>'<div><span style="color:'+colors[i]+'">●</span> '+names[i]+'<strong class="'+tone(last[k])+'">'+signedPct(last[k])+'</strong></div>').join('')+'</div>';
  if(points.length<2)return '<div class="m7-compare"><h3>'+(historical?'歷史同期績效':'正式帳戶同期績效')+'</h3>'+summary+'<p class="m7-muted">基準 '+esc(base.date)+' 收盤 · 等待首個交易日結算</p></div>';
  const W=640,H=265,L=62,R=12,T=12,B=34;
  const transform=v=>scale==='log'?Math.log1p(v/100):v;
@@ -31,7 +33,7 @@ function compare(a, historical=false){
  keys.forEach((k,j)=>{let path='',open=false;points.forEach((p,i)=>{const v=p[k];if(!Number.isFinite(v)||(scale==='log'&&v<=-100)){open=false;return}path+=(open?'L':'M')+x(i).toFixed(2)+' '+y(v).toFixed(2)+' ';open=true});svg+='<path d="'+path+'" fill="none" stroke="'+colors[j]+'" stroke-width="'+(j===0?2.8:1.8)+'" vector-effect="non-scaling-stroke"/>'});
  for(const i of [...new Set([0,Math.floor((points.length-1)/2),points.length-1])])svg+='<text x="'+x(i)+'" y="'+(H-9)+'" text-anchor="'+(i===0?'start':i===points.length-1?'end':'middle')+'">'+esc(points[i].date)+'</text>';
  svg+='<line id="m7-cross" y1="'+T+'" y2="'+(H-B)+'" stroke="currentColor" stroke-dasharray="3 4" visibility="hidden"/></svg>';
- return '<div class="m7-compare"><div class="m7-compare-head"><h3>'+(historical?'歷史同期績效':'正式帳戶同期績效')+'</h3><button class="m7-scale" data-m7-scale>'+ (scale==='linear'?'切換對數':'切換線性')+'</button></div>'+summary+svg+'<div class="m7-chart-readout" aria-live="polite">拖曳或點擊圖表查看每日報酬</div><p class="m7-muted">基準日 '+esc(base.date)+' · 截至 '+esc(end)+' · 指數為價格報酬，不含股息。</p></div>';
+ return '<div class="m7-compare">'+summary+svg+'<div class="m7-chart-foot"><div class="m7-chart-readout" aria-live="polite">點圖看單日報酬</div><button class="m7-scale" data-m7-scale>'+(scale==='linear'?'切換對數':'切換線性')+'</button></div><p class="m7-muted">'+esc(shortDay(base.date))+' 收盤至 '+esc(shortDay(end))+'。本帳戶含先前 N7 版紀錄，指數不含股息。</p></div>';
 }
 
 let tradePeriod='all',tradeSide='all',tradeInterest='with';
@@ -106,7 +108,7 @@ function reboundStatus(a,n){
  else if(s.rapid||s.state==='confirm')note='本次計畫未安排反彈單。';
  else note='FZ14 反彈確認或大盤跌深急漲時，才評估用額外現金買入。';
  const code=legacy?'0050':etfCode;
- return '<div class="m7-rebound" role="region" aria-label="'+code+' 反彈部位"><div><strong>'+code+' 反彈單</strong><span>'+label+'</span><b>'+heading+'</b></div><p>'+note+'</p>'+execution+'<a href="./vcp2-strategy-guide.html?v=20261217-00992a-2#rebound" target="_blank" rel="noopener">查看 00992A 進出場與水位規則 ↗</a></div>';
+ return '<details class="m7-rebound" aria-label="'+code+' 反彈部位"'+(order||held||execution?' open':'')+'><summary><strong>'+code+' 反彈單</strong><span>'+label+'</span><b>'+heading+'</b></summary><p>'+note+'</p>'+execution+'<a href="./vcp2-strategy-guide.html?v=20261217-00992a-2#rebound" target="_blank" rel="noopener">查看 00992A 進出場與水位規則 ↗</a></details>';
 }
 function reboundRules(cash){
  const unit=cash?'100 股':'1,000 股',guide=cash?'c6':'vcp2';
@@ -160,12 +162,13 @@ function inventory(a){
  });
  const complete=items.every(x=>x.basis!==null),total=items.reduce((n,x)=>n+x.value,0),cost=complete?items.reduce((n,x)=>n+x.own,0):null,pnl=complete?items.reduce((n,x)=>n+x.pnl,0):null,rate=cost>0&&pnl!==null?pnl/cost*100:null;
  const amount=n=>Number.isFinite(n)?money(n):'—';
- const ringPct=cost>0&&pnl!==null?Math.min(100,Math.abs(pnl)/(cost+Math.abs(pnl))*100):0,ringColor=pnl<0?'#15966d':pnl>0?'#d54c59':'#94a3b8';
- let h='<div class="m7-inventory"><div class="m7-trade-heading"><h3>目前庫存</h3><span class="m7-muted">'+items.filter(x=>!isRebound(x.p)).length+' / '+(['N7','VC-P2'].includes(a.model_version)?6:5)+' 檔個股'+items.filter(x=>isRebound(x.p)).map(x=>' ＋ '+esc(x.p.ticker)).join('')+'</span></div><div class="m7-inventory-overview"><div class="m7-inventory-ring" style="--ring-pct:'+ringPct+'%;--ring-color:'+ringColor+'"><div><small>持股報酬</small><strong class="'+tone(rate)+'">'+pct(rate)+'</strong></div></div><div class="m7-inventory-data"><div class="m7-inventory-tools"><div class="m7-trade-interest"><button data-m7-inv-interest="with" aria-pressed="'+(inventoryInterest==='with')+'">含息</button><button data-m7-inv-interest="without" aria-pressed="'+(inventoryInterest==='without')+'">不含息</button></div><small>新台幣</small></div><div><span>持股市值</span><strong>'+money(total)+'</strong></div><div><span>自備總成本</span><strong>'+amount(cost)+'</strong></div><div><span>未實現損益</span><strong class="'+tone(pnl)+'">'+signedMoney(pnl)+'</strong></div></div></div><div class="m7-inv-grid m7-trade-labels"><span>名稱</span><span>市價<br>均價</span><span>股數</span><span>損益<br>報酬率</span><span></span></div>';
+ const stocks=items.filter(x=>!isRebound(x.p)),margin=stocks.length>0&&stocks.every(x=>x.p.principal>0);
+ let h='<div class="m7-inventory m7-card"><div class="m7-trade-heading"><h3>目前庫存</h3><span class="m7-muted">'+stocks.length+' / '+(['N7','VC-P2'].includes(a.model_version)?6:5)+' 檔個股'+items.filter(x=>isRebound(x.p)).map(x=>' ＋ '+esc(x.p.ticker)).join('')+(margin?'・個股皆為融資買進':'')+'</span></div><div class="m7-inventory-sum"><div><small>未實現損益</small><strong class="'+tone(pnl)+'">'+signedMoney(pnl)+' <span>'+signedPct(rate)+'</span></strong><small>自備成本 '+amount(cost)+'</small></div><div class="m7-trade-interest"><button data-m7-inv-interest="with" aria-pressed="'+(inventoryInterest==='with')+'">含息</button><button data-m7-inv-interest="without" aria-pressed="'+(inventoryInterest==='without')+'">不含息</button></div></div>';
  if(!items.length)h+='<p class="m7-empty">尚未建倉，等待下一交易日開盤模擬成交。</p>';
  for(const x of items){
   const p=x.p,halt=p.suspension,avg=x.basis!==null&&p.shares>0?x.basis/p.shares:null;
-  h+='<details class="m7-trade-row"><summary class="m7-inv-grid"><span class="m7-trade-stock"><strong>'+esc(p.name||p.ticker)+'</strong><small>'+esc(p.ticker)+'</small><span class="m7-up">'+(isRebound(p)?'現買 · 反彈':p.principal>0?'資買':'現買')+'</span></span><span class="m7-trade-numbers"><strong>'+(halt?'停牌':price(p.mark))+'</strong><small>'+price(avg)+'</small></span><span class="m7-trade-numbers"><strong>'+shareText(p.shares)+'</strong></span><span class="m7-trade-numbers"><strong class="'+tone(x.pnl)+'">'+signedMoney(x.pnl)+'</strong><small class="'+tone(x.rate)+'">'+pct(x.rate)+'</small></span><span class="m7-trade-chevron">⌄</span></summary><div class="m7-trade-details">'+table(['項目','數值'],[['建倉日期',esc(p.entry_date)],...reboundPositionDetail(p),[halt?'停牌估值':'股票市值',money(x.value)],['買入總成本（含手續費）',amount(x.basis)],['自備成本',amount(x.own)],['融資本金',money(p.principal)],['未支付融資利息',money(p.accrued)],['預估賣出費稅',money(x.exitFee+x.exitTax)],['個股維持率',p.principal>0?pct(x.value/p.principal*100):'—']])+'</div></details>';
+  const kind=isRebound(p)?'現買 · 反彈':margin?'':p.principal>0?'資買':'現買';
+  h+='<details class="m7-trade-row"><summary class="m7-inv-row"><span><b>'+esc(p.name||p.ticker)+'</b> <small>'+esc(p.ticker)+(kind?' <em>'+kind+'</em>':'')+'</small><small class="m7-inv-price">'+shareText(p.shares)+' 股・均價 '+price(avg)+'・'+(halt?'停牌':'現價 <strong>'+price(p.mark)+'</strong>')+'</small></span><span><b class="'+tone(x.pnl)+'">'+signedMoney(x.pnl)+'</b><small class="'+tone(x.rate)+'">'+signedPct(x.rate)+'</small></span></summary><div class="m7-trade-details">'+table(['項目','數值'],[['建倉日期',esc(p.entry_date)],...reboundPositionDetail(p),[halt?'停牌估值':'股票市值',money(x.value)],['買入總成本（含手續費）',amount(x.basis)],['自備成本',amount(x.own)],['融資本金',money(p.principal)],['未支付融資利息',money(p.accrued)],['預估賣出費稅',money(x.exitFee+x.exitTax)],['個股維持率',p.principal>0?pct(x.value/p.principal*100):'—']])+'</div></details>';
   if(halt)h+='<p class="m7-muted m7-trade-note">'+esc(p.ticker)+' 停牌，'+haltValue(halt)+'。</p>';
  }
  return h+'<p class="m7-muted m7-trade-note">均價含買進手續費；未實現損益預扣賣出費稅，報酬率以自備成本計算。含息另扣未支付融資利息，不含另列股利。</p></div>';
@@ -174,10 +177,15 @@ function draw(){
  const root=document.getElementById('aiPortfolioRoot');if(!root||!live)return;
  const a=live,n=a.next_decision||{},positions=a.positions||[],candidates=n.candidates||a.initial_candidates||[],ret=(a.equity/a.initial-1)*100;
  const cash=a.cash||0,debt=a.debt||0,mv=a.stock_value||0,actual=a.exposure||0;
- const kpis=metric('帳戶淨值',money(a.equity),'初始 '+money(a.initial))+metric('累積淨報酬','<span class="'+tone(ret)+'">'+pct(ret)+'</span>','自 '+a.start)+metric('剩餘現金',money(cash),'占淨值 '+pct(cash/a.equity*100))+metric('持股市值',money(mv),'實際總水位 '+pct(actual))+metric('融資本金',money(debt),'維持率 '+pct(a.maintenance))+metric('下次個股目標',pct(n.target),n.defensive?'防禦中 · ETF 另計':'ETF 另計');
+ const receivable=a.receivables||0,accrued=a.accrued||0,gain=a.equity-a.initial;
+ // Equity = cash + holdings + pending dividends - margin principal - unpaid interest.
+ const line=(k,v,sign='')=>'<div class="m7-fund-line"><span>'+k+'</span><strong>'+sign+money(v)+'</strong></div>';
+ const level=Math.max(100,Math.ceil(Math.max(actual,n.target||0)/50)*50);
+ const funds='<section class="m7-card"><div class="m7-trade-heading"><h3>資金</h3><span class="m7-muted">總水位 '+pct(actual)+(n.defensive?'・防禦中':'')+'</span></div><div class="m7-level" role="img" aria-label="總水位 '+pct(actual)+'，下次個股目標 '+pct(n.target)+'"><i style="width:'+Math.min(100,actual/level*100)+'%"></i>'+(Number.isFinite(n.target)?'<b style="left:'+Math.min(100,n.target/level*100)+'%"></b>':'')+'</div><p class="m7-muted">下次個股目標 '+pct(n.target)+'，ETF 另計</p>'+line('現金',cash)+line('持股市值（含 ETF）',mv,'＋')+(receivable?line(info('尚未入帳股利','已取得但尚未發放的現金股利與股票股利價值。'),receivable,'＋'):'')+(debt?line('融資本金',debt,'−'):'')+(accrued?line(info('未付融資利息','目前持倉已產生、尚未結清的融資利息，已從帳戶淨值扣除。'),accrued,'−'):'')+'<p class="m7-muted">'+[debt?'融資維持率 '+pct(a.maintenance):'',a.interest_total?'累計融資利息 '+money(a.interest_total):''].filter(Boolean).join('・')+'</p></section>';
+ const hero='<section class="m7-card m7-hero"><small>帳戶淨值</small><div class="m7-hero-main"><strong>'+money(a.equity)+'</strong><b class="'+tone(ret)+'">'+signedPct(ret)+'</b></div><small>'+esc(shortDay(a.start))+' 起 '+signedMoney(gain)+'・初始 '+money(a.initial)+'</small>'+compare(a)+'</section>';
  let body='';
  const rebound=reboundStatus(a,n);
- if(tab==='hold')body=inventory(a)+'<h3>帳務結構</h3>'+table(['項目','金額'],[['現金',money(cash)],['持股市值（含 ETF）',money(mv)],[info('尚未入帳股利','已取得但尚未發放的現金股利與股票股利價值。'),money(a.receivables)],['融資本金',money(debt)],[info('未支付融資利息','目前持倉已產生、尚未結清的融資利息，已從帳戶淨值扣除。'),money(a.accrued)],['累計融資利息（含未支付）',money(a.interest_total)]]);
+ if(tab==='hold')body=inventory(a);
  if(tab==='plan'){
   const p=n.preview;
   if(!p||!['N7','VC-P2'].includes(p.model_version))body='<p class="m7-muted">新版交易計畫尚未產生。</p>';
@@ -207,7 +215,6 @@ function draw(){
   }
  }
  if(tab==='trades')body=tradeLedger(a);
- if(tab==='performance')body='<h3>正式帳戶逐日追蹤</h3><p class="m7-muted">自2026/12/04收盤起，按實際模擬成交逐日累積，與歷史回測完全獨立。</p>'+compare(a);
  if(tab==='history'){
   const h=history,rs=h?.rows||[];
   body='<h3>VC-P2／F-H2.5 歷史回測</h3><p class="m7-muted">歷史回測未包含 ETF 反彈單，也未套用成交量限制。正式模擬帳戶依每日模擬成交獨立記錄。'+esc(h?.start||'')+' ～ '+esc(h?.end||'')+'</p>';
@@ -220,7 +227,8 @@ function draw(){
    body+='<p class="m7-muted">年均報酬為各年獨立起算之算術平均；連續年化與最大回撤來自不重置本金的連續回測，不可混用。歷史股票池可能有存續偏差；未計成交量容量限制，不代表可實現報酬。</p>';
   }
  }
- root.innerHTML='<div class="m7-model-status"><strong>目前使用：'+esc(a.model_version||'N7')+' 融資版</strong><span>核心 5 檔＋戰術最多 1 檔'+(a.model_version==='VC-P2'?' · 00992A 現金反彈單另計':'')+' · 網站正式模擬帳戶</span></div><div class="m7-head"><div><p>訊號 '+esc(a.date)+' · '+(a.status==='awaiting_first_open'?'等待首次開盤':'正式模擬運作')+'</p></div><div class="m7-guide-links"><a href="./vcp2-strategy-guide.html?v=20261217-00992a-2" target="_blank" rel="noopener">VC-P2 融資版策略說明 ↗</a><a href="./c6-strategy-guide.html?v=20261217-00992a-2" target="_blank" rel="noopener">F-H2.5 現金版策略說明 ↗</a></div></div><div class="m7-metrics">'+kpis+'</div>'+(['hold','plan'].includes(tab)?rebound:'')+'<div class="m7-forward-summary">'+(tab==='performance'?'':compare(a))+'</div><div class="m7-tabs" role="tablist">'+[['hold','持倉與帳務'],['plan','下次名單'],['trades','交易紀錄'],['performance','同期績效'],['history','歷史回測']].map(([id,label])=>'<button role="tab" aria-selected="'+(id===tab)+'" data-m7-tab="'+id+'">'+label+'</button>').join('')+'</div><div class="m7-panel">'+body+'</div><details class="m7-rules"><summary>VC-P2 融資策略規則</summary><p>新增買入沿用 J1 排名，排除近20日上漲量占比低於60%且近3日平均收盤位置低於60%的股票；另要求近10個交易日至少2日位於基礎強勢股前10名。既有持股不因新增買入門檻而強制退出。核心及戰術新建倉皆須通過，依原排名遞補，合格不足保留現金，隔日開盤執行。</p><p>個股採年度 D500 科技股與市場熱力圖聯集；5、10、20日正報酬且勝過加權指數、距21日高點不超過12.5%，價格動能85%＋量能15%。核心5檔、戰術最多1檔；解除防禦後20個交易日內，若目標與實際曝險差距達20個百分點，可使用剩餘額度增持戰術股，單檔上限為核心配置的1.25倍。目標下降或核心換股資金不足時優先退出較弱戰術股。跌出前五仍可依15日相對強度與距高點22.5%條件續抱；原始進場價下跌超過15%停損。</p><p>一般目標100%，低風險最高200%，風險≥70進入25%防禦；連續3日低於50才解除，每日目標上調最多25個百分點。分數≥55且曝險超過目標40個百分點時主動減碼。個股新建倉60%融資，限整張買入、不足一張不買；一般減碼捨去、強制曝險減碼進位。手續費0.0399%最低20元、個股賣出稅0.3%、年息6.25%，零滑價。歷史績效不代表未來。</p>'+reboundRules(false)+'</details><details class="m7-rules"><summary>F-H2.5 現金策略規則</summary><p>新建倉使用前收加2.5%向下取合法報價單位的當日限價，未成交不追價。建倉後前5個交易日收盤低於調整後進場價90%且低於MA20時隔日提前退出。沿用相同 J1 強勢股排名與核心5檔續抱、15%停損規則，最多另持有5檔戰術股。全額現金交易、不融資，可買賣零股；正常目標水位80–100%，40分以下為100%，70分觸發25%防禦。連續3日低於50解除，每日目標上調最多50個百分點。</p><p>解除防禦後20個交易日內，目標與原持股曝險差距至少20個百分點且核心配置符合條件時，剩餘額度均分至合格戰術股。核心換股資金不足時按較早建倉順序退出戰術股，核心預留估算為配置額75%。分數達40且曝險超過目標40個百分點時減碼；預設手續費0.0399%最低20元、個股賣出稅0.3%，無融資利息。</p><p>現金版個股以 100 股為單位買進，前收加 2.5% 限價只適用於個股。</p>'+reboundRules(true)+'<p>網站正式模擬帳戶採融資策略，12/8收盤訊號起切換 VC-P2；F-H2.5 現金版可在<a href="https://liff.line.me/2013012923-nYuE7evg">個人策略 Tool</a>使用，兩版歷史績效均可於歷史回測查看。</p></details>';
+ root.innerHTML='<div class="m7-page-meta">'+esc(a.model_version||'N7')+' 融資版・資料 '+esc(shortDay(a.date))+(a.status==='awaiting_first_open'?'・等待首次開盤':'')+'・<button type="button" data-m7-guide>策略規則</button></div><div class="m7-top">'+hero+funds+'</div>'+(['hold','plan'].includes(tab)?rebound:'')+'<div class="m7-tabs" role="tablist">'+[['hold','持股'],['plan','下次名單'],['trades','交易紀錄'],['history','歷史回測']].map(([id,label])=>'<button role="tab" aria-selected="'+(id===tab)+'" data-m7-tab="'+id+'">'+label+'</button>').join('')+'</div><div class="m7-panel">'+body+'</div><div class="m7-guide-links" id="m7Guide"><a href="./vcp2-strategy-guide.html?v=20261217-00992a-2" target="_blank" rel="noopener">VC-P2 融資版策略說明 ↗</a><a href="./c6-strategy-guide.html?v=20261217-00992a-2" target="_blank" rel="noopener">F-H2.5 現金版策略說明 ↗</a></div><p class="m7-muted">核心 5 檔＋戰術最多 1 檔'+(a.model_version==='VC-P2'?'，00992A 現金反彈單另計':'')+'。交易日收盤後及開盤前更新，為網站模擬帳戶。</p><details class="m7-rules"><summary>VC-P2 融資策略規則</summary><p>新增買入沿用 J1 排名，排除近20日上漲量占比低於60%且近3日平均收盤位置低於60%的股票；另要求近10個交易日至少2日位於基礎強勢股前10名。既有持股不因新增買入門檻而強制退出。核心及戰術新建倉皆須通過，依原排名遞補，合格不足保留現金，隔日開盤執行。</p><p>個股採年度 D500 科技股與市場熱力圖聯集；5、10、20日正報酬且勝過加權指數、距21日高點不超過12.5%，價格動能85%＋量能15%。核心5檔、戰術最多1檔；解除防禦後20個交易日內，若目標與實際曝險差距達20個百分點，可使用剩餘額度增持戰術股，單檔上限為核心配置的1.25倍。目標下降或核心換股資金不足時優先退出較弱戰術股。跌出前五仍可依15日相對強度與距高點22.5%條件續抱；原始進場價下跌超過15%停損。</p><p>一般目標100%，低風險最高200%，風險≥70進入25%防禦；連續3日低於50才解除，每日目標上調最多25個百分點。分數≥55且曝險超過目標40個百分點時主動減碼。個股新建倉60%融資，限整張買入、不足一張不買；一般減碼捨去、強制曝險減碼進位。手續費0.0399%最低20元、個股賣出稅0.3%、年息6.25%，零滑價。歷史績效不代表未來。</p>'+reboundRules(false)+'</details><details class="m7-rules"><summary>F-H2.5 現金策略規則</summary><p>新建倉使用前收加2.5%向下取合法報價單位的當日限價，未成交不追價。建倉後前5個交易日收盤低於調整後進場價90%且低於MA20時隔日提前退出。沿用相同 J1 強勢股排名與核心5檔續抱、15%停損規則，最多另持有5檔戰術股。全額現金交易、不融資，可買賣零股；正常目標水位80–100%，40分以下為100%，70分觸發25%防禦。連續3日低於50解除，每日目標上調最多50個百分點。</p><p>解除防禦後20個交易日內，目標與原持股曝險差距至少20個百分點且核心配置符合條件時，剩餘額度均分至合格戰術股。核心換股資金不足時按較早建倉順序退出戰術股，核心預留估算為配置額75%。分數達40且曝險超過目標40個百分點時減碼；預設手續費0.0399%最低20元、個股賣出稅0.3%，無融資利息。</p><p>現金版個股以 100 股為單位買進，前收加 2.5% 限價只適用於個股。</p>'+reboundRules(true)+'<p>網站正式模擬帳戶採融資策略，12/8收盤訊號起切換 VC-P2；F-H2.5 現金版可在<a href="https://liff.line.me/2013012923-nYuE7evg">個人策略 Tool</a>使用，兩版歷史績效均可於歷史回測查看。</p></details>';
+ root.querySelectorAll('[data-m7-guide]').forEach(b=>b.onclick=()=>document.getElementById('m7Guide')?.scrollIntoView({block:'center'}));
  const period=root.querySelector('[data-m7-trade-period]');if(period)period.onchange=()=>{tradePeriod=period.value;draw()};
  const side=root.querySelector('[data-m7-trade-side]');if(side)side.onchange=()=>{tradeSide=side.value;draw()};
  root.querySelectorAll('[data-m7-inv-interest]').forEach(b=>b.onclick=()=>{inventoryInterest=b.dataset.m7InvInterest;draw()});
