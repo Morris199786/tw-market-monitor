@@ -27,9 +27,10 @@ html[data-theme="dark"] :is(#holderModes,#holderAlerts,#holderSignalDialog){
 }
 #holderModes button[aria-pressed=true]{color:var(--ha-accent);border-bottom-color:currentColor}
 #holderModes [data-ha-help]{
-  border:1px solid var(--line);margin:0 0 5px auto;background:var(--card);
-  border-radius:20px;font-size:13px;min-height:32px;padding:4px 12px;
+  display:grid;place-items:center;flex:0 0 44px;height:44px;
+  margin-left:auto;padding:0;border:none;border-radius:50%;color:var(--ha-accent);
 }
+#holderModes [data-ha-help]:is(:hover,:focus-visible){background:var(--soft)}
 :is(#holderAlerts,#holderSignalDialog) .ha-between,
 #holderAlerts .ha-controls, #holderAlerts .ha-picker, #holderSignalDialog .ha-modal-head{
   display:flex;align-items:center;flex-wrap:wrap;gap:8px;
@@ -40,18 +41,15 @@ html[data-theme="dark"] :is(#holderModes,#holderAlerts,#holderSignalDialog){
   font-size:13px;color:var(--ha-text);
 }
 #holderAlerts .ha-picker select{font-weight:650;color:var(--ink)}
-#holderAlerts .ha-box, #holderAlerts .ha-cards button{
+#holderAlerts .ha-box{
   border-radius:14px;box-shadow:var(--shadow);background:var(--card);border:1px solid var(--line);overflow:hidden;
 }
 #holderAlerts .ha-cards{
   display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 17px;
 }
-#holderAlerts .ha-cards button{
+#holderAlerts .ha-cards .ha-box{
   display:grid;grid-template-columns:1fr auto;justify-items:start;align-items:center;
   padding:12px 18px;text-align:left;
-}
-#holderAlerts .ha-cards button:is([aria-pressed=true],:hover){
-  border-color:var(--ha-accent);box-shadow:inset 0 0 0 1px var(--ha-accent);
 }
 #holderAlerts .ha-cards strong{font-size:25px}
 #holderAlerts .ha-cards small{grid-column:1/-1}
@@ -70,11 +68,15 @@ html[data-theme="dark"] .ha-rebound{--ha-tint:#113f35;--ha-fg:#91f2ca}
 #holderAlerts .ha-intro{padding:14px 18px;margin:12px 0 17px}
 #holderAlerts .ha-intro .ha-pill{margin-right:6px}
 #holderAlerts .ha-controls{gap:7px}
-#holderAlerts .ha-box .ha-controls{padding:14px 18px}
 #holderAlerts .ha-controls button{font-size:13px}
 #holderAlerts .ha-controls [aria-pressed=true]{color:var(--card);background:var(--ink)}
-#holderAlerts .ha-controls input{margin-left:auto;cursor:text;max-width:100%;width:205px}
-#holderAlerts .ha-count{margin-left:5px}
+#holderAlerts .ha-search{display:flex;align-items:center;gap:12px;padding:14px 18px}
+#holderAlerts .ha-search label{position:relative;flex:1;min-width:0;max-width:360px}
+#holderAlerts .ha-search svg{
+  position:absolute;top:50%;left:11px;transform:translateY(-50%);color:var(--ha-text);pointer-events:none;
+}
+#holderAlerts .ha-search input{display:block;box-sizing:border-box;padding-left:36px;width:100%;cursor:text}
+#holderAlerts .ha-count{white-space:nowrap}
 #holderAlerts .ha-note{margin:11px 2px 15px}
 #holderAlerts .ha-row{
   display:grid;grid-template-columns:1.38fr 1.05fr repeat(4,1fr) 12px;text-align:right;
@@ -121,17 +123,18 @@ html[data-theme="dark"] .ha-rebound{--ha-tint:#113f35;--ha-fg:#91f2ca}
 @media(max-width:720px){
   #holderModes{gap:0;justify-content:space-between}
   #holderModes button{font-size:13px;padding-inline:0}
-  #holderModes [data-ha-help]{margin-left:0;font-size:12px;padding-inline:9px}
+  #holderModes [data-ha-help]{margin-left:0}
   #holderAlerts .ha-between{gap:5px}
   #holderAlerts .ha-cards{gap:6px;margin-bottom:14px}
-  #holderAlerts .ha-cards button{
+  #holderAlerts .ha-cards .ha-box{
     grid-template-columns:1fr;padding:10px 1px 5px;border-radius:11px;justify-items:center;
   }
   #holderAlerts .ha-cards strong{font-size:22px}
   #holderAlerts .ha-cards small{display:none}
-  #holderAlerts .ha-box .ha-controls{padding:11px}
+  #holderAlerts .ha-search{padding:11px;gap:10px}
+  #holderAlerts .ha-search label{max-width:none}
+  #holderAlerts .ha-search input{font-size:16px}
   #holderAlerts .ha-controls button{padding-inline:9px}
-  #holderAlerts .ha-controls input{width:100%;font-size:16px}
   #holderAlerts .ha-row{grid-template-columns:1.3fr 1fr .9fr 12px;font-size:13px;gap:4px}
   #holderAlerts .ha-row>:is(:nth-child(4),:nth-child(5)),
   #holderAlerts .ha-list:not(.ha-settlement) .ha-row>:nth-child(6),
@@ -148,6 +151,5 @@ html[data-theme="dark"] .ha-rebound{--ha-tint:#113f35;--ha-fg:#91f2ca}
   #holderModes button{font-size:12px}
   #holderAlerts .ha-controls{gap:4px}
   #holderAlerts .ha-controls button{font-size:12px;padding-inline:7px}
-  #holderAlerts .ha-count{margin-left:0}
   :is(#holderAlerts,#holderSignalDialog) .ha-stats{grid-template-columns:repeat(2,1fr)}
 }

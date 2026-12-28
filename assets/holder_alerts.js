@@ -4,11 +4,11 @@
   const path = './data/history/holders/alerts/index.json';
   const host = document.getElementById('holders');
   const modes = {rank:'大戶增加', alerts:'追高警示', rebound:'反彈觀察', results:'績效追蹤'};
-  const tags = {both:'雙重警示', turn:'大漲轉減持', whale:'千張減碼', rebound:'反彈觀察'};
+  const tags = {both:'雙重警示', turn:'400 張轉減持', whale:'千張減碼', rebound:'反彈觀察'};
   const rules = {
-    both: '以下兩項追高警示同時成立，名單只列一次。熱力圖只標示雙重警示。',
-    turn: '本週股價漲至少 10%。400 張持股比上週變動絕對值小於 0.1 點，本週減少至少 0.1 點。',
-    whale: '本週股價漲至少 5%。千張持股比本週減少至少 1 點，400 張持股比本週變動絕對值小於 1 點。',
+    both: '本週股價漲至少 10%。400 張持股比上週變動幅度小於 0.1 點，本週減少至少 0.1 點、未滿 1 點。千張持股比本週減少至少 1 點。',
+    turn: '本週股價漲至少 10%。400 張持股比上週變動幅度小於 0.1 點，本週減少至少 0.1 點。',
+    whale: '本週股價漲至少 5%。千張持股比本週減少至少 1 點，400 張持股比本週變動幅度小於 1 點。',
     rebound: '本週股價跌逾 10%，千張持股比本週增加至少 0.25 點。僅供觀察，少數市場反彈週影響很大。'
   };
   // Fixed research cohorts. The live ledger below never contributes to these.
@@ -29,7 +29,7 @@
     `<button type="button" data-ha-${attr}="${key}" aria-pressed="${key === selected}">${label}</button>`
   ).join('');
   const isRebound = key => key === 'rebound';
-  let mode = 'rank', tag = '', scope = 'all', query = '', date = '', historyDate = '', origin = 'live';
+  let mode = 'rank', query = '', date = '', historyDate = '', origin = 'live';
   let data = null, requestId = 0;
   const panel = document.createElement('div');
   panel.id = 'holderAlerts';
@@ -39,7 +39,11 @@
   nav.setAttribute('role','group');
   nav.setAttribute('aria-label','大戶籌碼檢視');
   nav.innerHTML = segment(modes,'mode','rank') +
-    '<button type="button" data-ha-help aria-label="查看警示與回測說明">說明</button>';
+    `<button type="button" data-ha-help aria-label="查看警示與回測說明" title="警示與回測說明" aria-haspopup="dialog" aria-controls="holderSignalDialog">
+      <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false">
+        <circle cx="12" cy="12" r="9.5"/><path d="M12 7v6"/><circle cx="12" cy="16.6" r="1.15" fill="currentColor" stroke="none"/>
+      </svg>
+    </button>`;
   const dialog = document.createElement('dialog');
   dialog.id = 'holderSignalDialog';
   dialog.setAttribute('aria-labelledby','ha-title');
@@ -92,6 +96,7 @@
   };
   function help() {
     modal('警示與追蹤方式', `
+      <p>同時符合「400 張轉減持」與「千張減碼」時，只列入雙重警示。熱力圖只標示雙重警示。</p>
       ${rowsOfRules(Object.keys(tags))}
       <h3>範圍與單位</h3>
       <p>增持排行榜限科技股。追高警示與反彈觀察掃描上市櫃普通股，近五個交易日平均成交額至少 1,000 萬元。持股比變動以百分點表示，門檻以畫面四捨五入前的數值判斷。持股比變化不等於大戶買賣量。</p>
@@ -108,7 +113,6 @@
   function explain(feed, week, row) {
     const key = row.tag;
     const hasChart = feed.holder_history?.[row.ticker]?.some(p => p.date === week.date);
-    const reason = key === 'both' ? ['both','turn','whale'] : [key];
     const fields = [['本週股價',pct(row.w)],['上週 400 張',pct(row.lx,4)],['本週 400 張',pct(row.x,4)],['本週千張',pct(row.b,4)]];
     modal(row.name+' '+row.ticker, `
       <div class="ha-between">${pill(key)}<small>訊號週 ${escape(fmtDate(week.date))} · ${market(row)}</small></div>
@@ -116,7 +120,7 @@
         `<span><small>${name}</small><strong>${val}</strong></span>`).join('')}</div>
       <p class="ha-note">持股比增減以百分點表示。</p>
       ${hasChart ? '<button type="button" class="ha-graph">查看近兩個月大戶走勢</button>' : ''}
-      <h3>為什麼出現在名單？</h3>${rowsOfRules(reason)}
+      <h3>為什麼出現在名單？</h3><p>${rules[key]}</p>
       <h3>這筆訊號的下週表現　${outcome(row,week)}</h3>
       ${week.entry_date ? `<p>開盤 ${escape(fmtDate(week.entry_date))} · ${number(row.open)} 元<br>收盤 ${escape(fmtDate(week.exit_date))} · ${number(row.close)} 元</p>` : ''}
       <h3>同類歷史回測 · 2019/07 至 2026/12</h3>
@@ -162,23 +166,6 @@
   function currentWeek() {
     return data.weeks.find(w => w.date === date) || data.weeks[0];
   }
-  function renderSearch() {
-    const week = currentWeek();
-    const q = query.trim().toLowerCase();
-    const rebound = mode === 'rebound';
-    const rows = (week.rows || []).filter(r => isRebound(r.tag) === rebound &&
-      (scope === 'all' || scope === r.market || (scope === 'heat' && r.heat)) &&
-      (!q || (r.ticker+' '+r.name).toLowerCase().includes(q)));
-    const order = Object.keys(tags);
-    rows.sort((a,b) => order.indexOf(a.tag)-order.indexOf(b.tag) || (rebound ? a.w-b.w : b.w-a.w));
-    panel.querySelectorAll('[data-ha-tag]').forEach(b => {
-      b.querySelector('strong').textContent = number(rows.filter(r => r.tag === b.dataset.haTag).length);
-      b.setAttribute('aria-pressed', String(b.dataset.haTag === tag));
-    });
-    const shown = tag ? rows.filter(r => r.tag === tag) : rows;
-    panel.querySelector('.ha-count').textContent = `共 ${shown.length} 檔`;
-    panel.querySelector('.ha-body').innerHTML = renderRows(week,shown,false);
-  }
   function displayAlerts() {
     const week = currentWeek();
     const rebound = mode === 'rebound';
@@ -186,6 +173,9 @@
       panel.innerHTML = weekSelector(data.weeks,week) + renderRows(week,[],false);
       return;
     }
+    const rows = week.rows.filter(row => isRebound(row.tag) === rebound);
+    const order = Object.keys(tags);
+    rows.sort((a,b) => order.indexOf(a.tag)-order.indexOf(b.tag) || (rebound ? a.w-b.w : b.w-a.w));
     const descriptions = {both:'兩項條件同時符合',turn:'只符合 400 張轉減持',whale:'只符合千張減碼'};
     panel.innerHTML = `
       <div class="ha-between">
@@ -193,19 +183,33 @@
         <small>全上市櫃 · ${number(week.eligible)} 檔通過資料與成交額篩選</small>
       </div>
       ${rebound ? `<div class="ha-box ha-intro">${pill('rebound')} ${rules.rebound}</div>` :
-        `<div class="ha-cards">${Object.entries(descriptions).map(([key,desc]) =>
-          `<button type="button" data-ha-tag="${key}">${pill(key)}<strong></strong><small>${desc}</small></button>`
+        `<div class="ha-cards" role="group" aria-label="當週警示統計">${Object.entries(descriptions).map(([key,desc]) =>
+          `<div class="ha-box">${pill(key)}<strong>${number(rows.filter(r => r.tag === key).length)}</strong><small>${desc}</small></div>`
         ).join('')}</div>`}
       <div class="ha-box">
-        <div class="ha-controls">
-          ${segment({all:'全部',twse:'上市',tpex:'上櫃',heat:'熱力圖'},'scope',scope)}
+        <div class="ha-search">
+          <label>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false">
+              <circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
+            </svg>
+            <input type="search" aria-label="搜尋名稱或代號" placeholder="搜尋名稱或代號" value="${escape(query)}">
+          </label>
           <small class="ha-count" aria-live="polite"></small>
-          <input type="search" aria-label="搜尋名稱或代號" placeholder="搜尋名稱或代號" value="${escape(query)}">
         </div>
         <div class="ha-body"></div>
       </div>
-      <p class="ha-note">${rebound?'':'點選上方警示可篩選，再點一次取消。'}點選個股查看原因及歷史表現。大戶持股比變動以百分點計。</p>`;
-    panel.querySelector('input').oninput = e => {query=e.target.value; renderSearch();};
+      <p class="ha-note">點選個股查看原因及歷史表現。大戶持股比變動以百分點計。</p>`;
+    const search = panel.querySelector('input');
+    function renderSearch() {
+      query = search.value;
+      const q = query.trim().toLowerCase();
+      const shown = q ? rows.filter(r => (r.ticker+' '+r.name).toLowerCase().includes(q)) : rows;
+      panel.querySelector('.ha-count').textContent = q ? `${shown.length} / ${rows.length} 檔` : `共 ${rows.length} 檔`;
+      panel.querySelector('.ha-body').innerHTML = q && !shown.length
+        ? '<p class="ha-empty">找不到符合的股票，請試試其他名稱或代號。</p>'
+        : renderRows(week,shown,false);
+    }
+    search.oninput = renderSearch;
     renderSearch();
   }
 
@@ -264,7 +268,7 @@
     mode = next;
     const current = ++requestId;
     const rank = mode === 'rank';
-    tag = ''; scope = 'all'; query = ''; date = ''; historyDate = ''; origin = 'live';
+    query = ''; date = ''; historyDate = ''; origin = 'live';
     nav.querySelectorAll('[data-ha-mode]').forEach(b =>
       b.setAttribute('aria-pressed', String(b.dataset.haMode === mode)));
     host.classList.toggle('ha-active', !rank);
@@ -286,13 +290,13 @@
   panel.onchange = e => {
     if (!e.target.hasAttribute('data-ha-week')) return;
     if (mode === 'results') historyDate = e.target.value;
-    else {date = e.target.value; tag = ''; query = '';}
+    else {date = e.target.value; query = '';}
     render();
   };
   panel.onclick = e => {
     const b = e.target.closest('button');
     if (!b) return;
-    const {haStock,haTag,haScope,haOrigin} = b.dataset;
+    const {haStock,haOrigin} = b.dataset;
     if (b.hasAttribute('data-ha-retry')) return select(mode,true);
     if (haStock) {
       const week = mode === 'results' ? selectedResult() : currentWeek();
@@ -302,13 +306,6 @@
       origin = haOrigin;
       historyDate = '';
       displayResults();
-    } else if (haTag) {
-      tag = tag===haTag ? '' : haTag;
-      renderSearch();
-    } else if (haScope) {
-      scope = haScope;
-      panel.querySelectorAll('[data-ha-scope]').forEach(x=>x.setAttribute('aria-pressed', String(x===b)));
-      renderSearch();
     }
   };
 
