@@ -10,11 +10,11 @@
 html[data-theme="dark"] :is(#holderModes,#holderAlerts,#holderSignalDialog){
   --ha-text:#acb9c9;--ha-accent:#8fbbff;--ha-rise:#ff878c;--ha-fall:#5dd7a5;
 }
-:is(#holderModes,#holderAlerts,#holderSignalDialog) :is(button,input,select){
+:is(#holderModes,#holderAlerts,#holderSignalDialog) :is(button,select){
   border-radius:9px;border:1px solid var(--line);font:inherit;color:inherit;background:var(--card);
   min-height:38px;padding:7px 12px;cursor:pointer;
 }
-:is(#holderModes,#holderAlerts,#holderSignalDialog) :is(button,select,input):focus-visible{
+:is(#holderModes,#holderAlerts,#holderSignalDialog) :is(button,select):focus-visible{
   outline:2px solid var(--ha-accent);outline-offset:1px;
 }
 :is(#holderModes,#holderAlerts,#holderSignalDialog) button:hover{border-color:var(--ha-accent)}
@@ -70,13 +70,6 @@ html[data-theme="dark"] .ha-rebound{--ha-tint:#113f35;--ha-fg:#91f2ca}
 #holderAlerts .ha-controls{gap:7px}
 #holderAlerts .ha-controls button{font-size:13px}
 #holderAlerts .ha-controls [aria-pressed=true]{color:var(--card);background:var(--ink)}
-#holderAlerts .ha-search{display:flex;align-items:center;gap:12px;padding:14px 18px}
-#holderAlerts .ha-search label{position:relative;flex:1;min-width:0;max-width:360px}
-#holderAlerts .ha-search svg{
-  position:absolute;top:50%;left:11px;transform:translateY(-50%);color:var(--ha-text);pointer-events:none;
-}
-#holderAlerts .ha-search input{display:block;box-sizing:border-box;padding-left:36px;width:100%;cursor:text}
-#holderAlerts .ha-count{white-space:nowrap}
 #holderAlerts .ha-note{margin:11px 2px 15px}
 #holderAlerts .ha-row{
   display:grid;grid-template-columns:1.38fr 1.05fr repeat(4,1fr) 12px;text-align:right;
@@ -87,7 +80,7 @@ html[data-theme="dark"] .ha-rebound{--ha-tint:#113f35;--ha-fg:#91f2ca}
 #holderAlerts .ha-row:focus-visible{outline-offset:-3px}
 #holderAlerts .ha-row>:nth-child(-n+2){text-align:left}
 #holderAlerts .ha-row small{display:block;font-size:12px}
-#holderAlerts .ha-head{padding-block:9px;font-size:12px;color:var(--ha-text)}
+#holderAlerts .ha-head{border-top:0;padding-block:9px;font-size:12px;color:var(--ha-text)}
 #holderAlerts .ha-row [aria-hidden]{font-size:19px;color:var(--ha-text)}
 #holderAlerts .ha-empty{text-align:center;color:var(--ha-text);padding:18px}
 #holderAlerts .ha-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:22px}
@@ -131,9 +124,6 @@ html[data-theme="dark"] .ha-rebound{--ha-tint:#113f35;--ha-fg:#91f2ca}
   }
   #holderAlerts .ha-cards strong{font-size:22px}
   #holderAlerts .ha-cards small{display:none}
-  #holderAlerts .ha-search{padding:11px;gap:10px}
-  #holderAlerts .ha-search label{max-width:none}
-  #holderAlerts .ha-search input{font-size:16px}
   #holderAlerts .ha-controls button{padding-inline:9px}
   #holderAlerts .ha-row{grid-template-columns:1.3fr 1fr .9fr 12px;font-size:13px;gap:4px}
   #holderAlerts .ha-row>:is(:nth-child(4),:nth-child(5)),

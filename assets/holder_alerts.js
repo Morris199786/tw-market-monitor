@@ -29,7 +29,7 @@
     `<button type="button" data-ha-${attr}="${key}" aria-pressed="${key === selected}">${label}</button>`
   ).join('');
   const isRebound = key => key === 'rebound';
-  let mode = 'rank', query = '', date = '', historyDate = '', origin = 'live';
+  let mode = 'rank', date = '', historyDate = '', origin = 'live';
   let data = null, requestId = 0;
   const panel = document.createElement('div');
   panel.id = 'holderAlerts';
@@ -150,7 +150,7 @@
     if (!rows.length) return '<p class="ha-empty">這一期沒有符合目前條件的股票。</p>';
     const headings = performance
       ? ['股票','類別','本週漲跌','下週開盤','下週收盤','下週報酬']
-      : ['股票','類別','本週漲跌','上週 400 張','本週 400 張','本週千張'];
+      : [`股票 · ${number(rows.length)} 檔`,'類別','本週漲跌','上週 400 張','本週 400 張','本週千張'];
     return `<div class="ha-list ${performance?'ha-settlement':''}">
       <div class="ha-row ha-head">${headings.map(t=>`<span>${t}</span>`).join('')}</div>
       ${rows.map(row => {
@@ -186,31 +186,8 @@
         `<div class="ha-cards" role="group" aria-label="當週警示統計">${Object.entries(descriptions).map(([key,desc]) =>
           `<div class="ha-box">${pill(key)}<strong>${number(rows.filter(r => r.tag === key).length)}</strong><small>${desc}</small></div>`
         ).join('')}</div>`}
-      <div class="ha-box">
-        <div class="ha-search">
-          <label>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false">
-              <circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/>
-            </svg>
-            <input type="search" aria-label="搜尋名稱或代號" placeholder="搜尋名稱或代號" value="${escape(query)}">
-          </label>
-          <small class="ha-count" aria-live="polite"></small>
-        </div>
-        <div class="ha-body"></div>
-      </div>
+      <div class="ha-box">${renderRows(week,rows,false)}</div>
       <p class="ha-note">點選個股查看原因及歷史表現。大戶持股比變動以百分點計。</p>`;
-    const search = panel.querySelector('input');
-    function renderSearch() {
-      query = search.value;
-      const q = query.trim().toLowerCase();
-      const shown = q ? rows.filter(r => (r.ticker+' '+r.name).toLowerCase().includes(q)) : rows;
-      panel.querySelector('.ha-count').textContent = q ? `${shown.length} / ${rows.length} 檔` : `共 ${rows.length} 檔`;
-      panel.querySelector('.ha-body').innerHTML = q && !shown.length
-        ? '<p class="ha-empty">找不到符合的股票，請試試其他名稱或代號。</p>'
-        : renderRows(week,shown,false);
-    }
-    search.oninput = renderSearch;
-    renderSearch();
   }
 
   function summarize(rows,key) {
@@ -268,7 +245,7 @@
     mode = next;
     const current = ++requestId;
     const rank = mode === 'rank';
-    query = ''; date = ''; historyDate = ''; origin = 'live';
+    date = ''; historyDate = ''; origin = 'live';
     nav.querySelectorAll('[data-ha-mode]').forEach(b =>
       b.setAttribute('aria-pressed', String(b.dataset.haMode === mode)));
     host.classList.toggle('ha-active', !rank);
@@ -290,7 +267,7 @@
   panel.onchange = e => {
     if (!e.target.hasAttribute('data-ha-week')) return;
     if (mode === 'results') historyDate = e.target.value;
-    else {date = e.target.value; query = '';}
+    else date = e.target.value;
     render();
   };
   panel.onclick = e => {
