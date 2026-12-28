@@ -309,7 +309,7 @@ function renderDetail(){
    </div>
    <div class="ps-options" id="psOptions" hidden>
     <label><input type="checkbox" id="psLevels" checked>關鍵價</label>
-    <label><input type="checkbox" id="psOverlay">型態註解</label>
+    <label><input type="checkbox" id="psOverlay" checked>型態註解</label>
     <div>均線 ${[50,150,200].map(n=>`<label><input type="checkbox" id="psMA${n}" ${n===50?'checked':''}>${n} 日</label>`).join('')}</div>
     <small>虛線為放量門檻。點 K 棒看當天的開高低收。</small>
    </div>
