@@ -203,3 +203,24 @@
  #patterns .ps-diff strong{font-size:14px}
  #patterns .ps-toolbar .ps-tool .ps-icon{display:none}
 }
+
+/* Keep all three timeframes visible on a narrow phone. */
+#patterns .ps-buckets button span{display:block;margin-top:3px;font-variant-numeric:tabular-nums}
+#patterns .ps-periods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:3px;background:var(--p-fill);border:1px solid var(--p-line);border-radius:12px;margin:9px 0 7px}
+#patterns .ps-periods button{padding:5px 1px;line-height:1.25;border-radius:9px;display:flex;gap:3px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:15px}
+#patterns .ps-periods small{font-size:13px;color:var(--p-muted);overflow-wrap:anywhere}
+#patterns .ps-periods button[aria-pressed=true]{background:var(--p-blue);color:var(--p-bg)}
+#patterns .ps-periods button[aria-pressed=true] small{color:inherit}
+#patterns #psFrameStatus{color:var(--p-warm);font-size:13px}
+#patterns .ps-options input:disabled{opacity:.45}
+@media(max-width:680px){
+ #patterns .ps-periods button{flex-direction:column;font-size:14px}
+ #patterns .ps-periods small{font-size:12px}
+ #patterns .ps-buckets button{font-size:14px}
+ #patterns .ps-periods{margin:6px 0}
+ #patterns .ps-buckets button span{font-size:12px}
+}
+@media(max-width:374px){
+ #patterns .ps-buckets button{font-size:13px}
+ #patterns .ps-periods button{font-size:13px}
+}

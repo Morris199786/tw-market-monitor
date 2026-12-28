@@ -5,6 +5,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 from concurrent.futures import ThreadPoolExecutor,as_completed
 import update_daily_k as candles
+from pattern_frames import build as build_frames
 from minervini_patterns import VERSION,RULES,clean_bars,trend,analyze,rs_ranks,limit_companies,separate_lists
 ROOT=Path(__file__).resolve().parents[1]
 TZ=ZoneInfo('Asia/Taipei')
@@ -75,7 +76,8 @@ def scan(root,as_of):
     observation_matches=len({i['ticker'] for i in items if not i.get('qualified')})
     qualified_matches=len({i['ticker'] for i in items if i.get('qualified')})
     items=qualified+observations
-    shown={s['ticker'] for s in items};charts=data/'pattern_charts'
+    frames=build_frames(as_of,universe,{**histories,**listings},items)
+    shown=set(frames['stocks']) | {s['ticker'] for s in items};charts=data/'pattern_charts'
     for old in charts.glob('*.json'):
         if old.stem not in shown:old.unlink()
     for t in sorted(shown):
@@ -89,6 +91,7 @@ def scan(root,as_of):
             complete_history=len(histories)+len(listings)+counts.get('short_history',0)==len(universe)),
         price_note='沿用未還原OHLC；除權息、減資及分割可能影響辨識。近130日單日價格跳動超過25%先排除；不等於完整公司行動校正。',
         rules=RULES,items=items,qualified=qualified,observations=observations)
+    candles.write(data/'pattern_frames.json',frames)
     candles.write(data/'pattern_screen.json',result)
     candles.write(data/'pattern_snapshots'/(as_of+'.json'),result)
     candles.write(data/'pattern_coverage.json',dict(as_of=as_of,excluded=excluded))

@@ -16,6 +16,10 @@ const kindName=Object.fromEntries(kinds.map(k=>[k[0],k[1]]));
 const sketch=k=>{const [cx,cy]=k[4].split(',');return `<svg viewBox="0 0 104 52" aria-hidden="true"><polyline points="${k[5]}" fill="none" stroke="#a8741a" stroke-dasharray="3 3"/><polyline points="${k[3]}" fill="none" stroke="#3f74b5" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="3.6" fill="#a8741a"/></svg>`;};
 const $=s=>root.querySelector(s);
 const watch=window.PatternWatch;
+const periods=window.PatternPeriods;
+let frames=null,period='day',view=null,viewSettings={};
+const barsNow=()=>view?.bars||chartDoc.bars;
+const context=s=>frames?.stocks[s.ticker];
 const groups={near:'等待突破',retest:'突破後觀察',forming:'整理中',extended:'已漲離突破價'};
 const icons={
  back:'M15 5l-7 7 7 7',arrow:'M9 5l7 7-7 7',down:'M5 9l7 7 7-7',
@@ -30,7 +34,7 @@ const day=t=>t?.slice(5).replace('-','/')||'—';
 const siblings=s=>model.items.filter(i=>i.ticker===s.ticker);
 const shortName=s=>({cheat:'3C',cup:'杯狀帶柄'})[s.pattern]||kindName[s.pattern]||s.label;
 const gap=s=>pct((s.price/s.pivot-1)*100);
-let model=null,selected=null,chartDoc=null,range=0,activeBar=-1,request=0,loaded=false,bucket='all';
+let model=null,selected=null,chartDoc=null,range=0,activeBar=-1,request=0,loaded=false,bucket='cross';
 let focusMark=null,focusLevel=null,analysis=null,fromRow=false,listScroll=0,backCard=null;
 root.innerHTML=`<div id="psList">
  <div class="ps-top">
@@ -39,7 +43,8 @@ root.innerHTML=`<div id="psList">
    <button type="button" id="psReload" aria-label="重新載入最新掃描" title="重新載入">${icon('refresh')}</button>
  </div>
  <div class="ps-buckets" role="group" aria-label="選擇名單">
-   <button type="button" id="psAllTab" data-ps-bucket="all" aria-pressed="true">優先觀察</button>
+   <button type="button" id="psCrossTab" data-ps-bucket="cross" aria-pressed="true">跨週期</button>
+   <button type="button" id="psAllTab" data-ps-bucket="all" aria-pressed="false">日線觀察</button>
    <button type="button" id="psQualifiedTab" data-ps-bucket="qualified" aria-pressed="false">符合條件</button>
    <button type="button" id="psObservationTab" data-ps-bucket="observation" aria-pressed="false">觀察中</button>
  </div>
@@ -50,12 +55,22 @@ root.innerHTML=`<div id="psList">
  <div id="psFilters" class="ps-filters" hidden>
    <select id="psPattern" aria-label="型態"><option value="">全部型態</option>${kinds.map(k=>`<option value="${k[0]}">${k[1]}</option>`).join('')}</select>
    <select id="psMarket" aria-label="市場"><option value="">上市＋上櫃</option><option value="twse">上市</option><option value="tpex">上櫃</option></select>
-   <select id="psState" aria-label="狀態"><option value="">全部狀態</option>${Object.entries(names).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
+   <select id="psState" aria-label="日線狀態"><option value="">全部日線狀態</option>${Object.entries(names).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
+   <select id="psCrossFilter" aria-label="跨週期分類"><option value="">全部分類</option>${Object.entries(periods.groups).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
    <button type="button" id="psReset" class="ps-link">清除篩選</button>
  </div>
  <div id="psBucketNote" role="status"></div>
+ <p id="psFrameStatus" role="status"></p>
  <div id="psResults"></div>
  <div class="ps-info">
+   <details class="ps-fold" id="psMultiHelp"><summary>跨週期怎麼看？</summary>
+    <div class="ps-body"><p id="psFrameCoverage"></p>
+     <p>「日」是原日線名單，「週」是另從全市場找出的週線底部。收盤與距離依該列週期的突破價計算。同檔只列一次，優先顯示日線型態。符合條件和觀察中只計日線。</p>
+     <p>週線觀察股須通過流動性檢查、最近完整週收高於走揚的 30 週線，且出現 VCP、杯狀帶柄或平坦底部。優先保留未漲離、已量縮、靠近突破價的前 10 檔。</p>
+     <p>多週期共振須日線合格、最近完整週和月趨勢向上，且現價高於前 8 週和前 12 個月高點。趨勢共振不代表週、月已收盤突破。接近週線突破要有週底且距突破價不超過 5%。回測要有先前週突破，再觸及突破價上方 1% 內且現價守在上方 3% 內。</p>
+     <p>日線先突破代表上方還有週或月前高。漲離原突破價超過 5% 優先歸入最後一組。同組優先看週量縮、月趨勢、日線量價和距離。排序僅供研究，未經回測驗證。</p>
+    </div>
+   </details>
    <details class="ps-fold"><summary>掃描範圍與排序</summary>
     <div class="ps-body"><p id="psCoverage"></p><p id="psMissing"></p>
      <p>兩份原始名單各取最多 10 家。優先觀察依序列出等待突破、突破後觀察、整理中、已漲離突破價。同公司只排一次，可在詳情切換型態。</p>
@@ -88,9 +103,16 @@ async function load(){
  if($('#psReload').disabled)return;
  $('#psReload').disabled=true;
  try{
-  const m=await json('./data/pattern_screen.json');
+  const [m,extra]=await Promise.all([json('./data/pattern_screen.json'),json('./data/pattern_frames.json').catch(()=>null)]);
   if(m.schema!==1||!Array.isArray(m.items)||!m.coverage)throw Error('資料格式不符');
+  const valid=periods.valid(extra,m);
+  if(bucket==='cross'&&!valid)bucket='all';
+  else if(!frames&&valid)bucket='cross';
+  frames=valid?extra:null;
   model=m;loaded=true;
+  $('#psCrossTab').hidden=$('#psMultiHelp').hidden=!valid;
+  $('#psFrameStatus').textContent=valid?'':'週月線資料尚未同步，暫時顯示日線。';
+  $('#psFrameCoverage').textContent=valid?`本次有 ${fmt(frames.reviewed,0)} 檔可檢查週趨勢，${frames.matches} 檔符合週線觀察條件。`:'';
   const c=m.coverage;
   $('#psStatus').textContent=m.as_of.replaceAll('-','/')+' 收盤';
   $('#psCoverage').textContent=`${m.generated_at?.slice(0,16).replace('T',' ')||'—'} 更新。檢查 ${fmt(c.eligible,0)} 家，一般股 ${fmt(c.trend_pass,0)} 家通過趨勢檢查，兩種路徑合計 ${fmt(c.matched_stocks,0)} 家出現型態。`;
@@ -105,20 +127,27 @@ async function load(){
 
 function statusText(s){
  if(watch.group(s)==='extended')return '已漲離';
+ if(s.weeklyOnly){
+   const w=context(s).week;
+   if(w.held&&s.price>=w.held)return '週線已突破';
+   if(s.price>s.pivot&&!w.complete)return '待週收確認';
+   return w.base.dry?'週量已縮':'等待量縮';
+ }
  if(watch.freshLow(s))return '低點待確認';
  if(s.breakout_date&&!watch.dry(s))return '突破前未量縮';
  if(s.breakout_date)return s.breakout_volume_confirmed?'帶量突破':'突破量不足';
  return watch.dry(s)?'已量縮':'等待量縮';
 }
 function stockCard(s,index){
- const forms=[s,...siblings(s).filter(v=>v.id!==s.id)].map(shortName).join('、');
+ const forms=(bucket==='cross'?(s.weeklyOnly?'週 · ':'日 · '):'')+[s,...siblings(s).filter(v=>v.id!==s.id)].map(shortName).join('、');
  const status=statusText(s);
+ const plan=(bucket==='cross'&&periods.next(s,context(s)))||nextStep(s);
  return `<button type="button" class="ps-card" data-ps-id="${esc(s.id)}" aria-label="${esc(s.name+' '+s.ticker+'，'+status+'，收盤 '+s.price+'，突破價 '+s.pivot+'，距離 '+gap(s)+'，查看詳情')}">
   ${index?'<span class="ps-rank">'+index+'</span>':''}
   <span class="ps-company"><strong>${esc(s.name)}</strong> <small>${esc(s.ticker)}</small><span class="ps-secondary">${esc(forms)}<span class="ps-desktop"> · ${s.market==='twse'?'上市':'上櫃'}</span></span></span>
   <span class="ps-compare"><strong>${fmt(s.price)}</strong><span class="ps-secondary">突破價 ${fmt(s.pivot)}</span></span>
   <span class="ps-diff"><strong>${gap(s)}</strong><span class="ps-secondary">${esc(status)}</span></span>
-  <span class="ps-next ps-desktop">${esc(nextStep(s))}</span>
+  <span class="ps-next ps-desktop">${esc(plan)}</span>
   ${icon('arrow')}
  </button>`;
 }
@@ -135,14 +164,20 @@ function lane(title,rows,ranked){
 function renderList(){
  if(!model)return;
  const q=$('#psSearch').value.trim().toLowerCase(),kind=$('#psPattern').value;
- const market=$('#psMarket').value,state=$('#psState').value;
- const eligible=model.items.filter(s=>s.status!=='failed'&&(!q||(s.ticker+s.name).toLowerCase().includes(q))&&
-   (!kind||s.pattern===kind)&&(!market||s.market===market)&&(!state||s.status===state));
- const filters=[market,kind,state].filter(Boolean).length;
+ const cross=bucket==='cross';
+ $('#psState').hidden=cross;$('#psCrossFilter').hidden=!cross;
+ const market=$('#psMarket').value,state=cross?'':$('#psState').value;
+ const category=cross?$('#psCrossFilter').value:'';
+ const matches=s=>s.status!=='failed'&&(!q||(s.ticker+s.name).toLowerCase().includes(q))&&
+   (!kind||s.pattern===kind)&&(!market||s.market===market);
+ const eligible=model.items.filter(s=>matches(s)&&(!state||s.status===state));
+ const combined=frames?periods.rank([...model.items,...frames.extra].filter(s=>matches(s)&&
+   (!category||periods.classify(s,context(s))===category)),frames.stocks,watch):[];
+ const filters=[market,kind,state,category].filter(Boolean).length;
  $('#psFilter span').textContent=filters?'篩選 '+filters:'篩選';
  $('#psFilter').classList.toggle('ps-filtered',!!filters);
  const ranked=watch.rank(eligible);
- for(const [name,label,count] of [['all','優先觀察',ranked.length],['qualified','符合條件',distinct(eligible.filter(s=>s.qualified))],['observation','觀察中',distinct(eligible.filter(s=>!s.qualified))]]){
+ for(const [name,label,count] of [['cross','跨週期',combined.length],['all','日線觀察',ranked.length],['qualified','符合條件',distinct(eligible.filter(s=>s.qualified))],['observation','觀察中',distinct(eligible.filter(s=>!s.qualified))]]){
   const tab=$('[data-ps-bucket="'+name+'"]');
   tab.innerHTML=label+' <span>'+count+'</span>';
   tab.setAttribute('aria-pressed',String(name===bucket));
@@ -155,7 +190,10 @@ function renderList(){
    ?summary
    :bucket==='qualified'?'四項條件都通過，仍需留意是否已漲離。':'趨勢和型態通過，仍在等量縮或突破。';
  const host=$('#psResults');
- if(bucket==='all'){
+ if(cross){
+   $('#psBucketNote').textContent='日、週代表突破價來源。點股名切換日、週、月 K。';
+   host.innerHTML=Object.entries(periods.groups).map(([id,label])=>lane(label,combined.filter(s=>periods.classify(s,context(s))===id),combined)).join('');
+ }else if(bucket==='all'){
    host.innerHTML=watch.groups.map(([id])=>lane(groups[id],ranked.filter(s=>watch.group(s)===id),ranked)).join('');
  }else{
    const rows=eligible.filter(s=>(s.bucket||'qualified')===bucket);
@@ -171,7 +209,7 @@ function hideDetail(){
  ++request;
  $('#psDetail').hidden=true;
  $('#psList').hidden=false;
- selected=null;chartDoc=null;analysis=null;
+ selected=null;chartDoc=null;analysis=null;view=null;
 }
 function showTop(){
  const header=document.querySelector('body > header');
@@ -186,13 +224,13 @@ function restoreList(){
 }
 const backButton=()=>`<button type="button" class="ps-link ps-back" id="psClose" aria-label="返回選股名單">${icon('back')}名單</button>`;
 async function select(id){
- const s=model?.items.find(s=>s.id===id);
+ const s=model?.items.find(s=>s.id===id)||frames?.extra.find(s=>s.id===id);
  if(!s)return;
  if(!selected){
    listScroll=window.scrollY;
    backCard=[...root.querySelectorAll('.ps-card')].find(el=>el.dataset.psId===id);
  }
- selected=s;analysis=null;chartDoc=null;range=0;
+ selected=s;analysis=null;chartDoc=null;range=0;period=s.weeklyOnly?'week':'day';view=null;viewSettings={};
  const ticket=++request,d=$('#psDetail');
  $('#psList').hidden=true;
  d.hidden=false;
@@ -203,7 +241,7 @@ async function select(id){
    const doc=await json('./'+s.chart_path);
    if(ticket!==request)return;
    if(doc.ticker!==s.ticker||doc.as_of!==s.as_of||!Array.isArray(doc.bars)||doc.bars.at(-1)?.time!==s.as_of||
-     doc.bars.at(-1)?.close!==s.price||doc.bars[s.end]?.time!==s.end_date)throw Error('圖表和名單不同步，請回名單重新載入');
+     doc.bars.at(-1)?.close!==s.price||(!s.weeklyOnly&&doc.bars[s.end]?.time!==s.end_date))throw Error('圖表和名單不同步，請回名單重新載入');
    chartDoc=doc;activeBar=doc.bars.length-1;renderDetail();showTop();
    $('#psClose').focus({preventScroll:true});
  }catch(e){
@@ -237,7 +275,7 @@ function levelPanel(a){
  const levels=a.levels.slice().sort((a,b)=>b.price-a.price);
  return `<section class="ps-level-panel">
   <div class="ps-caption"><h3>關鍵價位</h3><small>點價位看依據</small></div>
-  ${levels.map(r=>`<div class="ps-evidence" style="--level:${levelStyle[r.id][1]}">
+  ${levels.map(r=>`<div class="ps-evidence" style="--level:${r.color||levelStyle[r.id][1]}">
     <button type="button" class="ps-level" data-ps-level="${r.id}" aria-expanded="false" aria-controls="psReason-${r.id}">
      <i></i><span>${esc(r.label)}${r.id==='stop'&&a.provisional?'（暫定）':''}</span>
      <strong>${levelValue(r)}</strong>${icon('down')}
@@ -283,37 +321,89 @@ function explanation(s,a){
  </div>`;
 }
 
+function periodTabs(s,ctx){
+ if(!ctx)return '';
+ const labels={day:s.weeklyOnly?'僅看價量':statusText(s),week:periods.badge(ctx.week,s.price),month:periods.badge(ctx.month,s.price)};
+ return `<div class="ps-periods" role="group" aria-label="K 線週期">
+ ${Object.entries(labels).map(([id,label])=>`<button type="button" data-ps-period="${id}" aria-pressed="${period===id}"><b>${periods.unit[id]} K</b><small>${esc(label)}</small></button>`).join('')}
+ </div>`;
+}
+function frameInfo(s,ctx){
+ const group=periods.groups[periods.classify(s,ctx)];
+ const u=periods.unit[period];
+ const summary=[['日線型態',s.weeklyOnly?'未列入日線名單':shortName(s)+' · '+statusText(s)]];
+ for(const [id,f] of [['week',ctx.week],['month',ctx.month]]){
+   const name=periods.unit[id];
+   summary.push([name+'線型態',f.base?.label||'未辨識出底部'],
+     [f.ma+' '+name+'均線', f.average==null?'歷史不足':fmt(f.average)+' 元 · '+(f.rising?'走揚且收在上方':'未通過趨勢條件')],
+     [name+'線判讀',periods.hint(f,id)]);
+ }
+ let part='';
+ if(view&&period!=='day'){
+   const f=view;
+   const values=[['最新一根',f.bars.at(-1).start+' 至 '+s.as_of],['最後完整'+u+' K',f.lastClosed||'尚無'],
+     ['成交量比前 '+f.volumeWindow+' '+u+'均量',!f.complete?'未收盤，暫不比較':f.ratio==null?'資料不足':fmt(f.ratio,2)+' 倍']];
+   if(f.base){
+     values.push(['型態區間',f.bars[f.base.start].start+' 至 '+f.bars[f.base.end].time]);
+     if(period==='week')values.push(['底部末段量縮',f.base.dry?'通過':'未通過']);
+   }
+   const reason=period==='week'?'以週一到週日聚合。30 週線須高於四週前，且週收在均線之上。底部最後兩週的日均量低於前八週的八成才算量縮。':'依曆月聚合。12 月均線須高於前一個月，且月收在均線之上。整理區需有 6 至 12 個完整月，深度 10% 至 30%，至少兩次相隔三個月接近高點 3% 以內。';
+   part=fold(u+'線判讀依據',f.complete?'已收盤':'尚未收盤',dataList(values)+
+     (f.base?'<p>'+esc(f.base.description)+'</p>':'')+'<p>'+reason+'</p><p>均線與型態只採已收盤資料。'+(frames.calendarVerified?'依台股交易日曆確認最後交易日。':'交易日曆超出範圍，遇平日休市可能延後確認。')+'價格未還原，除權息與分割可能影響判讀。</p>');
+ }
+ return part+fold('跨週期判讀',group,dataList(summary)+'<p>日、週、月分別看各自的收盤與關鍵價。週線以底部突破價為主，無底部時參考前 8 週高點。月線參考前 12 個月高點。未收盤的資料只供觀察。</p>');
+}
+function rememberView(){
+ viewSettings[period]={range, levels:$('#psLevels').checked, overlay:$('#psOverlay').checked,
+   mas:periods.averages[period].filter(n=>$('#psMA'+n).checked)};
+}
 function renderDetail(){
  focusMark=null;focusLevel=null;fromRow=false;
- const s=selected,d=$('#psDetail'),bars=chartDoc.bars;
- analysis=window.PatternLevels.analyze(s,bars);
- const choices=siblings(s),group=watch.group(s);
+ const s=selected,d=$('#psDetail'),ctx=context(s),u=periods.unit[period];
+ view=period==='day'?(s.weeklyOnly?periods.dailyContext(chartDoc.bars):null):ctx[period];
+ const bars=barsNow();
+ activeBar=bars.length-1;
+ analysis=view||window.PatternLevels.analyze(s,bars);
+ const choices=siblings(s),group=watch.group(s),daily=period==='day';
+ const defaultRange=daily&&s.weeklyOnly?80:period==='week'&&bars.length>52&&(!view.base||view.base.start>=bars.length-52)?52:0;
+ const conf=viewSettings[period]||{range:defaultRange,mas:[{day:50,week:30,month:12}[period]],levels:true,overlay:true};
+ range=conf.range;
+ const ref=daily?(s.weeklyOnly?null:s.pivot):view.pivot;
+ const reference=!view?'突破價':period==='week'&&view.base?'週突破價':u+'線前高';
+ const dist=ref?('距'+reference+' '+fmt(ref)+' 元 <b>'+pct((s.price/ref-1)*100)+'</b>'):(daily?'日線價量':'前高資料不足');
+ const heading=!view?statusText(s):daily?'日線參考':!view.complete?'尚未收盤':!view.pivot?'資料不足':view.crossed?'已突破':view.held?'觀察回測':'待突破';
+ let hint=!view?nextStep(s,analysis):daily?'週線入選，未列入日線名單。':periods.hint(view,period);
+ if(period==='week'&&view.base&&view.complete&&!view.crossed&&!view.held)hint=(view.base.dry?'已量縮，':'未量縮，')+hint;
+ if(period==='week'&&s.weeklyOnly&&group==='extended')hint='已高出週突破價逾 5%，等下一次整理。';
+ const name=!view?shortName(s):daily?'日線':view.base?.label||u+'線趨勢';
+ const ranged=periods.ranges[period].filter(n=>!view||n<bars.length);
  d.innerHTML=`<div class="ps-detail-head">
   ${backButton()}<h2>${esc(s.name)} <small>${esc(s.ticker)}</small></h2>
   <span class="ps-related" data-stock-nav-code="${esc(s.ticker)}" data-stock-nav-name="${esc(s.name)}"></span>
  </div>
  <div class="ps-snapshot">
   <div class="ps-last"><strong>${fmt(s.price)}</strong><span>${day(s.as_of)} 收盤</span></div>
-  <span class="ps-distance">距突破價 ${fmt(s.pivot)} 元 <b>${gap(s)}</b></span>
+  <span class="ps-distance">${dist}</span>
  </div>
- <div class="ps-action" data-group="${group}">
-  <strong>${statusText(s)}</strong>
-  <span>${esc(nextStep(s,analysis))}</span>
+ ${periodTabs(s,ctx)}
+ <div class="ps-action" data-group="${view?(daily?'day':!view.complete?'extended':view.crossed?'retest':'trend'):group}">
+  <strong>${heading}</strong>
+  <span>${esc(hint)}</span>
  </div>
  <div class="ps-graphic">
   <div class="ps-plot">
    <div class="ps-toolbar">
-    ${choices.length>1?`<div class="ps-switch" role="group" aria-label="切換型態">${choices.map(i=>`<button type="button" data-ps-kind="${esc(i.id)}" aria-pressed="${i.id===s.id}">${esc(shortName(i))}</button>`).join('')}</div>`:`<b>${esc(shortName(s))}</b>`}
-    <select id="psRange" aria-label="圖表範圍"><option value="0">整個型態</option><option value="80">近 80 日</option><option value="160">近 160 日</option><option value="260">近 260 日</option></select>
+    ${!view&&choices.length>1?`<div class="ps-switch" role="group" aria-label="切換型態">${choices.map(i=>`<button type="button" data-ps-kind="${esc(i.id)}" aria-pressed="${i.id===s.id}">${esc(shortName(i))}</button>`).join('')}</div>`:`<b>${esc(name)}</b>`}
+    <select id="psRange" aria-label="圖表範圍"><option value="0">${view?'全部'+u+' K':'整個型態'}</option>${ranged.map(n=>`<option value="${n}">近 ${n} ${u}</option>`).join('')}</select>
     <button type="button" class="ps-tool" id="psSettings" aria-expanded="false" aria-controls="psOptions">${icon('settings')}圖表設定</button>
    </div>
    <div class="ps-options" id="psOptions" hidden>
-    <label><input type="checkbox" id="psLevels" checked>關鍵價</label>
-    <label><input type="checkbox" id="psOverlay" checked>型態註解</label>
-    <div>均線 ${[50,150,200].map(n=>`<label><input type="checkbox" id="psMA${n}" ${n===50?'checked':''}>${n} 日</label>`).join('')}</div>
-    <small>虛線為放量門檻。點 K 棒看當天的開高低收。</small>
+    <label><input type="checkbox" id="psLevels" ${conf.levels?'checked':''}>關鍵價</label>
+    <label><input type="checkbox" id="psOverlay" ${conf.overlay?'checked':''}>${view&&!view.base?'高低點標記':'型態註解'}</label>
+    <div>均線 ${periods.averages[period].map(n=>`<label><input type="checkbox" id="psMA${n}" ${conf.mas.includes(n)?'checked':''} ${view&&bars.filter(b=>b.complete).length<n?'disabled':''}>${n} ${u}</label>`).join('')}</div>
+    <small>${view?'虛線為前 '+view.volumeWindow+' '+u+'均量。歷史不足的均線會停用。':'虛線為放量門檻。'}點 K 棒看開高低收。</small>
    </div>
-   <div class="ps-chart-scroll" tabindex="0" aria-label="K 線，左右方向鍵逐日查看"><svg id="psChart" class="ps-chart" role="img"></svg></div>
+   <div class="ps-chart-scroll" tabindex="0" aria-label="${u} K 線，左右方向鍵逐根查看"><svg id="psChart" class="ps-chart" role="img"></svg></div>
    <div id="psReadout" aria-live="polite"></div>
    <div id="psLevelNote" class="ps-level-note" aria-live="polite" hidden></div>
    <div id="psMarks" class="ps-marks" role="group" aria-label="圖上編號"></div>
@@ -321,7 +411,8 @@ function renderDetail(){
   </div>
   ${levelPanel(analysis)}
  </div>
- ${explanation(s,analysis)}`;
+ ${view?`<div class="ps-info">${frameInfo(s,ctx)}</div>`:explanation(s,analysis)}`;
+ if(!view&&ctx)d.querySelector('.ps-info').insertAdjacentHTML('afterbegin',frameInfo(s,ctx));
  $('#psRange').value=String(range);
  lastRange='';drawChart();
 }
@@ -330,11 +421,11 @@ function toggleLevel(id,sourceRow){
  if(!a)return;
  focusLevel=focusLevel===id?null:id;focusMark=null;fromRow=sourceRow;
  $('#psLevels').checked=true;
- const indices=a.indices.filter(i=>i>=0&&i<chartDoc.bars.length);
+ const indices=a.indices.filter(i=>i>=0&&i<barsNow().length);
  if(focusLevel&&indices.length){
-   if(range&&Math.min(...indices)<chartDoc.bars.length-range){range=0;$('#psRange').value='0';}
+   if(range&&Math.min(...indices)<barsNow().length-range){range=0;$('#psRange').value='0';}
    activeBar=indices.at(-1);
- }else activeBar=chartDoc.bars.length-1;
+ }else activeBar=barsNow().length-1;
  drawChart();
  const box=$('.ps-chart-scroll');
  if(focusLevel&&range){
@@ -371,8 +462,29 @@ function keyLines(levels,x,y,L,R,T,B,W,offset,all){
  }
  return {lines,targets,tags};
 }
+function syncLevels(levels){
+ const focus=levels.find(a=>a.id===focusLevel);
+ const note=$('#psLevelNote');
+ note.hidden=!focus||fromRow;
+ note.textContent=focus?focus.label+' '+levelValue(focus)+' 元 · '+focus.reason.replaceAll('樞紐','突破價'):'';
+ note.style.borderColor=focus?focus.color||levelStyle[focus.id][1]:'';
+ for(const row of root.querySelectorAll('button[data-ps-level]')){
+  const id=row.dataset.psLevel,active=id===focusLevel;
+  row.setAttribute('aria-expanded',String(active));
+  $('#psReason-'+id).hidden=!active;
+ }
+}
 function drawChart(){
  if(!chartDoc||!selected||!analysis)return;
+ if(view){
+   const enabled=$('#psLevels').checked;
+   window.PatternFrameChart.draw({svg:$('#psChart'),frame:view,period,range,
+     mas:periods.averages[period].filter(n=>$('#psMA'+n).checked),
+     levels:enabled,overlay:$('#psOverlay').checked,focus:focusLevel,active:activeBar});
+   syncLevels(enabled?view.levels:[]);
+   readout(activeBar);
+   return;
+ }
  const s=selected,all=chartDoc.bars,box=$('#psDetail .ps-chart-scroll');
  const offset=range?Math.max(0,all.length-range):Math.max(0,Math.min(s.start-Math.max(12,Math.round((all.length-s.start)*.25)),all.length-50));
  const levels=$('#psLevels').checked?analysis.levels:[];
@@ -438,16 +550,7 @@ function drawChart(){
  $('#psMarks').innerHTML=chips.map(([k,t,c])=>`<button type="button" data-ps-mark="${k}" aria-pressed="${focusMark===k}"><i style="background:${c}">${k}</i>${esc(t)}</button>`).join('');
  const told=focusMark===null?[]:s.steps.filter(t=>t.mark===focusMark);
  $('#psMarkNote').textContent=told.length?told.map(t=>t.title+'：'+t.body).join('；'):overlays?'點編號查看型態依據。':'';
- const focus=levels.find(a=>a.id===focusLevel);
- const note=$('#psLevelNote');
- note.hidden=!focus||fromRow;
- note.textContent=focus?focus.label+' '+levelValue(focus)+' 元 · '+focus.reason.replaceAll('樞紐','突破價'):'';
- note.style.borderColor=focus?levelStyle[focus.id][1]:'';
- for(const row of root.querySelectorAll('button[data-ps-level]')){
-  const id=row.dataset.psLevel,active=id===focusLevel;
-  row.setAttribute('aria-expanded',String(active));
-  $('#psReason-'+id).hidden=!active;
- }
+ syncLevels(levels);
  svg+=`<text x="${R+9}" y="${VT+11}" opacity=".75">成交量</text><text x="${R+9}" y="${VT+28}" opacity=".75">┄ 放量門檻</text>`;
  const ticks=narrow&&!range?3:Math.max(3,Math.floor(W/170));
  for(let k=0;k<ticks;k++){
@@ -464,9 +567,11 @@ function drawChart(){
 let lastRange='';
 function readout(i){
  if(!chartDoc)return;
- activeBar=Math.min(chartDoc.bars.length-1,Math.max(0,i));
- const b=chartDoc.bars[activeBar];
- $('#psReadout').textContent=`${day(b.time)} 開${fmt(b.open)} 高${fmt(b.high)} 低${fmt(b.low)} 收${fmt(b.close)}　${fmt(b.volume/1000,0)} 張`;
+  const all=barsNow();
+ activeBar=Math.min(all.length-1,Math.max(range?all.length-range:0,0,i));
+ const b=all[activeBar];
+ const label=view&&period!=='day'?b.start.slice(2).replaceAll('-','/')+'–'+day(b.time)+(b.complete?'':'（未收盤）'):day(b.time);
+ $('#psReadout').textContent=`${label} 開${fmt(b.open)} 高${fmt(b.high)} 低${fmt(b.low)} 收${fmt(b.close)}　${fmt(b.volume/1000,0)} 張`;
 }
 function togglePanel(button,block){
  const control=$(button),target=$(block);
@@ -478,7 +583,7 @@ root.addEventListener('click',e=>{
  if(target.closest('#psFilter')){togglePanel('#psFilter','#psFilters');return;}
  if(target.closest('#psSettings')){togglePanel('#psSettings','#psOptions');return;}
  if(target.closest('#psReset,[data-clear]')){
-   for(const id of ['#psPattern','#psMarket','#psState'])$(id).value='';
+   for(const id of ['#psPattern','#psMarket','#psState','#psCrossFilter'])$(id).value='';
    if(target.closest('[data-clear]'))$('#psSearch').value='';
    renderList();return;
  }
@@ -502,12 +607,20 @@ root.addEventListener('click',e=>{
    if(mk.tagName==='BUTTON')root.querySelector(`#psMarks [data-ps-mark="${v}"]`)?.focus({preventScroll:true});
    return;
  }
+ const switcher=target.closest('[data-ps-period]');
+ if(switcher){
+   if(period===switcher.dataset.psPeriod)return;
+   rememberView();
+   period=switcher.dataset.psPeriod;
+   renderDetail();
+   $('[data-ps-period][aria-pressed=true]').focus({preventScroll:true});
+   return;
+ }
  const kind=target.closest('[data-ps-kind]');
  if(kind){
-   const settings=['psOverlay','psLevels','psMA50','psMA150','psMA200'].map(id=>[id,$('#'+id).checked]);
+   rememberView();
    const open=!$('#psOptions').hidden;
    selected=model.items.find(i=>i.id===kind.dataset.psKind);renderDetail();
-   for(const [id,value] of settings)$('#'+id).checked=value;
    if(open)togglePanel('#psSettings','#psOptions');
    drawChart();
    root.querySelector('[data-ps-kind][aria-pressed=true]')?.focus({preventScroll:true});
@@ -520,18 +633,18 @@ root.addEventListener('click',e=>{
  if(target.closest('#psReload')){load();return;}
  if(target.closest('#psClose')){restoreList();return;}
  const candle=target.closest('[data-bar]');
- if(candle)readout(Number(candle.dataset.bar));
+ if(candle){readout(Number(candle.dataset.bar));if(view)drawChart();}
 });
 root.addEventListener('change',e=>{
- if(['psPattern','psMarket','psState'].includes(e.target.id)){hideDetail();renderList();}
- if(['psOverlay','psLevels','psMA50','psMA150','psMA200','psRange'].includes(e.target.id)){
-   if(['psLevels','psRange'].includes(e.target.id)){focusLevel=null;activeBar=chartDoc.bars.length-1;}
+ if(['psPattern','psMarket','psState','psCrossFilter'].includes(e.target.id)){hideDetail();renderList();}
+ if(['psOverlay','psLevels','psRange'].includes(e.target.id)||e.target.id.startsWith('psMA')){
+   if(['psLevels','psRange'].includes(e.target.id)){focusLevel=null;activeBar=barsNow().length-1;}
    if(e.target.id==='psOverlay')focusMark=null;
    range=Number($('#psRange').value);drawChart();
  }
 });
-$('#psSearch').addEventListener('input',()=>{bucket='all';hideDetail();renderList();});
-root.addEventListener('keydown',e=>{if(e.target.closest('.ps-chart-scroll')&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();readout(activeBar+(e.key==='ArrowRight'?1:-1));}});
+$('#psSearch').addEventListener('input',()=>{bucket=frames?'cross':'all';hideDetail();renderList();});
+root.addEventListener('keydown',e=>{if(e.target.closest('.ps-chart-scroll')&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();readout(activeBar+(e.key==='ArrowRight'?1:-1));if(view)drawChart();}});
 let lastWidth=0;window.addEventListener('resize',()=>{const w=root.clientWidth;if(w!==lastWidth&&chartDoc&&!$('#psDetail').hidden&&$('#psChart')){lastWidth=w;drawChart();}});
 const page=document.getElementById('patterns');new MutationObserver(()=>{if(!page.classList.contains('active'))return;if(!loaded)load();else if(selected&&chartDoc&&$('#psChart'))drawChart();}).observe(page,{attributes:true,attributeFilter:['class']});
 if(page.classList.contains('active'))load();
