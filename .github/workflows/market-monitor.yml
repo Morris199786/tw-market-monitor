@@ -360,7 +360,25 @@ jobs:
           set -euo pipefail
           python scripts/export_tw_widget.py
           # FZ14 light, score and daily tags, from the site's own assets/fz14-core.js
-          node scripts/export_tw_risk.cjs || echo 'TW_RISK_FAILED'
+          node scripts/export_tw_risk.cjs
+          # Never displace a complete widget with a partial or mixed-session snapshot.
+          python - <<'PYCODE'
+          import json, math
+          from pathlib import Path
+          widget = json.loads(Path('data/tw_widget.json').read_text())
+          risk = widget.get('risk') or {}
+          rows = widget.get('days') or []
+          latest = max(x['date'] for x in json.loads(Path('data/market_monitor.json').read_text())['rows'])
+          if (len(rows) < 2 or not (latest == widget.get('as_of_date') == rows[-1].get('date') == risk.get('date'))
+                  or risk.get('futures_ready') is not True):
+              raise SystemExit('TW widget pending a matching market, futures and risk session')
+          values = [risk.get('score'), risk.get('chg1'), rows[-2].get('maintenance_ratio')]
+          values.extend(rows[-1].get(k) for k in ('maintenance_ratio', 'margin_change_yi', 'foreign_spot_yi',
+                                                  'futures_net', 'futures_change'))
+          if not all(type(n) in (int, float) and math.isfinite(n) for n in values):
+              raise SystemExit('TW widget pending complete daily values')
+          print('TW_WIDGET_VERIFIED', latest)
+          PYCODE
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -- data/tw_widget.json

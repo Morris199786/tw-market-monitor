@@ -9,7 +9,7 @@ on:
       - 'scripts/export_vcp2_top5.py'
       - '.github/workflows/vcp2-top5.yml'
   workflow_run:
-    workflows: ['Daily close update', 'AI paper portfolio']
+    workflows: ['Publish M7 strength ranking', 'Daily close update', 'AI paper portfolio']
     branches: [main]
     types: [completed]
 
