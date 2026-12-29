@@ -26,3 +26,9 @@ CREATE TABLE IF NOT EXISTS reports(
   retry_key TEXT NOT NULL, sending INTEGER, sent INTEGER,
   PRIMARY KEY(generation,day)
 );
+-- Single-use, short-lived permissions for the runner. No account or message
+-- parameters are accepted by the dispatch endpoint.
+CREATE TABLE IF NOT EXISTS dispatch_grants(
+  id TEXT PRIMARY KEY, expires INTEGER NOT NULL,
+  intent TEXT NOT NULL CHECK(intent IN ('probe','daily'))
+);

@@ -9,8 +9,8 @@ on:
   schedule:
     # UTC. Prepare the image before the first 15:00 Asia/Taipei delivery,
     # then retry when official closes or confirmations arrive late.
-    - cron: '32,47 6 * * 1-5'
-    - cron: '12,42 7-10 * * 1-5'
+    - cron: '32,47,56 6 * * 1-5'
+    - cron: '0,10,20,30,40,50 7-10 * * 1-5'
   workflow_dispatch:
     inputs:
       report_only:
@@ -21,11 +21,11 @@ permissions:
   contents: read
 concurrency:
   group: ai-group-ledger-${{ github.ref }}-${{ (github.event_name == 'schedule' || inputs.report_only == true) && 'report' || 'rollout' }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   check:
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 12
     defaults:
       run:
         working-directory: group-ledger
@@ -39,10 +39,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - name: Check for a ready image before installing render dependencies
+        id: preflight
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.report_only == true)
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.M7_PERSONAL_CF_TOKEN }}
+        run: node run-report.mjs --preflight
       - name: Install renderer and market reader
+        if: steps.preflight.outcome == 'skipped' || steps.preflight.outputs.prepare == 'true'
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends fonts-noto-cjk python3-pil python3-requests
+          options=(-o Acquire::Retries=1 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15)
+          sudo apt-get "${options[@]}" update -qq
+          sudo apt-get "${options[@]}" install -y --no-install-recommends fonts-noto-cjk python3-pil python3-requests
       - name: Test isolated group ledger
         if: github.event_name != 'schedule' && inputs.report_only != true
         run: |
@@ -57,7 +66,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.M7_PERSONAL_CF_TOKEN }}
         run: node deploy.mjs
       - name: Prepare daily image for approved opening
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && (steps.preflight.outcome == 'skipped' || steps.preflight.outputs.prepare == 'true')
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.M7_PERSONAL_CF_TOKEN }}
