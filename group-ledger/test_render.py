@@ -42,6 +42,20 @@ class WorksheetTests(unittest.TestCase):
             crop = image.crop(tuple(2*v for v in box))
             self.assertIn(ImageColor.getrgb(color), set(crop.getdata()))
 
+    def test_preview_strokes_and_alignment(self):
+        # Check the final raster at the size shown in a LINE landscape preview.
+        im = render.render(example(101)).resize((1280, 727), render.Image.Resampling.LANCZOS)
+        # Red channel of the white type on a deep green/gray background.
+        for top, bottom, bg in [(212, 234, 84), (323, 345, 89)]:
+            band = im.crop((12, top+1, 223, bottom-1)).getchannel('R')
+            letters = band.point(lambda x: 255 if x > bg+60 else 0).getbbox()
+            self.assertIsNotNone(letters)
+            self.assertGreater(letters[2], 204)  # the right edge stays next to the totals
+            self.assertGreater(letters[0], 52)
+            self.assertGreater(sum(v > bg+65 for v in band.getdata()), 235)
+        header = im.crop((635, 94, 753, 144)).getchannel('R')
+        self.assertGreater(sum(v > 155 for v in header.getdata()), 45)
+
     def test_native_faces_and_point_sizes(self):
         if render.WINDOWS:
             render.verify_windows_fonts()

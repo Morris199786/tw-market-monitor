@@ -1,3 +1,4 @@
+import {proofRecipient} from './opening-proof.mjs';
 import {upgradePairRequests} from './pairing.mjs';
 import {trigger} from './dispatch.mjs';
 import {refreshOpeningImage,renderOpening} from './report.mjs';
@@ -49,7 +50,7 @@ if(verified[0].n!==6) throw Error('D1 schema incomplete');
 await upgradePairRequests(query);
 console.log('GROUP_D1_OK');
 try{
-  console.log('GROUP_OPENING_IMAGE',await refreshOpeningImage(query,Date.now(),renderOpening));
+  console.log('GROUP_OPENING_IMAGE',await refreshOpeningImage(query,Date.now(),renderOpening,proofRecipient));
 }catch{
   throw Error('Could not verify the opening image');
 }

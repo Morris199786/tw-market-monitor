@@ -12,7 +12,7 @@ import os
 from decimal import Decimal, ROUND_HALF_UP
 from functools import lru_cache
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 BLACK, WHITE, GRID = '#000000', '#FFFFFF', '#D4D4D4'
 RED, GREEN, GRAY, NAVY = '#C00000', '#548235', '#595959', '#002060'
@@ -103,6 +103,12 @@ def verify_windows_fonts():
     print('GROUP_WORKSHEET_FONTS_OK Arial, Arial Bold, PMingLiU, Microsoft JhengHei')
 
 
+def print_mask(mask, target):
+    # Resolve thin strokes at the delivery resolution. A small low-pass filter
+    # on type only keeps the grid and sheet backgrounds at native sharpness.
+    return mask.resize(target, Image.Resampling.LANCZOS).filter(ImageFilter.GaussianBlur(.48))
+
+
 class Sheet:
     def __init__(self, extra):
         self.image = Image.new('RGB', (1280*SCALE, (727+extra)*SCALE), WHITE)
@@ -154,13 +160,13 @@ class Sheet:
                        'center': ('ms', width//2)}[align]
         step = min(round(px*1.26), height//len(parts))
         base = (height-(len(parts)-1)*step)//2 + round(px*.35+shift*TYPE_SCALE)
+        # PMingLiU hairlines need an extra 1/6 layout pixel per edge to
+        # survive the LINE thumbnail. Use a lighter pass for Arial figures.
+        stroke = 2 if bold and serif else 1
         for i, part in enumerate(parts):
-            # Excel synthesizes bold for the single-weight PMingLiU in D18.
-            stroke = round(px*.018) if bold and serif and WINDOWS else 0
             draw.text((pos, base+i*step), part, fill=255, font=face, anchor=anchor,
-                      stroke_width=stroke)
-        self.image.paste(fg, (x, y, right, bottom),
-                         mask.resize((right-x, bottom-y), Image.Resampling.BOX))
+                      stroke_width=stroke, stroke_fill=255 if serif or bold else 186)
+        self.image.paste(fg, (x, y, right, bottom), print_mask(mask, (right-x, bottom-y)))
 
     def period(self, start):
         # B19 has four rich-text runs, on a common baseline.
@@ -174,12 +180,13 @@ class Sheet:
         draw = ImageDraw.Draw(mask)
         pos = TYPE_SCALE
         for text, face in runs:
-            draw.text((pos, 18*TYPE_SCALE), text, fill=255, font=face, anchor='ls')
+            draw.text((pos, 18*TYPE_SCALE), text, fill=255, font=face, anchor='ls',
+                      stroke_width=1, stroke_fill=190)
             pos += face.getlength(text)
         target = min(round(mask.width*SCALE/TYPE_SCALE), (right-x-4)*SCALE)
         left = ((x+right)*SCALE-target)//2
         self.image.paste(WHITE, (left, top*SCALE, left+target, end*SCALE),
-                         mask.resize((target, (end-top)*SCALE), Image.Resampling.BOX))
+                         print_mask(mask, (target, (end-top)*SCALE)))
 
     def finish(self):
         for line in self.lines:
@@ -220,7 +227,7 @@ def summary(sheet, data):
         for i, (label, amount, ratio) in enumerate(zip(labels, (diff, dividends, profit),
                                                        (prices, payout_rate, rate))):
             top, bottom = boundaries[i:i+2]
-            band(a, top, b, bottom, label, color, align='center' if i == 2 else 'right')
+            band(a, top, b, bottom, label, color, align='center' if color == NAVY and i == 2 else 'right')
             if color == NAVY and i == 2:
                 raw = fmt(abs(amount), 2, grouping=False)
                 cell(b, top, c, bottom, f'({raw})' if amount < 0 else raw, 16, fg=tint(amount))
@@ -230,9 +237,9 @@ def summary(sheet, data):
                      fg=BLACK if color == GREEN and i == 2 else tint(amount))
                 cell(c, top, d, bottom, pct(ratio), 16, fg=tint(ratio, GREEN))
 
-    details(held, price_rates[0], ('目前  價差', '目前  配息', '目前投資損益'), (168, 190, 212, 234), GREEN)
-    details(closed, price_rates[1], ('已結算  價差', '已結算  配息', 'B：已結算投資損益'), (278, 300, 323, 345), GRAY)
-    details(total, price_rates[2], ('累計  價差', '累計  配息', '累計投資損益 / 損益率'), (401, 428, 449, 477), NAVY)
+    details(held, price_rates[0], ('目前 價差', '目前 配息', '目前投資損益'), (168, 190, 212, 234), GREEN)
+    details(closed, price_rates[1], ('已結算 價差', '已結算 配息', 'B： 已結算投資損益'), (278, 300, 323, 345), GRAY)
+    details(total, price_rates[2], ('累計 價差', '累計 配息', '累計投資損益 / 損益率'), (401, 428, 449, 477), NAVY)
     sheet.period(data['first'])
     cell(b, 477, c, 502, fmt(data['elapsed'], 2), 16)
     band(a, 522, b, 543, '現值資本額', RED)
@@ -248,7 +255,7 @@ def summary(sheet, data):
     bg, fg = index_colors(index)
     band(a, 585, e, 607, 'AI印鈔機指數 （股東獲利$）', NAVY, 16)
     cell(a, 607, c, 712, fmt(index, 2), 48, bg=bg, fg=fg, bold=True, shift=-0.5)
-    cell(c, 607, e, 712, dollars(data['perPerson']), 32, fg=tint(total[4], BLACK, LOSS), shift=-1.5)
+    cell(c, 607, e, 712, dollars(data['perPerson']), 32, fg=tint(total[4], BLACK, LOSS), shift=-.5)
 
 
 def holdings(sheet, data):
@@ -256,7 +263,7 @@ def holdings(sheet, data):
     positions = data['positions']
     cell(RIGHT[0], 69, RIGHT[-1], 90, '目前投資明細', 16, fg=WHITE, bg=GREEN,
          border=False, serif=True)
-    headings = ('股名', '張數', '成本價', '收盤價', '目前損益', '損益率%\n(對應目前\n投資額)', '投資淨值占比%')
+    headings = ('股名', '張數', '成本價', '收盤價', '目前損益', '損益率%\n(對應目前\n投資額）', '投資淨值占比%')
     for j, label in enumerate(headings):
         cell(RIGHT[j], 90, RIGHT[j+1], 147, label, TABLE_SIZE, bg=GREEN, fg=WHITE, serif=True)
     edges = [*STOCK_Y, *range(388, 366+extra+1, 22)]
