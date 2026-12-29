@@ -78,6 +78,9 @@ test('verify challenge and signature checks without any LINE requests, reply onl
     pending.push(JSON.parse(init.body));return new Response('{}');
   });
   assert.equal((await incoming([])).status,200);
+  env.AI_GROUP_CHANNEL_SECRET=' '+key+'\n';
+  assert.equal((await incoming([])).status,200);
+  assert.equal((await incoming([],'wrong')).status,401);
   assert.equal((await incoming([message()],'wrong')).status,401);
   assert.equal((await incoming([message()])).status,503);
   assert.equal(pending.length,0);
@@ -86,6 +89,10 @@ test('verify challenge and signature checks without any LINE requests, reply onl
   assert.equal((await incoming([e,e])).status,200);
   assert.equal(pending.length,1);
   assert.equal(pending[0].messages[0].template.actions.length,2);
+  env.ENABLE_REPLIES='false';
+  delete env.AI_GROUP_CHANNEL_ACCESS_TOKEN;
+  assert.equal((await incoming([{...message(),type:'leave'}])).status,200);
+  assert.equal(await handleEvent(db,message('交易紀錄')),undefined);
 });
 
 test('signed sale shows only sell/cancel and locks direction on the server before writing',async t=>{
@@ -142,8 +149,22 @@ test('positive lots lock buy, preserve net cash and cannot be posted as a sale',
 });
 test('anonymous health check reveals no private configuration and unsigned webhook is rejected',async()=>{
   const send=(path,opt)=>worker.fetch(new Request('https://worker.invalid/'+path,opt),{});
-  assert.deepEqual(await (await send('health')).json(),{service:'ai-group-ledger',status:'ok'});
+  assert.deepEqual(await (await send('health')).json(),{service:'ai-group-ledger',status:'ok',version:2});
   assert.equal((await send('webhook',{method:'POST',body:'{"events":[]}'})).status,401);
   assert.equal((await send('webhook',{method:'POST',headers:{'x-line-signature':'bogus'}})).status,503);
   assert.equal((await send('tickets')).status,404);
+});
+test('mobile approval requires matching group, actor, administrator code and an unexpired request',async t=>{
+  const {db,sql}=setup(t);
+  const now=Date.now();
+  const req=await handleEvent(db,message('申請綁定'),now,true);
+  const env={AI_GROUP_APPROVAL_CODE:req.text.match(/\b[A-F0-9]{8}\b/)[0]};
+  const confirm=(room,actor,config=env,tm=now)=>handleEvent(db,{...message('確認綁定',room,actor),timestamp:tm},tm,true,config);
+  for(const args of [['test','owner',{}],['another','owner'],['test','another'],['test','owner',env,now+601000]]){
+    await confirm(...args);
+    assert.equal(sql.prepare('SELECT count(*) AS n FROM binding').get().n,0);
+  }
+  assert.match((await confirm('test','owner')).text,/已綁定/);
+  assert.equal(await handleEvent(db,message('績效','another')),undefined);
+  assert.match((await handleEvent(db,message('績效','test','viewer'))).text,/尚無/);
 });

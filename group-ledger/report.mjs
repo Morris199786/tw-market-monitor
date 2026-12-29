@@ -1,0 +1,81 @@
+import {portfolio} from './portfolio.mjs';
+import {spawnSync} from 'node:child_process';
+
+const round=v=>Math.round(v);
+const short=day=>day.slice(5).replace('-','/');
+const full=day=>day.replaceAll('-','/');
+
+// Keep the benchmark plus ten latest observations, including the current one.
+export function dataForImage(opening,tickets,market,history,asOf){
+  const {rate,etfRate,benchmark,first=opening.date}=opening;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(benchmark)||benchmark>opening.date||
+    !/^\d{4}-\d{2}-\d{2}$/.test(first)||first>opening.date)throw Error('Invalid baseline');
+  const p=portfolio(opening,tickets,market,{rate,etfRate,asOf});
+  const session=[short(p.date),p.taiex,p.taiexReturnPct,p.index,p.capitalReturnPct,p.etf+p.etfDistributions,p.etfReturnPct];
+  const baseline=[short(benchmark),opening.taiexBase,0,100,0,opening.etfBase,0];
+  const past=new Map();
+  for(const row of [...(opening.history||[]),...history]){
+    if(row.day>benchmark&&row.day<asOf&&Array.isArray(row.session)&&row.session.length===7)
+      past.set(row.day,[short(row.day),...row.session.slice(1)]);
+  }
+  const observations=[...past.keys()].sort().slice(-9).map(day=>past.get(day));
+  const days=(Date.parse(asOf)-Date.parse(first))/86400000;
+  const table={
+    date:full(asOf),first:full(first),elapsed:(days/365).toFixed(2),
+    benchmark:full(benchmark),etfTicker:'00981A',people:p.members,
+    capital:p.capital,avgCapital:p.perMemberCapital,investedNet:p.netValue,
+    cash:p.cash,allocation:p.exposurePct,turnover:p.turnoverPct,equity:p.assets,perPerson:round(p.perMember),
+    totals:[
+      ['目前持股',p.heldCost,round(p.unrealized),0,round(p.unrealized),p.unrealizedPct],
+      ['已結算',p.closedCost,round(p.realized),p.dividends,round(p.realized+p.dividends),
+        p.closedCost?100*(p.realized+p.dividends)/p.closedCost:null],
+      ['累計',p.totalCost,round(p.unrealized+p.realized),p.dividends,p.totalPnl,p.costReturnPct]
+    ],
+    positions:p.positions.map(q=>[q.ticker,q.name,q.shares/1000,q.average,q.close,round(q.pnl),q.returnPct,q.weightPct]),
+    history:benchmark===asOf?[session]:[baseline,...observations,session]
+  };
+  return {table,session};
+}
+
+export function render(table){
+  const result=spawnSync('/usr/bin/python3',['-B','render.py'],{
+    input:JSON.stringify(table)+'\n',timeout:45000,maxBuffer:1500000,
+    env:{PATH:process.env.PATH,LANG:'C.UTF-8'}
+  });
+  const bytes=result.stdout;
+  if(result.status!==0||!bytes||bytes.subarray(0,8).toString('hex')!=='89504e470d0a1a0a'||bytes.length>=1000000)
+    throw Error('PNG rendering failed');
+  return bytes;
+}
+
+// Each confirmed fill is an immutable ticket. Recheck the version in the
+// write statement so late confirmations cannot be hidden by a slow render.
+export async function build({query,marketData,day,now,makePNG=render}){
+  const start=await query(`SELECT o.generation,o.payload FROM opening o
+    JOIN binding b ON b.generation=o.generation WHERE o.enabled=1`);
+  if(start.length!==1)return 'waiting for approved opening';
+  const {generation:gen,payload}=start[0],opening=JSON.parse(payload);
+  if(day<=opening.date)return 'no new session';
+  const [current]=await query(`SELECT stamp,sending,sent FROM reports WHERE generation=? AND day=?`,[gen,day]);
+  if(current?.sent!=null||current?.sending!=null)return 'delivery already started';
+  const [counts]=await query(`SELECT COUNT(*) AS n FROM tickets WHERE generation=? AND action IN ('buy','sell')`,[gen]);
+  if(current?.stamp===counts.n)return 'report ready';
+  const tickets=await query(`SELECT id,day,action,data FROM tickets WHERE generation=?
+    AND action IN ('buy','sell') AND day>? ORDER BY day,rowid`,[gen,opening.date]);
+  const market=await marketData(day);
+  if(!market)return 'official close not ready';
+  const history=await query('SELECT day,summary FROM reports WHERE generation=? AND day<? ORDER BY day DESC LIMIT 10',[gen,day]);
+  const {table,session}=dataForImage(opening,tickets,market,
+    history.map(h=>({day:h.day,session:JSON.parse(h.summary)})),day);
+  const png=makePNG(table).toString('base64');
+  const saved=await query(`INSERT INTO reports(generation,day,key,png,expires,summary,stamp,retry_key)
+    SELECT ?,?,?,?,?,?,?,? WHERE
+    EXISTS(SELECT 1 FROM opening o JOIN binding b ON b.generation=o.generation WHERE o.enabled=1 AND o.generation=? AND o.payload=?)
+    AND (SELECT COUNT(*) FROM tickets WHERE generation=? AND action IN ('buy','sell'))=?
+    ON CONFLICT(generation,day) DO UPDATE SET key=excluded.key,png=excluded.png,
+      expires=excluded.expires,summary=excluded.summary,stamp=excluded.stamp,retry_key=excluded.retry_key
+    WHERE reports.sent IS NULL AND reports.sending IS NULL RETURNING 1 AS done`,
+    [gen,day,crypto.randomUUID(),png,now+48*3600000,JSON.stringify(session),counts.n,crypto.randomUUID(),gen,payload,gen,counts.n]);
+  await query('UPDATE reports SET png=NULL WHERE expires<? AND png IS NOT NULL',[now]);
+  return saved.length?'report ready':'inputs changed';
+}
