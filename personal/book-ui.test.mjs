@@ -27,3 +27,15 @@ test('correction and sell preserve the selected lot and validate fractional unit
  assert.equal(sold.index,0);
  assert.throws(()=>entryFromForm({...fields,qty:'0.0001'},d,{type:'buy',index:-1}),/1 股/);
 });
+test('backfill uses the selected day even when an ETF was sold out later',()=>{
+ const current={revision:5,book:{groups:[{positions:[{ticker:'2233'}]}]}};
+ const at={revision:5,book:{groups:[{positions:[{ticker:'00123A'}]}]}};
+ const form={type:'sell',date:day,index:0,backfill:true,at};
+ const order=entryFromForm({...fields,ticker:undefined},current,form);
+ assert.equal(order.ticker,'00123A');
+ assert.equal(order.date,day);
+ const topUp=entryFromForm(fields,current,{...form,index:-1,type:'buy'});
+ assert.equal(topUp.index,0);
+ assert.throws(()=>entryFromForm({...fields,date:'2026-12-01'},current,form),/成交日期/);
+ assert.throws(()=>entryFromForm(fields,{...current,revision:6},form),/當日庫存/);
+});

@@ -58,3 +58,15 @@ test('overflow and new categories are kept with correct totals and no phantom pr
  assert.equal(value(s,'D56'),5600);assert.equal(value(s,'X77'),9100);
  assert.doesNotMatch(s,/r="M76"/);assert.match(sheet(files,2),/尚無前一交易日資料/);
 });
+test('trade dates order a backfilled record below newer trades and flag the late entry',()=>{
+ const d=sample();
+ const events=[
+  {revision:7,entry:{date:'2026-04-13',type:'buy',ticker:'00124A'},meta:{backfill:true}},
+  {revision:6,entry:{date:'2026-04-14',type:'sell',ticker:'00125A'},meta:{}}
+ ];
+ const xml=sheet(unzip(exportWorkbook(d,[],events)),5);
+ assert.ok(xml.includes('00124A')&&xml.includes('00125A'));
+ assert.ok(xml.indexOf('00125A')<xml.indexOf('00124A'));
+ assert.match(xml,/補登/);
+ assert.equal(events[0].revision,7);
+});

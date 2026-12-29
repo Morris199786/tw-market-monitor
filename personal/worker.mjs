@@ -1,4 +1,3 @@
-import {installBookTemplate} from './book-access.mjs';
 import {refreshBooks} from './book-api.mjs';
 import {taipeiClock} from './settlement.mjs';
 import {publishMenu} from './line-menu.mjs';
@@ -35,7 +34,7 @@ export function scheduledTask(event){
 export default {
  async fetch(req,env){
   const p=new URL(req.url).pathname;
-  if(p==='/internal/book-template')return installBookTemplate(req,env.DB);
+  if(p==='/internal/book-template')return new Response(null,{status:410});
   if(p==='/internal/line-menu')return publishMenu(req,env);
   if(p==='/internal/morning-recovery')return recoverMorning(req,env);
   if(p==='/internal/strategy-correction')return correctionRequest(req,env);

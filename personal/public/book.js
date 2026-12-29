@@ -79,27 +79,41 @@ function holdings(d,group,query){
 }
 
 
-function edit(d,f){
+function tradeDate(d,f,opening){
+ const dates=d.dates.filter(v=>v.day>=opening&&v.day<d.today).slice(-3).reverse();
+ return `<div class="trade-date">
+ <div class="line"><label for="trade-day">成交日期</label>
+ ${f.backfill?`<small>期初日 ${h(opening)}</small>`:act('backfill',icon('events')+'歷史補登','ghost compact')}</div>
+ <input id="trade-day" type="date" name="date" min="${h(opening)}" max="${h(d.today)}" value="${h(f.date)}" required>
+ ${!f.date?`<p class="muted">選擇漏登的交易日，就能查看當時的帳戶餘額和持股。</p>
+ ${dates.length?`<div class="tabs recent-days">${dates.map(v=>btn(v.day,'recent',v.day.slice(5).replace('-','/'),false)).join('')}</div>`:''}`:''}
+ </div>`;
+}
+function edit(d,f,opening){
  const groups=d.book.groups,g=groups[f.group],p=g?.positions[f.index],adjust=f.type==='adjust',sell=f.type==='sell';
  const trade=['sell','buy','adjust'].includes(f.type);
- const types=trade?['buy','sell','adjust']:['cash','transfer','dividend','rename'];
+ const types=f.backfill?['buy','sell']:trade?['buy','sell','adjust']:['cash','transfer','dividend','rename'];
  const choices=groups.map((x,i)=>option(i,x.name+' · 現金 '+money(x.cash),i===f.group)).join('');
  const numeric=(l,k,v,extra='min="0" required')=>`<label>${l}<input type="number" inputmode="decimal" name="${k}" step="any" ${extra} value="${h(v)}"></label>`;
  const amount=adjust?'校正後數量':sell?'賣出數量':'買入數量';
  const available=g?.positions.map((v,j)=>option(j,title(v)+(securityName(v)?' '+securityName(v):'')+' · '+money(v.shares)+' 股',j===f.index)).join('')||'';
  const cats=[...new Set([...d.summary.categories.map(c=>c.name),'未分類'])];
  const hint={buy:'選擇買入的帳戶，再選現有持股或輸入新代號。',sell:'選擇賣出帳戶，再從庫存選擇要賣的股票。',adjust:'用來更正股數、均價或代號，不影響現金。',cash:'記錄存入或提領的現金。',transfer:'把現金分配到另一個帳戶，總資產不變。',dividend:'選擇收到股息的帳戶，填入實收金額。',rename:'選擇要改名的帳戶，持股和交易紀錄會保留。'};
- return `<div class="bar"><h2>${trade?'記一筆交易':'資金與帳戶'}</h2>${act(trade?'fund':'new',trade?'入出金與股息':'記買賣','ghost compact')}</div>
+ const header=`<div class="bar entry-title"><h2>${f.backfill?'歷史補登':trade?'記一筆交易':'資金與帳戶'}</h2>${f.backfill?act('regular','回到一般記帳','ghost compact'):act(trade?'fund':'new',trade?'入出金與股息':'記買賣','ghost compact')}</div>`;
+ const date=trade&&!adjust?tradeDate(d,f,opening):'';
+ if(f.backfill&&!f.date)return header+`<form id="entry">${date}</form>`;
+ return `${header}<form id="entry">
+ ${f.backfill?date:''}
  <div class="tabs entry-tabs">${types.map(t=>btn(t,'type',names[t],t===f.type)).join('')}</div>
- <form id="entry">
+ ${f.backfill?'':date}
  ${!g?`<p class="muted">${hint[f.type]}</p>`:''}
  <label ${!g?'hidden':''}>${f.type==='transfer'?'轉出帳戶':'記帳帳戶'}<select name="group" required>${option('','請選擇帳戶',!g)}${choices}</select></label>
  ${!g?`<div class="card rows">${groups.map((v,i)=>`<button type="button" class="row" data-pick="${i}"><i class="stripe" style="background:${colors[i%5]}"></i><span>${h(v.name)}</span><span>${v.positions.length} 筆持股<small>現金 ${money(v.cash)}</small></span>${icon('next')}</button>`).join('')}</div>`:''}
- ${g&&f.type==='buy'&&g.cash<=0?`<p class="warn">可用現金為零，可先${act('transfer','從其他帳戶轉入','ghost compact')}或${act('fund','記錄入金','ghost compact')}。</p>`:''}
+ ${g&&f.type==='buy'&&g.cash<=0?f.backfill?'<p class="warn">當日可用現金為零，請核對成交日期和帳戶。</p>':`<p class="warn">可用現金為零，可先${act('transfer','從其他帳戶轉入','ghost compact')}或${act('fund','記錄入金','ghost compact')}。</p>`:''}
  ${trade&&g?`<label>持股<select name="index" ${sell||adjust?'required':''}>
  ${option('',sell||adjust?'請選擇持股':'＋ 新股票／ETF（點此選現有持股）',!p)}${available}</select></label>`:''}
  ${p&&trade?`<p class="muted">持有 ${money(p.shares)} 股 · 均價 ${money(p.cost,4)} 元 · ${h(p.category)}</p>`:''}
- <label ${!g?'hidden':''}>記帳日期<input type="date" name="date" min="${d.lastEvent}" max="${d.today}" value="${f.date}" required></label>
+ ${date?'':`<label ${!g?'hidden':''}>記帳日期<input type="date" name="date" min="${d.lastEvent}" max="${d.today}" value="${f.date}" required></label>`}
  ${!g?'':trade?`
  ${adjust||!p&&!sell?`<label>股票或 ETF 代號<input name="ticker" value="${h(p?.ticker)}" placeholder="例如 00980A" autocapitalize="characters" autocomplete="off" maxlength="8" ${adjust&&!p?.ticker?'':'required'}></label>
  <p class="muted" id="existing" role="status" hidden></p><div class="grid" id="securityInfo"><label>名稱<input name="name" value="${h(p?.name)}" maxlength="80" placeholder="可同代號"></label>
@@ -111,14 +125,18 @@ function edit(d,f){
  ${adjust?numeric('當日收盤價（選填）','mark','','min="0" placeholder="留空則保留原估值"')+
  '<p class="warn">校正只改庫存，現金不動。數量填 0 會移除此筆持股。請先核對代號和除權息。</p>':
  `<div class="grid">${numeric('手續費（元）','fee',0)}${sell?numeric('交易稅（元）','tax',0):''}</div>
- <p class="muted">請依實際交易填入費用。1 張等於 1,000 股，可輸入小數張。</p>`}`:
+ <p class="muted">1 張 = 1,000 股，可填小數張。費稅請填實付額。</p>`}`:
  f.type==='rename'?`<label>新名稱<input name="name" value="${h(g.name)}" maxlength="80" required></label>`:
  `${f.type==='transfer'?`<label>轉入帳戶<select name="to" required>${option('','請選擇轉入帳戶',!(f.to>=0&&f.to!==f.group))}${groups.map((x,i)=>i===f.group?'':option(i,x.name,i===f.to)).join('')}</select></label>`:''}
  ${f.type==='cash'?'<label>資金方向<select name="direction"><option value="1">入金</option><option value="-1">出金</option></select></label>':''}
  ${numeric(f.type==='dividend'?'實收股息（元）':'金額（元）','amount','')}`}
- <button class="primary" ${!g?'hidden disabled':(adjust||sell)&&!p?'disabled':''}>預覽並核對</button></form>`;
+ <button class="primary" ${!g?'hidden disabled':(adjust||sell)&&!p?'disabled':''}>${f.backfill?'預覽補登結果':'預覽並核對'}</button></form>`;
 }
 export function entryFromForm(v,d,f){
+ if(f.backfill){
+  if(!f.at||f.at.revision!==d.revision||v.date!==f.date)throw Error('請重新選擇成交日期並核對當日庫存。');
+  d=f.at;
+ }
  const entry={group:Number(v.group),type:f.type,date:v.date};
  const p=d.book.groups[entry.group].positions[f.index];
  if(f.type==='rename')entry.name=v.name;
@@ -150,12 +168,19 @@ function reserveForm(d){
  ${r.items.map((v,i)=>`<section class="card"><h3>${h(v.name)}</h3><div class="grid">${assets.map(([k,l])=>`<label>${l}<input name="${k}${i}" type="number" step="any" value="${v[k]}" required></label>`).join('')}</div></section>`).join('')}
  <p class="muted">其他資產獨立計算，不會改動投資帳戶的現金。</p><button class="primary">預覽並核對</button></form>`;
 }
-function preview(v,e){
+function preview(v,e,backfill){
  const {before,after,meta}=v,a=before.groups[e.group],b=after.groups[e.group];
  const diff=(title,x,y)=>line(title,`<span class="muted">${money(x,4)} → </span>${money(y,4)}`);
  const p=a?.positions[e.index],newBuy=e.type==='buy'&&!p;
  const q=newBuy?b.positions.at(-1):p&&b.positions.length===a.positions.length?b.positions[e.index]:null;
- return `<h2>入帳前試算</h2><section class="hero"><div class="line"><b>${h(meta.group||'其他資產')} · ${names[e.type]}</b><span class="tag">尚未儲存</span></div>
+ const r=v.replay;
+ const impact=r?`<section id="replay" class="card">
+ <div class="line"><b>重算至 ${h(r.through)}</b><small>${money(r.days)} 天</small></div>
+ <p class="muted">${r.events?'已計入後續 '+money(r.events)+' 筆紀錄。':''}以下為最新帳本的試算結果。</p>
+ ${diff('投資總資產',r.before.assets,r.after.assets)}
+ ${diff('現金',r.before.cash,r.after.cash)}
+ ${diff('累計損益',r.before.cumulative,r.after.cumulative)}</section>`:'';
+ return `<h2>${backfill?'補登前試算':'入帳前試算'}</h2><section class="hero"><div class="line"><b>${h(meta.group||'其他資產')} · ${names[e.type]}</b><span class="tag">尚未儲存</span></div>
  <p class="muted">${h(e.date)}　${h([...new Set([meta.ticker,meta.name].filter(Boolean))].join(' '))}</p><hr>
  ${a?`${e.shares!==undefined?`${line(e.type==='adjust'?'庫存校正':'數量與單價',money(e.shares)+' 股 × '+money(e.price,4)+' 元')}
  ${diff('持有股數',p?.shares||0,q?.shares||0)}${diff('買入均價',p?.cost,q?.cost)}
@@ -165,13 +190,14 @@ function preview(v,e){
  ${e.type==='transfer'?diff('轉入 '+h(meta.to),before.groups[e.to].cash,after.groups[e.to].cash):''}`:
  `${diff('匯率',before.reserves.rate,after.reserves.rate)}
  ${after.reserves.items.map((r,i)=>assets.filter(([k])=>r[k]!==before.reserves.items[i][k]).map(([k,l])=>diff(h(r.name)+' '+l,before.reserves.items[i][k],r[k])).join('')).join('')}`}
- </section><p class="muted">只更新帳本，不會向券商下單。</p>
- ${act('save','確認記帳','primary')}${act('cancel','返回修改','ghost wide')}`;
+ </section>${impact}<p class="muted">只更新帳本，不會向券商下單。</p>
+ ${act('save',backfill?'確認補登':'確認記帳','primary')}${act('cancel','返回修改','ghost wide')}`;
 }
 function logs(events,more){
- return `<h2>記帳紀錄</h2>${events.length?'':'<p class="muted">目前只有期初資料。點下方「記一筆」新增交易後，就能在這裡核對。</p>'}
+ return `<div class="bar"><h2>記帳紀錄</h2>${act('backfill',icon('events')+'歷史補登')}</div>
+ ${events.length?'<p class="muted">依登錄順序顯示，最新一筆在上方。</p>':'<p class="muted">目前只有期初資料。點下方「記一筆」新增交易後，就能在這裡核對。</p>'}
  ${events.map(({day,entry:e,meta:m})=>`<details class="card">
- <summary><span class="line"><b>${h(m.group||'其他資產')} · ${names[e.type]}</b><small>${h(day)}</small></span>
+ <summary><span class="line"><b>${h(m.group||'其他資產')} · ${names[e.type]} ${m.backfill?'<span class="tag">補登</span>':''}</b><small>${h(e.date||day)}</small></span>
  <span class="line"><span>${h(m.ticker||m.name||m.to||'')}</span>
  <span>${e.shares!==undefined?money(e.shares)+' 股 × '+money(e.price,4):e.amount!==undefined?money(e.amount)+' 元':''}</span></span></summary>
  ${e.shares!==undefined?line('標的',h(m.name||m.ticker))+line('手續費 / 交易稅',money(e.fee||0)+' / '+money(e.tax||0))+line('分類',h(e.category||m.category||'—')):''}
@@ -186,7 +212,10 @@ export async function openBook(api,exit){
  const request=(path='',data)=>api('books'+path,data?'POST':'GET',data);
  let d=await request(),page='home',group=-1,query='',tab='report',sheets,events=[],more=false,busy=false;
  let f={},pending=null,downloadURL;
- if(!d.active)throw Error('請先建立多帳戶投資帳本。');
+ if(!d.active)throw Error('此 LINE 帳號沒有可開啟的投資帳本，請確認登入身分。');
+ // The preceding Excel sheet is available for comparison only. Its own asOf
+ // date must never become the lower bound when the reader changes reports.
+ const opening=d.book.asOf;
  const host=document.createElement('div'),root=host.attachShadow({mode:'open'});
  host.id='personal-book';
  const main=document.querySelector('body > main');
@@ -216,7 +245,7 @@ export async function openBook(api,exit){
   const fixed=page==='add'||page==='reserves';
   const body=page==='stock'?holdings(d,group,query):
    page==='report'?analysis(d,tab,sheets):page==='events'?logs(events,more):
-   page==='add'?edit(d,f):page==='reserves'?reserveForm(d):home(d);
+   page==='add'?edit(f.at||d,f,opening):page==='reserves'?reserveForm(d):home(d);
   const header=`<header><div class="inline"><span class="mark">${icon('trend')}</span><h1>${h(d.active?d.label:'新增個人帳戶')}</h1></div>
     ${d.active?`<button class="ghost" aria-label="重新整理" data-act="refresh">${icon('refresh')}</button>`:''}
     ${act('exit','切換帳戶','ghost')}</header>`;
@@ -225,7 +254,8 @@ export async function openBook(api,exit){
    <select id="day" aria-label="帳本日期" style="width:auto;min-height:36px;margin:0;padding:6px 9px;font-size:14px">
    ${[...d.dates].reverse().map(r=>option(r.day,r.day+(r.day===d.latest?' 最新':''),r.day===d.day)).join('')}</select></div>
    <div id="download" role="status" hidden></div>
-   ${old?act('refresh','歷史紀錄僅供查看 · 回到最新帳本','soft wide'):''}
+   ${old?d.day>=opening?`<div class="grid shortcuts">${act('backfill',icon('events')+'補登這一天')+act('refresh','回到最新帳本')}</div>`:
+    act('refresh','期初日前僅供查看 · 回到最新帳本','soft wide'):''}
    ${d.pending||d.closed<d.day?`<p class="warn">${d.day>d.closed?'尚未收盤結算。':''}${d.pending?d.pending+' 筆價格或庫存待核對。':''}金額為暫估，請查看持股明細。</p>`:''}`:'';
   const nav=d.active?`<nav aria-label="記帳功能">${Object.entries(navItems).map(([k,l])=>`<button class="${page===k?'active ':''}${k==='add'?'add':''}" data-nav="${k}">${icon(k)}${l}</button>`).join('')}</nav>`:'';
   $('#content').innerHTML=header+selector+body+nav;
@@ -250,8 +280,29 @@ export async function openBook(api,exit){
  }
  function begin(type,i=group,j=-1){
   if(d.latest!==d.day)throw Error('這是歷史紀錄，請先點「回到最新帳本」再記帳。');
-  f={type,group:i,index:j,date:d.entryDate};
+  pending=null;f={type,group:i,index:j,date:d.entryDate};
   page='add';render();
+ }
+ function backfill(){
+  const fromEntry=page==='add',old=d.day<d.latest&&d.day>=opening;
+  f={type:fromEntry&&f.type==='sell'?'sell':'buy',group:page==='stock'?group:-1,index:-1,
+   date:old?d.day:'',backfill:true,at:old?d:null};
+  pending=null;page='add';render();
+ }
+ async function changeTradeDate(date){
+  if(date===f.date)return;
+  if(!date||date<opening||date>d.today)throw Error('請選擇期初日至今天之間的交易日。');
+  const at=await request('?at='+encodeURIComponent(date));
+  if(at.revision!==d.revision||at.entryDate!==date||at.day>date)throw Error('帳本已更新，請重新整理再補登。');
+  // A cleared or added lot can shift every subsequent index. Only keep a
+  // selection if its exact ticker exists in the same account on that date.
+  const ticker=(f.at||d).book.groups[f.group]?.positions[f.index]?.ticker;
+  const rows=at.book.groups[f.group]?.positions||[];
+  const index=ticker?rows.findIndex(p=>p.ticker===ticker):-1;
+  const changed=f.index>=0&&index<0;
+  f={...f,date,at,index,backfill:true};
+  pending=null;render();
+  if(changed)note('當日沒有這筆持股，請依當日庫存重新選擇。');
  }
  function resetPreview(){
   pending=null;
@@ -291,6 +342,12 @@ export async function openBook(api,exit){
  }
  async function click(b){
   const t=b.dataset,k=t.act||t.nav;
+  if(k==='backfill')return backfill();
+  if(t.recent)return changeTradeDate(t.recent);
+  if(k==='regular'){
+   if(d.day!==d.latest)await reload();
+   return begin('buy',-1);
+  }
   if(k==='excel')return downloadExcel();
   if(k==='assets')return showTab('reserves');
   if(k==='transfer'){
@@ -302,14 +359,20 @@ export async function openBook(api,exit){
   if(t.group!==undefined){group=Number(t.group);query='';page='stock';render();return}
   if(t.correct){const [i,j]=t.correct.split(':').map(Number);return begin('adjust',i,j)}
   if(t.edit){const [i,j]=t.edit.split(':').map(Number);return begin(t.kind,i,j)}
-  if(t.type){if(f.type===t.type)return;pending=null;f.type=t.type;render();return}
+  if(t.type){
+   if(f.type===t.type)return;
+   pending=null;f.type=t.type;
+   if(t.type==='adjust'&&f.date<d.lastEvent)f.date=d.entryDate;
+   render();return;
+  }
   if(k==='exit')return leave();
   if(k==='refresh')return reload();
   if(k==='save'&&pending){
    await request('/entry',pending);
+   const message=page==='add'&&f.backfill?'已補登 '+pending.entry.date+' 的交易，可在「紀錄」核對。':'已記帳，可在「紀錄」核對。';
    pending=null;
    b.disabled=true;b.textContent='已儲存';
-   try{await reload();note('已記帳，可在「紀錄」核對。',true)}catch{note('已記帳，請重新整理查看最新資料。',true)}
+   try{await reload();note(message,true)}catch{note('已記帳，請重新整理查看最新資料。',true)}
    return;
   }
   if(k==='cancel'){resetPreview();window.scrollTo(0,0);return}
@@ -319,13 +382,16 @@ export async function openBook(api,exit){
    page='reserves';render();return;
   }
   if(k==='events'||k==='more')return history(k==='more');
-  if(k==='add'||k==='new')return begin('buy',page==='stock'?group:-1);
+  if(k==='add'||k==='new'){
+   if(d.day!==d.latest)return backfill();
+   return begin('buy',page==='stock'?group:-1);
+  }
   if(k==='fund')return begin('cash',page==='add'?f.group:group);
   if(k==='rename')return begin('rename');
   if(k==='stock'||k==='home'){if(k==='home'){group=-1;query=''}page=k;render()}
  }
  root.addEventListener('click',ev=>{
-  const b=ev.target.closest('button[data-act],button[data-tab],button[data-group],button[data-edit],button[data-pick],button[data-correct],button[data-type],button[data-nav]');
+  const b=ev.target.closest('button[data-act],button[data-tab],button[data-group],button[data-edit],button[data-pick],button[data-correct],button[data-type],button[data-recent],button[data-nav]');
   if(b)run(()=>click(b));
  });
  root.addEventListener('input',ev=>{
@@ -334,7 +400,7 @@ export async function openBook(api,exit){
   if(x.name==='ticker'&&!ev.isComposing){
    x.value=code(x.value);
    if(f.type==='buy'){
-    const match=d.book.groups[f.group].positions.find(row=>row.ticker&&row.ticker===x.value);
+    const match=(f.at||d).book.groups[f.group].positions.find(row=>row.ticker&&row.ticker===x.value);
     $('#existing').hidden=!match;
     $('#existing').textContent=match?'將加到現有持股 '+match.name+'（'+money(match.shares)+' 股）':'';
     $('#securityInfo').hidden=!!match;
@@ -345,6 +411,11 @@ export async function openBook(api,exit){
  root.addEventListener('change',ev=>{
   const x=ev.target;
   if(x.id==='day')return run(async()=>{try{d=await request('?day='+encodeURIComponent(x.value));render()}finally{x.value=d.day}});
+  if(x.id==='trade-day')return run(async()=>{
+   x.disabled=true;
+   try{await changeTradeDate(x.value)}
+   finally{x.value=f.date;x.disabled=false}
+  });
   if(x.name==='date')f.date=x.value;
   if(x.name==='group'||x.name==='index'){
    f[x.name]=x.value===''?-1:Number(x.value);
@@ -356,14 +427,16 @@ export async function openBook(api,exit){
   ev.preventDefault();const form=ev.target;
   run(async()=>{
    const values=Object.fromEntries(new FormData(form));
+   if(form.id==='entry'&&(!values.group||values.date!==f.date))throw Error('請先核對成交日期與帳戶。');
    const entry=form.id==='entry'?entryFromForm(values,d,f):{
     type:'reserves',date:values.date,reserves:{asOf:values.date,rate:Number(values.rate),items:d.book.reserves.items.map((r,i)=>({
      name:r.name,...Object.fromEntries(assets.map(([k])=>[k,Number(values[k+i])]))
     }))}};
    const body={entry,revision:d.revision,requestId:crypto.randomUUID()};
    const v=await request('/preview',body);
+   if(v.replay)body.replayToken=v.replay.token;
    pending=body;form.hidden=true;
-   form.insertAdjacentHTML('afterend',`<section id="check">${preview(v,entry)}</section>`);
+   form.insertAdjacentHTML('afterend',`<section id="check">${preview(v,entry,form.id==='entry'&&f.backfill)}</section>`);
    $('#check').scrollIntoView({block:'start'});
   });
  });
