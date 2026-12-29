@@ -18,7 +18,7 @@ input::placeholder{color:#93a5c1;font-size:14px}
 input[type=file]{font-size:13px}
 label{display:block;font-size:14px;color:var(--sub);margin:12px 0}
 small,.muted,.hint{font-size:13px;color:var(--sub);font-weight:400}
-header,.line,.bar,.inline,.mark,.tiles,.tabs,nav{display:flex;align-items:center;gap:10px}
+header,.line,.bar,.inline,.mark,.tabs,nav{display:flex;align-items:center;gap:10px}
 header,.line,.bar,nav{justify-content:space-between}
 header{margin-bottom:14px;min-height:52px}
 header .inline{flex:1}
@@ -44,14 +44,6 @@ hr{border:0;border-top:1px solid #30435b;margin:14px 0}
 .big{font-size:19px}
 .line .main{font-weight:700;font-size:16px}
 .mini{font-size:12px}
-.tiles{gap:4px;margin:18px 0 4px}
-.tiles>*{text-align:center;flex:1}.tiles>*+*{border-left:1px solid #31435b}
-.tiles b{display:block;font-size:22px}
-.tiles small{display:block}
-.choice{display:flex;width:100%;text-align:left;justify-content:start;gap:14px}
-.choice strong{display:block;font-size:17px;color:#f4f7ff;margin-bottom:4px}
-.choice .mark{width:43px;height:43px;background:#254366;color:#a9d3ff}
-.choice>span:nth-child(2){flex:1}
 .selected{border-color:#8ec6ff}
 .row{border:0;border-radius:0;display:flex;padding:13px 0;gap:11px;align-items:center;background:none;color:inherit;width:100%;justify-content:space-between;text-align:left;font-size:16px}
 .row+.row{border-top:1px solid var(--edge)}
@@ -84,7 +76,7 @@ nav .add svg{box-sizing:content-box;color:var(--bg);background:var(--blue);borde
 nav .add{color:var(--blue)}
 .fieldset{border:1px solid var(--edge);border-radius:14px;margin:14px 0;padding:12px}
 [aria-busy=true] button,[aria-busy=true] form{pointer-events:none}
-@media(max-width:360px){.card,.hero{padding:12px}.tiles b{font-size:19px}.line{gap:5px}.row{font-size:14px}.grid3 b,.grid b{font-size:14px}}
+@media(max-width:360px){.card,.hero{padding:12px}.line{gap:5px}.row{font-size:14px}.grid3 b,.grid b{font-size:14px}}
 .tabs{position:relative}
 .issues summary{min-height:0}
 #matches summary,summary:has(>.line){list-style:none;position:relative;padding-right:17px}
@@ -92,22 +84,17 @@ nav .add{color:var(--blue)}
 summary:has(>.line)::after{content:"";position:absolute;right:0;top:10px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;width:6px;height:6px;transform:rotate(45deg)}
 details[open]>summary:has(>.line)::after{transform:rotate(225deg)}
 #entry input,#entry select,form .primary{scroll-margin-bottom:100px}
-#entry .primary{margin-top:4px;min-height:48px}
+#entry .primary{margin-top:10px;min-height:48px}
 .excel{min-height:36px;font-size:14px;color:#8de2ca;background:#15342f;border-radius:10px;padding:7px 11px;gap:5px;white-space:nowrap}
 .excel svg{width:17px;height:17px}
 #download{background:var(--panel);border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:9px 12px;margin:0 0 12px;color:var(--sub);font-size:13px}
 #download a{color:var(--blue);padding:5px 0}
 #download button{min-height:32px;font-size:13px;padding:4px}
-.shortcuts .soft,.trades .soft{min-height:44px}
+.shortcuts .soft{min-height:44px}
 .shortcuts button:first-child{color:#0a203a;background:#98ccff}
 .compact{padding:0 4px;min-height:34px}
-.tabs.group-tabs,.tabs.entry-tabs{flex-wrap:wrap}
-.tabs.group-tabs button,.tabs.entry-tabs button{padding:8px;min-height:42px;white-space:normal}
-.group-tabs button{flex:1 0 27%;max-width:100%}
-.trades{margin-bottom:0}
-.trades button{padding:8px 3px}
-.trades button:first-child{background:#442632;color:#ffb2b5}
-.trades button:nth-child(2){background:#153932;color:#83e4cc}
+.tabs.entry-tabs{flex-wrap:wrap}
+.tabs.entry-tabs button{padding:8px;min-height:42px;white-space:normal}
 #entry .rows{margin-top:14px}
 #check{scroll-margin-top:12px}
 #content:has(#check) .entry-title{display:none}
@@ -129,3 +116,100 @@ details[open]>summary:has(>.line)::after{transform:rotate(225deg)}
 #check:has(#replay) .line+.line{margin-top:6px}
 #check:has(#replay) .primary{margin-top:4px}
 @media(max-width:360px){.tabs.entry-tabs button{font-size:13px;padding:8px 6px}.excel{padding-inline:7px}}
+
+/* Portfolio overview and account controls */
+:host{--bg:#09111f;--panel:#121f31;--edge:#233349;--sub:#a5b7cf;--up:#ff8791;--down:#55dfc5;--blue:#86c6ff;font-size:15px;-webkit-tap-highlight-color:transparent}
+article{padding:calc(3px + env(safe-area-inset-top)) clamp(14px,4vw,22px) calc(95px + env(safe-area-inset-bottom));max-width:650px}
+header.top{min-height:50px;margin:0;gap:8px}
+h1,h2{font-size:18px;letter-spacing:.02em}
+.brand,.top-tools,.dayline,.dayline label,.phase,.group-name,.accounts-filter,.account-row,.brand .mark{display:flex;align-items:center;gap:8px}
+.brand{flex:1}.brand h1,.group-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brand .mark{width:30px;height:30px;border-radius:9px;background:linear-gradient(140deg,#93f3e1 0%,#50b9ff 96%);color:#0d2946}
+.brand .mark svg{width:19px;height:19px}
+.top-tools{gap:4px;flex-shrink:0}.tool,.top-tools .excel{min-height:39px;padding:0 8px;background:transparent}
+.tool{color:#c2d2e7;min-width:42px}.tool svg{width:20px}
+.top-tools .excel{color:#75e3cc;font-size:14px}.top-tools .excel svg{width:17px;height:17px}
+.top-tools .tool{margin-right:-7px}
+#commands{padding:2px;display:flex;justify-content:space-around}
+.dayline{margin:0 0 7px;gap:10px}
+.dayline label,.accounts-filter,.matrix-title label{cursor:pointer;position:relative;min-height:38px;margin:0;color:#d0dff3;font-weight:500;font-size:14px}
+.dayline label{gap:6px}
+.dayline label svg{width:16px;height:16px;color:var(--sub)}
+.dayline label svg:last-of-type,.accounts-filter svg,.matrix-title svg{width:14px;height:14px}
+.dayline select,.accounts-filter select,.matrix-title select{cursor:pointer;position:absolute;inset:0;width:100%;height:100%;margin:0;min-height:0;opacity:0}
+label:has(select:focus-visible){outline:1px solid var(--blue);outline-offset:2px}
+.phase{color:#69d9be;font-size:12px;gap:5px}.phase i{width:6px;height:6px;border-radius:50%;background:currentColor}.phase.incomplete,.warnline{color:#ffcb7f}
+.dayline .tool{margin-left:auto;margin-right:-7px;color:var(--sub)}
+#cover{position:fixed;z-index:50;inset:0;background:#0d1727;display:grid;place-items:center;text-align:center}
+#cover svg{width:42px;height:42px;color:var(--sub)}
+.overview{background:linear-gradient(125deg,#1c3e68 0%,#142c49 68%,#162842 100%);border-color:#2c5073;padding:13px 16px 12px;margin:0;border-radius:18px}
+.overview .headnote{font-size:14px;font-weight:550;color:#ebf2fc}
+.overview .headnote small{font-size:12px;margin-left:2px;color:#adc2da}
+.chartlink,.spark-btn{background:none;border:0;padding:0;justify-content:flex-end}
+.chartlink{font-weight:500;font-size:12px;color:#b1dafc;min-height:24px;gap:1px}
+.chartlink svg,.acctbar svg{width:14px;height:14px}
+.daily-top.line{margin:0 0 4px;gap:4px;align-items:center}
+.overview .lead{margin:0;font-size:clamp(26px,8.3vw,37px);line-height:1.12;letter-spacing:-.035em}
+.spark-btn{width:37%;min-height:44px;flex-shrink:1}
+.spark{width:100%;height:49px}
+.line.worth{margin:6px 0 0;font-size:13px;color:#c5d6ea}
+.worth b{font-size:17px;letter-spacing:.005em;color:#f5faff}
+.overview .meter{height:6px;background:#5ed8c0;margin:9px 0}
+.overview .meter i{background:#78b8ff;border-right:2px solid #193658}
+.overview .split-cap div{display:grid;gap:1px}
+.overview .split-cap div+div{text-align:right}
+.split-cap small{font-size:12px}
+.split-cap small i{display:inline-block;width:6px;height:6px;border-radius:3px;margin-right:6px;vertical-align:2px;background:#78b8ff}
+.split-cap div:nth-child(2) i{background:#5ed8c0}
+.split-cap b{font-size:15px}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:13px 0 11px}
+.quick button{padding:0 3px;border:0;min-height:46px;gap:5px;background:#1b2e49;color:#a7d4ff}
+.quick svg{width:18px;height:18px}
+.quick .quick-buy,.trades button:first-child{color:#ff9eaa;background:#382332}
+.quick .quick-sell,.trades button:nth-child(2){color:#6ae6cf;background:#12332f}
+.quick .quick-events{color:#c8beff;background:#282743}
+.bar.acctbar,.bar.holding-count{margin:7px 1px 6px}
+.acctbar .ghost,.holding-count .ghost{padding:0;gap:3px;min-height:38px}
+.account-matrix{padding:0 13px;margin-bottom:12px;border-radius:16px}
+.matrix-row{display:grid;grid-template-columns:1fr 1.25fr 1.1fr 12px;align-items:center;text-align:right;gap:5px;width:100%;background:none;margin:0;border:0;border-radius:0;padding:7px 0;font-size:14px;color:inherit;font-weight:600;min-height:54px}
+.matrix-row>span:first-child{text-align:left}
+.matrix-row svg{width:14px;height:14px;color:#95aac2}
+.matrix-row .group-name{font-size:14px;gap:7px;white-space:normal}
+.matrix-row>span:nth-child(n+2){font-variant-numeric:tabular-nums}
+.account-dot{display:inline-block;width:8px;height:8px;background:var(--c);border-radius:3px;flex-shrink:0}
+.matrix-row small{display:block;font-size:11px;margin-left:15px}
+.matrix-title{padding:0;min-height:36px;color:var(--sub);font-size:12px;font-weight:500}
+.matrix-title label{display:flex;justify-content:flex-end;align-items:center;gap:1px;font-size:12px;color:var(--blue);margin-right:-2px;white-space:nowrap}
+.matrix-title label svg{color:var(--blue)}
+.matrix-row+.matrix-row{border-top:1px solid var(--edge)}
+.totals{padding:11px 14px}
+nav{background:#101c2d;border-top:1px solid #293952;max-width:650px}
+nav button{font-size:12px;gap:4px;min-height:51px}
+nav .add svg{background:linear-gradient(135deg,#81e3e3,#76b1ff);width:21px;height:21px}
+.stock-tools{display:grid;grid-template-columns:36% 1fr;gap:9px;margin:0 0 12px}
+.accounts-filter{background:#1a2c45;color:#d5e9ff;justify-content:space-between;padding:0 11px;border-radius:12px;min-height:46px}
+.find-stock{position:relative;margin:0}
+.find-stock svg{position:absolute;top:14px;left:12px;width:18px;height:18px}
+.find-stock input{padding-left:37px;margin:0}
+.card.account-info{padding:10px 14px;margin:8px 0}
+.account-info summary{font-size:14px;min-height:22px}
+.card.lot{padding:12px 14px;margin-bottom:11px;border-radius:16px}
+.lot .account-row{font-size:14px;font-weight:600;color:#dbe9ff}
+.lot summary{padding-top:7px;padding-bottom:7px}
+.lot summary:has(>.line)::after{top:23px}
+.security b{color:#f2f7ff;font-size:18px;font-weight:700}
+.security small,.stockpnl small{display:block;font-size:12px}
+.stockpnl{text-align:right;font-size:16px;flex-shrink:0}
+.lot .trades{margin:3px 0 1px;gap:8px}
+.lot .trades button{padding:5px 0;min-height:44px;border-radius:10px}
+.lot button[data-kind=adjust]{width:100%;margin:10px 0}
+#calc{display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding:11px 12px;background:#132237;border-radius:12px}
+#calc b{font-size:16px;color:#e2f2ff}
+.available{margin-top:6px}
+.available button{min-height:34px;padding:5px 10px}
+.chosen select{border-color:#518cc5;background:#162d49;font-weight:550}
+.entry-tabs[data-mode=buy] .active{color:#ffe5e9;background:#873749}
+.entry-tabs[data-mode=sell] .active{color:#dffbf6;background:#1a685f}
+#check .hero{border-radius:18px}
+#check .hero>div:first-child b{font-size:19px}
+@media(max-width:366px){.matrix-row{gap:4px;font-size:13px;grid-template-columns:.87fr 1.13fr 1.05fr 11px}.matrix-title,.matrix-title label{font-size:11px}.matrix-row .group-name{font-size:13px}.account-matrix{padding:0 10px}.quick{gap:5px}.quick button{font-size:13px}.overview{padding-inline:12px}.spark-btn{width:32%}.brand h1{font-size:17px}.accounts-filter{font-size:13px;padding:0 8px;gap:4px}.find-stock input::placeholder{font-size:12px}}

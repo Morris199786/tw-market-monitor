@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {entryFromForm} from './public/book.js';
+import {entryFromForm,home,holdings,preview} from './public/book.js';
 
 const day='2026-11-30';
 const d={book:{groups:[{positions:[{ticker:'00123A'}]},{positions:[]}]}};
@@ -38,4 +38,52 @@ test('backfill uses the selected day even when an ETF was sold out later',()=>{
  assert.equal(topUp.index,0);
  assert.throws(()=>entryFromForm({...fields,date:'2026-12-01'},current,form),/成交日期/);
  assert.throws(()=>entryFromForm(fields,{...current,revision:6},form),/當日庫存/);
+});
+
+function multiAccount(){
+ const groups=['甲','乙'].map((name,i)=>({name,cash:2000,positions:[
+  {name:'測試 ETF',ticker:'00980A',market:'twse',category:'基金',shares:100*(i+1),cost:12,mark:14,markDate:day}
+ ]}));
+ const summary={value:4200,assets:8200,cash:4000,unrealized:600,cumulative:590,
+  groups:[{value:1400,cumulative:200,unrealized:200},{value:2800,cumulative:390,unrealized:400}]};
+ const dates=[{day:'2026-11-27',assets:5200,cumulative:520,groups:[{cumulative:105},{cumulative:415}]},{day,...summary}];
+ return {day,closed:day,latest:day,today:day,dates,daily:70,summary,book:{asOf:day,groups,trend:[]}};
+}
+
+test('daily account results use changes in earnings, excluding cash flows',()=>{
+ const data=multiAccount(),view=home(data);
+ assert.match(view,/今日損益/);
+ assert.match(view,/data-group="0"[^]*?\+95</);
+ assert.match(view,/data-group="1"[^]*?-25</);
+ assert.match(home(data,'unrealized'),/data-group="1"[^]*?\+400</);
+ assert.match(home(data,'cumulative'),/data-group="1"[^]*?\+390</);
+ assert.match(home({...data,pending:1}),/今日損益.*暫估/);
+ assert.match(home({...data,closed:'2026-11-27'}),/今日損益.*暫估/);
+});
+
+test('earliest statement shows cumulative results and does not offer current trade shortcuts',()=>{
+ const data=multiAccount();
+ const view=home({...data,dates:data.dates.slice(1),daily:null,latest:'2026-12-01'});
+ assert.doesNotMatch(view,/value="daily"|data-act="quickbuy"|data-act="quicksell"/);
+ assert.match(view,/data-group="0"[^]*?\+200</);
+ assert.match(view,/data-group="1"[^]*?\+390</);
+ assert.match(view,/累計損益/);
+});
+
+test('the same ETF can be traded from its own account card and historical cards are read-only',()=>{
+ const data=multiAccount();
+ const list=holdings(data,-1,'00980A');
+ assert.match(list,/data-edit="0:0" data-kind="buy"[^>]*甲 00980A 買入/);
+ assert.match(list,/data-edit="1:0" data-kind="sell"[^>]*乙 00980A 賣出/);
+ assert.doesNotMatch(holdings(data,1,''),/data-edit="0:/);
+ assert.doesNotMatch(holdings({...data,latest:'2026-12-01'},-1,''),/data-edit=|data-correct=/);
+});
+
+test('confirmation names the selected account and both ends of a transfer',()=>{
+ const {book}=multiAccount();
+ const example={before:book,after:book,meta:{group:'乙',to:'甲',ticker:'00980A'}};
+ const buy={type:'buy',date:day,group:1,index:0,price:14,shares:1,tax:0,fee:0};
+ assert.match(preview(example,buy,false),/確認記入 乙/);
+ assert.match(preview(example,buy,true),/確認補登至 乙/);
+ assert.match(preview(example,{type:'transfer',group:1,to:0,date:day},false),/確認從 乙 轉入 甲/);
 });
