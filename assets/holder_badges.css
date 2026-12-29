@@ -1,4 +1,4 @@
-#holderAlertSummary, #heat .holder-double-badge {
+#heat .holder-double-badge {
   --double-fg: #6432ac;
   --double-bg: #f1eaff;
   --double-line: #d8c5f8;
@@ -6,42 +6,10 @@
   font: inherit;
 }
 
-html[data-theme="dark"] #holderAlertSummary,
 html[data-theme="dark"] #heat .holder-double-badge {
   --double-fg: #e3d4ff;
   --double-bg: #352954;
   --double-line: #645087;
-}
-
-#holderAlertSummary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  text-align: left;
-  padding: 10px 14px;
-  width: 100%;
-  margin-top: 12px;
-  background: var(--market-subtle, var(--soft));
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  font-size: 13px;
-  color: var(--ink);
-}
-
-#holderAlertSummary small {
-  display: inline-block;
-  margin-right: 4px;
-  font-size: 12px;
-  color: var(--muted);
-}
-#holderAlertSummary strong { margin-right: 12px; }
-#holderAlertSummary.has-signals strong { color: var(--double-fg); }
-#holderAlertSummary > span:last-child {
-  flex-shrink: 0;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--market-action, var(--double-fg));
 }
 
 #heat button.holder-double-badge {
@@ -63,12 +31,10 @@ html[data-theme="dark"] #heat .holder-double-badge {
 #heat .heat-stock .holder-double-badge { margin-left: 5px; }
 #heat .hm-stock + .holder-double-badge,
 #heat .turnover-stock-name + .holder-double-badge { margin-top: 4px; }
-#holderAlertSummary:is(:hover, :focus-visible),
 #heat .holder-double-badge:is(:hover, :focus-visible) {
   outline: 2px solid var(--double-fg);
   outline-offset: 1px;
 }
 @media (max-width: 540px) {
-  #holderAlertSummary small { display: block; margin-top: 2px; }
   #heat button.holder-double-badge { min-height: 30px; }
 }

@@ -9,7 +9,9 @@
   const homeLink = document.createElement('button');
   homeLink.type = 'button';
   homeLink.id = 'holderAlertSummary';
-  homeLink.innerHTML = '<span><strong>大戶雙重警示</strong><small></small></span><span>查看警示 →</span>';
+  homeLink.className = 'ts-row';
+  homeLink.innerHTML = '<span class="ts-icon ts-purple" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 2.5 20h19zM12 10v4M12 17v.01"/></svg></span>' +
+    '<span class="ts-name">大戶雙重警示<small></small></span><span class="ts-stats"><span><b>—</b><small>檔</small></span></span>';
   homeLink.addEventListener('click', () => alerts.show());
 
   let feed, currentWeek;
@@ -93,13 +95,14 @@
       }
       button.remove();
     });
-    const title = homeLink.querySelector('strong');
-    title.textContent = valid ? '大戶雙重警示 ' + doubles.size + ' 檔' : '大戶雙重警示';
+    const count = homeLink.querySelector('b');
+    count.textContent = valid ? doubles.size : '—';
+    count.classList.toggle('is-zero', !doubles.size);
     homeLink.classList.toggle('has-signals', doubles.size > 0);
     homeLink.querySelector('small').textContent = valid
       ? next.date.slice(4,6) + '/' + next.date.slice(6) + ' 集保 · 上市櫃'
       : '週資料待更新';
-    if (pulse && !homeLink.isConnected) pulse.appendChild(homeLink);
+    if (pulse && !homeLink.isConnected) (pulse.querySelector('.ts-signals') || pulse).appendChild(homeLink);
     decorate();
   }
 

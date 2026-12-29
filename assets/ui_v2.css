@@ -2290,3 +2290,42 @@ html[data-theme="dark"] .ai-bt-rank-card,html[data-theme="dark"] .ai-bt-history{
     display:none !important;
   }
 }
+
+/* 今日異動：一項一列，左邊名稱、右邊數字，整列可點 */
+#marketPulse .ts-panel+.ts-panel{margin-top:18px}
+#marketPulse .ts-head{display:flex;align-items:baseline;justify-content:space-between;margin:0 2px 8px}
+#marketPulse .ts-head h3{margin:0;font-size:17px}#marketPulse .ts-head span{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+#marketPulse .ts-list{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+#marketPulse .ts-row{display:flex;align-items:center;gap:10px;width:100%;min-height:68px;padding:10px 12px;border:0;border-radius:0;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+#marketPulse .ts-row+.ts-row{border-top:1px solid var(--line)}
+#marketPulse .ts-row:is(:hover,:active){background:var(--soft)}#marketPulse .ts-row:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
+#marketPulse .ts-icon{flex:0 0 34px;height:34px;border-radius:10px;display:grid;place-items:center}
+#marketPulse .ts-blue{color:#2f62cf;background:rgba(47,98,207,.1)}#marketPulse .ts-green{color:#14805a;background:rgba(20,128,90,.1)}#marketPulse .ts-purple{color:#6432ac;background:rgba(100,50,172,.1)}
+html[data-theme="dark"] #marketPulse .ts-blue{color:#9dbcf8;background:rgba(120,160,240,.16)}html[data-theme="dark"] #marketPulse .ts-green{color:#72dcae;background:rgba(114,220,174,.14)}html[data-theme="dark"] #marketPulse .ts-purple{color:#d3bdff;background:rgba(170,130,240,.18)}
+#marketPulse .ts-name{flex:1 1 auto;min-width:0;font-size:15px;font-weight:700;line-height:1.4;white-space:nowrap}
+#marketPulse .ts-row small{display:block;font-size:12px;font-weight:500;line-height:1.4;color:var(--muted);white-space:nowrap}
+#marketPulse .ts-stats{display:flex;gap:10px;text-align:center}#marketPulse .ts-stats>span{min-width:46px}
+#marketPulse .ts-stats b{display:block;font-size:21px;font-weight:800;line-height:1.25;font-variant-numeric:tabular-nums}
+#marketPulse .ts-stats b.is-zero{color:var(--muted);font-weight:500}
+@media(max-width:380px){#marketPulse .ts-row{gap:8px;padding:10px 8px}#marketPulse .ts-stats{gap:4px}#marketPulse .ts-icon{display:none}}
+@media(min-width:900px){#home #marketPulse{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch}#marketPulse .market-data-notice{grid-column:1/-1}#marketPulse .ts-panel{display:flex;flex-direction:column}#marketPulse .ts-panel+.ts-panel{margin-top:0}#marketPulse .ts-head{min-height:30px}#marketPulse .ts-list{flex:1}#marketPulse .ts-signals{display:grid}}
+/* 強勢族群：前五名合成一份排行，橫條長度依第一名比例 */
+#marketPulse .ts-sectors{display:block;width:100%;padding:4px 12px 0;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+#marketPulse .ts-sectors:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+#marketPulse .ts-sector{display:flex;align-items:center;gap:10px;min-height:44px}
+#marketPulse .ts-rank{flex:0 0 16px;font-size:14px;font-weight:700;color:var(--muted);text-align:center}
+#marketPulse .ts-sector-name{flex:1;min-width:0;font-size:15px;font-weight:650;line-height:1.35}
+#marketPulse .ts-sector-name i{display:block;height:4px;margin-top:4px;border-radius:2px;background:currentColor;opacity:.4}
+#marketPulse .ts-sector b{flex:0 0 66px;text-align:right;font-size:16px;font-variant-numeric:tabular-nums}
+#marketPulse .ts-sector:first-child b{font-size:18px}
+#marketPulse .ts-more{display:block;margin:4px -12px 0;padding:10px;border-top:1px solid var(--line);text-align:center;font-size:13px;font-weight:650;color:var(--market-action,#1d4ed8)}
+#marketPulse .ts-empty{display:block;padding:16px 0;color:var(--muted);font-size:13px}
+@media(min-width:900px){#marketPulse .ts-sector{min-height:42px}}
+/* 功能列表：小圖示加名稱，手機一次看到四個多 */
+@media(max-width:900px){
+html body #home.page #featureRail{gap:6px!important}
+html body #home.page #featureRail .feature-card{min-height:78px!important;min-width:74px!important;width:calc((100% - 24px)/4.4)!important;flex:0 0 calc((100% - 24px)/4.4)!important;padding:10px 0 9px!important;align-items:center!important;justify-content:center!important;gap:7px!important;text-align:center!important}
+html body #home.page #featureRail .feature-index{display:none!important}
+html body #home.page #featureRail .feature-card-top{justify-content:center!important;margin:0!important;width:auto!important}
+html body #home.page #featureRail .feature-card b{font-size:12px!important;white-space:nowrap!important}
+}

@@ -325,178 +325,39 @@ function ensureMarketPulse() {
     "market-pulse market-pulse-pro";
 
   pulse.innerHTML = `
-    <div class="pulse-head">
-      <div>
-        <span class="pulse-kicker">
-          MARKET PULSE
-        </span>
-
-        <h2>
-          今日市場快照
-        </h2>
-      </div>
-
-      <span class="pulse-live" role="status">讀取行情中</span>
-    </div>
     <div class="market-data-notice" data-pulse-error role="status" hidden>
       <span></span> <button class="market-retry" type="button">重試</button>
     </div>
 
-    <div class="market-overview-grid">
-
-      <button
-        class="market-leader-card"
-        data-pulse-target="heat"
-      >
-
-        <div class="market-card-label">
-          <span class="market-mini-icon">
-            ▲
-          </span>
-
-          最強族群
-        </div>
-
-        <div class="market-leader-main">
-
-          <strong data-pulse-leader-name>
-            載入中
-          </strong>
-
-          <b data-pulse-leader-pct>
-            —
-          </b>
-
-        </div>
-
-        <div class="market-leader-foot">
-
-          <span>
-            依族群漲跌幅排序
-          </span>
-
-          <span>
-            查看熱力圖 →
-          </span>
-
-        </div>
-
-      </button>
-
-      <button
-        class="market-strong-card market-clickable-card"
-        data-pulse-target="heat"
-      >
-
-        <div class="market-card-label">
-
-          <span class="market-mini-icon">
-            ◆
-          </span>
-
-          目前強勢族群
-
-        </div>
-
-        <div
-          class="strong-sector-list"
-          data-pulse-strong
-        >
-          <div class="strong-sector-empty">
-            載入中
-          </div>
-        </div>
-
-        <div class="market-card-link">
-          查看完整熱力圖 →
-        </div>
-
-      </button>
-
-
-
+    <div class="ts-panel">
+    <div class="ts-head"><h3>強勢族群</h3><span class="pulse-live" role="status">讀取行情中</span></div>
+    <button type="button" class="ts-list ts-sectors" data-pulse-target="heat" aria-label="強勢族群前五名，查看熱力圖">
+      <span data-pulse-strong><span class="ts-empty">載入中</span></span>
+      <span class="ts-more">看全部族群 →</span>
+    </button>
     </div>
 
-    <div class="daily-signal-panel">
-
-      <div class="daily-signal-head">
-
-        <div>
-          <span class="pulse-kicker">
-            TODAY'S SIGNALS
+    <div class="ts-panel">
+      <div class="ts-head"><h3>今日異動</h3><span data-pulse-day></span></div>
+      <div class="ts-list ts-signals">
+        <button type="button" class="ts-row" data-pulse-target="reports">
+          <span class="ts-icon ts-blue" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg></span>
+          <span class="ts-name">產業資料庫<small>今日新增篇數</small></span>
+          <span class="ts-stats">
+            <span><b data-pulse-broker>—</b><small>券商報告</small></span>
+            <span><b data-pulse-business>—</b><small>業務報告</small></span>
+            <span><b data-pulse-memo>—</b><small>memo</small></span>
           </span>
-
-          <h3>
-            今日異動
-          </h3>
-        </div>
-
-        <span class="daily-signal-note">
-          點擊直接前往分頁
-        </span>
-
+        </button>
+        <button type="button" class="ts-row" data-pulse-target="selfReports">
+          <span class="ts-icon ts-green" aria-hidden="true"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></svg></span>
+          <span class="ts-name">財報追蹤<small>今日公告家數</small></span>
+          <span class="ts-stats">
+            <span><b data-pulse-self-companies>—</b><small>自結</small></span>
+            <span><b data-pulse-quarter-companies>—</b><small>季報</small></span>
+          </span>
+        </button>
       </div>
-
-      <div class="daily-signal-grid">
-
-        <button
-          class="daily-signal-item"
-          data-pulse-target="volume"
-        >
-
-          <span class="daily-signal-icon signal-volume">
-            ⚡
-          </span>
-
-          <span>
-            <small>
-              突然放量
-            </small>
-
-            <strong data-pulse-volume>
-              —
-            </strong>
-          </span>
-
-          <i>→</i>
-
-        </button>
-
-        <button
-          class="daily-signal-item pulse-research-signal"
-          data-pulse-target="reports"
-        >
-          <span class="daily-signal-icon signal-report">▤</span>
-          <span class="pulse-signal-copy">
-            <small>產業資料庫</small>
-            <strong class="pulse-signal-stats">
-              <span>券商報告 <b data-pulse-broker>—</b> 篇</span>
-              <span>業務報告 <b data-pulse-business>—</b> 篇</span>
-              <span>memo <b data-pulse-memo>—</b> 篇</span>
-            </strong>
-          </span>
-          <i>→</i>
-        </button>
-
-
-
-        <button
-          class="daily-signal-item pulse-earnings-signal"
-          data-pulse-target="selfReports"
-        >
-          <span class="daily-signal-icon signal-self">◎</span>
-          <span class="pulse-signal-copy">
-            <small>財報追蹤</small>
-            <strong class="pulse-signal-stats">
-              <span>自結 <b data-pulse-self-companies>—</b> 家</span>
-              <span>季報 <b data-pulse-quarter-companies>—</b> 家</span>
-            </strong>
-          </span>
-          <i>→</i>
-        </button>
-
-      </div>
-
     </div>
   `;
 
@@ -548,7 +409,6 @@ async function buildMarketPulse(force = false) {
       ? [...missing].join("、") + "暫時無法更新" : "";
   };
   const heatPath = "./data/heatmap.json";
-  const volumePath = "./data/volume.json";
   const heatTask = J(heatPath, {force}).then(heatData => {
         if (revision !== pulseRevision) return;
         const available = Array.isArray(heatData?.sectors) && heatData.sectors.length > 0;
@@ -560,8 +420,6 @@ async function buildMarketPulse(force = false) {
           : (available ? "未提供資料時間" : "行情待更新");
         updateNotice();
         if (!available) {
-          pulse.querySelector("[data-pulse-leader-name]").textContent = "暫無行情";
-          pulse.querySelector("[data-pulse-leader-pct]").textContent = "—";
           pulse.querySelector("[data-pulse-strong]").textContent = "族群資料暫時無法取得";
           return;
         }
@@ -584,112 +442,19 @@ async function buildMarketPulse(force = false) {
                 )
             );
 
-        const leader =
-          sectors[0] ||
-          null;
-
-        const strong =
-          sectors.slice(
-            1,
-            5
-          );
-
-        const name =
-          pulse.querySelector(
-            "[data-pulse-leader-name]"
-          );
-
-        const value =
-          pulse.querySelector(
-            "[data-pulse-leader-pct]"
-          );
-
-        const list =
-          pulse.querySelector(
-            "[data-pulse-strong]"
-          );
-
-        if (name) {
-          name.textContent =
-            leader?.name ||
-            "—";
-        }
-
-        if (value) {
-          value.textContent =
-            leader
-              ? pct(
-                  leader.change_pct
-                )
-              : "—";
-
-          value.className =
-            leader
-              ? cl(
-                  leader.change_pct
-                )
-              : "";
-        }
-
-        if (list) {
-          list.innerHTML =
-            strong.length
-              ? strong
-                  .map(
-                    (x, i) => `
-                      <div class="strong-sector-row">
-
-                        <span class="strong-rank">
-                          ${
-                            String(
-                              i + 2
-                            ).padStart(
-                              2,
-                              "0"
-                            )
-                          }
-                        </span>
-
-                        <span class="strong-name">
-                          ${x.name}
-                        </span>
-
-                        <b
-                          class="${
-                            cl(
-                              x.change_pct
-                            )
-                          }"
-                        >
-                          ${
-                            pct(
-                              x.change_pct
-                            )
-                          }
-                        </b>
-
-                      </div>
-                    `
-                  )
-                  .join("")
-              : `
-                <div class="strong-sector-empty">
-                  尚無族群資料
-                </div>
-              `;
-        }
-
+        const list = pulse.querySelector("[data-pulse-strong]");
+        const top = sectors.slice(0, 5);
+        const max = Math.max(...top.map(x => Math.abs(Number(x.change_pct))), 0.01);
+        list.innerHTML = top.map((x, i) => `
+          <span class="ts-sector">
+            <span class="ts-rank">${i + 1}</span>
+            <span class="ts-sector-name">${x.name}<i class="${cl(x.change_pct)}" style="width:${Math.round(Math.abs(Number(x.change_pct)) / max * 100)}%"></i></span>
+            <b class="${cl(x.change_pct)}">${pct(x.change_pct)}</b>
+          </span>`).join("") || '<span class="ts-empty">尚無族群資料</span>';
   });
 
-  const volumeTask = J(volumePath, {force}).then(d => {
-    if (revision !== pulseRevision) return;
-    const valid = Array.isArray(d?.items) && !window.isJsonStale?.(volumePath);
-    pulse.querySelector("[data-pulse-volume]").textContent = valid ? d.items.length : "—";
-    if (!valid) missing.add("突然放量");
-    updateNotice();
-  });
   try {
-    await Promise.all([heatTask, volumeTask]);
+    await heatTask;
   } finally {
     if (revision === pulseRevision) retry.disabled = false;
   }

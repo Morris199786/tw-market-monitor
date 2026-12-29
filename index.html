@@ -7,7 +7,7 @@
 <title>台股市場監測</title>
 
 <link rel="stylesheet" href="./assets/styles.css?v=20260924-ui2">
-<link rel="stylesheet" href="./assets/ui_v2.css?v=20261227-holders-1">
+<link rel="stylesheet" href="./assets/ui_v2.css?v=20261229-signals-1">
 <link rel="stylesheet" href="./assets/reports_v2.css?v=20261027-broker-calendar-parity-v3">
 <link rel="stylesheet" href="./assets/us_daily_news.css?v=20261216-who">
 <link rel="stylesheet" href="./assets/tw_ratings.css?v=20260930-v1">
@@ -105,28 +105,6 @@ html[data-theme="dark"] #marketMonitor .mm-logic-content{background:#22272e!impo
 <style id="home-pulse-summary-layout-20261111">
   /* 首頁功能圖示只保留名稱，數據統一放在下方今日異動 */
   #featureRail .feature-card .feature-copy small { display:none!important; }
-  #marketPulse .market-overview-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  #marketPulse .daily-signal-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
-  #marketPulse .daily-signal-item.pulse-research-signal,
-  #marketPulse .daily-signal-item.pulse-earnings-signal { min-width:0; align-items:flex-start; text-align:left; }
-  #marketPulse .pulse-signal-copy { flex:1 1 auto; min-width:0; display:block; }
-  #marketPulse .pulse-signal-stats { display:grid; gap:3px; font-size:13px!important; font-weight:600!important; line-height:1.55!important; white-space:normal; }
-  #marketPulse .pulse-signal-stats span { display:block; overflow-wrap:anywhere; }
-  #marketPulse .pulse-signal-stats b { font:inherit; font-weight:800; }
-  #marketPulse .pulse-research-signal { grid-column:1 / -1; }
-  #marketPulse .pulse-earnings-signal { grid-column:1 / -1; }
-  #marketPulse .daily-signal-item.pulse-research-signal i,
-  #marketPulse .daily-signal-item.pulse-earnings-signal i { margin-left:auto; align-self:center; }
-  @media(min-width:680px){
-    #marketPulse .pulse-research-signal { grid-column:auto; }
-    #marketPulse .pulse-earnings-signal { grid-column:auto; }
-    #marketPulse .daily-signal-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
-  }
-  @media(max-width:600px){
-    #marketPulse .market-overview-grid { grid-template-columns:minmax(0,1fr); }
-    #marketPulse .daily-signal-item.pulse-research-signal,
-    #marketPulse .daily-signal-item.pulse-earnings-signal { min-height:100px; }
-  }
 </style>
 
 <style id="ios-search-no-zoom">
@@ -232,7 +210,7 @@ html[data-theme="dark"] #marketMonitor .mm-logic-content{background:#22272e!impo
 <link rel="stylesheet" href="./assets/earnings_view.css?v=20261225-self-1">
 <link rel="stylesheet" href="./assets/etf_view.css?v=20261225-views-3">
 <link rel="stylesheet" href="./assets/holder_alerts.css?v=20261228c">
-<link rel="stylesheet" href="./assets/holder_badges.css?v=20261228a">
+<link rel="stylesheet" href="./assets/holder_badges.css?v=20261229a">
 </head>
 <body>
 <header><div class="head">
@@ -337,7 +315,7 @@ html[data-theme="dark"] #marketMonitor .mm-logic-content{background:#22272e!impo
 
 <script src="./assets/app.js?v=20261227-holders-1"></script>
 <script src="./assets/margin_lending.js?v=20261221-flows-3"></script>
-<script src="./assets/ui_v2.js?v=20261225-self-1"></script>
+<script src="./assets/ui_v2.js?v=20261229-signals-1"></script>
 <script>
 /* Home cards: never leave a static loading placeholder on screen.
    Existing report-count code can still replace these labels with live counts. */
@@ -655,6 +633,8 @@ function bind(){
       return dateOnly(r)===day &&
         (category==='法說／訪談' || type==='法說會' || type==='call memo');
     }));
+    const dayLabel=pulse.querySelector('[data-pulse-day]');
+    if(dayLabel) dayLabel.textContent=day.slice(5).replace('-','/');
     const reportNotice=pulse.querySelector('[data-counts-error]');
     if(reportNotice) reportNotice.hidden=![reports,business,research,getItems(3)].includes(null)
       && [4,5].every(i=>Array.isArray(result[i].value?.reports));
@@ -665,7 +645,7 @@ function bind(){
       ['[data-pulse-memo]', memoCount]
     ]) {
       const el = pulse.querySelector(selector);
-      if (el) el.textContent=String(count);
+      if (el) {el.textContent=String(count);el.classList.toggle('is-zero',!Number(count));}
     }
     // 今日自結／季報家數，按財報追蹤原有公告日去重（而非每日報告筆數）。
     const selfData=getItems(3);
@@ -690,7 +670,7 @@ function bind(){
       ['[data-pulse-quarter-companies]',quarterCount]
     ]) {
       const el=pulse.querySelector(selector);
-      if(el) el.textContent=String(count);
+      if(el){el.textContent=String(count);el.classList.toggle('is-zero',!Number(count));}
     }
   }
   const homeSection=document.getElementById('home');
@@ -751,6 +731,6 @@ function bind(){
 <script defer src="./assets/flow_compact_ui.js?v=20261130-scheme-b-v3"></script>
 <script src="./assets/market_layout.js?v=20261226-nav-order-1"></script>
 <script src="./assets/holder_alerts.js?v=20261228d"></script>
-<script src="./assets/holder_badges.js?v=20261228a"></script>
+<script src="./assets/holder_badges.js?v=20261229a"></script>
 </body>
 </html>
