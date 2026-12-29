@@ -16,7 +16,7 @@ PYTHONPATH=../scripts /usr/bin/python3 -B -m unittest test_market.py
 1. AI group ledger 工作流程在 main 更新本目錄時部署同名專用服務及資料庫 ai-group-ledger，保留現有 Worker 變數。所有開關預設關閉。
 2. 在 Worker 的 Production 新增兩個 Secret，分別為 AI_GROUP_CHANNEL_SECRET 和 AI_GROUP_CHANNEL_ACCESS_TOKEN。兩者須來自同一個官方帳號。不可將憑證放在對話、原始碼或日誌。
 3. Webhook 網址使用該 Worker 的 HTTPS 網址加上 /webhook。LINE Developers 的 Verify 成功代表空事件簽章通過。啟用 Use webhook 及 Allow bot to join group chats，關閉 Auto-reply messages。在 Worker 將 ENABLE_REPLIES 與 ENABLE_PAIRING 兩個文字變數都設為 true。
-4. 邀入預定群組。請實際回報成交者在群組傳「申請綁定」。管理員確認群組及發話者後，將當次八碼設為 Worker Secret AI_GROUP_APPROVAL_CODE 並部署。十分鐘內由同一人在原群傳「確認綁定」。管理員亦可在專屬 D1 控制台使用 approve.sql 核准。只允許一個群組及操作人。
+4. 邀入預定群組。請實際回報成交者在群組傳「申請綁定」。管理員確認群組及發話者後，將當次八碼設為 Worker Secret AI_GROUP_APPROVAL_CODE 並部署。每組代碼從申請起算 2 小時有效，重複申請不會取消舊碼或延長舊碼期限。由同一人在原群於期限內單獨傳「確認綁定」，不用附上代碼。管理員亦可在專屬 D1 控制台使用 approve.sql 核准。只允許一個群組及操作人。
 5. 成功後將 ENABLE_PAIRING 設為 false，刪掉當次核准碼，保留另外兩個 Secret。傳「交易紀錄」查台北當天最近 20 組確認成交。移出群組後若收到離群事件，會解除綁定，歷史資料留在原綁定識別碼下。若要緊急停發，直接將 ENABLE_DAILY_REPORT 設為 false。
 6. 只有操作人的文字會建立待確認紀錄。確認限當天 15 分鐘內。相同事件重送或重按不會重複入帳，重新傳送相同文字會建立新草稿。回覆失敗時請先查交易紀錄。
 

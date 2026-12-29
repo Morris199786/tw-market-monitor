@@ -1,7 +1,7 @@
 -- Dedicated D1. Never point this binding at the personal portfolio database.
 CREATE TABLE IF NOT EXISTS pair_requests(
   code TEXT PRIMARY KEY, group_id TEXT NOT NULL, actor TEXT NOT NULL,
-  expires INTEGER NOT NULL, event_id TEXT NOT NULL UNIQUE
+  expires INTEGER NOT NULL, event_id TEXT NOT NULL UNIQUE, issued_at INTEGER
 );
 CREATE TABLE IF NOT EXISTS binding(
   singleton INTEGER PRIMARY KEY CHECK(singleton=1), group_id TEXT NOT NULL,

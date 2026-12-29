@@ -1,3 +1,4 @@
+import {approvalReadiness,pairingText} from './pairing.mjs';
 // Use only fixed LINE API URLs. The internal probe returns an allowlisted
 // status code, never credentials, LINE response text, endpoints or identities.
 export const enabled=value=>value===true||(typeof value==='string'&&value.trim().toLowerCase()==='true');
@@ -7,7 +8,7 @@ export function accessToken(env){
   // Pasting from a wrapped web page may include whitespace or the scheme.
   return value.trim().replace(/^Bearer\s+/i,'').replace(/[\s\u200B\uFEFF]/gu,'');
 }
-export const healthCodes=['READY','TOKEN_MISSING','TOKEN_REJECTED','HOOK_DISABLED','HOOK_MISMATCH',
+export const healthCodes=['READY','READY_FIRST','READY_MATCH','TOKEN_MISSING','TOKEN_REJECTED','HOOK_DISABLED','HOOK_MISMATCH',
   'LINE_UNAVAILABLE','REPLIES_OFF','PAIRING_OFF','BAD_TOKEN_FORMAT','INFO_FAILED','INFO_NETWORK',
   'INFO_INVALID','HOOK_INVALID','HOOK_NETWORK','REPLY_INVALID','REPLY_NETWORK','VALIDATED'];
 for(const stage of ['INFO','HOOK','REPLY'])for(const code of [400,401,403,404,405,408,409,413,422,429,500,502,503,504,520,522,524,530])
@@ -38,7 +39,7 @@ export async function checkLine(env,full=false){
       const r=await fetch('https://api.line.me/v2/bot/message/validate/reply',{
         method:'POST',redirect:'manual',signal:AbortSignal.timeout(6000),
         headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
-        body:JSON.stringify({messages:[{type:'text',text:'配對代碼 XXXXXXXX（10 分鐘有效）。待管理員核准，尚未開始記帳。'}]})
+        body:JSON.stringify({messages:[{type:'text',text:pairingText('XXXXXXXX')}]})
       });
       if(!r.ok)return status('REPLY',r);
     }catch{return 'REPLY_NETWORK'}
@@ -52,6 +53,6 @@ export async function checkLine(env,full=false){
     if(!hook)return full?'HOOK_INVALID':'LINE_UNAVAILABLE';
     if(hook.active!==true)return 'HOOK_DISABLED';
     if(!env.REPORT_ORIGIN||hook.endpoint!==env.REPORT_ORIGIN+'/webhook')return 'HOOK_MISMATCH';
-    return 'READY';
+    return full?approvalReadiness(env):'READY';
   }catch{return full?'HOOK_NETWORK':'LINE_UNAVAILABLE'}
 }

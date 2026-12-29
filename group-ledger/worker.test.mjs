@@ -150,7 +150,7 @@ test('positive lots lock buy, preserve net cash and cannot be posted as a sale',
 });
 test('anonymous health check reveals no private configuration and unsigned webhook is rejected',async()=>{
   const send=(path,opt)=>worker.fetch(new Request('https://worker.invalid/'+path,opt),{});
-  assert.deepEqual(await (await send('health')).json(),{service:'ai-group-ledger',status:'ok',version:6});
+  assert.deepEqual(await (await send('health')).json(),{service:'ai-group-ledger',status:'ok',version:7});
   assert.equal((await send('webhook',{method:'POST',body:'{"events":[]}'})).status,401);
   assert.equal((await send('webhook',{method:'POST',headers:{'x-line-signature':'bogus'}})).status,503);
   assert.equal((await send('tickets')).status,404);
@@ -161,13 +161,39 @@ test('mobile approval requires matching group, actor, administrator code and an 
   const req=await handleEvent(db,message('申請綁定'),now,true);
   const env={AI_GROUP_APPROVAL_CODE:req.text.match(/\b[A-F0-9]{8}\b/)[0]};
   const confirm=(room,actor,config=env,tm=now)=>handleEvent(db,{...message('確認綁定',room,actor),timestamp:tm},tm,true,config);
-  for(const args of [['test','owner',{}],['another','owner'],['test','another'],['test','owner',env,now+601000]]){
+  for(const args of [['test','owner',{}],['another','owner'],['test','another'],['test','owner',env,now+7_200_001]]){
     await confirm(...args);
     assert.equal(sql.prepare('SELECT count(*) AS n FROM binding').get().n,0);
   }
   assert.match((await confirm('test','owner')).text,/已綁定/);
   assert.equal(await handleEvent(db,message('績效','another')),undefined);
   assert.match((await handleEvent(db,message('績效','test','viewer'))).text,/尚無/);
+});
+
+test('repeat pairing requests keep independent, exclusive two-hour deadlines',async t=>{
+  const start=Date.now(),deadline=start+2*60*60*1000;
+  for(const atExpiry of [false,true]){
+    const {db,sql}=setup(t);
+    const send=(cmd,ms,code,actor='owner',enabled=true)=>handleEvent(db,
+      {...message(cmd,'test',actor),timestamp:ms},ms,enabled,{AI_GROUP_APPROVAL_CODE:code});
+    const request=async ms=>{
+      const {text}=await send('申請綁定',ms);
+      assert.match(text,/2\s*小時/);
+      return text.match(/\b[A-F0-9]{8}\b/)[0];
+    };
+    const first=await request(start);
+    const second=await request(start+90*60*1000);
+    assert.notEqual(first,second);
+    assert.equal(sql.prepare('SELECT expires FROM pair_requests WHERE code=?').get(first).expires,deadline);
+    assert.match((await send('確認綁定',deadline-2,first,'other')).text,/不符/);
+    if(atExpiry){
+      assert.match((await send('確認綁定',deadline,first)).text,/逾時/);
+      assert.match((await send('確認綁定',deadline+1,second)).text,/已綁定/);
+    }else{
+      assert.match((await send('確認綁定',deadline-1,first)).text,/已綁定/);
+    }
+    assert.match((await send('交易紀錄',deadline+2,undefined,'owner',false)).text,/尚無紀錄/);
+  }
 });
 
 test('Taipei midnight separates trade days and prevents cross-day confirmation',async t=>{

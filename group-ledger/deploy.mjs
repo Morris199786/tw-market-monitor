@@ -1,3 +1,4 @@
+import {upgradePairRequests} from './pairing.mjs';
 import {trigger} from './dispatch.mjs';
 // This deployment is intentionally separate from the personal worker.
 // Only the deployment identity is shared. LINE secrets live in Worker settings.
@@ -44,6 +45,7 @@ if(!current && tables.some(r=>!['binding','tickets','pair_requests','opening','r
 await query(read('schema.sql'));
 const verified=await query("SELECT count(*) AS n FROM sqlite_master WHERE type='table' AND name IN ('binding','tickets','pair_requests','opening','reports','dispatch_grants')");
 if(verified[0].n!==6) throw Error('D1 schema incomplete');
+await upgradePairRequests(query);
 console.log('GROUP_D1_OK');
 const {subdomain}=await cf('/workers/subdomain');
 if(!/^[a-z0-9-]+$/.test(subdomain))throw Error('No workers.dev subdomain');
@@ -54,7 +56,7 @@ form.set('metadata',JSON.stringify({
   keep_bindings:['plain_text','secret_text','json'],
   bindings:[{name:'DB',type:'d1',id:db.uuid},{name:'REPORT_ORIGIN',type:'plain_text',text:origin}]
 }));
-for(const path of ['worker.mjs','fills.mjs','delivery.mjs','dispatch.mjs','pairing-health.mjs'])form.set(path,new Blob([read(path)],{type:'application/javascript+module'}),path);
+for(const path of ['worker.mjs','fills.mjs','delivery.mjs','dispatch.mjs','pairing.mjs','pairing-health.mjs'])form.set(path,new Blob([read(path)],{type:'application/javascript+module'}),path);
 await cf(root,'PUT',form);
 const deployed=await cf(root+'/settings');
 const preserved=(current?.bindings||[]).filter(b=>['plain_text','secret_text','json'].includes(b.type));
@@ -70,9 +72,11 @@ for(let i=0;i<14;i++){
   try{
     const probe=await fetch(origin+'/health',{redirect:'error',signal:AbortSignal.timeout(8000)});
     const health=probe.ok&&await probe.json();
-    if(health.service===name&&health.version===6){
+    if(health.service===name&&health.version===7){
       const bad=await fetch(origin+'/webhook',{method:'POST',body:'{"events":[]}',redirect:'error',signal:AbortSignal.timeout(8000)});
       if(bad.status===401){
+        // Catch any v6 requests created while the Worker was switching over.
+        await upgradePairRequests(query);
         const setup=await trigger(query,origin,'probe');
         // Aggregate checks only. Never read out the request or any identities.
         const [state]=await query(`SELECT EXISTS(SELECT 1 FROM binding) AS linked,
