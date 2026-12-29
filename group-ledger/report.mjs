@@ -29,7 +29,10 @@ export function dataForImage(opening,tickets,market,history,asOf){
     if(row.day>benchmark&&row.day<asOf&&Array.isArray(row.session)&&row.session.length===7)
       past.set(row.day,[short(row.day),...row.session.slice(1)]);
   }
-  const observations=[...past.keys()].sort().slice(-priorSessions).map(day=>past.get(day));
+  const priorDays=[...past.keys()].sort().slice(-priorSessions);
+  // Keep the stored session format. Use the actual year on each sheet row,
+  // including when the rolling comparison crosses New Year's Day.
+  const historyDates=benchmark===asOf?[asOf]:[benchmark,...priorDays,asOf];
   const days=(Date.parse(asOf)-Date.parse(first))/86400000;
   const table={
     date:full(asOf),first:full(first),elapsed:(days/365).toFixed(2),
@@ -42,8 +45,11 @@ export function dataForImage(opening,tickets,market,history,asOf){
         p.closedCost?100*(p.realized+p.dividends)/p.closedCost:null],
       ['累計',p.totalCost,round(p.unrealized+p.realized),p.dividends,p.totalPnl,p.costReturnPct]
     ],
-    positions:p.positions.map(q=>[q.ticker,q.name,q.shares/1000,q.average,q.close,round(q.pnl),q.returnPct,q.weightPct]),
-    history:benchmark===asOf?[session]:[baseline,...observations,session]
+    priceRates:[p.unrealizedPct,p.realizedPct,p.totalCost?100*(p.unrealized+p.realized)/p.totalCost:null],
+    positions:p.positions.map(q=>[q.ticker,q.name,q.shares/1000,q.average,q.close,round(q.pnl),q.returnPct,q.weightPct,
+      market.quotes[q.ticker].exchange??null]),
+    historyDates,
+    history:benchmark===asOf?[session]:[baseline,...priorDays.map(day=>past.get(day)),session]
   };
   return {table,session};
 }
@@ -57,6 +63,31 @@ export function render(table){
   if(result.status!==0||!bytes||bytes.subarray(0,8).toString('hex')!=='89504e470d0a1a0a'||bytes.length>=1000000)
     throw Error('PNG rendering failed');
   return bytes;
+}
+
+// Market subprocesses need the network settings, never deployment credentials.
+export function marketEnv(){
+  const env={PATH:process.env.PATH,LANG:'C.UTF-8',PYTHONPATH:'../scripts'};
+  for(const key of ['HTTPS_PROXY','HTTP_PROXY','NO_PROXY','https_proxy','http_proxy','no_proxy','REQUESTS_CA_BUNDLE','SSL_CERT_FILE']){
+    if(process.env[key])env[key]=process.env[key];
+  }
+  return env;
+}
+
+// Older approved snapshots precede exchange labels. Look up just the public
+// session-wide TPEx list for shading, never replace the frozen closing prices.
+export function renderOpening(table){
+  if(table.positions.some(row=>!row[8])){
+    const result=spawnSync('/usr/bin/python3',['-B','-c',
+      'from market import _tpex;import sys,json;print(json.dumps(list(_tpex(sys.argv[1]))))',
+      table.date.replaceAll('/','-')],{timeout:48000,maxBuffer:250000,env:marketEnv()});
+    if(result.status===0){
+      const symbols=new Set(JSON.parse(result.stdout.toString('utf8')));
+      for(const row of table.positions)if(!row[8]&&symbols.has(row[0]))row[8]='TPEx';
+      console.log('GROUP_SHEET_EXCHANGES_OK');
+    }else console.log('GROUP_SHEET_EXCHANGES_UNAVAILABLE');
+  }
+  return render(table);
 }
 
 // The approved opening has a query-only image, before the daily job starts.

@@ -1,6 +1,6 @@
 import {upgradePairRequests} from './pairing.mjs';
 import {trigger} from './dispatch.mjs';
-import {refreshOpeningImage} from './report.mjs';
+import {refreshOpeningImage,renderOpening} from './report.mjs';
 // This deployment is intentionally separate from the personal worker.
 // Only the deployment identity is shared. LINE secrets live in Worker settings.
 import {readFileSync} from 'node:fs';
@@ -49,7 +49,7 @@ if(verified[0].n!==6) throw Error('D1 schema incomplete');
 await upgradePairRequests(query);
 console.log('GROUP_D1_OK');
 try{
-  console.log('GROUP_OPENING_IMAGE',await refreshOpeningImage(query));
+  console.log('GROUP_OPENING_IMAGE',await refreshOpeningImage(query,Date.now(),renderOpening));
 }catch{
   throw Error('Could not verify the opening image');
 }

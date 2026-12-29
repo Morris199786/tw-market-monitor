@@ -1,283 +1,244 @@
 #!/usr/bin/env python3
-"""Render one UTF-8 JSON portfolio snapshot on stdin to PNG on stdout.
+"""Draw a landscape daily ledger using the original worksheet coordinates.
 
-Requires Pillow and fonts-noto-cjk. Money is in TWD, quantities in lots and
-percentages in percentage points. Input rows from oldest to newest:
-  totals:    [label, invested, price_pnl, dividends, total_pnl, return_pct]
-  positions: [ticker, name, lots, cost, close, pnl, return_pct, weight_pct]
-  history:   [day, taiex, taiex_pct, group_index, group_pct, etf, etf_pct]
-The reporting job validates market dates and controls distribution.
-This renderer never reads credentials, requests prices, or sends a report.
+Input is the JSON table from report.mjs. Only the output raster is scaled.
+Prices, per-position results and unrounded portfolio totals are independent.
 """
 import io
 import json
 import sys
-from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+from decimal import Decimal, ROUND_HALF_UP
 from functools import lru_cache
 
 from PIL import Image, ImageDraw, ImageFont
 
-INK, MUTED, WHITE = '#142C42', '#53697E', '#FFFFFF'
-NAVY, PANEL, LINE = '#0B253B', '#F4F7F9', '#DDE7EC'
-MINT, TEAL, SKY, SUB = '#E2F6F0', '#006B65', '#6DECD1', '#BDD1DF'
-GAIN, LOSS = '#BA3341', '#00765E'
-DASH = '—'
+BLACK, WHITE, GRID = '#000000', '#FFFFFF', '#D4D4D4'
+RED, GREEN, GRAY, NAVY = '#C00000', '#548235', '#595959', '#002060'
+PURPLE, MINT, LIME, PINK, LOSS = '#7030A0', '#C6E0B4', '#A9D08E', '#FFC7CE', '#9C0006'
+LEFT = (8, 226, 354, 481, 598)
+RIGHT = (632, 757, 834, 918, 989, 1090, 1165, 1262)
+STOCK_Y = (147, 168, 190, 212, 234, 256, 278, 300, 322, 345, 366)
+SCALE = 2
 
 
-def number(value):
-    if value is None or isinstance(value, bool):
-        return None
-    try:
-        n = Decimal(str(value).strip().replace(',', '').replace('−', '-').rstrip('%'))
-    except (ValueError, InvalidOperation):
-        return None
-    return n if n.is_finite() and abs(n) < 10**18 else None
+def decimal(value):
+    n = Decimal(str(value))
+    if not n.is_finite():
+        raise ValueError('Invalid figure')
+    return n
 
 
-def fmt(value, places=0, signed=False, percent=False):
-    n = number(value)
-    if n is None:
-        return DASH
-    if places is None:
-        places = 0 if n == n.to_integral_value() else 2
-    n = n.quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP)
-    prefix = '−' if n < 0 else '+' if n > 0 and signed else ''
-    return prefix + f'{abs(n):,.{places}f}' + ('%' if percent else '')
+def fmt(value, digits=0, *, money=False, percent=False, grouping=True):
+    if value is None:
+        return '—'
+    n = decimal(value).quantize(Decimal(1).scaleb(-digits), rounding=ROUND_HALF_UP)
+    amount = f'{abs(n):,.{digits}f}' if grouping else f'{abs(n):.{digits}f}'
+    return ('-' if n < 0 else '') + ('$' if money else '') + amount + ('%' if percent else '')
 
 
-def pct(n, places=2):
-    return fmt(n, places, True, True)
+def pct(value, digits=2):
+    return fmt(value, digits, percent=True)
 
 
-def pnl(n):
-    return fmt(n, None, True)
+def dollars(value):
+    return fmt(value, money=True)
 
 
-def tint(n):
-    v = number(n) or 0
-    return GAIN if v > 0 else LOSS if v < 0 else MUTED
+def date_label(value):
+    return '/'.join(str(int(part)) for part in value.replace('-', '/').split('/'))
 
 
-def clean(s):
-    if s is None:
-        return DASH
-    return ' '.join(str(s)[:200].split()) or DASH
+def tint(value, positive=BLACK, negative=RED):
+    return negative if value is not None and value < 0 else positive
 
 
-def padded(row, size):
-    if not isinstance(row, list):
-        row = []
-    return (row + [None] * size)[:size]
-
-
-@lru_cache(maxsize=100)
-def font(size, bold):
-    style = 'Bold' if bold else 'Regular'
-    # Face 3 in the Debian/Ubuntu TTC packages is Traditional Chinese.
+@lru_cache(maxsize=64)
+def font(size, serif, bold):
+    family = 'Serif' if serif else 'Sans'
+    weight = 'Bold' if bold else 'Regular'
+    # Index 3 is the Traditional Chinese face in fonts-noto-cjk.
     return ImageFont.truetype(
-        f'/usr/share/fonts/opentype/noto/NotoSansCJK-{style}.ttc',
+        f'/usr/share/fonts/opentype/noto/Noto{family}CJK-{weight}.ttc',
         size, index=3, layout_engine=ImageFont.Layout.BASIC,
     )
 
 
-def render(data):
-    positions = [padded(row, 8) for row in data.get('positions') or []]
-    if len(positions) > 30:
-        raise ValueError('too many holdings')
-    # Even when rendering an older table, preserve its first (benchmark) row.
-    rows = data.get('history') or []
-    history = [padded(row, 7) for row in rows[:1] + rows[1:][-8:]]
-    latest = history[-1] if history else [None] * 7
-    totals = [padded(row, 6) for row in padded(data.get('totals'), 3)]
-    benchmark = clean(data.get('benchmark'))
-    etf = clean(data.get('etfTicker') or data.get('etfLabel') or '比較 ETF')
-    preview = data.get('preview') is True
-    count = len(positions)
-    subtotal_y = 1026 + max(1, count) * 72
-    hist_y = subtotal_y + 174
-    foot_y = hist_y + 118 + max(1, len(history)) * 51
-    width = 1240
-    im = Image.new('RGB', (width, foot_y + 148), WHITE)
-    draw = ImageDraw.Draw(im)
+class Sheet:
+    def __init__(self, extra):
+        self.image = Image.new('RGB', (1280*SCALE, (727+extra)*SCALE), WHITE)
+        self.draw = ImageDraw.Draw(self.image)
+        self.extra = extra
+        self.lines = set()
+        # Unformatted worksheet cells remain visible around the colored blocks.
+        for x in (*LEFT[1:], *RIGHT):
+            self.draw.line((x*SCALE, 0, x*SCALE, self.image.height), GRID, SCALE)
+        ys = {45, 69, 90, *STOCK_Y, 401, 428, 449, 477, 502, 522, 543, 565,
+              585, 607, 628, 649, 670, 691, 712}
+        if extra:
+            ys.update(range(388, 366+extra+1, 22))
+            ys.update(y+extra for y in (401, 428, 449, 477, 502, 712))
+        for y in ys:
+            self.draw.line((0, y*SCALE, self.image.width, y*SCALE), GRID, SCALE)
 
-    def box(x, y, w, h, fill, r=0):
-        if w > 0:
-            draw.rounded_rectangle((x, y, x+w-1, y+h-1), radius=r, fill=fill)
+    def cell(self, x, y, right, bottom, text='', size=15, *, bg=WHITE, fg=BLACK,
+             border=True, serif=False, bold=False, align='center'):
+        """Paint a merged cell. Borders are drawn last so neighbors never erase them."""
+        x, y, right, bottom = [round(v*SCALE) for v in (x, y, right, bottom)]
+        if bg:
+            self.draw.rectangle((x, y, right, bottom), fill=bg)
+        if border:
+            self.lines.add((x, y, right, y))
+            self.lines.add((x, bottom, right, bottom))
+            self.lines.add((x, y, x, bottom))
+            self.lines.add((right, y, right, bottom))
+        if not text:
+            return
+        parts = str(text).splitlines()
+        px = round(size*SCALE)
+        space = right-x-6*SCALE
+        while px >= 10:
+            face = font(px, serif, bold)
+            if max(face.getlength(s) for s in parts) <= space:
+                break
+            px -= 1
+        else:
+            raise ValueError('Cell text exceeds available width')
+        anchor, pos = {'left': ('ls', x+4*SCALE), 'right': ('rs', right-4*SCALE),
+                       'center': ('ms', (x+right)//2)}[align]
+        step = min(round(px*1.26), (bottom-y)//len(parts))
+        base = (y+bottom-(len(parts)-1)*step)//2 + round(px*.36)
+        for i, part in enumerate(parts):
+            self.draw.text((pos, base+i*step), part, fill=fg, font=face, anchor=anchor)
 
-    def text(x, y, value, size=30, color=INK, bold=False, align='l',
-             span=None, label=False):
-        s = clean(value)
-        # Keep figures intact. Truncate labels only, with the full ticker below.
-        face = font(size, bold)
-        if span is not None:
-            minimum = min(size, 23 if label else 9)
-            measured = face.getlength(s)
-            if measured > span:
-                size = max(minimum, int(size * span / measured))
-                face = font(size, bold)
-                while size > minimum and face.getlength(s) > span:
-                    size -= 1
-                    face = font(size, bold)
-                if face.getlength(s) > span:
-                    if not label:
-                        s = DASH
-                    else:
-                        clipped = ''
-                        for ch in s:
-                            if face.getlength(clipped + ch + '…') > span:
-                                break
-                            clipped += ch
-                        s = clipped + '…'
-        draw.text((x, y + round(size * .365)), s, fill=color, font=face,
-                  anchor=align+'s')
+    def finish(self):
+        for line in self.lines:
+            self.draw.line(line, BLACK, width=3)
+        return self.image
 
-    def right(x, y, s, size=30, color=INK, bold=False, span=None):
-        text(x, y, s, size, color, bold, 'r', span)
 
-    def section(y, title, info):
-        box(44, y-18, 8, 36, TEAL, 4)
-        text(72, y, title, 38, INK, True)
-        text(1190, y, info, 26, MUTED, False, 'r', 885, True)
+def summary(sheet, data):
+    cell = sheet.cell
+    a, b, c, d, e = LEFT
+    held, closed, total = data['totals']
+    price_rates = data['priceRates']
 
-    def heading(y, labels, xs):
-        box(44, y-29, 1152, 58, '#E9EFF3', 7)
-        for i, (label, x) in enumerate(zip(labels, xs)):
-            text(x, y, label, 26, MUTED, True, 'r' if i else 'l')
+    def band(x, y, right, bottom, text, color, size=16, **options):
+        cell(x, y, right, bottom, text, size, fg=WHITE, bg=color, serif=True, border=False, **options)
 
-    # Summary strip
-    box(0, 0, width, 374, NAVY)
-    box(48, 39, 55, 55, SKY, 15)
-    draw.line([(58, 79), (69, 67), (78, 72), (92, 55)], NAVY, 5, joint='curve')
-    draw.line([(81, 55), (92, 55), (92, 66)], NAVY, 4)
-    text(122, 65, 'AI 印鈔機', 39, WHITE, True)
-    text(332, 66, '收盤績效', 34, SUB)
-    if preview:
-        box(683, 40, 205, 51, '#1C4055', 25)
-        text(785, 65, '報表預覽', 25, SKY, True, 'm')
-    right(1190, 65, data.get('date'), 37, WHITE, True, 278)
-    box(48, 120, 1144, 2, '#315065')
-    for x, label in [(49, '印鈔機指數'), (478, '帳戶淨值'), (929, '每位股東損益')]:
-        text(x, 165, label, 29, SUB)
-    text(48, 229, fmt(latest[3], 2), 77, WHITE, True, span=222)
-    right(422, 236, pct(latest[4]), 35, SKY, True, 141)
-    text(475, 228, fmt(data.get('equity')), 63, WHITE, True, span=389)
-    text(925, 228, pnl(data.get('perPerson')), 59, SKY, True, span=265)
-    for x in (444, 889):
-        box(x, 147, 2, 115, '#315065')
-    box(0, 292, width, 82, '#12364B')
-    cap, avg = number(data.get('capital')), number(data.get('avgCapital'))
-    people = number(data.get('people'))
-    if people is None and cap and avg and avg > 0:
-        people = cap / avg
-    for x, label, value, span in [
-        (48, '原始本金', fmt(cap), 255),
-        (463, '人均投入', fmt(avg), 218),
-        (847, '股東人數', fmt(people)+' 人' if people else DASH, 201),
-    ]:
-        text(x, 333, label, 27, SUB)
-        text(x+142, 333, value, 32, WHITE, True, span=span)
+    cell(0, 0, b, 45, date_label(data['date']), 26, border=False, bold=True)
+    band(a, 45, b, 69, '原始資本額', RED)
+    cell(b, 45, c, 69, dollars(data['capital']), 16)
+    band(c, 45, d, 69, '股東平均投入', RED)
+    cell(d, 45, e, 69, dollars(data['avgCapital']), 16)
 
-    # Investment totals
-    summary = '新台幣元'
-    if data.get('first'):
-        summary += '   /   自 ' + clean(data['first']) + ' 起'
-    if number(data.get('elapsed')) is not None:
-        summary += '・' + fmt(data['elapsed'], 2) + ' 年'
-    section(428, '投資損益', summary)
-    xs = [60, 406, 624, 766, 1005, 1178]
-    heading(495, ['部位', '投資額', '價差', '配息', '損益', '損益率'], xs)
-    for j, (label, inv, diff, div, gain, rate) in enumerate(totals):
-        y = 558 + 63*j
-        if j == 2:
-            box(44, y-31, 1152, 63, '#EDF5F6', 7)
-        elif j == 1:
-            box(52, y-32, 1136, 2, LINE)
-        text(xs[0], y, label or ('目前持股', '已結算', '累計')[j],
-             30, INK, True, span=136, label=True)
-        right(xs[1], y, fmt(inv), 32, INK, j == 2, 194)
-        right(xs[2], y, pnl(diff), 31, tint(diff), j == 2, 200)
-        right(xs[3], y, fmt(div, None), 31, MUTED, j == 2, 120)
-        right(xs[4], y, pnl(gain), 31, tint(gain), True, 220)
-        right(xs[5], y, pct(rate), 31, tint(rate), True, 156)
-    alloc = number(data.get('allocation'))
-    for x, label, value, span in [
-        (49, '持股淨值', fmt(data.get('investedNet')), 304),
-        (378, '剩餘現金', fmt(data.get('cash')), 302),
-        (700, '資金使用率', fmt(alloc, 1, False, True), 256),
-        (980, '累計投入／本金', fmt(data.get('turnover'), 1, False, True), 210),
-    ]:
-        text(x, 763, label, 26, MUTED)
-        text(x, 806, value, 38, INK, True, span=span)
-    box(48, 848, 1144, 12, '#D5E1E7', 6)
-    if alloc:
-        box(48, 848, round(1144 * max(0, min(100, alloc)) / 100), 12, TEAL, 6)
+    band(a, 90, b, 147, '目前投資額', GREEN)
+    cell(b, 90, c, 147, dollars(held[1]), 16)
+    band(a, 147, b, 168, '目前投資淨值', GREEN)
+    cell(b, 147, c, 168, dollars(data['investedNet']), 16)
+    band(a, 255, b, 278, '已結算投資額', GRAY)
+    cell(b, 255, c, 278, dollars(closed[1]), 16)
+    band(a, 366, b, 401, '累計投資額', NAVY)
+    cell(b, 366, c, 401, dollars(total[1]), 16)
+    band(c, 366, d, 401, '累計資金使用率\n（相對原始資本額）', NAVY, 13)
+    cell(d, 366, e, 401, pct(data['turnover'], 1), 16)
 
-    # Holdings
-    wins = sum((number(row[5]) or 0) > 0 for row in positions)
-    losses = sum((number(row[5]) or 0) < 0 for row in positions)
-    section(927, '持股明細', f'{count} 檔   /   {wins} 檔獲利，{losses} 檔虧損')
-    xs = [61, 359, 518, 666, 855, 1036, 1182]
-    heading(992, ['股票', '張數', '成本價', '收盤價', '損益', '損益率', '占比'], xs)
+    def details(row, prices, labels, boundaries, color):
+        _, cost, diff, dividends, profit, rate = row
+        payout_rate = 100*decimal(dividends)/decimal(cost) if cost else None
+        for i, (label, amount, ratio) in enumerate(zip(labels, (diff, dividends, profit),
+                                                       (prices, payout_rate, rate))):
+            top, bottom = boundaries[i:i+2]
+            band(a, top, b, bottom, label, color, align='right')
+            if color == NAVY and i == 2:
+                raw = fmt(abs(amount), 2, grouping=False)
+                cell(b, top, c, bottom, f'({raw})' if amount < 0 else raw, 16, fg=tint(amount))
+                cell(c, top, d, bottom, pct(ratio), 16, bg=NAVY, fg=WHITE)
+            else:
+                cell(b, top, c, bottom, dollars(amount), 16, fg=tint(amount))
+                cell(c, top, d, bottom, pct(ratio), 16, fg=tint(ratio, GREEN))
+
+    details(held, price_rates[0], ('目前 價差', '目前 配息', '目前投資損益'), (168, 190, 212, 234), GREEN)
+    details(closed, price_rates[1], ('已結算 價差', '已結算 配息', 'B：已結算投資損益'), (278, 300, 323, 345), GRAY)
+    details(total, price_rates[2], ('累計 價差', '累計 配息', '累計投資損益 / 損益率'), (401, 428, 449, 477), NAVY)
+    band(a, 477, b, 502, f"投資期間（{date_label(data['first'])}-Now, Year）", NAVY, 14)
+    cell(b, 477, c, 502, fmt(data['elapsed'], 2), 16)
+    band(a, 522, b, 543, '現值資本額', RED)
+    cell(b, 522, c, 543, dollars(data['equity']), 16)
+    band(a, 543, b, 565, '剩餘現金', RED)
+    cell(b, 543, c, 565, dollars(data['cash']), 16)
+    band(c, 543, d, 565, '資金使用率', RED)
+    cell(d, 543, e, 565, pct(data['allocation'], 1), 16)
+
+    # An index of 100 represents the original capital. Its return is shown
+    # separately alongside the matching index in the session table.
+    index = data['history'][-1][3]
+    down = index < 100
+    band(a, 585, e, 607, 'AI印鈔機指數（基準 100%）　股東獲利（$）', NAVY, 16)
+    cell(a, 607, c, 712, fmt(index, 2), 46, bg=PINK if down else LIME,
+         fg=LOSS if down else BLACK, bold=True)
+    cell(c, 607, e, 712, dollars(data['perPerson']), 33, fg=tint(data['perPerson']))
+
+
+def holdings(sheet, data):
+    cell, extra = sheet.cell, sheet.extra
+    positions = data['positions']
+    cell(RIGHT[0], 69, RIGHT[-1], 90, '目前投資明細', 16, fg=WHITE, bg=GREEN,
+         border=False, serif=True)
+    headings = ('股名', '張數', '成本價', '收盤價', '目前損益', '損益率%\n(對應目前\n投資額)', '投資淨值占比%')
+    for j, label in enumerate(headings):
+        cell(RIGHT[j], 90, RIGHT[j+1], 147, label, 14, bg=GREEN, fg=WHITE, serif=True)
+    edges = [*STOCK_Y, *range(388, 366+extra+1, 22)]
+    for i, row in enumerate(positions):
+        code, name, lots, cost, close, pnl, rate, weight, exchange = row
+        short_name = '' if name == code else ' '.join((name or '').split())[:12]
+        close_digits = max(1, -decimal(close).normalize().as_tuple().exponent)
+        values = (code+short_name, fmt(lots, 3), fmt(cost, 2), fmt(close, close_digits),
+                  dollars(pnl), pct(rate), pct(weight, 1))
+        for j, value in enumerate(values):
+            otc = j == 3 and exchange == 'TPEx'
+            fg = WHITE if otc else tint(pnl, BLACK, LOSS) if j in (4, 5) else BLACK
+            cell(RIGHT[j], edges[i], RIGHT[j+1], edges[i+1], value, 14, fg=fg,
+                 bg=PURPLE if otc else WHITE, serif=j == 0)
     if not positions:
-        text(620, 1061, '目前無持股', 27, MUTED, align='m')
-    for i, (code, name, lots, cost, close, gain, rate, weight) in enumerate(positions):
-        y = 1061 + 72*i
-        if i % 2:
-            box(44, y-36, 1152, 72, PANEL)
-        text(61, y-15, name or '未提供名稱', 30, INK, True, span=176, label=True)
-        text(61, y+18, code, 24, MUTED, span=176, label=True)
-        right(359, y, fmt(lots, 3), 31, INK, False, 111)
-        right(518, y, fmt(cost, 2), 31, INK, False, 143)
-        right(666, y, fmt(close, 2), 31, INK, True, 133)
-        right(855, y, pnl(gain), 31, tint(gain), True, 174)
-        right(1036, y, pct(rate), 30, tint(rate), True, 166)
-        right(1182, y, fmt(weight, 1, False, True), 29, MUTED, False, 131)
-    box(44, subtotal_y, 1152, 66, MINT, 7)
-    y = subtotal_y + 33
-    gain, rate = totals[0][4:6]
-    text(61, y, '持股合計', 30, TEAL, True)
-    right(855, y, pnl(gain), 33, tint(gain), True, 266)
-    right(1036, y, pct(rate), 32, tint(rate), True, 166)
-    complete = all(number(r[7]) is not None for r in positions)
-    right(1182, y, ('100%' if count else '0%') if complete else DASH, 29, TEAL, True)
+        cell(RIGHT[0], edges[0], RIGHT[-1], edges[1], '目前無持股', serif=True)
+    top, bottom = 401+extra, 428+extra
+    cell(918, top, 989, bottom, 'Sum', 16, border=False, bg=None)
+    cell(989, top, 1090, bottom, dollars(data['totals'][0][4]), 16, bg=MINT)
+    cell(1165, top, 1262, bottom, '100.0%' if positions else '0.0%', 14, border=False, bg=None)
 
-    # Benchmark and most recent sessions
-    section(hist_y-38, '同期表現', f'以 {benchmark} 為基準   /   {etf} 含累計配息')
-    for x, w, label, bg, fg in [
-        (44, 134, '日期', '#E9EFF3', MUTED),
-        (178, 330, '台股加權指數', '#E8EEF8', '#1256A0'),
-        (508, 347, 'AI 印鈔機指數', MINT, TEAL),
-        (855, 341, etf, '#FCF1E2', '#81510D'),
-    ]:
-        box(x, hist_y, w, 72, bg)
-        text(x+w//2, hist_y+36, label, 29, fg, True, 'm', w-20, True)
-    if not history:
-        text(620, hist_y+101, '尚無比較資料', 27, MUTED, align='m')
-    for k, (day, taiex, chg, index, ret, price, er) in enumerate(history):
-        y = hist_y + 101 + 51*k
-        last = k == len(history)-1
-        if k % 2:
-            box(44, y-25, 1152, 51, PANEL)
-        box(508, y-25, 347, 51, '#EFF9F6' if not k % 2 else '#E8F6F2')
-        if last:
-            box(44, y-25, 1152, 57, NAVY, 6)
-        text(59, y, day, 27, WHITE if last else MUTED, True, span=108)
-        for x, value, clr, span in [
-            (365, fmt(taiex, 2), INK, 173),
-            (495, pct(chg, 1), MUTED, 119),
-            (660, fmt(index, 2), TEAL, 144),
-            (834, pct(ret), TEAL, 162),
-            (997, fmt(price, 2), INK, 132),
-            (1177, pct(er), MUTED, 166),
-        ]:
-            fg = (SKY if clr == TEAL else WHITE) if last else clr
-            right(x, y, value, 28, fg, last or clr == TEAL, span)
 
-    box(0, foot_y, width, 148, '#EFF4F6')
-    text(48, foot_y+33, '指數報酬按原始本金計算，累計損益率按累計投資額計算。', 26, INK, True)
-    text(48, foot_y+74, '持股淨值按收盤價估算，實際賣出金額以券商成交紀錄為準。', 25, MUTED)
-    text(48, foot_y+114, '若連續缺少收盤價，須暫緩發送，待行情補齊後再結算。', 25, MUTED)
-    return im
+def comparison(sheet, data):
+    cell, extra = sheet.cell, sheet.extra
+    # Include the original benchmark once and at most eight later closes.
+    pairs = list(zip(data['historyDates'], data['history'], strict=True))
+    pairs = pairs[:1] + pairs[1:][-8:]
+    top = 477+extra
+    cell(632, top-28, 757, top, '收盤價', 16, align='left', serif=True, border=False, bg=None)
+    for x, end, label in [(632, 757, 'Date'), (757, 918, '台股加權指數'),
+                          (918, 1090, 'AI印鈔機指數'), (1090, 1262, data['etfTicker']+'（含累計配息）')]:
+        cell(x, top, end, top+25, label, 14, bg=NAVY, fg=WHITE, serif=label != 'Date')
+    highs = {j: max(row[j] for _, row in pairs) for j in (1, 3, 5)}
+    step = 210/9
+    for i, (day, row) in enumerate(pairs):
+        start = top+25+i*step
+        cell(632, start, 757, start+step, date_label(day), 14)
+        for j in (1, 3, 5):
+            high = row[j] == highs[j]
+            values = (fmt(row[j], 2, grouping=False), pct(row[j+1], 1 if i == 0 or j == 1 else 2))
+            for k, value in enumerate(values, start=j):
+                cell(RIGHT[k], start, RIGHT[k+1], start+step, value, 14,
+                     fg=WHITE if high else BLACK, bg=GREEN if high else WHITE)
+
+
+def render(data):
+    count = len(data['positions'])
+    if count > 30:
+        raise ValueError('Too many holdings')
+    sheet = Sheet(max(0, count-10)*22)
+    summary(sheet, data)
+    holdings(sheet, data)
+    comparison(sheet, data)
+    return sheet.finish()
 
 
 def main():
@@ -286,14 +247,12 @@ def main():
         if len(raw) > 1_048_576:
             return 1
         data = json.loads(raw.decode('utf-8'), parse_float=Decimal)
-        if not isinstance(data, dict):
-            return 1
         buffer = io.BytesIO()
         render(data).save(buffer, format='PNG')
         sys.stdout.buffer.write(buffer.getvalue())
         return 0
     except Exception:
-        # Do not include request contents or exception details in a public log.
+        # Never include private inputs or exception details in public CI logs.
         return 1
 
 
