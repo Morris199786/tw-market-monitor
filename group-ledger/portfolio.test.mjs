@@ -28,6 +28,7 @@ test('replay at moving average, net proceeds once, estimate liquidation only on 
   assert.deepEqual([b.shares,b.cost,b.average,b.netValue,b.pnl],[100,1000,10,1089,89]);
   near(a.weightPct+b.weightPct,100);
   assert.deepEqual([r.cash,r.closedCost,r.realized,r.dividends],[5470,4250,200,20]);
+  assert.deepEqual([r.heldDividends,r.closedDividends,r.heldPnl,r.closedPnl],[0,20,794,220]);
   assert.deepEqual([r.heldCost,r.marketValue,r.estimatedFees,r.netValue,r.unrealized],[4750,5600,56,5544,794]);
   assert.deepEqual([r.assets,r.totalPnl,r.totalCost,r.perMember,r.perMemberCapital],[11014,1014,9000,253.5,2500]);
   near(r.realizedPct,200/4250*100);
@@ -39,6 +40,37 @@ test('replay at moving average, net proceeds once, estimate liquidation only on 
   near(r.turnoverPct,90);
   near(r.taiexReturnPct,-5);
   near(r.etfReturnPct,7.5);
+});
+
+test('classified payouts follow an open position through additions and partial sales, but not a new position',()=>{
+  const source={...first,positions:[{...first.positions[0],dividends:12.125}]};
+  const r=portfolio(source,tickets,market,fees);
+  const [a,b]=r.positions;
+  assert.deepEqual([a.dividends,a.pnl,b.dividends,b.pnl],[12.125,717.125,0,89]);
+  near(a.returnPct,717.125/3750*100);
+  assert.deepEqual([r.heldDividends,r.closedDividends,r.heldPnl,r.closedPnl],[12.125,7.875,806.125,207.875]);
+  assert.equal(r.totalPnl,r.heldPnl+r.closedPnl);
+  near(r.heldReturnPct,806.125/4750*100);
+  near(r.closedReturnPct,207.875/4250*100);
+  const close=[...tickets,event('sell',150,4000)];
+  const closed=portfolio(source,close,market,fees);
+  assert.deepEqual([closed.heldDividends,closed.closedDividends,closed.closedPnl],[0,20,470]);
+  const reopened=[...close,event('buy',30,900)];
+  const fresh=portfolio(source,reopened,market,fees);
+  assert.equal(fresh.positions.find(p=>p.ticker==='1234').dividends,0);
+  assert.deepEqual(fresh,portfolio(first,reopened,market,fees));
+  const unassigned=portfolio(first,tickets,market,fees);
+  for(const field of ['cash','heldCost','closedCost','realized','unrealized','netValue','assets','index','totalPnl'])
+    assert.equal(r[field],unassigned[field],field);
+});
+
+test('validate position payouts against the opening total before replay, even for holdings sold later',()=>{
+  for(const dividends of [-1,null,'11',0.0000005,21]){
+    const positions=[{...first.positions[0],dividends}];
+    assert.throws(()=>portfolio({...first,positions},[event('sell',100,3000)],market,fees),/配息/);
+  }
+  const positions=['1234','2345'].map(ticker=>({ticker,shares:100,cost:1000,dividends:10.000001}));
+  assert.throws(()=>portfolio({...first,positions},[],market,fees),/超過累計已領配息/);
 });
 
 test('rounding an average does not strand any basis on final liquidation',()=>{

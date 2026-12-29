@@ -40,9 +40,8 @@ export function dataForImage(opening,tickets,market,history,asOf){
     capital:p.capital,avgCapital:p.perMemberCapital,investedNet:p.netValue,
     cash:p.cash,allocation:p.exposurePct,turnover:p.turnoverPct,equity:p.assets,perPerson:round(p.perMember),
     totals:[
-      ['目前持股',p.heldCost,round(p.unrealized),0,round(p.unrealized),p.unrealizedPct],
-      ['已結算',p.closedCost,round(p.realized),p.dividends,round(p.realized+p.dividends),
-        p.closedCost?100*(p.realized+p.dividends)/p.closedCost:null],
+      ['目前持股',p.heldCost,round(p.unrealized),p.heldDividends,round(p.heldPnl),p.heldReturnPct],
+      ['已結算',p.closedCost,round(p.realized),p.closedDividends,round(p.closedPnl),p.closedReturnPct],
       ['累計',p.totalCost,round(p.unrealized+p.realized),p.dividends,p.totalPnl,p.costReturnPct]
     ],
     priceRates:[p.unrealizedPct,p.realizedPct,p.totalCost?100*(p.unrealized+p.realized)/p.totalCost:null],
@@ -54,8 +53,11 @@ export function dataForImage(opening,tickets,market,history,asOf){
   return {table,session};
 }
 
+// Keep deployment credentials out of both child processes. On Windows the
+// hosted interpreter is on PATH and uses UTF-8 regardless of the code page.
+export const python = process.platform==='win32' ? 'python' : '/usr/bin/python3';
 export function render(table){
-  const result=spawnSync('/usr/bin/python3',['-B','render.py'],{
+  const result=spawnSync(python,['-B','-X','utf8','render.py'],{
     input:JSON.stringify(table)+'\n',timeout:45000,maxBuffer:1500000,
     env:{PATH:process.env.PATH,LANG:'C.UTF-8'}
   });
@@ -78,7 +80,7 @@ export function marketEnv(){
 // session-wide TPEx list for shading, never replace the frozen closing prices.
 export function renderOpening(table){
   if(table.positions.some(row=>!row[8])){
-    const result=spawnSync('/usr/bin/python3',['-B','-c',
+    const result=spawnSync(python,['-B','-X','utf8','-c',
       'from market import _tpex;import sys,json;print(json.dumps(list(_tpex(sys.argv[1]))))',
       table.date.replaceAll('/','-')],{timeout:48000,maxBuffer:250000,env:marketEnv()});
     if(result.status===0){

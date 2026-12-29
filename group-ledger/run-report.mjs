@@ -2,7 +2,7 @@ import {appendFileSync} from 'node:fs';
 import {trigger} from './dispatch.mjs';
 import {setTimeout as wait} from 'node:timers/promises';
 import {spawnSync} from 'node:child_process';
-import {build,reportClock,marketEnv} from './report.mjs';
+import {build,reportClock,marketEnv,python} from './report.mjs';
 
 // Public Actions logs must never contain holdings, D1 results, group identifiers,
 // image links, credentials or errors containing raw market/ledger data.
@@ -34,7 +34,7 @@ async function run(){
     }
     // Always request the full market. No account inputs, tokens or portfolio
     // identifiers go to the price loader, chart renderer or external sites.
-    const r=spawnSync('/usr/bin/python3',['-B','-c','from market import load_market;import sys,json;print(json.dumps(load_market(sys.argv[1]),allow_nan=False))',day],
+    const r=spawnSync(python,['-B','-X','utf8','-c','from market import load_market;import sys,json;print(json.dumps(load_market(sys.argv[1]),allow_nan=False))',day],
       {timeout:90000,maxBuffer:5000000,env:marketEnv()});
     if(r.status!==0)return null;
     return JSON.parse(r.stdout.toString('utf8'));
