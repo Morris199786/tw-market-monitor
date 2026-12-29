@@ -150,7 +150,7 @@ test('positive lots lock buy, preserve net cash and cannot be posted as a sale',
 });
 test('anonymous health check reveals no private configuration and unsigned webhook is rejected',async()=>{
   const send=(path,opt)=>worker.fetch(new Request('https://worker.invalid/'+path,opt),{});
-  assert.deepEqual(await (await send('health')).json(),{service:'ai-group-ledger',status:'ok',version:7});
+  assert.deepEqual(await (await send('health')).json(),{service:'ai-group-ledger',status:'ok',version:8});
   assert.equal((await send('webhook',{method:'POST',body:'{"events":[]}'})).status,401);
   assert.equal((await send('webhook',{method:'POST',headers:{'x-line-signature':'bogus'}})).status,503);
   assert.equal((await send('tickets')).status,404);
@@ -268,4 +268,84 @@ test('a redirected or unreachable LINE reply is never followed or reported as a 
     assert.equal(await res.text(),'');
   }
   assert.equal(calls,2);
+});
+
+test('group query card is reusable by any member, cannot change trades or be used in another group',async t=>{
+  const {db,sql,bind}=setup(t);
+  const member=text=>message(text,'test','member');
+  const tap=(data,g='test')=>({...message('',g,'member'),type:'postback',postback:{data}});
+  assert.equal(await handleEvent(db,member('呼叫機器人')),undefined);
+  assert.equal(await handleEvent(db,tap('query/holdings')),undefined);
+  await bind();
+  const menu=await handleEvent(db,member('呼叫機器人'));
+  assert.equal(menu.type,'flex');
+  assert.ok(JSON.stringify(menu.contents).length<10000);
+  const buttons=menu.contents.body.contents.at(-1).contents.map(row=>row.action);
+  assert.deepEqual(buttons.map(a=>a.label),['持股','績效','交易紀錄']);
+  for(const s of ['選單','機器人','功能選單！',' 呼叫 機器人 ','@AI 印鈔機','＠ai印鈔機']){
+    assert.deepEqual(await handleEvent(db,member(s)),menu);
+  }
+  for(const s of ['機器人壞了嗎','今天的交易紀錄','00992A\n12.56*38，477960','選單\n1234\n2*2，4']){
+    assert.equal(await handleEvent(db,member(s)),undefined);
+  }
+  assert.equal(await handleEvent(db,message('選單','other')),undefined);
+  assert.equal(await handleEvent(db,message('選單','test',null)),undefined);
+  assert.equal(await handleEvent(db,{...member('選單'),source:{type:'user',userId:'member'}}),undefined);
+  const draft=await handleEvent(db,message());
+  const count=()=>sql.prepare('SELECT total_changes() AS n').get().n,before=count();
+  for(const b of buttons){
+    assert.equal(b.type,'postback');
+    assert.equal(b.displayText,undefined);
+    assert.equal(await handleEvent(db,tap(b.data,'other')),undefined);
+    const output=await handleEvent(db,tap(b.data));
+    assert.equal(output.type,'text');
+    assert.match(output.text,/尚無/);
+    assert.deepEqual(output,await handleEvent(db,member(b.label)));
+  }
+  assert.equal(await handleEvent(db,tap('query/buy')),undefined);
+  assert.equal(await handleEvent(db,tap('query/trades/other')),undefined);
+  assert.equal(await handleEvent(db,post(draft,0,'test','member')),undefined);
+  assert.equal(count(),before);
+  await handleEvent(db,post(draft));
+  assert.match((await handleEvent(db,tap(buttons[2].data))).text,/買入 1234/);
+  await handleEvent(db,{...message(),type:'leave'});
+  assert.equal(await handleEvent(db,tap(buttons[2].data)),undefined);
+});
+
+test('signed bot mention opens the menu with pairing off and only uses LINE replies',async t=>{
+  const {db,bind}=setup(t);
+  await bind();
+  const env={DB:db,ENABLE_REPLIES:'true',ENABLE_PAIRING:'false',AI_GROUP_CHANNEL_SECRET:'sample',AI_GROUP_CHANNEL_ACCESS_TOKEN:'example'};
+  const replies=[];
+  t.mock.method(globalThis,'fetch',async(url,init)=>{
+    assert.equal(url,'https://api.line.me/v2/bot/message/reply');
+    const {messages}=JSON.parse(init.body);
+    assert.equal(messages.length,1);
+    replies.push(messages[0]);
+    return new Response('{}');
+  });
+  const send=async e=>{
+    const body=JSON.stringify({destination:'bot',events:[e]});
+    const res=await worker.fetch(new Request('https://fixture.invalid/webhook',{method:'POST',body,headers:{
+      'x-line-signature':createHmac('sha256','sample').update(body).digest('base64')
+    }}),env);
+    assert.equal(res.status,200);
+  };
+  const mention=(target,tail=' ',name='@AI 印鈔機')=>{
+    const e=message(name+tail,'test','viewer');
+    e.message.mention={mentionees:[{type:'user',index:0,length:name.length,...target}]};
+    return e;
+  };
+  for(const e of [mention({userId:'friend'}),mention({type:'all'}),mention({isSelf:true},' 今天有交易嗎？'),
+      mention({userId:'bot',length:900}),mention({isSelf:true},'\n1234\n10*50，501')])await send(e);
+  assert.equal(replies.length,0);
+  await send(mention({isSelf:true}));
+  await send(mention({userId:'bot'},' 選單','@測試📈'));
+  assert.equal(replies.length,2);
+  assert.equal(replies[0].type,'flex');
+  assert.deepEqual(replies[1],replies[0]);
+  const data=replies[0].contents.body.contents.at(-1).contents[2].action.data;
+  await send({...message('','test','viewer'),type:'postback',postback:{data}});
+  assert.equal(replies.length,3);
+  assert.match(replies.at(-1).text,/已確認成交/);
 });

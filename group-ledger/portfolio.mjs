@@ -34,16 +34,12 @@ const text = value => typeof value === 'string' ? value.trim() : '';
 
 // Opening cost and closedCost are total basis amounts, realized excludes dividends.
 // Supply only confirmed tickets in execution order. Amount is the actual net cash
-// outlay/proceeds, inclusive of all charges. rate applies only to remaining holdings.
-// All returned *Pct values are percentage points (e.g. 5 means 5%). A zero
-// denominator returns null. asOf can bind the result to a scheduled trading day.
-export function portfolio(opening, tickets, market, {rate,etfRate,asOf=market?.date}={}) {
-  const start = date(opening?.date), end = date(market?.date);
-  requireValue(end === date(asOf) && end >= start, '行情日期與結算日不符');
+// outlay/proceeds, inclusive of all charges. Both group queries and the daily
+// marked portfolio use the same replay, including partial-sale rounding.
+function replay(opening,tickets,end) {
+  const start = date(opening?.date);
+  requireValue(date(end) >= start, '行情日期與結算日不符');
   requireValue(Array.isArray(opening.positions) && Array.isArray(tickets), '缺少期初或成交清單');
-  requireValue(Number.isFinite(rate) && rate >= 0 && rate < 1, '請指定賣出費用率');
-  const commonRate = money(rate, '賣出費用率');
-  if(etfRate!==undefined) requireValue(Number.isFinite(etfRate) && etfRate >= 0 && etfRate < 1,'ETF 賣出費用率錯誤');
   const capital = money(opening.capital,'本金',true), members = opening.members;
   requireValue(Number.isSafeInteger(members) && members > 0, '人數錯誤');
   const dividends = money(opening.dividends,'累計已領配息');
@@ -101,6 +97,25 @@ export function portfolio(opening, tickets, market, {rate,etfRate,asOf=market?.d
     }
   }
 
+  return {capital,members,dividends,cash,realized,closedCost,holdings};
+}
+
+export function confirmedHoldings(opening,tickets,day) {
+  const {cash,holdings}=replay(opening,tickets,day);
+  return {cash:asNumber(cash),positions:Array.from(holdings.values(),h=>({
+    ticker:h.ticker,name:text(h.name),shares:h.shares,average:asNumber(h.cost)/h.shares
+  }))};
+}
+
+// The fee rate applies only to remaining holdings. Returned *Pct values are
+// percentage points. A zero denominator returns null.
+export function portfolio(opening, tickets, market, {rate,etfRate,asOf=market?.date}={}) {
+  const end = date(market?.date);
+  requireValue(end === date(asOf), '行情日期與結算日不符');
+  requireValue(Number.isFinite(rate) && rate >= 0 && rate < 1, '請指定賣出費用率');
+  const commonRate = money(rate, '賣出費用率');
+  if(etfRate!==undefined) requireValue(Number.isFinite(etfRate) && etfRate >= 0 && etfRate < 1,'ETF 賣出費用率錯誤');
+  const {capital,members,dividends,cash,realized,closedCost,holdings}=replay(opening,tickets,end);
   let heldCost = 0n, marketValue = 0n, estimatedFees = 0n;
   const positions = [];
   for (const h of holdings.values()) {

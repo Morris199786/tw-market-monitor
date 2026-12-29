@@ -1,3 +1,5 @@
+import {menuCommand,menuReply} from './menu.mjs';
+import {holdingsReply} from './holdings.mjs';
 import {approvalCode,pairingMs,pairingText} from './pairing.mjs';
 import {accessToken,enabled} from './pairing-health.mjs';
 import {dispatch} from './dispatch.mjs';
@@ -36,7 +38,7 @@ function question(ticket,fill){
 
 // Only the human administrator can approve a request in the isolated database.
 // A group invitation, display name, or a button click cannot grant access.
-export async function handleEvent(db,e,now=Date.now(),allowPairing=false,env={}){
+export async function handleEvent(db,e,now=Date.now(),allowPairing=false,env={},destination){
   const {type,groupId:g,userId:u}=e.source||{};
   if(type!=='group'||!g||!e.webhookEventId)return;
   if(e.type==='leave'){
@@ -48,7 +50,7 @@ export async function handleEvent(db,e,now=Date.now(),allowPairing=false,env={})
   const raw=e.type==='message'&&e.message?.type==='text'?e.message.text.trim():'';
   const command=raw.replace(/[\s\u200B-\u200D\u2060\uFEFF]/gu,'');
   const pairing=command==='申請綁定'||command==='確認綁定';
-  const text=pairing?command:raw;
+  const text=pairing?command:(menuCommand(e,destination)??raw);
   if(!u){
     if(allowPairing&&pairing)return say('LINE 未提供發話者識別，無法綁定。請先確認 LINE 的資料使用同意設定，再由操作人重試。');
     return;
@@ -56,7 +58,7 @@ export async function handleEvent(db,e,now=Date.now(),allowPairing=false,env={})
   const selection=e.type==='postback'&&/^fill\/([a-f0-9-]{36})\/(buy|sell|cancel)$/.exec(e.postback?.data);
   const fill=text&&text.length<=2000&&parseFills(text);
   const invalidTrade=!fill&&/^(?:\d{4,6}|\d{5}[A-Z])\s*\n[\s\S]*[*＊×xX]/.test(text);
-  if(!fill&&!invalidTrade&&!selection&&!['交易紀錄','申請綁定','確認綁定','績效','持股'].includes(text))return;
+  if(!fill&&!invalidTrade&&!selection&&!['選單','交易紀錄','申請綁定','確認綁定','績效','持股'].includes(text))return;
   const binding=await db.prepare('SELECT * FROM binding WHERE singleton=1').first();
   if(!binding){
     if(!allowPairing)return;
@@ -83,7 +85,9 @@ export async function handleEvent(db,e,now=Date.now(),allowPairing=false,env={})
   if(binding.group_id!==g)return;
   if(pairing&&u===binding.actor)return say('這個群組已和你綁定。輸入「交易紀錄」可查詢當天成交。');
   const gen=binding.generation, day=dayAt(e.timestamp);
-  if(text==='績效'||text==='持股')return reportReply({...env,DB:db},g,now);
+  if(text==='選單')return menuReply();
+  if(text==='持股')return holdingsReply(db,g,gen,day);
+  if(text==='績效')return reportReply({...env,DB:db},g,now);
   if(text==='交易紀錄'){
     const {results}=await db.prepare("SELECT action,data FROM tickets WHERE generation=? AND day=? AND action IN ('buy','sell') ORDER BY confirmed DESC, id LIMIT 21").bind(gen,day).all();
     const lines=results.slice(0,20).map(row=>{
@@ -128,7 +132,7 @@ export default {
     const path=new URL(request.url).pathname;
     if(path==='/internal/dispatch')return dispatch(request,env);
     if(path.startsWith('/reports/'))return serveImage(env,request);
-    if(path==='/health'&&request.method==='GET')return Response.json({service:'ai-group-ledger',status:'ok',version:7},{headers:{'Cache-Control':'no-store'}});
+    if(path==='/health'&&request.method==='GET')return Response.json({service:'ai-group-ledger',status:'ok',version:8},{headers:{'Cache-Control':'no-store'}});
     if(path==='/webhook'&&request.method==='GET')return new Response('AI 印鈔機 · LINE Webhook 已部署。請在 LINE Developers 的 Messaging API 頁面按 Verify 驗證簽章。',{headers:{'content-type':'text/plain; charset=utf-8','Cache-Control':'no-store'}});
     if(path!=='/webhook'||request.method!=='POST')return new Response(null,{status:404});
     if(!request.headers.has('x-line-signature'))return new Response(null,{status:401});
@@ -150,7 +154,7 @@ export default {
     const token=accessToken(env);
     if(!token||!enabled(env.ENABLE_REPLIES))return new Response(null,{status:503});
     for(const e of events){
-      const message=await handleEvent(env.DB,e,Date.now(),enabled(env.ENABLE_PAIRING),env);
+      const message=await handleEvent(env.DB,e,Date.now(),enabled(env.ENABLE_PAIRING),env,json.destination);
       if(!message)continue;
       // Workers at this compatibility date only implement manual/follow.
       // Never follow a redirect carrying the channel credential.

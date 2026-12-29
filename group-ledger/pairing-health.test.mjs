@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {menuReply} from './menu.mjs';
 import {checkLine} from './pairing-health.mjs';
 
 const env={
@@ -79,7 +80,11 @@ test('authenticated probe checks the token and reply format without addressing a
   assert.equal(requests.length,3);
   assert.equal(requests[0].headers.get('Authorization'),'Bearer abc+123/xyZ==');
   assert.equal(requests[1].url,'https://api.line.me/v2/bot/message/validate/reply');
-  assert.deepEqual(Object.keys(await requests[1].json()),['messages']);
+  const validation=await requests[1].json();
+  assert.deepEqual(Object.keys(validation),['messages']);
+  assert.deepEqual(validation.messages[0],menuReply());
+  assert.equal(await checkLine({...config,ENABLE_PAIRING:'false'},true),'MENU_OK_PAIRING_OFF');
+  assert.deepEqual((await requests[4].json()).messages[0],menuReply());
   stage='info';assert.equal(await checkLine(env,true),'INFO_401');
   stage='reply';assert.equal(await checkLine(env,true),'REPLY_400');
   stage='hook';assert.equal(await checkLine(env,true),'HOOK_429');
