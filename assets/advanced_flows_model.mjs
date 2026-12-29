@@ -124,6 +124,19 @@ export function isNew(row, investor, group, threshold) {
   return !inGroup(row.prev, investor, group, threshold);
 }
 
+// Overview list: the same rule as the page's dual group at 1%. New entries come first.
+export function dualSummary(data, threshold = 1) {
+  if (data?.scope !== "twse_tpex") throw new Error("籌碼範圍錯誤");
+  const {rows, previousDate} = readSnapshot(data);
+  const lower = row => Math.min(row.trust.pct, row.foreign.pct);
+  const list = rows.filter(row => inGroup(row, "trust", "dual", threshold))
+    .map(row => ({row, fresh: Boolean(previousDate) && isNew(row, "trust", "dual", threshold)}))
+    .sort((a, b) => b.fresh - a.fresh || lower(b.row) - lower(a.row))
+    .map(({row, fresh}) => ({ticker: row.ticker, name: row.name,
+      trust: row.trust.pct, foreign: row.foreign.pct, fresh}));
+  return {schema: 1, date: data.as_of_date, previous_date: previousDate ?? null, threshold, items: list};
+}
+
 export function momentum({month, week, pace}) {
   if (month <= 0) return null;
   if (week < 0) return "近週轉賣";

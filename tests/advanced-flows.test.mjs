@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {buildUniverse, classify, isNew, momentum, readSnapshot, sectorChoices, selectScope} from '../assets/advanced_flows_model.mjs';
+import {buildUniverse, classify, dualSummary, isNew, momentum, readSnapshot, sectorChoices, selectScope} from '../assets/advanced_flows_model.mjs';
 
 test('picker reorders each close, keeps ties stable and places missing returns below losses', () => {
   const sectorNames = Object.freeze(['缺值', '平盤', '跌', '漲一', '漲二', '無報價']);
@@ -145,4 +145,15 @@ test('new entries need a prior session and a real entry into the group', () => {
   assert.equal(isNew(row(0.8, 0, [1.3, 0]), 'trust', 'watch', 1), false);
   assert.equal(isNew(row(0.2, 0, [-0.1, 0]), 'trust', 'watch', 1), true);
   assert.equal(isNew(row(1.1, 0, [0.9, 0]), 'trust', 'all', 1), true);
+});
+
+test('overview dual list uses the page rule, puts new entries first and rejects the wrong scope', () => {
+  const row = (ticker, trust, foreign, prev) => ({ticker, name: ticker, sectors: [], market: 'twse', issued: 10000,
+    trust: [trust, 0], foreign: [foreign, 0], prev});
+  const data = {schema: 1, scope: 'twse_tpex', as_of_date: dates[19], previous_date: dates[18], dates,
+    sectorNames: ['x'], excluded: [], rows: [row('1', 500, 400, [500, 400]), row('2', 110, 120, [90, 120]), row('3', 100, 900, [0, 0])]};
+  const {items, date} = dualSummary(data);
+  assert.equal(date, dates[19]);
+  assert.deepEqual(items.map(x => [x.ticker, x.fresh]), [['2', true], ['1', false]]);
+  assert.throws(() => dualSummary({...data, scope: undefined}));
 });

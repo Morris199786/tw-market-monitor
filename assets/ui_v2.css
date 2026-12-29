@@ -2309,8 +2309,7 @@ html[data-theme="dark"] #marketPulse .ts-blue{color:#9dbcf8;background:rgba(120,
 #marketPulse .ts-stats b.is-zero{color:var(--muted);font-weight:500}
 @media(max-width:380px){#marketPulse .ts-row{gap:8px;padding:10px 8px}#marketPulse .ts-stats{gap:4px}#marketPulse .ts-icon{display:none}}
 @media(min-width:900px){#home #marketPulse{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch}#marketPulse .market-data-notice{grid-column:1/-1}#marketPulse .ts-panel{display:flex;flex-direction:column}#marketPulse .ts-panel+.ts-panel{margin-top:0}#marketPulse .ts-head{min-height:30px}#marketPulse .ts-list{flex:1}#marketPulse .ts-signals{display:grid}}
-@media(min-width:900px) and (max-width:1149px){#marketPulse .ts-panel:has(.ts-signals){grid-column:1/-1}}
-@media(min-width:1150px){#home #marketPulse{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
 /* 強勢族群：前五名合成一份排行，橫條長度依第一名比例 */
 #marketPulse .ts-sectors{display:block;width:100%;padding:4px 12px 0;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 #marketPulse .ts-sectors:focus-visible{outline:2px solid currentColor;outline-offset:2px}
@@ -2347,3 +2346,14 @@ html body #home.page #featureRail .feature-card b{font-size:12px!important;white
 #marketPulse .ts-up{color:#b3283a}#marketPulse .ts-down{color:#11794f}html[data-theme="dark"] #marketPulse .ts-up{color:#ff9aa5}html[data-theme="dark"] #marketPulse .ts-down{color:#72dcae}
 #marketPulse .ts-market .ts-more{margin-top:auto}
 @media(min-width:900px){#marketPulse .ts-sectors{display:flex;flex-direction:column}#marketPulse .ts-sectors>[data-pulse-strong]{flex:1;display:flex;flex-direction:column;justify-content:space-evenly}}
+/* 雙法人同步 */
+#marketPulse .ts-dual{display:flex;flex-direction:column}
+#marketPulse .ts-dual-note{padding:11px 12px 9px;font-size:13px;line-height:1.5;color:var(--muted)}
+#marketPulse .ts-dual em{font-style:normal;font-weight:750;color:#c81e1e}html[data-theme="dark"] #marketPulse .ts-dual em{color:#ff8a84}
+#marketPulse .ts-dual-row{display:grid;grid-template-columns:minmax(0,1fr) 62px 62px;align-items:center;gap:6px;width:100%;min-height:44px;padding:6px 12px;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;color:var(--ink);font:inherit;font-size:15px;text-align:left}
+#marketPulse button.ts-dual-row{cursor:pointer}#marketPulse button.ts-dual-row:is(:hover,:active){background:var(--soft)}#marketPulse button.ts-dual-row:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
+#marketPulse .ts-dual-row>span:not(:first-child){text-align:right;font-weight:700;font-variant-numeric:tabular-nums;color:#b3283a}html[data-theme="dark"] #marketPulse .ts-dual-row>span:not(:first-child){color:#ff9aa5}
+#marketPulse .ts-dual-row b{font-weight:700}#marketPulse .ts-dual-row small{font-size:12px;color:var(--muted)}
+#marketPulse .ts-new{margin-left:4px;font-size:10px;font-weight:800!important;vertical-align:3px}
+#marketPulse .ts-dual-head.ts-dual-head{min-height:30px;padding-block:3px}#home #marketPulse .ts-dual-head>span:nth-child(n){font-size:12px;font-weight:600;color:var(--muted)}
+#marketPulse button.ts-more{width:100%;margin:auto 0 0;border:0;border-top:1px solid var(--line);background:transparent;font-family:inherit;cursor:pointer}

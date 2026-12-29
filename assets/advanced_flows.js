@@ -1,4 +1,4 @@
-import {readSnapshot, inGroup, isNew, sectorChoices, momentum, selectScope} from "./advanced_flows_model.mjs?v=20261229-new-1";
+import {readSnapshot, inGroup, isNew, sectorChoices, momentum, selectScope} from "./advanced_flows_model.mjs?v=20261229-dual-1";
 
 const page = document.getElementById("flows");
 const modes = document.getElementById("flowMode");
@@ -586,6 +586,26 @@ async function refresh(force = false) {
 }
 
 window.refreshAdvancedFlows = refresh;
+// From the overview: the full-market dual list at the same 1% threshold.
+window.openDualFlows = async () => {
+  if (scope.type !== "all") {
+    scope.type = "all";
+    snapshot = universe = selected = null;
+    delete panel.dataset.date;
+  }
+  scope.threshold = 1;
+  Object.assign(filters, defaults, {group: "dual"});
+  page.classList.add("advanced-mode");
+  panel.hidden = false;
+  for (const item of modes.children) item.setAttribute("aria-pressed", String(item.dataset.mode === "advanced"));
+  if (universe) renderPanel();
+  window.page("flows");
+  const show = () => find(".af-detail")?.scrollIntoView({block:"start"});
+  const loading = refresh();
+  show();
+  await loading;
+  if (page.classList.contains("active") && filters.group === "dual") show();
+};
 modes.hidden = false;
 modes.addEventListener("click", event => {
   const button = event.target.closest("button");

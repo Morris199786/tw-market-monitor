@@ -345,6 +345,11 @@ function ensureMarketPulse() {
     </div>
 
     <div class="ts-panel">
+      <div class="ts-head"><h3>雙法人同步</h3><span data-pulse-dual-day></span></div>
+      <div class="ts-list ts-dual" data-pulse-dual><span class="ts-empty">載入中</span></div>
+    </div>
+
+    <div class="ts-panel">
       <div class="ts-head"><h3>今日異動</h3><span data-pulse-day></span></div>
       <div class="ts-list ts-signals">
         <button type="button" class="ts-row" data-pulse-target="reports">
@@ -438,6 +443,36 @@ function renderPulseMarket(pulse, d) {
   return true;
 }
 
+// 投信、外資近 20 日買超都超過股本 1%。發布時已算好小檔；沒有小檔才讀完整籌碼。
+async function loadPulseDual(force) {
+  const small = force ? null : await window.siteExtra?.("dual_flows.json");
+  if (small?.schema === 1 && Array.isArray(small.items)) return small;
+  const path = "./data/market_flows.json";
+  const [data, model] = await Promise.all([J(path, {force}), import("./advanced_flows_model.mjs?v=20261229-dual-1")]);
+  return model.dualSummary(data);
+}
+
+function renderPulseDual(pulse, d) {
+  const box = pulse.querySelector("[data-pulse-dual]");
+  const esc = selfReportEscape;
+  const short = day => String(day).slice(5).replace("-", "/");
+  const shown = d.items.slice(0, 8);
+  const fresh = d.items.filter(x => x.fresh).length;
+  pulse.querySelector("[data-pulse-dual-day]").textContent = short(d.date) + " 收盤";
+  box.innerHTML = `
+    <div class="ts-dual-note">近 20 日買超都超過股本 ${d.threshold}%，共 ${d.items.length} 檔${fresh ? `，<em>新入選 ${fresh} 檔</em>` : ""}</div>
+    ${shown.length ? `<div class="ts-dual-row ts-dual-head" aria-hidden="true"><span>股票</span><span>投信</span><span>外資</span></div>` : ""}
+    ${shown.map(x => `<button type="button" class="ts-dual-row" data-dual-stock="${esc(x.ticker)}">
+      <span><b>${esc(x.name)}</b> <small>${esc(x.ticker)}</small>${x.fresh ? '<em class="ts-new">NEW</em>' : ""}</span>
+      <span>${x.trust.toFixed(2)}%</span><span>${x.foreign.toFixed(2)}%</span></button>`).join("")}
+    <button type="button" class="ts-more" data-dual-all>${d.items.length > shown.length ? `看全部 ${d.items.length} 檔` : "看進階籌碼"} →</button>`;
+  const list = d.items.map(x => ({ticker: x.ticker, sector: ""}));
+  box.querySelectorAll("[data-dual-stock]").forEach(b => {
+    b.onclick = () => window.StockNavChart?.openChips(b.dataset.dualStock, list);
+  });
+  box.querySelector("[data-dual-all]").onclick = () => window.openDualFlows ? window.openDualFlows() : page("flows");
+}
+
 let pulseRevision = 0;
 async function buildMarketPulse(force = false) {
   const pulse =
@@ -511,8 +546,16 @@ async function buildMarketPulse(force = false) {
     if (!ok || window.isJsonStale?.(marketPath)) missing.add("大盤燈號");
     updateNotice();
   });
+  const dualTask = loadPulseDual(force).then(d => {
+    if (revision === pulseRevision) renderPulseDual(pulse, d);
+  }).catch(() => {
+    if (revision !== pulseRevision) return;
+    missing.add("雙法人同步");
+    if (!pulse.querySelector("[data-dual-all]")) pulse.querySelector("[data-pulse-dual]").innerHTML = '<span class="ts-empty">名單暫時無法取得</span>';
+    updateNotice();
+  });
   try {
-    await Promise.all([heatTask, marketTask]);
+    await Promise.all([heatTask, marketTask, dualTask]);
   } finally {
     if (revision === pulseRevision) retry.disabled = false;
   }

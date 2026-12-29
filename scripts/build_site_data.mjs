@@ -3,11 +3,13 @@
 //   manifest.json        各資料檔的內容雜湊；內容沒變，瀏覽器就不重新下載
 //   home.json            總覽「今日篇數／家數」需要的欄位，僅保留近期資料
 //   reports_recent.json  產業資料庫最新幾天的完整報告，供首屏先顯示
+//   dual_flows.json      總覽「雙法人同步」名單，由全台股籌碼算出
 import {createHash} from 'node:crypto';
 import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {dirname, resolve} from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import vm from 'node:vm';
+import {dualSummary} from '../assets/advanced_flows_model.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const RECENT_DAYS = 14;
@@ -97,6 +99,11 @@ export function recentReports(sources, dates) {
   };
 }
 
+function dualFlows(body) {
+  try { return body && dualSummary(JSON.parse(body)); }
+  catch (error) { console.warn('雙法人名單略過：' + error.message); return null; }
+}
+
 export function build(root = ROOT, now = new Date()) {
   const data = resolve(root, 'data'), out = resolve(data, 'site');
   const read = name => {
@@ -115,7 +122,8 @@ export function build(root = ROOT, now = new Date()) {
   }
   mkdirSync(out, {recursive: true});
   const today = new Intl.DateTimeFormat('sv-SE', {timeZone: 'Asia/Taipei'}).format(now);
-  const outputs = {'home.json': homeIndex(sources, today), 'reports_recent.json': recentReports(sources, reportDates(root))};
+  const outputs = {'home.json': homeIndex(sources, today), 'reports_recent.json': recentReports(sources, reportDates(root)),
+    'dual_flows.json': dualFlows(read('market_flows.json'))};
   for (const [name, value] of Object.entries(outputs)) {
     if (!value) continue;
     const body = JSON.stringify(value);
