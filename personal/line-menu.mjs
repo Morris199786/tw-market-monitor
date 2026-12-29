@@ -69,11 +69,12 @@ export async function publishMenu(req,env){
    stage=step;http=0;
    const headers={Authorization:'Bearer '+env.LINE_CHANNEL_ACCESS_TOKEN};
    if(body)headers['Content-Type']=data?'image/png':'application/json';
+   // The pinned workerd only supports manual/follow. Never forward the token on redirects.
    const response=await fetch('https://'+(data?'api-data':'api')+'.line.me/v2/bot/'+path,{
-    method,redirect:'error',headers,body:data?body:JSON.stringify(body)
+    method,redirect:'manual',headers,...(body?{body:data?body:JSON.stringify(body)}:{})
    });
-   if(!response.ok&&!optional){
-    http=response.status;
+   http=response.status;
+   if(!response.ok&&(!optional||(http>=300&&http<400))){
     await response.body?.cancel();
     throw Error('LINE request failed');
    }
@@ -89,7 +90,11 @@ export async function publishMenu(req,env){
    return checkedId(value.richMenuId);
   }
 
-  if((await (await line('bot','info')).json()).basicId!==bot)throw Error('unexpected bot');
+  const botResponse=await line('bot','info');
+  stage='bot-response';
+  const info=await botResponse.json();
+  stage='bot-identity';
+  if(info.basicId!==bot)throw Error('unexpected bot');
   const initial=await current();
   const spec=menuDefinition();
   await line('validate-menu','richmenu/validate',{method:'POST',body:spec});
