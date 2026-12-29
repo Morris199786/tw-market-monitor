@@ -787,12 +787,12 @@ let slowLaunch=setTimeout(()=>{document.getElementById('launchretry').hidden=fal
 <h2>新增個人帳戶</h2>
 <form id="newform" autocomplete="off">
 <label>帳戶類型<select name="mode" id="newmode"><option value="cash">F-H2.5 純現金／每 100 股</option><option value="margin">VC-P2 融資 60%／整張</option><option value="book">多帳戶投資帳本（Excel 記帳）</option></select></label>
-<label id="newlabel">帳戶名稱<input name="label" required maxlength="60" placeholder="我的策略"></label>
+<label id="newlabel">帳戶名稱<span id="bookoptional" class="muted" hidden>（選填）</span><input name="label" required maxlength="60" placeholder="我的策略"></label>
 <label id="newcapital">初始本金<input name="capital" type="number" min="1" step=".01" required></label>
 <label id="newtracking">帳戶模式<select name="tracking"><option value="manual">實際交易・手動回報</option><option value="paper">模擬帳戶・手動測試（自動成交尚未啟用）</option></select></label>
 <div id="booksetup" hidden>
-<p id="bookintro" class="muted">首次建立需輸入專屬密碼。系統將自動帶入 Excel 持股、現金、歷史損益和其他資產。此帳本只供記帳，不會下單或推播。</p>
-<label id="booklock">建立密碼<input id="bookpassword" type="password" autocapitalize="off" autocomplete="off" spellcheck="false" maxlength="128" placeholder="請輸入專屬密碼" disabled></label>
+<p id="bookintro" class="muted"></p>
+<label id="booklock">專屬密碼（首次建立時使用）<input id="bookpassword" type="password" autocapitalize="off" autocomplete="off" spellcheck="false" maxlength="128" placeholder="輸入收到的帳本密碼" aria-describedby="bookerror" disabled></label>
 <p id="bookerror" style="color:#ffaaa9" role="alert"></p>
 </div>
 <button id="newsubmit">建立空手帳戶</button>
@@ -855,10 +855,11 @@ function newMode(){
  $('newlabel').hidden=f.label.disabled=ready;
  f.label.required=!book;f.label.placeholder=book?'我的投資組合':'我的策略';
  $('booksetup').hidden=!book;
+ $('bookoptional').hidden=!book;
  $('booklock').hidden=$('bookpassword').disabled=!book||ready;
  $('bookpassword').required=book&&!ready;
  $('bookpassword').value='';$('bookerror').textContent='';
- $('bookintro').textContent=ready?'此 LINE 帳號已建立專屬帳本，可直接開啟。':'首次建立需輸入專屬密碼。系統會自動帶入 Excel 持股、現金、歷史損益和其他資產。只供記帳，不會下單或推播。';
+ $('bookintro').textContent=ready?'此 LINE 帳號已建立專屬帳本，可直接開啟。':'自動帶入 Excel 的持股、現金、歷史損益與其他資產。之後只需記錄變動，不會下單或推播。';
  $('newsubmit').textContent=ready?'開啟我的帳本':book?'建立帳戶並帶入 Excel':'建立空手帳戶';
 }
 $('newmode').onchange=newMode;

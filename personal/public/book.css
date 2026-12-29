@@ -98,3 +98,17 @@ details[open]>summary:has(>.line)::after{transform:rotate(225deg)}
 #download{background:var(--panel);border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:9px 12px;margin:0 0 12px;color:var(--sub);font-size:13px}
 #download a{color:var(--blue);padding:5px 0}
 #download button{min-height:32px;font-size:13px;padding:4px}
+.shortcuts .soft,.trades .soft{min-height:44px}
+.shortcuts button:first-child{color:#0a203a;background:#98ccff}
+.compact{padding:0 4px;min-height:34px}
+.tabs.group-tabs,.tabs.entry-tabs{flex-wrap:wrap}
+.tabs.group-tabs button,.tabs.entry-tabs button{padding:8px;min-height:42px;white-space:normal}
+.group-tabs button{flex:1 0 27%;max-width:100%}
+.trades{margin-bottom:0}
+.trades button{padding:8px 3px}
+.trades button:first-child{background:#442632;color:#ffb2b5}
+.trades button:nth-child(2){background:#153932;color:#83e4cc}
+#entry .rows{margin-top:14px}
+#check{scroll-margin-top:12px}
+#content:has(#check) .entry-tabs,#content:has(#check) .bar:has(+.entry-tabs){display:none}
+@media(max-width:360px){.tabs.entry-tabs button{font-size:13px;padding:8px 6px}.excel{padding-inline:7px}}
