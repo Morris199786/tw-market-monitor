@@ -104,6 +104,22 @@ function dualFlows(body) {
   catch (error) { console.warn('雙法人名單略過：' + error.message); return null; }
 }
 
+// 個股視角第一屏只需要各 ETF 最近 5 個資料日與最新持股，不必下載全部歷史。
+export function etfRecent(folder) {
+  try {
+    const load = file => JSON.parse(readFileSync(resolve(folder, file), 'utf8'));
+    const {path} = load('manifest.json');
+    const funds = {};
+    for (const {code} of load(path + 'meta.json').funds) {
+      const e = load(`${path}etfs/${code}.json`);
+      const days = new Set(e.dates.slice(-5));
+      funds[code] = {fund: {code}, dates: [...new Set([...e.dates.slice(0, 1), ...days])], holdings: e.holdings,
+        events: e.events.filter(v => days.has(v.date)).map(({date, code, name, delta}) => ({date, code, name, delta}))};
+    }
+    return {schema: 1, path, funds};
+  } catch (error) { console.warn('ETF 近期摘要略過：' + error.message); return null; }
+}
+
 export function build(root = ROOT, now = new Date()) {
   const data = resolve(root, 'data'), out = resolve(data, 'site');
   const read = name => {
@@ -123,7 +139,8 @@ export function build(root = ROOT, now = new Date()) {
   mkdirSync(out, {recursive: true});
   const today = new Intl.DateTimeFormat('sv-SE', {timeZone: 'Asia/Taipei'}).format(now);
   const outputs = {'home.json': homeIndex(sources, today), 'reports_recent.json': recentReports(sources, reportDates(root)),
-    'dual_flows.json': dualFlows(read('market_flows.json'))};
+    'dual_flows.json': dualFlows(read('market_flows.json')),
+    'etf_recent.json': etfRecent(resolve(root, 'data/etf-flow-v2'))};
   for (const [name, value] of Object.entries(outputs)) {
     if (!value) continue;
     const body = JSON.stringify(value);

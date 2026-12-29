@@ -367,3 +367,9 @@ html body #etfFlow.page #efContent .ef-quick-funds button:is(:hover,[aria-presse
  #etfFlow .ef-stock-insight {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
  #etfFlow .ef-stock-insight>:only-child {grid-column:1/-1}
 }
+
+/* 切換中：先回應點擊，再等資料 */
+#etfFlow.page #efContent[aria-busy="true"]>:not(.ef-loading,.ef-finder,.ef-buy-top,#efStockOverview){opacity:.55}
+#etfFlow.page .ef-loading{margin:0;padding:48px 0;text-align:center;font-size:14px;color:var(--muted)}
+#etfFlow.page .ef-search-note{margin:10px 0;font-size:14px;line-height:1.6}
+html[data-theme="dark"] #etfFlow.page .ef-search-note{background:#33290f;border-color:#5b4a1c;color:#f3d58a}

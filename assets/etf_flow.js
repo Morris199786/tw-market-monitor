@@ -57,6 +57,11 @@ const money=v=>v==null?'—':signed(v/1e8,2)+' 億';
 const funds=()=>meta.funds.filter(f=>state.region==='ALL'||f.region===state.region);
 const fund=c=>meta.funds.find(f=>f.code===c);
 async function get(file){const key=base+file;if(!cache.has(key))cache.set(key,fetch(key).then(r=>{if(!r.ok)throw Error('HTTP '+r.status+'：'+file);return r.json()}).catch(e=>{cache.delete(key);throw e}));return cache.get(key);}
+// Recent days and current holdings of every fund, built at publish time. It must match
+// the data version on screen; otherwise read the full per-fund files.
+let recentFunds=null;
+const loadRecent=()=>recentFunds||=(async()=>{const j=await window.siteExtra?.('etf_recent.json');return j?.schema===1&&base.endsWith('/'+j.path)?j.funds:null;})();
+const recentFund=async c=>(await loadRecent())?.[c]||get('etfs/'+c+'.json');
 const stockFile=async c=>{if(!stocksIndex)stocksIndex=await get('stock-index.json');if(!stocksIndex[c])return null;return get('stocks/'+stocksIndex[c]+'.json');};
 const button=(label,k,v,active)=>`<button type="button" data-${k}="${esc(v)}" aria-pressed="${active}">${label}</button>`;
 const ranges=(key,value)=>`<div class="ef-buttons ef-range-buttons">${(key==='rank'?[[1,'當日'],[5,'1週'],[21,'1個月'],[63,'3個月'],[126,'6個月'],[250,'1年']]:[[5,'1週'],[21,'1個月'],[63,'3個月'],[126,'6個月'],[250,'1年'],[750,'3年']]).map(([v,t])=>button(t,key,v,value===v)).join('')}</div>`;
@@ -117,7 +122,7 @@ async function loadTopFlows(){
  if(!latest)return topFlows={date:null,total:scope.length,eligible:0,failed:0,windows:{}};
  const eligible=scope.filter(f=>f.latest===latest);
  // Prices and holdings are independent; calculation still waits for both.
- const [prices,responses]=await Promise.all([getMarketPrices(),Promise.allSettled(eligible.map(f=>get('etfs/'+f.code+'.json')))]);
+ const [prices,responses]=await Promise.all([getMarketPrices(),Promise.allSettled(eligible.map(f=>recentFund(f.code)))]);
  const loaded=responses.filter(r=>r.status==='fulfilled').map(r=>r.value);
  const allDates=[...new Set(loaded.flatMap(e=>e.dates||[]))].filter(d=>d<=latest).sort();
  const windows={};
@@ -345,7 +350,7 @@ function stockTrend(events,dates,prices){
 // Current holders come from the holdings files: a fund that never changed its
 // position has no event, but still holds the stock.
 async function stockHolders(events,prices,periodLabel){
- const scope=funds(),results=await Promise.allSettled(scope.map(f=>get('etfs/'+f.code+'.json')));
+ const scope=funds(),results=await Promise.allSettled(scope.map(f=>recentFund(f.code)));
  const failed=results.filter(v=>v.status==='rejected').length;
  const rows=scope.flatMap((f,i)=>{
   if(results[i].status==='rejected')return [];
@@ -445,19 +450,19 @@ async function updateHistory(jump=false){
   }
  }catch(e){console.error('ETF history chart update failed',e);}
 }
-async function openTopBuyStock(code){
+// Taps in the ranking and searches both land on the stock's own section.
+async function openStock(code,scope){
  const content=root.querySelector('#efContent'),form=content?.querySelector('#efStockSearch');
  const overview=content?.querySelector('#efStockOverview');
- // The ranking counts Taiwan-equity ETFs only, so its details use the same scope.
- state.stock=code;state.region='TW';state.page=80;state.stockPage=10;
+ state.stock=code;state.region=scope;state.page=80;state.stockPage=10;
  if(!content||!form||!overview){await render('stock');return;}
  const anchor=content.querySelector('.ef-buy-top')||form;
  const seq=++serial;
  const input=form.querySelector('#efStockInput');if(input)input.value=code;
  const clear=form.querySelector('[data-clear-stock-input]');if(clear)clear.hidden=false;
  const region=root.querySelector('#efRegion');if(region){
-  region.value='TW';
-  region.closest('.ef-scope').querySelector('span').textContent='台股';
+  region.value=state.region;
+  region.closest('.ef-scope').querySelector('span').textContent={TW:'台股',GLOBAL:'海外'}[state.region]||'全部';
  }
  const name=marketStockNames.get(code)||meta.stocks.find(v=>v.code===code)?.name||'';
  // Keep the search, ranking and navigation mounted. Never show the previous stock's numbers.
@@ -478,8 +483,19 @@ async function openTopBuyStock(code){
   anchor.insertAdjacentHTML('afterend',empty('載入失敗：'+e.message));
  }finally{if(seq===serial)content.removeAttribute('aria-busy');}
 }
+// Answer the tap at once: move the selected tab, then show that data is on its way.
+function showPending(){
+ const content=root.querySelector('#efContent');if(!content)return;
+ const tabs=[...root.querySelectorAll('.ef-tabs [data-tab]')],changed=tabs.some(b=>b.dataset.tab===state.tab&&b.getAttribute('aria-pressed')!=='true');
+ for(const b of tabs)b.setAttribute('aria-pressed',String(b.dataset.tab===state.tab));
+ content.setAttribute('aria-busy','true');
+ if(!changed)return;
+ content.style.minHeight=content.offsetHeight+'px';
+ content.innerHTML='<p class="ef-loading" role="status">載入中…</p>';
+}
 async function render(scrollTarget='',restoreFocus=null){
  const seq=++serial;
+ showPending();
  try{
   const html=await ({etf:etfView,stock:stockView,ranking:rankingView,flows:flowsView}[state.tab])();
   if(seq!==serial)return;
@@ -535,7 +551,7 @@ root.addEventListener('click',e=>{
    const list=root.querySelector('#efIdleFunds');list.hidden=!list.hidden;
    b.setAttribute('aria-expanded',String(!list.hidden));return;
   }
-  if(d.topBuyStock&&state.tab==='stock'){void openTopBuyStock(d.topBuyStock);return;}
+  if(d.topBuyStock&&state.tab==='stock'){void openStock(d.topBuyStock,'TW');return;} // the ranking counts Taiwan-equity ETFs only
   if(d.stock&&state.tab==='etf'){
    state.stock=d.stock;state.selected['stock-flow']=null;
    // Click from holdings list: one direct move to the selected chart, no top-of-page reset.
@@ -590,7 +606,24 @@ root.addEventListener('submit',e=>{if(e.target.id==='efStockDates'){e.preventDef
  else if(matched.length>1){alert('找到多檔符合的股票，請輸入代號或從搜尋建議中選擇：'+matched.slice(0,8).map(v=>v.code+' '+(marketStockNames.get(v.code)||v.names[1]||'')).join('、'));}
  else{alert('這檔 ETF 的持股歷史找不到這個股票，請輸入股票代號或簡稱。');}
  return;
- }if(e.target.id==='efFundSearch'){e.preventDefault();const q=root.querySelector('#efFundInput').value.trim().toLowerCase();if(!q){root.querySelector('#efFundInput').focus();return;}const f=funds().find(f=>f.code.toLowerCase()===q||f.name.toLowerCase().includes(q));if(f){state.code=f.code;render();}else alert('找不到符合範圍的主動式 ETF');}if(e.target.id==='efStockSearch'){e.preventDefault();const q=root.querySelector('#efStockInput').value.trim().toLowerCase();const match=resolveStock(q);if(match.stock){state.stock=match.stock.code;state.page=80;state.stockPage=10;render();}else if(match.ambiguous){alert('同名股票不只一檔，請改用股票代號查詢：'+match.ambiguous.map(v=>v.code+' '+stockDisplayName(v)).join('、'));}else alert('找不到符合的股票，請使用股票代號、券商常用簡稱或完整公司名稱');}});
+ }if(e.target.id==='efFundSearch'){e.preventDefault();const q=root.querySelector('#efFundInput').value.trim().toLowerCase();if(!q){root.querySelector('#efFundInput').focus();return;}const f=funds().find(f=>f.code.toLowerCase()===q||f.name.toLowerCase().includes(q));if(f){state.code=f.code;render();}else alert('找不到符合範圍的主動式 ETF');}if(e.target.id==='efStockSearch'){e.preventDefault();const q=root.querySelector('#efStockInput').value.trim().toLowerCase();const match=resolveStock(q);if(match.stock){root.querySelector('.ef-search-note')?.remove();root.querySelector('#efStockInput').blur();void openStock(match.stock.code,state.region);}else if(match.ambiguous){alert('同名股票不只一檔，請改用股票代號查詢：'+match.ambiguous.map(v=>v.code+' '+stockDisplayName(v)).join('、'));}else void explainMissingStock(root.querySelector('#efStockInput').value.trim());}});
+// Only stocks some fund has held are searchable. Tell a stock nobody held from a typo.
+async function explainMissingStock(query){
+ const form=root.querySelector('#efStockSearch');if(!form||!query)return;
+ root.querySelector('.ef-search-note')?.remove();
+ const note=document.createElement('p');note.className='ef-warning ef-search-note';note.setAttribute('role','status');note.textContent='查詢中…';form.after(note);
+ let hit=null;const q=normalizeStockName(query);
+ try{
+  const r=await window.siteFetch('./data/market_flows.json');if(!r.ok)throw Error('HTTP '+r.status);
+  const j=await r.json();hit=[...(j.rows||[]),...(j.excluded||[])].find(v=>[v.ticker,v.name].some(x=>normalizeStockName(x)===q));
+ }catch(e){console.warn('ETF Flow 股票名稱對照暫不可用',e);}
+ // The full name may be new here while the code is known.
+ const known=hit&&meta.stocks.find(v=>v.code===String(hit.ticker));
+ if(!note.isConnected)return;
+ if(known){note.remove();void openStock(known.code,state.region);return;}
+ note.textContent=hit?`${hit.name}（${hit.ticker}）：目前追蹤的 ${meta.funds.length} 檔主動式 ETF，資料裡都沒有持有過，所以沒有進出紀錄。`
+  :`找不到「${query}」。請確認股票代號或名稱；只查得到主動式 ETF 持有過的股票。`;
+}
 let stockNavEpoch=0;
 window.StockNavETF={
  capture:()=>JSON.parse(JSON.stringify(state)),
@@ -602,7 +635,7 @@ window.StockNavETF={
 function warmFirstView(){
  if(state.tab!=='etf')return;
  for(const file of ['ranking.json','etfs/'+state.code+'.json'])void get(file).catch(()=>{});
- void getMarketPrices();void stockFile(state.stock).catch(()=>{});
+ void getMarketPrices();void stockFile(state.stock).catch(()=>{});void loadRecent();
 }
 // Lazy load only when the existing navigation opens this section.
 let started=false;async function boot(){if(started||!root.classList.contains('active'))return;started=true;root.innerHTML='<p class="ef-note">載入主動式 ETF 資料…</p>';try{const r=await fetch('./data/etf-flow-v2/manifest.json',{cache:'no-store'});if(!r.ok)throw Error('manifest HTTP '+r.status);const m=await r.json();if(m.schema!==2||!/^versions\/[a-f0-9]{12}\/$/.test(m.path))throw Error('不支援的資料版本');base='./data/etf-flow-v2/'+m.path;warmFirstView();const [nextMeta]=await Promise.all([get('meta.json'),loadMarketStockNames()]);meta=nextMeta;render();}catch(e){root.innerHTML=empty('ETF資料尚未就緒：'+e.message+'。請確認已上傳 data/etf-flow-v2 資料夾。');started=false;}}
