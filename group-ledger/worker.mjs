@@ -1,3 +1,4 @@
+import {approvalCode,pairingMs,pairingText} from './pairing.mjs';
 import {accessToken,enabled} from './pairing-health.mjs';
 import {dispatch} from './dispatch.mjs';
 import {daily, reportReply, serveImage} from './delivery.mjs';
@@ -62,8 +63,8 @@ export async function handleEvent(db,e,now=Date.now(),allowPairing=false,env={})
     // The operator's public request is never sufficient on its own. A matching
     // approval must also be placed in the private Cloudflare dashboard.
     if(text==='確認綁定'){
-      const approval=env.AI_GROUP_APPROVAL_CODE?.trim().toUpperCase();
-      if(!/^[A-F0-9]{8}$/.test(approval||''))return say('管理員尚未核准配對。');
+      const approval=approvalCode(env);
+      if(!approval)return say('管理員尚未核准配對。');
       const approved=await db.prepare(`INSERT INTO binding(singleton,group_id,actor,generation)
         SELECT 1,group_id,actor,lower(hex(randomblob(16))) FROM pair_requests
         WHERE code=? AND group_id=? AND actor=? AND expires>?
@@ -74,9 +75,9 @@ export async function handleEvent(db,e,now=Date.now(),allowPairing=false,env={})
     if(text!=='申請綁定')return;
     await db.prepare('DELETE FROM pair_requests WHERE expires<=?').bind(now).run();
     const code=crypto.randomUUID().slice(0,8).toUpperCase();
-    const row=await db.prepare('INSERT INTO pair_requests(code,group_id,actor,expires,event_id) VALUES(?,?,?,?,?) ON CONFLICT(event_id) DO NOTHING RETURNING code')
-      .bind(code,g,u,now+600000,e.webhookEventId).first();
-    if(row)return say('配對代碼 '+code+'（10 分鐘有效）。待管理員核准，尚未開始記帳。');
+    const row=await db.prepare('INSERT INTO pair_requests(code,group_id,actor,expires,event_id,issued_at) VALUES(?,?,?,?,?,?) ON CONFLICT(event_id) DO NOTHING RETURNING code')
+      .bind(code,g,u,now+pairingMs,e.webhookEventId,now).first();
+    if(row)return say(pairingText(code));
     return;
   }
   if(binding.group_id!==g)return;
@@ -127,7 +128,7 @@ export default {
     const path=new URL(request.url).pathname;
     if(path==='/internal/dispatch')return dispatch(request,env);
     if(path.startsWith('/reports/'))return serveImage(env,request);
-    if(path==='/health'&&request.method==='GET')return Response.json({service:'ai-group-ledger',status:'ok',version:6},{headers:{'Cache-Control':'no-store'}});
+    if(path==='/health'&&request.method==='GET')return Response.json({service:'ai-group-ledger',status:'ok',version:7},{headers:{'Cache-Control':'no-store'}});
     if(path==='/webhook'&&request.method==='GET')return new Response('AI 印鈔機 · LINE Webhook 已部署。請在 LINE Developers 的 Messaging API 頁面按 Verify 驗證簽章。',{headers:{'content-type':'text/plain; charset=utf-8','Cache-Control':'no-store'}});
     if(path!=='/webhook'||request.method!=='POST')return new Response(null,{status:404});
     if(!request.headers.has('x-line-signature'))return new Response(null,{status:401});
