@@ -575,7 +575,7 @@ let slowLaunch=setTimeout(()=>{document.getElementById('launchretry').hidden=fal
 <button>儲存交易成本</button>
 </form>
 </details>
-<button type="button" data-invest-book>多帳戶投資帳本</button>
+<button type="button" data-invest-book hidden>開啟我的投資帳本</button>
 <div class="account-tools">
 <button data-jump="new">新增帳戶</button>
 <button type="button" id="manageaccounts">管理帳戶</button>
@@ -786,15 +786,10 @@ let slowLaunch=setTimeout(()=>{document.getElementById('launchretry').hidden=fal
 <section id="new" class="view hidden">
 <h2>新增個人帳戶</h2>
 <form id="newform" autocomplete="off">
-<label>帳戶類型<select name="mode" id="newmode"><option value="cash">F-H2.5 純現金／每 100 股</option><option value="margin">VC-P2 融資 60%／整張</option><option value="book">多帳戶投資帳本（Excel 記帳）</option></select></label>
-<label id="newlabel">帳戶名稱<span id="bookoptional" class="muted" hidden>（選填）</span><input name="label" required maxlength="60" placeholder="我的策略"></label>
+<label>帳戶類型<select name="mode" id="newmode"><option value="cash">F-H2.5 純現金／每 100 股</option><option value="margin">VC-P2 融資 60%／整張</option></select></label>
+<label id="newlabel">帳戶名稱<input name="label" required maxlength="60" placeholder="我的策略"></label>
 <label id="newcapital">初始本金<input name="capital" type="number" min="1" step=".01" required></label>
 <label id="newtracking">帳戶模式<select name="tracking"><option value="manual">實際交易・手動回報</option><option value="paper">模擬帳戶・手動測試（自動成交尚未啟用）</option></select></label>
-<div id="booksetup" hidden>
-<p id="bookintro" class="muted"></p>
-<label id="booklock">專屬密碼（首次建立時使用）<input id="bookpassword" type="password" autocapitalize="off" autocomplete="off" spellcheck="false" maxlength="128" placeholder="輸入收到的帳本密碼" aria-describedby="bookerror" disabled></label>
-<p id="bookerror" style="color:#ffaaa9" role="alert"></p>
-</div>
 <button id="newsubmit">建立空手帳戶</button>
 </form>
 </section>
@@ -845,34 +840,35 @@ async function guarded(fn){
 let bookAccount=null;
 const bookChoice='__investment_book__';
 function bookOption(){
+ document.querySelectorAll('[data-invest-book]').forEach(b=>b.hidden=!bookAccount);
  const select=$('accounts');
  if(bookAccount&&current&&![...select.options].some(o=>o.value===bookChoice))
   select.append(new Option(bookAccount.label+' · 投資帳本',bookChoice));
 }
-function newMode(){
- const f=$('newform').elements,book=$('newmode').value==='book',ready=book&&!!bookAccount;
- $('newcapital').hidden=$('newtracking').hidden=f.capital.disabled=f.tracking.disabled=book;
- $('newlabel').hidden=f.label.disabled=ready;
- f.label.required=!book;f.label.placeholder=book?'我的投資組合':'我的策略';
- $('booksetup').hidden=!book;
- $('bookoptional').hidden=!book;
- $('booklock').hidden=$('bookpassword').disabled=!book||ready;
- $('bookpassword').required=book&&!ready;
- $('bookpassword').value='';$('bookerror').textContent='';
- $('bookintro').textContent=ready?'此 LINE 帳號已建立專屬帳本，可直接開啟。':'自動帶入 Excel 的持股、現金、歷史損益與其他資產。之後只需記錄變動，不會下單或推播。';
- $('newsubmit').textContent=ready?'開啟我的帳本':book?'建立帳戶並帶入 Excel':'建立空手帳戶';
-}
-$('newmode').onchange=newMode;
-function showBookForm(){
- show('new');$('newmode').value='book';newMode();
+async function loadBookStatus(directBook){
+ try{
+  const info=await api('books/status');
+  if(info.active){
+   bookAccount=info;
+   bookOption();
+   if(directBook||!current&&launchEntry!==false)await openBook();
+   return;
+  }
+  if(directBook)status('此 LINE 帳號沒有可開啟的投資帳本，請確認登入身分。');
+ }catch{
+  if(directBook||!current)status('暫時無法讀取投資帳本，請稍後重新整理。');
+ }
+ // A direct book link defers the strategy overview until the book is closed
+ // or is known to be unavailable.
+ if(directBook&&current)queuedNavigation=true;
 }
 async function openBook(){
- if(!bookAccount){showBookForm();return}
+ if(!bookAccount)return;
  const mod=await import('./book.js');
  await mod.openBook(api,()=>{
   window.scrollTo(0,0);
   if(current){show('overview');queuedNavigation=true;drainNavigation()}
-  else{show('new');newMode()}
+  else show('new');
  });
 }
 document.querySelectorAll('[data-invest-book]').forEach(b=>b.onclick=()=>guarded(openBook));
@@ -1291,7 +1287,7 @@ function deleteAccount(a){
   if(removeDialog.open)removeDialog.close();
   // Remove the confirmed ID locally. A second network request must not turn a successful delete into a retry.
   await updateAccounts(accounts.filter(other=>other.id!==a.id));
-  if(!accounts.length){$('newform').reset();newMode();show('new')}
+  if(!accounts.length){$('newform').reset();show('new')}
   status('已永久刪除「'+title+'」');
   window.scrollTo(0,0);
  });
@@ -1478,22 +1474,9 @@ $('newform').onsubmit=e=>{
  if(busy)return;
  const f=form(e),node=e.target;
  guarded(async()=>{
-  if(f.mode==='book'){
-   const password=$('bookpassword').value;
-   $('bookpassword').value='';$('bookerror').textContent='';
-   $('newsubmit').disabled=$('newmode').disabled=true;
-   try{
-    if(!bookAccount){
-     const check=await api('books/status');
-     bookAccount=check.active?check:await api('books/create','POST',{label:f.label?.trim()||'我的投資組合',password});
-    }
-    bookOption();node.reset();newMode();await openBook();
-   }catch(err){$('bookerror').textContent=friendlyError(err);$('bookpassword').focus()}
-   finally{$('newsubmit').disabled=$('newmode').disabled=false}
-   return;
-  }
+  if(!['cash','margin'].includes(f.mode))throw Error('請選擇現金或融資帳戶。');
   const created=await api('accounts','POST',{...f,capital:+f.capital});
-  node.reset();newMode();current={id:created.id};show('plan');await load();status('帳戶已建立；推播尚未啟用')
+  node.reset();current={id:created.id};show('plan');await load();status('帳戶已建立；推播尚未啟用')
  });
 };
 // A pending report can still belong to the previous trading day after 09:00.
@@ -2608,17 +2591,7 @@ guarded(async()=>{
   $('launch').hidden=true;
   $('app').classList.remove('hidden');
   const directBook=launchEntry?.view==='book';
-  async function loadBookStatus(){
-   try{
-    const info=await api('books/status');
-    if(info.active){bookAccount=info;bookOption()}
-    if(directBook||!current&&bookAccount&&launchEntry!==false)await openBook();
-   }catch{
-    if(directBook)showBookForm();
-    if(directBook||!current)status('暫時無法讀取投資帳本，請稍後再試。')
-   }
-  }
-  if(!current||directBook)await loadBookStatus();else void loadBookStatus();
+  if(!current||directBook)await loadBookStatus(directBook);else void loadBookStatus(false);
  }catch{
   launchFailure('帳戶資料顯示失敗，請重新載入。');
  }

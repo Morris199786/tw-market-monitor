@@ -255,12 +255,14 @@ function details(data,events){
   p.put(14,r,val/data.summary.groups[i].value,4);r++;
  }
  p.banner(0,++r,9,'帳務紀錄',7);
- p.line(++r,['交易日','帳戶','代號','股票名稱','分類','股數','單價','手續費','交易稅','金額','動作','轉入帳戶','收盤價','新名稱'],7);
+ p.line(++r,['交易日','帳戶','代號','股票名稱','分類','股數','單價','手續費','交易稅','金額','動作','轉入帳戶','收盤價','新名稱','備註'],7);
  const labels={buy:'買入',sell:'賣出',adjust:'校正',cash:'出入金',transfer:'轉帳',rename:'更名',dividend:'股利',reserves:'其他資產'};
- for(const event of events){
+ // A backfill has a newer journal revision but an earlier trade date.
+ const session=e=>e.entry?.date||e.date||e.day||'';
+ for(const event of [...events].sort((a,b)=>session(b).localeCompare(session(a))||(b.revision||0)-(a.revision||0))){
   const e=event.entry||event,m=event.meta||{};
   if(e.date>data.day)continue;
-  p.line(++r,[e.date||event.day,m.group||data.book.groups[e.group]?.name,m.ticker||e.ticker,m.name||e.name,m.category||e.category,e.shares,e.price,e.fee,e.tax,e.amount,labels[e.type]||e.type,m.to,e.mark,e.name],13);
+  p.line(++r,[e.date||event.day,m.group||data.book.groups[e.group]?.name,m.ticker||e.ticker,m.name||e.name,m.category||e.category,e.shares,e.price,e.fee,e.tax,e.amount,labels[e.type]||e.type,m.to,e.mark,e.type==='rename'?e.name:'',m.backfill?'補登':''],13);
  }
  return p;
 }

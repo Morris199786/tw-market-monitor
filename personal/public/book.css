@@ -92,7 +92,7 @@ nav .add{color:var(--blue)}
 summary:has(>.line)::after{content:"";position:absolute;right:0;top:10px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;width:6px;height:6px;transform:rotate(45deg)}
 details[open]>summary:has(>.line)::after{transform:rotate(225deg)}
 #entry input,#entry select,form .primary{scroll-margin-bottom:100px}
-#entry .primary{margin-top:4px}
+#entry .primary{margin-top:4px;min-height:48px}
 .excel{min-height:36px;font-size:14px;color:#8de2ca;background:#15342f;border-radius:10px;padding:7px 11px;gap:5px;white-space:nowrap}
 .excel svg{width:17px;height:17px}
 #download{background:var(--panel);border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:9px 12px;margin:0 0 12px;color:var(--sub);font-size:13px}
@@ -110,5 +110,22 @@ details[open]>summary:has(>.line)::after{transform:rotate(225deg)}
 .trades button:nth-child(2){background:#153932;color:#83e4cc}
 #entry .rows{margin-top:14px}
 #check{scroll-margin-top:12px}
-#content:has(#check) .entry-tabs,#content:has(#check) .bar:has(+.entry-tabs){display:none}
+#content:has(#check) .entry-title{display:none}
+.trade-date label{margin:0}
+.trade-date .compact svg{width:17px;height:17px}
+.trade-date{margin:10px 0 14px}
+.trade-date input{height:46px}
+#content:has(#entry)>header{margin-bottom:4px}
+.entry-title{margin:4px 0}
+#entry label{margin-block:8px}
+#entry .grid label,#entry .trade-date label{margin-block:0}
+.entry-tabs{margin-block:6px}
+.recent-days button{color:var(--blue);background:#203854;min-height:42px}
+#replay{font-size:14px}
+#replay .line>b{font-variant-numeric:tabular-nums}
+#replay .line>span:first-child{flex:none}
+#replay .line b .muted{display:inline-block}
+#check:has(#replay) .hero,#replay{padding:13px;margin-bottom:10px}
+#check:has(#replay) .line+.line{margin-top:6px}
+#check:has(#replay) .primary{margin-top:4px}
 @media(max-width:360px){.tabs.entry-tabs button{font-size:13px;padding:8px 6px}.excel{padding-inline:7px}}
