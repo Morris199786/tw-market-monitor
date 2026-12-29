@@ -149,7 +149,7 @@ test('positive lots lock buy, preserve net cash and cannot be posted as a sale',
 });
 test('anonymous health check reveals no private configuration and unsigned webhook is rejected',async()=>{
   const send=(path,opt)=>worker.fetch(new Request('https://worker.invalid/'+path,opt),{});
-  assert.deepEqual(await (await send('health')).json(),{service:'ai-group-ledger',status:'ok',version:2});
+  assert.deepEqual(await (await send('health')).json(),{service:'ai-group-ledger',status:'ok',version:3});
   assert.equal((await send('webhook',{method:'POST',body:'{"events":[]}'})).status,401);
   assert.equal((await send('webhook',{method:'POST',headers:{'x-line-signature':'bogus'}})).status,503);
   assert.equal((await send('tickets')).status,404);
@@ -167,4 +167,25 @@ test('mobile approval requires matching group, actor, administrator code and an 
   assert.match((await confirm('test','owner')).text,/已綁定/);
   assert.equal(await handleEvent(db,message('績效','another')),undefined);
   assert.match((await handleEvent(db,message('績效','test','viewer'))).text,/尚無/);
+});
+
+test('Taipei midnight separates trade days and prevents cross-day confirmation',async t=>{
+  const {db,bind,count}=setup(t);
+  await bind();
+  const end=Date.parse('2026-06-02T23:59:45+08:00');
+  const start=end+15000;
+  const event=(e,ms)=>handleEvent(db,{...e,timestamp:ms},ms);
+  const card=await event(message(),end);
+  await event(post(card),end);
+  const late=await event(message(),end);
+  assert.match((await event(message('交易紀錄'),end)).text,/2026-06-02.*\n買入 1234/);
+  assert.match((await event(post(late),start)).text,/逾時/);
+  assert.match((await event(message('交易紀錄'),start)).text,/2026-06-03.*\n尚無紀錄/);
+  assert.equal(count(),1);
+  const next=await event(message('2345\n20*20，401'),start);
+  await event(post(next),start);
+  const log=await event(message('交易紀錄'),start);
+  assert.match(log.text,/買入 2345/);
+  assert.doesNotMatch(log.text,/1234/);
+  assert.equal(count(),2);
 });

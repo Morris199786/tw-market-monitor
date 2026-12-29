@@ -53,3 +53,18 @@ class MarketTests(unittest.TestCase):
         ]:
             with patch.dict(obj,{key:value}), self.assertRaises(RuntimeError):
                 market.load_market(DAY)
+
+    def test_empty_tpex_uses_complete_dated_regular_close(self):
+        self.otc['tables'][1]['data'] = []
+        table = {'title': market.REGULAR_TITLE, 'date': '115/06/01',
+                 'fields': ['代號', '名稱', '收盤 '], 'data': [['2345', '模擬乙', '9.7']]}
+        regular = {'date': '20260601', 'stat': 'ok', 'tables': [table]}
+        feeds = {market.TPEX_DAILY: self.otc, market.TPEX_REGULAR: regular}
+        self.get.side_effect = lambda url, **kw: feeds.get(url, self.twse)
+        self.assertEqual(market.load_market(DAY)['quotes']['2345']['close'], 9.7)
+        self.assertEqual(self.get.call_args.kwargs['params']['d'], '115/06/01')
+        for obj, data in [(table, {'date':'115/05/29'}), (regular, {'date':'20260529'}),
+                          (table, {'data':[]}), (table, {'data':table['data']*2}),
+                          (regular, {'stat':'unpublished'}), (market.MINIMUM, {'tpex':700})]:
+            with patch.dict(obj,data), self.assertRaises(RuntimeError):
+                market.load_market(DAY)

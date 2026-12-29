@@ -9,8 +9,8 @@ on:
   schedule:
     # UTC. Prepare the image before the first 15:00 Asia/Taipei delivery,
     # then retry when official closes or confirmations arrive late.
-    - cron: '32,47 6 * * 1-5'
-    - cron: '12,42 7-10 * * 1-5'
+    - cron: '32,47,56 6 * * 1-5'
+    - cron: '0,10,20,30,40,50 7-10 * * 1-5'
   workflow_dispatch:
     inputs:
       report_only:
@@ -25,7 +25,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    timeout-minutes: 12
     defaults:
       run:
         working-directory: group-ledger
