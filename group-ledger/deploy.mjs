@@ -56,7 +56,7 @@ form.set('metadata',JSON.stringify({
   keep_bindings:['plain_text','secret_text','json'],
   bindings:[{name:'DB',type:'d1',id:db.uuid},{name:'REPORT_ORIGIN',type:'plain_text',text:origin}]
 }));
-for(const path of ['worker.mjs','fills.mjs','delivery.mjs','dispatch.mjs','pairing.mjs','pairing-health.mjs'])form.set(path,new Blob([read(path)],{type:'application/javascript+module'}),path);
+for(const path of ['worker.mjs','fills.mjs','delivery.mjs','dispatch.mjs','pairing.mjs','pairing-health.mjs','menu.mjs','holdings.mjs','portfolio.mjs'])form.set(path,new Blob([read(path)],{type:'application/javascript+module'}),path);
 await cf(root,'PUT',form);
 const deployed=await cf(root+'/settings');
 const preserved=(current?.bindings||[]).filter(b=>['plain_text','secret_text','json'].includes(b.type));
@@ -72,7 +72,7 @@ for(let i=0;i<14;i++){
   try{
     const probe=await fetch(origin+'/health',{redirect:'error',signal:AbortSignal.timeout(8000)});
     const health=probe.ok&&await probe.json();
-    if(health.service===name&&health.version===7){
+    if(health.service===name&&health.version===8){
       const bad=await fetch(origin+'/webhook',{method:'POST',body:'{"events":[]}',redirect:'error',signal:AbortSignal.timeout(8000)});
       if(bad.status===401){
         // Catch any v6 requests created while the Worker was switching over.
