@@ -1,63 +1,53 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="2500" height="1686" viewBox="0 0 2500 1686" lang="zh-Hant" role="img" aria-labelledby="menu-title">
+<svg xmlns="http://www.w3.org/2000/svg" width="2500" height="843" viewBox="0 0 2500 843" role="img" aria-labelledby="menu-title" lang="zh-Hant">
   <title id="menu-title">M7 個人策略功能選單</title>
-  <!-- Export with Noto Sans CJK TC Bold installed and Inkscape in RGB_8 mode, dithering off.
-       The four LINE tap areas meet at (1250, 843). -->
+  <!-- Export at 1:1 with Inkscape and Noto Sans CJK TC Bold.
+       LINE tap areas: x split at 1250, y split at 422. -->
   <defs>
     <linearGradient id="navy" x1="0" y1="0" x2="0" y2="1">
-      <stop stop-color="#0b1830"/>
-      <stop offset="1" stop-color="#041025"/>
+      <stop stop-color="#0e1e37"/>
+      <stop offset="1" stop-color="#08152a"/>
     </linearGradient>
-    <radialGradient id="halo" cx="50%" cy="35%" r="57%">
-      <stop stop-color="#114780" stop-opacity=".14"/>
-      <stop offset="1" stop-color="#114780" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="aqua" gradientUnits="userSpaceOnUse" x1="0" y1="100" x2="0" y2="475">
-      <stop stop-color="#aaf4ff"/>
-      <stop offset="1" stop-color="#71e3fc"/>
+    <linearGradient id="aqua" gradientUnits="userSpaceOnUse" x1="0" y1="98" x2="0" y2="470">
+      <stop stop-color="#a1efff"/>
+      <stop offset="1" stop-color="#69d4fb"/>
     </linearGradient>
     <style>
-      .icon { fill: none; stroke: url(#aqua); stroke-width: 24; stroke-linecap: round; stroke-linejoin: round }
-      text { font-family: "Noto Sans CJK TC", "PingFang TC", sans-serif; font-size: 180px; font-weight: 700; text-anchor: middle; fill: #f8fbff }
+      .glyph { fill:none; stroke:url(#aqua); stroke-linecap:round; stroke-linejoin:round }
+      text { font-family:"Noto Sans CJK TC", "PingFang TC", sans-serif; font-weight:700; font-size:110px; letter-spacing:2px; text-anchor:middle; fill:#f2f6ff }
     </style>
   </defs>
-  <rect width="2500" height="1686" fill="url(#navy)"/>
-  <g fill="url(#halo)">
-    <rect width="1250" height="843"/>
-    <rect x="1250" width="1250" height="843"/>
-    <rect y="843" width="1250" height="843"/>
-    <rect x="1250" y="843" width="1250" height="843"/>
-  </g>
-  <path stroke="#408cff" stroke-width="8" fill="none" d="M1250 0V1686M0 843H2500"/>
-  <g id="plan" transform="translate(625 0)">
-    <g class="icon">
+  <rect width="2500" height="843" fill="url(#navy)"/>
+  <path d="M1250 32V811M48 422H2452" fill="none" stroke="#364e6d" stroke-width="5" stroke-linecap="round"/>
+  <g id="plan" transform="translate(625 211)">
+    <g class="glyph" transform="translate(-260 0) scale(0.3720) translate(0 -300)" stroke-width="30.914">
       <path d="M-213 141V457H213"/>
       <path d="M-149 384L-57 292L12 351L92 251L123 275L216 164M151 181L216 164L209 232"/>
     </g>
-    <text y="692">今日策略</text>
+    <text x="120" y="41">今日策略</text>
   </g>
-  <g id="fill" transform="translate(1875 0)">
-    <g class="icon">
+  <g id="fill" transform="translate(1875 211)">
+    <g class="glyph" transform="translate(-260 0) scale(0.4230) translate(0 -277)" stroke-width="27.187">
       <path d="M-73 153H-128Q-165 153 -165 190V421Q-165 458 -128 458H128Q165 458 165 421V190Q165 153 128 153H73"/>
       <path d="M-73 185V143Q-73 131 -61 131H-43C-34 83 34 83 43 131H61Q73 131 73 143V185Z"/>
       <path d="M-68 317L-19 366L70 270"/>
     </g>
-    <text y="692">成交回報</text>
+    <text x="120" y="41">成交回報</text>
   </g>
-  <g id="holding" transform="translate(625 843)">
-    <g class="icon">
+  <g id="holding" transform="translate(625 632.5)">
+    <g class="glyph" transform="translate(-260 0) scale(0.4050) translate(0 -294)" stroke-width="28.395">
       <rect x="-188" y="193" width="376" height="268" rx="32"/>
       <path d="M-79 193V153Q-79 126 -52 126H52Q79 126 79 153V193"/>
       <path d="M-188 306H-29M29 306H188"/>
       <rect x="-29" y="290" width="58" height="55" rx="6"/>
     </g>
-    <text y="692">我的持股</text>
+    <text x="120" y="41">我的持股</text>
   </g>
-  <g id="performance" transform="translate(1875 843)">
-    <g class="icon">
+  <g id="performance" transform="translate(1875 632.5)">
+    <g class="glyph" transform="translate(-260 0) scale(0.3870) translate(0 -294)" stroke-width="29.716">
       <rect x="-192" y="294" width="90" height="157" rx="9"/>
       <rect x="-45" y="215" width="90" height="236" rx="9"/>
       <rect x="102" y="136" width="90" height="315" rx="9"/>
     </g>
-    <text y="692">個人績效</text>
+    <text x="120" y="41">個人績效</text>
   </g>
 </svg>

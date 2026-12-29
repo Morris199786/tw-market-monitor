@@ -12,21 +12,37 @@ const app='https://liff.line.me/2013012923-nYuE7evg';
 const png=readFileSync(new URL('./line-menu.png',import.meta.url));
 const id='richmenu-'+'1'.repeat(32),old='richmenu-'+'2'.repeat(32);
 
-test('four equal areas align with the approved production PNG and the four direct LIFF destinations',()=>{
+test('four compact areas align with the compact PNG and the four direct LIFF destinations',()=>{
  const menu=menuDefinition();
  assert.equal(createHash('sha256').update(png).digest('hex'),imageDigest);
  assert.equal(png.subarray(1,4).toString(),'PNG');
  assert.ok(png.length<1000000);
- assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[2500,1686]);
- assert.deepEqual(menu.size,{width:2500,height:1686});
+ assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[2500,843]);
+ assert.deepEqual(menu.size,{width:2500,height:843});
  assert.equal(menu.selected,true);
  assert.equal(menu.chatBarText,'功能選單');
  const titles=['今日策略','成交回報','我的持股','個人績效'];
  assert.equal(menu.areas.length,4);
  for(const [i,view] of ['plan','fill','holding','performance'].entries()){
   const {bounds,action}=menu.areas[i];
-  assert.deepEqual(bounds,{width:1250,height:843,x:i%2?1250:0,y:i>1?843:0});
+  assert.deepEqual(bounds,{width:1250,height:i>1?421:422,x:i%2?1250:0,y:i>1?422:0});
   assert.deepEqual(action,{type:'uri',label:titles[i],uri:app+'?view='+view});
+ }
+});
+
+test('every pixel of the compact menu has exactly one destination, including both seams',()=>{
+ const {areas,size:{width,height}}=menuDefinition();
+ const hits=new Uint8Array(width*height);
+ for(const [i,{bounds:b}] of areas.entries()){
+  for(let y=b.y;y<b.y+b.height;y++)for(let x=b.x;x<b.x+b.width;x++){
+   const pos=y*width+x;
+   if(hits[pos])assert.fail('overlapping areas');
+   hits[pos]=i+1;
+  }
+ }
+ assert.ok(!hits.includes(0));
+ for(const [y,left,right] of [[0,1,2],[421,1,2],[422,3,4],[842,3,4]]){
+  assert.deepEqual([0,1249,1250,2499].map(x=>hits[y*width+x]),[left,left,right,right]);
  }
 });
 
@@ -121,6 +137,21 @@ for(const initial of [null,old,'manager'])test('publish once, verify the default
  assert.equal(state.requests.length,count);
  assert.equal(state.flips,1);
  assert.equal(state.menus,1);
+});
+
+test('compact menu supersedes the original menu once and preserves the rollback target',async t=>{
+ const {db,query,state}=fixture(t,old);
+ await query("INSERT INTO line_menu_release(name,candidate,expires,published) VALUES(?,?,0,1)",['M7 個人策略 20261229-v1',old]);
+ await installMenu(query);
+ await installMenu(query);
+ assert.equal(state.active,id);
+ assert.equal(state.flips,1);
+ const rows=db.prepare('SELECT name,previous,candidate,published FROM line_menu_release ORDER BY name').all();
+ assert.equal(rows.length,2);
+ assert.equal(rows[0].candidate,old);
+ assert.equal(rows[1].name,release);
+ assert.equal(rows[1].previous,old);
+ assert.equal(rows[1].published,1);
 });
 
 test('reject missing, expired and wrong tickets or a substituted artwork without any LINE request',async t=>{
