@@ -18,6 +18,7 @@ function fixture(t) {
   const env={DB,ENABLE_REPLIES:'true',AI_GROUP_CHANNEL_SECRET:'dummy',ENABLE_DAILY_REPORT:'true',AI_GROUP_CHANNEL_ACCESS_TOKEN:'dummy',REPORT_ORIGIN:'https://demo.example.workers.dev'};
   const cfg={count:6,limit:200,used:194},pushes=[];
   t.mock.method(globalThis,'fetch',async(url,options)=>{
+    assert.equal(options.redirect,'manual');
     assert.ok(url.startsWith('https://api.line.me/v2/bot/'));
     if(url.endsWith('/group/test-group/members/count'))return Response.json({count:cfg.count});
     if(url.endsWith('/quota'))return Response.json({type:'limited',value:cfg.limit});

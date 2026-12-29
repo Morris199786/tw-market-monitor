@@ -53,7 +53,7 @@ export async function reportReply(env,g,now=Date.now()) {
 async function enough(token,group) {
   async function read(path){
     const response=await fetch('https://api.line.me/v2/bot/'+path,{
-      headers:{Authorization:'Bearer '+token},redirect:'error',signal:AbortSignal.timeout(8000)
+      headers:{Authorization:'Bearer '+token},redirect:'manual',signal:AbortSignal.timeout(8000)
     });
     if(!response.ok) throw Error('LINE check failed');
     return response.json();
@@ -88,7 +88,7 @@ export async function daily(env,now=Date.now(),origin=env.REPORT_ORIGIN) {
   if(!claim)return 'not-ready';
   try{
     const response=await fetch('https://api.line.me/v2/bot/message/push',{
-      method:'POST',redirect:'error',signal:AbortSignal.timeout(12000),
+      method:'POST',redirect:'manual',signal:AbortSignal.timeout(12000),
       headers:{Authorization:'Bearer '+token,'Content-Type':'application/json','X-Line-Retry-Key':row.retry_key},
       body:JSON.stringify({to:row.group_id,messages:[msg]})
     });

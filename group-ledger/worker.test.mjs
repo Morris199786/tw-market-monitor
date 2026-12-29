@@ -74,6 +74,7 @@ test('verify challenge and signature checks without any LINE requests, reply onl
   };
   const pending=[];
   t.mock.method(globalThis,'fetch',async(url,init)=>{
+    assert.equal(init.redirect,'manual');
     assert.equal(url,'https://api.line.me/v2/bot/message/reply');
     pending.push(JSON.parse(init.body));return new Response('{}');
   });
@@ -149,7 +150,7 @@ test('positive lots lock buy, preserve net cash and cannot be posted as a sale',
 });
 test('anonymous health check reveals no private configuration and unsigned webhook is rejected',async()=>{
   const send=(path,opt)=>worker.fetch(new Request('https://worker.invalid/'+path,opt),{});
-  assert.deepEqual(await (await send('health')).json(),{service:'ai-group-ledger',status:'ok',version:5});
+  assert.deepEqual(await (await send('health')).json(),{service:'ai-group-ledger',status:'ok',version:6});
   assert.equal((await send('webhook',{method:'POST',body:'{"events":[]}'})).status,401);
   assert.equal((await send('webhook',{method:'POST',headers:{'x-line-signature':'bogus'}})).status,503);
   assert.equal((await send('tickets')).status,404);
@@ -196,6 +197,7 @@ test('signed group pairing tolerates paste whitespace, handles anonymous users s
     AI_GROUP_CHANNEL_ACCESS_TOKEN:' example-token\n'};
   const replies=[];
   t.mock.method(globalThis,'fetch',async(url,init)=>{
+    assert.equal(init.redirect,'manual');
     assert.equal(url,'https://api.line.me/v2/bot/message/reply');
     assert.equal(init.headers.Authorization,'Bearer example-token');
     replies.push(JSON.parse(init.body).messages[0].text);
