@@ -1,3 +1,4 @@
+import {accessToken,enabled} from './pairing-health.mjs';
 import {dispatch} from './dispatch.mjs';
 import {daily, reportReply, serveImage} from './delivery.mjs';
 import { parseFills } from './fills.mjs';
@@ -42,8 +43,15 @@ export async function handleEvent(db,e,now=Date.now(),allowPairing=false,env={})
     await db.prepare('DELETE FROM pair_requests WHERE group_id=?').bind(g).run();
     return;
   }
-  if(!u||!e.replyToken||!Number.isSafeInteger(e.timestamp)||e.timestamp>now+30000||now-e.timestamp>60000)return;
-  const text=e.type==='message'&&e.message?.type==='text'?e.message.text.trim():'';
+  if(!e.replyToken||!Number.isSafeInteger(e.timestamp)||e.timestamp>now+30000||now-e.timestamp>60000)return;
+  const raw=e.type==='message'&&e.message?.type==='text'?e.message.text.trim():'';
+  const command=raw.replace(/[\s\u200B-\u200D\u2060\uFEFF]/gu,'');
+  const pairing=command==='申請綁定'||command==='確認綁定';
+  const text=pairing?command:raw;
+  if(!u){
+    if(allowPairing&&pairing)return say('LINE 未提供發話者識別，無法綁定。請先確認 LINE 的資料使用同意設定，再由操作人重試。');
+    return;
+  }
   const selection=e.type==='postback'&&/^fill\/([a-f0-9-]{36})\/(buy|sell|cancel)$/.exec(e.postback?.data);
   const fill=text&&text.length<=2000&&parseFills(text);
   const invalidTrade=!fill&&/^(?:\d{4,6}|\d{5}[A-Z])\s*\n[\s\S]*[*＊×xX]/.test(text);
@@ -72,6 +80,7 @@ export async function handleEvent(db,e,now=Date.now(),allowPairing=false,env={})
     return;
   }
   if(binding.group_id!==g)return;
+  if(pairing&&u===binding.actor)return say('這個群組已和你綁定。輸入「交易紀錄」可查詢當天成交。');
   const gen=binding.generation, day=dayAt(e.timestamp);
   if(text==='績效'||text==='持股')return reportReply({...env,DB:db},g,now);
   if(text==='交易紀錄'){
@@ -118,7 +127,7 @@ export default {
     const path=new URL(request.url).pathname;
     if(path==='/internal/dispatch')return dispatch(request,env);
     if(path.startsWith('/reports/'))return serveImage(env,request);
-    if(path==='/health'&&request.method==='GET')return Response.json({service:'ai-group-ledger',status:'ok',version:3},{headers:{'Cache-Control':'no-store'}});
+    if(path==='/health'&&request.method==='GET')return Response.json({service:'ai-group-ledger',status:'ok',version:4},{headers:{'Cache-Control':'no-store'}});
     if(path==='/webhook'&&request.method==='GET')return new Response('AI 印鈔機 · LINE Webhook 已部署。請在 LINE Developers 的 Messaging API 頁面按 Verify 驗證簽章。',{headers:{'content-type':'text/plain; charset=utf-8','Cache-Control':'no-store'}});
     if(path!=='/webhook'||request.method!=='POST')return new Response(null,{status:404});
     if(!request.headers.has('x-line-signature'))return new Response(null,{status:401});
@@ -137,12 +146,13 @@ export default {
     for(const e of json.events)if(e.type==='leave')await handleEvent(env.DB,e);
     const events=json.events.filter(e=>e.type!=='leave');
     if(!events.length)return new Response('OK');
-    if(!env.AI_GROUP_CHANNEL_ACCESS_TOKEN||env.ENABLE_REPLIES!=='true')return new Response(null,{status:503});
+    const token=accessToken(env);
+    if(!token||!enabled(env.ENABLE_REPLIES))return new Response(null,{status:503});
     for(const e of events){
-      const message=await handleEvent(env.DB,e,Date.now(),env.ENABLE_PAIRING==='true',env);
+      const message=await handleEvent(env.DB,e,Date.now(),enabled(env.ENABLE_PAIRING),env);
       if(!message)continue;
       const r=await fetch('https://api.line.me/v2/bot/message/reply',{
-        method:'POST',redirect:'error',signal:AbortSignal.timeout(8000),headers:{Authorization:'Bearer '+env.AI_GROUP_CHANNEL_ACCESS_TOKEN,'Content-Type':'application/json'},
+        method:'POST',redirect:'error',signal:AbortSignal.timeout(8000),headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
         body:JSON.stringify({replyToken:e.replyToken,messages:[message]})
       });
       if(!r.ok)return new Response(null,{status:502});

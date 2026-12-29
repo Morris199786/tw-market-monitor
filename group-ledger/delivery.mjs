@@ -1,3 +1,4 @@
+import {accessToken,enabled} from './pairing-health.mjs';
 // Only the group ledger owns these reports. An expiring random URL is a bearer
 // capability for LINE's media fetcher. Never log the URL, payload, or token.
 const uuid = '[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}';
@@ -66,8 +67,8 @@ async function enough(token,group) {
 }
 
 export async function daily(env,now=Date.now(),origin=env.REPORT_ORIGIN) {
-  const token=env.AI_GROUP_CHANNEL_ACCESS_TOKEN,local=taipei(now),day=dateOf(now);
-  if(env.ENABLE_DAILY_REPORT!=='true'||env.ENABLE_REPLIES!=='true'||!env.AI_GROUP_CHANNEL_SECRET||!token)return 'disabled';
+  const token=accessToken(env),local=taipei(now),day=dateOf(now);
+  if(env.ENABLE_DAILY_REPORT!=='true'||!enabled(env.ENABLE_REPLIES)||!env.AI_GROUP_CHANNEL_SECRET||!token)return 'disabled';
   if(local.getUTCDay()===0||local.getUTCDay()===6||local.getUTCHours()<15||local.getUTCHours()>=19)return 'outside-window';
   const unlocked='r.sent IS NULL AND (r.sending IS NULL OR r.sending<?)';
   const row=await env.DB.prepare(`SELECT r.day,r.key,r.retry_key,b.group_id FROM reports r
