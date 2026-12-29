@@ -392,6 +392,7 @@ html[data-theme="dark"] #marketMonitor .mm-logic-content{background:#22272e!impo
 #heat.page #heatMomentum .hm-stock small{overflow-wrap:anywhere}
 @media(max-width:480px){#heat.page #heatMomentum th,#heat.page #heatMomentum td{padding:7px 2px;font-size:11px}#heat.page #heatMomentum th:first-child,#heat.page #heatMomentum td:first-child{width:32%}#heat.page #heatMomentum th:nth-child(5),#heat.page #heatMomentum td:nth-child(5){width:18%;font-size:10px}#heat.page #heatMomentum .hm-stock{font-size:12px}}
 </style>
+<script src="./assets/official_strength.js?v=20261229-1"></script>
 <script id="heat-momentum-script">
 (function(){
 "use strict";
@@ -440,19 +441,65 @@ function render(){
  shown=selected.shown;
  const missing=selected.universe.length-selected.available.length;
  const pending=strategy==="margin"?selected.available.filter(r=>r.strong&&r.vc===null).length:0;
- const status=(strategy==='margin'&&!view.ready?'融資版排名尚未完成 · ':strategy==='margin'?'D500＋熱力圖 · ':'')+(sector?esc(sector)+' · ':'')+(sort==="score"?'符合強勢條件 ':'股票排名 ')+'Top '+shown.length+' · '+selected.rankedCount+' / '+selected.universe.length+' 檔 · '+esc(view.date)+(view.preview?' '+esc((view.captured||'').slice(11,16))+' 盤中暫定':' 收盤正式')+(missing?' · '+missing+' 檔資料不足':'')+(pending?' · '+pending+' 檔融資篩選資料不足':'');
+ const marketDate=String(latestHeat?.indices?.twse?.date||"").replace(/[^0-9]/g,"");
+ const waiting=!view.preview&&marketDate.length===8&&marketDate>view.date.replaceAll("-","");
+ const status=(waiting?"本交易日排名待更新 · ":"")+(strategy==='margin'&&!view.ready?'融資版排名尚未完成 · ':strategy==='margin'?'D500＋熱力圖 · ':'')+(sector?esc(sector)+' · ':'')+(sort==="score"?'符合強勢條件 ':'股票排名 ')+'Top '+shown.length+' · '+selected.rankedCount+' / '+selected.universe.length+' 檔 · '+esc(view.date)+(view.preview?' '+esc((view.captured||'').slice(11,16))+' 盤中暫定':' 收盤正式')+(missing?' · '+missing+' 檔資料不足':'')+(pending?' · '+pending+' 檔融資篩選資料不足':'');
  p.innerHTML='<div class="hm-status">'+status+'</div><div class="hm-tools"><label class="hm-field"><span>族群篩選</span><select id="hmSector" aria-label="族群篩選"><option value="">全部族群</option>'+view.sectors.map(s=>'<option value="'+esc(s)+'"'+(s===sector?' selected':'')+'>'+esc(s)+'</option>').join('')+'</select></label><label class="hm-field"><span>策略篩選</span><select id="hmSort" aria-label="策略篩選">'+[['all','全部強勢股'],['cash','現金版'],['margin','融資版（VC-P2）']].map(([k,n])=>'<option value="'+k+'"'+(strategy===k?' selected':'')+'>'+n+'</option>').join('')+'</select></label></div><details id="hmRules" class="hm-note"'+(helpOpen?' open':'')+'><summary>強勢股篩選說明 <span>ⓘ</span></summary><div class="hm-rule-body"><b>綜合強度入選條件</b>：近5、10、20日漲幅皆為正，且分別高於同期加權指數；距近21個交易日最高收盤價不超過12.5%（含當日及起始基準日）。<br><b>綜合強度（100分制）</b>＝價格動能百分位 × 85%＋成交量強度百分位 × 15%。價格動能＝5日漲幅 × 25%＋10日漲幅 × 35%＋20日漲幅 × 40%；成交量強度＝近5日均量 ÷ 近20日均量。兩項百分位以全市場追蹤清單中符合條件的股票計算，族群篩選不重新評分。<br>價格或量能資料不足者不列入綜合強度。<br><b>策略篩選</b>：全部強勢股與現金版採熱力圖排名；融資版（VC-P2）使用每年前一年底市值前500大中的科技股與熱力圖聯集，獨立計算排名，並排除近20日上漲量占比低於60%且近3日收盤位置均值低於60%的股票，以及近10日進入前10名不足2日的股票。資料不足不列入融資篩選。所有名單固定依綜合強度排序；符合資格不代表實際買入。「21日新高」指近21個交易日最高收盤價（含並列）。<br>13:20起取盤中成交價與累計成交量產生暫定排名；盤後以正式收盤資料取代。未取得暫定資料時保留最近正式排名。篩選資格不代表實際成交。</div></details><div class="hm-table-wrap"><table><thead><tr><th>股票</th><th'+(sort==="0"?' class="hm-sorted" aria-sort="descending"':'')+'>5日'+(sort==="0"?' ↓':'')+'</th><th'+(sort==="1"?' class="hm-sorted" aria-sort="descending"':'')+'>10日'+(sort==="1"?' ↓':'')+'</th><th'+(sort==="2"?' class="hm-sorted" aria-sort="descending"':'')+'>20日'+(sort==="2"?' ↓':'')+'</th><th'+(sort==="gap"?' class="hm-sorted" aria-sort="descending"':'')+'>21日高點'+(sort==="gap"?' ↓':'')+'</th>'+(sort==='score'?'<th class="hm-sorted" aria-sort="descending">強度 ↓</th>':'')+'</tr></thead><tbody>'+shown.map((r,i)=>'<tr><td><button class="hm-stock" data-hm-id="'+esc(r.id)+'">'+(i+1)+'. '+esc(r.name)+'<small>'+esc(r.id)+' · '+esc(r.sectors.join('／'))+'</small></button></td>'+r.v.map(x=>'<td class="'+(x>0?'hm-up':x<0?'hm-down':'')+'">'+fmt(x)+'</td>').join('')+'<td class="'+(Number.isFinite(r.gap)&&Math.abs(r.gap)<1e-8?'hm-up':'')+'">'+(Number.isFinite(r.gap)&&Math.abs(r.gap)<1e-8?'21日新高':fmt(r.gap))+'</td>'+(sort==='score'?'<td class="hm-sorted">'+r.score.toFixed(1)+'</td>':'')+'</tr>').join('')+(!shown.length?'<tr><td colspan="'+(sort==='score'?6:5)+'">'+(sort==="score"?(pending?'融資篩選資料尚未更新或不足':selected.available.length?'此族群無符合強勢條件股票':'綜合強度資料尚未更新或不足'):'此族群無該指標資料')+'</td></tr>':'')+'</tbody></table></div>';
  $("hmRules").addEventListener("toggle",e=>{helpOpen=e.target.open;});
  $("hmSector").addEventListener("change",e=>{e.stopPropagation();sector=e.target.value;render();});
  $("hmSort").addEventListener("change",e=>{e.stopPropagation();strategy=e.target.value;render();});
  p.querySelectorAll("[data-hm-id]").forEach(b=>b.addEventListener("click",()=>{const r=shown.find(x=>x.id===b.dataset.hmId);if(r)window.StockNavChart?.open(r.id,sector||r.sectors[0],shown.map(x=>({ticker:x.id,sector:sector||x.sectors[0]})));}));
 }
+function visible(){return active&&!document.hidden&&$("heat").classList.contains("active");}
+function keepLatest(previous,next,source){
+ next.updated=Date.parse(source.captured_at||source.updated_at)||0;
+ if(!previous)return next;
+ if(!next.ready&&previous.ready)return previous;
+ if(previous.date!==next.date)return previous.date>next.date?previous:next;
+ if(previous.preview!==next.preview)return previous.preview?next:previous;
+ return previous.ready&&previous.updated>next.updated?previous:next;
+}
+const taipeiDay=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+let checking=false,latestHeat=null,formalDay="";
+function display(h,formal,pv=null){
+ let t=formal;
+ if(pv?.price_mode==="intraday_preview"&&pv?.strength_model?.model==="M7"&&pv.as_of_date===taipeiDay()&&pv.as_of_date>t.as_of_date)t=pv;
+ if(!h?.sectors?.length||!t?.as_of_date||!t.stocks||t.strength_model?.as_of_date!==t.as_of_date)throw Error("強勢股資料不完整");
+ const margin=t.margin_strength_model?.ready?t:formal;
+ const next=keepLatest(cache,compute(h,t),t);
+ const nextMargin=keepLatest(marginCache,compute(h,margin,true),margin);
+ latestHeat=h;
+ if(formal.price_mode==="completed_close"&&formal.margin_strength_model?.ready===true&&formal.margin_strength_model.as_of_date===formal.as_of_date&&formal.as_of_date>formalDay)formalDay=formal.as_of_date;
+ cache=next;marginCache=nextMargin;rows=cache.rows;render();
+}
+async function checkPublished(){
+ const today=taipeiDay();
+ if(!visible()||!latestHeat||formalDay>=today||!window.latestOfficialStrength)return;
+ const newer=await window.latestOfficialStrength({as_of_date:formalDay},today);
+ if(visible()&&newer?.as_of_date>formalDay)display(latestHeat,newer);
+}
+async function checkClose(){
+ if(!visible()||checking||loading)return;
+ if(!cache)return load(true);
+ checking=true;
+ try{
+  const r=await fetch("./data/stock_trend_status.json?v="+Date.now(),{cache:"no-store"});
+  const status=r.ok?await r.json():null;
+  if(visible()&&status?.ok&&status.price_mode==="completed_close"&&
+     [cache,marginCache].some(v=>!v?.ready||v.date<status.as_of_date||(v.preview&&v.date===status.as_of_date)))await load(true);
+ }catch(e){console.warn("[strength status]",e);}
+ finally{checking=false;}
+ await checkPublished();
+}
 async function load(force=false){
  if(loading)return loading;
  if(cache&&!force){render();return;}
  const p=$("heatMomentum");if(!cache)p.textContent="載入強勢股…";
  const get=path=>typeof window.J==="function"?window.J(path,{force}):fetch(path,{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error(r.status);return r.json();});
- loading=Promise.all([get("./data/heatmap.json"),get("./data/stock_trend.json"),get("./data/strength_preview.json").catch(()=>null)]).then(([h,t,pv])=>{const today=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Taipei",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());const formal=t;if(pv?.price_mode==="intraday_preview"&&pv?.strength_model?.model==="M7"&&pv.as_of_date===today&&pv.as_of_date>t.as_of_date)t=pv;cache=compute(h,t);marginCache=compute(h,t.margin_strength_model?.ready?t:formal,true);rows=cache.rows;render();}).catch(e=>{if(active)p.textContent="強勢股資料載入失敗，請重新切換重試。";cache=null;console.warn(e);}).finally(()=>{loading=null;});
+ loading=Promise.all([get("./data/heatmap.json"),get("./data/stock_trend.json"),get("./data/strength_preview.json").catch(()=>null)]).then(([h,t,pv])=>{
+  display(h,t,pv);
+  return checkPublished();
+ }).catch(e=>{if(active&&!cache)p.textContent="強勢股資料載入失敗，請重新切換重試。";console.warn(e);}).finally(()=>{loading=null;});
  return loading;
 }
 function sync(){
@@ -467,7 +514,12 @@ function bind(){
  const heat=$("heat");if(!heat)return;
  heat.addEventListener("click",e=>{if(e.target.closest("[data-heat-pv]")&&active){active=false;heat.classList.remove("momentum-active");$("heatMomentum").hidden=true;sync();}},true);
  new MutationObserver(sync).observe(heat,{childList:true});
- window.addEventListener("heatmap:data-updated",()=>{if(active){sync();load(true);}});
+ window.addEventListener("heatmap:data-updated",()=>{if(visible()){sync();load(true);}});
+ // 收盤名單可能比最後一筆盤中熱力圖晚發布，獨立檢查小型狀態檔。
+ setInterval(checkClose,60000);
+ document.addEventListener("visibilitychange",checkClose);
+ window.addEventListener("pageshow",checkClose);
+ new MutationObserver(checkClose).observe(heat,{attributes:true,attributeFilter:["class"]});
  sync();
 }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bind,{once:true});else bind();
