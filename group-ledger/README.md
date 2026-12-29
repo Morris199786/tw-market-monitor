@@ -4,7 +4,7 @@
 
 ## 離線驗證
 
-使用 Node.js 24、系統 Python 3.12、python3-requests、python3-pil 和 fonts-noto-cjk。從 group-ledger 目錄執行下列測試。測試僅用記憶體資料庫、虛擬行情和模擬 LINE 回應。
+使用 Node.js 24、系統 Python 3.12、python3-requests、python3-pil、fonts-noto-cjk 和 fonts-urw-base35。報表中文使用思源宋體風格的 Noto Serif CJK TC，數字使用 Nimbus Sans。從 group-ledger 目錄執行下列測試。測試僅用記憶體資料庫、虛擬行情和模擬 LINE 回應。
 
 ```sh
 node --test --test-isolation=none *.test.mjs
