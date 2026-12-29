@@ -16,34 +16,12 @@ const icon=k=>`<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="c
 const navItems={home:'總覽',stock:'持股',add:'記一筆',report:'分析',events:'紀錄'};
 const code=t=>t.trim().replace(/[０-９Ａ-Ｚａ-ｚ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xfee0)).toUpperCase();
 const title=p=>p.ticker||p.name;
+const marketName=p=>({twse:'上市',tpex:'上櫃',esb:'興櫃'})[p.market]||'';
+const securityName=p=>[...new Set([p.name,p.officialName].filter(v=>v&&v!==title(p)))].join(' ／ ');
+const searchable=p=>code([p.ticker,p.name,p.officialName,marketName(p),p.category].join(' '));
 const btn=(value,key,l,selected)=>`<button type="button" data-${key}="${value}" class="${selected?'active':''}" aria-pressed="${!!selected}">${h(l)}</button>`;
 const stale=(d,p)=>p.review?'除權息或行情中斷，請核對庫存':p.estimated?'暫估價格，請核對':p.markDate<d.day?'沿用 '+p.markDate+' 價格':'';
 
-function prepareForm(other=false){
- return `<details class="card"><summary>準備專屬名單</summary>
- <form id="prepare">
- <label>名單歸屬<select name="recipient">${other?'':'<option value="self">匯入自己的 LINE 帳戶</option>'}<option value="other">替另一位使用者準備</option></select></label>
- <label ${other?'':'hidden'}>對方提供的單次配對碼<input name="code" autocomplete="off" maxlength="32" ${other?'required':'disabled'}></label>
- <label>帳本名稱<input name="label" required maxlength="36" value="我的投資組合"></label>
- <label>私人期初檔（JSON）<input name="file" type="file" required accept=".json,application/json"></label>
- <small>檔案含個人資產與原表。請先確認歸屬，匯入後僅本人能開啟。</small>
- <button class="primary">準備名單</button></form></details>`;
-}
-function welcome(d,pair){
- return `<h2>選擇帳戶類型</h2>
- <button class="card choice" data-act="exit"><span class="mark">${icon('trend')}</span><span><strong>策略帳戶</strong><small>現金版或融資版</small></span>${icon('next')}</button>
- <section class="hero selected"><div class="choice"><span class="mark">${icon('stock')}</span><span><strong>多帳戶投資帳本</strong><small>自行記帳，收盤後在工具內查看日報</small></span>${icon('check')}</div>
- <hr>${d.ready?`<div class="line"><b>專屬名單</b><small>僅本人可用</small></div>
- <label><select aria-label="專屬名單">${option(0,d.label,true)}</select></label>
- ${line('期初日',h(d.asOf))}${line('投資總資產',money(d.assets)+' 元')}
- <div class="tiles">${[[d.groups,'帳戶組別'],[d.count,'持股筆數'],[d.securities,'不同標的']].map(([v,l])=>`<div><b>${v}</b><small>${l}</small></div>`).join('')}</div>
- <p class="muted">自動帶入持股、均價、現金及歷史資料。之後只需記錄變動。</p>
- ${act('activate','建立帳戶並帶入持股','primary')}${act('discard','名單有誤，解除配對','ghost wide')}`:
- `<h3>取得專屬名單</h3><p class="muted">產生配對碼，私下交給準備名單的人。對方完成後，按「重新讀取名單」即可帶入持股。</p>
- ${pair?`<label>單次配對碼 · 30 分鐘內有效<input id="pair" readonly value="${h(pair)}"></label>${act('copy','複製配對碼','soft wide')}`:''}
- ${act('pair',pair?'重新產生配對碼':'產生配對碼','primary')}${act('refresh','重新讀取名單','ghost wide')}`}
- </section>${prepareForm()}`;
-}
 function home(d){
  const s=d.summary,gs=d.book.groups;
  return `<section class="hero">
@@ -61,7 +39,7 @@ function home(d){
  <span>${money(s.groups[i].value)}<small>${sign(s.groups[i].unrealized)}</small></span>${icon('next')}</button>`).join('')}</div>
  <div class="grid">${act('fund','資金異動')+act('report','查看收盤日報')}</div>
  <p class="muted">期初日 ${d.book.asOf}。原表合併列示的現金只計入第一組，可用「組間轉帳」分配。</p>
- ${prepareForm(true)}`;
+ `;
 }
 function checks(d,group){
  const issues=d.book.groups.flatMap((g,i)=>group>=0&&i!==group?[]:g.positions.flatMap((p,j)=>{
@@ -78,7 +56,7 @@ function holdings(d,group,query){
  const gs=d.book.groups,s=d.summary,g=gs[group],tot=s.groups[group];
  const t=code(query);
  return `<div class="bar"><h2>持股明細</h2>${act('new',icon('add')+'新增持股')}</div>
- <input type="search" id="search" placeholder="搜尋名稱或代號，例如 00980A" aria-label="搜尋持股" value="${h(query)}">
+ <input type="search" id="search" placeholder="搜尋簡稱、代號或市場，例如興櫃" aria-label="搜尋持股" value="${h(query)}">
  <div class="tabs">${btn(-1,'group','全部',group===-1)+gs.map((g,i)=>btn(i,'group',g.name,group===i)).join('')}</div>
  ${g?`<div class="card"><div class="line"><b>${h(g.name)}</b>${act('rename','改名','ghost')}</div>
  ${line('可用現金',money(g.cash))}${line('股票市值',money(tot.value))}${line('組別總資產',money(tot.assets))}${line('未實現損益',sign(tot.unrealized))}
@@ -87,11 +65,11 @@ function holdings(d,group,query){
  <div id="matches">${gs.flatMap((g,i)=>group>=0&&group!==i?[]:g.positions.map((p,j)=>{
   const value=p.shares*p.mark,pl=(p.mark-p.cost)*p.shares;
   const pending=stale(d,p);
-  return `<details class="card" data-match="${h(code(p.ticker+' '+p.name+' '+p.category))}" ${(!t||code(p.ticker+' '+p.name).includes(t))&&!j&&(i===group||group<0&&!i)?'open':''}>
-   <summary><span class="line"><b class="big">${h(title(p))} <span class="tag">${h(g.name)}</span></b>${sign(pl)}</span>
-   <span class="line muted"><span>${h(p.name!==title(p)?p.name+' · ':'')}${money(p.shares)} 股</span>${sign((p.mark/p.cost-1)*100,'%')}</span>
+  return `<details class="card" data-match="${h(searchable(p))}" ${(!t||searchable(p).includes(t))&&!j&&(i===group||group<0&&!i)?'open':''}>
+   <summary><span class="line"><b class="big">${h(title(p))} <span class="tag">${h(g.name)}</span> ${marketName(p)?`<span class="tag">${marketName(p)}</span>`:''}</b>${sign(pl)}</span>
+   <span class="line muted"><span>${h(securityName(p)?securityName(p)+' · ':'')}${money(p.shares)} 股</span>${sign((p.mark/p.cost-1)*100,'%')}</span>
    ${pending?`<small class="loss">${pending}</small>`:''}${!p.ticker?'<small class="accent"> 待核對代號</small>':''}</summary>
-   <div class="grid3">${[['持有張數',(p.shares/1000).toFixed(3)],['買入均價',money(p.cost,4)],['收盤價',money(p.mark,4)]].map(([l,v])=>`<span><small>${l}</small><b>${v}</b></span>`).join('')}</div>
+   <div class="grid3">${[['持有張數',(p.shares/1000).toFixed(3)],['買入均價',money(p.cost,4)],[p.market==='esb'?'最後成交價':'收盤價',money(p.mark,4)]].map(([l,v])=>`<span><small>${l}</small><b>${v}</b></span>`).join('')}</div>
    ${line('價格日期',h(p.markDate))}${line('分類',h(p.category))}${line('持股成本',money(p.shares*p.cost))}${line('市值',money(value))}
    ${line('組內股票占比 / 總資產占比',pct(value,s.groups[i].value)+' / '+pct(value,s.assets))}
    ${p.weightGroups?line('原表占比 · '+p.weightGroups.map(id=>h(gs[id].name)).join(' ＋ '),pct(value,p.weightGroups.reduce((v,id)=>v+s.groups[id].value,0))):''}
@@ -107,7 +85,7 @@ function edit(d,f){
  const choices=groups.map((x,i)=>option(i,x.name+' · 現金 '+money(x.cash),i===f.group)).join('');
  const numeric=(l,k,v,extra='min="0" required')=>`<label>${l}<input type="number" inputmode="decimal" name="${k}" step="any" ${extra} value="${h(v)}"></label>`;
  const amount=adjust?'校正後數量':sell?'賣出數量':'買入數量';
- const available=g?.positions.map((v,j)=>option(j,title(v)+(v.name===title(v)?'':' '+v.name)+' · '+money(v.shares)+' 股',j===f.index)).join('')||'';
+ const available=g?.positions.map((v,j)=>option(j,title(v)+(securityName(v)?' '+securityName(v):'')+' · '+money(v.shares)+' 股',j===f.index)).join('')||'';
  const cats=[...new Set([...d.summary.categories.map(c=>c.name),'未分類'])];
  return `<h2>${trade?'更新持股':'資金與帳戶'}</h2>
  <div class="tabs">${types.map(t=>btn(t,'type',names[t],t===f.type)).join('')}</div>
@@ -199,15 +177,17 @@ function logs(events,more){
 export async function openBook(api,exit){
  if(document.querySelector('#personal-book'))return;
  const request=(path='',data)=>api('books'+path,data?'POST':'GET',data);
- let d=await request(),page='home',group=-1,query='',tab='report',pair='',sheets,events=[],more=false,busy=false;
- let f={},pending=null;
+ let d=await request(),page='home',group=-1,query='',tab='report',sheets,events=[],more=false,busy=false;
+ let f={},pending=null,downloadURL;
+ if(!d.active)throw Error('請先建立多帳戶投資帳本。');
  const host=document.createElement('div'),root=host.attachShadow({mode:'open'});
  host.id='personal-book';
  const main=document.querySelector('body > main');
  const $=s=>root.querySelector(s);
  root.innerHTML='<link rel="stylesheet" href="/book.css"><article><div role="status" class="note"></div><div id="content"></div></article>';
  const note=(s,ok=false)=>{const n=$('.note');n.classList.toggle('ok',ok);n.textContent=s};
- function leave(){host.remove();main.hidden=false;exit()}
+ function revoke(){if(downloadURL){URL.revokeObjectURL(downloadURL);downloadURL=null}}
+ function leave(){revoke();host.remove();main.hidden=false;exit()}
  async function run(fn){
   if(busy)return;
   busy=true;$('article').setAttribute('aria-busy','true');note('');
@@ -224,17 +204,20 @@ export async function openBook(api,exit){
   if($('.issues'))$('.issues').hidden=!!query;
  }
  function render(){
+  revoke();
   const old=d.active&&d.latest!==d.day;
   const fixed=page==='add'||page==='reserves';
-  const body=!d.active?welcome(d,pair):page==='stock'?holdings(d,group,query):
+  const body=page==='stock'?holdings(d,group,query):
    page==='report'?analysis(d,tab,sheets):page==='events'?logs(events,more):
    page==='add'?edit(d,f):page==='reserves'?reserveForm(d):home(d);
   const header=`<header><div class="inline"><span class="mark">${icon('trend')}</span><h1>${h(d.active?d.label:'新增個人帳戶')}</h1></div>
     ${d.active?`<button class="ghost" aria-label="重新整理" data-act="refresh">${icon('refresh')}</button>`:''}
-    ${act('exit','策略帳戶','ghost')}</header>`;
-  const selector=d.active&&!fixed&&page!=='events'?`<div class="line" style="margin-bottom:12px"><small>${old?'歷史快照':'帳本日期'}</small>
+    ${act('exit','切換帳戶','ghost')}</header>`;
+  const selector=d.active&&!fixed&&page!=='events'?`<div class="line" style="margin-bottom:12px">
+   ${act('excel','<svg viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>下載 Excel','soft excel')}
    <select id="day" aria-label="帳本日期" style="width:auto;min-height:36px;margin:0;padding:6px 9px;font-size:14px">
    ${[...d.dates].reverse().map(r=>option(r.day,r.day+(r.day===d.latest?' 最新':''),r.day===d.day)).join('')}</select></div>
+   <div id="download" role="status" hidden></div>
    ${old?act('refresh','查看最新帳本後再記帳','soft wide'):''}
    ${d.pending||d.closed<d.day?`<p class="warn">${d.day>d.closed?'尚未收盤結算。':''}${d.pending?d.pending+' 筆價格或庫存待核對。':''}金額為暫估，請查看持股明細。</p>`:''}`:'';
   const nav=d.active?`<nav aria-label="記帳功能">${Object.entries(navItems).map(([k,l])=>`<button class="${page===k?'active ':''}${k==='add'?'add':''}" data-nav="${k}">${icon(k)}${l}</button>`).join('')}</nav>`:'';
@@ -249,7 +232,7 @@ export async function openBook(api,exit){
  }
  async function reload(day){
   d=await request(day?'?day='+encodeURIComponent(day):'');
-  group=-1;query='';page='home';pending=null;pair='';render();
+  group=-1;query='';page='home';pending=null;render();
  }
  async function showTab(next){
   if(['source','reserves'].includes(next)&&!sheets)sheets=(await request('/source')).sheets;
@@ -269,8 +252,40 @@ export async function openBook(api,exit){
   const p=$('#check');if(p)p.remove();
   const form=$('#entry,#reserves');if(form)form.hidden=false;
  }
+ async function downloadExcel(){
+  const target=$('#download');
+  target.hidden=false;target.textContent='正在整理持股與交易紀錄…';
+  revoke();
+  try{
+   const prev=d.dates[d.dates.findIndex(r=>r.day===d.day)-1];
+   const [{exportWorkbook},source,prior]=await Promise.all([
+    import('./book-export.js'),sheets?{sheets}:request('/source'),prev?request('?day='+prev.day):null
+   ]);
+   sheets=source.sheets;
+   const log=[];
+   let batch;
+   do{
+    batch=await request('/events'+(batch?'?before='+batch.events.at(-1).revision:''));
+    log.push(...batch.events.filter(e=>e.day<=d.day));
+   }while(batch.more);
+   if((prior&&prior.revision!==d.revision)||log.some(e=>e.revision>d.revision))throw Error('帳本已更新，請重新整理後再下載。');
+   const bytes=await exportWorkbook({...d,priorBook:prior?.book,priorSummary:prior?.summary},sheets,log);
+   const file=new File([bytes],'invest_'+d.day+'.xlsx',{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+   const link=document.createElement('a');
+   downloadURL=URL.createObjectURL(file);link.href=downloadURL;link.download=file.name;link.textContent=file.name;
+   target.replaceChildren(link);
+   if(navigator.canShare?.({files:[file]})){
+    const share=document.createElement('button');
+    share.className='ghost';share.textContent='分享／儲存到檔案';
+    share.onclick=()=>navigator.share({files:[file],title:file.name}).catch(e=>{if(e.name!=='AbortError')note('請點選檔名下載。')});
+    target.append(share);
+   }
+   link.click();
+  }catch(e){target.hidden=true;throw e}
+ }
  async function click(b){
   const t=b.dataset,k=t.act||t.nav;
+  if(k==='excel')return downloadExcel();
   if(t.tab)return showTab(t.tab);
   if(t.group!==undefined){group=Number(t.group);query='';page='stock';render();return}
   if(t.correct){const [i,j]=t.correct.split(':').map(Number);return begin('adjust',i,j)}
@@ -278,16 +293,6 @@ export async function openBook(api,exit){
   if(t.type){f.type=t.type;render();return}
   if(k==='exit')return leave();
   if(k==='refresh')return reload();
-  if(k==='pair'){pair=(await request('/pair',{})).code;render();return}
-  if(k==='copy'){
-   $('#pair').select();
-   try{await navigator.clipboard.writeText(pair);note('已複製，請只交給準備名單的人。',true)}catch{note('已選取配對碼，請長按複製。',true)}
-   return;
-  }
-  if(k==='activate'){await request('/activate',{});await reload();note('已帶入專屬名單。',true);return}
-  if(k==='discard'){
-   if(confirm('解除尚未啟用的名單？請確認已備份私人期初檔。')){await request('/discard',{});await reload()}return;
-  }
   if(k==='save'&&pending){
    await request('/entry',pending);
    pending=null;
@@ -319,10 +324,6 @@ export async function openBook(api,exit){
  root.addEventListener('change',ev=>{
   const x=ev.target;
   if(x.id==='day')return run(async()=>{try{d=await request('?day='+encodeURIComponent(x.value));render()}finally{x.value=d.day}});
-  if(x.name==='recipient'){
-   const input=x.form.elements.code,own=x.value==='self';
-   input.disabled=own;input.required=!own;input.parentElement.hidden=own;return;
-  }
   if(x.name==='date')f.date=x.value;
   if(x.name==='group'||x.name==='index'){
    f[x.name]=x.value===''?-1:Number(x.value);
@@ -334,18 +335,6 @@ export async function openBook(api,exit){
   ev.preventDefault();const form=ev.target;
   run(async()=>{
    const values=Object.fromEntries(new FormData(form));
-   if(form.id==='prepare'){
-    if(values.file.size>200000)throw Error('檔案過大。請選取轉換好的私人 JSON 期初檔。');
-    let data;
-    try{data=JSON.parse(await values.file.text())}catch{throw Error('請選取有效的私人 JSON 期初檔。')}
-    const other=values.recipient==='other';
-    if(other&&!/^[a-f0-9]{32}$/i.test(values.code.trim()))throw Error('請確認完整配對碼。');
-    if(!confirm(other?'這份檔案含完整持股及其他資產。確認配對碼屬於該使用者，且已取得授權？':'確定將期初檔綁定目前登入的 LINE 帳號？'))return;
-    await request('/stage',{label:values.label,data,code:other?values.code.trim():''});
-    if(other){form.reset();render();note('已配對。請帳本本人重新讀取名單。',true)}
-    else await reload();
-    return;
-   }
    const entry=form.id==='entry'?entryFromForm(form,d,f):{
     type:'reserves',date:values.date,reserves:{asOf:values.date,rate:Number(values.rate),items:d.book.reserves.items.map((r,i)=>({
      name:r.name,...Object.fromEntries(assets.map(([k])=>[k,Number(values[k+i])]))

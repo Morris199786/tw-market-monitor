@@ -1,3 +1,5 @@
+import {createCipheriv,randomBytes,pbkdf2Sync} from 'node:crypto';
+import {installBookTemplate} from './book-access.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
@@ -7,7 +9,15 @@ import {refreshBooks} from './book-api.mjs';
 
 const prior='2026-12-15',opening='2026-12-16',next='2026-12-17',today='2026-12-18';
 const now=Date.parse(today+'T15:30:00+08:00');
-const owner='recipient';
+const owner='recipient',password='temporary-test-pass';
+const templateId=readFileSync(new URL('./book-access.mjs',import.meta.url),'utf8').match(/templateId='([a-f0-9]{64})'/)[1];
+function seal(sql,data){
+ const salt=randomBytes(16),iv=randomBytes(12);
+ const cipher=createCipheriv('aes-256-gcm',pbkdf2Sync(password,salt,100000,32,'sha256'),iv);
+ cipher.setAAD(Buffer.from('personal-book-v1'));
+ const sealed=Buffer.concat([salt,iv,cipher.update(JSON.stringify(data)),cipher.final(),cipher.getAuthTag()]).toString('base64');
+ sql.prepare('INSERT OR REPLACE INTO investment_templates(digest,sealed) VALUES(?,?)').run(templateId,sealed);
+}
 function sample(label='測試帳本'){
  const book=(asOf,priceA,priceB)=>({
   asOf,previousPnl:28,trend:[],history:[{period:'上半年',amounts:[12,8]}],
@@ -71,8 +81,9 @@ function fixture(t){
   return value;
  }
  async function start(who=owner,label){
-  await call(who,'/stage',sample(label));
-  await call(who,'/activate',{});
+  const request=sample(label);
+  seal(sql,request.data);
+  await call(who,'/create',{label:request.label,password});
   return call(who);
  }
  function close(session,previousSession,prices){
@@ -84,51 +95,47 @@ function fixture(t){
  return {call,DB,sql,count,start,close};
 }
 
-test('books require LINE identity and recipient activation, even for the person supplying opening data',async t=>{
- const {call,count,sql}=fixture(t);
+test('only password creation after LINE auth may read template data; status is private',async t=>{
+ const {call,count,sql,DB}=fixture(t);
+ const label='測試帳本';
  await call('','',undefined,401);
- await call('','/stage',sample(),401);
+ await call('','/create',{label,password},401);
  assert.equal(count('investment_books'),0);
- const {code}=await call(owner,'/pair',{});
- assert.match(code,/^[a-f0-9]{32}$/);
- assert.notEqual(sql.prepare('SELECT invite FROM investment_books').get().invite,code);
- const request={...sample(),code,owner:'registrar'};
- assert.deepEqual(await call('registrar','/stage',request),{prepared:true});
- await call('registrar','/stage',request,409);
- assert.equal(count('investment_books'),1);
- assert.equal(count('investment_days'),0);
- assert.equal(sql.prepare('SELECT invite FROM investment_books').get().invite,null);
+ await call(owner,'/create',{label,password},503);
+ const r=await installBookTemplate(new Request('https://example.test/internal/book-template',{method:'POST',body:'tampered'}),DB);
+ assert.equal(r.status,403);
+ assert.equal(count('investment_templates'),0);
+ const request=sample();
+ seal(sql,request.data);
+ for(const path of ['/stage','/pair','/activate','/discard'])await call(owner,path,request,404);
+ await call(owner,'/create',{label},400);
+ await call(owner,'/create',{label,password:'incorrect'},403);
+ assert.equal(count('investment_books'),0);
+ assert.deepEqual(await call(owner,'/status'),{active:false});
  await call(owner,'/source',undefined,404);
- await call('registrar','/activate',{},404);
- const pending=await call();
- assert.ok(!pending.active&&pending.ready&&!pending.book);
- assert.ok(!('sourceSheets' in pending));
- await call(owner,'/activate',{});
+ await call(owner,'/create',{label,password,owner:'other',data:{invalid:true}});
+ await call(owner,'/create',{label,password},409);
+ assert.equal(count('investment_books'),1);
+ assert.equal(count('investment_days'),2);
+ assert.deepEqual(await call(owner,'/status'),{active:true,label});
  const current=await call();
- assert.equal(current.active,true);
  assert.equal(current.day,opening);
  assert.equal(current.revision,1);
  assert.equal(current.summary.cumulative,33);
  assert.equal(current.summary.assets,3210);
  assert.equal(current.daily,5);
- assert.equal(current.change,5);
  assert.equal(current.book.groups[0].positions[0].ticker,'00980A');
  assert.equal((await call(owner,'?day='+prior)).summary.cumulative,28);
  assert.deepEqual((await call(owner,'/source')).sheets,request.data.sourceSheets);
- assert.equal(count('investment_days'),2);
  await call(owner,'?day=2026-12-14',undefined,404);
- await call(owner,'/stage',sample('覆蓋'),409);
- await call('registrar','/source?owner='+owner,undefined,404);
- await call('registrar','/events?owner='+owner,undefined,404);
- await call('registrar','/entry',{owner},404);
- await call(owner,'/discard',{},404);
- const outsider=await call('registrar','?owner='+owner);
- assert.ok(!outsider.active&&!outsider.book&&!outsider.label);
+ await call('other','/source?owner='+owner,undefined,404);
+ await call('other','/events?owner='+owner,undefined,404);
+ assert.deepEqual(await call('other','?owner='+owner),{active:false});
+ assert.deepEqual(await call('other','/status'),{active:false});
 });
 
-test('invalid opening reconciliation or archive cannot consume a valid invite or alter the recipient',async t=>{
- const {call,count}=fixture(t);
- const {code}=await call(owner,'/pair',{});
+test('malformed templates never leave partial positions or active accounts',async t=>{
+ const {call,count,sql}=fixture(t);
  for(const edit of [
   data=>data.previousPnl++,
   data=>data.sourceSheets.pop(),
@@ -136,34 +143,25 @@ test('invalid opening reconciliation or archive cannot consume a valid invite or
   data=>data.groups[0].positions[0].markDate=next,
   data=>data.groups[0].positions[0].ticker='00980AA'
  ]){
-  const request={...sample(),code};
-  edit(request.data);
-  await call('registrar','/stage',request,400);
+  const request=sample();
+  edit(request.data);seal(sql,request.data);
+  await call(owner,'/create',{label:request.label,password},400);
  }
- await call('registrar','/stage',{...sample(),code});
- await call(owner,'/activate',{});
- assert.equal(count('investment_books'),1);
- assert.equal(count('investment_days'),2);
- assert.equal(count('investment_events'),0);
+ assert.equal(count('investment_books'),0);
+ assert.equal(count('investment_days'),0);
 });
 
-test('pairing rotates, expires and can be discarded prior to activation only',async t=>{
- const {call,count}=fixture(t);
- const first=await call(owner,'/pair',{});
- const second=await call(owner,'/pair',{});
- assert.notEqual(first.code,second.code);
- await call('registrar','/stage',{...sample(),code:first.code},409);
- t.mock.timers.setTime(second.expires+1);
- await call('registrar','/stage',{...sample(),code:second.code},409);
- assert.deepEqual(await call(),{active:false});
- await call(owner,'/stage',sample());
- await call(owner,'/pair',{},409);
- await call(owner,'/discard',{});
+test('enrolment attempts are limited per verified owner, then recover after expiry',async t=>{
+ const {call,count,sql}=fixture(t);
+ const {data,label}=sample();
+ seal(sql,data);
+ for(let i=0;i<5;i++)await call(owner,'/create',{label,password:'bad'},403);
+ await call(owner,'/create',{label,password},429);
  assert.equal(count('investment_books'),0);
- await call(owner,'/stage',sample('重建'));
- await call(owner,'/activate',{});
- await call(owner,'/pair',{},409);
- assert.equal((await call()).label,'重建');
+ await call('other','/create',{label,password});
+ t.mock.timers.setTime(now+901000);
+ await call(owner,'/create',{label,password});
+ assert.equal(count('investment_books'),2);
 });
 
 const transaction=(revision,entry={})=>({revision,requestId:crypto.randomUUID(),
@@ -382,4 +380,99 @@ test('a same-day purchase cannot reprice a manual correction in any group',async
  assert.equal(current.book.groups[0].positions[1].mark,23);
  assert.deepEqual(current.book.groups[1],edited.book.groups[1]);
  assert.equal((await call(owner,'/events')).events[1].meta.category,'基金');
+});
+
+async function emergingBook(t){
+ const f=fixture(t),request=sample();
+ for(const book of [request.data,request.data.previousBook]){
+  const p=book.groups[0].positions[0];
+  Object.assign(p,{ticker:'7788',name:'自訂名稱',market:'esb'});
+ }
+ seal(f.sql,request.data);
+ await f.call(owner,'/create',{label:request.label,password});
+ const esb=(day,quotes)=>f.sql.prepare('INSERT INTO investment_esb_closes(session,quotes) VALUES(?,?)')
+  .run(day,JSON.stringify(Object.fromEntries(Object.entries(quotes).map(([code,q])=>
+   [code,{session:day,market:'esb',name:'公司甲',...q}]))));
+ return {...f,esb,refresh:()=>refreshBooks(f.DB,{session:today,minute:930})};
+}
+
+test('ESB arriving first waits for the dated regular statement; a later listing takes precedence',async t=>{
+ const {call,close,esb,refresh,count}=await emergingBook(t);
+ esb(next,{'7788':{close:15}});
+ await refresh();
+ assert.equal((await call()).day,opening);
+ close(next,opening,{'00947':19});
+ await refresh();
+ const first=await call(),p=first.book.groups[0].positions[0];
+ assert.equal(first.daily,35);
+ assert.equal(first.pending,0);
+ assert.equal(p.markDate,next);
+ assert.equal(p.name,'自訂名稱');
+ assert.equal(p.officialName,'公司甲');
+ assert.equal(p.market,'esb');
+ esb(today,{'7788':{close:99}});
+ close(today,next,{'7788':16,'00947':19});
+ await refresh();
+ const listed=await call();
+ assert.equal(listed.daily,10);
+ assert.equal(listed.book.groups[0].positions[0].mark,16);
+ assert.notEqual(listed.book.groups[0].positions[0].market,'esb');
+ assert.equal(count('investment_days'),4);
+ assert.equal(count('investment_events'),0);
+});
+
+test('late ESB completes the existing provisional statement exactly once, preserving regular quotes',async t=>{
+ const {call,close,esb,refresh,count,sql}=await emergingBook(t);
+ close(next,opening,{'00947':19});
+ await refresh();
+ const interim=await call();
+ assert.equal(interim.pending,1);
+ assert.equal(interim.daily,5);
+ esb(next,{'7788':{close:15},'00947':{close:999}});
+ await refresh();
+ // Check the background refresh independently of the on-read sync.
+ assert.equal(sql.prepare('SELECT revision FROM investment_books').get().revision,interim.revision+1);
+ const final=await call();
+ assert.equal(final.daily,35);
+ assert.equal(final.change,35);
+ assert.equal(final.pending,0);
+ assert.equal(final.book.groups[1].positions[0].mark,19);
+ await refresh();
+ assert.deepEqual(await call(),final);
+ assert.equal(count('investment_days'),3);
+ assert.equal(count('investment_events'),0);
+});
+
+test('ESB stale and untraded rows leave the previous dated mark pending',async t=>{
+ const {call,close,esb,refresh}=await emergingBook(t);
+ close(next,opening,{'00947':18});
+ esb(next,{'7788':{close:98,session:opening}});
+ await refresh();
+ const first=await call();
+ close(today,next,{'00947':18});
+ await refresh();
+ esb(today,{'7788':{close:null,volume:0}});
+ await refresh();
+ for(const d of [first,await call()]){
+  assert.equal(d.pending,1);
+  assert.equal(d.book.groups[0].positions[0].markDate,opening);
+  assert.equal(d.book.groups[0].positions[0].mark,12);
+  assert.equal(d.daily,0);
+ }
+});
+
+test('late ESB only fills missing marks and never overwrites a manual close correction',async t=>{
+ const {call,close,esb,refresh,count}=await emergingBook(t);
+ close(next,opening,{});
+ const before=await call();
+ await call(owner,'/entry',transaction(before.revision,{type:'adjust',ticker:'7788',date:next,price:10,mark:17}));
+ const edited=await call();
+ assert.equal(edited.pending,1);
+ esb(next,{'7788':{close:98},'00947':{close:21,market:'other'}});
+ await refresh();
+ const updated=await call();
+ assert.equal(updated.revision,edited.revision+1);
+ assert.deepEqual(updated.book,edited.book);
+ assert.equal(updated.daily,50);
+ assert.equal(count('investment_events'),1);
 });

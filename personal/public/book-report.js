@@ -94,7 +94,8 @@ function report(data){
    number(p.cost,6),number(p.mark,6),number(value),number(cost),pnl(profit),percent(profit,cost),percent(value,s.value),
    percent(value,s.assets),date(p.markDate),status||(!p.ticker?'待核對代號':'已記錄'),
    p.weightGroups?percent(value,sum(p.weightGroups.map(id=>groups[id].value))):'—',
-   p.weightGroups?.map(id=>escape(book.groups[id].name)).join(' ＋ ')||'—'];
+   p.weightGroups?.map(id=>escape(book.groups[id].name)).join(' ＋ ')||'—',
+   escape(p.officialName||p.name),({twse:'上市',tpex:'上櫃',esb:'興櫃'})[p.market]||'—'];
  }));
  const timelineRows=points.slice().reverse().map(p=>[
   date(p.day),pnl(p.value),signed(p.value/10000,6),p.booked?'帳本':'原表',p.original==null?'—':number(p.original/10000,6)
@@ -116,8 +117,8 @@ function report(data){
   (groups.length===5?metric(escape(book.groups[0].name)+' ＋ '+escape(book.groups[3].name)+' 合計（原表 D30）',number(groups[0].assets+groups[3].assets))+
    note('合計包含兩組持股與現金，在總資產中只計一次。'):'')+'</section>'+
   `<details class="card br-card"><summary>持股明細 · ${detail.length} 筆</summary>`+
-   table(['代號／名稱','組別','名稱','分類','股數','張數','買入均價','收盤價','現值','成本','未實現損益','報酬率','持股占比','總資產占比','計價日','狀態','原表占比','原表分母帳戶'],detail)+
-   note('個股報酬率以買入成本為分母。持股占比以全部組別的股票市值為分母。原表占比沿用各列指定帳戶的股票市值。')+'</details>'+
+   table(['代號／名稱','組別','名稱','分類','股數','張數','買入均價','收盤價','現值','成本','未實現損益','報酬率','持股占比','總資產占比','計價日','狀態','原表占比','原表分母帳戶','證券名稱','市場'],detail)+
+   note('興櫃以當日最後成交價計價。個股報酬率以買入成本為分母。持股占比以全部組別的股票市值為分母。原表占比沿用各列指定帳戶的股票市值。')+'</details>'+
   `<details class="card br-card"><summary>累計損益明細 · ${points.length} 日</summary>`+
    note('同一天優先顯示帳本精確金額，原表 chart 的萬元數另列保留。')+
    table(['日期','累計損益（元）','萬元','資料來源','原表（萬元）'],timelineRows)+'</details>';

@@ -68,6 +68,16 @@ class PrivateImportTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 importer.symbols(master, bad)
 
+    def test_explicit_alias_keeps_original_name_market_and_both_days(self):
+        master = {'7788': {'name': '測試公司', 'market': 'esb'}}
+        with patch.object(importer, 'sheets', return_value=example_book()):
+            d = importer.convert(None, master, aliases={'待確認': '7788'})
+            for statement in (d, d['previousBook']):
+                pos = statement['groups'][1]['positions'][0]
+                self.assertEqual((pos['ticker'], pos['name'], pos['officialName'], pos['market']),
+                                 ('7788', '待確認', '測試公司', 'esb'))
+            self.assertEqual(importer.convert(None, master)['groups'][1]['positions'][0]['ticker'], '')
+
     def test_worksheet_pools_follow_each_cells_denominator(self):
         source = example_book()
         source['1'][1].update({'H4': 'D4/(D$26+D$56)', 'Q4': 'M4/M$26'})

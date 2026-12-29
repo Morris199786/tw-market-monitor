@@ -62,8 +62,8 @@ CREATE TABLE IF NOT EXISTS rank_1320_samples (
 -- These isolated ledgers cannot receive strategies or notifications.
 CREATE TABLE IF NOT EXISTS investment_books (
  id TEXT PRIMARY KEY, owner TEXT NOT NULL UNIQUE,
- invite TEXT UNIQUE, expires INTEGER, label TEXT, active INTEGER NOT NULL DEFAULT 0,
- revision INTEGER NOT NULL DEFAULT 0, opening TEXT, previous TEXT, sheets TEXT,
+ label TEXT NOT NULL, active INTEGER NOT NULL DEFAULT 0,
+ revision INTEGER NOT NULL DEFAULT 0, sheets TEXT NOT NULL,
  last_event TEXT, latest TEXT, closed TEXT
 );
 CREATE INDEX IF NOT EXISTS book_refresh ON investment_books(active,closed);
@@ -76,4 +76,17 @@ CREATE TABLE IF NOT EXISTS investment_events (
  book TEXT NOT NULL REFERENCES investment_books(id) ON DELETE CASCADE,
  revision INTEGER NOT NULL, request TEXT NOT NULL, day TEXT NOT NULL, payload TEXT NOT NULL,
  PRIMARY KEY(book,revision), UNIQUE(book,request)
+);
+
+-- TPEx whole-market last executions, isolated from strategy evidence.
+CREATE TABLE IF NOT EXISTS investment_esb_closes (
+ session TEXT PRIMARY KEY, quotes TEXT NOT NULL CHECK(json_valid(quotes))
+);
+
+-- Single write-only, sealed opening template. No plaintext registration secrets.
+CREATE TABLE IF NOT EXISTS investment_templates (
+ digest TEXT PRIMARY KEY, sealed TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS investment_attempts (
+ bucket TEXT PRIMARY KEY, expires INTEGER NOT NULL, attempts INTEGER NOT NULL
 );

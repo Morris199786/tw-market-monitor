@@ -1,5 +1,6 @@
 // Only called after LIFF token verification. No ownership fields from clients,
 // strategy accounts, recommendations, broker connections or message delivery.
+import {readTemplate} from './book-access.mjs';
 import {isTradingDay,nextTradingDay} from './calendar.mjs';
 import {validateBook,applyEntry,markBook,summarize} from './book-model.mjs';
 
@@ -9,10 +10,6 @@ const str=JSON.stringify;
 const fields='id,active,label,revision,last_event,latest,closed';
 const find=(db,owner)=>db.prepare('SELECT '+fields+' FROM investment_books WHERE owner=?').bind(owner).first();
 const positions=b=>b.groups.flatMap(g=>g.positions);
-async function digest(s){
- const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));
- return Array.from(new Uint8Array(d),x=>x.toString(16).padStart(2,'0')).join('');
-}
 async function read(req,limit){
  if(Number(req.headers.get('content-length'))>limit)reject('檔案過大',413);
  const text=await req.text();
@@ -34,42 +31,34 @@ function archive(arr){
   return {name:s.name,cells};
  });
 }
-async function stage(db,owner,b,clock){
- const title=b.label?.trim?.();
- if(!title||title.length>36||!b.data?.previousBook)reject('需要帳本名稱及完整的期初檔');
- const book=validateBook(b.data),previous=validateBook(b.data.previousBook),sheets=archive(b.data.sourceSheets);
+async function createBook(db,owner,b,clock){
+ const title=typeof b.label==='string'?b.label.trim():'';
+ if(!title||title.length>60)reject('請填寫帳戶名稱。');
+ const data=await readTemplate(db,owner,b.password);
+ const book=validateBook(data),previous=validateBook(data.previousBook),sheets=archive(data.sourceSheets);
  if(!isTradingDay(book.asOf)||book.asOf>clock.session||previous.asOf>=book.asOf||
   previous.groups.length!==book.groups.length||Math.abs(summarize(previous).cumulative-book.previousPnl)>.01||
   positions(book).some(p=>p.markDate>book.asOf||p.checkedThrough>book.asOf))
   reject('請核對期初日、前期日期及累計損益');
- const code=b.code?.trim();
- if(code&&!/^[a-f0-9]{32}$/i.test(code))reject('請貼上帳本使用者提供的完整配對碼');
- // Recipient issues a single-use write capability. It never authorizes a read.
- if(!code)await db.prepare('INSERT OR IGNORE INTO investment_books(id,owner) VALUES(?,?)').bind(crypto.randomUUID(),owner).run();
- const result=await db.prepare(`UPDATE investment_books SET opening=?,previous=?,sheets=?,label=?,invite=NULL,expires=NULL
-   WHERE active=0 AND opening IS NULL AND ${code?'invite=? AND expires>?':'owner=?'}`)
-  .bind(str(book),str(previous),str(sheets),title,...(code?[await digest(code.toLowerCase()),Date.now()]:[owner])).run();
- if(!result.meta.changes)reject('此帳戶已有名單，或配對碼已失效。請先確認使用者。',409);
- return {prepared:true};
+ const id=crypto.randomUUID();
+ const r=await db.batch([
+  db.prepare(`INSERT INTO investment_books(id,owner,active,label,revision,latest,closed,last_event,sheets)
+   VALUES(?,?,1,?,1,?,?,?,?) ON CONFLICT(owner) DO NOTHING`)
+   .bind(id,owner,title,book.asOf,book.asOf,book.asOf,str(sheets)),
+  putDay(db,id,previous.asOf,previous,1),putDay(db,id,book.asOf,book,1)
+ ]);
+ if(!r.every(x=>x.meta.changes===1))reject('此 LINE 帳號已建立帳本，請直接開啟。',409);
+ return {active:true,label:title};
 }
-function putDay(db,id,day,book,revision){
+function putDay(db,id,day,book,revision,hasEsb=false){
+ // Regular shares can close before the ESB data becomes available. A stale
+ // mark may also be a newly added security whose market isn't known yet.
+ const waitingEsb=!hasEsb&&positions(book).some(p=>p.ticker&&(p.estimated||p.markDate<day));
  return db.prepare(`INSERT OR REPLACE INTO investment_days(book,day,state,summary)
   SELECT id,?,?,? FROM investment_books WHERE id=? AND active=1 AND revision=?`)
-  .bind(day,str(book),str(summarize(book)),id,revision);
+  .bind(day,str(book),str({...summarize(book),waitingEsb}),id,revision);
 }
-async function activate(db,a){
- const source=await db.prepare('SELECT opening,previous FROM investment_books WHERE id=?').bind(a.id).first();
- if(!source?.opening||a.active)stale();
- const book=JSON.parse(source.opening),prior=JSON.parse(source.previous);
- const r=await db.batch([
-  db.prepare('UPDATE investment_books SET active=1,revision=1,latest=?,closed=?,last_event=? WHERE id=? AND active=0 AND opening IS NOT NULL')
-   .bind(book.asOf,book.asOf,book.asOf,a.id),
-  putDay(db,a.id,prior.asOf,prior,1),putDay(db,a.id,book.asOf,book,1)
- ]);
- if(!r[0].meta.changes)stale();
- return {active:true};
-}
-const getDay=(db,id,day)=>db.prepare('SELECT day,state FROM investment_days WHERE book=? AND day<=? ORDER BY day DESC LIMIT 1').bind(id,day).first();
+const getDay=(db,id,day)=>db.prepare('SELECT day,state,summary FROM investment_days WHERE book=? AND day<=? ORDER BY day DESC LIMIT 1').bind(id,day).first();
 function latestPossible(clock){
  if(clock.minute>=810)return clock.session;
  return new Date(Date.parse(clock.session)-86400000).toISOString().slice(0,10);
@@ -80,27 +69,48 @@ async function closeRows(db,book,from,through){
  return (await db.prepare(`SELECT c.session,json_extract(c.payload,'$.session') stamp,
   json_extract(c.payload,'$.previousSession') prev,
   (SELECT json_group_object(q.key,json(q.value)) FROM json_each(c.payload,'$.quotes') q
-    WHERE q.key IN (SELECT value FROM json_each(?))) quotes
-  FROM close_evidence c WHERE c.session>? AND c.session<=? ORDER BY c.session LIMIT 15`)
-  .bind(str(keys),from,through).all()).results;
+    WHERE q.key IN (SELECT value FROM json_each(?))) quotes,
+  e.session esbDay,
+  (SELECT json_group_object(q.key,json(q.value)) FROM json_each(e.quotes) q
+    WHERE q.key IN (SELECT value FROM json_each(?))) esb
+  FROM close_evidence c LEFT JOIN investment_esb_closes e ON e.session=c.session
+  WHERE c.session>? AND c.session<=? ORDER BY c.session LIMIT 15`)
+  .bind(str(keys),str(keys),from,through).all()).results;
+}
+function mergedQuotes(row){
+ // Prefer an official regular-market close if the issue has changed boards.
+ const esb=JSON.parse(row.esb||'{}');
+ for(const [ticker,q] of Object.entries(esb))if(q?.market!=='esb'||q.session!==row.session)delete esb[ticker];
+ return {...esb,...JSON.parse(row.quotes)};
 }
 // Save a statement for each available day. The same guard covers edits and
 // background refresh, preventing a delayed close from replacing newer trades.
 async function sync(db,a,clock){
  const end=latestPossible(clock);
- if(!a?.active||a.closed>=end)return;
+ if(!a?.active||a.closed>end)return;
  const start=await getDay(db,a.id,a.latest);
  if(!start||start.day!==a.latest)return;
  let book=JSON.parse(start.state),closed=a.closed;
- // Never let pre-trade closes consume the entire batch after a long gap.
- const rows=await closeRows(db,book,closed<a.latest?previousDate(a.latest):closed,end);
  const changes=[];
+ // A late ESB snapshot may fill an earlier provisional statement once. Do
+ // not reapply regular closes, overwrite verified marks or create trades.
+ if(a.latest===closed&&JSON.parse(start.summary).waitingEsb){
+  const late=await db.prepare('SELECT quotes FROM investment_esb_closes WHERE session=?').bind(closed).first();
+  if(late){
+   const esb=JSON.parse(late.quotes);
+   for(const [ticker,q] of Object.entries(esb))if(q?.market!=='esb')delete esb[ticker];
+   book=markBook(book,closed,esb,{missingOnly:true});
+   changes.push(putDay(db,a.id,closed,book,a.revision,true));
+  }
+ }
+ // Never let pre-trade closes consume the entire batch after a long gap.
+ const rows=closed===end?[]:await closeRows(db,book,closed<a.latest?previousDate(a.latest):closed,end);
  for(const r of rows){
   if(r.session!==r.stamp||!isTradingDay(r.session)||nextTradingDay(r.prev)!==r.session||r.session<a.latest)continue;
   if(r.prev!==closed)for(const p of positions(book))if(p.markDate<r.prev)p.review=true;
-  book=markBook(book,r.session,JSON.parse(r.quotes));
+  book=markBook(book,r.session,mergedQuotes(r));
   closed=r.session;
-  changes.push(putDay(db,a.id,closed,book,a.revision));
+  changes.push(putDay(db,a.id,closed,book,a.revision,!!r.esbDay));
  }
  if(changes.length){
   changes.push(db.prepare('UPDATE investment_books SET revision=revision+1,latest=?,closed=? WHERE id=? AND revision=?')
@@ -111,8 +121,12 @@ async function sync(db,a,clock){
 export async function refreshBooks(db,clock){
  if(clock.minute<840||!isTradingDay(clock.session))return;
  const {results}=await db.prepare(`SELECT ${fields} FROM investment_books
-  WHERE active=1 AND closed<(SELECT max(session) FROM close_evidence WHERE session<=?)
-  ORDER BY closed LIMIT 5`).bind(clock.session).all();
+  WHERE active=1 AND (closed<(SELECT max(session) FROM close_evidence WHERE session<=?)
+   OR (latest=closed AND closed<=? AND EXISTS(
+    SELECT 1 FROM investment_days d JOIN investment_esb_closes e ON e.session=d.day
+    WHERE d.book=investment_books.id AND d.day=investment_books.closed AND json_extract(d.summary,'$.waitingEsb')=1
+   )))
+  ORDER BY closed LIMIT 5`).bind(clock.session,clock.session).all();
  for(const a of results)await sync(db,a,clock);
 }
 async function report(db,a,clock,requested){
@@ -152,7 +166,7 @@ async function record(db,a,b,preview,clock){
   // Do not reprice other accounts or replace a hand-checked same-day mark.
   const q=(await closeRows(db,{groups:[{positions:[p]}]},previousDate(date),date))[0];
   if(q?.stamp===date&&nextTradingDay(q.prev)===date){
-   const priced=markBook(after,date,JSON.parse(q.quotes));
+   const priced=markBook(after,date,mergedQuotes(q));
    const rows=after.groups[e.group].positions;
    const index=added?rows.length-1:e.index;
    rows[index]=priced.groups[e.group].positions[index];
@@ -178,30 +192,15 @@ async function record(db,a,b,preview,clock){
 export async function bookRequest(req,db,owner,clock){
  const url=new URL(req.url),route=url.pathname.slice('/api/books'.length);
  const get=req.method==='GET',post=req.method==='POST';
- const b=post?await read(req,route==='/stage'?200000:32000):null;
- if(route==='/stage'&&post)return stage(db,owner,b,clock);
+ const b=post?await read(req,32000):null;
  let a=await find(db,owner);
- if(route==='/pair'&&post){
-  const code=crypto.randomUUID().replaceAll('-',''),expires=Date.now()+30*60*1000;
-  const r=await db.prepare(`INSERT INTO investment_books(id,owner,invite,expires) VALUES(?,?,?,?)
-   ON CONFLICT(owner) DO UPDATE SET invite=excluded.invite,expires=excluded.expires
-   WHERE active=0 AND opening IS NULL`).bind(crypto.randomUUID(),owner,await digest(code),expires).run();
-  if(!r.meta.changes)reject('已經有專屬名單，請重新整理。',409);
-  return {code,expires};
+ if(route==='/status'&&get)return a?.active?{active:true,label:a.label}:{active:false};
+ if(route==='/create'&&post){
+  if(a)reject('此 LINE 帳號已建立帳本，請直接開啟。',409);
+  return createBook(db,owner,b,clock);
  }
  if(!a?.active){
-  if(!route&&get){
-   const data=a?.label&&await db.prepare('SELECT opening FROM investment_books WHERE id=?').bind(a.id).first();
-   if(!data?.opening)return {active:false};
-   const book=JSON.parse(data.opening),items=positions(book);
-   return {active:false,ready:true,label:a.label,asOf:book.asOf,groups:book.groups.length,count:items.length,
-    securities:new Set(items.map(p=>p.ticker||p.name)).size,assets:summarize(book).assets};
-  }
-  if(a&&post&&route==='/activate')return activate(db,a);
-  if(a&&post&&route==='/discard'){
-   await db.prepare('DELETE FROM investment_books WHERE id=? AND active=0').bind(a.id).run();
-   return {removed:true};
-  }
+  if(!route&&get)return {active:false};
   reject('請先建立自己的記帳帳本',404);
  }
  if(!route&&get){

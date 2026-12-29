@@ -53,6 +53,8 @@ function position(input,asOf){
   mark:positive(p.mark,'收盤價'),markDate:p.markDate===undefined?asOf:day(p.markDate),
   category:label(p.category,'分類')
  };
+ if(result.ticker&&p.officialName!==undefined)result.officialName=label(p.officialName,'證券名稱');
+ if(result.ticker&&['twse','tpex','esb'].includes(p.market))result.market=p.market;
  if(result.markDate<asOf)invalid('收盤價日期早於期初日');
  amount(result.shares*result.cost,'持股成本');
  amount(result.shares*result.mark,'持股市值');
@@ -125,6 +127,7 @@ function adjust(group,p,e){
  }
  const ticker=e.ticker===undefined||(e.ticker===''&&!p.ticker)?p.ticker:symbol(e.ticker);
  const changed=p.ticker&&ticker!==p.ticker;
+ if(changed){delete p.market;delete p.officialName}
  p.ticker=ticker;
  if(e.name!==undefined)p.name=label(e.name,'標的名稱');
  if(e.category!==undefined)p.category=label(e.category,'分類');
@@ -238,15 +241,22 @@ export function summarize(book){
 
 // Only a matching session may replace a mark. A quote gap retains its original
 // date; an unresolved corporate action stays visible through subsequent closes.
-export function markBook(book,session,quotes){
+export function markBook(book,session,quotes,{missingOnly=false}={}){
  const next=validateBook(book);
  if(day(session)<next.asOf)invalid('收盤日不可早於期初日');
  for(const g of next.groups)for(const p of g.positions){
-  if(!p.ticker||session<p.markDate)continue;
+  if(!p.ticker||session<p.markDate||missingOnly&&p.markDate===session&&!p.estimated)continue;
   const quote=quotes?.[p.ticker];
   if(quote?.session!==session)continue;
   if(quote.corporateAction===true&&(!p.checkedThrough||p.checkedThrough<session))p.review=true;
   if(!Number.isFinite(quote.close)||quote.close<=0||quote.close*p.shares*100>Number.MAX_SAFE_INTEGER)continue;
+  if(quote.market==='esb'){
+   p.market='esb';
+   if(typeof quote.name==='string'&&quote.name!==p.name&&quote.name.length<=80&&quote.name.trim()&&!/[<>\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/.test(quote.name))p.officialName=quote.name.trim();
+  }else if(p.market==='esb'){
+   // The primary exchange can take over the same ticker after listing.
+   delete p.market;
+  }
   p.mark=quote.close;
   p.markDate=session;
   delete p.estimated;

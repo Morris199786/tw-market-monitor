@@ -93,3 +93,8 @@ summary:has(>.line)::after{content:"";position:absolute;right:0;top:10px;border-
 details[open]>summary:has(>.line)::after{transform:rotate(225deg)}
 #entry input,#entry select,form .primary{scroll-margin-bottom:100px}
 #entry .primary{margin-top:4px}
+.excel{min-height:36px;font-size:14px;color:#8de2ca;background:#15342f;border-radius:10px;padding:7px 11px;gap:5px;white-space:nowrap}
+.excel svg{width:17px;height:17px}
+#download{background:var(--panel);border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding:9px 12px;margin:0 0 12px;color:var(--sub);font-size:13px}
+#download a{color:var(--blue);padding:5px 0}
+#download button{min-height:32px;font-size:13px;padding:4px}

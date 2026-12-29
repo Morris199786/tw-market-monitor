@@ -274,7 +274,18 @@ def convert(source, stocks=None, as_of=None, aliases=None):
     previous = round(number(book['2'][0]['M74'])*10000, 2)
     output = snapshot(book['1'], tickers, when, trend, reserves, previous)
     output['previousBook'] = snapshot(book['2'], tickers, dates[-2], trend[:-1], reserves)
-    output['sourceSheets'] = [dict(name=name, cells=sheet[2]) for name, sheet in book.items()]
+    # Keep the original shorthand in the book. Only enrich from a verified
+    # symbol; no fuzzy name or price-only matching of private holdings.
+    for statement in (output, output['previousBook']):
+        for group in statement['groups']:
+            for pos in group['positions']:
+                item = (stocks or {}).get(pos['ticker'], {})
+                name = item.get('name', '').strip()
+                if name and name != pos['name']:
+                    pos['officialName'] = name
+                if item.get('market') in ('twse', 'tpex', 'esb'):
+                    pos['market'] = item['market']
+    output['sourceSheets'] = [dict(name=name, cells=book[name][2]) for name in ('1', '2', 'Me', 'chart')]
     return output
 
 
