@@ -88,6 +88,19 @@ def fixture(mode):
     }
 
 
+def otc_response(values):
+    """Only the comparison API adds dated index returns to the ledger curve."""
+    perf = values['performance']
+    returns = [-.23, -.74, -1.52, -.85, -.23, .13, -.12, -.34, -.71, -1.32, -2.06]
+    if values.get('preview'):
+        # The preview has both a gap in the middle and an unpublished latest close.
+        returns[4] = None
+        returns.append(None)
+    curve = [dict(row, otcReturn=value)
+             for row, value in zip(perf['curve'], returns, strict=True)]
+    return dict(values, performance=dict(perf, otcBaseSession='2026-11-30', curve=curve))
+
+
 def check_settings(page):
     for button in ['#settingsopen', '#refresh']:
         center = page.locator(button).evaluate("""button => {
@@ -291,6 +304,15 @@ def check_close_preview(page, accounts, api, mode, navigate, inspect):
         expect(section).to_contain_text(TODAY.replace('-', '/'))
         if view == 'performance':
             expect(section).to_contain_text(f"{equity - fees - state['contributions']:,.0f}")
+            expect(find('.perf-returns strong').last).to_have_text('—')
+            expect(find('.perf-excess strong').last).to_have_text('—')
+            expect(find('.perf-selected-values > span > span').last).to_have_text('—')
+            expect(find('#perfout svg polyline[stroke-dasharray]')).to_have_count(2)
+            expect(find('#perfout table').last.locator('tr').nth(1).locator('td').nth(3)).to_have_text('—')
+            expect(find('#perfout table').first.locator('td').nth(3)).to_have_text('—')
+            expect(find('.perf-chart-detail strong')).to_have_text('2026/12/16')
+            find('#perfout svg[tabindex]').press('ArrowLeft')
+            expect(find('.perf-selected-values > span > span').last).to_have_text('-2.06%')
         else:
             expect(section).to_contain_text(f'{stock:,.0f}')
             expect(section).to_contain_text(f'{pnl:,.0f}')
@@ -473,6 +495,10 @@ def walk(browser, width, height, failures):
         url = urlsplit(req.url)
         path = url.path
         if path.endswith('/performance') and url.query:
+            if req.method == 'GET' and req.url.startswith(ORIGIN + '/') and url.query in (
+                    'otc=1', 'closePreview=1&otc=1'):
+                key = path + ('?closePreview=1' if url.query.startswith('closePreview') else '')
+                return route.fulfill(json=otc_response(api[key]))
             if url.query == 'closePreview=1&inventory=1' and path + '?' + url.query not in api:
                 pending = api.get(path + '?closePreview=1')
                 selected = next(a for a in accounts if a['id'] == path.split('/')[-2])
@@ -734,9 +760,31 @@ def walk(browser, width, height, failures):
         navigate('performance')
         chart = find('#perfout svg[tabindex]')
         expect(chart).to_be_visible()
+        expect(chart.locator('polyline')).to_have_count(3)
+        expect(find('.perf-legend > span')).to_have_text(['個人報酬', '加權指數', '櫃買 OTC'])
+        expect(find('.perf-returns strong').last).to_have_text('-2.06%')
+        total = 100 * (api[f'/api/accounts/{mode}/performance']['performance']['unit'] - 1)
+        expect(find('.perf-excess strong')).to_have_text([f'{total - 2.3:+.2f}', f'{total + 2.06:+.2f}'])
+        expect(find('#perfout table').first.locator('td').nth(3)).to_have_text('-2.06%')
+        expect(find('#perfout table').last.locator('tr').nth(1).locator('td').nth(3)).to_have_text('-2.06%')
         heights = find('.perf-chart-tools button').evaluate_all('nodes => nodes.map(n => n.offsetHeight)')
         assert len(set(heights)) == 1 and heights[0] >= 44, heights
         inspect('performance')
+        # Project the penultimate OTC point to the actual CSS pixel width.
+        target = chart.locator('polyline[stroke-dasharray]').evaluate("""line => {
+          const p = line.points.getItem(line.points.length - 2).matrixTransform(line.getScreenCTM());
+          const box = line.ownerSVGElement.getBoundingClientRect();
+          return {x: p.x - box.left, y: p.y - box.top};
+        }""")
+        (chart.tap if mobile else chart.click)(position=target)
+        expect(find('.perf-chart-detail strong')).to_have_text('2026/12/14')
+        selected = find('.perf-selected-values > span > span')
+        expect(selected).to_have_count(3)
+        expect(selected.last).to_have_text('-1.32%')
+        chart.press('Home')
+        expect(find('.perf-chart-detail strong')).to_have_text('2026/11/30')
+        expect(selected).to_have_text(['0.00%'] * 3)
+        chart.press('End')
         chart.press('ArrowLeft')
         expect(find('#perfout')).to_contain_text('2026/12/14')
         chart.press('+')

@@ -19,6 +19,7 @@ import {plan} from './engine.mjs';
 import {withHeldQuotes} from './held-quotes.mjs';
 import {initial,applyFill} from './ledger.mjs';
 import {valuation,performanceFlow} from './accounting.mjs';
+import {withOtcBenchmark} from './otc-benchmark.mjs';
 import {inventoryAtClose} from './inventory.mjs';
 const json=(x,status=200)=>new Response(JSON.stringify(x),{status,headers:{'content-type':'application/json; charset=utf-8','cache-control':'no-store','x-content-type-options':'nosniff'}});
 const fail=(msg,status=400)=>Object.assign(new Error(msg),{status});
@@ -283,10 +284,16 @@ export async function handle(req,env){
     const active=await own(db,id,owner);
     if(active.revision!==a.revision||active.archived)return json({revision:active.revision,inventory:null});
    }
+   let performance=display.performance||null;
+   if(u.searchParams.get('otc')==='1'&&!inventoryRequested){
+    // A delayed index publication must not block the account's own valuation.
+    try{performance=await withOtcBenchmark(db,performance)}
+    catch{console.warn('OTC benchmark unavailable')}
+   }
    return json({
     ...(inventoryRequested?{inventory}:{}),
     asOf:display.last_close||null,valuation:valuation(display),
-    performance:display.performance||null,contributions:display.contributions,
+    performance,contributions:display.contributions,
     ...(requested?{preview:!!preview,revision:a.revision}:{}),
     ...(preview?{positions:preview.positions,cash:preview.cash,receivables:preview.receivables||0}:{})
    });

@@ -305,15 +305,29 @@ select {text-overflow:ellipsis;-webkit-appearance:none;appearance:none;padding-r
 .inventory-details b {font-size:15px}
 
 /* Returns and history */
-.perf-comparison {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));text-align:center;gap:4px;padding-inline:6px}
-.perf-comparison strong {display:block;font-size:clamp(16px,4.7vw,24px)}
+.perf-comparison {padding:13px 10px 10px;text-align:center}
+.perf-returns,.perf-excess,.perf-selected-values {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;gap:3px}
+.perf-returns strong {display:block;font-size:clamp(16px,4.7vw,22px);line-height:1.45;margin-top:2px}
+.perf-excess {margin-top:10px;border-top:1px solid var(--line);padding-top:9px;font-size:16px}
+.perf-excess small {line-height:1.35}
+.perf-excess small span {display:block;font-size:11px}
+.perf-basis {margin:9px 0 12px;font-size:12px}
+.perf-legend {justify-content:space-between;gap:4px 8px}
 .perf-legend i {width:16px;border-radius:2px;height:3px}
+.perf-legend .perf-otc-swatch {height:0;border-top:3px dashed;border-radius:0}
+.perf-interactive .perf-legend,.perf-chart-tools,.perf-chart-detail,.perf-chart-nav {max-width:560px;margin-inline:auto}
 .perf-chart-tools {display:flex;align-items:center;gap:5px;margin-top:10px}
 .perf-chart-tools button {flex:none;width:auto;min-width:44px;white-space:nowrap;padding-inline:9px}
 .perf-range {flex:1;font-size:12px}
 .perf-interactive svg {display:block;touch-action:pan-y;user-select:none;max-width:560px;margin:auto}
-.perf-chart-detail {padding:10px 12px;border-radius:10px;background:var(--inset);color:var(--text)}
-.perf-selected-values {justify-content:space-between;font-size:14px;font-weight:600}
+.perf-chart-detail {padding:9px 8px;border-radius:10px;background:var(--inset);color:var(--text);text-align:center}
+.perf-chart-detail>strong {font-size:13px;font-weight:550}
+.perf-selected-values {margin-top:4px;font-size:clamp(13px,3.7vw,16px);font-weight:630}
+.perf-selected-values small {display:block;font-size:12px;font-weight:500}
+.perf-selected-values>span+span {border-left:1px solid var(--edge)}
+.perf-chart-hint {font-size:12px}
+#perfout :is(th,td) {padding:9px 8px}
+#perfout td {font-size:13px}
 .perf-chart-nav input {padding:0}
 .perf-chart-hint {margin-bottom:0;text-align:center}
 #perfout .metric {border-bottom:1px solid var(--line);padding:6px 0}
@@ -1005,7 +1019,8 @@ function needsInventory(){
 }
 async function readValuation(background=false,signal){
  const account=current,screen=view,pending=hasPendingClose(),inventory=needsInventory();
- const query=inventory?'?closePreview=1&inventory=1':pending?'?closePreview=1':'';
+ let query=inventory?'?closePreview=1&inventory=1':pending?'?closePreview=1':'';
+ if(screen==='performance')query+=(query?'&':'?')+'otc=1';
  const data=await api(path('performance')+query,'GET',undefined,signal);
  if(signal?.aborted||current!==account||view!==screen)return null;
  if(data.revision!==undefined&&data.revision!==account.revision){
@@ -2185,8 +2200,17 @@ async function reopenPending(){
 function buildPerformanceChart(points){
  const wrap=el('div');wrap.className='perf-interactive';
  const legend=el('div');legend.className='perf-legend';
- const series=[['return','#91b9e8','個人報酬'],['benchmarkReturn','#e0ad70','加權指數（不含息）']];
- for(const [key,color,name] of series){const item=el('span'),dot=el('i');dot.style.background=color;item.append(dot,el('span',name));legend.append(item)}
+ const series=[
+  ['return','#91b9e8','個人報酬','個人'],
+  ['benchmarkReturn','#e0ad70','加權指數','加權'],
+  ['otcReturn','#c6a3ff','櫃買 OTC','櫃買']
+ ];
+ for(const [key,color,name] of series){
+  const item=el('span'),dot=el('i');
+  if(key==='otcReturn'){dot.className='perf-otc-swatch';dot.style.color=color}
+  else dot.style.background=color;
+  item.append(dot,el('span',name));legend.append(item);
+ }
  const tools=el('div');tools.className='perf-chart-tools';
  const range=el('span');range.className='muted perf-range';
  const button=(label,title,fn)=>{const b=el('button',label);b.type='button';b.title=title;b.setAttribute('aria-label',title);b.onclick=fn;tools.append(b);return b};
@@ -2207,7 +2231,7 @@ function buildPerformanceChart(points){
  wrap.append(legend,tools,svg,detail,nav,hint);
  const shape=(tag,attrs,txt,parent=svg)=>{const n=document.createElementNS(svg.namespaceURI,tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));if(txt!==undefined)n.textContent=txt;parent.append(n);return n};
  let cursor=null,X,Y;
- const dateLabel=i=>i===0?'起始基準':points[i].session.slice(0,10).replaceAll('-','/');
+ const dateLabel=i=>i===0&&!points[i].session?'起始基準':points[i].session.replaceAll('-','/');
  const showPoint=i=>{
   selected=clamp(Math.round(i),start,start+count-1);
   if(!cursor)return;
@@ -2218,10 +2242,12 @@ function buildPerformanceChart(points){
    shape('line',{x1:L,x2:R,y1:Y(p[key]),y2:Y(p[key]),stroke:color,'stroke-opacity':.32,'stroke-dasharray':'3 4','pointer-events':'none'},undefined,cursor);
    shape('circle',{cx:x,cy:Y(p[key]),r:3.7,fill:color,stroke:'#101b2b','stroke-width':1.3},undefined,cursor);
   }
-  const display=v=>Number.isFinite(v)?(v>0?'+':'')+fmt(Object.is(v,-0)?0:v)+'%':'—';
   detail.replaceChildren(el('strong',dateLabel(selected)));
   const line=el('div');line.className='perf-selected-values';
-  for(const [key,color,name] of series){const item=el('span');item.style.color=color;item.textContent=(key==='return'?'個人 ':'加權 ')+display(p[key]);line.append(item)}
+  for(const [key,color,,label] of series){
+   const item=el('span');item.style.color=color;
+   item.append(el('small',label),el('span',performanceNumber(p[key])));line.append(item);
+  }
   detail.append(line);
  };
  function draw(){
@@ -2235,7 +2261,8 @@ function buildPerformanceChart(points){
   X=i=>L+(i-start)*W/Math.max(1,count-1);Y=v=>T+(hi-v)/span*(B-T);
   for(let k=0;k<=Math.round(span/step);k++){const v=lo+k*step;shape('line',{x1:L,x2:R,y1:Y(v),y2:Y(v),stroke:'#344258','stroke-opacity':Math.abs(v)<1e-9?1:.55});shape('text',{x:L-5,y:Y(v)+3,'text-anchor':'end',fill:'#a4b4c9','font-size':10},Number(v.toFixed(3))+'%')}
   for(const [key,color] of series){
-   let segment=[];const flush=()=>{if(segment.length>1)shape('polyline',{points:segment.join(' '),stroke:color,'stroke-width':2.1,fill:'none','stroke-linejoin':'round','stroke-linecap':'round'});segment=[]};
+   const dash=key==='otcReturn'?{'stroke-dasharray':'5 4'}:{};
+   let segment=[];const flush=()=>{if(segment.length>1)shape('polyline',{points:segment.join(' '),stroke:color,'stroke-width':2.1,fill:'none','stroke-linejoin':'round','stroke-linecap':'round',...dash});segment=[]};
    visible.forEach((p,i)=>{if(Number.isFinite(p[key]))segment.push(X(i+start)+','+Y(p[key]));else flush()});flush();
    visible.forEach((p,i)=>{if(Number.isFinite(p[key])&&(i===0||i===count-1||!Number.isFinite(visible[i-1]?.[key])||!Number.isFinite(visible[i+1]?.[key])))shape('circle',{cx:X(i+start),cy:Y(p[key]),r:2.7,fill:color})});
   }
@@ -2279,18 +2306,67 @@ function buildPerformanceChart(points){
  });
  draw();return wrap;
 }
+function performanceNumber(n,suffix='%'){
+ if(!Number.isFinite(n))return '—';
+ const value=Number(n.toFixed(2));
+ return (value>0?'+':'')+value.toFixed(2)+suffix;
+}
+function performanceComparison(total,bench,otc){
+ const hero=el('div'),returns=el('div'),excess=el('div');
+ hero.className='perf-comparison';returns.className='perf-returns';excess.className='perf-excess';
+ const label=el('small','超額報酬');label.append(el('span','百分點'));excess.append(label);
+ const value=(n,suffix)=>{
+  const node=el('strong',performanceNumber(n,suffix));
+  node.className=n>0?'gain':n<0?'loss':'';
+  return node;
+ };
+ for(const [name,n] of [['個人報酬',total],['同期加權',bench],['同期櫃買',otc]]){
+  const cell=el('div');cell.append(el('small',name),value(n,'%'));returns.append(cell);
+  if(name!=='個人報酬'){
+   const delta=value(Number.isFinite(n)&&Number.isFinite(total)?total-n:null,'');
+   delta.setAttribute('aria-label','相對'+name+'的超額報酬 '+delta.textContent+' 個百分點');
+   excess.append(delta);
+  }
+ }
+ hero.append(returns,excess);
+ return hero;
+}
 function renderPerformance(p){
  const out=$('perfout');out.replaceChildren();
- const v=p.valuation,r=p.performance,rows=r?.curve||[];const hero=el('div');hero.className='perf-comparison';const total=r?(r.unit-1)*100:null,bench=rows.at(-1)?.benchmarkReturn;for(const [label,n,suffix] of [['個人報酬',total,'%'],['同期加權',bench,'%'],['超額報酬',Number.isFinite(total)&&Number.isFinite(bench)?total-bench:null,' 個百分點']]){const item=el('div'),b=el('strong',Number.isFinite(n)?(n>0?'+':'')+n.toFixed(2)+(suffix==='%'?'%':''):'—');b.className=n>0?'gain':n<0?'loss':'';item.append(el('small',label),b);if(suffix!=='%')item.append(el('small','百分點'));hero.append(item)}out.append(hero);const basisNote=el('p',p.preview?'報酬與回撤含本次試算。預估出清金額已扣賣出費稅。':'報酬與回撤依日結淨值計算。預估出清金額已扣賣出費稅。');basisNote.className='muted';out.append(basisNote);
+ const v=p.valuation,r=p.performance,rows=r?.curve||[],last=rows.at(-1);
+ const total=Number.isFinite(r?.unit)?(r.unit-1)*100:null;
+ out.append(performanceComparison(total,last?.benchmarkReturn,last?.otcReturn));
+ const basisNote=el('p',(p.preview?'報酬與回撤含本次試算。':'報酬與回撤依日結淨值計算。')+'預估出清金額已扣賣出費稅。');
+ basisNote.className='muted perf-basis';out.append(basisNote);
  const asof=el('p',p.preview?previewLabel():p.asOf?'資料截至 '+p.asOf.replaceAll('-','/')+' 收盤':'尚未完成首次結算');asof.className='muted perf-asof'+(p.preview?' close-preview':'');out.prepend(asof);
  const grid=el('div');grid.className='grid';const exitCost=liquidationCosts(closePreview||current.state,accountCosts()),netEquity=v.equity-exitCost;
  for(const [k,value] of [['最大回撤',r?fmt(r.mdd*100)+'%':'—'],['預估出清總損益',money(netEquity-p.contributions)+' 元'],['預估出清淨值',money(netEquity)+' 元'],['預估賣出費稅',money(exitCost)+' 元'],...(current.mode==='margin'?[['融資應計利息',money(v.interest)+' 元']]:[])]){const d=el('div');d.className='metric';const b=el('b',value);const n=k==='已實現損益'?v.realized:k==='未實現損益'?v.unrealized:k==='預估出清總損益'?netEquity-p.contributions:null;if(n!==null)b.className=n>0?'gain':n<0?'loss':'';d.append(el('small',k),b);grid.append(d)}
  if(!rows.length){out.append(grid,el('p','完成首次結算後，就能在此查看績效走勢。'));return}
- const points=[{session:'起始基準',return:0,benchmarkReturn:0},...rows];
+ const base=r.otcBaseSession&&r.otcBaseSession<rows[0].session?r.otcBaseSession:null;
+ const points=[{session:base,return:0,benchmarkReturn:0,otcReturn:base?0:null},...rows];
  const chart=buildPerformanceChart(points);
- out.append(el('h2','累計報酬曲線'),chart,grid);
- const monthly=new Map();for(const x of rows)monthly.set(x.session.slice(0,7),x);let prev=1;const ms=[];for(const [m,x] of monthly){const u=1+x.return/100;ms.push([m,fmt((u/prev-1)*100)+'%',money(x.equity)]);prev=u}const mdiv=el('div');table(mdiv,['月份','月報酬（已記錄期間）','期末淨值'],ms.reverse());out.append(el('h2','月績效'),mdiv);
- const d=el('div');table(d,['日期','淨值','報酬率','加權報酬','回撤','持股水位'],rows.slice(-60).reverse().map(x=>[x.session+(p.preview&&x.session===p.asOf?' 試算':''),money(x.equity),fmt(x.return)+'%',Number.isFinite(x.benchmarkReturn)?fmt(x.benchmarkReturn)+'%':'—',fmt(x.drawdown)+'%',fmt(x.exposure)+'%']));out.append(el('h2',p.preview?'最近 60 筆（含試算）':'最近 60 筆日結'),d)
+ const note=el('p','加權與櫃買均採不含息指數。'+(rows.some(x=>!Number.isFinite(x.otcReturn))?'櫃買缺少同期資料的日期以「—」顯示。':''));
+ note.className='muted perf-basis';
+ out.append(el('h2','累計報酬曲線'),chart,note,grid);
+ const monthly=new Map();for(const x of rows)monthly.set(x.session.slice(0,7),x);
+ const monthRows=[];
+ let prev=points[0];
+ for(const [month,x] of monthly){
+  const change=key=>Number.isFinite(x[key])&&Number.isFinite(prev[key])&&prev[key]>-100
+   ?performanceNumber(100*((100+x[key])/(100+prev[key])-1)):'—';
+  monthRows.push([month,change('return'),change('benchmarkReturn'),change('otcReturn'),money(x.equity)]);
+  prev=x;
+ }
+ const mdiv=el('div');
+ table(mdiv,['月份','個人','加權','櫃買 OTC','期末淨值'],monthRows.reverse());
+ out.append(el('h2','月績效（已記錄期間）'),mdiv);
+ const d=el('div');
+ table(d,['日期','個人報酬','同期加權','同期櫃買','淨值','回撤','持股水位'],rows.slice(-60).reverse().map(x=>[
+  x.session+(p.preview&&x.session===p.asOf?' 試算':''),performanceNumber(x.return),
+  performanceNumber(x.benchmarkReturn),performanceNumber(x.otcReturn),money(x.equity),fmt(x.drawdown)+'%',fmt(x.exposure)+'%'
+ ]));
+ out.append(el('h2',p.preview?'最近 60 筆（含試算）':'最近 60 筆日結'),d);
+
 }
 
 // LINE wraps the query in liff.state on the primary redirect. Only accept a
