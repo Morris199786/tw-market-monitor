@@ -12,7 +12,7 @@ export async function dispatch(request,env,now=Date.now()){
     .bind(match[1],now).first();
   if(!grant)return denied();
   const headers={'Cache-Control':'no-store'};
-  if(grant.intent==='probe')headers['X-Line-Setup']=await checkLine(env);
+  if(grant.intent==='probe')headers['X-Line-Setup']=await checkLine(env,true);
   if(grant.intent==='daily')await daily(env,now);
   return new Response(null,{status:204,headers});
 }

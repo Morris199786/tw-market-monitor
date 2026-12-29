@@ -127,7 +127,7 @@ export default {
     const path=new URL(request.url).pathname;
     if(path==='/internal/dispatch')return dispatch(request,env);
     if(path.startsWith('/reports/'))return serveImage(env,request);
-    if(path==='/health'&&request.method==='GET')return Response.json({service:'ai-group-ledger',status:'ok',version:4},{headers:{'Cache-Control':'no-store'}});
+    if(path==='/health'&&request.method==='GET')return Response.json({service:'ai-group-ledger',status:'ok',version:5},{headers:{'Cache-Control':'no-store'}});
     if(path==='/webhook'&&request.method==='GET')return new Response('AI 印鈔機 · LINE Webhook 已部署。請在 LINE Developers 的 Messaging API 頁面按 Verify 驗證簽章。',{headers:{'content-type':'text/plain; charset=utf-8','Cache-Control':'no-store'}});
     if(path!=='/webhook'||request.method!=='POST')return new Response(null,{status:404});
     if(!request.headers.has('x-line-signature'))return new Response(null,{status:401});
