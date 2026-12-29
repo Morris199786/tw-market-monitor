@@ -151,11 +151,16 @@ export default {
     for(const e of events){
       const message=await handleEvent(env.DB,e,Date.now(),enabled(env.ENABLE_PAIRING),env);
       if(!message)continue;
-      const r=await fetch('https://api.line.me/v2/bot/message/reply',{
-        method:'POST',redirect:'manual',signal:AbortSignal.timeout(8000),headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
-        body:JSON.stringify({replyToken:e.replyToken,messages:[message]})
-      });
-      if(!r.ok)return new Response(null,{status:502});
+      // Workers at this compatibility date only implement manual/follow.
+      // Never follow a redirect carrying the channel credential.
+      try{
+        const r=await fetch('https://api.line.me/v2/bot/message/reply',{
+          method:'POST',redirect:'manual',signal:AbortSignal.timeout(8000),
+          headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+          body:JSON.stringify({replyToken:e.replyToken,messages:[message]})
+        });
+        if(!r.ok)return new Response(null,{status:502});
+      }catch{return new Response(null,{status:502});}
     }
     return new Response('OK');
   }

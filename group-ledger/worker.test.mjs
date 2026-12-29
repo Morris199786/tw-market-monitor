@@ -222,3 +222,24 @@ test('signed group pairing tolerates paste whitespace, handles anonymous users s
   await incoming(message('申請綁定','elsewhere'));
   assert.equal(replies.length,0);
 });
+
+test('a redirected or unreachable LINE reply is never followed or reported as a success',async t=>{
+  const {db}=setup(t);
+  const env={DB:db,AI_GROUP_CHANNEL_SECRET:'demo',ENABLE_REPLIES:'true',ENABLE_PAIRING:'true',
+    AI_GROUP_CHANNEL_ACCESS_TOKEN:'test'};
+  let calls=0;
+  t.mock.method(globalThis,'fetch',async(url,init)=>{
+    calls++;
+    if(calls===1)return new Response(null,{status:302,headers:{location:'https://other.invalid/'}});
+    throw Error('internal transport detail');
+  });
+  for(let i=0;i<2;i++){
+    const body=JSON.stringify({events:[message('申請綁定')]});
+    const res=await worker.fetch(new Request('https://test.invalid/webhook',{method:'POST',body,headers:{
+      'x-line-signature':createHmac('sha256','demo').update(body).digest('base64')
+    }}),env);
+    assert.equal(res.status,502);
+    assert.equal(await res.text(),'');
+  }
+  assert.equal(calls,2);
+});
