@@ -150,7 +150,7 @@ test('positive lots lock buy, preserve net cash and cannot be posted as a sale',
 });
 test('anonymous health check reveals no private configuration and unsigned webhook is rejected',async()=>{
   const send=(path,opt)=>worker.fetch(new Request('https://worker.invalid/'+path,opt),{});
-  assert.deepEqual(await (await send('health')).json(),{service:'ai-group-ledger',status:'ok',version:8});
+  assert.deepEqual(await (await send('health')).json(),{service:'ai-group-ledger',status:'ok',version:9});
   assert.equal((await send('webhook',{method:'POST',body:'{"events":[]}'})).status,401);
   assert.equal((await send('webhook',{method:'POST',headers:{'x-line-signature':'bogus'}})).status,503);
   assert.equal((await send('tickets')).status,404);
@@ -348,4 +348,38 @@ test('signed bot mention opens the menu with pairing off and only uses LINE repl
   await send({...message('','test','viewer'),type:'postback',postback:{data}});
   assert.equal(replies.length,3);
   assert.match(replies.at(-1).text,/已確認成交/);
+});
+
+test('approved closing snapshot blocks covered fills and the next day continues its holdings and cash',async t=>{
+  const {sql,db,bind,count}=setup(t);
+  await bind();
+  const start=Date.parse('2026-06-02T09:30:00+08:00');
+  const send=(e,ms=start)=>handleEvent(db,{...e,timestamp:ms},ms);
+  const opening={date:'2026-06-02',capital:10000,members:3,cash:8000,closedCost:0,realized:0,dividends:0,
+    positions:[{ticker:'1234',shares:100,cost:2000}]};
+  sql.prepare('INSERT INTO opening SELECT generation,?,0 FROM binding').run(JSON.stringify(opening));
+  sql.prepare("INSERT INTO opening VALUES('unrelated',?,1)").run(JSON.stringify({...opening,date:'2026-06-10'}));
+  const draft=await send(message());
+  sql.exec('UPDATE opening SET enabled=1');
+  assert.match((await send(post(draft))).text,/期初.*未新增/);
+  assert.match((await send(post(draft,1))).text,/已取消/);
+  assert.equal(await send(message(undefined,'test','viewer')),undefined);
+  for(const ms of [start-86400000,start,start+3600000]){
+    assert.match((await send(message(),ms)).text,/期初.*未新增/);
+  }
+  assert.equal(count(),0);
+  assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM tickets').get().n,1);
+  const next=start+86400000;
+  for(const [input,side] of [['1234\n30*100，3000','買入'],['1234\n28*-50，1400','賣出']]){
+    const card=await send(message(input),next);
+    const confirm=post(card);
+    assert.match((await send(confirm,next)).text,new RegExp('已記錄 '+side));
+    assert.equal(await send(confirm,next),undefined);
+  }
+  assert.equal(count(),2);
+  sql.exec('PRAGMA query_only=ON');
+  const {text}=await send(message('持股','test','viewer'),next);
+  assert.match(text,/2026-06-03/);
+  assert.match(text,/6,400 元/);
+  assert.match(text,/150 股.*25\.00 元/);
 });

@@ -12,6 +12,12 @@ const say = text => ({type:'text',text});
 const direction = {buy:'買入',sell:'賣出',cancel:'取消'};
 const utf8 = new TextEncoder();
 
+// The approved snapshot includes its entire closing day. Check the boundary
+// in each write as approval can occur between drafting and tapping a button.
+const coveredByOpening=`EXISTS(SELECT 1 FROM opening WHERE generation=? AND enabled=1
+  AND json_extract(payload,'$.date')>=?)`;
+const coveredNotice=()=>say('期初帳務已涵蓋這一天，未新增成交。請從期初日的下一天開始回報。');
+
 async function verified(body,signature,secret){
   if(!signature || !/^[A-Za-z0-9+/]{43}=$/.test(signature))return false;
   const key = await crypto.subtle.importKey('raw',utf8.encode(secret),
@@ -103,11 +109,15 @@ export async function handleEvent(db,e,now=Date.now(),allowPairing=false,env={},
     const row=await db.prepare(`UPDATE tickets SET action=?, confirmed=?, event_id=?
       WHERE id=? AND generation=? AND day=? AND expires>? AND action IS NULL
       AND (?='cancel' OR COALESCE(json_extract(data,'$.side'),?)=?)
+      AND (?='cancel' OR NOT ${coveredByOpening})
       AND EXISTS(SELECT 1 FROM binding WHERE generation=? AND group_id=? AND actor=?)
-      RETURNING data`).bind(action,now,e.webhookEventId,id,gen,dayAt(now),now,action,action,action,gen,g,u).first();
+      RETURNING data`).bind(action,now,e.webhookEventId,id,gen,dayAt(now),now,action,action,action,
+        action,gen,dayAt(now),gen,g,u).first();
     if(!row){
-      const previous=await db.prepare("SELECT event_id,json_extract(data,'$.side') AS side FROM tickets WHERE generation=? AND id=?").bind(gen,id).first();
+      const previous=await db.prepare(`SELECT event_id,json_extract(data,'$.side') AS side,
+        ${coveredByOpening} AS covered FROM tickets WHERE generation=? AND id=?`).bind(gen,dayAt(now),gen,id).first();
       if(!previous||previous.event_id===e.webhookEventId)return;
+      if(!previous.event_id&&action!=='cancel'&&previous.covered)return coveredNotice();
       if(!previous.event_id&&previous.side&&action!=='cancel'&&action!==previous.side)return say('這是'+direction[previous.side]+'紀錄，無法登記為'+direction[action]+'。');
       return say('這筆已處理或已逾時，未新增成交。請先查「交易紀錄」。');
     }
@@ -119,9 +129,12 @@ export async function handleEvent(db,e,now=Date.now(),allowPairing=false,env={},
   const id=crypto.randomUUID();
   const row=await db.prepare(`INSERT INTO tickets(id,generation,message_id,day,data,expires)
     SELECT ?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM binding WHERE generation=? AND group_id=? AND actor=?)
+    AND NOT ${coveredByOpening}
     ON CONFLICT(message_id) DO NOTHING RETURNING id`)
-    .bind(id,gen,e.message.id,day,JSON.stringify(fill),now+900000,gen,g,u).first();
+    .bind(id,gen,e.message.id,day,JSON.stringify(fill),now+900000,gen,g,u,gen,day).first();
   if(row)return question(row.id,fill);
+  const status=await db.prepare(`SELECT ${coveredByOpening} AS covered`).bind(gen,day).first();
+  if(status.covered)return coveredNotice();
 }
 
 export default {
@@ -132,7 +145,7 @@ export default {
     const path=new URL(request.url).pathname;
     if(path==='/internal/dispatch')return dispatch(request,env);
     if(path.startsWith('/reports/'))return serveImage(env,request);
-    if(path==='/health'&&request.method==='GET')return Response.json({service:'ai-group-ledger',status:'ok',version:8},{headers:{'Cache-Control':'no-store'}});
+    if(path==='/health'&&request.method==='GET')return Response.json({service:'ai-group-ledger',status:'ok',version:9},{headers:{'Cache-Control':'no-store'}});
     if(path==='/webhook'&&request.method==='GET')return new Response('AI 印鈔機 · LINE Webhook 已部署。請在 LINE Developers 的 Messaging API 頁面按 Verify 驗證簽章。',{headers:{'content-type':'text/plain; charset=utf-8','Cache-Control':'no-store'}});
     if(path!=='/webhook'||request.method!=='POST')return new Response(null,{status:404});
     if(!request.headers.has('x-line-signature'))return new Response(null,{status:401});
