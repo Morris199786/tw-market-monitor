@@ -93,7 +93,11 @@
 #patterns .ps-options input{height:17px;width:17px;margin:0;accent-color:var(--p-blue)}
 #patterns .ps-options small{font-size:13px;color:var(--p-muted)}
 #patterns .ps-chart-scroll{overflow:auto;max-width:100%;overscroll-behavior-x:contain}
-#patterns .ps-chart{display:block;max-width:none;touch-action:pan-x pan-y;color:var(--p-text)}
+#patterns .ps-chart{display:block;max-width:none;touch-action:pan-y;user-select:none;-webkit-user-select:none;color:var(--p-text)}
+#patterns .ps-zoom{display:flex;align-items:center;gap:4px;color:var(--p-muted);font-size:12px;flex-wrap:wrap}
+#patterns .ps-zoom span{margin-inline-end:auto}
+#patterns .ps-zoom button{min-width:40px;min-height:38px;padding:0 8px;border-radius:8px;background:var(--p-fill);color:var(--p-blue);font-size:18px;font-weight:600;touch-action:manipulation}
+#patterns .ps-zoom #psRestore{font-size:14px}
 #patterns .ps-chart text{fill:currentColor;font-family:system-ui,sans-serif;font-size:11px!important}
 #patterns .ps-chart :is([data-ps-level],.ps-dot){cursor:pointer}
 #patterns .ps-key-tag text{font-weight:600}

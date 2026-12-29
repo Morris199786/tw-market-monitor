@@ -39,8 +39,9 @@
     return tags;
   }
 
-  function draw({svg, frame, period, range=0, mas=[], levels=true, overlay=false, focus=null, active, check=null}) {
-    const all = frame.bars;
+  function draw({svg, frame, period, span, mas=[], levels=true, overlay=false, focus=null, active, check=null}) {
+    // Keep history for moving averages and absolute indices, but exclude future bars.
+    const all = frame.bars.slice(0, span.end);
     const w = Math.max(220, svg.parentElement.clientWidth), h = w < 530 ? 302 : 364;
     svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
     svg.setAttribute('width', w);
@@ -51,7 +52,7 @@
     }
 
     const unit = period === 'week' ? '週' : period === 'day' ? '日' : '月';
-    const offset = range ? Math.max(0, all.length - range) : 0;
+    const offset = span.start;
     const rows = all.slice(offset), last = all.length - 1;
     const guides = levels ? frame.levels : [];
     const means = mas.map(n => ({n, values:movingMean(all, 'close', n, false).slice(offset)}));
@@ -90,7 +91,7 @@
       plot += `<path d="M${left},${y(p)}H${right}" stroke="currentColor" opacity=".09"/>`;
       if (!guides.length) plot += `<text x="${right+5}" y="${y(p)+4}" opacity=".75">${price(+p.toFixed(2))}</text>`;
     }
-    if (active >= offset && active < last) {
+    if (active >= offset && active <= last && active < frame.bars.length-1) {
       plot += `<path d="M${x(active)},${top}V${volumeBottom}" stroke="currentColor" stroke-dasharray="3 3" opacity=".5"/>`;
     }
 
@@ -129,12 +130,13 @@
     }
 
     const base = frame.base;
-    if (overlay && !focus && base && base.end >= offset) {
+    if (overlay && !focus && base && base.end >= offset && base.start <= last) {
       const start = Math.max(offset, base.start);
-      const section = all.slice(start,base.end+1);
+      const end = Math.min(last, base.end);
+      const section = all.slice(start,end+1);
       const roof = y(Math.max(...section.map(b => b.high)));
       const floor = y(Math.min(...section.map(b => b.low)));
-      marks += `<rect x="${x(start)-step/2}" y="${roof}" width="${(base.end-start+1)*step}" height="${Math.max(2,floor-roof)}" fill="#3f74b5" fill-opacity=".09" stroke="#3f74b5" stroke-dasharray="4 3"/>`;
+      marks += `<rect x="${x(start)-step/2}" y="${roof}" width="${(end-start+1)*step}" height="${Math.max(2,floor-roof)}" fill="#3f74b5" fill-opacity=".09" stroke="#3f74b5" stroke-dasharray="4 3"/>`;
       for (const leg of base.segments || []) {
         if (leg.start < offset || leg.end > last) continue;
         marks += `<path d="M${x(leg.start)},${y(all[leg.start].high)}L${x(leg.end)},${y(all[leg.end].low)}" stroke="#3f74b5" stroke-width="2"/>`;

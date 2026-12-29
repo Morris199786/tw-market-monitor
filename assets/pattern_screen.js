@@ -17,6 +17,8 @@ const sketch=k=>{const [cx,cy]=k[4].split(',');return `<svg viewBox="0 0 104 52"
 const $=s=>root.querySelector(s);
 const watch=window.PatternWatch;
 const periods=window.PatternPeriods;
+const controls=window.PatternChartControls;
+let customSpan=null;
 let frames=null,period='day',view=null,viewSettings={};
 const barsNow=()=>view?.bars||chartDoc.bars;
 const context=s=>frames?.stocks[s.ticker];
@@ -359,8 +361,33 @@ function frameInfo(s,ctx){
  }
  return part+fold('跨週期判讀',group,dataList(summary)+'<p>日、週、月分別看各自的收盤與關鍵價。週線以底部突破價為主，無底部時參考前 8 週高點。月線參考前 12 個月高點。未收盤的資料只供觀察。</p>');
 }
+function presetSpan(){
+ const end=barsNow().length;
+ if(range||view)return {start:range?Math.max(0,end-range):0,end};
+ const lead=Math.max(12,Math.round((end-selected.start)*.25));
+ return {start:Math.max(0,Math.min(selected.start-lead,end-50)),end};
+}
+const visibleSpan=()=>customSpan||presetSpan();
+function changeSpan(span){
+ const current=visibleSpan();
+ if(current.start===span.start&&current.end===span.end)return;
+ const preset=presetSpan();
+ customSpan=span.start===preset.start&&span.end===preset.end?null:span;
+ activeBar=span.end-1;
+ focusMark=null;
+ drawChart();
+}
+function reveal(indices){
+ if(!indices.length)return;
+ const {start,end}=visibleSpan();
+ if(indices.every(i=>i>=start&&i<end))return;
+ customSpan=null;
+ const first=Math.min(...indices);
+ if(first<presetSpan().start)range=0;
+ if(first<presetSpan().start)customSpan={start:first,end:barsNow().length};
+}
 function rememberView(){
- viewSettings[period]={range, levels:$('#psLevels').checked, overlay:$('#psOverlay').checked,
+ viewSettings[period]={range, customSpan, levels:$('#psLevels').checked, overlay:$('#psOverlay').checked,
    mas:periods.averages[period].filter(n=>$('#psMA'+n).checked)};
 }
 let focusCheck=null;
@@ -399,13 +426,11 @@ function inspectCheck(id){
  if(focusCheck){
    $('#psOverlay').checked=true;
    const indices=focusCheck.indices;
-   if(range&&Math.min(...indices)<rows.length-range){range=0;$('#psRange').value='0';}
+   reveal(indices);
    activeBar=indices.at(-1)??rows.length-1;
  }else activeBar=rows.length-1;
  drawChart();
  const scroll=$('.ps-chart-scroll');
- const bar=scroll.querySelector('[data-bar="'+activeBar+'"]');
- if(bar&&scroll.scrollWidth>scroll.clientWidth)scroll.scrollLeft=Number(bar.getAttribute('x'))-scroll.clientWidth/2;
  if(focusCheck){
    const header=document.querySelector('body > header');
    const limit=(header?.offsetHeight||0)+6;
@@ -418,7 +443,6 @@ function renderDetail(){
  const s=selected,d=$('#psDetail'),ctx=context(s),u=periods.unit[period];
  view=period==='day'?(s.weeklyOnly?periods.dailyContext(chartDoc.bars):null):ctx[period];
  const bars=barsNow();
- activeBar=bars.length-1;
  analysis=view||window.PatternLevels.analyze(s,bars);
  const choices=siblings(s),group=watch.group(s),daily=period==='day';
  const q=quality(),limited=q&&q.tier!=='ready';
@@ -426,7 +450,9 @@ function renderDetail(){
  const defaultRange=daily&&s.weeklyOnly?80:period!=='week'?0:span<=22&&bars.length>26?26:bars.length>52&&(!view.base||span<=52)?52:0;
  const conf=viewSettings[period]||{range:defaultRange,mas:[{day:50,week:30,month:12}[period]],levels:true,overlay:true};
  range=conf.range;
- focusCheck=limited&&conf.overlay&&(!range||q.start>=bars.length-range)?q.checks.find(c=>c.id===q.primary):null;
+ customSpan=conf.customSpan||null;
+ activeBar=visibleSpan().end-1;
+ focusCheck=limited&&conf.overlay&&!customSpan&&(!range||q.start>=bars.length-range)?q.checks.find(c=>c.id===q.primary):null;
  if(limited){
    analysis={...analysis,levels:analysis.levels.map(l=>l.id==='pivot'?
      {...l,short:'上緣',label:'初篩參考價'}:l)};
@@ -464,7 +490,7 @@ function renderDetail(){
   <div class="ps-plot">
    <div class="ps-toolbar">
     ${!view&&choices.length>1?`<div class="ps-switch" role="group" aria-label="切換型態">${choices.map(i=>`<button type="button" data-ps-kind="${esc(i.id)}" aria-pressed="${i.id===s.id}">${esc(shortName(i))}</button>`).join('')}</div>`:`<b>${esc(name)}</b>`}
-    <select id="psRange" aria-label="圖表範圍"><option value="0">${view?'全部'+u+' K':'整個型態'}</option>${ranged.map(n=>`<option value="${n}">近 ${n} ${u}</option>`).join('')}</select>
+    <select id="psRange" aria-label="圖表範圍"><option value="custom" disabled hidden>自訂範圍</option><option value="0">${view?'全部'+u+' K':'整個型態'}</option>${ranged.map(n=>`<option value="${n}">近 ${n} ${u}</option>`).join('')}</select>
     <button type="button" class="ps-tool" id="psSettings" aria-expanded="false" aria-controls="psOptions">${icon('settings')}圖表設定</button>
    </div>
    <div class="ps-options" id="psOptions" hidden>
@@ -474,6 +500,12 @@ function renderDetail(){
     <small>${view?'虛線為前 '+view.volumeWindow+' '+u+'均量。歷史不足的均線會停用。':'虛線為放量門檻。'}點 K 棒看開高低收。</small>
    </div>
    <div class="ps-chart-scroll" tabindex="0" aria-label="${u} K 線，左右方向鍵逐根查看"><svg id="psChart" class="ps-chart" role="img"></svg></div>
+   <div class="ps-zoom" role="group" aria-label="K 線縮放">
+    <span>雙指縮放・左右拖曳</span>
+    <button type="button" id="psZoomOut" aria-label="縮小 K 線">−</button>
+    <button type="button" id="psZoomIn" aria-label="放大 K 線">＋</button>
+    <button type="button" id="psRestore" aria-label="還原圖表範圍">還原</button>
+   </div>
    <div id="psReadout" aria-live="polite"></div>
    <div id="psLevelNote" class="ps-level-note" aria-live="polite" hidden></div>
    ${checkPanel(q)}
@@ -484,8 +516,11 @@ function renderDetail(){
  </div>
  ${view?`<div class="ps-info">${frameInfo(s,ctx)}</div>`:explanation(s,analysis)}`;
  if(!view&&ctx)d.querySelector('.ps-info').insertAdjacentHTML('afterbegin',frameInfo(s,ctx));
- $('#psRange').value=String(range);
- lastRange='';drawChart();
+ const svg=$('#psChart');
+ controls.bind(svg,bars.length,visibleSpan,span=>{
+   if(chartDoc&&svg===$('#psChart'))changeSpan(span);
+ });
+ drawChart();
 }
 function toggleLevel(id,sourceRow){
  const a=analysis?.levels.find(v=>v.id===id);
@@ -494,15 +529,10 @@ function toggleLevel(id,sourceRow){
  $('#psLevels').checked=true;
  const indices=a.indices.filter(i=>i>=0&&i<barsNow().length);
  if(focusLevel&&indices.length){
-   if(range&&Math.min(...indices)<barsNow().length-range){range=0;$('#psRange').value='0';}
+   reveal(indices);
    activeBar=indices.at(-1);
  }else activeBar=barsNow().length-1;
  drawChart();
- const box=$('.ps-chart-scroll');
- if(focusLevel&&range){
-   const bar=box.querySelector('[data-bar="'+activeBar+'"]');
-   if(bar)box.scrollLeft=Number(bar.getAttribute('x'))-box.clientWidth/2;
- }
 }
 // Keep right-edge price tags readable even if the retest band touches the pivot.
 function keyLines(levels,x,y,L,R,T,B,W,offset,all){
@@ -548,20 +578,25 @@ function syncLevels(levels){
 }
 function drawChart(){
  if(!chartDoc||!selected||!analysis)return;
+ const span=visibleSpan(),count=span.end-span.start;
+ $('#psRange').value=customSpan?'custom':String(range);
+ $('#psZoomIn').disabled=count<=controls.minBars;
+ $('#psZoomOut').disabled=count>=barsNow().length;
+ $('#psRestore').disabled=!customSpan;
  if(view){
    const enabled=$('#psLevels').checked;
-   window.PatternFrameChart.draw({svg:$('#psChart'),frame:view,period,range,
+   window.PatternFrameChart.draw({svg:$('#psChart'),frame:view,period,span,
      mas:periods.averages[period].filter(n=>$('#psMA'+n).checked),
      levels:enabled,overlay:$('#psOverlay').checked,focus:focusLevel,active:activeBar,check:focusCheck});
    syncLevels(enabled?view.levels:[]);
    readout(activeBar);
    return;
  }
- const s=selected,all=chartDoc.bars,box=$('#psDetail .ps-chart-scroll');
- const offset=range?Math.max(0,all.length-range):Math.max(0,Math.min(s.start-Math.max(12,Math.round((all.length-s.start)*.25)),all.length-50));
+ const s=selected,all=chartDoc.bars.slice(0,span.end),box=$('#psDetail .ps-chart-scroll');
+ const offset=span.start;
  const levels=$('#psLevels').checked?analysis.levels:[];
- const bars=all.slice(offset),N=bars.length,room=Math.max(220,box.clientWidth),L=7,PAD=levels.length?96:55,
-  W=range?Math.max(room,N*7+L+PAD):room,narrow=room<530,H=narrow?302:364,R=W-PAD,T=8,B=H-84,VT=H-70,V=H-24,step=(R-L)/(N||1);
+ const bars=all.slice(offset),N=bars.length,W=Math.max(220,box.clientWidth),L=7,PAD=levels.length?96:55,
+  H=W<530?302:364,R=W-PAD,T=8,B=H-84,VT=H-70,V=H-24,step=(R-L)/(N||1);
  const x=i=>L+(i-offset+.5)*step,ma=(i,n)=>i+1<n?null:all.slice(i-n+1,i+1).reduce((a,b)=>a+b.close,0)/n,overlays=$('#psOverlay').checked;
  const included=bars.flatMap(b=>[b.high,b.low]),ns=[50,150,200].filter(n=>$('#psMA'+n).checked);
  const averages=ns.map(n=>({n,values:bars.map((_,k)=>ma(offset+k,n))}));
@@ -578,7 +613,7 @@ function drawChart(){
    svg+=`<path d="M${L},${y(p)}H${R}" stroke="currentColor" opacity=".09"/>`;
    if(!levels.length)svg+=`<text x="${R+5}" y="${y(p)+4}" opacity=".7">${fmt(p)}</text>`;
  }
- const inside=m=>m.b>=offset;
+ const inside=m=>m.b>=offset&&m.a<span.end;
  const shade=k=>focusLevel ? 0.14:focusMark===null||focusMark===k?1:.15;
  if(overlays){
   svg+='<g clip-path="url(#psPlot)">';
@@ -599,10 +634,18 @@ function drawChart(){
  const sticks=bars.map((b,k)=>[x(offset+k)-step/2,y(b.high),x(offset+k)+step/2,y(b.low)]),used=[],D=16;
  const hit=(p,q)=>Math.max(0,Math.min(p[2],q[2])-Math.max(p[0],q[0]))*Math.max(0,Math.min(p[3],q[3])-Math.max(p[1],q[1]));
  // 只放小圓點，找離目標最近、不碰K棒的空位。
- function dot(mark,cx,cy,color,up){let best=null;
+ function dot(mark,cx,cy,color,up){
+  if(cx<L||cx>R)return '';
+  let best=null;
   for(let dy=-60;dy<=60;dy+=4)for(let dx=-44;dx<=44;dx+=4){const q=[cx+dx-D/2,cy+dy-D/2,cx+dx+D/2,cy+dy+D/2];
    if(q[0]<L||q[2]>R||q[1]<1||q[3]>VT-5||used.some(u=>hit([q[0]-2,q[1]-2,q[2]+2,q[3]+2],u)))continue;
-   const far=Math.hypot(dx,dy),cost=far+(far<D/2+4?40:0)+((up?dy>0:dy<0)?14:0)+sticks.reduce((t,k)=>t+hit([q[0]-1,q[1]-1,q[2]+1,q[3]+1],k),0)*2;
+   const far=Math.hypot(dx,dy);
+   let cost=far+(far<D/2+4?40:0)+((up?dy>0:dy<0)?14:0);
+   if(best&&cost>=best.cost)continue;
+   // During pinches only test candles under this candidate, not the full history.
+   const bounds=[q[0]-1,q[1]-1,q[2]+1,q[3]+1];
+   const first=Math.max(0,Math.floor((bounds[0]-L)/step)),end=Math.min(N,Math.ceil((bounds[2]-L)/step));
+   for(let i=first;i<end;i++)cost+=hit(bounds,sticks[i])*2;
    if(!best||cost<best.cost)best={x:cx+dx,y:cy+dy,q,far,cost};}
   if(!best)return '';used.push(best.q);
   return `<g class="ps-dot" data-ps-mark="${mark}" opacity="${shade(mark)}">${best.far>20?`<path d="M${cx},${cy}L${best.x},${best.y}" stroke="${color}" stroke-dasharray="2 3"/>`:''}<circle cx="${best.x}" cy="${best.y}" r="${D/2}" fill="${color}"/><text x="${best.x}" y="${best.y+4}" text-anchor="middle" style="fill:#fff;font-size:11px!important">${mark}</text><circle cx="${best.x}" cy="${best.y}" r="18" fill="transparent"/></g>`;}
@@ -612,11 +655,11 @@ function drawChart(){
    chips.push([m.n,m.text.replace(/^收縮\d/,'收縮'),blue]);
    if(m.type==='leg'){svg+=`<path d="M${x(m.a)},${y(m.ap)}L${x(m.b)},${y(m.bp)}" ${o}/>`;dots+=dot(m.n,x(m.b),y(m.bp),blue,!!m.up);}
    else if(m.type==='arc'){const xa=x(m.a),xm=x(m.m),xb=x(m.b),ya=y(m.ap),ym=y(m.mp),yb=y(m.bp);svg+=`<path d="M${xa},${ya}C${xa+(xm-xa)*.25},${ym} ${xa+(xm-xa)*.6},${ym} ${xm},${ym}C${xm+(xb-xm)*.4},${ym} ${xm+(xb-xm)*.75},${ym} ${xb},${yb}" ${o}/>`;dots+=dot(m.n,xm,ym,blue,false);}
-   else dots+=dot(m.n,x((Math.max(offset,m.a)+m.b)/2),y(m.low),blue,false);}
+   else dots+=dot(m.n,x((Math.max(offset,m.a)+Math.min(m.b,span.end-1))/2),y(m.low),blue,false);}
   svg+='</g>';
   const at=s.breakout_date?all.findIndex(b=>b.time===s.breakout_date):-1;
-  if(s.dry_ratio!=null)chips.push(['量',`${dried?'量縮到':'未量縮'} ${Math.round(s.dry_ratio*100)}%`,green]);
-  if(at>=0)chips.push(['突',`${s.breakout_volume_confirmed?'帶量突破':'突破量不足'} ${fmt(analysis.breakoutRatio,3)}倍`,gold]);
+  if(s.dry_ratio!=null&&s.end>=offset&&s.dry_start<span.end)chips.push(['量',`${dried?'量縮到':'未量縮'} ${Math.round(s.dry_ratio*100)}%`,green]);
+  if(at>=offset)chips.push(['突',`${s.breakout_volume_confirmed?'帶量突破':'突破量不足'} ${fmt(analysis.breakoutRatio,3)}倍`,gold]);
   if(at>=offset){svg+=`<circle opacity="${shade('突')}" cx="${x(at)}" cy="${vy(all[at].volume)}" r="3" fill="${gold}"/>`;dots+=dot('突',x(at),y(all[at].low),gold,false);}
  }
  $('#psMarks').innerHTML=chips.map(([k,t,c])=>`<button type="button" data-ps-mark="${k}" aria-pressed="${focusMark===k}"><i style="background:${c}">${k}</i>${esc(t)}</button>`).join('');
@@ -624,7 +667,7 @@ function drawChart(){
  $('#psMarkNote').textContent=told.length?told.map(t=>t.title+'：'+t.body).join('；'):overlays?'點編號查看型態依據。':'';
  syncLevels(levels);
  svg+=`<text x="${R+9}" y="${VT+11}" opacity=".75">成交量</text><text x="${R+9}" y="${VT+28}" opacity=".75">┄ 放量門檻</text>`;
- const ticks=narrow&&!range?3:Math.max(3,Math.floor(W/170));
+ const ticks=Math.min(N,Math.max(3,Math.floor(W/170)));
  for(let k=0;k<ticks;k++){
    const i=offset+Math.round((N-1)*k/(ticks-1));
    svg+=`<text x="${x(i)}" y="${H-9}" text-anchor="${k===0?'start':k===ticks-1?'end':'middle'}" opacity=".8">${day(all[i].time)}</text>`;
@@ -635,15 +678,14 @@ function drawChart(){
  const node=$('#psChart');
  node.setAttribute('viewBox',`0 0 ${W} ${H}`);node.setAttribute('width',W);node.setAttribute('height',H);node.innerHTML=svg;
  readout(activeBar);
- if(lastRange!==range+s.id){box.scrollLeft=W;lastRange=range+s.id;}
 }
-let lastRange='';
 function readout(i){
  if(!chartDoc)return;
-  const all=barsNow();
- activeBar=Math.min(all.length-1,Math.max(range?all.length-range:0,0,i));
+ const all=barsNow(),{start,end}=visibleSpan();
+ if(!all.length){$('#psReadout').textContent='';return;}
+ activeBar=Math.min(end-1,Math.max(start,i));
  const b=all[activeBar];
- const label=view&&period!=='day'?b.start.slice(2).replaceAll('-','/')+'–'+day(b.time)+(b.complete?'':'（未收盤）'):day(b.time);
+ const label=view&&period!=='day'?b.start.slice(2).replaceAll('-','/')+'–'+day(b.time)+(b.complete?'':'（未收盤）'):b.time.slice(2).replaceAll('-','/');
  $('#psReadout').textContent=`${label} 開${fmt(b.open)} 高${fmt(b.high)} 低${fmt(b.low)} 收${fmt(b.close)}　${fmt(b.volume/1000,0)} 張`;
 }
 function togglePanel(button,block){
@@ -653,6 +695,14 @@ function togglePanel(button,block){
 }
 root.addEventListener('click',e=>{
  const target=e.target;
+ if(target.closest('#psRestore')){
+   customSpan=null;activeBar=barsNow().length-1;drawChart();return;
+ }
+ if(target.closest('#psZoomIn,#psZoomOut')){
+   const scale=target.closest('#psZoomIn')?1.5:1/1.5;
+   changeSpan(controls.transform(barsNow().length,visibleSpan(),scale,1,1));
+   return;
+ }
  const item=target.closest('[data-ps-check]');
  if(item){inspectCheck(item.dataset.psCheck);return;}
  if(target.closest('#psAllChecks')){
@@ -723,7 +773,8 @@ root.addEventListener('change',e=>{
  if(['psOverlay','psLevels','psRange'].includes(e.target.id)||e.target.id.startsWith('psMA')){
    if(['psLevels','psRange'].includes(e.target.id)){focusLevel=null;activeBar=barsNow().length-1;}
    if(['psOverlay','psRange'].includes(e.target.id)){focusMark=null;focusCheck=null;}
-   range=Number($('#psRange').value);drawChart();
+   if(e.target.id==='psRange'){customSpan=null;range=Number(e.target.value);}
+   drawChart();
  }
 });
 $('#psSearch').addEventListener('input',()=>{bucket=frames?'cross':'all';hideDetail();renderList();});
