@@ -1,7 +1,7 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {flexMessage} from './flex.mjs';
+import test from 'node:test';import assert from 'node:assert/strict';import {flexMessage,accountFlexMessage} from './flex.mjs';
 const a={label:'AI帳戶',mode:'cash'},p={orders:[{ticker:'2330',name:'台積電',side:'buy',shares:1200,price:500,fee:239.4}],signal_date:'2026-12-04',score:72,target:25,defensive:true,before:{equity:3897004},projected:{cash:3296764.6,exposure:25}};
 const url='https://liff.line.me/test';
-test('same Flex card renderer, test labelled, correct actual lots and values',()=>{const f=flexMessage(a,p,'2026-12-07',url),t=flexMessage(a,p,'2026-12-07',url,{test:true});assert.equal(f.type,'flex');assert.equal(f.contents.type,'bubble');assert.match(t.altText,/測試/);assert.deepEqual(f.contents.body,t.contents.body);assert.match(JSON.stringify(f),/1.2/);assert.match(JSON.stringify(f),/3,897,004/);assert.match(JSON.stringify(f),/600,000/);assert.equal(f.contents.footer.contents[0].action.uri,url);assert.ok(JSON.stringify(f.contents).length<25000)});
+test('same Flex card renderer, test labelled, correct actual lots and values',()=>{const f=flexMessage(a,p,'2026-12-07',url),t=flexMessage(a,p,'2026-12-07',url,{test:true});assert.equal(f.type,'flex');assert.equal(f.contents.type,'bubble');assert.match(t.altText,/測試/);assert.deepEqual(f.contents.body,t.contents.body);assert.match(JSON.stringify(f),/1.2/);assert.match(JSON.stringify(f),/3,897,004/);assert.match(JSON.stringify(f),/600,000/);assert.equal(f.contents.footer.contents[0].action.uri,url+'?view=plan');assert.ok(JSON.stringify(f.contents).length<25000)});
 test('margin has financing, cash excludes it, empty orders valid',()=>{const f=flexMessage({...a,mode:'margin'},{...p,orders:[]},'2026-12-07',url);assert.match(JSON.stringify(f),/預估新增融資本金/);assert.doesNotMatch(JSON.stringify(flexMessage(a,p,'2026-12-07',url)),/預估新增融資本金/);assert.match(JSON.stringify(f),/0 檔/)});
 
 test('explicit opening execution and cash limit displayed, never prior close as order price',()=>{const buy={...p.orders[0],price:500,limit_price:512.5};const cash=JSON.stringify(flexMessage(a,{...p,model_version:'F-H2.5',orders:[buy]},'2026-12-08',url));assert.match(cash,/委託價/);assert.match(cash,/512\.5元/);const margin=JSON.stringify(flexMessage({...a,mode:'margin'},{...p,model_version:'VC-P2',orders:[p.orders[0]]},'2026-12-08',url));assert.match(margin,/委託價/);assert.match(margin,/開盤價/);assert.doesNotMatch(margin,/"text":"500"/);});
@@ -11,7 +11,7 @@ test('FZ14 light and defense are independent for both strategies',()=>{for(const
 function components(item){
  return [item,...(item.contents||[]).flatMap(components)];
 }
-test('Flex highlights the execution day, pending report, clear stock quantities and one account action',()=>{
+test('Flex highlights the execution day, pending report, clear stock quantities and separate read and report actions',()=>{
  const trade={...p.orders[0],limit_price:512.5};
  const pending={...p,referenceOnly:true,referenceNote:'2026-12-04 尚未結算（上次結算 2026-12-03）',
   orders:[trade,{...trade,side:'sell',shares:200,ticker:'2308',name:'台達電'}],holds:[]};
@@ -28,7 +28,8 @@ test('Flex highlights the execution day, pending report, clear stock quantities 
  }
  assert.ok(details.some(c=>c.text==='1.2張'));
  assert.deepEqual(components(footer).filter(c=>c.action).map(c=>c.action),[
-  {type:'uri',label:'查看試算與核對帳務',uri:url}
+  {type:'uri',label:'查看試算與核對帳務',uri:url+'?view=plan'},
+  {type:'uri',label:'立即回報成交',uri:url+'?view=fill'}
  ]);
 });
 
@@ -48,4 +49,32 @@ test('large cards keep every quantity, price and ETF condition under the LINE bu
   assert.match(content,/27,000\.15～28,350\.15/);
   assert.match(content,/區間外不買/);
  }
+});
+
+test('session-scoped deep links target only the matching account without exposing identifiers',async()=>{
+ const account={...a,id:'62814345-ae85-47ef-b636-3932e8c44f67',owner:'line-owner'};
+ const day='2026-12-07';
+ const links=async (a,s,opts)=>{
+  const card=await accountFlexMessage(a,p,s,url,opts);
+  const buttons=card.contents.footer.contents.filter(c=>c.action);
+  assert.deepEqual(buttons.map(b=>b.action.label),['查看完整策略','立即回報成交']);
+  return buttons.map((b,i)=>{
+   const u=new URL(b.action.uri);
+   assert.equal(u.origin+u.pathname,url);
+   assert.deepEqual([...u.searchParams.keys()],['view','session','ref']);
+   assert.equal(u.searchParams.get('view'),i?'fill':'plan');
+   assert.equal(u.searchParams.get('session'),s);
+   for(const key of ['owner','id','label'])assert.ok(!decodeURI(u.href).includes(a[key]));
+   const ref=u.searchParams.get('ref');
+   assert.match(ref,/^[0-9a-f]{24}$/);
+   return ref;
+  });
+ };
+ const refs=await links(account,day);
+ assert.equal(refs[0],refs[1]);
+ assert.deepEqual(await links(account,day,{test:true}),refs);
+ assert.deepEqual(await links(account,day,{correction:true}),refs);
+ assert.notEqual((await links({...account,id:'other'},day))[0],refs[0]);
+ assert.notEqual((await links(account,'2026-12-08'))[0],refs[0]);
+ await assert.rejects(accountFlexMessage(a,p,day,url),/missing report context/);
 });

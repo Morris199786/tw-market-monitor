@@ -1,4 +1,5 @@
 import {test} from 'node:test';
+import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {DatabaseSync} from 'node:sqlite';
@@ -107,6 +108,12 @@ async function checkMorning(t,signal){
   const reference=status==='unconfirmed',pending=status==='pending';
   const card=cards.get(id);
   assert.equal(card?.type,'flex',id);
+  const links=card.contents.footer.contents.filter(node=>node.action).map(node=>new URL(node.action.uri));
+  assert.deepEqual(links.map(x=>x.searchParams.get('view')),['plan','fill']);
+  for(const link of links){
+   assert.equal(link.searchParams.get('session'),execution);
+   assert.equal(link.searchParams.get('ref'),createHash('sha256').update('m7-entry:'+id+':'+execution).digest('hex').slice(0,24));
+  }
   assert.ok(card.altText.includes(execution),id);
   assert.equal(card.altText.includes('參考試算'),reference,id);
   const body=JSON.stringify(card.contents);

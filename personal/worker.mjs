@@ -1,3 +1,4 @@
+import {publishMenu} from './line-menu.mjs';
 import {recoverMorning} from './morning-recovery.mjs';
 import {handle} from './api.mjs';
 import {internal} from './ingest.mjs';
@@ -28,6 +29,7 @@ export function scheduledTask(event){
 export default {
  async fetch(req,env){
   const p=new URL(req.url).pathname;
+  if(p==='/internal/line-menu')return publishMenu(req,env);
   if(p==='/internal/morning-recovery')return recoverMorning(req,env);
   if(p==='/internal/strategy-correction')return correctionRequest(req,env);
   if(p.startsWith('/internal/'))return internal(req,env);

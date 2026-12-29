@@ -1,7 +1,7 @@
 // Shared LINE Flex renderer. No external calls, account mutation or order placement.
 const C={
  bg:'#0B1220',panel:'#152236',white:'#F4F7FC',muted:'#B1C2D8',line:'#334660',
- buy:'#FF858D',sell:'#4CDBB1',blue:'#83BBFF',amber:'#F8C873',button:'#275CA1'
+ buy:'#FF858D',sell:'#4CDBB1',blue:'#83BBFF',amber:'#F8C873'
 };
 const money=x=>Math.round(x).toLocaleString('en-US');
 const lots=shares=>(shares/1000).toLocaleString('en-US',{maximumFractionDigits:3})+'張';
@@ -168,7 +168,31 @@ function emptySummary(p){
  if(p.holds?.length)return '本次續抱，無須交易。';
  return Array.isArray(p.holds)?'本次空手觀望。':'本次無新增買賣。';
 }
-export function flexMessage(a,p,session,url,{test=false,correction=false}={}){
+// The session-specific reference only selects an account within the authenticated
+// user's own list. No account label, database ID or LINE identity goes into the URL.
+export async function accountFlexMessage(account,plan,session,url,options={}){
+ if(!account.id||!/^\d{4}-\d{2}-\d{2}$/.test(session))throw Error('missing report context');
+ const input=new TextEncoder().encode('m7-entry:'+account.id+':'+session);
+ const hash=await crypto.subtle.digest('SHA-256',input);
+ const ref=Array.from(new Uint8Array(hash,0,12),n=>n.toString(16).padStart(2,'0')).join('');
+ return flexMessage(account,plan,session,url,{...options,ref});
+}
+
+function entryButton(base,view,label,session,ref){
+ const primary=view==='fill',accent='#54C9FF';
+ const url=new URL(base);
+ url.searchParams.set('view',view);
+ if(ref){
+  url.searchParams.set('session',session);
+  url.searchParams.set('ref',ref);
+ }
+ return box([t(label,{size:'md',weight:'bold',align:'center',color:primary?C.bg:'#93DEFF'})],{
+  height:'48px',justifyContent:'center',alignItems:'center',cornerRadius:'8px',
+  backgroundColor:primary?accent:C.bg,borderColor:primary?accent:'#83D6FF',borderWidth:'2px',
+  action:{type:'uri',label,uri:url.href}
+ });
+}
+export function flexMessage(a,p,session,url,{test=false,correction=false,ref}={}){
  const orders=p.orders||[],buys=orders.filter(o=>o.side==='buy'),sells=orders.filter(o=>o.side==='sell');
  const holds=p.holds||[],hasHolds=Array.isArray(p.holds);
  const gross=o=>o.shares*o.price,sum=(rows,fn)=>rows.reduce((v,o)=>v+fn(o),0);
@@ -232,7 +256,8 @@ export function flexMessage(a,p,session,url,{test=false,correction=false}={}){
   totals
  ],{backgroundColor:C.bg,paddingAll:'14px',paddingBottom:'4px',spacing:'md'});
  const footer=box([
-  {type:'button',style:'primary',color:C.button,height:'md',action:{type:'uri',label:p.referenceOnly?'查看試算與核對帳務':'查看完整交易計畫',uri:url}},
+  entryButton(url,'plan',p.referenceOnly?'查看試算與核對帳務':'查看完整策略',session,ref),
+  entryButton(url,'fill','立即回報成交',session,ref),
   t((valuationTitle?'訊號日 '+p.signal_date+'・部分持股採先前收盤價暫估':'依 '+p.signal_date+' 收盤估算')+'・非實際成交',{size:'xs',color:C.muted,align:'center'}),
   ...(test?[t('測試訊息・不建立成交或正式推播紀錄',{size:'xs',color:C.amber,align:'center'})]:[])
  ],{backgroundColor:C.bg,paddingAll:'16px'});

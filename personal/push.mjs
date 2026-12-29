@@ -1,4 +1,4 @@
-import {flexMessage,marketLabel,reboundStatus,reboundOrder,quantityLabel,cashBudgetNote,valuationNotice} from './flex.mjs';
+import {accountFlexMessage,marketLabel,reboundStatus,reboundOrder,quantityLabel,cashBudgetNote,valuationNotice} from './flex.mjs';
 import {isTradingDay,nextTradingDay} from './calendar.mjs';
 import {plan} from './engine.mjs';
 import {withHeldQuotes} from './held-quotes.mjs';
@@ -162,7 +162,7 @@ export async function daily(env,slot='morning',scheduledTime=Date.now(),recovery
    }
    let status='uncertain';
    try{
-    const r=await fetch('https://api.line.me/v2/bot/message/push',{method:'POST',headers:{authorization:'Bearer '+env.LINE_CHANNEL_ACCESS_TOKEN,'content-type':'application/json','X-Line-Retry-Key':retry},body:JSON.stringify({to:a.owner,messages:[flexMessage(a,p,session,env.APP_URL)]})});
+    const r=await fetch('https://api.line.me/v2/bot/message/push',{method:'POST',headers:{authorization:'Bearer '+env.LINE_CHANNEL_ACCESS_TOKEN,'content-type':'application/json','X-Line-Retry-Key':retry},body:JSON.stringify({to:a.owner,messages:[await accountFlexMessage(a,p,session,env.APP_URL)]})});
     status=r.ok||(r.status===409&&r.headers.has('x-line-accepted-request-id'))?'sent':r.status>=400&&r.status<500&&r.status!==429?'failed':'uncertain';
     if(recovery){
      if(r.ok)recovery.accepted++;

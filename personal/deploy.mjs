@@ -1,3 +1,4 @@
+import {installMenu} from './install-line-menu.mjs';
 import fs from 'node:fs';
 import {spawnSync} from 'node:child_process';
 const {CLOUDFLARE_ACCOUNT_ID:account,CLOUDFLARE_API_TOKEN:token}=process.env;
@@ -75,6 +76,12 @@ try{
 
 wr('deploy');
 console.log('PERSONAL_DEPLOY_OK push='+cfg.vars.ENABLE_PUSH);
+
+await installMenu(async(sql,params=[])=>{
+ const [result]=(await cf('/d1/database/'+db.uuid+'/query','POST',{sql,params})).result;
+ if(!result.success)throw Error('Could not prepare menu release');
+ return result;
+});
 
  // Only future, unexecuted and never-delivered legacy plans may be discarded.
  const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
