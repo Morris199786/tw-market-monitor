@@ -55,11 +55,13 @@ test('the landscape PNG fits LINE for empty and extended holdings tables',()=>{
     const quotes={},positions=[];
     for(let i=0;i<n;i++){
       const ticker=String(1000+i);
-      quotes[ticker]={name:'示範股票',exchange:i%2?'TWSE':'TPEx',close:9+i};
-      positions.push({ticker,shares:10,cost:100});
+      quotes[ticker]={name:'示範股份有限公司',exchange:i%2?'TWSE':'TPEx',close:1200.25+i};
+      positions.push({ticker,shares:103456,cost:103456000});
     }
-    const {table}=dataForImage({...opening,positions,cash:opening.capital-n*100},[],
-      {...market,quotes},[],day);
+    const date='2026-06-15';
+    const history=['02','03','04','05','08','09','10'].map(dd=>closeRow('2026-06-'+dd));
+    const {table}=dataForImage({...opening,positions,capital:opening.cash+n*103456000},[],
+      {...market,date,quotes},history,date);
     const png=render(table);
     assert.equal(png.readUInt32BE(16),2560);
     assert.equal(png.readUInt32BE(20),n?2334:1454);
