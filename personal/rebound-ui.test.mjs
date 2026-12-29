@@ -318,3 +318,13 @@ test('manual and backfill ticker fields accept letters, preserve zeroes and disp
   assert.equal(ui.liquidationEstimate(p,{minFee:20,discount:2.8,taxRate:.003}).tax,ticker==='00947'?60:20);
  }
 });
+
+test('final manual buy submission accepts a normalized ETF and rejects malformed symbols',()=>{
+ const guard=moduleSource.match(/if\(manualBuy\)\{fill\.side='buy';fill\.source='manual_buy';.*?\}(?=if\(!manualSell)/)?.[0];
+ assert.ok(guard);
+ const submit=new Function('fill','manualBuy','$',moduleSource.match(/^function validTicker\(ticker\).*$/m)[0]+'\n'+guard+';return fill');
+ for(const ticker of ['00980A','00981A','2330']){
+  assert.equal(submit({ticker},true,()=>({checked:false})).source,'manual_buy');
+ }
+ assert.throws(()=>submit({ticker:'00zz01'},true,()=>({checked:false})),/代號/);
+});
