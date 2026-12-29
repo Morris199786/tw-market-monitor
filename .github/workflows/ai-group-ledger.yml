@@ -87,3 +87,26 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.M7_PERSONAL_CF_TOKEN }}
         run: node run-report.mjs
+  worksheet-fonts:
+    if: github.event_name == 'pull_request'
+    strategy:
+      fail-fast: false
+      matrix:
+        host: [windows-2025, windows-2022]
+    runs-on: ${{ matrix.host }}
+    timeout-minutes: 6
+    steps:
+      - name: Check the system fonts used by the original worksheet
+        shell: pwsh
+        run: |
+          $fonts = Join-Path $env:WINDIR 'Fonts'
+          foreach ($font in 'arial.ttf','arialbd.ttf','mingliu.ttc') {
+            Write-Host "Worksheet font $font $(Test-Path (Join-Path $fonts $font))"
+          }
+          if (-not (Test-Path "$fonts\mingliu.ttc")) {
+            $pack = Get-WindowsCapability -Online -Name 'Language.Fonts.Hant*' | Select-Object -First 1
+            Write-Host "Hant font pack $($pack.Name) $($pack.State)"
+            if ($pack.Name) { Add-WindowsCapability -Online -Name $pack.Name }
+          }
+          if (-not (Test-Path "$fonts\mingliu.ttc")) { throw 'PMingLiU unavailable' }
+          Write-Host 'WORKSHEET_FONTS_OK'
