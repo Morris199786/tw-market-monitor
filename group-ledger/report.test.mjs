@@ -2,7 +2,7 @@ import {readFileSync} from 'node:fs';
 import {DatabaseSync} from 'node:sqlite';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {build,dataForImage,render} from './report.mjs';
+import {build,dataForImage,render,reportClock} from './report.mjs';
 import worker from './worker.mjs';
 const day='2026-06-03',now=Date.parse(day+'T15:00:00+08:00');
 const opening={date:'2026-06-01',benchmark:'2026-05-29',capital:12000,members:3,cash:10000,
@@ -66,4 +66,12 @@ test('a newer ticket or a first delivery claim prevents stale overwrite',async t
   query('UPDATE reports SET sending=?',[now]);
   assert.match(await build(options),/started/);
   assert.equal(query('SELECT key FROM reports')[0].key,r.key);
+});
+
+test('backup checks prepare after 14:30 Taipei, target 15:00 and stop at 19:00',()=>{
+  const check=minute=>reportClock(now+minute*60000);
+  assert.equal(check(-31),null);
+  for(const m of [-30,-10,-4,0,1,230,239])assert.deepEqual(check(m),{day,deliverAt:now});
+  assert.equal(check(240),null);
+  assert.equal(reportClock(Date.parse('2026-06-06T15:00:00+08:00')),null);
 });

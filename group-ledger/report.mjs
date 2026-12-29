@@ -5,6 +5,16 @@ const round=v=>Math.round(v);
 const short=day=>day.slice(5).replace('-','/');
 const full=day=>day.replaceAll('-','/');
 
+// All report triggers use the same Taipei window, even on delayed jobs.
+// The market reader separately requires an official close for the exact day.
+export function reportClock(now){
+  const local=new Date(now+8*3600000);
+  const minutes=local.getUTCHours()*60+local.getUTCMinutes();
+  if([0,6].includes(local.getUTCDay())||minutes<14*60+30||minutes>=19*60)return null;
+  const day=local.toISOString().slice(0,10);
+  return {day,deliverAt:Date.parse(day+'T15:00:00+08:00')};
+}
+
 // Keep the benchmark plus ten latest observations, including the current one.
 export function dataForImage(opening,tickets,market,history,asOf){
   const {rate,etfRate,benchmark,first=opening.date}=opening;
