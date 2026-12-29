@@ -45,15 +45,19 @@ export function readSnapshot(data) {
       throw new Error("上市櫃籌碼資料格式不完整");
     }
   }
-  const rows = data.rows.map(({ticker, name, sectors, market, issued, trust, foreign}) => {
+  const rows = data.rows.map(({ticker, name, sectors, market, issued, trust, foreign, prev}) => {
     if (!(Number.isSafeInteger(issued) && issued > 0) ||
         ![trust, foreign].every(a => Array.isArray(a) && a.length === 2 && a.every(Number.isSafeInteger))) {
       throw new Error("缺少發行股數或法人資料");
     }
     return {ticker, name, sectors, ...(market && {market}),
-      trust: fromShares(...trust, issued), foreign: fromShares(...foreign, issued)};
+      trust: fromShares(...trust, issued), foreign: fromShares(...foreign, issued),
+      // Same share count for both days, so a capital change alone never looks like a new entry.
+      ...(Array.isArray(prev) && prev.length === 2 && prev.every(Number.isSafeInteger) &&
+        {prev: {trust: {pct: prev[0] * 100 / issued}, foreign: {pct: prev[1] * 100 / issued}}})};
   });
-  return {dates:data.dates, rows, excluded:data.excluded};
+  return {dates:data.dates, rows, excluded:data.excluded,
+    ...(data.previous_date === data.dates[18] && {previousDate: data.previous_date})};
 }
 
 export function buildUniverse(detail, master) {
@@ -100,6 +104,24 @@ export function classify(row, investor, threshold) {
   if (pct > threshold) return "strong";
   if (pct > 0 && pct < threshold) return "watch";
   return "other";
+}
+
+export function inGroup(row, investor, group, threshold) {
+  if (group === "all") return true;
+  if (group === "dual") return Math.min(row.trust.pct, row.foreign.pct) > threshold;
+  if (group === "both") return Math.min(row.trust.pct, row.foreign.pct) > 0;
+  return classify(row, investor, threshold) === group;
+}
+
+// In the group today but not on the prior session. Unknown history is not new.
+// The full list has no entry rule of its own, so it flags new high-intensity stocks.
+export function isNew(row, investor, group, threshold) {
+  if (!row.prev) return false;
+  if (group === "all") group = "strong";
+  if (!inGroup(row, investor, group, threshold)) return false;
+  // Falling back from high intensity is not an entry to the watch list.
+  if (group === "watch") return row.prev[investor].pct <= 0;
+  return !inGroup(row.prev, investor, group, threshold);
 }
 
 export function momentum({month, week, pace}) {

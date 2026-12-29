@@ -184,6 +184,48 @@ def build_market_feeds(folder, detail, master, updated_at):
             **{f"market_flow_history_{i}.json": shard for i, shard in enumerate(shards)}}
 
 
+def _report_shares(source, ticker):
+    """[trust, foreign] whole shares of one stock, or None when absent or ambiguous."""
+    matches = [source[m][ticker] for m in MARKETS if ticker in (source.get(m) or {})]
+    if len(matches) != 1 or any(type(matches[0].get(k)) is not int for k in ("trust", "foreign")):
+        return None
+    return [matches[0]["trust"], matches[0]["foreign"]]
+
+
+def attach_previous(snapshot, folder):
+    """Add each stock's 20-day totals as of the prior session, to flag new entries.
+
+    prev = [trust, foreign]. It is optional: without a verified report for the
+    session before the window, publish the feed unchanged and flag nothing.
+    """
+    dates = snapshot["dates"]
+    reports = folder / "history" / "institutional"
+    closes = folder / "history" / "market"
+
+    def before(path):
+        return max((p.stem for p in path.glob("*.json") if p.stem < dates[0]), default=None)
+
+    day = before(reports)
+    # The close archive has every session. A mismatch means a report is missing.
+    if day is None or before(closes) != day:
+        return snapshot
+    sources = []
+    for d in (day, dates[-1]):
+        path = reports / f"{d}.json"
+        source = _read(path) if path.is_file() else {}
+        if (source.get("date") != d or source.get("verified_sources", {}).get("tpex") != "dated-v2"
+                or any(not source.get(m) or source.get("source_status", {}).get(m) != "available"
+                       for m in MARKETS)):
+            return snapshot
+        sources.append(source)
+    for row in snapshot["rows"]:
+        first, last = (_report_shares(source, row["ticker"]) for source in sources)
+        if first and last:
+            row["prev"] = [row["trust"][0] - last[0] + first[0], row["foreign"][0] - last[1] + first[1]]
+    snapshot["previous_date"] = dates[-2]
+    return snapshot
+
+
 def _local(value):
     return value.astimezone(TAIPEI) if value.tzinfo else value.replace(tzinfo=TAIPEI)
 
@@ -286,6 +328,8 @@ def publish_daily(data_dir=DATA, now=None):
         print(f"Retained all feeds: {exc}")
         return None
     advanced["updated_at"] = data.get("updated_at")
+    attach_previous(advanced, data_dir)
+    attach_previous(market_feeds["market_flows.json"], data_dir)
     return dates if _publish_feeds(data_dir, data, advanced, build_history(detail), market_feeds) else None
 
 

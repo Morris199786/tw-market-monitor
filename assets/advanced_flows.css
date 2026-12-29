@@ -275,3 +275,16 @@ html[data-theme=dark] #advancedFlows .af-foreign { --af-color:#69cfc3 }
   #advancedFlows h3 { font-size:15px; gap:0 6px }
   #advancedFlows .af-meta { font-size:12px }
 }
+
+/* 新入選：前一交易日還不在目前的分類裡 */
+#advancedFlows .af-new { margin-left:4px; color:#d92323; font-size:10px; font-weight:800; line-height:1; letter-spacing:.2px; vertical-align:3px; white-space:nowrap }
+html[data-theme=dark] #advancedFlows .af-new { color:#ff8a84 }
+#advancedFlows .af-added { margin-left:8px; font-style:normal; font-weight:750; color:#c81e1e; white-space:nowrap }
+#advancedFlows .af-new-note { margin:0 0 10px; font-size:13px; line-height:1.6; color:var(--muted) }
+#advancedFlows .af-new-note .af-new { margin:0 6px 0 0; vertical-align:1px }
+html[data-theme=dark] #advancedFlows .af-added { color:#ff9a94 }
+@media(max-width:760px){
+  #advancedFlows td .af-new { margin-left:2px }
+  #advancedFlows td:first-child button:has(+ .af-new) { display:inline }
+  #advancedFlows .af-added { display:block; margin:2px 0 0 }
+}

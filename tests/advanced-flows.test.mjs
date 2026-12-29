@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {buildUniverse, classify, momentum, readSnapshot, sectorChoices, selectScope} from '../assets/advanced_flows_model.mjs';
+import {buildUniverse, classify, isNew, momentum, readSnapshot, sectorChoices, selectScope} from '../assets/advanced_flows_model.mjs';
 
 test('picker reorders each close, keeps ties stable and places missing returns below losses', () => {
   const sectorNames = Object.freeze(['缺值', '平盤', '跌', '漲一', '漲二', '無報價']);
@@ -133,4 +133,16 @@ test('market scope includes stocks without a heatmap tag and keeps partial recor
   assert.deepEqual(selectScope(view, ['衛星']), {rows:[], excluded:[]});
   assert.throws(() => readSnapshot({...feed, excluded:[{...partial, ticker:row.ticker}]}));
   assert.throws(() => readSnapshot({...feed, excluded:[{...partial, availableDays:null}]}));
+});
+
+test('new entries need a prior session and a real entry into the group', () => {
+  const row = (trust, foreign, prev) => ({trust: {pct: trust}, foreign: {pct: foreign},
+    ...(prev && {prev: {trust: {pct: prev[0]}, foreign: {pct: prev[1]}}})});
+  assert.equal(isNew(row(1.1, 0, [0.9, 0]), 'trust', 'strong', 1), true);
+  assert.equal(isNew(row(1.1, 0, [1.05, 0]), 'trust', 'strong', 1), false);
+  assert.equal(isNew(row(1.1, 0), 'trust', 'strong', 1), false);
+  assert.equal(isNew(row(5, 1.2, [6, 0.4]), 'trust', 'dual', 1), true);
+  assert.equal(isNew(row(0.8, 0, [1.3, 0]), 'trust', 'watch', 1), false);
+  assert.equal(isNew(row(0.2, 0, [-0.1, 0]), 'trust', 'watch', 1), true);
+  assert.equal(isNew(row(1.1, 0, [0.9, 0]), 'trust', 'all', 1), true);
 });

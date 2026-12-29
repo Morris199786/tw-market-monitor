@@ -10,7 +10,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import update_all
-from build_advanced_flows import (build_history, build_market_feeds, build_snapshot,
+from build_advanced_flows import (attach_previous, build_history, build_market_feeds, build_snapshot,
                                   IncompleteMarket, publish, publish_daily)
 
 
@@ -94,6 +94,31 @@ class AdvancedFlows(unittest.TestCase):
         detail["dates_by_period"]["20"][1] = detail["dates_by_period"]["20"][0]
         with self.assertRaises(ValueError):
             build_snapshot(detail, master)
+
+    def test_previous_session_totals_and_missing_reports(self):
+        detail, master, _ = sample()
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            paths = write_history(root, detail, master)
+            closes = root / "history" / "market"
+            closes.mkdir(parents=True)
+            snapshot = build_snapshot(detail, master)
+            attach_previous(snapshot, root)
+            self.assertNotIn("previous_date", snapshot)
+
+            prior = json.loads(paths[0].read_text())
+            prior["date"] = "2026-10-30"
+            for market in ("twse", "tpex"):
+                for row in prior[market].values():
+                    row.update(trust=5000, foreign=-700)
+            (paths[0].parent / "2026-10-30.json").write_text(json.dumps(prior))
+            attach_previous(snapshot, root)
+            self.assertNotIn("previous_date", snapshot)
+            (closes / "2026-10-30.json").write_text("{}")
+            attach_previous(snapshot, root)
+            self.assertEqual(snapshot["previous_date"], detail["dates_by_period"]["20"][-2])
+            row = snapshot["rows"][0]
+            self.assertEqual(row["prev"], [row["trust"][0] - 1019 + 5000, row["foreign"][0] + 250 - 700])
 
     def test_individual_invalid_days_excluded_without_replacing_with_zero(self):
         for change in ("duplicate", "missing", "unavailable", "null", "nonfinite"):

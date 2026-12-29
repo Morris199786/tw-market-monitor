@@ -338,6 +338,13 @@ function ensureMarketPulse() {
     </div>
 
     <div class="ts-panel">
+      <div class="ts-head"><h3>大盤燈號</h3><span data-pulse-market-day></span></div>
+      <button type="button" class="ts-list ts-market" data-pulse-target="marketMonitor" data-pulse-market>
+        <span class="ts-empty">載入中</span>
+      </button>
+    </div>
+
+    <div class="ts-panel">
       <div class="ts-head"><h3>今日異動</h3><span data-pulse-day></span></div>
       <div class="ts-list ts-signals">
         <button type="button" class="ts-row" data-pulse-target="reports">
@@ -387,6 +394,50 @@ function ensureMarketPulse() {
   return pulse;
 }
 
+// 與大盤監控同一套 FZ14 結果，由 export_tw_risk.cjs 寫入小檔，總覽不必載入完整歷史。
+function renderPulseMarket(pulse, d) {
+  const box = pulse.querySelector("[data-pulse-market]");
+  const label = pulse.querySelector("[data-pulse-market-day]");
+  const risk = d?.risk;
+  const names = ["綠燈", "黃燈", "橘燈", "紅燈"];
+  if (!risk || !names[risk.level] || !Number.isFinite(risk.score) || !Array.isArray(risk.history)) {
+    box.innerHTML = '<span class="ts-empty">燈號資料待更新</span>';
+    label.textContent = "";
+    return false;
+  }
+  const short = day => String(day).slice(5).replace("-", "/");
+  const signed = (v, digits) => !Number.isFinite(v) ? "—" : (v > 0 ? "+" : v < 0 ? "−" : "") +
+    Math.abs(v).toLocaleString("zh-TW", {minimumFractionDigits: digits, maximumFractionDigits: digits});
+  const tone = v => !Number.isFinite(v) || !v ? "" : v > 0 ? "ts-up" : "ts-down";
+  label.textContent = short(risk.date) + " 收盤";
+
+  const levels = risk.history.map(x => x.level);
+  let greens = 0;
+  while (greens < levels.length && levels[levels.length - 1 - greens] === 0) greens++;
+  const status = greens >= 3 || greens === levels.length ? "目前沒有未解除的警戒"
+    : greens ? `警戒尚未解除，還需連續 ${3 - greens} 個綠燈日` : "警戒中，連續 3 個綠燈日才解除";
+  const max = Math.max(...risk.history.map(x => x.score), 1);
+  const day = (d.days || []).find(x => x.date === risk.date) || {};
+  const stat = (name, value, unit, note, cls) => `<span><small>${name}</small><b class="${cls}">${value}<em>${value === "—" ? "" : unit}</em></b><small>${note}</small></span>`;
+  box.innerHTML = `
+    <span class="ts-light" data-level="${risk.level}">
+      <span class="ts-light-main"><i aria-hidden="true"></i><b>${names[risk.level]}</b><span>${risk.score.toFixed(1)} 分</span></span>
+      <span class="ts-light-change">1 日 ${signed(risk.chg1, 1)}　5 日 ${signed(risk.chg5, 1)}</span>
+    </span>
+    <span class="ts-status">${status}</span>
+    <span class="ts-history" role="img" aria-label="近 ${levels.length} 個交易日燈號，由舊到新：${levels.map(x => names[x]?.[0]).join("")}">${risk.history.map(x =>
+      `<i data-level="${x.level}" style="height:${Math.max(12, Math.round(x.score / max * 100))}%"></i>`).join("")}</span>
+    <span class="ts-axis"><small>${short(risk.history[0].date)}</small><small>風險分數，越高越危險</small><small>${short(risk.date)}</small></span>
+    <span class="ts-grid">
+      ${stat("外資買賣超", signed(day.foreign_spot_yi, 2), " 億", "現貨", tone(day.foreign_spot_yi))}
+      ${stat("外資期貨", signed(day.futures_net, 0), " 口", "日變化 " + signed(day.futures_change, 0), tone(day.futures_net))}
+      ${stat("融資增減", signed(day.margin_change_yi, 2), " 億", "上市＋上櫃", tone(day.margin_change_yi))}
+      ${stat("融資維持率", Number.isFinite(day.maintenance_ratio) ? day.maintenance_ratio.toFixed(2) : "—", "%", "整體市場", "")}
+    </span>
+    <span class="ts-more">看大盤監控 →</span>`;
+  return true;
+}
+
 let pulseRevision = 0;
 async function buildMarketPulse(force = false) {
   const pulse =
@@ -409,6 +460,7 @@ async function buildMarketPulse(force = false) {
       ? [...missing].join("、") + "暫時無法更新" : "";
   };
   const heatPath = "./data/heatmap.json";
+  const marketPath = "./data/tw_widget.json";
   const heatTask = J(heatPath, {force}).then(heatData => {
         if (revision !== pulseRevision) return;
         const available = Array.isArray(heatData?.sectors) && heatData.sectors.length > 0;
@@ -453,8 +505,14 @@ async function buildMarketPulse(force = false) {
           </span>`).join("") || '<span class="ts-empty">尚無族群資料</span>';
   });
 
+  const marketTask = J(marketPath, {force}).then(d => {
+    if (revision !== pulseRevision) return;
+    const ok = renderPulseMarket(pulse, d);
+    if (!ok || window.isJsonStale?.(marketPath)) missing.add("大盤燈號");
+    updateNotice();
+  });
   try {
-    await heatTask;
+    await Promise.all([heatTask, marketTask]);
   } finally {
     if (revision === pulseRevision) retry.disabled = false;
   }

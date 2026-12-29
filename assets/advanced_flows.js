@@ -1,4 +1,4 @@
-import {readSnapshot, classify, sectorChoices, momentum, selectScope} from "./advanced_flows_model.mjs?v=20261221-5";
+import {readSnapshot, inGroup, isNew, sectorChoices, momentum, selectScope} from "./advanced_flows_model.mjs?v=20261229-new-1";
 
 const page = document.getElementById("flows");
 const modes = document.getElementById("flowMode");
@@ -32,11 +32,12 @@ let snapshot, universe, selected, sectorNames;
 let request = 0;
 
 function matches(row, investor, group) {
-  if (group === "all") return true;
-  if (group === "dual") return Math.min(row.trust.pct, row.foreign.pct) > scope.threshold;
-  if (group === "both") return Math.min(row.trust.pct, row.foreign.pct) > 0;
-  return classify(row, investor, scope.threshold) === group;
+  return inGroup(row, investor, group, scope.threshold);
 }
+
+const entered = (row, investor, group) => Boolean(universe.previousDate) && isNew(row, investor, group, scope.threshold);
+const shortDate = day => day.slice(5).replace("-", "/");
+const groupNames = {strong: "高強度", watch: "觀察", dual: "雙法人同步", both: "共同買超"};
 
 function counts(rows) {
   const count = (investor, group) => rows.filter(row => matches(row, investor, group)).length;
@@ -54,10 +55,13 @@ function summary(rows) {
     ["foreign", "strong", "外資高強度", n.foreign, "＞" + scope.threshold + "%"],
     ["trust", "dual", "雙法人同步", n.dual, "雙方皆 ＞" + scope.threshold + "%"]
   ];
-  return cards.map(([investor, group, label, total, rule]) => `
+  return cards.map(([investor, group, label, total, rule]) => {
+    const added = rows.filter(row => entered(row, investor, group)).length;
+    return `
     <button type="button" data-investor="${investor}" data-group="${group}">
-      <span>${label}</span><b>${total}<small> 檔</small></b><small>${rule}</small>
-    </button>`).join("");
+      <span>${label}</span><b>${total}<small> 檔</small></b><small>${rule}${added ? `<em class="af-added">新入選 ${added}</em>` : ""}</small>
+    </button>`;
+  }).join("");
 }
 
 function leaders(rows, investor, scale) {
@@ -287,7 +291,7 @@ function renderPanel() {
       <div class="af-filters">
         <select aria-label="法人" data-filter="investor">${options(labels, filters.investor)}</select>
         <select aria-label="強度" data-filter="group">${options(groups, filters.group)}</select>
-        <select aria-label="近期動向" data-filter="signal">${options({"":"全部動向", "近週集中":"近週集中", "由賣轉買":"由賣轉買", "近週轉賣":"近週轉賣", "近週持平":"近週持平", "週買超未過半":"0＜近 5 日占比＜50%"}, filters.signal)}</select>
+        <select aria-label="近期動向" data-filter="signal">${options({"":"全部動向", "近週集中":"近週集中", "由賣轉買":"由賣轉買", "近週轉賣":"近週轉賣", "近週持平":"近週持平", "new":"只看新入選", "週買超未過半":"0＜近 5 日占比＜50%"}, filters.signal)}</select>
         <select aria-label="排序" data-filter="sort">${options({pct:"占股本最高",week:"5 日買超最多",month:"20 日買超最多",pace:"近 5 日占比最高"}, filters.sort)}</select>
         <input type="search" placeholder="代號或名稱" aria-label="搜尋明細內的股票" value="${esc(filters.query)}">
       </div>
@@ -363,9 +367,9 @@ function showPaceHelp(ticker) {
   dialog.showModal();
 }
 
-function stockCell(row) {
+function stockCell(row, fresh = false) {
   const tags = [marketNames[row.market], ...row.sectors].filter(Boolean);
-  return `<td><button type="button" data-stock="${esc(row.ticker)}">${esc(row.name)} <small>${esc(row.ticker)}</small></button>
+  return `<td><button type="button" data-stock="${esc(row.ticker)}">${esc(row.name)} <small>${esc(row.ticker)}</small></button>${fresh ? '<span class="af-new">NEW</span>' : ""}
     <small>${esc(tags.join("、") || "未分類")}</small></td>`;
 }
 
@@ -374,7 +378,7 @@ function renderTable(pageNumber = 0) {
   const other = investor === "trust" ? "foreign" : "trust";
   const search = query.trim().toLowerCase();
   const rows = selected.rows.filter(r => matches(r, investor, group) &&
-    (!signal || momentum(r[investor]) === signal) &&
+    (!signal || (signal === "new" ? entered(r, investor, group) : momentum(r[investor]) === signal)) &&
     (r.ticker + r.name).toLowerCase().includes(search));
   const score = r => r[investor][sort] ?? -Infinity;
   rows.sort((a,b) => score(b) - score(a) || b[investor].pct - a[investor].pct);
@@ -390,7 +394,10 @@ function renderTable(pageNumber = 0) {
   const headings = ["股票／族群", lotsHeading(20), lotsHeading(5), share(investor), "近 5 日占比", "近期動向", share(other)];
   find("#afCount").textContent = labels[investor] + " · " + rows.length.toLocaleString("zh-TW") + " 檔" +
     (rows.length > rankingCount ? "（" + (rows.length - rankingCount) + " 檔未排名）" : "");
-  find("#afResults").innerHTML = rows.length ? `<table>
+  const freshCount = rows.filter(r => !("availableDays" in r) && entered(r, investor, group)).length;
+  const groupLabel = group === "dual" || group === "both" ? groupNames[group] : labels[investor] + groupNames[group === "all" ? "strong" : group];
+  const legend = freshCount ? `<p class="af-new-note"><span class="af-new">NEW</span>${shortDate(universe.dates[19])} 新入選「${groupLabel}」${freshCount} 檔（對比 ${shortDate(universe.previousDate)}）</p>` : "";
+  find("#afResults").innerHTML = rows.length ? `${legend}<table>
     <thead><tr>${headings.map(h => `<th scope="col">${h}</th>`).join("")}</tr></thead>
     <tbody>${visible.map(row => {
       if (row.availableDays !== undefined) {
@@ -401,7 +408,7 @@ function renderTable(pageNumber = 0) {
       const cells = [lots.format(m.month), lots.format(m.week), pct(m.pct), paceButton(row, investor), momentum(m) || "—", pct(row[other].pct)];
       const colors = [color(m.month), color(m.week), color(m.pct), "", "", color(row[other].pct)];
       return `<tr>
-        ${stockCell(row)}
+        ${stockCell(row, entered(row, investor, group))}
         ${cells.map((value,i) => `<td class="${colors[i]}">${value}</td>`).join("")}
       </tr>`;
     }).join("")}</tbody></table>` : '<p>沒有符合條件的個股，請調整篩選或搜尋內容。</p>';
@@ -534,7 +541,8 @@ panel.addEventListener("input", ({target}) => {
 function display(data, note) {
   if ((data?.scope === "twse_tpex") !== (scope.type === "all")) throw new Error("籌碼範圍錯誤");
   const sameRun = snapshot?.sectorReturns5d && data?.updated_at && data.updated_at === snapshot.updated_at &&
-    data.as_of_date === snapshot.as_of_date && data.master_updated_at === snapshot.master_updated_at;
+    data.as_of_date === snapshot.as_of_date && data.master_updated_at === snapshot.master_updated_at &&
+    data.previous_date === snapshot.previous_date;
   if (!universe || (data !== snapshot && !sameRun)) {
     universe = readSnapshot(data);
     sectorNames = data.sectorNames;
