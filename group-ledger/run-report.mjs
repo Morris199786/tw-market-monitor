@@ -2,13 +2,13 @@ import {appendFileSync} from 'node:fs';
 import {trigger} from './dispatch.mjs';
 import {setTimeout as wait} from 'node:timers/promises';
 import {spawnSync} from 'node:child_process';
-import {build} from './report.mjs';
+import {build,reportClock} from './report.mjs';
 
 // Public Actions logs must never contain holdings, D1 results, group identifiers,
 // image links, credentials or errors containing raw market/ledger data.
 async function run(){
-  const now=Date.now(), clock=new Date(now+8*3600000);
-  if([0,6].includes(clock.getUTCDay()) || clock.getUTCHours()<14 || clock.getUTCHours()>18)return 'outside closing window';
+  const now=Date.now(), clock=reportClock(now);
+  if(!clock)return 'outside closing window';
   const {CLOUDFLARE_ACCOUNT_ID:account,CLOUDFLARE_API_TOKEN:token}=process.env;
   if(!account||!token)throw Error();
   const url='https://api.cloudflare.com/client/v4/accounts/'+encodeURIComponent(account);
@@ -39,11 +39,13 @@ async function run(){
     if(r.status!==0)return null;
     return JSON.parse(r.stdout.toString('utf8'));
   };
-  const status=await build({query,marketData,day:clock.toISOString().slice(0,10),now});
+  const status=await build({query,marketData,day:clock.day,now});
   if(status==='report ready'||status==='delivery already started'){
-    const delay=Date.parse(clock.toISOString().slice(0,10)+'T15:00:00+08:00')-Date.now();
-    if(delay>0&&delay<=300000)await wait(delay);
-    if(delay<=300000){
+    const delay=clock.deliverAt-Date.now();
+    // A backup completion near 15:00 may wait here. The Worker rechecks
+    // the day, late fills and the single-delivery claim at send time.
+    if(delay<=600000){
+      if(delay>0)await wait(delay);
       const {subdomain}=await cf('/workers/subdomain');
       await trigger(query,'https://ai-group-ledger.'+subdomain+'.workers.dev','daily');
     }

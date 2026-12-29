@@ -1,4 +1,3 @@
-import {transfer} from './opening-release.mjs';
 import {upgradePairRequests} from './pairing.mjs';
 import {trigger} from './dispatch.mjs';
 // This deployment is intentionally separate from the personal worker.
@@ -51,45 +50,19 @@ console.log('GROUP_D1_OK');
 const {subdomain}=await cf('/workers/subdomain');
 if(!/^[a-z0-9-]+$/.test(subdomain))throw Error('No workers.dev subdomain');
 const origin='https://'+name+'.'+subdomain+'.workers.dev';
-async function publish(grant,enable=false){
-  const form=new FormData();
-  const bindings=[{name:'DB',type:'d1',id:db.uuid},{name:'REPORT_ORIGIN',type:'plain_text',text:origin}];
-  if(enable&&!current?.bindings?.some(b=>b.name==='ENABLE_DAILY_REPORT'))
-    bindings.push({name:'ENABLE_DAILY_REPORT',type:'plain_text',text:'true'});
-  form.set('metadata',JSON.stringify({
-    main_module:grant?'transfer.mjs':'worker.mjs',compatibility_date:'2026-01-01',
-    keep_bindings:['plain_text','secret_text','json'],bindings
-  }));
-  const add=(path,source)=>form.set(path,new Blob([source],{type:'application/javascript+module'}),path);
-  for(const path of ['worker.mjs','fills.mjs','delivery.mjs','dispatch.mjs','pairing.mjs','pairing-health.mjs','menu.mjs','holdings.mjs','portfolio.mjs'])add(path,read(path));
-  if(grant){
-    add('opening-import.mjs',read('opening-import.mjs'));
-    add('transfer.mjs',`import worker from './worker.mjs';
-      import {stageOpening} from './opening-import.mjs';
-      export default {...worker, async fetch(request,env,ctx){
-        if(new URL(request.url).pathname!=='/internal/opening')return worker.fetch(request,env,ctx);
-        try{return await stageOpening(request,env,${JSON.stringify(grant)})}
-        catch{return new Response(null,{status:422})}
-      }};`);
-  }
-  await cf(root,'PUT',form);
-}
-let imported=false;
-try{
-  if(current)imported=await transfer(query,origin,publish);
-}catch{
-  // Under no circumstances print a failed D1 response, payload or identity.
-  throw Error('Private opening transfer incomplete');
-}finally{
-  // Always redeploy the normal worker without an import handler.
-  await publish(null,imported);
-}
+const form=new FormData();
+form.set('metadata',JSON.stringify({
+  main_module:'worker.mjs',compatibility_date:'2026-01-01',
+  keep_bindings:['plain_text','secret_text','json'],
+  bindings:[{name:'DB',type:'d1',id:db.uuid},{name:'REPORT_ORIGIN',type:'plain_text',text:origin}]
+}));
+for(const path of ['worker.mjs','fills.mjs','delivery.mjs','dispatch.mjs','pairing.mjs','pairing-health.mjs','menu.mjs','holdings.mjs','portfolio.mjs'])form.set(path,new Blob([read(path)],{type:'application/javascript+module'}),path);
+await cf(root,'PUT',form);
 const deployed=await cf(root+'/settings');
 const preserved=(current?.bindings||[]).filter(b=>['plain_text','secret_text','json'].includes(b.type));
 if(!preserved.every(previous=>deployed.bindings.some(b=>b.name===previous.name&&b.type===previous.type)))
   throw Error('Worker runtime configuration incomplete');
 console.log('GROUP_BINDINGS_OK');
-if(imported)console.log('GROUP_OPENING_VERIFIED',deployed.bindings.some(b=>b.name==='ENABLE_DAILY_REPORT'&&b.text==='true')?'DAILY_ON':'DAILY_OFF');
 await cf(root+'/subdomain','POST',{enabled:true,previews_enabled:false});
 // Scheduled events are inert until both the opening and the dedicated
 // push flag are enabled. Never update another worker's schedules.
@@ -108,8 +81,11 @@ for(let i=0;i<14;i++){
         // Aggregate checks only. Never read out the request or any identities.
         const [state]=await query(`SELECT EXISTS(SELECT 1 FROM binding) AS linked,
           EXISTS(SELECT 1 FROM pair_requests WHERE expires>unixepoch()*1000) AS pending,
-          EXISTS(SELECT 1 FROM pair_requests) AS seen`);
+          EXISTS(SELECT 1 FROM pair_requests) AS seen,
+          EXISTS(SELECT 1 FROM opening o JOIN binding b ON b.generation=o.generation WHERE o.enabled=1) AS approved`);
         console.log('GROUP_SETUP_CHECK',setup,state.linked?'PAIRED':state.pending?'PENDING':state.seen?'PREVIOUS':'NO_REQUEST');
+        console.log('GROUP_REPORT_STATUS',state.approved?'APPROVED':'NOT_READY',
+          deployed.bindings.some(b=>b.name==='ENABLE_DAILY_REPORT'&&b.text==='true')?'DAILY_ON':'DAILY_OFF');
         console.log('GROUP_DISPATCH_PROBE_OK');
         console.log('GROUP_DEPLOY_OK unsigned='+bad.status);
         process.exit(0);
