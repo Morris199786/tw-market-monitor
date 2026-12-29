@@ -2,8 +2,8 @@ import {accountFlexMessage} from './flex.mjs';
 
 // Only the deployment may publish this specific artwork to this bot.
 // A completed release is never replayed by another Worker deployment.
-export const release='M7 個人策略 20261229-v1';
-export const imageDigest='7263aebe6925f9eb40dba2e9e4ae6fc4f39b922a2154e644d7fbd1d587624300';
+export const release='M7 個人策略 20261229-v2';
+export const imageDigest='8b6ba919555e207370b11041f6544c60092bdbfc5a41067f16214439169ee938';
 const app='https://liff.line.me/2013012923-nYuE7evg';
 const bot='@809vajpm';
 const json=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store'}});
@@ -13,9 +13,10 @@ const hex=async input=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA
 export function menuDefinition(){
  const tiles=[['今日策略','plan'],['成交回報','fill'],['我的持股','holding'],['個人績效','performance']];
  return {
-  size:{width:2500,height:1686},selected:true,name:release,chatBarText:'功能選單',
+  size:{width:2500,height:843},selected:true,name:release,chatBarText:'功能選單',
   areas:tiles.map(([label,view],i)=>({
-   bounds:{x:i%2*1250,y:Math.floor(i/2)*843,width:1250,height:843},
+   // The compact artwork has an odd height. The first row owns the middle pixel.
+   bounds:{x:i%2*1250,y:i<2?0:422,width:1250,height:i<2?422:421},
    action:{type:'uri',label,uri:app+'?view='+view}
   }))
  };
