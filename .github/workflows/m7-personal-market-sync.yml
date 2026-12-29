@@ -137,6 +137,13 @@ jobs:
           fs.writeFileSync('personal/verified_close.json',JSON.stringify(actual));
           JS
           rm personal/close_evidence.json
+      - name: Sync the TPEx price index independently of account settlement
+        # Index delays must never interrupt the daily strategy or fills.
+        continue-on-error: true
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.M7_PERSONAL_CF_TOKEN }}
+        run: node personal/import-otc.mjs
       - name: Check strategy readiness independently of close settlement
         id: strategy_ready
         if: ${{ success() && !(github.event_name == 'workflow_dispatch' && inputs.close_only) && (github.event_name != 'workflow_run' || ((github.event.workflow_run.name == 'AI paper portfolio' || github.event.workflow_run.name == 'Deploy VC-P2 personal worker') && github.event.workflow_run.conclusion == 'success')) }}

@@ -99,3 +99,56 @@ test('missing official close retains the previous valuation and preview access c
  sql.exec("UPDATE accounts SET owner='different-user'");
  assert.deepEqual(await get(preview,404),{error:'account not found'});
 });
+
+test('opt-in OTC uses the same prior close for booked, preview and settled curves without writes',async t=>{
+ const {OTC_SCHEMA}=await import('./sync-otc.mjs');
+ const {get,sql,changes,getAccount,DB,state}=fixture(t);
+ sql.exec(OTC_SCHEMA);
+ const first={session:previous,previousSession:'2026-12-17',previousTaiex:19900,taiex:20000};
+ sql.prepare('INSERT INTO close_evidence VALUES(?,?,CURRENT_TIMESTAMP)').run(previous,JSON.stringify(first));
+ sql.exec("INSERT INTO otc_index_close VALUES ('2026-12-17',300),('2026-12-18',303),('2026-12-21',294),('2026-12-22',330)");
+ const start=changes();
+ const booked=await get('performance?otc=1');
+ assert.equal(booked.performance.otcBaseSession,'2026-12-17');
+ assert.equal(booked.performance.curve.length,1);
+ assert.equal(booked.performance.curve[0].otcReturn.toFixed(2),'1.00');
+ const estimate=await get(preview+'&otc=1');
+ assert.equal(estimate.preview,true);
+ assert.equal(estimate.performance.curve.at(-1).otcReturn.toFixed(2),'-2.00');
+ assert.deepEqual((await get('performance')).performance,state.performance);
+ assert.deepEqual(JSON.parse(getAccount().state),state);
+ assert.equal(changes(),start);
+ sql.prepare('INSERT INTO signals(session,execution_session,payload) VALUES(?,?,?)').run(session,'2026-12-22',
+  JSON.stringify({date:session,score_dates:[previous,session],scores:[70,75],rebound:{date:session}}));
+ assert.equal((await processPending(DB,getAccount())).status,'settled');
+ assert.deepEqual((await get('performance?otc=1')).performance,estimate.performance);
+ assert.equal(JSON.parse(getAccount().state).performance.curve.at(-1).otcReturn,undefined);
+ sql.exec("UPDATE accounts SET owner='other'");
+ await get('performance?otc=1',404);
+});
+
+test('OTC gaps stay empty, including a missing base after a holiday or an inconsistent TAIEX anchor',async t=>{
+ const {OTC_SCHEMA}=await import('./sync-otc.mjs');
+ const {withOtcBenchmark}=await import('./otc-benchmark.mjs');
+ const {sql,DB}=fixture(t);
+ sql.exec(OTC_SCHEMA);
+ const proof={session:'2026-12-28',previousSession:'2026-12-24',previousTaiex:38040.02};
+ sql.prepare('INSERT INTO close_evidence(session,payload) VALUES(?,?)').run(proof.session,JSON.stringify(proof));
+ const performance={benchmarkBase:38040.02,curve:[
+  {session:'2026-12-24',benchmarkReturn:null},{session:'2026-12-28',benchmarkReturn:-0.45},
+  {session:'2026-12-29',benchmarkReturn:1.93}
+ ]};
+ sql.exec("INSERT INTO otc_index_close VALUES ('2026-12-29',300.75)");
+ assert.deepEqual(await withOtcBenchmark(DB,performance),performance);
+ sql.exec("INSERT INTO otc_index_close VALUES ('2026-12-24',290.22)");
+ const result=await withOtcBenchmark(DB,performance);
+ assert.equal(result.otcBaseSession,'2026-12-24');
+ assert.equal(result.curve[0].otcReturn,0);
+ assert.equal(result.curve[1].otcReturn,null);
+ assert.equal(result.curve[2].otcReturn.toFixed(2),'3.63');
+ assert.equal(performance.curve[0].otcReturn,undefined);
+ for(const change of [{previousTaiex:12345},{previousSession:'2026-12-23'},{previousSession:'2026-12-25'}]){
+  sql.prepare('UPDATE close_evidence SET payload=? WHERE session=?').run(JSON.stringify({...proof,...change}),proof.session);
+  assert.deepEqual(await withOtcBenchmark(DB,performance),performance);
+ }
+});
