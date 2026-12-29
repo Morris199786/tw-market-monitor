@@ -1,0 +1,147 @@
+name: VC-P2 public 13h20 preview backup
+on:
+  schedule:
+    - cron: '5 5 * * 1-5'
+  workflow_run:
+    workflows: ['Heatmap 5min']
+    branches: [main]
+    types: [completed]
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/vcp2-preview-backup.yml'
+      - 'scripts/capture_vcp2_1320.mjs'
+      - 'tests/capture-vcp2-1320.test.mjs'
+
+permissions:
+  contents: write
+concurrency:
+  group: vcp2-public-sampler
+  cancel-in-progress: false
+
+jobs:
+  capture:
+    # A late GitHub cron can be rescued by a normal heatmap run at 13:10–19.
+    # No private account or subscription is involved. Pushes run tests only.
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.head_repository.full_name == github.repository &&
+        contains(github.event.workflow_run.updated_at, 'T05:1')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 23
+    steps:
+      - name: Check Taipei time before downloading inputs
+        id: window
+        run: |
+          slot=$(TZ=Asia/Taipei date +%H%M)
+          if [[ "$GITHUB_EVENT_NAME" == "push" ]]; then
+            echo 'mode=test' >> "$GITHUB_OUTPUT"
+          elif (( 10#$slot >= 1305 && 10#$slot < 1320 )); then
+            echo 'mode=live' >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.window.outputs.mode != ''
+        with:
+          ref: main
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/
+            /tests/capture-vcp2-1320.test.mjs
+            /personal/export_rank_base.py
+            /personal/intraday-rank.mjs
+            /personal/rank-quotes.mjs
+            /data/stock_trend.json
+            /data/stock_trend_status.json
+            /data/vcp2_d500_pool.json
+            /data/sectors.json
+            /data/master.json
+            /data/history/official-taiex-close.json
+            /data/history/top5-1320/
+            /data/vcp2_top5_1320.json
+      # Same exchange calendar as m7-personal-market-sync.yml.
+      - uses: actions/checkout@v4
+        if: steps.window.outputs.mode != ''
+        with:
+          ref: ec3174c6a1c9eb12fd0c3de1908c2065ccf8c3d2
+          path: calendar-base
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /personal/calendar.mjs
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        if: steps.window.outputs.mode != ''
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        if: steps.window.outputs.mode != ''
+        with:
+          python-version: '3.12'
+      - name: Validate the sampler and identify the next exchange session
+        if: steps.window.outputs.mode != ''
+        id: session
+        env:
+          MODE: ${{ steps.window.outputs.mode }}
+        run: |
+          cp calendar-base/personal/calendar.mjs personal/
+          node --test tests/capture-vcp2-1320.test.mjs
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import {nextTradingDay,isTradingDay} from './personal/calendar.mjs';
+          const today=new Date(Date.now()+28800000).toISOString().slice(0,10);
+          if(process.env.MODE==='live'&&!isTradingDay(today)) process.exit(0);
+          const read=file=>JSON.parse(fs.readFileSync('data/'+file+'.json','utf8'));
+          const t=read('stock_trend'),s=read('stock_trend_status'),prev=t.as_of_date;
+          const day=nextTradingDay(prev);
+          if(!day||!isTradingDay(prev)||s.ok!==true||s.as_of_date!==prev||s.expected_as_of_date!==prev||
+             t.price_mode!=='completed_close'||(process.env.MODE==='live'&&day!==today)) throw Error('Missing previous official session');
+          fs.appendFileSync(process.env.GITHUB_OUTPUT,'prev='+prev+'\nday='+day+'\n');
+          JS
+      - name: Build prior-session inputs without fetching any new close
+        if: steps.session.outputs.day != ''
+        env:
+          PREVIOUS: ${{ steps.session.outputs.prev }}
+          TARGET: ${{ steps.session.outputs.day }}
+          PYTHONPATH: scripts
+        run: |
+          python -m pip install -q 'requests>=2.32,<3'
+          git ls-tree -r --name-only HEAD data/history/stock-trend-market/ | grep -E '/[0-9]{4}-[0-9]{2}-[0-9]{2}\.json$' | sort | tail -29 | sed 's|^|/|' > "$RUNNER_TEMP/inputs"
+          echo '/data/daily_k/' >> "$RUNNER_TEMP/inputs"
+          git sparse-checkout add --stdin < "$RUNNER_TEMP/inputs"
+          python -B personal/export_rank_base.py --previous "$PREVIOUS" --date "$TARGET"
+          python -B - <<'PY'
+          import json,os
+          base=json.load(open('personal/rank_base.json'))
+          if base['date']!=os.environ['TARGET'] or not any(s['margin'] for s in base['stocks'].values()):
+              raise SystemExit('VC-P2 pool not available')
+          PY
+      - name: Collect time-checked MIS trades and publish only an eligible intraday snapshot
+        if: steps.window.outputs.mode == 'live' && steps.session.outputs.day != ''
+        env:
+          TARGET: ${{ steps.session.outputs.day }}
+        run: |
+          node scripts/capture_vcp2_1320.mjs
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for attempt in 1 2 3; do
+            git fetch --depth=1 origin main
+            git checkout --detach FETCH_HEAD
+            PYTHONPATH=scripts python -B - <<'PY'
+          import os
+          from datetime import datetime
+          from pathlib import Path
+          from sync_top5_1320 import read, publish, validate, DATA, TAIPEI
+          now=datetime.now(TAIPEI)
+          day=os.environ['TARGET']
+          snap=read(Path(os.environ['RUNNER_TEMP'])/'vcp2-capture.json')
+          if now.date().isoformat()!=day or now.strftime('%H:%M')<'13:20' or snap.get('status')!='ok':
+              raise SystemExit('Cannot release a pending or wrong-session preview')
+          validate(snap,'margin',day,day)
+          publish(DATA,'margin',snap)
+          PY
+            git add -- data/vcp2_top5_1320.json "data/history/top5-1320/$TARGET/vcp2_top5_1320.json"
+            if git diff --cached --quiet; then exit 0; fi
+            git commit -m "Publish verified VC-P2 intraday preview for $TARGET"
+            if git push origin HEAD:main; then exit 0; fi
+          done
+          exit 1
