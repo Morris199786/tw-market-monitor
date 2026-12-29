@@ -512,6 +512,13 @@ def main():
     from meeting_identity import event_index, event_key
     all_rows = [r for shard in manifest['shards'] for r in load(ROOT / 'data/research_shards' / shard['file'], {}).get('items', [])]
     events = event_index(ROOT, cache, all_rows)
+    # Keep the full event index for deduplication. Only the automatic Sheet
+    # batch is bounded; explicit targets and recovery modes retain their scope.
+    limit_to_sheet = args.mode == 'pending' and not args.article_id and os.getenv('LINE_SYNC_FIXTURE')
+    if limit_to_sheet:
+        from sync_line_research import cutoff_date, parse_date, sync_today
+        today = sync_today()
+        start = cutoff_date(today)
     event_seen = set()
     entries, seen = [], set()
     stats = {'shard_rows':0,'line_rows':0,'required':0,'duplicate_text':0,
@@ -527,6 +534,10 @@ def main():
                 continue
             if args.article_id and row.get('id') != args.article_id:
                 continue
+            if limit_to_sheet:
+                day = parse_date(row.get('sheet_date') or row.get('date'))
+                if not day or not start <= day <= today:
+                    continue
             stats['line_rows'] += 1
             cat = row.get('category') or '(missing)'
             stats['by_category'][cat] = stats['by_category'].get(cat, 0) + 1

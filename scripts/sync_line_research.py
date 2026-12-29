@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Full-history LINE research integration. No AI calls or Telegram pushes."""
+"""Refresh one calendar month of LINE research, retaining published history."""
 import calendar
 from difflib import SequenceMatcher
 import hashlib
@@ -85,8 +85,15 @@ def normalize(value):
     return re.sub(r'[^\w\u4e00-\u9fff]', '', unicodedata.normalize('NFKC', str(value or '')).casefold())
 
 
+def sync_today():
+    override = os.getenv('LINE_SYNC_TODAY')
+    if override:
+        return date.fromisoformat(override)
+    return datetime.now(ZoneInfo('Asia/Taipei')).date()
+
+
 def cutoff_date(today):
-    y, m = today.year, today.month - 3
+    y, m = today.year, today.month - 1
     if m <= 0:
         y -= 1
         m += 12
@@ -312,10 +319,11 @@ def python_us_research(row):
     return {'version':'source-only-v1','method':'python','sections':sections}
 
 
-def transform(values, brokers, today):
+def transform(values, brokers, today, *, history=()):
     if not values or not values[0]:
         raise ValueError('Empty sheet; refuse to overwrite existing data')
     items, seen, seen_recordings = [], set(), set()
+    start = cutoff_date(today)
     invalid = identical = excluded_type = 0
     recording_duplicates = 0
     for sheet_row_number, raw in enumerate(values[1:], 2):
@@ -327,6 +335,8 @@ def transform(values, brokers, today):
         d = parse_date(row['date'])
         if d is None:
             invalid += 1
+            continue
+        if not start <= d <= today:
             continue
         row['date'] = d.isoformat()
         row['sheet_row_number'] = sheet_row_number
@@ -351,6 +361,12 @@ def transform(values, brokers, today):
         row['python_qa'] = quality(row) if row['market'] == 'TW' and row['category'] in ('法說／訪談','產業研究') else {'requires_ai': False, 'issues': []}
         row['meeting_date'] = explicit_meeting_date(row)
         row['date'], row['date_source'] = original_date(row)
+        # Keep the A-column date when publication overrides it. Neither this
+        # nor the pre-enrichment recording key participates in the row ID.
+        if row['date'] != d.isoformat():
+            row['sheet_date'] = d.isoformat()
+        if rec_key:
+            row['recording_key'] = rec_key
         row['source_kind'] = 'line'
         row['market'] = 'US' if is_us_research(row) else 'TW'
         row['display'] = {k: normalize_display(clean_display(row.get(k))) for k in ('story','revenue','eps','inventory','utilization','guidance','trend','rating_target','numbers','dividend_current','dividend_next','dividend_policy','full_text','full_text_2','full_text_3')}
@@ -362,11 +378,25 @@ def transform(values, brokers, today):
         items.append(row)
     if not items:
         raise ValueError('No rows with B=call memo/法說會 or C=業務提供會議錄音; refusing to overwrite published data.')
-    items.sort(key=lambda r:(r['date'],r['sheet_row_number']),reverse=True)
+    # The Sheet is newest first. A published row outside the refresh window
+    # still participates in meeting reuse, broker matching and content dedup.
+    current_ids = {r['id'] for r in items}
+    for saved in history:
+        day = parse_date(saved.get('sheet_date') or saved.get('date'))
+        if (day and start <= day <= today) or saved['id'] in current_ids:
+            continue
+        key = saved.get('recording_key') or recording_content_key(saved)
+        if key and key in seen_recordings:
+            recording_duplicates += 1
+            continue
+        if key:
+            seen_recordings.add(key)
+        items.append(saved)
+    items.sort(key=lambda r:(r['date'],r.get('sheet_row_number',0)),reverse=True)
     return {'count':len(items),'items':items}, {'input_rows':len(values)-1,
         'kept':len(items),'excluded_other_B_types':excluded_type,'invalid_dates':invalid,'identical_rows_removed':identical,
         'identical_recordings_removed':recording_duplicates,
-        'broker_overlap_candidates':sum(bool(r['possible_broker_duplicates']) for r in items)}
+        'broker_overlap_candidates':sum(bool(r.get('possible_broker_duplicates')) for r in items)}
 
 
 def is_same_broker_report(row, broker):
@@ -405,7 +435,7 @@ def attach_ai(item, cache):
     return item
 
 
-def load_all_brokers():
+def load_all_brokers(*, line_history=None):
     # Carry forward all published original broker reports, not only this month.
     history={}
     manifest=load_json(ROOT/'data/research_manifest.json')
@@ -414,8 +444,13 @@ def load_all_brokers():
         if Path(filename).name!=filename: raise ValueError('Unsafe shard path')
         path=ROOT/'data/research_shards'/filename
         if not path.exists(): raise ValueError('Missing historical shard; refuse partial publication')
-        for r in load_json(path).get('items',[]):
+        records = load_json(path)['items']
+        if len(records) != shard.get('count', len(records)):
+            raise ValueError('Incomplete historical shard; refuse partial publication')
+        for r in records:
             if r.get('source_kind')=='broker' and r.get('id'): history[str(r['id'])]=r
+            elif line_history is not None and r.get('source_kind')=='line':
+                line_history.append(r)
     for r in load_json(BROKER_FILE).get('items',[]):
         if r.get('id'): history[str(r['id'])]=r
     return list(history.values())
@@ -499,25 +534,68 @@ def sheets_get(endpoint, access_token, params):
     raise RuntimeError(hint)
 
 
-def fetch_sheet(access_token):
+def fetch_sheet(access_token, today=None):
     if not re.fullmatch(r'[A-Za-z0-9_-]+', SHEET_ID):
         raise ValueError('LINE_SHEET_ID 必須填 /d/ 後面的 ID，不是完整網址')
     configured_identity()
     base = f'https://sheets.googleapis.com/v4/spreadsheets/{SHEET_ID}'
     metadata = sheets_get(base, access_token,
-                         {'fields': 'spreadsheetId,sheets.properties(title,sheetId)'})
-    titles = [x.get('properties', {}).get('title') for x in metadata.get('sheets', [])]
-    if SHEET_TAB not in titles:
+                         {'fields': 'spreadsheetId,sheets.properties(title,sheetId,gridProperties(rowCount))'})
+    tab = next((s['properties'] for s in metadata.get('sheets', [])
+                if s['properties']['title'] == SHEET_TAB), None)
+    if tab is None:
         raise RuntimeError('SHEET_TAB_NOT_FOUND: 已有讀取檔案權限，但找不到指定分頁；請確認 LINE_SHEET_TAB')
     print('SHEET_ACCESS_OK: 已通過指定試算表及分頁的讀取檢查')
-    a1_range = "'" + SHEET_TAB.replace("'", "''") + "'!A1:W"
-    result = sheets_get(base + '/values/' + quote(a1_range, safe=''), access_token,
-                        {'valueRenderOption': 'FORMATTED_VALUE'})
-    return result.get('values', [])
+    today = today or sync_today()
+    start = cutoff_date(today)
+    prefix = "'" + SHEET_TAB.replace("'", "''") + "'!"
+    last = tab['gridProperties']['rowCount']
+    # Probe only dates, stopping at the month boundary on the newest-first
+    # Sheet. If the dates are mixed, keep checking the remaining date pages.
+    dates = {}
+    descending = True
+    previous = None
+    for first in range(2, last + 1, 512):
+        area = prefix + f'A{first}:A{min(first + 511, last)}'
+        page = sheets_get(base + '/values/' + quote(area, safe=''), access_token,
+                          {'valueRenderOption': 'FORMATTED_VALUE'})
+        for number, cells in enumerate(page.get('values', []), first):
+            day = parse_date(cells[0]) if cells else None
+            if day is None:
+                continue
+            if previous and day > previous:
+                descending = False
+            previous = day
+            if start <= day <= today:
+                dates[number] = day
+        if descending and previous and previous < start:
+            break
+
+    # Read the header and matching A:W spans in one snapshot. Preserve
+    # physical row numbers across blank, invalid or future-dated gaps.
+    spans = [[1, 1]]
+    for number in dates:
+        if number == spans[-1][1] + 1:
+            spans[-1][1] = number
+        else:
+            spans.append([number, number])
+    areas = [prefix + f'A{first}:W{end}' for first, end in spans]
+    result = sheets_get(base + '/values:batchGet', access_token,
+                        {'ranges': areas, 'valueRenderOption': 'FORMATTED_VALUE'})
+    values = [[] for _ in range(spans[-1][1])]
+    for (first, end), block in zip(spans, result['valueRanges'], strict=True):
+        rows = block.get('values', [])
+        if len(rows) != end - first + 1 or any(
+                i > 1 and (not row or parse_date(row[0]) != dates[i])
+                for i, row in enumerate(rows, first)):
+            raise ValueError('Sheet dates changed during read; refuse partial publication')
+        values[first-1:end] = rows
+    print(f'LINE_SHEET_WINDOW {start}..{today} rows={len(dates)}')
+    return values
 
 
 def main():
-    today = date.fromisoformat(os.environ['LINE_SYNC_TODAY']) if os.getenv('LINE_SYNC_TODAY') else datetime.now(ZoneInfo('Asia/Taipei')).date()
+    today = sync_today()
     fixture = os.getenv('LINE_SYNC_FIXTURE')
     if fixture:
         values = json.loads(Path(fixture).read_text(encoding='utf-8'))
@@ -525,7 +603,7 @@ def main():
         token = os.getenv('ACCESS_TOKEN', '').strip()
         if not token:
             sys.exit('ACCESS_TOKEN missing; no output written')
-        values = fetch_sheet(token)
+        values = fetch_sheet(token, today)
     inspect_sheet_types(values)
     allowed_count = sum(allowed_sheet_type(row[1] if len(row)>1 else '') or
                         is_meeting_recording(row[2] if len(row)>2 else '')
@@ -533,8 +611,9 @@ def main():
     if os.getenv('LINE_SYNC_DRY_RUN') == '1' and not allowed_count:
         print('CHECK_ONLY_NO_MATCH: B=call memo/法說會 與 C=業務提供會議錄音 都沒有符合資料；未修改檔案、未呼叫 API。', flush=True)
         return
-    brokers = load_all_brokers()
-    data, stats = transform(values, brokers, today)
+    line_history = []
+    brokers = load_all_brokers(line_history=line_history)
+    data, stats = transform(values, brokers, today, history=line_history)
     # Exclude morning digests from website publication and AI candidates.
     # The original Google Sheet and existing paid AI cache remain untouched.
     morning_count = sum(r.get('category') == '早報' for r in data['items'])

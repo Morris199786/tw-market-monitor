@@ -91,8 +91,9 @@ class PublicationTests(unittest.TestCase):
             old=broker(id='old-history',date='2026-01-01',group_date='2026-01-01',source_kind='broker')
             sync.write_json_atomic(shards/'old.json',{'items':[old]})
             sync.write_json_atomic(data/'research_manifest.json',{'shards':[{'file':'old.json'}]})
-            sync.write_json_atomic(data/'reports.json',{'items':[broker()]})
-            rows=[row(),row(id='line-new',source='另一券商',ticker='2330',company='台積電',full_text='另一份報告'*80)]
+            # Use allowed Sheet inputs and an exact broker original for the duplicate.
+            sync.write_json_atomic(data/'reports.json',{'items':[broker(text=row()['full_text'])]})
+            rows=[row(source='業務提供會議錄音'),row(id='line-new',type='call memo',source='另一券商',ticker='2330',company='台積電',full_text='另一份報告'*80)]
             values=[list(sync.COLUMNS)]+[[r.get(k,'') for k in sync.COLUMNS] for r in rows]
             fixture=root/'sheet.json';fixture.write_text(json.dumps(values))
             transformed=sync.transform(values,[broker()],date(2026,10,25))[0]['items']
@@ -100,9 +101,10 @@ class PublicationTests(unittest.TestCase):
             cache={new['id']:{'status':'success','schema':'broker-v1','stable_key':stable_key(new),'result':{'title':'API 原始標題','summary':['第一段','第二段'],'detail':'完整內文'}}}
             sync.write_json_atomic(data/'research_ai_cache.json',cache)
             paths={'ROOT':root,'BROKER_FILE':data/'reports.json','AUDIT_OUTPUT':data/'research_dedup_audit.json','OUTPUT':data/'line_research.json','PUBLIC_OUTPUT':data/'reports_merged.json'}
-            with patch.multiple(sync,**paths),patch.dict(os.environ,{'LINE_SYNC_FIXTURE':str(fixture)},clear=False):
+            with patch.multiple(sync,**paths),patch.dict(os.environ,{'LINE_SYNC_FIXTURE':str(fixture),'LINE_SYNC_TODAY':'2026-10-25'},clear=False):
                 sync.main();meta=json.loads((data/'research_meta.json').read_text())
                 self.assertEqual(len(meta),3)
+                self.assertEqual(json.loads(paths['AUDIT_OUTPUT'].read_text())['suppressed_excel_duplicates'][0]['evidence'],'identical_original_text')
                 self.assertIn('old-history',{r['id'] for r in meta})
                 analyzed=next(r for r in meta if r.get('ai_processed'))
                 self.assertEqual(analyzed['title'],'API 原始標題');self.assertEqual(analyzed['company'],'台積電')
