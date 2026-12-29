@@ -34,30 +34,39 @@ const query=async sql=>{
   return rows.at(-1).results;
 };
 const tables=await query("SELECT name FROM sqlite_master WHERE type='table' AND name NOT GLOB '_cf_*' AND name NOT LIKE 'sqlite_%'");
-if(!current && tables.some(r=>!['binding','tickets','pair_requests'].includes(r.name)))throw Error('Unknown database, refusing migration');
+if(!current && tables.some(r=>!['binding','tickets','pair_requests','opening','reports'].includes(r.name)))throw Error('Unknown database, refusing migration');
 await query(read('schema.sql'));
-const verified=await query("SELECT count(*) AS n FROM sqlite_master WHERE type='table' AND name IN ('binding','tickets','pair_requests')");
-if(verified[0].n!==3) throw Error('D1 schema incomplete');
+const verified=await query("SELECT count(*) AS n FROM sqlite_master WHERE type='table' AND name IN ('binding','tickets','pair_requests','opening','reports')");
+if(verified[0].n!==5) throw Error('D1 schema incomplete');
 console.log('GROUP_D1_OK');
+const {subdomain}=await cf('/workers/subdomain');
+if(!/^[a-z0-9-]+$/.test(subdomain))throw Error('No workers.dev subdomain');
+const origin='https://'+name+'.'+subdomain+'.workers.dev';
 const form=new FormData();
 form.set('metadata',JSON.stringify({
   main_module:'worker.mjs',compatibility_date:'2026-01-01',
   keep_bindings:['plain_text','secret_text'],
-  bindings:[{name:'DB',type:'d1',id:db.uuid}]
+  bindings:[{name:'DB',type:'d1',id:db.uuid},{name:'REPORT_ORIGIN',type:'plain_text',text:origin}]
 }));
-for(const path of ['worker.mjs','fills.mjs'])form.set(path,new Blob([read(path)],{type:'application/javascript+module'}),path);
+for(const path of ['worker.mjs','fills.mjs','delivery.mjs'])form.set(path,new Blob([read(path)],{type:'application/javascript+module'}),path);
 await cf(root,'PUT',form);
+const deployed=await cf(root+'/settings');
+const preserved=(current?.bindings||[]).filter(b=>['plain_text','secret_text'].includes(b.type));
+if(!preserved.every(previous=>deployed.bindings.some(b=>b.name===previous.name&&b.type===previous.type)))
+  throw Error('Worker runtime configuration incomplete');
+console.log('GROUP_BINDINGS_OK');
 await cf(root+'/subdomain','POST',{enabled:true,previews_enabled:false});
-const {subdomain}=await cf('/workers/subdomain');
-if(!/^[a-z0-9-]+$/.test(subdomain))throw Error('No workers.dev subdomain');
-const origin='https://'+name+'.'+subdomain+'.workers.dev';
+// Scheduled events are inert until both the opening and the dedicated
+// push flag are enabled. Never update another worker's schedules.
+await cf(root+'/schedules','PUT',[{cron:'*/10 7-10 * * MON-FRI'}]);
 console.log('GROUP_WEBHOOK',origin+'/webhook');
 for(let i=0;i<14;i++){
   try{
     const probe=await fetch(origin+'/health',{redirect:'error',signal:AbortSignal.timeout(8000)});
-    if(probe.ok&&(await probe.json()).service===name){
+    const health=probe.ok&&await probe.json();
+    if(health.service===name&&health.version===2){
       const bad=await fetch(origin+'/webhook',{method:'POST',body:'{"events":[]}',redirect:'error',signal:AbortSignal.timeout(8000)});
-      if(bad.status===401||bad.status===503){
+      if(bad.status===401){
         console.log('GROUP_DEPLOY_OK unsigned='+bad.status);
         process.exit(0);
       }

@@ -16,3 +16,13 @@ CREATE TABLE IF NOT EXISTS tickets(
     OR (action IS NOT NULL AND confirmed IS NOT NULL AND event_id IS NOT NULL))
 );
 CREATE INDEX IF NOT EXISTS tickets_day ON tickets(generation, day, confirmed);
+CREATE TABLE IF NOT EXISTS opening(
+  generation TEXT PRIMARY KEY, payload TEXT NOT NULL CHECK(json_valid(payload)),
+  enabled INTEGER NOT NULL DEFAULT 0 CHECK(enabled IN (0,1))
+);
+CREATE TABLE IF NOT EXISTS reports(
+  generation TEXT NOT NULL, day TEXT NOT NULL, key TEXT UNIQUE NOT NULL,
+  png TEXT, expires INTEGER NOT NULL, summary TEXT NOT NULL, stamp INTEGER NOT NULL,
+  retry_key TEXT NOT NULL, sending INTEGER, sent INTEGER,
+  PRIMARY KEY(generation,day)
+);

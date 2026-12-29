@@ -1,3 +1,4 @@
+import {daily, reportReply, serveImage} from './delivery.mjs';
 import { parseFills } from './fills.mjs';
 
 const dayAt = ms => new Date(ms + 8 * 3600000).toISOString().slice(0,10);
@@ -32,7 +33,7 @@ function question(ticket,fill){
 
 // Only the human administrator can approve a request in the isolated database.
 // A group invitation, display name, or a button click cannot grant access.
-export async function handleEvent(db,e,now=Date.now(),allowPairing=false){
+export async function handleEvent(db,e,now=Date.now(),allowPairing=false,env={}){
   const {type,groupId:g,userId:u}=e.source||{};
   if(type!=='group'||!g||!e.webhookEventId)return;
   if(e.type==='leave'){
@@ -45,10 +46,23 @@ export async function handleEvent(db,e,now=Date.now(),allowPairing=false){
   const selection=e.type==='postback'&&/^fill\/([a-f0-9-]{36})\/(buy|sell|cancel)$/.exec(e.postback?.data);
   const fill=text&&text.length<=2000&&parseFills(text);
   const invalidTrade=!fill&&/^(?:\d{4,6}|\d{5}[A-Z])\s*\n[\s\S]*[*＊×xX]/.test(text);
-  if(!fill&&!invalidTrade&&!selection&&text!=='交易紀錄'&&text!=='申請綁定')return;
+  if(!fill&&!invalidTrade&&!selection&&!['交易紀錄','申請綁定','確認綁定','績效','持股'].includes(text))return;
   const binding=await db.prepare('SELECT * FROM binding WHERE singleton=1').first();
   if(!binding){
-    if(!allowPairing||text!=='申請綁定')return;
+    if(!allowPairing)return;
+    // The operator's public request is never sufficient on its own. A matching
+    // approval must also be placed in the private Cloudflare dashboard.
+    if(text==='確認綁定'){
+      const approval=env.AI_GROUP_APPROVAL_CODE?.trim().toUpperCase();
+      if(!/^[A-F0-9]{8}$/.test(approval||''))return say('管理員尚未核准配對。');
+      const approved=await db.prepare(`INSERT INTO binding(singleton,group_id,actor,generation)
+        SELECT 1,group_id,actor,lower(hex(randomblob(16))) FROM pair_requests
+        WHERE code=? AND group_id=? AND actor=? AND expires>?
+        ON CONFLICT(singleton) DO NOTHING RETURNING singleton`).bind(approval,g,u,now).first();
+      if(approved)return say('群組與操作人已綁定。請先確認期初帳務，再啟用每日績效圖。');
+      return say('配對資料不符或已逾時，尚未綁定。');
+    }
+    if(text!=='申請綁定')return;
     await db.prepare('DELETE FROM pair_requests WHERE expires<=?').bind(now).run();
     const code=crypto.randomUUID().slice(0,8).toUpperCase();
     const row=await db.prepare('INSERT INTO pair_requests(code,group_id,actor,expires,event_id) VALUES(?,?,?,?,?) ON CONFLICT(event_id) DO NOTHING RETURNING code')
@@ -58,6 +72,7 @@ export async function handleEvent(db,e,now=Date.now(),allowPairing=false){
   }
   if(binding.group_id!==g)return;
   const gen=binding.generation, day=dayAt(e.timestamp);
+  if(text==='績效'||text==='持股')return reportReply({...env,DB:db},g,now);
   if(text==='交易紀錄'){
     const {results}=await db.prepare("SELECT action,data FROM tickets WHERE generation=? AND day=? AND action IN ('buy','sell') ORDER BY confirmed DESC, id LIMIT 21").bind(gen,day).all();
     const lines=results.slice(0,20).map(row=>{
@@ -95,27 +110,37 @@ export async function handleEvent(db,e,now=Date.now(),allowPairing=false){
 }
 
 export default {
+  async scheduled(_event,env){
+    await daily(env);
+  },
   async fetch(request,env){
     const path=new URL(request.url).pathname;
-    if(path==='/health'&&request.method==='GET')return Response.json({service:'ai-group-ledger',status:'ok'},{headers:{'Cache-Control':'no-store'}});
+    if(path.startsWith('/reports/'))return serveImage(env,request);
+    if(path==='/health'&&request.method==='GET')return Response.json({service:'ai-group-ledger',status:'ok',version:2},{headers:{'Cache-Control':'no-store'}});
     if(path==='/webhook'&&request.method==='GET')return new Response('AI 印鈔機 · LINE Webhook 已部署。請在 LINE Developers 的 Messaging API 頁面按 Verify 驗證簽章。',{headers:{'content-type':'text/plain; charset=utf-8','Cache-Control':'no-store'}});
     if(path!=='/webhook'||request.method!=='POST')return new Response(null,{status:404});
     if(!request.headers.has('x-line-signature'))return new Response(null,{status:401});
-    if(!env.AI_GROUP_CHANNEL_SECRET)return new Response(null,{status:503});
+    const channelSecret=env.AI_GROUP_CHANNEL_SECRET?.trim();
+    if(!channelSecret)return new Response(null,{status:503});
     const raw=await request.arrayBuffer();
     if(raw.byteLength>1048576)return new Response(null,{status:413});
-    if(!await verified(raw,request.headers.get('x-line-signature'),env.AI_GROUP_CHANNEL_SECRET))return new Response(null,{status:401});
+    if(!await verified(raw,request.headers.get('x-line-signature'),channelSecret))return new Response(null,{status:401});
     let json;
     try{json=JSON.parse(new TextDecoder().decode(raw));}catch{return new Response(null,{status:400});}
     if(!Array.isArray(json?.events))return new Response(null,{status:400});
     // LINE Verify sends an empty event array. No token or writes are needed for this.
     if(!json.events.length)return new Response('OK');
-    if(!env.DB||!env.AI_GROUP_CHANNEL_ACCESS_TOKEN||env.ENABLE_REPLIES!=='true')return new Response(null,{status:503});
-    for(const e of json.events){
-      const message=await handleEvent(env.DB,e,Date.now(),env.ENABLE_PAIRING==='true');
+    if(!env.DB)return new Response(null,{status:503});
+    // Revocation must still work when the reply token is being replaced.
+    for(const e of json.events)if(e.type==='leave')await handleEvent(env.DB,e);
+    const events=json.events.filter(e=>e.type!=='leave');
+    if(!events.length)return new Response('OK');
+    if(!env.AI_GROUP_CHANNEL_ACCESS_TOKEN||env.ENABLE_REPLIES!=='true')return new Response(null,{status:503});
+    for(const e of events){
+      const message=await handleEvent(env.DB,e,Date.now(),env.ENABLE_PAIRING==='true',env);
       if(!message)continue;
       const r=await fetch('https://api.line.me/v2/bot/message/reply',{
-        method:'POST', headers:{Authorization:'Bearer '+env.AI_GROUP_CHANNEL_ACCESS_TOKEN,'Content-Type':'application/json'},
+        method:'POST',redirect:'error',signal:AbortSignal.timeout(8000),headers:{Authorization:'Bearer '+env.AI_GROUP_CHANNEL_ACCESS_TOKEN,'Content-Type':'application/json'},
         body:JSON.stringify({replyToken:e.replyToken,messages:[message]})
       });
       if(!r.ok)return new Response(null,{status:502});

@@ -1,19 +1,36 @@
-# AI 印鈔機｜群組成交回報測試版
+# AI 印鈔機｜群組成交與收盤績效
 
-使用獨立 Cloudflare Worker 與 D1。這份測試版僅接收 LINE 傳來的群組文字和確認按鈕事件，不會呼叫券商或主動推播。尚未加入歷史帳、庫存、現金餘額、賣超核對、收盤計價與績效排程。只可用於模擬測試。
+使用獨立的 Cloudflare Worker 和 D1。群組內由一名操作人確認成交，所有群組成員均可查詢。系統不連接券商或下單，無法從 LINE 取得加入前的歷史訊息。請先告知群組成員，Webhook 會收到訊息。程式不保存一般聊天內容。
 
 ## 離線驗證
 
-以 Node.js 24 執行 `node --test --test-isolation=none *.test.mjs`。測試使用 SQLite 記憶體資料庫與模擬 LINE 回覆，不需要網路或帳號。
+使用 Node.js 24、系統 Python 3.12、python3-requests、python3-pil 和 fonts-noto-cjk。從 group-ledger 目錄執行下列測試。測試僅用記憶體資料庫、虛擬行情和模擬 LINE 回應。
 
-## 分階段連線
+```sh
+node --test --test-isolation=none *.test.mjs
+PYTHONPATH=../scripts /usr/bin/python3 -B -m unittest test_market.py
+```
 
-1. 合併至 main 時，AI group ledger 工作流程會驗證程式、建立獨立的 ai-group-ledger D1 資料庫並部署同名 Worker。已有金鑰及開關會保留。
-2. 初次部署維持兩個開關關閉。以 Cloudflare Worker 的加密 Secret 設定 AI_GROUP_CHANNEL_SECRET，值來自此官方帳號在 LINE Developers 的 Basic settings。不要將金鑰寫在程式、日誌、工單或對話裡。
-3. 以實際部署網址加上 /webhook 設定 LINE Developers 的 Webhook URL。先按 Verify，保持 Use webhook 關閉。只有通過 LINE 簽章核對的空事件會回傳 200。Verify 通過僅代表連線成功。
-4. 測試回覆時才需要 AI_GROUP_CHANNEL_ACCESS_TOKEN。以相同方式設定獨立 Token，再將 Worker 的 ENABLE_REPLIES、ENABLE_PAIRING 文字變數設為 true，並啟用 LINE 的 Use webhook。告知參與者並僅邀入測試群。Webhook 會收到群組發言，程式只處理符合規則的文字與操作，沒有保存一般對話。
-5. 讓指定操作人在測試群中傳「申請綁定」。管理員親自確認群組、發話者和代碼，在十分鐘內使用獨立 D1 控制台執行 approve.sql，將佔位字串換成該次代碼。核准只允許一個綁定。完成後把 ENABLE_PAIRING 關閉。機器人離開群組時綁定會解除，既有紀錄保留在原有的綁定識別碼下。
-6. 用虛擬資料測試，其他成員只能查詢。輸入「交易紀錄」列出台北當天已確認的最近 20 組。重送同一事件或重按按鈕不會再入帳。重新手動傳送同一段文字會形成新草稿。確認限當天 15 分鐘內，逾時或訊息回覆失敗請先查交易紀錄。
+## 設定與配對
+
+1. AI group ledger 工作流程在 main 更新本目錄時部署同名專用服務及資料庫 ai-group-ledger，保留現有 Worker 變數。所有開關預設關閉。
+2. 在 Worker 的 Production 新增兩個 Secret，分別為 AI_GROUP_CHANNEL_SECRET 和 AI_GROUP_CHANNEL_ACCESS_TOKEN。兩者須來自同一個官方帳號。不可將憑證放在對話、原始碼或日誌。
+3. Webhook 網址使用該 Worker 的 HTTPS 網址加上 /webhook。LINE Developers 的 Verify 成功代表空事件簽章通過。啟用 Use webhook 及 Allow bot to join group chats，關閉 Auto-reply messages。在 Worker 將 ENABLE_REPLIES 與 ENABLE_PAIRING 兩個文字變數都設為 true。
+4. 邀入預定群組。請實際回報成交者在群組傳「申請綁定」。管理員確認群組及發話者後，將當次八碼設為 Worker Secret AI_GROUP_APPROVAL_CODE 並部署。十分鐘內由同一人在原群傳「確認綁定」。管理員亦可在專屬 D1 控制台使用 approve.sql 核准。只允許一個群組及操作人。
+5. 成功後將 ENABLE_PAIRING 設為 false，刪掉當次核准碼，保留另外兩個 Secret。傳「交易紀錄」查台北當天最近 20 組確認成交。移出群組後若收到離群事件，會解除綁定，歷史資料留在原綁定識別碼下。若要緊急停發，直接將 ENABLE_DAILY_REPORT 設為 false。
+6. 只有操作人的文字會建立待確認紀錄。確認限當天 15 分鐘內。相同事件重送或重按不會重複入帳，重新傳送相同文字會建立新草稿。回覆失敗時請先查交易紀錄。
+
+## 期初、行情與報表
+
+管理員先私下核對期初，使用專屬 D1 的 opening 表。generation 必須來自當前 binding。payload 使用 JSON，enabled 預設 0。核准之前不得啟用。下方是虛構格式，股數為股、cost 為整筆成本、realized 僅計已實現價差、dividends 為已領股息。rate 和 etfRate 為估算賣出總費率，etfDistributions 為比較標的基準日起累計每股配息。
+
+```json
+{"date":"2026-06-01","first":"2026-06-01","benchmark":"2026-05-29","capital":12000,"members":3,"cash":10000,"realized":0,"dividends":0,"closedCost":0,"rate":0.004,"etfRate":0.002,"taiexBase":25000,"etfBase":20,"etfDistributions":0,"positions":[{"ticker":"1234","shares":100,"cost":2000}]}
+```
+
+- 期初為 date 日收盤後狀態，現金加持股成本須等於本金加已實現價差及已領股息。只重播其後的已確認成交。賣出採移動平均成本。若有股利、拆併股、增減資、補單或更正，須暫停發報並由管理員核對更新期初和比較基準。歷史列可選填 history，格式為 day 及 session，後者含月日、加權指數、其報酬百分點、群組指數、群組報酬百分點、含息 ETF 價格及其報酬百分點。
+- 核准並將 enabled 設為 1 後，GitHub Actions 平日台北 14:32 起依時段重試產圖，資料來自 TWSE 及 TPEx 當日收盤表，無當日行情或帳不平則停止。資料僅供執行器計算，帳務與報表不可上傳至 repo、日誌或公開產物。D1 的 PNG 由綁定群組透過「績效」或「持股」索取，持有完整圖片網址者也能在 48 小時內讀取，切勿公開轉傳。
+- 確認期初、後續成交及群組都正確後，將 ENABLE_DAILY_REPORT 設為 true。Worker 於台北時間平日 15:00 至 18:50 每十分鐘檢查。發送前確認群組人數與 LINE 本月可用額度，無可用額度仍可查詢。當天有未逾期草稿或已確認筆數變動時暫停。僅以同一重試識別碼投遞當日圖片，啟動投遞後不再覆寫，後續成交反映於下次結算。實際時間依行情發布、平台排程、額度及網路而定。
 
 ## 操作範例
 

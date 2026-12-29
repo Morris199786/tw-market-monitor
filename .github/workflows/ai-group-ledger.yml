@@ -6,33 +6,59 @@ on:
   push:
     branches: [main]
     paths: ['group-ledger/**', '.github/workflows/ai-group-ledger.yml']
+  schedule:
+    # UTC. Prepare the image before the first 15:00 Asia/Taipei delivery,
+    # then retry when official closes or confirmations arrive late.
+    - cron: '32,47 6 * * 1-5'
+    - cron: '12,42 7-10 * * 1-5'
   workflow_dispatch:
+    inputs:
+      report_only:
+        type: boolean
+        default: false
+        description: Prepare today's image without redeploying
 permissions:
   contents: read
 concurrency:
-  group: ai-group-ledger-${{ github.ref }}
+  group: ai-group-ledger-${{ github.ref }}-${{ (github.event_name == 'schedule' || inputs.report_only == true) && 'report' || 'rollout' }}
   cancel-in-progress: false
 jobs:
   check:
-    runs-on: ubuntu-latest
-    timeout-minutes: 6
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    defaults:
+      run:
+        working-directory: group-ledger
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: group-ledger
+          sparse-checkout: |
+            group-ledger
+            scripts
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - name: Install renderer and market reader
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends fonts-noto-cjk python3-pil python3-requests
       - name: Test isolated group ledger
-        working-directory: group-ledger
+        if: github.event_name != 'schedule' && inputs.report_only != true
         run: |
           node --check deploy.mjs
+          node --check run-report.mjs
           node --test --test-isolation=none *.test.mjs
+          PYTHONPATH=../scripts /usr/bin/python3 -B -m unittest test_market.py
       - name: Deploy dedicated Worker and D1
-        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-        working-directory: group-ledger
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && github.event_name != 'schedule' && inputs.report_only != true
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.M7_PERSONAL_CF_TOKEN }}
         run: node deploy.mjs
+      - name: Prepare daily image for approved opening
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.M7_PERSONAL_CF_TOKEN }}
+        run: node run-report.mjs
