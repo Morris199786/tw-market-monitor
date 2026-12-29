@@ -1,3 +1,4 @@
+import {appendFileSync} from 'node:fs';
 import {trigger} from './dispatch.mjs';
 import {setTimeout as wait} from 'node:timers/promises';
 import {spawnSync} from 'node:child_process';
@@ -26,6 +27,11 @@ async function run(){
     return r.results;
   };
   const marketData=day=>{
+    // Cached images and inactive ledgers need no Python packages or fonts.
+    if(process.argv.includes('--preflight')){
+      appendFileSync(process.env.GITHUB_OUTPUT,'prepare=true\n');
+      return null;
+    }
     // Always request the full market. No account inputs, tokens or portfolio
     // identifiers go to the price loader, chart renderer or external sites.
     const r=spawnSync('/usr/bin/python3',['-B','-c','from market import load_market;import sys,json;print(json.dumps(load_market(sys.argv[1]),allow_nan=False))',day],
