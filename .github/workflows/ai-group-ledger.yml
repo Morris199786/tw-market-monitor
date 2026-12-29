@@ -81,6 +81,45 @@ jobs:
           node --check run-report.mjs
           node --test --test-isolation=none *.test.mjs
           PYTHONPATH=../scripts python -B -X utf8 -m unittest test_market.py test_render.py
+      - name: Compare synthetic worksheet samples on the target system
+        if: github.event_name == 'pull_request'
+        shell: bash
+        run: |
+          python -B -X utf8 - <<'PYTHON'
+          from test_render import example
+          from PIL import Image, ImageDraw, ImageFilter
+          import base64, io, render
+          from unittest.mock import patch
+          # Standalone synthetic typesetting swatches. No deployed data, network or credentials.
+          def swatch(weight,letter):
+              data = example(102.51)
+              data.update(date='2027-01-25', capital=5123400, avgCapital=854000, investedNet=2538595,
+                  perPerson=8491, totals=[['open', 2092567, 446028, 0, 446028, 21.31],
+                  ['closed', 3207200, -259500, 0, -259500, -8.09], ['total', 5299767, 186528, 0, 186528, 3.52]],
+                  positions=[['1000','範例微系統',.928,220.43,255.5,31904,15.78,10.4,'TWSE'],
+                             ['1001','範例材料',1.345,121.78,106.5,-19548,-12.79,6.9,'TPEx']])
+              orig=ImageDraw.ImageDraw.text
+              def draw(self,xy,text,**kw):
+                  face=kw['font']
+                  if kw.get('stroke_width',0)==0:
+                      kw['stroke_width']=weight if face.getname()[0]=='PMingLiU' else letter
+                  return orig(self,xy,text,**kw)
+              with patch.object(ImageDraw.ImageDraw,'text',draw):
+                  im=render.render(data).resize((1280,727),Image.Resampling.LANCZOS)
+              out=Image.new('RGB',(1200,350),'white')
+              out.paste(im.crop((0,0,600,350)),(0,0))
+              out.paste(im.crop((628,65,1228,198)),(600,0))
+              out.paste(im.crop((0,449,600,504)),(600,133))
+              out.paste(im.crop((0,582,600,720)),(600,188))
+              return out
+          for i,params in enumerate([(0,0),(1,1),(2,1)]):
+              stream=io.BytesIO()
+              swatch(*params).save(stream,format='WEBP',quality=93)
+              raw=base64.b64encode(stream.getvalue()).decode()
+              for pos in range(0,len(raw),3900):
+                  print('SWATCH'+str(i)+' '+raw[pos:pos+3900])
+
+          PYTHON
       - name: Deploy dedicated Worker and D1
         if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && inputs.report_only != true
         env:
