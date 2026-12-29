@@ -50,11 +50,13 @@ function fixture(t,initial=old){
    return worker.fetch(req,env);
   }
   const u=new URL(input),method=opts.method,route=u.pathname.replace(/^\/v2\/bot\//,'');
-  assert.equal(opts.redirect,'error');
+  assert.equal(opts.redirect,'manual');
+  if(method==='GET')assert.ok(!('body' in opts));
   assert.equal(opts.headers.Authorization,'Bearer fake');
   assert.equal(u.origin,route.endsWith('/content')?'https://api-data.line.me':'https://api.line.me');
   const op=method+' '+route;
   state.requests.push(op);
+  if(op===state.redirect)return Response.redirect('https://example.invalid/',302);
   if(op===state.fail)return Response.json({message:'fake secret error'},{status:400});
   if(op==='GET info')return Response.json({basicId:state.wrongBot?'other':'@809vajpm'});
   if(op==='GET user/all/richmenu'){
@@ -136,6 +138,16 @@ test('reject missing, expired and wrong tickets or a substituted artwork without
  assert.equal((await post(key)).status,403);
  assert.deepEqual(state.requests,[]);
 });
+
+for(const [op,stage] of [['GET info','bot'],['GET user/all/richmenu','read-default']])
+ test('reject LINE redirects without forwarding credentials on '+op,async t=>{
+  const {state,query,record}=fixture(t);
+  state.redirect=op;
+  await assert.rejects(installMenu(query),new RegExp('step='+stage+' LINE_HTTP=302'));
+  assert.equal(state.requests.at(-1),op);
+  assert.equal(state.menus,0);
+  assert.equal(record().published,0);
+ });
 
 for(const name of ['wrongBot','corrupt','mismatch','changeDuringUpload','POST message/validate/push','POST richmenu/validate','GET user/all/richmenu'])
  test('stop before setting a default on '+name,async t=>{
