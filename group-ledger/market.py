@@ -7,6 +7,7 @@ from stock_trend_history import close_cutoff, parse_date
 TPEX_DAILY = 'https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes'
 ETF_CODES = {'00981A', '00992A'}
 MINIMUM = {'twse': 700, 'tpex': 700}
+EXCHANGE_NAMES = {'twse': 'TWSE', 'tpex': 'TPEx'}
 TPEX_REGULAR = 'https://www.tpex.org.tw/web/stock/aftertrading/otc_quotes_no1430/stk_wn1430_result.php'
 REGULAR_TITLE = '上櫃股票每日收盤行情(不含定價)'
 
@@ -39,7 +40,8 @@ def _quotes(payload, day, exchange, title='上櫃股票行情'):
                 continue  # No closing price. A held security must fail valuation downstream.
             if ticker in out:
                 raise RuntimeError('Duplicate daily quote')
-            out[ticker] = {'close': price, 'name': clean_name(row[name]), 'session': day}
+            out[ticker] = {'close': price, 'name': clean_name(row[name]), 'session': day,
+                           'exchange': EXCHANGE_NAMES[exchange]}
     if len(out.keys() - ETF_CODES) < MINIMUM[exchange]:
         raise RuntimeError(f'{exchange}: incomplete closing report')
     return out

@@ -2,7 +2,7 @@ import {readFileSync} from 'node:fs';
 import {DatabaseSync} from 'node:sqlite';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {build,dataForImage,render,reportClock,refreshOpeningImage} from './report.mjs';
+import {build,dataForImage,marketEnv,render,reportClock,refreshOpeningImage} from './report.mjs';
 import worker from './worker.mjs';
 const day='2026-06-03',now=Date.parse(day+'T15:00:00+08:00');
 const opening={date:'2026-06-01',benchmark:'2026-05-29',capital:12000,members:3,cash:10000,
@@ -24,6 +24,54 @@ test('daily image uses net cash once, separate ETF costs and a distribution-adju
 });
 
 const closeRow=(day,taiex=25000)=>({day,session:['date',taiex,0,100,0,20,0]});
+
+test('shareholder index starts at 100, separate from return, per-person dollars and turnover',()=>{
+  const seed={...opening,cash:12000,positions:[]};
+  for(const [close,index,profit] of [[20,100,0],[26,105,200],[14,95,-200]]){
+    const {table,session}=dataForImage({...seed,rate:0},[
+      {action:'buy',day,data:{ticker:'1234',shares:100,amount:2000}}
+    ],{...market,quotes:{1234:{close,exchange:'TPEx'}}},[],day);
+    assert.equal(table.history[0][3],100);
+    assert.equal(session[3],index);
+    assert.equal(session[4],index-100);
+    assert.equal(table.perPerson,profit);
+    assert.equal(table.totals[2][5],(index-100)*6);
+    assert.equal(table.positions[0][8],'TPEx');
+  }
+});
+
+test('worksheet dates preserve the year and distribution returns stay separate from price changes',()=>{
+  const date='2027-01-04';
+  const {table}=dataForImage({...opening,benchmark:'2026-12-30',date:'2026-12-31',
+      positions:[],cash:12150,realized:100,closedCost:1000,dividends:50},
+    [],{...market,date},[closeRow('2026-12-31')],date);
+  assert.deepEqual(table.historyDates,['2026-12-30','2026-12-31','2027-01-04']);
+  assert.deepEqual(table.priceRates,[null,10,10]);
+  assert.equal(table.totals[2][5],15);
+});
+
+test('the landscape PNG fits LINE for empty and extended holdings tables',()=>{
+  for(const n of [0,30]){
+    const quotes={},positions=[];
+    for(let i=0;i<n;i++){
+      const ticker=String(1000+i);
+      quotes[ticker]={name:'示範股票',exchange:i%2?'TWSE':'TPEx',close:9+i};
+      positions.push({ticker,shares:10,cost:100});
+    }
+    const {table}=dataForImage({...opening,positions,cash:opening.capital-n*100},[],
+      {...market,quotes},[],day);
+    const png=render(table);
+    assert.equal(png.readUInt32BE(16),2560);
+    assert.equal(png.readUInt32BE(20),n?2334:1454);
+    assert.ok(png.length<1000000);
+  }
+});
+
+test('market subprocess environment excludes deploy credentials',()=>{
+  const env=marketEnv();
+  assert.equal(env.PYTHONPATH,'../scripts');
+  assert.ok(Object.keys(env).every(key=>/^(PATH|LANG|PYTHONPATH|REQUESTS_CA_BUNDLE|SSL_CERT_FILE|(HTTPS?|NO)_PROXY)$/i.test(key)));
+});
 
 test('short history shows available closes once, including a single row on the benchmark date',()=>{
   const {table,session}=dataForImage(opening,[],market,[

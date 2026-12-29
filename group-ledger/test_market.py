@@ -27,7 +27,9 @@ class MarketTests(unittest.TestCase):
     def test_dated_whole_market(self):
         result = market.load_market(DAY)
         self.assertEqual(set(result['quotes']), {'1234','2345','00981A','00992A'})
-        self.assertEqual(result['quotes']['1234'], {'name':'模擬甲','close':1234.56,'session':DAY})
+        self.assertEqual(result['quotes']['1234'], {'name':'模擬甲','close':1234.56,'session':DAY,'exchange':'TWSE'})
+        self.assertEqual(result['quotes']['2345']['exchange'], 'TPEx')
+        self.assertEqual(result['quotes']['00981A']['exchange'], 'TWSE')
         self.assertEqual((result['date'],result['taiex'],result['etf']), (DAY,12345.67,20.55))
         self.assertEqual([c.kwargs['params'] for c in self.get.call_args_list], [
             {'date':'20260601','type':'ALLBUT0999','response':'json'},
@@ -61,7 +63,8 @@ class MarketTests(unittest.TestCase):
         regular = {'date': '20260601', 'stat': 'ok', 'tables': [table]}
         feeds = {market.TPEX_DAILY: self.otc, market.TPEX_REGULAR: regular}
         self.get.side_effect = lambda url, **kw: feeds.get(url, self.twse)
-        self.assertEqual(market.load_market(DAY)['quotes']['2345']['close'], 9.7)
+        quote = market.load_market(DAY)['quotes']['2345']
+        self.assertEqual(quote, {'name':'模擬乙','close':9.7,'session':DAY,'exchange':'TPEx'})
         self.assertEqual(self.get.call_args.kwargs['params']['d'], '115/06/01')
         for obj, data in [(table, {'date':'115/05/29'}), (regular, {'date':'20260529'}),
                           (table, {'data':[]}), (table, {'data':table['data']*2}),
