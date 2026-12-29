@@ -7,6 +7,8 @@ Prices, per-position results and unrounded portfolio totals are independent.
 import io
 import json
 import sys
+from pathlib import Path
+import os
 from decimal import Decimal, ROUND_HALF_UP
 from functools import lru_cache
 
@@ -15,6 +17,9 @@ from PIL import Image, ImageDraw, ImageFont
 BLACK, WHITE, GRID = '#000000', '#FFFFFF', '#D4D4D4'
 RED, GREEN, GRAY, NAVY = '#C00000', '#548235', '#595959', '#002060'
 PURPLE, MINT, LIME, PINK, LOSS = '#7030A0', '#C6E0B4', '#A9D08E', '#FFC7CE', '#9C0006'
+DARK_GREEN, NEGATIVE = '#375623', '#FF0000'
+WINDOWS = sys.platform == 'win32'
+FONTS = Path(os.environ.get('SystemRoot', 'C:/Windows')) / 'Fonts'
 LEFT = (8, 226, 354, 481, 598)
 RIGHT = (632, 757, 834, 918, 989, 1090, 1165, 1262)
 STOCK_Y = (147, 168, 190, 212, 234, 256, 278, 300, 322, 345, 366)
@@ -52,35 +57,50 @@ def date_label(value):
     return '/'.join(str(int(part)) for part in value.replace('-', '/').split('/'))
 
 
-def tint(value, positive=BLACK, negative=RED):
+def tint(value, positive=BLACK, negative=NEGATIVE):
     return negative if value is not None and value < 0 else positive
 
 
-@lru_cache(maxsize=24)
-def font(size, serif, bold):
+def index_colors(value):
+    """Summary B25. Test the raw index and honor the first matching rule at ties."""
+    if value <= 80:
+        return RED, WHITE
+    if value <= 100:
+        return PINK, LOSS
+    if value <= 120:
+        return LIME, BLACK
+    return DARK_GREEN, WHITE
+
+
+@lru_cache(maxsize=40)
+def font(size, serif=False, bold=False, *, jhenghei=False):
+    if WINDOWS:
+        # The 2nd member of MingLiU is the proportional Traditional Chinese face.
+        if jhenghei:
+            return ImageFont.truetype(str(FONTS / 'msjh.ttc'), size, index=0)
+        if serif:
+            return ImageFont.truetype(str(FONTS / 'mingliu.ttc'), size, index=1)
+        return ImageFont.truetype(str(FONTS / ('arialbd.ttf' if bold else 'arial.ttf')), size)
+    # Local Linux tests do not require a copy of the Windows system fonts.
     weight = 'Bold' if bold else 'Regular'
-    if serif:
-        # Index 3 is the Traditional Chinese face in fonts-noto-cjk.
+    if serif or jhenghei:
+        family = 'Sans' if jhenghei else 'Serif'
         return ImageFont.truetype(
-            f'/usr/share/fonts/opentype/noto/NotoSerifCJK-{weight}.ttc', size, index=3)
+            f'/usr/share/fonts/opentype/noto/Noto{family}CJK-{weight}.ttc', size, index=3)
     return ImageFont.truetype(
         f'/usr/share/fonts/opentype/urw-base35/NimbusSans-{weight}.otf', size)
 
 
-def headline(draw, text, face, center, baseline):
-    """Centered tabular figures for the date and the large index."""
-    x = center - face.getlength(text)/2
-    for digit in text:
-        if digit == '1':
-            # The worksheet has a sloped flag and no foot. Keep the same
-            # advance as the other digits, including in dates with many ones.
-            path = [(.39, 0), (.25, 0), (.25, -.515), (.20, -.475), (.13, -.44),
-                    (.075, -.42), (.075, -.545), (.155, -.58), (.22, -.625),
-                    (.26, -.67), (.28, -.72), (.39, -.72)]
-            draw.polygon([(round(x+u*face.size), round(baseline+v*face.size)) for u, v in path], fill=255)
-        else:
-            draw.text((x, baseline), digit, fill=255, font=face, anchor='ls', stroke_width=1)
-        x += face.getlength(digit)
+def verify_windows_fonts():
+    # Fail before touching any live data if the hosted image changes.
+    regular, heavy = font(96).getname(), font(96, bold=True).getname()
+    ming = font(96, serif=True).getname()[0]
+    jheng = font(96, jhenghei=True).getname()[0]
+    if not (regular[0] == heavy[0] == 'Arial' and 'Bold' in heavy[1]
+            and ming in ('PMingLiU', '新細明體')
+            and jheng in ('Microsoft JhengHei', '微軟正黑體')):
+        raise RuntimeError(f'Unexpected system faces: {regular}, {heavy}, {ming}, {jheng}')
+    print('GROUP_WORKSHEET_FONTS_OK Arial, Arial Bold, PMingLiU, Microsoft JhengHei')
 
 
 class Sheet:
@@ -135,13 +155,31 @@ class Sheet:
         step = min(round(px*1.26), height//len(parts))
         base = (height-(len(parts)-1)*step)//2 + round(px*.35+shift*TYPE_SCALE)
         for i, part in enumerate(parts):
-            if bold and not serif and align == 'center':
-                headline(draw, part, face, pos, base+i*step)
-            else:
-                draw.text((pos, base+i*step), part, fill=255, font=face, anchor=anchor,
-                          stroke_width=1 if size<30 else 2)
+            # Excel synthesizes bold for the single-weight PMingLiU in D18.
+            stroke = round(px*.018) if bold and serif and WINDOWS else 0
+            draw.text((pos, base+i*step), part, fill=255, font=face, anchor=anchor,
+                      stroke_width=stroke)
         self.image.paste(fg, (x, y, right, bottom),
                          mask.resize((right-x, bottom-y), Image.Resampling.BOX))
+
+    def period(self, start):
+        # B19 has four rich-text runs, on a common baseline.
+        x, top, right, end = LEFT[0], 477, LEFT[1], 502
+        self.cell(x, top, right, end, bg=NAVY, border=False)
+        runs = [('投資期間', font(16*TYPE_SCALE, jhenghei=True)),
+                ('（'+date_label(start), font(12*TYPE_SCALE, jhenghei=True)),
+                ('-Now, Year', font(12*TYPE_SCALE)), ('）', font(12*TYPE_SCALE, jhenghei=True))]
+        width = sum(face.getlength(text) for text, face in runs)
+        mask = Image.new('L', (round(width)+2*TYPE_SCALE, (end-top)*TYPE_SCALE))
+        draw = ImageDraw.Draw(mask)
+        pos = TYPE_SCALE
+        for text, face in runs:
+            draw.text((pos, 18*TYPE_SCALE), text, fill=255, font=face, anchor='ls')
+            pos += face.getlength(text)
+        target = min(round(mask.width*SCALE/TYPE_SCALE), (right-x-4)*SCALE)
+        left = ((x+right)*SCALE-target)//2
+        self.image.paste(WHITE, (left, top*SCALE, left+target, end*SCALE),
+                         mask.resize((target, (end-top)*SCALE), Image.Resampling.BOX))
 
     def finish(self):
         for line in self.lines:
@@ -173,7 +211,7 @@ def summary(sheet, data):
     band(a, 366, b, 401, '累計投資額', NAVY)
     cell(b, 366, c, 401, dollars(total[1]), 16)
     band(c, 366, d, 385, '累計資金使用率', NAVY, TABLE_SIZE)
-    band(c, 385, d, 401, '（相對原始資本額）', NAVY, 11)
+    band(c, 385, d, 401, '（相對原始資本額）', NAVY, 8*96/72)
     cell(d, 366, e, 401, pct(data['turnover'], 1), 16)
 
     def details(row, prices, labels, boundaries, color):
@@ -182,19 +220,20 @@ def summary(sheet, data):
         for i, (label, amount, ratio) in enumerate(zip(labels, (diff, dividends, profit),
                                                        (prices, payout_rate, rate))):
             top, bottom = boundaries[i:i+2]
-            band(a, top, b, bottom, label, color, align='center' if color == NAVY and i == 2 else 'right')
+            band(a, top, b, bottom, label, color, align='center' if i == 2 else 'right')
             if color == NAVY and i == 2:
                 raw = fmt(abs(amount), 2, grouping=False)
                 cell(b, top, c, bottom, f'({raw})' if amount < 0 else raw, 16, fg=tint(amount))
-                cell(c, top, d, bottom, pct(ratio), 16, bg=NAVY, fg=WHITE)
+                cell(c, top, d, bottom, pct(ratio), 16, bg=NAVY, fg=WHITE, serif=True, bold=True)
             else:
-                cell(b, top, c, bottom, dollars(amount), 16, fg=tint(amount))
+                cell(b, top, c, bottom, dollars(amount), 16,
+                     fg=BLACK if color == GREEN and i == 2 else tint(amount))
                 cell(c, top, d, bottom, pct(ratio), 16, fg=tint(ratio, GREEN))
 
     details(held, price_rates[0], ('目前  價差', '目前  配息', '目前投資損益'), (168, 190, 212, 234), GREEN)
     details(closed, price_rates[1], ('已結算  價差', '已結算  配息', 'B：已結算投資損益'), (278, 300, 323, 345), GRAY)
     details(total, price_rates[2], ('累計  價差', '累計  配息', '累計投資損益 / 損益率'), (401, 428, 449, 477), NAVY)
-    band(a, 477, b, 502, f"投資期間（{date_label(data['first'])}-Now, Year）", NAVY, 14)
+    sheet.period(data['first'])
     cell(b, 477, c, 502, fmt(data['elapsed'], 2), 16)
     band(a, 522, b, 543, '現值資本額', RED)
     cell(b, 522, c, 543, dollars(data['equity']), 16)
@@ -206,11 +245,10 @@ def summary(sheet, data):
     # An index of 100 represents the original capital. Its return is shown
     # separately alongside the matching index in the session table.
     index = data['history'][-1][3]
-    down = index < 100
+    bg, fg = index_colors(index)
     band(a, 585, e, 607, 'AI印鈔機指數 （股東獲利$）', NAVY, 16)
-    cell(a, 607, c, 712, fmt(index, 2), 48, bg=PINK if down else LIME,
-         fg=LOSS if down else BLACK, bold=True, shift=-0.5)
-    cell(c, 607, e, 712, dollars(data['perPerson']), 32, fg=tint(data['perPerson']), shift=-1.5)
+    cell(a, 607, c, 712, fmt(index, 2), 48, bg=bg, fg=fg, bold=True, shift=-0.5)
+    cell(c, 607, e, 712, dollars(data['perPerson']), 32, fg=tint(total[4], BLACK, LOSS), shift=-1.5)
 
 
 def holdings(sheet, data):
@@ -230,14 +268,15 @@ def holdings(sheet, data):
                   dollars(pnl), pct(rate), pct(weight, 1))
         for j, value in enumerate(values):
             otc = j == 3 and exchange == 'TPEx'
-            fg = WHITE if otc else tint(pnl, BLACK, LOSS) if j in (4, 5) else BLACK
+            fg = WHITE if otc else tint(rate, BLACK, LOSS) if j in (4, 5) else BLACK
             cell(RIGHT[j], edges[i], RIGHT[j+1], edges[i+1], value, TABLE_SIZE, fg=fg,
                  bg=PURPLE if otc else WHITE, serif=j == 0)
     if not positions:
         cell(RIGHT[0], edges[0], RIGHT[-1], edges[1], '目前無持股', serif=True)
     top, bottom = 401+extra, 428+extra
     cell(918, top, 989, bottom, 'Sum', 16, border=False, bg=None)
-    cell(989, top, 1090, bottom, dollars(data['totals'][0][4]), 16, bg=MINT)
+    cell(989, top, 1090, bottom, dollars(data['totals'][0][4]), 16, bg=MINT,
+         fg=tint(data['totals'][0][5], BLACK, LOSS))
     cell(1165, top, 1262, bottom, '100.0%' if positions else '0.0%', TABLE_SIZE, border=False, bg=None)
 
 

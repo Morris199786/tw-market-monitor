@@ -4,11 +4,11 @@
 
 ## 離線驗證
 
-使用 Node.js 24、系統 Python 3.12、python3-requests、python3-pil、fonts-noto-cjk 和 fonts-urw-base35。報表中文使用思源宋體風格的 Noto Serif CJK TC，數字使用 Nimbus Sans。從 group-ledger 目錄執行下列測試。測試僅用記憶體資料庫、虛擬行情和模擬 LINE 回應。
+正式產圖在 Windows 上使用系統提供的 Arial、Arial 粗體、新細明體和微軟正黑體。工作流程先驗證實際字型名稱，不會上傳、打包或快取字型檔。需要 Node.js 24、Python 3.12、Pillow、requests、tzdata。Linux 本機測試可用 python3-requests、python3-pil、fonts-noto-cjk 和 fonts-urw-base35 代替，字形與正式版有差異。從 group-ledger 目錄執行下列測試。測試僅用記憶體資料庫、虛擬行情和模擬 LINE 回應。
 
 ```sh
 node --test --test-isolation=none *.test.mjs
-PYTHONPATH=../scripts /usr/bin/python3 -B -m unittest test_market.py
+PYTHONPATH=../scripts /usr/bin/python3 -B -m unittest test_market.py test_render.py
 ```
 
 ## 設定與配對
@@ -32,6 +32,8 @@ PYTHONPATH=../scripts /usr/bin/python3 -B -m unittest test_market.py
 
 左側列出目前、已結算與累計損益。左下以原始本金為 100% 基準。指數等於帳戶淨值除以原始本金再乘以 100，例如指數 105 代表股東報酬率 5%。旁邊的金額是累計損益除以股東人數。累計投資損益率另以累計投資額為分母。
 
+指數底色使用未取整指數，依活頁簿條件優先順序分為 80 以下（含）深紅、超過 80 至 100（含）粉紅、超過 100 至 120（含）淺綠、超過 120 深綠。日期與指數分別為 Arial 20、36 點粗體，每人獲利為 Arial 24 點，中文標題及股名使用新細明體。
+
 右上列出各檔股數換算的張數和收盤績效。上櫃收盤價以紫底標示，合計按未取整金額計算。右下列出同期收盤比較，各組的綠底是表內最高值。舊期初資料若缺市場別，重新產圖時只用同日櫃買名單補標顏色，保留核准時的收盤價和帳務。
 
 ## 期初、行情與報表
@@ -42,6 +44,7 @@ PYTHONPATH=../scripts /usr/bin/python3 -B -m unittest test_market.py
 {"date":"2026-06-01","first":"2026-06-01","benchmark":"2026-05-29","capital":12000,"members":3,"cash":10000,"realized":0,"dividends":0,"closedCost":0,"rate":0.004,"etfRate":0.002,"taiexBase":25000,"etfBase":20,"etfDistributions":0,"positions":[{"ticker":"1234","shares":100,"cost":2000}]}
 ```
 
+- 期初 `dividends` 為全部已領配息，須已計入現金。可在各 `positions` 項目另填 `dividends` 指定其中歸屬該持股的金額。各檔不得為負，合計不得超過總額。未分配的餘額列為已結算，舊期初無須改動。加碼及部分賣出時保留該檔配息，全部賣出時轉為已結算，重新買進從零開始。配息包含在個股與分組損益、損益率，不影響價差或持股權重，也不會再加一次現金。比較標的的每股配息另計。
 - 期初為 date 日收盤後狀態，現金加持股成本須等於本金加已實現價差及已領股息。只重播其後的已確認成交。賣出採移動平均成本。若有股利、拆併股、增減資、補單或更正，須暫停發報並由管理員核對更新期初和比較基準。歷史列可選填 history，格式為 day 及 session，後者含月日、加權指數、其報酬百分點、群組指數、群組報酬百分點、含息 ETF 價格及其報酬百分點。
 - 核准並將 enabled 設為 1 後，GitHub Actions 平日台北 14:32 起依時段重試產圖，資料來自 TWSE 及 TPEx 當日收盤表。TPEx 完整日報尚未發布時，改查同日「上櫃股票每日收盤行情（不含定價）」，不混用兩份行情。無當日行情或帳不平則停止。資料僅供執行器計算，帳務與報表不可上傳至 repo、日誌或公開產物。D1 的 PNG 由綁定群組透過「績效」索取，持有完整圖片網址者也能在 48 小時內讀取，切勿公開轉傳。
 - 確認期初、後續成交及群組都正確後，將 ENABLE_DAILY_REPORT 設為 true。GitHub Actions 於台北時間平日 15:00 至 18:50 每十分鐘排程檢查，實際執行時間可能延遲。執行器透過 90 秒內有效的一次性權限請求 Worker 處理當日報表。另由主分支 Self reports update 的半小時排程在收盤時段觸發備援檢查，僅使用啟動和完成事件，不讀取其內容。若 Cloudflare 有可用排程額度，Worker 也會在相同時段檢查。所有途徑共用同一份發送紀錄。發送前確認群組人數與 LINE 本月可用額度，無可用額度仍可查詢。當天有未逾期草稿或已確認筆數變動時暫停。僅以同一重試識別碼投遞當日圖片，啟動投遞後不再覆寫，後續成交反映於下次結算。實際時間依行情發布、平台排程、額度及網路而定。

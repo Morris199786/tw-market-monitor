@@ -48,15 +48,22 @@ function replay(opening,tickets,end) {
   let closedCost = money(opening.closedCost,'累計已結算成本');
   requireValue(cash >= 0n && dividends >= 0n && closedCost >= 0n, '期初金額不可為負');
   const holdings = new Map();
-  let basis = 0n;
+  let basis = 0n, allocated = 0n;
   for (const item of opening.positions) {
     symbolAndCount(item);
     const {ticker,name,shares} = item;
     requireValue(!holdings.has(ticker), '期初重複持股 ' + ticker);
     const cost = money(item.cost, ticker + ' 期初總成本', true);
-    holdings.set(ticker,{ticker,name,shares,cost});
+    // A position's distributions are a subset of dividends already in cash.
+    // Unallocated amounts, including those in older snapshots, are closed.
+    const {dividends:paid = 0} = item;
+    const payout = money(paid, ticker + ' 持股配息');
+    requireValue(paid >= 0, '持股配息不可為負');
+    allocated += payout;
+    holdings.set(ticker,{ticker,name,shares,cost,dividends:payout});
     basis += cost;
   }
+  requireValue(allocated <= dividends, '持股配息超過累計已領配息');
   requireValue(cash + basis === capital + realized + dividends, '期初現金與持股成本不平衡');
 
   let previous = start;
@@ -83,7 +90,8 @@ function replay(opening,tickets,end) {
       requireValue(cash >= amount, day+' 現金不足 '+ticker);
       const quantity = (h?.shares ?? 0) + shares;
       requireValue(Number.isSafeInteger(quantity), '持股數量超出範圍');
-      holdings.set(ticker,{ticker,name:h?.name || fill.name,shares:quantity,cost:(h?.cost ?? 0n)+amount});
+      holdings.set(ticker,{ticker,name:h?.name || fill.name,shares:quantity,
+        cost:(h?.cost ?? 0n)+amount,dividends:h?.dividends ?? 0n});
       cash -= amount;
     } else {
       requireValue(h && shares <= h.shares, day+' 超賣 '+ticker);
@@ -93,6 +101,7 @@ function replay(opening,tickets,end) {
       realized += amount - sold;
       h.cost -= sold;
       h.shares -= shares;
+      // A partial sale keeps this holding's payout. Reopening starts at zero.
       if (!h.shares) holdings.delete(ticker);
     }
   }
@@ -119,7 +128,7 @@ export function portfolio(opening, tickets, market, {rate,etfRate,asOf=market?.d
   const commonRate = money(rate, '賣出費用率');
   if(etfRate!==undefined) requireValue(Number.isFinite(etfRate) && etfRate >= 0 && etfRate < 1,'ETF 賣出費用率錯誤');
   const {capital,members,dividends,cash,realized,closedCost,holdings}=replay(opening,tickets,end);
-  let heldCost = 0n, marketValue = 0n, estimatedFees = 0n;
+  let heldCost = 0n, heldDividends = 0n, marketValue = 0n, estimatedFees = 0n;
   const positions = [];
   for (const h of holdings.values()) {
     const {ticker,shares,cost} = h;
@@ -131,17 +140,20 @@ export function portfolio(opening, tickets, market, {rate,etfRate,asOf=market?.d
     // Require an explicit ETF rate instead of inheriting the stock tax.
     const feeRate=ticker.startsWith('00')?money(etfRate,'ETF 賣出費用率'):commonRate;
     const fee = roundRatio(value * feeRate, BigInt(SCALE));
-    const net = value - fee, pnl = net - cost;
+    const net = value - fee, pnl = net - cost + h.dividends;
     heldCost += cost;
+    heldDividends += h.dividends;
     marketValue += value;
     estimatedFees += fee;
     positions.push({ticker,name:text(q.name)||text(h.name)||ticker,shares,
       cost:asNumber(cost),average:asNumber(cost)/shares,close:q.close,
       marketValue:asNumber(value),estimatedFees:asNumber(fee),netValue:asNumber(net),
-      pnl:asNumber(pnl),returnPct:percent(pnl,cost)});
+      dividends:asNumber(h.dividends),pnl:asNumber(pnl),returnPct:percent(pnl,cost)});
   }
   const netValue = marketValue - estimatedFees, assets = cash + netValue;
   const unrealized = netValue - heldCost, totalCost = closedCost + heldCost;
+  const closedDividends = dividends - heldDividends;
+  const heldPnl = unrealized + heldDividends, closedPnl = realized + closedDividends;
   const totalPnl = realized + dividends + unrealized;
   requireValue(assets === capital + totalPnl, '結算金額不平衡');
   for (const p of positions) p.weightPct = percent(p.netValue,asNumber(netValue));
@@ -155,6 +167,9 @@ export function portfolio(opening, tickets, market, {rate,etfRate,asOf=market?.d
     date:end,capital:asNumber(capital),members,perMemberCapital:asNumber(capital)/members,
     cash:asNumber(cash),realized:asNumber(realized),closedCost:asNumber(closedCost),
     dividends:asNumber(dividends),positions,heldCost:asNumber(heldCost),
+    heldDividends:asNumber(heldDividends),closedDividends:asNumber(closedDividends),
+    heldPnl:asNumber(heldPnl),heldReturnPct:percent(heldPnl,heldCost),
+    closedPnl:asNumber(closedPnl),closedReturnPct:percent(closedPnl,closedCost),
     marketValue:asNumber(marketValue),estimatedFees:asNumber(estimatedFees),netValue:asNumber(netValue),
     unrealized:asNumber(unrealized),unrealizedPct:percent(unrealized,heldCost),
     realizedPct:percent(realized,closedCost),totalCost:asNumber(totalCost),totalPnl:asNumber(totalPnl),

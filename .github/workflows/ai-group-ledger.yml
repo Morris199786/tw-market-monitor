@@ -40,7 +40,8 @@ jobs:
         contains(github.event.workflow_run.updated_at, 'T08:') ||
         contains(github.event.workflow_run.updated_at, 'T09:') ||
         contains(github.event.workflow_run.updated_at, 'T10:')))
-    runs-on: ubuntu-24.04
+    # Use the native Windows worksheet fonts in place. Do not export or cache them.
+    runs-on: windows-2025
     timeout-minutes: 16
     defaults:
       run:
@@ -62,19 +63,24 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.M7_PERSONAL_CF_TOKEN }}
         run: node run-report.mjs --preflight
+      - uses: actions/setup-python@v5
+        if: steps.preflight.outcome == 'skipped' || steps.preflight.outputs.prepare == 'true'
+        with:
+          python-version: '3.12'
       - name: Install renderer and market reader
         if: steps.preflight.outcome == 'skipped' || steps.preflight.outputs.prepare == 'true'
         run: |
-          options=(-o Acquire::Retries=1 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15)
-          sudo apt-get "${options[@]}" update -qq
-          sudo apt-get "${options[@]}" install -y --no-install-recommends fonts-noto-cjk fonts-urw-base35 python3-pil python3-requests
+          python -m pip install --only-binary=:all: "Pillow>=11.3,<14" "requests>=2.32.5,<3" tzdata
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -B -X utf8 -c "from render import verify_windows_fonts; verify_windows_fonts()"
       - name: Test isolated group ledger
+        shell: bash
         if: steps.preflight.outcome == 'skipped' && (github.event_name == 'pull_request' || github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         run: |
           node --check deploy.mjs
           node --check run-report.mjs
           node --test --test-isolation=none *.test.mjs
-          PYTHONPATH=../scripts /usr/bin/python3 -B -m unittest test_market.py
+          PYTHONPATH=../scripts python -B -X utf8 -m unittest test_market.py test_render.py
       - name: Deploy dedicated Worker and D1
         if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && inputs.report_only != true
         env:
@@ -87,26 +93,3 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.M7_PERSONAL_CF_TOKEN }}
         run: node run-report.mjs
-  worksheet-fonts:
-    if: github.event_name == 'pull_request'
-    strategy:
-      fail-fast: false
-      matrix:
-        host: [windows-2025, windows-2022]
-    runs-on: ${{ matrix.host }}
-    timeout-minutes: 6
-    steps:
-      - name: Check the system fonts used by the original worksheet
-        shell: pwsh
-        run: |
-          $fonts = Join-Path $env:WINDIR 'Fonts'
-          foreach ($font in 'arial.ttf','arialbd.ttf','mingliu.ttc') {
-            Write-Host "Worksheet font $font $(Test-Path (Join-Path $fonts $font))"
-          }
-          if (-not (Test-Path "$fonts\mingliu.ttc")) {
-            $pack = Get-WindowsCapability -Online -Name 'Language.Fonts.Hant*' | Select-Object -First 1
-            Write-Host "Hant font pack $($pack.Name) $($pack.State)"
-            if ($pack.Name) { Add-WindowsCapability -Online -Name $pack.Name }
-          }
-          if (-not (Test-Path "$fonts\mingliu.ttc")) { throw 'PMingLiU unavailable' }
-          Write-Host 'WORKSHEET_FONTS_OK'

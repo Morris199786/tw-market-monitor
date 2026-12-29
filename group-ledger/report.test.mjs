@@ -47,7 +47,22 @@ test('worksheet dates preserve the year and distribution returns stay separate f
     [],{...market,date},[closeRow('2026-12-31')],date);
   assert.deepEqual(table.historyDates,['2026-12-30','2026-12-31','2027-01-04']);
   assert.deepEqual(table.priceRates,[null,10,10]);
+  assert.deepEqual(table.totals[0].slice(3),[0,0,null]);
+  assert.deepEqual(table.totals[1].slice(3),[50,150,15]);
   assert.equal(table.totals[2][5],15);
+});
+
+test('worksheet splits holding and closed payouts without adding them to cash or benchmark twice',()=>{
+  const state={...opening,cash:10150,realized:100,closedCost:1000,dividends:50};
+  const seed={...state,positions:[{...opening.positions[0],dividends:25}]};
+  const {table,session}=dataForImage(seed,[],market,[],day);
+  assert.deepEqual(table.totals[0],['目前持股',2000,475,25,500,25]);
+  assert.deepEqual(table.totals[1],['已結算',1000,100,25,125,12.5]);
+  assert.deepEqual(table.totals[2],['累計',3000,575,50,625,62500/3000]);
+  assert.deepEqual(table.priceRates,[23.75,10,57500/3000]);
+  assert.deepEqual(table.positions[0].slice(5,8),[500,25,100]);
+  assert.deepEqual([table.cash,table.equity],[10150,12625]);
+  assert.deepEqual(session,dataForImage(state,[],market,[],day).session);
 });
 
 test('the landscape PNG fits LINE for empty and extended holdings tables',()=>{
