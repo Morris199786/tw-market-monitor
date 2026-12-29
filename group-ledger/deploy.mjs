@@ -70,7 +70,7 @@ for(let i=0;i<14;i++){
   try{
     const probe=await fetch(origin+'/health',{redirect:'error',signal:AbortSignal.timeout(8000)});
     const health=probe.ok&&await probe.json();
-    if(health.service===name&&health.version===4){
+    if(health.service===name&&health.version===5){
       const bad=await fetch(origin+'/webhook',{method:'POST',body:'{"events":[]}',redirect:'error',signal:AbortSignal.timeout(8000)});
       if(bad.status===401){
         const setup=await trigger(query,origin,'probe');
