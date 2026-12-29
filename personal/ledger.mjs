@@ -1,3 +1,4 @@
+import {validTicker} from './ticker.mjs';
 import {sessionUnits,suspension} from './exchange-events.mjs';
 import {costs,normalizeFill,reboundTicker} from './costs.mjs';
 import {checkReboundFill,checkExposure} from './rebound-fills.mjs';
@@ -9,12 +10,12 @@ export function initial(mode,capital){
 }
 // Pure transition. Caller commits ledger row and account revision atomically.
 export function applyFill(account,fill,prior,replaying=false){
+ fill=normalizeFill(account,fill);
  if(suspension(fill.ticker,fill.session))throw Error(fill.ticker+' 當日暫停交易，請核對成交日期。');
  account=sessionUnits(account,fill.session);
  const priorFills=prior??(account.editDay?.events||[]).filter(x=>x.kind==='fill'&&!x.deleted).map(x=>x.fill);
- fill=normalizeFill(account,fill);
  const a=structuredClone(account),{ticker,side,shares,price,session}=fill;
- if((!/^\d{4,6}$/.test(ticker)&&!(ticker==='00992A'&&fill.rebound===true))||!['buy','sell'].includes(side)||!Number.isSafeInteger(shares)||shares<=0||!positive(price)||!/^\d{4}-\d{2}-\d{2}$/.test(session))throw Error('invalid fill');
+ if(!validTicker(ticker)||(ticker==='00992A'&&fill.rebound!==true)||!['buy','sell'].includes(side)||!Number.isSafeInteger(shares)||shares<=0||!positive(price)||!/^\d{4}-\d{2}-\d{2}$/.test(session))throw Error('invalid fill');
  if(a.last_close&&session<=a.last_close)throw Error('session already settled');
  const gross=shares*price,commission=fill.fee,tax=fill.tax;
  if(!nonnegative(commission)||!nonnegative(tax)||(side==='buy'&&tax!==0))throw Error('invalid costs');

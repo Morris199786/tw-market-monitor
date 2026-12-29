@@ -548,3 +548,49 @@ test('Friday close to Monday: a holding-only widget is read-only for both models
  }
  for(const table of ['plans','ledger','delivery_slots','deliveries','reference_deliveries'])assert.equal(count(table),0);
 });
+
+test('manual ETF reports use one canonical identifier through edits, valuation, sale and settlement',async t=>{
+ const {call,sql,count}=setup(t);
+ const ticker='00980A',fill={...buy(day,100),ticker:'００９８０ａ',price:15};
+ const quote={session:day,close:16,previousClose:15,corporateAction:false,name:'測試 ETF'};
+ sql.prepare("UPDATE close_evidence SET payload=json_set(payload,'$.quotes.\"00980A\"',json(?)) WHERE session=?")
+   .run(JSON.stringify(quote),day);
+ for(const bad of ['00992a','00980AA','12345A','0098A','980a',980, ['00980A']]){
+  await call('fill',{revision:0,requestId:'bad',fill:{...fill,ticker:bad}},409);
+ }
+ assert.equal(count('ledger'),0);
+ const first=await call('fill',{revision:0,requestId:'open',fill});
+ assert.equal(first.state.positions[0].ticker,ticker);
+ assert.equal(first.state.positions[0].rebound,undefined);
+ const edit=await call('edit',{revision:first.revision,requestId:'edit',session:day,targetId:'open',
+  fill:{...fill,ticker:'00980a',shares:200}});
+ assert.equal(edit.state.positions[0].shares,200);
+ const extra=await call('fill',{revision:edit.revision,requestId:'extra',fill:{...fill,ticker}});
+ assert.deepEqual(extra.state.positions.map(p=>[p.ticker,p.shares]),[[ticker,300]]);
+ const marked=await call('performance?closePreview=1&inventory=1');
+ assert.equal(marked.inventory.positions[0].mark,16);
+ assert.equal(marked.inventory.positions[0].name,quote.name);
+ const sold=await call('fill',{revision:extra.revision,requestId:'dispose',fill:{
+  ...fill,source:'manual_sell',side:'sell',price:16,ticker:' 00980a '}});
+ assert.equal(sold.state.positions[0].shares,200);
+ const rows=await call('ledger');
+ assert.equal(rows.find(r=>r.id==='dispose').payload.tax,1.6);
+ assert.ok(rows.every(r=>r.payload.ticker===ticker));
+ const done=await call('reconcile',{revision:sold.revision,requestId:'settle',session:day,confirmed:true});
+ assert.equal(done.settlement,'settled');
+ assert.equal(done.state.positions[0].mark,16);
+ assert.equal(count('plans'),0);
+});
+
+test('historical ETF correction requests matching uppercase quotes and preserves leading zeroes',async t=>{
+ const {call,sql}=setup(t);
+ const fill={...buy(missed,100),ticker:'00981a'};
+ sql.prepare("UPDATE close_evidence SET payload=json_set(payload,'$.quotes.\"00981A\"',json(?)) WHERE session=?")
+   .run(JSON.stringify({session:missed,close:103,previousClose:99,corporateAction:false}),missed);
+ const saved=await call('history',{requestId:'past',revision:0,session:missed,fill,confirmed:true});
+ assert.equal(saved.state.positions[0].ticker,'00981A');
+ const settled=await call('history',{requestId:'close',revision:saved.revision,operation:'settle',session:missed,confirmed:true});
+ const edit=await call('history',{requestId:'change',targetId:'past',revision:settled.revision,session:missed,
+  fill:{...fill,ticker:'００９８１ａ',shares:110},confirmed:true});
+ assert.deepEqual(edit.state.positions.map(p=>[p.ticker,p.mark,p.shares]),[['00981A',103,110]]);
+});

@@ -1,0 +1,88 @@
+name: Personal book ESB closes
+on:
+  schedule:
+    # 16:45, 18:45 and 21:45 Taipei time.
+    - cron: '45 8,10,13 * * 1-5'
+  workflow_dispatch:
+  workflow_run:
+    workflows: ['Deploy VC-P2 personal worker']
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: personal-book-esb
+  cancel-in-progress: false
+jobs:
+  save:
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || (github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.conclusion == 'success'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          sparse-checkout: |
+            scripts
+            personal
+          persist-credentials: false
+      # Use the same underlying calendar as the personal Worker.
+      - uses: actions/checkout@v4
+        with:
+          ref: ec3174c6a1c9eb12fd0c3de1908c2065ccf8c3d2
+          path: isolated-personal
+          sparse-checkout: personal
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check Taipei session and completed trading hours
+        id: session
+        env:
+          TZ: Asia/Taipei
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const path = fs.existsSync('personal/calendar.mjs') ? './personal/calendar.mjs' : './isolated-personal/personal/calendar.mjs';
+          const {isTradingDay} = await import(path);
+          const now = new Date(), day = now.toLocaleDateString('sv-SE');
+          if (isTradingDay(day) && now.getHours() >= 15) {
+            fs.appendFileSync(process.env.GITHUB_OUTPUT, 'day=' + day + '\n');
+          } else console.log('ESB session not ready');
+          JS
+      - name: Verify public full-market ESB prices without database credentials
+        if: steps.session.outputs.day != ''
+        env:
+          SESSION: ${{ steps.session.outputs.day }}
+        run: |
+          PYTHONPATH=scripts python -B -m unittest discover -s scripts -p test_personal_esb.py
+          PYTHONPATH=scripts python -B - <<'PY'
+          import json, os
+          from pathlib import Path
+          from personal_esb import fetch_esb_quotes
+          quotes = fetch_esb_quotes(os.environ['SESSION'])
+          Path('esb.json').write_text(json.dumps(quotes, ensure_ascii=False, sort_keys=True, allow_nan=False, separators=(',', ':')), encoding='utf-8')
+          PY
+      - name: Record only verified ESB executions in the book price table
+        if: steps.session.outputs.day != ''
+        env:
+          SESSION: ${{ steps.session.outputs.day }}
+          TZ: Asia/Taipei
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.M7_PERSONAL_CF_TOKEN }}
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          const day = process.env.SESSION, now = new Date();
+          if (day !== now.toLocaleDateString('sv-SE') || now.getHours() < 15) throw Error('ESB session changed');
+          const payload = fs.readFileSync('esb.json','utf8'), quotes = Object.entries(JSON.parse(payload));
+          if (!quotes.length || quotes.some(([code, q]) =>
+            !/^[0-9]{4}$/.test(code) || q.market !== 'esb' || q.session !== day ||
+            !Number.isFinite(q.close) || q.close <= 0 || typeof q.name !== 'string' || !q.name.trim()
+          )) throw Error('Invalid ESB closing evidence');
+          const {query} = await import('./personal/sync-db.mjs');
+          await query('INSERT INTO investment_esb_closes(session,quotes) VALUES(?,?) ON CONFLICT(session) DO NOTHING', [day, payload]);
+          const {results} = await query('SELECT quotes FROM investment_esb_closes WHERE session=?', [day]);
+          if (results.length !== 1 || results[0].quotes !== payload) throw Error('ESB immutable snapshot mismatch');
+          console.log('BOOK_ESB_VERIFIED', day, quotes.length);
+          JS

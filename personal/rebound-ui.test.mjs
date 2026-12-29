@@ -15,6 +15,7 @@ function fixture(request=async()=>{throw Error('offline')}) {
   const nodes = new Map();
   const document = {
     addEventListener() {},
+    querySelectorAll() {return []},
     getElementById(id) {
       if (!nodes.has(id)) nodes.set(id, {
         elements: fields(), dataset: {}, setAttribute() {}, addEventListener() {}, replaceChildren() {},
@@ -283,4 +284,47 @@ test('00992A automatically pairs a verified opening with its size, then respects
  type('shares',74);type('price',12.35);
  assert.equal(ui.readQuantity('fill'),74000);
  assert.equal(ui.$('fillsubmit').disabled,false);
+});
+
+test('manual and backfill ticker fields accept letters, preserve zeroes and display canonical symbols',async()=>{
+ const requests=[];
+ const ui=fixture(url=>{requests.push(url);return Response.json({session:plan.execution_session,price:12.45})});
+ ui.set('cash',plan);
+ const input=ui.$('manualticker'),f=ui.$('fillform').elements;
+ ui.reportMode('buy');
+ f.side.value='buy';
+ for(const tag of [html.match(/<input id="manualticker"[^>]+>/)[0],html.match(/<input name="ticker" type="text"[^>]+>/)[0]]){
+  assert.doesNotMatch(tag,/inputmode="numeric"|type="number"/);
+  const pattern=new RegExp('^(?:'+tag.match(/pattern="([^"]+)"/)[1]+')$');
+  for(const ticker of ['00980A','00981a','00947','2330'])assert.ok(pattern.test(ticker));
+  for(const ticker of ['098','12345B','00980AA','00a01B'])assert.ok(!pattern.test(ticker));
+ }
+ input.value='００９８０ａ';
+ input.oninput();
+ assert.equal(input.value,'00980A');
+ assert.equal(f.ticker.value,'00980A');
+ await input.onchange();
+ assert.match(String(requests[0]),/ticker=00980A/);
+ assert.equal(f.price.value,'12.45');
+ ui.setQuantity('fill',250);
+ ui.updateEstimate();
+ assert.equal(ui.$('fillsubmit').disabled,false);
+ const form=ui.$('historyform');
+ form.elements.ticker.value='00981a';
+ form.oninput({currentTarget:form,target:{name:'ticker'}});
+ assert.equal(form.elements.ticker.value,'00981A');
+ for(const ticker of ['00980A','00947','00981A']){
+  const p={ticker,shares:1000,mark:20,cost_basis:16000,principal:0,interest:0};
+  assert.equal(ui.liquidationEstimate(p,{minFee:20,discount:2.8,taxRate:.003}).tax,ticker==='00947'?60:20);
+ }
+});
+
+test('final manual buy submission accepts a normalized ETF and rejects malformed symbols',()=>{
+ const guard=moduleSource.match(/if\(manualBuy\)\{fill\.side='buy';fill\.source='manual_buy';.*?\}(?=if\(!manualSell)/)?.[0];
+ assert.ok(guard);
+ const submit=new Function('fill','manualBuy','$',moduleSource.match(/^function validTicker\(ticker\).*$/m)[0]+'\n'+guard+';return fill');
+ for(const ticker of ['00980A','00981A','2330']){
+  assert.equal(submit({ticker},true,()=>({checked:false})).source,'manual_buy');
+ }
+ assert.throws(()=>submit({ticker:'00zz01'},true,()=>({checked:false})),/代號/);
 });

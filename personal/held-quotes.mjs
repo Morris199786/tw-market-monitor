@@ -1,3 +1,4 @@
+import {validTicker} from './ticker.mjs';
 import {reboundTicker} from './costs.mjs';
 import {nextTradingDay,isTradingDay} from './calendar.mjs';
 import {exchangeEvents} from './exchange-events.mjs';
@@ -8,7 +9,7 @@ const missingPrice=ticker=>Object.assign(Error('持股 '+ticker+' 缺少該日�
 // A missing quote alone is not proof of a suspension. Use only a recent,
 // independently verified prior close for a non-tradable reference report.
 async function previousClose(db,ticker,day){
- if(!/^\d{4,6}$/.test(ticker)||!isTradingDay(day))return null;
+ if(!validTicker(ticker)||!isTradingDay(day))return null;
  const path='$.quotes."'+ticker+'"';
  const row=await db.prepare(`SELECT session,json_extract(payload,?) AS quote FROM close_evidence
    WHERE session<? AND session>=date(?,'-14 day') AND json_type(payload,?)='object'
@@ -49,7 +50,7 @@ export async function withHeldQuotes(db,state,signal,{allowUnquoted=false}={}){
   for(const p of missing){
    const {ticker}=p,q=quotes[ticker];
    if(valid(q,day)){
-    stocks[ticker]={name:ticker,close:q.close,eligible:false,valid:false,ma20:null,manualOutside:true};
+    stocks[ticker]={name:q.name||ticker,close:q.close,eligible:false,valid:false,ma20:null,manualOutside:true};
     continue;
    }
    const prior=allowUnquoted&&!q&&await previousClose(db,ticker,day);

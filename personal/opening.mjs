@@ -1,3 +1,4 @@
+import {normalizeTicker,validTicker} from './ticker.mjs';
 // Only return an explicitly date-matched, positive, unadjusted official opening price.
 export function isoDay(value){const m=String(value??'').replace(/[*＊]/g,'').trim().match(/^(\d{2,4})[/-](\d{1,2})[/-](\d{1,2})$/);if(!m)return null;const y=Number(m[1])+(m[1].length<4?1911:0);return String(y).padStart(4,'0')+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');}
 function positive(x){const s=String(x??'').trim().replaceAll(',','');if(!/^\d+(?:\.\d+)?$/.test(s))return null;const n=Number(s);return Number.isFinite(n)&&n>0?n:null;}
@@ -20,7 +21,8 @@ async function get(url,fetcher){
  }catch{return null}
 }
 export async function verifiedOpening(ticker,session,today,fetcher=fetch){
- if(!/^(?:\d{4,6}|00992A)$/.test(ticker)||!/^\d{4}-\d{2}-\d{2}$/.test(session)||session>today)return null;
+ ticker=normalizeTicker(ticker);
+ if(!validTicker(ticker)||!/^\d{4}-\d{2}-\d{2}$/.test(session)||session>today)return null;
  if(session===today){
  const url=new URL('https://mis.twse.com.tw/stock/api/getStockInfo.jsp');
  url.search=new URLSearchParams({ex_ch:'tse_'+ticker+'.tw|otc_'+ticker+'.tw',json:'1',delay:'0',_:Date.now()});

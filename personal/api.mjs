@@ -1,6 +1,8 @@
+import {bookRequest} from './book-api.mjs';
 import {widgetTail,tailTagAllowed} from './widget-tail.mjs';
 import {widgetSettings,pairWidget,widgetAccount,widgetSummary,withWidgetOpenings,widgetInstaller} from './widget.mjs';
 import {sessionUnits} from './exchange-events.mjs';
+import {normalizeTicker,validTicker} from './ticker.mjs';
 import {tradeInput} from './rebound-fills.mjs';
 import {referencePlan,checkedSignal} from './push.mjs';
 import {historyAccess,replayInputs} from './history-access.mjs';
@@ -53,6 +55,13 @@ async function auth(req,env){
  return p.sub;
 }
 async function body(req){const t=await req.text();if(t.length>32000)throw fail('request too large',413);try{return JSON.parse(t)}catch{throw fail('invalid JSON')}}
+// Canonicalize before looking up an order, a position or historical close evidence.
+async function tradeBody(req){
+ const data=await body(req);
+ if(typeof data?.fill?.ticker==='string')data.fill.ticker=normalizeTicker(data.fill.ticker);
+ if(Array.isArray(data?.terms))for(const t of data.terms)if(typeof t?.ticker==='string')t.ticker=normalizeTicker(t.ticker);
+ return data;
+}
 async function own(db,id,owner){const a=await db.prepare('SELECT * FROM accounts WHERE id=? AND owner=?').bind(id,owner).first();if(!a)throw fail('account not found',404);return a}
 const unpack=a=>({id:a.id,label:a.label,mode:a.mode,tracking:a.tracking,enabled:!!a.enabled,archived:!!a.archived,pushSlot:a.push_both?'both':a.push_slot,revision:a.revision,state:sessionUnits(JSON.parse(a.state),today()),reportSession:reportingSession(taipeiClock())});
 function today(){return new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
@@ -133,6 +142,7 @@ export async function handle(req,env){
   }
   if(path.startsWith('/api/widget/'))throw fail('not found',404);
   const owner=await auth(req,env),db=env.DB;
+  if(path==='/api/books'||path.startsWith('/api/books/'))return json(await bookRequest(req,db,owner,taipeiClock()));
   if(path==='/api/notifications/test'&&m==='POST'){
    if(!env.LINE_CHANNEL_ACCESS_TOKEN)throw fail('尚未設定LINE Token',503);
    const info=await fetch('https://api.line.me/v2/bot/info',{headers:{authorization:'Bearer '+env.LINE_CHANNEL_ACCESS_TOKEN}});
@@ -233,8 +243,8 @@ export async function handle(req,env){
    ]);if(r.some(x=>x.meta.changes!==1))throw fail('帳戶已變更，請重新整理',409);return json(unpack(await own(db,id,owner)));
   }
   if(action==='opening'&&m==='GET'){
-   const clock=taipeiClock(),session=reportingSession(clock),ticker=u.searchParams.get('ticker');
-   if(!/^(?:\d{4,6}|00992A)$/.test(ticker||'')||!isTradingDay(session)||(u.searchParams.has('session')&&u.searchParams.get('session')!==session)||(session===clock.session&&clock.minute<540))return json({price:null,session});
+   const clock=taipeiClock(),session=reportingSession(clock),ticker=normalizeTicker(u.searchParams.get('ticker'));
+   if(!validTicker(ticker)||!isTradingDay(session)||(u.searchParams.has('session')&&u.searchParams.get('session')!==session)||(session===clock.session&&clock.minute<540))return json({price:null,session});
    const frozen=await db.prepare('SELECT payload FROM plans WHERE account_id=? AND execution_session=? ORDER BY revision DESC LIMIT 1').bind(id,session).first();
    if(u.searchParams.get('manual')!=='1'&&(!frozen||!JSON.parse(frozen.payload).orders.some(o=>o.ticker===ticker)))return json({price:null,session});
    const price=await verifiedOpening(ticker,session,clock.session);
@@ -307,7 +317,7 @@ export async function handle(req,env){
    return json({sessions,unsettled,catchUp,available,catchUpFills});
   }
   if(action==='history'&&m==='POST'){
-   const b=await body(req);
+   const b=await tradeBody(req);
    if(a.tracking!=='manual'||!validId(b.requestId)||(b.targetId!=null&&!validId(b.targetId))||b.revision!==a.revision)throw fail('帳戶已變更或操作無效，請更新後重試',409);
    const access=await historyAccess(db,a,state);
    const settle=b.operation==='settle';
@@ -355,7 +365,7 @@ export async function handle(req,env){
    return json(unpack(await own(db,id,owner)));
   }
   if(action==='edit'&&m==='POST'){
-   const b=await body(req);if(!validId(b.requestId)||!validId(b.targetId)||b.revision!==a.revision)throw fail('帳戶已變更，請重新整理',409);
+   const b=await tradeBody(req);if(!validId(b.requestId)||!validId(b.targetId)||b.revision!==a.revision)throw fail('帳戶已變更，請重新整理',409);
    const session=reportingSession(taipeiClock());if(!isTradingDay(session)||b.session!==session)throw fail('回報交易日已變更，請更新後修改',409);
    const frozen=await db.prepare('SELECT payload FROM plans WHERE account_id=? AND execution_session=? ORDER BY revision DESC LIMIT 1').bind(id,session).first();
    if(!frozen&&!state.editDay?.events.some(e=>e.id===b.targetId&&['manual_sell','manual_buy'].includes(e.fill?.source)))throw fail('找不到原始交易計畫',409);
@@ -386,7 +396,7 @@ export async function handle(req,env){
    return json(await currentPlan(db,a,state,taipeiClock(),{freeze:u.searchParams.get('summary')!=='1'}));
   }
   if(['fill','flow','reconcile','dividend','cancelclose'].includes(action)&&m==='POST'){
-   const b=await body(req);if(!validId(b.requestId)||!Number.isInteger(b.revision))throw fail('missing request or revision');
+   const b=await tradeBody(req);if(!validId(b.requestId)||!Number.isInteger(b.revision))throw fail('missing request or revision');
    const existing=await db.prepare('SELECT id FROM ledger WHERE id=? AND account_id=?').bind(b.requestId,id).first();
    if(existing)return json(unpack(a));
    if(b.revision!==a.revision)throw fail('account changed; refresh',409);
@@ -413,7 +423,7 @@ export async function handle(req,env){
     try{
     if(typeof b.fill.ticker!=='string')throw fail('股票代號格式不正確');
     if(b.fill.source==='manual_buy'){
-     if(b.fill.side!=='buy'||a.tracking!=='manual'||!/^\d{4,6}$/.test(b.fill.ticker)||!Number.isSafeInteger(b.fill.shares)||b.fill.shares<=0)throw fail('自主買入資料不正確',409);
+     if(b.fill.side!=='buy'||a.tracking!=='manual'||!validTicker(b.fill.ticker)||b.fill.ticker==='00992A'||!Number.isSafeInteger(b.fill.shares)||b.fill.shares<=0)throw fail('自主買入資料不正確',409);
      const position=state.positions.find(p=>p.ticker===b.fill.ticker);
      const tagged=b.fill.tailReplacement===true;
      if(tagged){

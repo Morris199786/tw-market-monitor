@@ -28,6 +28,7 @@ function markPosition(position,account,asOf,q,unresolved){
   if(q.corporateAction&&account.last_close!==asOf&&p.entry_date!==asOf&&!rightsOnly(p.ticker,asOf,q))
    return fallback('除權息待核對');
   p.mark=q.close;
+  if(!p.name&&typeof q.name==='string'&&q.name)p.name=q.name;
  }
  if(account.mode==='margin'&&p.principal>0){
   const days=(Date.parse(asOf)-Date.parse(from))/86400000;

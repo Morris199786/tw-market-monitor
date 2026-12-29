@@ -1,3 +1,4 @@
+import {validTicker} from './ticker.mjs';
 import {isTradingDay} from './calendar.mjs';
 import {maxAtLimit} from './progress.mjs';
 
@@ -120,7 +121,7 @@ export async function withWidgetOpenings(summary,clock,request=fetch){
  if(summary.status!=='ready'||day!==clock.session||!isTradingDay(day)||
     !(clock.minute>=540&&clock.minute<810))return summary;
  const tickers=new Set(summary.orders.filter(o=>o.kind==='open').map(o=>o.ticker)
-  .filter(t=>typeof t==='string'&&/^(?:\d{4,6}|00992A)$/.test(t)));
+  .filter(validTicker));
  if(!tickers.size)return summary;
  // Sort and deduplicate to avoid disclosing order size, sequence or direction.
  const channels=[...tickers].sort().flatMap(t=>['tse_'+t+'.tw','otc_'+t+'.tw']);
