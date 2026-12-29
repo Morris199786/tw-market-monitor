@@ -1,7 +1,7 @@
 import {plan} from './engine.mjs';
 import {withHeldQuotes} from './held-quotes.mjs';
 import {eligible} from './push.mjs';
-import {flexMessage} from './flex.mjs';
+import {accountFlexMessage} from './flex.mjs';
 import {validateSignal} from './ingest.mjs';
 const clock=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());
 export function beforeOpen(execution,now=clock()){const [date,time]=now.split(' ');return execution>date||execution===date&&time<'08:50';}
@@ -53,7 +53,7 @@ async function deliver(env,q){
   if(latest?.payload!==r.new_payload){skipped++;continue;}
   // Stable LINE retry key prevents duplicate delivery if the request is retried.
   let status='uncertain';
-  try{const response=await fetch('https://api.line.me/v2/bot/message/push',{method:'POST',headers:{authorization:'Bearer '+env.LINE_CHANNEL_ACCESS_TOKEN,'content-type':'application/json','X-Line-Retry-Key':r.retry_key},body:JSON.stringify({to:r.owner,messages:[flexMessage(r,JSON.parse(r.new_payload),q.execution_session,env.APP_URL,{correction:true})]})});status=response.ok||(response.status===409&&response.headers.has('x-line-accepted-request-id'))?'sent':response.status>=400&&response.status<500&&response.status!==429?'failed':'uncertain';}catch{}
+  try{const response=await fetch('https://api.line.me/v2/bot/message/push',{method:'POST',headers:{authorization:'Bearer '+env.LINE_CHANNEL_ACCESS_TOKEN,'content-type':'application/json','X-Line-Retry-Key':r.retry_key},body:JSON.stringify({to:r.owner,messages:[await accountFlexMessage({...r,id:r.account_id},JSON.parse(r.new_payload),q.execution_session,env.APP_URL,{correction:true})]})});status=response.ok||(response.status===409&&response.headers.has('x-line-accepted-request-id'))?'sent':response.status>=400&&response.status<500&&response.status!==429?'failed':'uncertain';}catch{}
   await db.prepare("UPDATE correction_plans SET status=? WHERE correction_id=? AND account_id=? AND status IN ('pending','uncertain')").bind(status,q.id,r.account_id).run();
   if(status==='sent')sent++;else errors++;
  }

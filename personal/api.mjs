@@ -8,7 +8,7 @@ import {catchUpClose,historicalChange} from './historical-replay.mjs';
 import {legacyBeforeClose} from './legacy-reopen.mjs';
 import {verifiedOpening} from './opening.mjs';
 import {capitalEditable,profileChange} from './profile.mjs';
-import {flexMessage} from './flex.mjs';
+import {accountFlexMessage} from './flex.mjs';
 import {appendEvent,revise,effectiveLedger,effectiveFills} from './day-edit.mjs';
 import {costs,normalizeFill} from './costs.mjs';
 import {receiveDividend} from './corporate.mjs';
@@ -128,7 +128,7 @@ export async function handle(req,env){
    const preview=await referencePlan(db,state,sig,{saved});
    const p=preview??(saved&&!(state.invalidatedPlanThrough<sig.execution_session&&saved.revision<(state.planInvalidationRevision||0))?JSON.parse(saved.payload):plan(state,await withHeldQuotes(db,state,JSON.parse(sig.payload))));
    if(a.mode==='cash'&&p.model_version!=='F-H2.5')throw fail('舊版現金計畫已鎖定，請核對既有委託及成交，禁止沿用 C6',409);
-   const msg=flexMessage(a,p,sig.execution_session,env.APP_URL,{test:true});
+   const msg=await accountFlexMessage(a,p,sig.execution_session,env.APP_URL,{test:true});
    const result=await fetch('https://api.line.me/v2/bot/message/push',{method:'POST',headers:{authorization:'Bearer '+env.LINE_CHANNEL_ACCESS_TOKEN,'content-type':'application/json','X-Line-Retry-Key':crypto.randomUUID()},body:JSON.stringify({to:owner,messages:[msg]})});
    if(!result.ok)throw fail('LINE卡片發送失敗（HTTP '+result.status+'）',409);
    return json({accepted:true});

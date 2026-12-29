@@ -158,6 +158,7 @@ select {text-overflow:ellipsis;-webkit-appearance:none;appearance:none;padding-r
 .signal-wait strong {display:flex;align-items:center;gap:8px;color:var(--blue);font-size:16px}
 .signal-wait strong::before {content:"";width:14px;height:14px;border:1.5px solid currentColor;border-radius:50%;background:linear-gradient(currentColor 0 0) 50% 32% / 1.5px 5px no-repeat,linear-gradient(currentColor 0 0) 65% 55% / 4px 1.5px no-repeat}
 .signal-wait p {margin:7px 0 0;color:var(--muted);font-size:14px}
+#reportwait button {margin-top:12px}
 #planout>details {border:1px solid var(--edge);background:var(--panel);border-radius:13px;padding:0 13px;margin:12px 0}
 #planout>details[open] {padding-bottom:12px}
 #planout>details>summary {font-weight:600}
@@ -564,6 +565,8 @@ const slowLaunch=setTimeout(()=>{document.getElementById('launchretry').hidden=f
 </div>
 </section>
 <section id="fill" class="view hidden">
+<div id="reportwait" class="signal-wait" role="status" hidden></div>
+<div id="reportbody">
 <div class="report-head">
 <h2>成交回報</h2>
 <button type="button" id="quickhistory">＋ 補登成交</button>
@@ -648,6 +651,7 @@ const slowLaunch=setTimeout(()=>{document.getElementById('launchretry').hidden=f
 </details>
 <button type="button" id="reconcileclose">完成交易日結算</button>
 <p id="closestatus" class="muted"></p>
+</div>
 </div>
 </section>
 <section id="flow" class="view hidden">
@@ -759,13 +763,18 @@ const slowLaunch=setTimeout(()=>{document.getElementById('launchretry').hidden=f
 <script type="module">
 const $=id=>document.getElementById(id),fmt=n=>Number(n).toLocaleString('zh-TW',{maximumFractionDigits:2}),money=n=>Number.isFinite(Number(n))?Math.round(Number(n)).toLocaleString('zh-TW'):'—',lots=n=>(n/1000).toLocaleString('zh-TW',{maximumFractionDigits:3}),status=t=>{const node=$('status');node.textContent=t;node.classList.toggle('success',/^(已補|已完成|已永久刪除|已儲存|已建立|已重新|成交已|交易日結算已|股利已|LINE已接受)/.test(t))};
 let token=null,accounts=[],current=null,busy=false,pushReady=false,view='plan',latestPlan=null,ledgerRows=[],stockNames={},editTarget=null;
-let queuedNavigation=false;
+let queuedNavigation=false,sourceCard=null;
+function leaveCard(){
+ sourceCard=null;
+ $('reportwait').hidden=true;
+ $('reportbody').hidden=false;
+}
 function navigate(id){
  if(!current&&id==='overview')id='new';
  if(view===id){$('settings').open=false;window.scrollTo(0,0);return}
  status('');show(id);queuedNavigation=true;drainNavigation()}
 function drainNavigation(){if(busy||!queuedNavigation)return;queuedNavigation=false;guarded(refreshView)}
-function show(id){cancelOverview();if(view==='ledger'&&id!=='ledger')closeHistory();view=id;window.scrollTo(0,0);$('summary').classList.toggle('hidden',id!=='overview');$('overviewactions').classList.toggle('hidden',id!=='overview');$('overviewplan').classList.toggle('hidden',id!=='overview');$('settings').open=false;document.querySelectorAll('.view').forEach(x=>x.classList.toggle('hidden',x.id!==id));document.querySelectorAll('#nav button').forEach(x=>{x.classList.toggle('active',x.dataset.view===(id==='ledger'?'fill':['flow','new'].includes(id)?'overview':id));x.setAttribute('aria-pressed',String(x.dataset.view===(id==='ledger'?'fill':['flow','new'].includes(id)?'overview':id)))})}
+function show(id){if(id!==view)leaveCard();cancelOverview();if(view==='ledger'&&id!=='ledger')closeHistory();view=id;window.scrollTo(0,0);$('summary').classList.toggle('hidden',id!=='overview');$('overviewactions').classList.toggle('hidden',id!=='overview');$('overviewplan').classList.toggle('hidden',id!=='overview');$('settings').open=false;document.querySelectorAll('.view').forEach(x=>x.classList.toggle('hidden',x.id!==id));document.querySelectorAll('#nav button').forEach(x=>{x.classList.toggle('active',x.dataset.view===(id==='ledger'?'fill':['flow','new'].includes(id)?'overview':id));x.setAttribute('aria-pressed',String(x.dataset.view===(id==='ledger'?'fill':['flow','new'].includes(id)?'overview':id)))})}
 $('settingsopen').onclick=()=>{$('settings').open=!$('settings').open;window.scrollTo(0,0)};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-jump]');if(b)navigate(b.dataset.jump)});
 function el(tag,text){const x=document.createElement(tag);if(text!==undefined)x.textContent=text;return x}
@@ -792,8 +801,8 @@ async function load(){
  cancelOverview();
  await updateAccounts(await api('accounts'));
 }
-async function updateAccounts(list){
- const old=current?.id;
+async function updateAccounts(list,entry=null){
+ const old=entry?.id||current?.id;
  accounts=list;
  const selector=$('accounts');
  selector.replaceChildren();
@@ -801,12 +810,21 @@ async function updateAccounts(list){
   selector.append(new Option(accountTitle(a)+' · '+accountMode(a),a.id));
  }
  if(accounts.some(a=>a.id===old&&!a.archived))selector.value=old;
+ else if(sourceCard){
+  show('overview');
+  status('找不到推播的帳戶，已返回總覽。');
+ }
  $('settingsopen').disabled=false;
  select();
  $('app').classList.toggle('no-account',!current);
  if(view==='manage')renderManage();
  else if(!current)show('new');
- else await refreshView();
+ else if(entry?.view){
+  show(entry.view);
+  if(entry.session)sourceCard=entry;
+  // Keep the fast account-first startup; only read the requested view.
+  queuedNavigation=true;
+ }else await refreshView();
 }
 // A preview is view-only. Forms, plan generation and reconciliation always use current.state.
 let closePreview=null,inventoryPreview=null,overviewTarget=null;
@@ -1360,7 +1378,7 @@ $('pushmorning').onchange=$('pushevening').onchange=$('notify').onchange=functio
   }finally{syncPushSlots()}
  });
 };
-$('accounts').onchange=()=>guarded(async()=>{status('');select();await refreshView()});$('refresh').onclick=()=>guarded(()=>{status('');return load()});
+$('accounts').onchange=()=>guarded(async()=>{status('');leaveCard();select();await refreshView()});$('refresh').onclick=()=>guarded(()=>{status('');return load()});
 $('newform').onsubmit=e=>{e.preventDefault();const f=form(e);guarded(async()=>{const created=await api('accounts','POST',{...f,capital:+f.capital});e.target.reset();current={id:created.id};show('plan');await load();status('帳戶已建立；推播尚未啟用')})};
 // A pending report can still belong to the previous trading day after 09:00.
 const displayedReportDate=()=>current?.state.pending_close?.session||reportDate();
@@ -1410,7 +1428,34 @@ function reportMode(mode){manualBuy=mode==='buy';
 async function renderSessionFills(){const out=$('sessionfills'),account=current?.id,day=displayedReportDate();out.replaceChildren(el('p','讀取成交紀錄…'));try{const [rows,names]=await Promise.all([api(path('ledger')),api(path('names'))]);if(current?.id!==account||displayedReportDate()!==day)return;ledgerRows=rows;stockNames={...stockNames,...names};out.replaceChildren();const fills=rows.filter(r=>['buy','sell'].includes(r.kind)&&r.payload.session===day);if(!fills.length){
  out.append(el('p',current.state.pending_close?'當日無成交':'尚未登錄成交'));
  return}for(const r of fills){const p=r.payload,row=el('div');row.className='session-fill-row';const desc=el('div');const title=el('b',p.ticker+' '+(stockNames[p.ticker]||''));const line=el('small',(p.rebound?'反彈現股 · ':'')+(p.side==='buy'?'買入':'賣出')+' '+quantityText(p.shares)+' @ '+fmt(p.price));line.className=p.side==='buy'?'gain':'loss';desc.append(title,line);row.append(desc);if(current.state.editDay?.events?.some(x=>x.id===r.id&&!x.deleted)&&!current.state.pending_close&&!(current.state.last_close>=day)){const actions=el('div');actions.className='ledger-actions';actions.append(ledgerIconButton('修改 '+p.ticker,false,()=>guarded(async()=>openEdit(r))),ledgerIconButton('刪除 '+p.ticker,true,()=>guarded(()=>submitEdit(r.id,null))));row.append(actions)}out.append(row)}}catch(e){out.replaceChildren(el('p',friendlyError(e)))}}
+// A morning report can arrive before the previous reporting window closes.
+// Never display a writable form for a different day under the push's date.
+function waitForReport(day,reason){
+ const out=$('reportwait');
+ $('reportbody').hidden=true;
+ out.hidden=false;
+ out.replaceChildren(el('strong',day.replaceAll('-','/')+' 成交回報'),el('p',reason),
+  actionButton('重新確認回報日',load));
+ if(current.state.pending_close)out.append(actionButton('查看待結算紀錄',()=>{
+  leaveCard();
+  return renderReport();
+ }));
+}
 async function renderReport(){
+ const day=sourceCard?.session;
+ if(day&&day!==displayedReportDate()){
+  if(day<displayedReportDate()){
+   show('ledger');
+   status(day+' 的一般回報已截止，請在交易紀錄核對。');
+   await loadLedger(day);
+   return;
+  }
+  const pending=current.state.pending_close?.session;
+  waitForReport(day,pending?pending+' 已確認，待結算後再回報。':'當日 09:00 開放回報，請於開盤後重新確認。');
+  return;
+ }
+ $('reportwait').hidden=true;
+ $('reportbody').hidden=false;
  syncReportHeader();reportMode('plan');
  $('quickhistory').classList.toggle('hidden',current.tracking!=='manual'||!!current.state.pending_close);
  $('gapnotice').replaceChildren();$('fillchoice').required=true;$('reopenmessage').textContent='';const account=current.id;
@@ -1421,6 +1466,10 @@ async function renderReport(){
  }
  const [,history]=await Promise.all([renderSessionFills(),current.tracking==='manual'?getHistory():null]);
  if(current?.id!==account||view!=='fill')return;
+ if(day&&history?.reportSession&&history.reportSession!==day){
+  waitForReport(day,'回報交易日已變更，請重新確認。');
+  return;
+ }
  historyInfo=history;
  if(history){
   showGap($('gapnotice'),history);
@@ -1436,6 +1485,10 @@ async function renderReport(){
  try{p=await api(path('plan')+'?report=1'+(history?.catchUp?'':'&prepare=1'))}
  catch(e){if(current?.id===account&&view==='fill')$('fillstatus').textContent=friendlyError(e);return}
  if(current?.id!==account||view!=='fill')return;
+ if(day&&p.execution_session!==day){
+  waitForReport(day,'交易計畫日期已變更，請重新確認。');
+  return;
+ }
  latestPlan=p;
  const orders=p.progress||p.orders||[];
  $('fillstatus').textContent=p.settled?'此交易日已結算':
@@ -1688,6 +1741,9 @@ async function renderPlan(){const out=$('planout');latestPlan=null;$('planbasis'
  const error=el('p',friendlyError(e));error.className='warning';error.setAttribute('role','alert');
  out.replaceChildren(error);return;
 }
+ if(sourceCard?.session&&view==='plan'&&p.execution_session!==sourceCard.session){
+  status('這則推播適用於 '+sourceCard.session+'，目前顯示'+(p.execution_session?' '+p.execution_session:'最新')+' 的策略。');
+ }
  if(p.waitingSignal){
   $('planbasis').hidden=true;
   const wait=el('div');wait.className='signal-wait';wait.setAttribute('role','status');
@@ -1819,9 +1875,11 @@ function ledgerDateLabel(day){const weekday=["日","一","二","三","四","五"
 function syncLedgerDates(){const select=$("ledgerdate"),sameAccount=ledgerAccount===current.id;const d=ledgerDates(ledgerRows,historySessions,sameAccount?select.value:null);ledgerAccount=current.id;if(!sameAccount){$("ledgerfilter").value="";$("ledgerkind").value="";}select.replaceChildren(...d.days.map(day=>new Option(ledgerDateLabel(day),day)),new Option("全部日期","all"));select.value=d.selected;}
 let historyInfo=null,historyVersion=0;
 function syncLedgerSelection(){
- const day=$('ledgerdate').value,canAdd=!!historySessions.length;
+ const day=$('ledgerdate').value;
+ const expired=day===$('ledgerdate').dataset.cardDay&&!historySessions.includes(day);
+ const canAdd=!!historySessions.length&&!expired;
  $('historyadd').disabled=!canAdd;
- $('historyadd').title=canAdd?'選擇補登日期':historyExplanation();
+ $('historyadd').title=canAdd?'選擇補登日期':expired?'本日僅供查閱':historyExplanation();
  $('ledgerdayhint').textContent=day==='all'?'最近 7 日可更正':
   historySessions.includes(day)?(historyInfo.unsettled?.includes(day)?'尚未結算 · 可補登及更正':'已結算 · 可補登及更正'):
   day===reportDate()&&!current.state.pending_close?'當日成交請至成交回報':'僅供查閱';
@@ -1856,13 +1914,21 @@ async function getHistory(){
  try{return await api(path('history'))}
  catch(e){return {sessions:[],available:false,error:'補登日期讀取失敗，請點上方更新。'}}
 }
-async function loadLedger(){
+async function loadLedger(day=null){
  const account=current.id;
  closeHistory();$('historyadd').disabled=true;$('ledgernotice').replaceChildren();
  const [rows,names,history]=await Promise.all([api(path('ledger')),api(path('names')).catch(()=>({})),getHistory()]);
  if(current?.id!==account||view!=='ledger')return;
  ledgerRows=rows;stockNames=names;historyInfo=history;historySessions=history.available?history.sessions:[];
- syncLedgerDates();showGap($('ledgernotice'),history,true);renderLedger();
+ syncLedgerDates();
+ const dates=$('ledgerdate');
+ dates.dataset.cardDay=day||'';
+ if(day){
+  if(![...dates.options].some(o=>o.value===day))dates.add(new Option(ledgerDateLabel(day),day),0);
+  dates.value=day;
+ }
+ showGap($('ledgernotice'),history,true);
+ renderLedger();
 }
 async function startHistory(day=null,settle=false){
  const account=current.id;
@@ -2195,6 +2261,49 @@ function renderPerformance(p){
  const d=el('div');table(d,['日期','淨值','報酬率','加權報酬','回撤','持股水位'],rows.slice(-60).reverse().map(x=>[x.session+(p.preview&&x.session===p.asOf?' 試算':''),money(x.equity),fmt(x.return)+'%',Number.isFinite(x.benchmarkReturn)?fmt(x.benchmarkReturn)+'%':'—',fmt(x.drawdown)+'%',fmt(x.exposure)+'%']));out.append(el('h2',p.preview?'最近 60 筆（含試算）':'最近 60 筆日結'),d)
 }
 
+// LINE wraps the query in liff.state on the primary redirect. Only accept a
+// relative query, and never interpret it as an arbitrary navigation target.
+function entryFrom(search){
+ const outer=new URLSearchParams(search);
+ const fields=['view','session','ref'];
+ const states=outer.getAll('liff.state');
+ let q=outer;
+ if(states.length){
+  if(states.length!==1||fields.some(key=>outer.has(key)))return false;
+  const state=states[0];
+  if(!state||state==='/')return null;
+  if(!/^\/?\?/.test(state)||state.includes('#'))return false;
+  q=new URLSearchParams(state.replace(/^\//,''));
+ }
+ if(!fields.some(key=>q.has(key)))return null;
+ if(fields.some(key=>q.getAll(key).length>1)||q.has('account')||q.has('id')||q.has('accountId'))return false;
+ const view=q.get('view'),session=q.get('session'),ref=q.get('ref');
+ if(!['plan','fill','holding','performance'].includes(view))return false;
+ if(session===null&&ref===null)return {view};
+ if(!['plan','fill'].includes(view)||!/^\d{4}-\d{2}-\d{2}$/.test(session)||!/^[a-f0-9]{24}$/.test(ref))return false;
+ const date=new Date(session+'T00:00:00Z');
+ if(!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==session)return false;
+ return {view,session,ref};
+}
+async function openEntry(entry){
+ const list=await api('accounts');
+ // This tag is just a selector, never a credential. Resolve solely against
+ // the authenticated account list, not a client-supplied account endpoint.
+ if(entry?.ref){
+  const matches=await Promise.all(list.filter(a=>!a.archived).map(async a=>{
+   const key=new TextEncoder().encode('m7-entry:'+a.id+':'+entry.session);
+   const digest=await crypto.subtle.digest('SHA-256',key);
+   const ref=Array.from(new Uint8Array(digest,0,12),n=>n.toString(16).padStart(2,'0')).join('');
+   return ref===entry.ref?a:null;
+  }));
+  const valid=matches.filter(Boolean);
+  if(valid.length!==1||entry.view==='fill'&&valid[0].tracking!=='manual')entry=false;
+  else entry.id=valid[0].id;
+ }
+ if(entry===false)status('無法確認連結或推播帳戶，請核對 LINE 登入身分與帳戶。');
+ await updateAccounts(list,entry);
+}
+
 show('overview');
 setInterval(refreshPendingValue,90000);
 document.addEventListener('visibilitychange',refreshPendingValue);
@@ -2204,17 +2313,24 @@ guarded(async()=>{
   if(!c)throw Error('暫時無法連線，請重新載入。');
   if(!c.ready)throw Error('服務尚未完成私人資料庫與 LINE 驗證設定。此頁不接收個人資料。');
   if(typeof liff==='undefined')throw Error('無法連線至 LINE，請重新載入。');
+  const before=entryFrom(location.search);
   await liff.init({liffId:c.liffId});
+  const after=entryFrom(location.search);
+  const entry=before!==null&&after!==null&&JSON.stringify(before)!==JSON.stringify(after)?false:after??before;
   if(!liff.isLoggedIn()){
    $('launchstage').textContent='正在前往 LINE 登入…';
-   liff.login();
+   // Preserve only the checked parameters across an external LINE Login.
+   const redirect=new URL('/',location.origin);
+   if(entry)redirect.search=new URLSearchParams(entry);
+   liff.login({redirectUri:redirect.href});
    return;
   }
   token=liff.getIDToken();
   if(!token)throw Error('LINE 身分驗證未完成');
   pushReady=c.pushEnabled;
   $('launchstage').textContent='正在讀取帳戶…';
-  await load();
+  if(entry===null)await load();
+  else await openEntry(entry);
   clearTimeout(slowLaunch);
   $('launch').hidden=true;
   $('app').classList.remove('hidden');
