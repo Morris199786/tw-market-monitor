@@ -2,7 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
-import {holdingsReply} from './holdings.mjs';
+import {holdingsCard,holdingsReply} from './holdings.mjs';
+
+const texts=node=>node.type==='text'?[node.text]:(node.contents||[]).flatMap(texts);
+const table=card=>card.contents.body.contents.slice(1,-1).map(texts);
 
 const opening={date:'2026-06-01',capital:10000,cash:8000,members:3,closedCost:0,realized:0,dividends:0,
   positions:[{ticker:'1234',name:'示範',shares:100,cost:2000}]};
@@ -28,7 +31,7 @@ test('holdings require an approved opening matching the current binding',async t
   sql.exec('UPDATE opening SET enabled=1');
   assert.match((await ask('other')).text,/尚無/);
   assert.match((await ask('group','old')).text,/尚無/);
-  assert.match((await ask()).text,/100 股/);
+  assert.deepEqual(table(await ask()).at(-1),['1234','示範','100','20.00']);
   sql.exec('DELETE FROM binding');
   assert.match((await ask()).text,/尚無/);
 });
@@ -45,17 +48,51 @@ test('holdings use only confirmed in-range fills in ledger order without any wri
   fill('buy',10,200,'2026-06-02','old');
   sql.exec('PRAGMA query_only=ON');
   const result=await ask();
-  assert.equal(result.type,'text');
-  assert.match(result.text,/2026-06-03/);
-  assert.match(result.text,/1234 示範\n150 股.*25\.00 元/);
-  assert.match(result.text,/6,400 元/);
+  assert.equal(result.type,'flex');
+  assert.equal(result.contents.type,'bubble');
+  assert.match(result.altText,/2026-06-03.*1 檔/);
+  assert.deepEqual(texts(result.contents.body.contents[0]),['群組持股','1 檔','2026/06/03','剩餘現金','6,400','持股成本','3,750']);
+  assert.deepEqual(table(result),[['代號','股票','股數','均價'],['1234','示範','150','25.00']]);
+  assert.doesNotMatch(JSON.stringify(result),/action|postback|group|active|https:/);
 });
 
 test('full sale leaves cash only and overselling never reports partial holdings',async t=>{
   const {ask,add,fill}=fixture(t);
   add();
   fill('sell',100,2050);
-  assert.match((await ask()).text,/10,050 元[\s\S]+沒有持股/);
+  const empty=await ask();
+  assert.match(texts(empty.contents.body).join(' '),/10,050 持股成本 0 目前沒有持股/);
   fill('sell',1,25);
   assert.match((await ask()).text,/待核對/);
+});
+
+test('holdings keep exact aggregate basis, cents, fractional-lot shares and ticker without a name',async t=>{
+  const {sql,ask}=fixture(t);
+  const input={...opening,cash:7999.95,positions:[{ticker:'00001A',shares:1234,cost:2000.05}]};
+  sql.prepare("INSERT INTO opening VALUES('active',?,1)").run(JSON.stringify(input));
+  const result=await ask();
+  assert.deepEqual(texts(result.contents.body.contents[0]).slice(-4),['剩餘現金','7,999.95','持股成本','2,000.05']);
+  assert.deepEqual(table(result)[1],['00001A','—','1,234','1.62']);
+});
+
+test('ten stocks fit one bubble, extra pages respect Flex byte limits and the display cap',()=>{
+  const positions=Array.from({length:41},(_,i)=>({ticker:String(10000+i)+'A',name:'範例'.repeat(12),
+    shares:12345678,average:1234.56}));
+  const card=n=>holdingsCard({cash:12345678.99,heldCost:12345678.91,positions:positions.slice(0,n)},'2026-06-03');
+  const size=x=>Buffer.byteLength(JSON.stringify(x),'utf8');
+  const ten=card(10);
+  assert.equal(ten.contents.type,'bubble');
+  assert.equal(table(ten).length,11);
+  assert.ok(size(ten.contents)<12000);
+  for(const n of [11,20,40,41]){
+    const result=card(n);
+    assert.equal(result.contents.type,'carousel');
+    assert.ok(size(result.contents)<50000);
+    const pages=result.contents.contents;
+    assert.equal(pages.length,Math.ceil(Math.min(n,40)/10));
+    assert.ok(pages.every(b=>size(b)<12000));
+    const codes=pages.flatMap(b=>table({contents:b}).slice(1).map(row=>row[0]));
+    assert.deepEqual(codes,positions.slice(0,Math.min(n,40)).map(p=>p.ticker));
+    assert.equal(JSON.stringify(result).includes('僅列前 40 檔'),n>40);
+  }
 });

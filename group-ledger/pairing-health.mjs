@@ -1,4 +1,5 @@
 import {menuReply} from './menu.mjs';
+import {holdingsCard} from './holdings.mjs';
 import {approvalReadiness,pairingText} from './pairing.mjs';
 // Use only fixed LINE API URLs. The internal probe returns an allowlisted
 // status code, never credentials, LINE response text, endpoints or identities.
@@ -38,10 +39,14 @@ export async function checkLine(env,full=false){
       if(!info?.userId)return 'INFO_INVALID';
     }catch{return 'INFO_NETWORK'}
     try{
+      // Exercise both the stand-alone bubble and paginated table using only synthetic data.
+      const sample=count=>holdingsCard({cash:5000,heldCost:count*1000,
+        positions:Array.from({length:count},(_,i)=>({ticker:String(1000+i),name:'範例',shares:100,average:10}))
+      },'2026-01-01');
       const r=await fetch('https://api.line.me/v2/bot/message/validate/reply',{
         method:'POST',redirect:'manual',signal:AbortSignal.timeout(6000),
         headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
-        body:JSON.stringify({messages:[menuReply(),{type:'text',text:pairingText('XXXXXXXX')}]})
+        body:JSON.stringify({messages:[menuReply(),{type:'text',text:pairingText('XXXXXXXX')},sample(10),sample(11)]})
       });
       if(!r.ok)return status('REPLY',r);
     }catch{return 'REPLY_NETWORK'}

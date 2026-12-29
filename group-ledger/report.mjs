@@ -15,7 +15,8 @@ export function reportClock(now){
   return {day,deliverAt:Date.parse(day+'T15:00:00+08:00')};
 }
 
-// Keep the benchmark plus ten latest observations, including the current one.
+// The benchmark stays pinned. Today's close is one of the eight recent sessions.
+const priorSessions=8-1;
 export function dataForImage(opening,tickets,market,history,asOf){
   const {rate,etfRate,benchmark,first=opening.date}=opening;
   if(!/^\d{4}-\d{2}-\d{2}$/.test(benchmark)||benchmark>opening.date||
@@ -28,7 +29,7 @@ export function dataForImage(opening,tickets,market,history,asOf){
     if(row.day>benchmark&&row.day<asOf&&Array.isArray(row.session)&&row.session.length===7)
       past.set(row.day,[short(row.day),...row.session.slice(1)]);
   }
-  const observations=[...past.keys()].sort().slice(-9).map(day=>past.get(day));
+  const observations=[...past.keys()].sort().slice(-priorSessions).map(day=>past.get(day));
   const days=(Date.parse(asOf)-Date.parse(first))/86400000;
   const table={
     date:full(asOf),first:full(first),elapsed:(days/365).toFixed(2),
@@ -58,6 +59,32 @@ export function render(table){
   return bytes;
 }
 
+// The approved opening has a query-only image, before the daily job starts.
+// A layout release may refresh that image from the original frozen quotes.
+// Never extend its lifetime, edit a delivered report or touch a ledger entry.
+export async function refreshOpeningImage(query,now=Date.now(),makePNG=render){
+  const eligible=`r.stamp=0 AND r.png IS NOT NULL AND r.expires>?
+    AND r.sent IS NULL AND r.sending IS NULL
+    AND NOT EXISTS(SELECT 1 FROM tickets t WHERE t.generation=r.generation AND t.action IN ('buy','sell'))
+    AND NOT EXISTS(SELECT 1 FROM reports newer WHERE newer.generation=r.generation AND newer.day>r.day)`;
+  const [current]=await query(`SELECT r.key,r.summary,r.png,o.payload FROM reports r
+    JOIN opening o USING(generation) JOIN binding b USING(generation)
+    WHERE o.enabled=1 AND r.day=json_extract(o.payload,'$.date') AND ${eligible}`,[now]);
+  if(!current)return 'inactive';
+  const opening=JSON.parse(current.payload);
+  if(!opening.market)return 'no frozen quotes';
+  const {table,session}=dataForImage(opening,[],opening.market,[],opening.date);
+  if(JSON.stringify(session)!==current.summary)throw Error('Opening summary mismatch');
+  const png=makePNG(table).toString('base64');
+  if(png===current.png)return 'unchanged';
+  const saved=await query(`UPDATE reports AS r SET png=?,key=?
+    WHERE r.key=? AND r.day=? AND r.summary=? AND ${eligible}
+      AND EXISTS(SELECT 1 FROM opening o JOIN binding b USING(generation)
+        WHERE o.generation=r.generation AND o.enabled=1 AND o.payload=?)
+    RETURNING 1 AS done`,[png,crypto.randomUUID(),current.key,opening.date,current.summary,now,current.payload]);
+  return saved.length?'updated':'inputs changed';
+}
+
 // Each confirmed fill is an immutable ticket. Recheck the version in the
 // write statement so late confirmations cannot be hidden by a slow render.
 export async function build({query,marketData,day,now,makePNG=render}){
@@ -74,7 +101,7 @@ export async function build({query,marketData,day,now,makePNG=render}){
     AND action IN ('buy','sell') AND day>? ORDER BY day,rowid`,[gen,opening.date]);
   const market=await marketData(day);
   if(!market)return 'official close not ready';
-  const history=await query('SELECT day,summary FROM reports WHERE generation=? AND day<? ORDER BY day DESC LIMIT 10',[gen,day]);
+  const history=await query('SELECT day,summary FROM reports WHERE generation=? AND day<? ORDER BY day DESC LIMIT ?',[gen,day,priorSessions]);
   const {table,session}=dataForImage(opening,tickets,market,
     history.map(h=>({day:h.day,session:JSON.parse(h.summary)})),day);
   const png=makePNG(table).toString('base64');

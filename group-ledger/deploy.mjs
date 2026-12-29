@@ -1,5 +1,6 @@
 import {upgradePairRequests} from './pairing.mjs';
 import {trigger} from './dispatch.mjs';
+import {refreshOpeningImage} from './report.mjs';
 // This deployment is intentionally separate from the personal worker.
 // Only the deployment identity is shared. LINE secrets live in Worker settings.
 import {readFileSync} from 'node:fs';
@@ -47,6 +48,11 @@ const verified=await query("SELECT count(*) AS n FROM sqlite_master WHERE type='
 if(verified[0].n!==6) throw Error('D1 schema incomplete');
 await upgradePairRequests(query);
 console.log('GROUP_D1_OK');
+try{
+  console.log('GROUP_OPENING_IMAGE',await refreshOpeningImage(query));
+}catch{
+  throw Error('Could not verify the opening image');
+}
 const {subdomain}=await cf('/workers/subdomain');
 if(!/^[a-z0-9-]+$/.test(subdomain))throw Error('No workers.dev subdomain');
 const origin='https://'+name+'.'+subdomain+'.workers.dev';
@@ -72,7 +78,7 @@ for(let i=0;i<14;i++){
   try{
     const probe=await fetch(origin+'/health',{redirect:'error',signal:AbortSignal.timeout(8000)});
     const health=probe.ok&&await probe.json();
-    if(health.service===name&&health.version===9){
+    if(health.service===name&&health.version===10){
       const bad=await fetch(origin+'/webhook',{method:'POST',body:'{"events":[]}',redirect:'error',signal:AbortSignal.timeout(8000)});
       if(bad.status===401){
         // Catch any v6 requests created while the Worker was switching over.

@@ -83,6 +83,7 @@ test('authenticated probe checks the token and reply format without addressing a
   const validation=await requests[1].json();
   assert.deepEqual(Object.keys(validation),['messages']);
   assert.deepEqual(validation.messages[0],menuReply());
+  assert.deepEqual(validation.messages.slice(2).map(m=>m.contents.type),['bubble','carousel']);
   assert.equal(await checkLine({...config,ENABLE_PAIRING:'false'},true),'MENU_OK_PAIRING_OFF');
   assert.deepEqual((await requests[4].json()).messages[0],menuReply());
   stage='info';assert.equal(await checkLine(env,true),'INFO_401');
