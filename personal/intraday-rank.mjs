@@ -5,6 +5,20 @@ const series = (values, n) => Array.isArray(values) && values.length === n;
 const mean = xs => xs.reduce((total, x) => total + x, 0) / xs.length;
 const returns = (history, current) => [5, 10, 20].map(n => current / history.at(-n) - 1);
 
+// The public sampler and the Worker may build their histories hours apart.
+// Compare the exact VC-P2 inputs, independent of object key order and cash-only changes.
+export async function marginInputsHash(base) {
+  const rows = Object.keys(base.stocks).sort()
+    .filter(t => base.stocks[t]?.margin === true && t !== '0050' && t !== '00992A')
+    .map(t => {
+      const s = base.stocks[t];
+      return [t,s.name,s.market,s.prices,s.volumes,s.highs,s.lows,s.top10];
+    });
+  const input = JSON.stringify(['VC-P2',base.schema,base.date,base.previous,base.index,rows]);
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(input));
+  return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2,'0')).join('');
+}
+
 function strength(stock, quote, benchmark) {
   if (!series(stock.prices, 20) || !series(stock.volumes, 19)) return null;
   const prices = [...stock.prices, quote.price];

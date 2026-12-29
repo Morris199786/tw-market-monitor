@@ -8,6 +8,8 @@ import {settlePending} from './settlement.mjs';
 import {initial} from './ledger.mjs';
 import {flexMessage} from './flex.mjs';
 import {message} from './push.mjs';
+import {recoverMarginPreview} from './rank-files.mjs';
+import {marginInputsHash} from './intraday-rank.mjs';
 
 const previous='2026-12-18',day='2026-12-21',next='2026-12-22';
 const holdings=['2330','2454','2317','2308','1301'],top=['6614','8272','6231','8234','3147'];
@@ -41,7 +43,7 @@ function market(sql,date,selected){
     .run(date,date===day?next:day,JSON.stringify(signal));
 }
 
-function scenario(t,mode){
+function scenario(t,mode,printTime='13:20:00'){
   const stamp=(time,date=day)=>Date.parse(date+'T'+time+'+08:00');
   t.mock.timers.enable({apis:['Date'],now:stamp('10:00:00')});
   const unexpected=[];
@@ -49,7 +51,7 @@ function scenario(t,mode){
     if(url==='https://api.line.me/oauth2/v2.1/verify')
       return Response.json({iss:'https://access.line.me',aud:'mock',sub:'owner',exp:Date.now()/1000+7200});
     if(new URL(url).hostname!=='mis.twse.com.tw'){unexpected.push(url);throw Error('Unexpected request')}
-    return Response.json({msgArray:[...top,...holdings].map(c=>({c,y:100,ex:'tse',d:day.replaceAll('-',''),t:'13:20:00',z:price(c),u:upper(c),v:1000,h:price(c),l:98}))});
+    return Response.json({msgArray:[...top,...holdings].map(c=>({c,y:100,ex:'tse',d:day.replaceAll('-',''),t:printTime,z:price(c),u:upper(c),v:1000,h:price(c),l:98}))});
   });
   t.after(()=>assert.deepEqual(unexpected,[]));
   return async function run({readWidget=true,purchase=null,qualifies=false,afterSale}={}){
@@ -168,6 +170,57 @@ function scenario(t,mode){
     return output;
   };
 }
+
+test('13:22 recovery after a full manual exit serves the same VC-P2 ranking to a read-only widget and a tagged fill',async t=>{
+  await scenario(t,'margin','13:22:00')({afterSale:async({api,stamp,sql,env,revision})=>{
+    const account=()=>JSON.parse(sql.prepare("SELECT state FROM accounts WHERE id='a'").get().state);
+    const state=account();
+    assert.equal(state.editDay.baseline.positions.length,5);
+    assert.equal(state.editDay.events[0].fill.source,'manual_sell');
+    assert.ok(!state.positions.some(p=>p.ticker==='2330'));
+    const readRank=()=>JSON.parse(sql.prepare("SELECT payload FROM rank_1320_files WHERE session=? AND mode='margin'").get(day).payload);
+    const snap=readRank();
+    snap.updated_at=day+'T13:20:30+08:00';
+    // The recovery can supply a candidate but never the live replacement price.
+    for(const row of snap.top5){
+      row.quote_time=day+'T13:20:25+08:00';
+      if(row.ticker==='8272')row.close=row.price=115;
+    }
+    const codes=[...holdings,...top,...Array.from({length:snap.universe-holdings.length-top.length},(_,i)=>String(4000+i))];
+    const base={schema:1,date:day,previous,index:Array(20).fill(40000),
+      stocks:Object.fromEntries(codes.map(name=>[name,{name,margin:true}]))};
+    sql.prepare('INSERT INTO rank_base(id,session,payload) VALUES(1,?,?)').run(day,JSON.stringify(base));
+    sql.prepare("UPDATE rank_1320_files SET payload=? WHERE session=? AND mode='margin'").run(JSON.stringify({
+      ...snap,status:'unavailable',updated_at:day+'T13:21:57+08:00',covered:null,universe:null,top5:[]
+    }),day);
+    const widget=async()=>{
+      sql.exec('PRAGMA query_only=ON');
+      try{return await api('widget/plan',null,{'X-M7-Tail':'1','X-M7-Plan':'1'})}
+      finally{sql.exec('PRAGMA query_only=OFF')}
+    };
+    t.mock.timers.setTime(stamp('13:22:00'));
+    assert.equal((await widget()).tail?.status,'unavailable');
+    await recoverMarginPreview(env,{scheduledTime:stamp('13:22:00'),clock:Date.now,
+      request:async()=>Response.json({inputs_sha256:await marginInputsHash(base),snapshot:snap})});
+    assert.deepEqual(readRank().top5,snap.top5);
+    t.mock.timers.setTime(stamp('13:22:05'));
+    const {tail}=await widget();
+    assert.equal(tail?.status,'ready');
+    assert.deepEqual(tail.rows.map(r=>r.ticker),top);
+    assert.equal(tail.rows[0].reason,'漲停');
+    const picks=tail.rows.filter(r=>r.shares);
+    assert.deepEqual(picks.map(r=>[r.ticker,r.shares,r.price,r.quoteTime]),[['8272',4000,116,'13:22:00']]);
+    assert.deepEqual(account(),state);
+    assert.equal(sql.prepare("SELECT count(*) n FROM ledger WHERE kind='buy'").get().n,0);
+    t.mock.timers.setTime(stamp('13:23:00'));
+    const fill={session:day,side:'buy',source:'manual_buy',shares:2000,price:116,tailReplacement:true};
+    await api('accounts/a/fill',{requestId:'off-list',revision,fill:{...fill,ticker:'9999'}},{},409);
+    const result=await api('accounts/a/fill',{requestId:'replacement',revision,fill:{...fill,ticker:picks[0].ticker}});
+    assert.equal(result.state.editDay.events.at(-1).fill.tailReplacement,true);
+    assert.equal(result.state.positions.find(p=>p.ticker==='8272')?.shares,2000);
+    assert.equal(sql.prepare("SELECT count(*) n FROM ledger WHERE kind='buy'").get().n,1);
+  }});
+});
 
 for(const mode of ['cash','margin']){
   test(mode+' intraday confirmation preserves tail eligibility, corrected sales and a single real close',async t=>{

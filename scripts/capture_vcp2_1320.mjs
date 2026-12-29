@@ -3,9 +3,10 @@ import {readFile, writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {setTimeout as sleep} from 'node:timers/promises';
 import {pathToFileURL} from 'node:url';
+import {isDeepStrictEqual} from 'node:util';
 import {isTradingDay, nextTradingDay} from '../personal/calendar.mjs';
 import {fetchRankQuotes} from '../personal/rank-quotes.mjs';
-import {rankCandidates} from '../personal/intraday-rank.mjs';
+import {marginInputsHash, rankCandidates} from '../personal/intraday-rank.mjs';
 
 const minute = 60_000;
 const taipei = ms => new Date(ms + 8 * 3600_000).toISOString().slice(0, 19) + '+08:00';
@@ -77,10 +78,43 @@ export async function capture(base, {clock = Date.now, pause = sleep, request = 
   throw Error('No complete VC-P2 preview in the 13:20 capture window');
 }
 
+// Keep the fingerprint paired with the exact sample from this process. Never
+// recompute it from a newer checkout or from the winning archive on a retry.
+export async function captureArtifact(base, options) {
+  const snapshot = await capture(base, options);
+  return {inputs_sha256:await marginInputsHash(base), snapshot};
+}
+
+export async function publishCompanion(data, day, {inputs_sha256, snapshot}) {
+  if (!isTradingDay(day) || snapshot?.as_of_date !== day || snapshot.status !== 'ok' ||
+      snapshot.model !== 'VC-P2' || snapshot.price_mode !== 'intraday_preview' ||
+      snapshot.next_trading_day !== nextTradingDay(day) || !/^[a-f0-9]{64}$/.test(inputs_sha256))
+    throw Error('Invalid M7 preview artifact');
+  const dir = join(data, 'history', 'top5-1320', day);
+  const archive = JSON.parse(await readFile(join(dir, 'vcp2_top5_1320.json'), 'utf8'));
+  // publish() can preserve a previously successful Worker capture. Even if
+  // tickers match, its prices, publication time or underlying pool may differ.
+  if (!isDeepStrictEqual(snapshot, archive)) return 'different-archive';
+  const file = join(dir, 'vcp2_m7_1320.json');
+  try {
+    await writeFile(file, JSON.stringify({inputs_sha256, snapshot}) + '\n', {flag:'wx'});
+    return 'created';
+  } catch (error) {
+    if (error.code !== 'EEXIST') throw error;
+    return 'preserved';
+  }
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const target = join(process.env.RUNNER_TEMP, 'vcp2-capture.json');
-  const base = JSON.parse(await readFile('personal/rank_base.json', 'utf8'));
-  const result = await capture(base);
-  await writeFile(target, JSON.stringify(result) + '\n', {flag:'wx'});
-  console.log('VC_P2_CAPTURED', result.updated_at, result.covered, result.universe);
+  if (process.argv[2] === '--companion') {
+    const artifact = JSON.parse(await readFile(target, 'utf8'));
+    console.log('VC_P2_M7', await publishCompanion('data', process.env.TARGET, artifact));
+  } else {
+    const base = JSON.parse(await readFile('personal/rank_base.json', 'utf8'));
+    const artifact = await captureArtifact(base);
+    await writeFile(target, JSON.stringify(artifact) + '\n', {flag:'wx'});
+    const result = artifact.snapshot;
+    console.log('VC_P2_CAPTURED', result.updated_at, result.covered, result.universe);
+  }
 }

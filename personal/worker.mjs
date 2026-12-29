@@ -7,16 +7,19 @@ import {daily} from './push.mjs';
 import {correctionRequest,pendingCorrections} from './strategy-correction.mjs';
 import {dispatchRank} from './rank-push.mjs';
 import {dispatchDualStop} from './dual-stop-alert.mjs';
-import {captureRankFiles,rankFileResponse,rankQuoteLoader} from './rank-files.mjs';
+import {captureRankFiles,recoverMarginPreview,rankFileResponse,rankQuoteLoader} from './rank-files.mjs';
 
 const previous='19,20,30 0,5 * * MON-FRI';
-const combined='0-21,30 0,5 * * MON-FRI';
+const priorCombined='0-21,30 0,5 * * MON-FRI';
+const combined='0-24,30 0,5 * * MON-FRI';
 export function scheduledTask(event){
  const d=new Date(event.scheduledTime),h=d.getUTCHours(),m=d.getUTCMinutes();
- if(event.cron===combined || event.cron===previous || event.cron==='20,30 0,5 * * MON-FRI'){
-  if(event.cron===combined && h===5 && m<19)return 'rank-warm';
-  if(h===5 && ((m===19 && [previous,combined].includes(event.cron)) ||
-     (m===21 && event.cron===combined)))return 'rank-files';
+ const modern=event.cron===combined||event.cron===priorCombined;
+ if(modern || event.cron===previous || event.cron==='20,30 0,5 * * MON-FRI'){
+  if(event.cron===combined && h===5 && m>=22 && m<=24)return 'rank-recovery';
+  if(modern && h===5 && m<19)return 'rank-warm';
+  if(h===5 && ((m===19 && (modern||event.cron===previous)) ||
+     (m===21 && modern)))return 'rank-files';
   if(h===5 && m===20)return 'intraday';
   if(h===0 && m===30)return 'morning';
   return 'skip';
@@ -43,10 +46,20 @@ export default {
   const task=scheduledTask(event);
   if(task==='skip')return;
   const options={scheduledTime:event.scheduledTime};
-  if(task==='rank-warm'||task==='rank-files'||(task==='intraday'&&[combined,previous].includes(event.cron))){
+  async function recover(){
+   const result=await recoverMarginPreview(env,options);
+   console.log('TOP5_MARGIN_RECOVERY',JSON.stringify(result));
+   return result;
+  }
+  if(task==='rank-recovery')return recover();
+  if(task==='rank-warm'||task==='rank-files'||(task==='intraday'&&[combined,priorCombined,previous].includes(event.cron))){
    options.quoteLoader=rankQuoteLoader(env.DB);
    const files=captureRankFiles(env,options)
-    .then(r=>{console.log('TOP5_FILES_1320',JSON.stringify(r));return r});
+    .then(async r=>{
+     console.log('TOP5_FILES_1320',JSON.stringify(r));
+     if(r.margin==='unavailable')await recover();
+     return r;
+    });
    if(task!=='intraday')return files;
    ctx.waitUntil(files);
   }

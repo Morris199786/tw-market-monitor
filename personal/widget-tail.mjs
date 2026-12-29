@@ -299,8 +299,9 @@ export async function widgetTail(db,account,state,plan,at,{request=fetch,clock=D
   try{
     const record=await db.prepare('SELECT payload FROM rank_1320_files WHERE mode=? AND session=?').bind(mode,day).first();
     if(!record&&at.minute<802)return result('pending','預估榜準備中，點開重查');
-    if(!record)return result('unavailable','預估榜尚未備妥');
-    if(JSON.parse(record.payload)?.status==='unavailable'){
+    if(!record||JSON.parse(record.payload)?.status==='unavailable'){
+      if(mode==='margin')return result('unavailable','VC-P2 預估榜尚未備妥，13:25 前可點更新重查');
+      if(!record)return result('unavailable','預估榜尚未備妥');
       return result('unavailable',at.minute<802?'行情不足，13:22 前可重查':'行情不足，本次暫停換股試算');
     }
     const list=verifiedRanking(record,day,mode,clock()).top5;

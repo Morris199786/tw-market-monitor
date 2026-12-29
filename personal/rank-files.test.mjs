@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
-import {captureRankFiles,rankFileResponse} from './rank-files.mjs';
+import {marginInputsHash} from './intraday-rank.mjs';
+import {captureRankFiles,rankFileResponse,recoverMarginPreview} from './rank-files.mjs';
 import worker,{scheduledTask} from './worker.mjs';
 
 const day='2026-12-24', start=Date.parse(day+'T13:20:00+08:00');
@@ -40,8 +41,8 @@ function setup(t) {
 
 test('production cron routes the early slot only to files and keeps the other slots',()=>{
   const cron=JSON.parse(readFileSync(new URL('./wrangler.jsonc',import.meta.url),'utf8')).triggers.crons[0];
-  assert.equal(cron,'0-21,30 0,5 * * MON-FRI');
-  for(const [time,expected] of [['00:01','skip'],['05:00','rank-warm'],['05:18','rank-warm'],['05:21','rank-files'],['00:19','skip'],['00:20','skip'],['00:30','morning'],
+  assert.equal(cron,'0-24,30 0,5 * * MON-FRI');
+  for(const [time,expected] of [['00:01','skip'],['05:00','rank-warm'],['05:18','rank-warm'],['05:21','rank-files'],['05:22','rank-recovery'],['05:23','rank-recovery'],['05:24','rank-recovery'],['00:23','skip'],['00:19','skip'],['00:20','skip'],['00:30','morning'],
       ['05:19','rank-files'],['05:20','intraday'],['05:30','skip']]){
     assert.equal(scheduledTask({cron,scheduledTime:Date.parse(day+'T'+time+':00Z')}),expected);
   }
@@ -287,4 +288,118 @@ test('13:21 repairs an unavailable pool only, never publishes late or on a holid
   assert.equal((await capture(92000)).inactive,true);
   assert.equal((await capture(86400000-600000)).inactive,true);
   assert.equal(count(),2);
+});
+
+async function archive(t){
+  const {capture,read,base}=setup(t);
+  assert.equal((await capture(0)).margin,'ok');
+  const snapshot=await (await read('margin')).json();
+  assert.equal(snapshot.top5.length,5);
+  return {inputs_sha256:await marginInputsHash(base),snapshot};
+}
+
+test('scheduled backup repairs only VC-P2; public reads and successful retries do not contact GitHub',async t=>{
+  const {env,read,stocks,capture}=setup(t),file=await archive(t);
+  const cron=JSON.parse(readFileSync(new URL('./wrangler.jsonc',import.meta.url),'utf8')).triggers.crons[0];
+  const extra=stocks.get('2306');
+  stocks.delete('2306');
+  assert.equal((await capture(0)).margin,'unavailable');
+  const cash=await (await read('cash')).json();
+  let now=start+120000,requests=0;
+  t.mock.method(Date,'now',()=>now);
+  t.mock.method(globalThis,'fetch',async (url,options)=>{
+    requests++;
+    assert.equal(url,'https://raw.githubusercontent.com/Morris199786/tw-market-monitor/main/data/history/top5-1320/'+day+'/vcp2_m7_1320.json?t='+now/1000);
+    assert.equal(options.redirect,'error');
+    assert.deepEqual(Object.keys(options.headers).sort(),['Accept','Cache-Control','User-Agent']);
+    assert.ok(!options.body&&options.signal);
+    return requests===1?new Response('',{status:404}):Response.json(file);
+  });
+  const run=()=>worker.scheduled({cron,scheduledTime:now},{...env,ENABLE_INTRADAY_PUSH:'true'},{
+    waitUntil(){assert.fail('recovery must not dispatch another task')}
+  });
+  assert.equal((await (await read('margin',120000)).json()).status,'unavailable');
+  assert.equal(requests,0);
+  assert.equal((await run()).status,'missing');
+  now+=60000;
+  assert.equal((await run()).status,'restored');
+  now+=60000;
+  assert.equal((await run()).status,'preserved');
+  assert.equal(requests,2);
+  stocks.set('2306',extra);
+  assert.equal((await capture(62000)).complete,true);
+  assert.deepEqual(await (await read('cash',240000)).json(),cash);
+  for(const path of ['',day])assert.deepEqual(await (await read('margin',240000,path)).json(),file.snapshot);
+});
+
+test('a recovery can fill a missing row, respects the native retry and cannot replace even a valid empty list',async t=>{
+  const file=await archive(t);
+  const {env,read,capture,stocks}=setup(t);
+  const recover=request=>recoverMarginPreview(env,{clock:()=>start+120005,scheduledTime:start+120000,request});
+  const result=await recover(async()=>{
+    // Complete a native run while an independent download is in flight.
+    for(const q of stocks.values())Object.assign(q,{price:100,low:99});
+    assert.equal((await capture(62000)).margin,'ok');
+    return Response.json(file);
+  });
+  assert.equal(result.status,'preserved');
+  assert.equal((await recover(async()=>{throw Error('unexpected')})).status,'preserved');
+  assert.deepEqual((await (await read('margin',130000)).json()).top5,[]);
+  const other=setup(t);
+  assert.equal((await recoverMarginPreview(other.env,{clock:()=>start+120005,scheduledTime:start+120000,
+    request:async()=>Response.json(file)})).status,'restored');
+  assert.deepEqual(await (await other.read('margin',130000)).json(),file.snapshot);
+});
+
+test('stale, wrong-model, incomplete, oversized and mismatched input files cannot supply trades',async t=>{
+  const {env,read,base,save,stocks,capture}=setup(t),file=await archive(t);
+  stocks.delete('2306');
+  assert.equal((await capture(0)).margin,'unavailable');
+  const options={scheduledTime:start,clock:()=>start+45000};
+  const tryFile=async (request,expected='invalid')=>{
+    const result=await recoverMarginPreview(env,{...options,request});
+    assert.equal(result.status,expected);
+    assert.equal((await (await read('margin',60000)).json()).status,'unavailable');
+  };
+  for(const alter of [
+    s=>s.as_of_date='2026-12-23',s=>s.next_trading_day='2026-12-25',
+    s=>s.price_mode='completed_close',s=>s.model='F-H2.5',s=>s.status='unavailable',
+    s=>s.updated_at=day+'T13:20:46+08:00',s=>s.updated_at=day+'T13:19:58+08:00',
+    s=>s.updated_at=day+'T13:22:00+08:00',s=>s.covered--,s=>s.universe=s.covered=6,
+    s=>s.top5[0].ticker='8888',s=>s.top5[0].name='other',s=>s.top5[0].rank=3,
+    s=>s.top5[1].ticker=s.top5[0].ticker,s=>s.top5[0].score=0,
+    s=>s.top5[0].quote_time=day+'T12:59:59+08:00',s=>s.top5[0].quote_time=day+'T13:20:01+08:00',
+    s=>s.top5[0].limit_up=true,s=>s.top5[0].close=0,s=>s.top5[0].extra='x'
+  ]){
+    const copy=structuredClone(file);
+    alter(copy.snapshot);
+    await tryFile(async()=>Response.json(copy));
+  }
+  await tryFile(async()=>new Response(' '.repeat(16385)+JSON.stringify(file)),'missing');
+  await tryFile(async()=>{throw Error('timeout')},'unreachable');
+  // A change in a non-winning stock must still invalidate the whole pool.
+  base.stocks['2300'].prices[1]++;
+  save();
+  await tryFile(async()=>Response.json(file),'different-base');
+  base.stocks['2300'].prices[1]--;
+  base.stocks['2300'].cash=false;
+  save();
+  assert.equal((await recoverMarginPreview(env,{...options,request:async()=>Response.json(file)})).status,'restored');
+});
+
+test('no publication before 13:20, on holidays, or on a request crossing the 13:25 cutoff',async t=>{
+  const {env,read}=setup(t),file=await archive(t);
+  let calls=0,now;
+  const request=async()=>{calls++;now=start+300000;return Response.json(file)};
+  const run=()=>recoverMarginPreview(env,{scheduledTime:now,clock:()=>now,request});
+  for(now of [start-60000,start+300000,start+86400000]){
+    assert.equal((await run()).inactive,true);
+  }
+  now=start+60000;
+  assert.equal((await run()).status,'pending');
+  assert.equal(calls,0);
+  now=start+299500;
+  assert.equal((await run()).status,'late');
+  assert.equal(calls,1);
+  assert.equal((await read('margin',300000,day)).status,404);
 });

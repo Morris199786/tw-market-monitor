@@ -1,6 +1,6 @@
 import {isTradingDay,nextTradingDay} from './calendar.mjs';
 import {fetchRankQuotes} from './rank-quotes.mjs';
-import {rankCandidates} from './intraday-rank.mjs';
+import {rankCandidates,marginInputsHash} from './intraday-rank.mjs';
 
 const models = {cash:'F-H2.5',margin:'VC-P2'};
 const local = ms => new Date(ms + 8*3600000).toISOString().slice(0,19)+'+08:00';
@@ -140,6 +140,76 @@ export async function captureRankFiles({DB}, {
   }
   await keepSamples(DB,day,quotes,captured);
   return status;
+}
+
+// Recovery runs only on the clock, never on a widget read or a trade report.
+// Fetch the dated public backup, without any account, request or auth context.
+const backupRoot='https://raw.githubusercontent.com/Morris199786/tw-market-monitor/main/data/history/top5-1320/';
+async function loadBackup(day,now,request){
+  const url=backupRoot+day+'/vcp2_m7_1320.json?t='+Math.floor(now/1000);
+  const res=await request(url,{redirect:'error',signal:AbortSignal.timeout(4000),
+    headers:{Accept:'application/json','Cache-Control':'no-cache','User-Agent':'tw-market-monitor/1.0'}});
+  if(res.status!==200||res.redirected||Number(res.headers.get('content-length'))>16384)return null;
+  const reader=res.body.getReader(),decoder=new TextDecoder('utf-8',{fatal:true});
+  let bytes=0,text='';
+  for(;;){
+    const {done,value}=await reader.read();
+    if(done)break;
+    bytes+=value.byteLength;
+    if(bytes>16384){await reader.cancel();return null}
+    text+=decoder.decode(value,{stream:true});
+  }
+  return JSON.parse(text+decoder.decode());
+}
+
+function checkBackup(s,base,day,now){
+  verifiedRanking({payload:JSON.stringify(s)},day,'margin',now);
+  const stamp=Date.parse(s.updated_at);
+  const pool=Object.keys(base.stocks).filter(t=>base.stocks[t]?.margin===true&&t!=='0050'&&t!=='00992A');
+  if(Object.keys(s).length!==9||stamp<release(day)||local(stamp)!==s.updated_at||
+     !s.next_trading_day||s.universe!==pool.length||s.covered<s.top5.length)return false;
+  return s.top5.every((r,i)=>{
+    const ms=Date.parse(r.quote_time),limit=r.limit_up_price,prev=s.top5[i-1];
+    return Object.keys(r).length===9&&pool.includes(r.ticker)&&
+      (base.stocks[r.ticker].name||r.ticker)===r.name&&[...r.name].length<=80&&
+      !/[\p{C}\p{Z}]/u.test(r.name.replaceAll(' ',''))&&
+      Number.isFinite(r.score)&&r.score>=0&&r.score<=100&&
+      (!prev||prev.score>r.score||(prev.score===r.score&&prev.ticker<r.ticker))&&
+      Number.isFinite(ms)&&local(ms)===r.quote_time&&ms<=stamp&&stamp-ms<=1200000&&
+      Number.isFinite(r.price)&&r.price>0&&r.price===r.close&&
+      (limit===null?r.limit_up===null:Number.isFinite(limit)&&limit>=r.price&&r.limit_up===(limit===r.price));
+  });
+}
+
+export async function recoverMarginPreview({DB},{scheduledTime,clock=Date.now,request=fetch}={}){
+  const day=local(scheduledTime).slice(0,10),start=release(day),end=start+300000,now=clock();
+  if(!isTradingDay(day)||scheduledTime<start||scheduledTime>=end||now<scheduledTime||now>=end)
+    return {inactive:true};
+  const read=()=>DB.prepare("SELECT payload FROM rank_1320_files WHERE session=? AND mode='margin'").bind(day).first();
+  const existing=await read();
+  if(existing&&JSON.parse(existing.payload)?.status!=='unavailable')return {day,status:'preserved'};
+  if(!existing&&now<start+120000)return {day,status:'pending'};
+  let backup;
+  try{backup=await loadBackup(day,now,request)}
+  catch{return {day,status:'unreachable'}}
+  if(!backup)return {day,status:'missing'};
+  const row=await DB.prepare('SELECT payload FROM rank_base WHERE id=1 AND session=?').bind(day).first();
+  if(!row)return {day,status:'missing-base'};
+  const base=JSON.parse(row.payload),s=backup.snapshot;
+  if(base.schema!==1||base.date!==day||!isTradingDay(base.previous)||nextTradingDay(base.previous)!==day||
+     base.index?.length!==20||!base.index.every(n=>Number.isFinite(n)&&n>0)||!base.stocks||
+     backup.inputs_sha256!==await marginInputsHash(base))return {day,status:'different-base'};
+  try{
+    if(!checkBackup(s,base,day,clock()))return {day,status:'invalid'};
+  }catch{return {day,status:'invalid'}}
+  if(clock()>=end)return {day,status:'late'};
+  // A native retry can finish during the download. Preserve its first success,
+  // even an empty list. Store only the public snapshot, never the envelope.
+  const payload=JSON.stringify(s);
+  await DB.prepare("INSERT INTO rank_1320_files(session,mode,payload) VALUES(?,'margin',?) "+
+    "ON CONFLICT(session,mode) DO UPDATE SET payload=excluded.payload "+
+    "WHERE json_extract(rank_1320_files.payload,'$.status')='unavailable'").bind(day,payload).run();
+  return {day,status:(await read())?.payload===payload?'restored':'preserved'};
 }
 
 // Public, read-only, exact paths. Do not interfere with authenticated /api/ routes.
