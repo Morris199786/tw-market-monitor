@@ -1,0 +1,149 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {DatabaseSync} from 'node:sqlite';
+import {createHmac} from 'node:crypto';
+import {readFileSync} from 'node:fs';
+import worker,{handleEvent} from './worker.mjs';
+const read=file=>readFileSync(new URL(file,import.meta.url),'utf8');
+const message=(s='1234\n10*50，501',groupId='test',userId='owner')=>({
+  source:{type:'group',groupId,userId},type:'message',message:{text:s,type:'text',id:crypto.randomUUID()},
+  timestamp:Date.now(),webhookEventId:crypto.randomUUID(),replyToken:'demo'
+});
+const post=(card,i=0,g='test',user='owner')=>({...message('',g,user),type:'postback',
+  postback:{data:card.template.actions[i].data}});
+function setup(t){
+  const sql=new DatabaseSync(':memory:');
+  t.after(()=>sql.close());
+  sql.exec(read('schema.sql'));
+  const db={prepare(q){const s=sql.prepare(q),stmt=(...a)=>({first:()=>s.get(...a)??null,run:()=>s.run(...a),all:()=>({results:s.all(...a)})});
+    return {...stmt(),bind:stmt};
+  }};
+  const bind=async()=>{
+    const pair=await handleEvent(db,message('申請綁定'),Date.now(),true);
+    const code=pair.text.match(/\b[A-F0-9]{8}\b/)[0];
+    const q=read('approve.sql').replace('REPLACE_WITH_VERIFIED_CODE',code);
+    assert.equal(sql.prepare(q).get().result,'approved');
+    assert.equal(sql.prepare(q).get(),undefined);
+  };
+  return {sql,db,bind,count:()=>sql.prepare("SELECT count(*) AS n FROM tickets WHERE action IN ('buy','sell')").get().n};
+}
+test('unpaired, other groups, private chat, other members and casual talk are ignored',async t=>{
+  const {sql,db,bind}=setup(t);
+  assert.equal(await handleEvent(db,message('申請綁定')),undefined);
+  assert.equal(await handleEvent(db,message()),undefined);
+  await bind();
+  for(const e of [message(undefined,'another'),message(undefined,'test','guest'),message('早安！'),{...message(),source:{type:'user',userId:'owner'}}]){
+    assert.equal(await handleEvent(db,e),undefined);
+  }
+  assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM tickets').get().n,0);
+});
+test('only the designated operator can confirm, and delivery and tap retries do not double book',async t=>{
+  const {db,bind,count}=setup(t);await bind();
+  const e=message(),draft=await handleEvent(db,e);
+  assert.equal(count(),0);
+  assert.equal(await handleEvent(db,e),undefined);
+  assert.equal(await handleEvent(db,post(draft,0,'test','guest')),undefined);
+  assert.equal(await handleEvent(db,post(draft,0,'other')),undefined);
+  assert.equal(count(),0);
+  const buy=post(draft);
+  assert.match((await handleEvent(db,buy)).text,/買入 1234/);
+  assert.equal(await handleEvent(db,buy),undefined);
+  assert.match((await handleEvent(db,post(draft,1))).text,/未新增/);
+  assert.equal(count(),1);
+  assert.match((await handleEvent(db,message('交易紀錄','test','guest'))).text,/買入 1234 50 股，501 元/);
+});
+test('sale, cancel and expiry are distinct, group leave disables access',async t=>{
+  const {db,bind,count}=setup(t);await bind();
+  const create=()=>handleEvent(db,message());
+  assert.match((await handleEvent(db,post(await handleEvent(db,message('1234\n10*-50，499')),0))).text,/賣出/);
+  assert.match((await handleEvent(db,post(await create(),1))).text,/已取消/);
+  const late={...post(await create()),timestamp:Date.now()+920000};
+  assert.match((await handleEvent(db,late,late.timestamp)).text,/逾時/);
+  assert.equal(count(),1);
+  await handleEvent(db,{...message(),type:'leave'});
+  assert.equal(await handleEvent(db,message('交易紀錄')),undefined);
+});
+test('verify challenge and signature checks without any LINE requests, reply only when enabled',async t=>{
+  const {db,bind}=setup(t);await bind();
+  const key='fixture-only',env={DB:db,AI_GROUP_CHANNEL_SECRET:key,AI_GROUP_CHANNEL_ACCESS_TOKEN:'test'};
+  const incoming=(events,signWith=key)=>{
+    const body=JSON.stringify({events});
+    return worker.fetch(new Request('https://test.invalid/webhook',{method:'POST',body,headers:{
+      'x-line-signature':createHmac('sha256',signWith).update(body).digest('base64')
+    }}),env);
+  };
+  const pending=[];
+  t.mock.method(globalThis,'fetch',async(url,init)=>{
+    assert.equal(url,'https://api.line.me/v2/bot/message/reply');
+    pending.push(JSON.parse(init.body));return new Response('{}');
+  });
+  assert.equal((await incoming([])).status,200);
+  assert.equal((await incoming([message()],'wrong')).status,401);
+  assert.equal((await incoming([message()])).status,503);
+  assert.equal(pending.length,0);
+  const e=message();
+  env.ENABLE_REPLIES='true';
+  assert.equal((await incoming([e,e])).status,200);
+  assert.equal(pending.length,1);
+  assert.equal(pending[0].messages[0].template.actions.length,2);
+});
+
+test('signed sale shows only sell/cancel and locks direction on the server before writing',async t=>{
+  const {db,sql,bind,count}=setup(t);await bind();
+  const msg=message('00001A\n20*-12，239400\n20.05*-0.2，3985');
+  const card=await handleEvent(db,msg);
+  assert.match(card.template.text,/賣出 00001A/);
+  assert.match(card.template.text,/20.05 元 × 200 股/);
+  assert.match(card.template.text,/12.2 張（12,200 股）/);
+  assert.match(card.template.text,/實收 243,385 元/);
+  assert.deepEqual(card.template.actions.map(a=>a.data.split('/').at(-1)),['sell','cancel']);
+  assert.equal(count(),0);
+  const forged=post(card);
+  forged.postback.data=forged.postback.data.replace(/sell$/,'buy');
+  assert.match((await handleEvent(db,forged)).text,/無法登記為買入/);
+  assert.equal(await handleEvent(db,post(card,0,'test','guest')),undefined);
+  assert.equal(count(),0);
+  const ok=post(card);
+  assert.match((await handleEvent(db,ok)).text,/已記錄 賣出/);
+  assert.equal(await handleEvent(db,ok),undefined);
+  assert.equal(await handleEvent(db,msg),undefined);
+  assert.equal(count(),1);
+  const row=sql.prepare('SELECT action,data FROM tickets').get();
+  assert.equal(row.action,'sell');
+  assert.equal(JSON.parse(row.data).lines[1].amount,3985);
+  assert.match((await handleEvent(db,message('交易紀錄'))).text,/賣出 00001A 12,200 股，243,385 元/);
+});
+
+test('cancellation and ambiguous sign combinations never book a fill',async t=>{
+  const {db,sql,bind,count}=setup(t);await bind();
+  const bad='1234\n12*-1，11975\n12*5，60';
+  assert.match((await handleEvent(db,message(bad))).text,/未入帳/);
+  assert.equal(await handleEvent(db,message(bad,'test','guest')),undefined);
+  assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM tickets').get().n,0);
+  const card=await handleEvent(db,message('1234\n12*-1，11975'));
+  assert.match((await handleEvent(db,post(card,1))).text,/已取消/);
+  assert.match((await handleEvent(db,post(card,0))).text,/未新增/);
+  assert.equal(count(),0);
+});
+
+test('positive lots lock buy, preserve net cash and cannot be posted as a sale',async t=>{
+  const {db,bind,count}=setup(t);await bind();
+  const card=await handleEvent(db,message('00001A\n20*4，80100\n20.1*0.2，4040'));
+  assert.deepEqual(card.template.actions.map(a=>a.data.split('/').at(-1)),['buy','cancel']);
+  assert.match(card.template.text,/4.2 張（4,200 股）/);
+  assert.match(card.template.text,/成交總額 84,020 元/);
+  assert.match(card.template.text,/實付 84,140 元/);
+  const wrong=post(card);
+  wrong.postback.data=wrong.postback.data.replace(/buy$/,'sell');
+  assert.match((await handleEvent(db,wrong)).text,/無法登記為賣出/);
+  assert.equal(count(),0);
+  assert.match((await handleEvent(db,post(card))).text,/已記錄 買入/);
+  assert.equal(count(),1);
+});
+test('anonymous health check reveals no private configuration and unsigned webhook is rejected',async()=>{
+  const send=(path,opt)=>worker.fetch(new Request('https://worker.invalid/'+path,opt),{});
+  assert.deepEqual(await (await send('health')).json(),{service:'ai-group-ledger',status:'ok'});
+  assert.equal((await send('webhook',{method:'POST',body:'{"events":[]}'})).status,401);
+  assert.equal((await send('webhook',{method:'POST',headers:{'x-line-signature':'bogus'}})).status,503);
+  assert.equal((await send('tickets')).status,404);
+});

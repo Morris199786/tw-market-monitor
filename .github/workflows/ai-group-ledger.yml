@@ -1,0 +1,38 @@
+name: AI group ledger
+on:
+  pull_request:
+    branches: [main]
+    paths: ['group-ledger/**', '.github/workflows/ai-group-ledger.yml']
+  push:
+    branches: [main]
+    paths: ['group-ledger/**', '.github/workflows/ai-group-ledger.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ai-group-ledger-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: group-ledger
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Test isolated group ledger
+        working-directory: group-ledger
+        run: |
+          node --check deploy.mjs
+          node --test --test-isolation=none *.test.mjs
+      - name: Deploy dedicated Worker and D1
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        working-directory: group-ledger
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.M7_PERSONAL_CF_TOKEN }}
+        run: node deploy.mjs
