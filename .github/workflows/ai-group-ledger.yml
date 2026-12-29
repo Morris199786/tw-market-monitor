@@ -81,30 +81,6 @@ jobs:
           node --check run-report.mjs
           node --test --test-isolation=none *.test.mjs
           PYTHONPATH=../scripts python -B -X utf8 -m unittest test_market.py test_render.py
-      - name: Compare synthetic worksheet samples on the target system
-        if: github.event_name == 'pull_request'
-        shell: bash
-        run: |
-          python -B -X utf8 - <<'PYTHON'
-          from test_render import example
-          from PIL import Image
-          import base64, io, render
-          # Non-financial mock values for visual regression checks. No private inputs.
-          data = example(102.51)
-          data.update(date='2027-01-25', first='2027-01-07', capital=5123400, avgCapital=854000, investedNet=2538595,
-              perPerson=8491, totals=[['open', 2092567, 446028, 0, 446028, 21.31],
-              ['closed', 3207200, -259500, 0, -259500, -8.09], ['total', 5299767, 186528, 0, 186528, 3.52]],
-              positions=[[str(1000+i), ('範例微系統','範例材料','示範','測試科技')[i%4],.928,220.43,255.5,31904 if i<7 else -15234,15.78 if i<7 else -9.32,10.4,'TWSE' if i%2==0 else 'TPEx'] for i in range(10)],
-              historyDates=['2027-01-'+str(i) for i in (10, 14, 15, 18, 19, 20, 21, 22, 25)],
-              history=[['',32000-11*i,-i,100+i*.31,.31*i,28-i,-2*i] for i in range(9)])
-          im=render.render(data).resize((1280,727), Image.Resampling.LANCZOS)
-          stream=io.BytesIO()
-          im.save(stream,format='WEBP',quality=94)
-          raw=base64.b64encode(stream.getvalue()).decode()
-          for pos in range(0,len(raw),3900):
-              print('SWATCH0 '+raw[pos:pos+3900])
-
-          PYTHON
       - name: Deploy dedicated Worker and D1
         if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && inputs.report_only != true
         env:

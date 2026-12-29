@@ -95,7 +95,7 @@ export function renderOpening(table){
 // The approved opening has a query-only image, before the daily job starts.
 // A layout release may refresh that image from the original frozen quotes.
 // Never extend its lifetime, edit a delivered report or touch a ledger entry.
-export async function refreshOpeningImage(query,now=Date.now(),makePNG=render){
+export async function refreshOpeningImage(query,now=Date.now(),makePNG=render,mediaId=()=>crypto.randomUUID()){
   const eligible=`r.stamp=0 AND r.png IS NOT NULL AND r.expires>?
     AND r.sent IS NULL AND r.sending IS NULL
     AND NOT EXISTS(SELECT 1 FROM tickets t WHERE t.generation=r.generation AND t.action IN ('buy','sell'))
@@ -114,7 +114,7 @@ export async function refreshOpeningImage(query,now=Date.now(),makePNG=render){
     WHERE r.key=? AND r.day=? AND r.summary=? AND ${eligible}
       AND EXISTS(SELECT 1 FROM opening o JOIN binding b USING(generation)
         WHERE o.generation=r.generation AND o.enabled=1 AND o.payload=?)
-    RETURNING 1 AS done`,[png,crypto.randomUUID(),current.key,opening.date,current.summary,now,current.payload]);
+    RETURNING 1 AS done`,[png,mediaId(opening,now),current.key,opening.date,current.summary,now,current.payload]);
   return saved.length?'updated':'inputs changed';
 }
 
