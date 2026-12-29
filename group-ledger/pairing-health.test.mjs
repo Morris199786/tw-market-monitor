@@ -1,0 +1,64 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {checkLine} from './pairing-health.mjs';
+
+const env={
+  REPORT_ORIGIN:'https://ai-group-ledger.fixture.workers.dev',
+  AI_GROUP_CHANNEL_ACCESS_TOKEN:'  example-token\n',
+  ENABLE_REPLIES:'true', ENABLE_PAIRING:'true'
+};
+const hook={endpoint:env.REPORT_ORIGIN+'/webhook',active:true};
+
+test('disabled replies, pairing, and blank tokens prevent all API calls',async t=>{
+  const calls=t.mock.method(globalThis,'fetch',async()=>{throw Error('unexpected request')});
+  for(const flag of [false,' false ','1',undefined]){
+    assert.equal(await checkLine({...env,ENABLE_REPLIES:flag,AI_GROUP_CHANNEL_ACCESS_TOKEN:''}),'REPLIES_OFF');
+    assert.equal(await checkLine({...env,ENABLE_PAIRING:flag,AI_GROUP_CHANNEL_ACCESS_TOKEN:''}),'PAIRING_OFF');
+  }
+  for(const token of [undefined,'',' \n\t']){
+    assert.equal(await checkLine({...env,AI_GROUP_CHANNEL_ACCESS_TOKEN:token}),'TOKEN_MISSING');
+  }
+  assert.equal(calls.mock.callCount(),0);
+});
+
+test('health check normalizes flags and token and only reads LINE endpoint settings',async t=>{
+  const requests=[];
+  t.mock.method(globalThis,'fetch',async(url,init)=>{
+    requests.push(new Request(url,init));
+    return Response.json(hook);
+  });
+  for(const flag of ['true','  TrUE\n',true]){
+    assert.equal(await checkLine({...env,ENABLE_REPLIES:flag,ENABLE_PAIRING:flag}),'READY');
+  }
+  assert.equal(requests.length,3);
+  for(const request of requests){
+    assert.equal(request.method,'GET');
+    assert.equal(request.url,'https://api.line.me/v2/bot/channel/webhook/endpoint');
+    assert.equal(request.headers.get('authorization'),'Bearer example-token');
+    assert.equal(request.body,null);
+  }
+});
+
+test('active hook must match this exact deployment and path',async t=>{
+  let data;
+  t.mock.method(globalThis,'fetch',async()=>Response.json(data));
+  data={...hook,active:false};
+  assert.equal(await checkLine(env),'HOOK_DISABLED');
+  for(const endpoint of ['https://other.fixture.workers.dev/webhook',env.REPORT_ORIGIN+'/another']){
+    data={...hook,endpoint};
+    assert.equal(await checkLine(env),'HOOK_MISMATCH');
+  }
+});
+
+test('health check distinguishes authorization failure from temporary LINE failures without echoing details',async t=>{
+  let reply;
+  t.mock.method(globalThis,'fetch',async()=>reply());
+  for(const status of [401,403,429,500,503]){
+    reply=()=>new Response('private detail',{status});
+    assert.equal(await checkLine(env),status===401||status===403?'TOKEN_REJECTED':'LINE_UNAVAILABLE');
+  }
+  reply=()=>{throw Error('private connection detail')};
+  assert.equal(await checkLine(env),'LINE_UNAVAILABLE');
+  reply=()=>new Response('not JSON');
+  assert.equal(await checkLine(env),'LINE_UNAVAILABLE');
+});

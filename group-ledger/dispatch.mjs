@@ -1,3 +1,4 @@
+import {checkLine,healthCodes} from './pairing-health.mjs';
 import {daily} from './delivery.mjs';
 
 // A runner can grant one invocation using the existing private D1 connection.
@@ -10,8 +11,10 @@ export async function dispatch(request,env,now=Date.now()){
   const grant=await env.DB.prepare('DELETE FROM dispatch_grants WHERE id=? AND expires>? RETURNING intent')
     .bind(match[1],now).first();
   if(!grant)return denied();
+  const headers={'Cache-Control':'no-store'};
+  if(grant.intent==='probe')headers['X-Line-Setup']=await checkLine(env);
   if(grant.intent==='daily')await daily(env,now);
-  return new Response(null,{status:204,headers:{'Cache-Control':'no-store'}});
+  return new Response(null,{status:204,headers});
 }
 
 export async function trigger(query,origin,intent,now=Date.now()){
@@ -23,4 +26,8 @@ export async function trigger(query,origin,intent,now=Date.now()){
   const response=await fetch(origin+'/internal/dispatch',{method:'POST',redirect:'error',
     headers:{Authorization:'Bearer '+id},signal:AbortSignal.timeout(35000)});
   if(response.status!==204)throw Error('Dispatch unavailable');
+  if(intent==='probe'){
+    const code=response.headers.get('X-Line-Setup');
+    return healthCodes.includes(code)?code:'UNKNOWN';
+  }
 }

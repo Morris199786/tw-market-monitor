@@ -51,13 +51,13 @@ const origin='https://'+name+'.'+subdomain+'.workers.dev';
 const form=new FormData();
 form.set('metadata',JSON.stringify({
   main_module:'worker.mjs',compatibility_date:'2026-01-01',
-  keep_bindings:['plain_text','secret_text'],
+  keep_bindings:['plain_text','secret_text','json'],
   bindings:[{name:'DB',type:'d1',id:db.uuid},{name:'REPORT_ORIGIN',type:'plain_text',text:origin}]
 }));
-for(const path of ['worker.mjs','fills.mjs','delivery.mjs','dispatch.mjs'])form.set(path,new Blob([read(path)],{type:'application/javascript+module'}),path);
+for(const path of ['worker.mjs','fills.mjs','delivery.mjs','dispatch.mjs','pairing-health.mjs'])form.set(path,new Blob([read(path)],{type:'application/javascript+module'}),path);
 await cf(root,'PUT',form);
 const deployed=await cf(root+'/settings');
-const preserved=(current?.bindings||[]).filter(b=>['plain_text','secret_text'].includes(b.type));
+const preserved=(current?.bindings||[]).filter(b=>['plain_text','secret_text','json'].includes(b.type));
 if(!preserved.every(previous=>deployed.bindings.some(b=>b.name===previous.name&&b.type===previous.type)))
   throw Error('Worker runtime configuration incomplete');
 console.log('GROUP_BINDINGS_OK');
@@ -70,10 +70,15 @@ for(let i=0;i<14;i++){
   try{
     const probe=await fetch(origin+'/health',{redirect:'error',signal:AbortSignal.timeout(8000)});
     const health=probe.ok&&await probe.json();
-    if(health.service===name&&health.version===3){
+    if(health.service===name&&health.version===4){
       const bad=await fetch(origin+'/webhook',{method:'POST',body:'{"events":[]}',redirect:'error',signal:AbortSignal.timeout(8000)});
       if(bad.status===401){
-        await trigger(query,origin,'probe');
+        const setup=await trigger(query,origin,'probe');
+        // Aggregate checks only. Never read out the request or any identities.
+        const [state]=await query(`SELECT EXISTS(SELECT 1 FROM binding) AS linked,
+          EXISTS(SELECT 1 FROM pair_requests WHERE expires>unixepoch()*1000) AS pending,
+          EXISTS(SELECT 1 FROM pair_requests) AS seen`);
+        console.log('GROUP_SETUP_CHECK',setup,state.linked?'PAIRED':state.pending?'PENDING':state.seen?'PREVIOUS':'NO_REQUEST');
         console.log('GROUP_DISPATCH_PROBE_OK');
         console.log('GROUP_DEPLOY_OK unsigned='+bad.status);
         process.exit(0);

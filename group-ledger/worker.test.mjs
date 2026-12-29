@@ -149,7 +149,7 @@ test('positive lots lock buy, preserve net cash and cannot be posted as a sale',
 });
 test('anonymous health check reveals no private configuration and unsigned webhook is rejected',async()=>{
   const send=(path,opt)=>worker.fetch(new Request('https://worker.invalid/'+path,opt),{});
-  assert.deepEqual(await (await send('health')).json(),{service:'ai-group-ledger',status:'ok',version:3});
+  assert.deepEqual(await (await send('health')).json(),{service:'ai-group-ledger',status:'ok',version:4});
   assert.equal((await send('webhook',{method:'POST',body:'{"events":[]}'})).status,401);
   assert.equal((await send('webhook',{method:'POST',headers:{'x-line-signature':'bogus'}})).status,503);
   assert.equal((await send('tickets')).status,404);
@@ -188,4 +188,35 @@ test('Taipei midnight separates trade days and prevents cross-day confirmation',
   assert.match(log.text,/買入 2345/);
   assert.doesNotMatch(log.text,/1234/);
   assert.equal(count(),2);
+});
+
+test('signed group pairing tolerates paste whitespace, handles anonymous users safely, and reports an existing binding',async t=>{
+  const {db,sql}=setup(t);
+  const env={DB:db,AI_GROUP_CHANNEL_SECRET:'demo',ENABLE_REPLIES:' true ',ENABLE_PAIRING:true,
+    AI_GROUP_CHANNEL_ACCESS_TOKEN:' example-token\n'};
+  const replies=[];
+  t.mock.method(globalThis,'fetch',async(url,init)=>{
+    assert.equal(url,'https://api.line.me/v2/bot/message/reply');
+    assert.equal(init.headers.Authorization,'Bearer example-token');
+    replies.push(JSON.parse(init.body).messages[0].text);
+    return new Response('{}');
+  });
+  async function incoming(e){
+    const body=JSON.stringify({events:[e]});
+    const res=await worker.fetch(new Request('https://test.invalid/webhook',{method:'POST',body,headers:{
+      'x-line-signature':createHmac('sha256','demo').update(body).digest('base64')
+    }}),env);
+    assert.equal(res.status,200);
+  }
+  await incoming(message('申請綁定','test',null));
+  assert.match(replies.pop(),/未提供/);
+  assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM pair_requests').get().n,0);
+  await incoming(message('申請\u200b 綁定'));
+  env.AI_GROUP_APPROVAL_CODE=replies.pop().match(/[A-F0-9]{8}/)[0];
+  await incoming(message('確認綁定'));
+  assert.match(replies.pop(),/已綁定/);
+  await incoming(message('申請綁定'));
+  assert.match(replies.pop(),/已和你綁定/);
+  await incoming(message('申請綁定','elsewhere'));
+  assert.equal(replies.length,0);
 });
