@@ -2,7 +2,7 @@ import {readFileSync} from 'node:fs';
 import {DatabaseSync} from 'node:sqlite';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {build,dataForImage,render,reportClock} from './report.mjs';
+import {build,dataForImage,render,reportClock,refreshOpeningImage} from './report.mjs';
 import worker from './worker.mjs';
 const day='2026-06-03',now=Date.parse(day+'T15:00:00+08:00');
 const opening={date:'2026-06-01',benchmark:'2026-05-29',capital:12000,members:3,cash:10000,
@@ -21,6 +21,29 @@ test('daily image uses net cash once, separate ETF costs and a distribution-adju
   assert.equal(table.totals[2][5],32.4);
   assert.equal(session[4],8.1);
   assert.throws(()=>dataForImage({...opening,etfRate:undefined},[buy],market,[],day));
+});
+
+const closeRow=(day,taiex=25000)=>({day,session:['date',taiex,0,100,0,20,0]});
+
+test('short history shows available closes once, including a single row on the benchmark date',()=>{
+  const {table,session}=dataForImage(opening,[],market,[
+    closeRow(day),closeRow(opening.benchmark),closeRow('2026-06-04'),closeRow('2026-06-01')
+  ],day);
+  assert.deepEqual(table.history.map(row=>row[0]),['05/29','06/01','06/03']);
+  assert.deepEqual(table.history.at(-1),session);
+  const first=dataForImage({...opening,date:day,benchmark:day},[],market,[],day);
+  assert.deepEqual(first.table.history,[first.session]);
+});
+
+test('pin the benchmark and roll the last eight distinct trading days across opening and saved reports',()=>{
+  const seed={...opening,date:'2026-06-08',history:['01','02','03','04','05','08'].map(dd=>closeRow('2026-06-'+dd))};
+  const reports=['12','11','10','09','08'].map(dd=>closeRow('2026-06-'+dd,25100));
+  const rowsFor=date=>dataForImage(seed,[],{...market,date},reports,date).table.history;
+  const rows=rowsFor('2026-06-15');
+  assert.deepEqual(rows.map(row=>row[0]),['05/29','06/04','06/05','06/08','06/09','06/10','06/11','06/12','06/15']);
+  assert.equal(rows[3][1],25100);
+  reports.unshift(closeRow('2026-06-15'));
+  assert.deepEqual(rowsFor('2026-06-16').map(row=>row[0]),['05/29','06/05','06/08','06/09','06/10','06/11','06/12','06/15','06/16']);
 });
 
 test('mock group with an approved opening produces a dated PNG, stable on retry, inaccessible after unlink',async t=>{
@@ -66,6 +89,36 @@ test('a newer ticket or a first delivery claim prevents stale overwrite',async t
   query('UPDATE reports SET sending=?',[now]);
   assert.match(await build(options),/started/);
   assert.equal(query('SELECT key FROM reports')[0].key,r.key);
+});
+
+test('reformat just the live unsent opening from frozen quotes, keeping the ledger, expiry and delivery state',async t=>{
+  const s=new DatabaseSync(':memory:');t.after(()=>s.close());
+  s.exec(readFileSync(new URL('schema.sql',import.meta.url),'utf8'));
+  const query=(q,p=[])=>s.prepare(q).all(...p);
+  const seed={...opening,date:day,market};
+  const {session}=dataForImage(seed,[],market,[],day);
+  query("INSERT INTO binding VALUES(1,'room','operator','gen')");
+  query("INSERT INTO opening VALUES('gen',?,1)",[JSON.stringify(seed)]);
+  query("INSERT INTO reports VALUES('gen',?,'old','old-image',?,?,0,'retry',NULL,NULL)",[day,now+1000,JSON.stringify(session)]);
+  const refresh=(fn=()=>Buffer.from('new-image'))=>refreshOpeningImage(query,now,fn);
+  const report=()=>query('SELECT * FROM reports')[0];
+  const original=report();
+  assert.equal(await refresh(),'updated');
+  const updated=report();
+  assert.notEqual(updated.key,original.key);
+  assert.deepEqual({...updated},{...original,key:updated.key,png:Buffer.from('new-image').toString('base64')});
+  assert.equal(await refresh(),'unchanged');
+  assert.deepEqual(report(),updated);
+  assert.equal(await refreshOpeningImage(query,now+1000,()=>assert.fail()),'inactive');
+  assert.equal(await refresh(()=>{
+    query('UPDATE reports SET sending=?',[now]);
+    return Buffer.from('stale');
+  }),'inputs changed');
+  assert.equal(await refresh(()=>assert.fail()),'inactive');
+  assert.equal(report().key,updated.key);
+  query("UPDATE reports SET sending=NULL,summary='[]'");
+  await assert.rejects(refresh(),/summary mismatch/);
+  assert.deepEqual(JSON.parse(query('SELECT payload FROM opening')[0].payload),seed);
 });
 
 test('backup checks prepare after 14:30 Taipei, target 15:00 and stop at 19:00',()=>{

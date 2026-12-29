@@ -102,7 +102,10 @@ function replay(opening,tickets,end) {
 
 export function confirmedHoldings(opening,tickets,day) {
   const {cash,holdings}=replay(opening,tickets,day);
-  return {cash:asNumber(cash),positions:Array.from(holdings.values(),h=>({
+  // Sum the remaining basis before rounding any per-share averages.
+  let basis=0n;
+  for(const h of holdings.values())basis+=h.cost;
+  return {cash:asNumber(cash),heldCost:asNumber(basis),positions:Array.from(holdings.values(),h=>({
     ticker:h.ticker,name:text(h.name),shares:h.shares,average:asNumber(h.cost)/h.shares
   }))};
 }

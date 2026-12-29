@@ -150,7 +150,7 @@ test('positive lots lock buy, preserve net cash and cannot be posted as a sale',
 });
 test('anonymous health check reveals no private configuration and unsigned webhook is rejected',async()=>{
   const send=(path,opt)=>worker.fetch(new Request('https://worker.invalid/'+path,opt),{});
-  assert.deepEqual(await (await send('health')).json(),{service:'ai-group-ledger',status:'ok',version:9});
+  assert.deepEqual(await (await send('health')).json(),{service:'ai-group-ledger',status:'ok',version:10});
   assert.equal((await send('webhook',{method:'POST',body:'{"events":[]}'})).status,401);
   assert.equal((await send('webhook',{method:'POST',headers:{'x-line-signature':'bogus'}})).status,503);
   assert.equal((await send('tickets')).status,404);
@@ -378,8 +378,10 @@ test('approved closing snapshot blocks covered fills and the next day continues 
   }
   assert.equal(count(),2);
   sql.exec('PRAGMA query_only=ON');
-  const {text}=await send(message('持股','test','viewer'),next);
-  assert.match(text,/2026-06-03/);
-  assert.match(text,/6,400 元/);
-  assert.match(text,/150 股.*25\.00 元/);
+  const viewer=message('持股','test','viewer');
+  const reply=await send(viewer,next);
+  assert.deepEqual(reply,await send({...viewer,type:'postback',postback:{data:'query/holdings'}},next));
+  assert.equal(reply.type,'flex');
+  assert.match(reply.altText,/2026-06-03/);
+  assert.match(JSON.stringify(reply.contents),/6,400.*"150".*"25\.00"/);
 });

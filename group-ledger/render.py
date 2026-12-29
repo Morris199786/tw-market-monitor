@@ -84,7 +84,9 @@ def render(data):
     positions = [padded(row, 8) for row in data.get('positions') or []]
     if len(positions) > 30:
         raise ValueError('too many holdings')
-    history = [padded(row, 7) for row in (data.get('history') or [])[-11:]]
+    # Even when rendering an older table, preserve its first (benchmark) row.
+    rows = data.get('history') or []
+    history = [padded(row, 7) for row in rows[:1] + rows[1:][-8:]]
     latest = history[-1] if history else [None] * 7
     totals = [padded(row, 6) for row in padded(data.get('totals'), 3)]
     benchmark = clean(data.get('benchmark'))
