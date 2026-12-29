@@ -118,8 +118,7 @@ function edit(d,f){
  ${numeric(f.type==='dividend'?'實收股息（元）':'金額（元）','amount','')}`}
  <button class="primary" ${!g?'hidden disabled':(adjust||sell)&&!p?'disabled':''}>預覽並核對</button></form>`;
 }
-function entryFromForm(form,d,f){
- const v=Object.fromEntries(new FormData(form));
+export function entryFromForm(v,d,f){
  const entry={group:Number(v.group),type:f.type,date:v.date};
  const p=d.book.groups[entry.group].positions[f.index];
  if(f.type==='rename')entry.name=v.name;
@@ -136,7 +135,7 @@ function entryFromForm(form,d,f){
    const i=d.book.groups[entry.group].positions.findIndex(row=>row.ticker&&row.ticker===entry.ticker);
    if(i>=0)entry.index=i;
   }
-  if(v.category&&(adjust||entry.index===undefined)){entry.category=v.category.trim();entry.name=v.name.trim()||entry.ticker}
+  if(v.category&&(f.type==='adjust'||entry.index===undefined)){entry.category=v.category.trim();entry.name=v.name.trim()||entry.ticker}
   if(v.mark)entry.mark=Number(v.mark);
   if(f.type!=='adjust'){entry.fee=Number(v.fee);entry.tax=Number(v.tax||0)}
  }
@@ -357,7 +356,7 @@ export async function openBook(api,exit){
   ev.preventDefault();const form=ev.target;
   run(async()=>{
    const values=Object.fromEntries(new FormData(form));
-   const entry=form.id==='entry'?entryFromForm(form,d,f):{
+   const entry=form.id==='entry'?entryFromForm(values,d,f):{
     type:'reserves',date:values.date,reserves:{asOf:values.date,rate:Number(values.rate),items:d.book.reserves.items.map((r,i)=>({
      name:r.name,...Object.fromEntries(assets.map(([k])=>[k,Number(values[k+i])]))
     }))}};
