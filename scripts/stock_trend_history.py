@@ -1,8 +1,10 @@
 """Date-verified history for the 5/10/20-day trend only; shared data stays read-only."""
 from __future__ import annotations
 
+import html
 import math
 import os
+import re
 from pathlib import Path
 from datetime import datetime, timedelta
 
@@ -119,7 +121,7 @@ def shared_taiex(dates):
     return {d: values[d] for d in dates}
 
 
-def dated_quote_table(data, day, market):
+def dated_quote_table(data, day, market, *, personal_etfs=None):
     if parse_date(data.get('date') or data.get('reportDate')) != day:
         raise RuntimeError(f'{market} response date mismatch for {day}')
     tables = data.get('tables') or [data]
@@ -148,19 +150,21 @@ def dated_quote_table(data, day, market):
         result = {}
         for row in table.get('data', []):
             ticker = str(row[code]).strip()
-            # One dedicated Taiwan equity ETF. It must never enter the ordinary
-            # ticker universe used by trends, sector breadth or stock selection.
+            # Keep optional personal-ledger quotes out of the ranking universe
+            # and of the existing, separately validated 00992A rebound sleeve.
+            dest = result
             if not ordinary_ticker(ticker) and not (market == 'twse' and ticker == '00992A'):
-                continue
+                if personal_etfs is None or ticker == '00992A' or not re.fullmatch(r'00[0-9]{3}[0-9A-Z]?', ticker):
+                    continue
+                dest = personal_etfs
             price = n(row[close])
             delta = n(row[change]) if change is not None else 0
             if sign is not None:
-                import re, html
                 direction = re.sub(r'<[^>]+>', '', html.unescape(str(row[sign])))
                 if '-' in direction or '－' in direction:
                     delta = -abs(delta)
             previous = price - delta
-            result[ticker] = {'ticker': ticker, 'name': clean_name(row[name]),
+            dest[ticker] = {'ticker': ticker, 'name': clean_name(row[name]),
                 'market': market, 'price': price, 'change': delta,
                 'change_pct': delta / previous * 100 if previous > 0 else 0,
                 'volume': iv(row[volume]), 'turnover': iv(row[turnover]),
@@ -169,7 +173,7 @@ def dated_quote_table(data, day, market):
     raise RuntimeError(f'{market} closing quote table missing for {day}')
 
 
-def fetch_official_market(day, market):
+def fetch_official_market(day, market, *, personal_etfs=None):
     if market == 'twse':
         url = f'{TWSE_WEB}/rwd/zh/afterTrading/MI_INDEX'
         params = {'date': day.replace('-', ''), 'type': 'ALLBUT0999', 'response': 'json'}
@@ -177,7 +181,7 @@ def fetch_official_market(day, market):
         url = 'https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes'
         params = {'date': day.replace('-', '/'), 'id': '', 'response': 'json'}
     data = get_json(url, params=params, timeout=45, tries=3)
-    quotes = dated_quote_table(data, day, market)
+    quotes = dated_quote_table(data, day, market, personal_etfs=personal_etfs)
     minimum = 500 if market == 'twse' else 300
     valid = sum(isinstance(q.get('price'), (int, float)) and
                 math.isfinite(q['price']) and q['price'] > 0 for q in quotes.values())
@@ -215,7 +219,7 @@ def ensure_rebound_quote(day, snapshot=None):
         save_json(path, snapshot)
 
 
-def ensure_close_history(count=21, dates=None, force_refresh=False):
+def ensure_close_history(count=21, dates=None, force_refresh=False, *, include_personal_etfs=False):
     dates = dates or completed_sessions(count)
     rows, failures = [], []
     recent = set(sorted(dates)[-3:])
@@ -225,20 +229,25 @@ def ensure_close_history(count=21, dates=None, force_refresh=False):
         # Persist only independently date-verified exchange snapshots. A shared
         # market snapshot can satisfy trend coverage but is not close evidence.
         valid_cached = complete_snapshot(snapshot, day) and snapshot.get('source') == 'date-verified official TWSE + TPEx close' and snapshot.get('quote_schema') == 2
+        if include_personal_etfs and not isinstance(snapshot.get('personal_etfs'), dict):
+            valid_cached = False
         # Recheck recent sessions once per Taipei calendar day for exchange revisions.
         refreshed_today = str(snapshot.get('verified_on', '')) == now_tpe().date().isoformat()
         if force_refresh or not valid_cached or (day in recent and not refreshed_today):
             quotes = {}
             fetch_errors = []
+            options = {'personal_etfs': {}} if include_personal_etfs else {}
             for market in ('twse', 'tpex'):
                 try:
-                    quotes.update(fetch_official_market(day, market))
+                    quotes.update(fetch_official_market(day, market, **options))
                 except Exception as exc:
                     fetch_errors.append(f'{day} {market}: {exc}')
             etf = quotes.pop('00992A', None)
             candidate = {'date': day, 'updated_at': now_tpe().isoformat(timespec='minutes'),
                          'verified_on': now_tpe().date().isoformat(),
                          'source': 'date-verified official TWSE + TPEx close', 'quote_schema': 2, 'stocks': quotes}
+            if include_personal_etfs:
+                candidate['personal_etfs'] = options['personal_etfs']
             if etf:
                 candidate['rebound_etfs'] = {'00992A': etf}
             if not fetch_errors and complete_snapshot(candidate, day):

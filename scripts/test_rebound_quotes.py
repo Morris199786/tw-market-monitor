@@ -1,4 +1,4 @@
-"""Offline checks for the dedicated 00992A close feed."""
+"""Offline checks for the dedicated rebound sleeve and the personal ETF ledger."""
 import unittest
 from copy import deepcopy
 from tempfile import TemporaryDirectory
@@ -27,6 +27,38 @@ class ReboundQuoteTests(unittest.TestCase):
                          [12.15, 12.43, 12.12, 12.35, .68, 76179055])
         with self.assertRaises(RuntimeError):
             history.dated_quote_table(source(), '2026-12-16', 'twse')
+
+    def test_personal_etfs_are_date_verified_but_never_ranked(self):
+        data = source()
+        rows = data['tables'][0]['data']
+        for code in ('00980A', '00947', '006208', '12345A', '99999', '00BAD'):
+            rows.append([code, '測試', *rows[0][2:]])
+        quotes = {}
+        with self.assertRaises(RuntimeError):
+            history.dated_quote_table(data, '2026-12-16', 'twse', personal_etfs=quotes)
+        self.assertFalse(quotes)
+        regular = history.dated_quote_table(data, DAY, 'twse', personal_etfs=quotes)
+        self.assertEqual(regular, history.dated_quote_table(data, DAY, 'twse'))
+        self.assertEqual(set(regular), {'2330', '00992A'})
+        self.assertEqual(set(quotes), {'00980A', '00981A', '00947', '006208'})
+        self.assertEqual(quotes['00980A']['price'], 12.35)
+
+    def test_personal_feed_upgrades_stock_only_cache_without_changing_stock_coverage(self):
+        def fetch(day, market, **options):
+            return history.dated_quote_table(source(), day, market, **options) if market == 'twse' else {}
+
+        with TemporaryDirectory() as tmp, patch.object(history, 'ROOT', Path(tmp)), \
+             patch.object(history, 'complete_snapshot', return_value=True), \
+             patch.object(history, 'fetch_official_market', side_effect=fetch) as network:
+            old = history.ensure_close_history(dates=[DAY], force_refresh=True)[0]
+            self.assertNotIn('personal_etfs', old)
+            new = history.ensure_close_history(dates=[DAY], include_personal_etfs=True)[0]
+            self.assertEqual(new['stocks'], old['stocks'])
+            self.assertEqual(new['rebound_etfs'], old['rebound_etfs'])
+            self.assertEqual(set(new['personal_etfs']), {'00981A'})
+            network.reset_mock()
+            self.assertEqual(history.ensure_close_history(dates=[DAY], include_personal_etfs=True)[0], new)
+            network.assert_not_called()
 
     def test_new_and_cached_snapshots_preserve_original_universe(self):
         quotes = history.dated_quote_table(source(), DAY, 'twse')
