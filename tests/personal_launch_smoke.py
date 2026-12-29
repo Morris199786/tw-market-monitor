@@ -26,10 +26,9 @@ async def check(browser):
     api["/api/accounts"] = accounts
     sdk, prices, plan = asyncio.Event(), asyncio.Event(), asyncio.Event()
     config_requested, both_requested = asyncio.Event(), asyncio.Event()
-    first = True
+    config_down = True
 
     async def respond(route):
-        nonlocal first
         req = route.request
         if req.url == ORIGIN + "/":
             return await route.fulfill(content_type="text/html; charset=utf-8", body=HTML)
@@ -42,8 +41,7 @@ async def check(browser):
             return await route.abort()
         if url.path == "/api/config":
             config_requested.set()
-            if first:
-                first = False
+            if config_down:
                 return await route.fulfill(status=503, json={})
         elif req.headers.get("authorization") != "Bearer fixture":
             errors.append("Missing LINE authentication")
@@ -69,6 +67,7 @@ async def check(browser):
     sdk.set()
     await expect(find("#launchretry")).to_be_visible()
     assert not calls
+    config_down = False
     await find("#launchretry").click()
     await asyncio.wait_for(both_requested.wait(), 5)
     await expect(find("#accounts")).to_be_enabled()

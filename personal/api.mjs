@@ -24,13 +24,31 @@ const json=(x,status=200)=>new Response(JSON.stringify(x),{status,headers:{'cont
 const fail=(msg,status=400)=>Object.assign(new Error(msg),{status});
 const validId=x=>typeof x==='string'&&/^[a-zA-Z0-9_-]{1,100}$/.test(x);
 async function auth(req,env){
- if(!env.LINE_LOGIN_CHANNEL_ID)throw fail('LINE login not configured',503);
+ const channel=env.LINE_LOGIN_CHANNEL_ID;
+ if(typeof channel!=='string'||!channel||channel.trim()!==channel)throw fail('LINE login not configured',503);
  const token=req.headers.get('authorization')?.match(/^Bearer (.+)$/i)?.[1];
  if(!token||token.length>8192||/^m7w_/i.test(token)||/^[a-f0-9]{32}$/i.test(token))throw fail('authentication required',401);
- const r=await fetch('https://api.line.me/oauth2/v2.1/verify',{method:'POST',body:new URLSearchParams({id_token:token,client_id:env.LINE_LOGIN_CHANNEL_ID})});
- if(!r.ok)throw fail('invalid LINE session',401);
- const p=await r.json();
- if(p.iss!=='https://access.line.me'||String(p.aud)!==String(env.LINE_LOGIN_CHANNEL_ID)||!p.sub||p.exp<=Date.now()/1000)throw fail('invalid LINE identity',401);
+ const unavailable=fail('LINE verification unavailable',503);
+ let r,p;
+ try{
+  r=await fetch('https://api.line.me/oauth2/v2.1/verify',{
+   method:'POST',body:new URLSearchParams({id_token:token,client_id:channel}),
+   redirect:'manual',signal:AbortSignal.timeout(8000)
+  });
+  if(![200,400,401].includes(r.status)){await r.body?.cancel();throw unavailable}
+  p=await r.json();
+ }catch{throw unavailable}
+ if(r.status!==200){
+  // LINE returns 400 for rejected ID tokens as well as request/configuration errors.
+  // Only explicit verification failures should prompt the user to sign in again.
+  const rejection=/^(?:Invalid IdToken(?: Issuer| Audience| Nonce| Subject Identifier)?|IdToken expired)\.?$/i;
+  if(p?.error==='invalid_token'||(typeof p?.error_description==='string'&&rejection.test(p.error_description)))
+   throw fail('invalid LINE session',401);
+  throw unavailable;
+ }
+ if(![p?.iss,p?.aud,p?.sub].every(v=>typeof v==='string'&&v.length&&v.trim()===v)||
+    !Number.isFinite(p?.exp)||p.error!==undefined)throw unavailable;
+ if(p.iss!=='https://access.line.me'||p.aud!==channel||p.exp<=Date.now()/1000)throw fail('invalid LINE identity',401);
  return p.sub;
 }
 async function body(req){const t=await req.text();if(t.length>32000)throw fail('request too large',413);try{return JSON.parse(t)}catch{throw fail('invalid JSON')}}

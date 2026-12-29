@@ -1,8 +1,36 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0a111d"><title>個人策略｜LINE</title>
 <script defer src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <script>
+// Keep startup retries separate from the general API: only these two GETs may be replayed.
+async function launchRead(idToken){
+ const auth=!!idToken;
+ for(let attempt=0;attempt<2;attempt++){
+  if(attempt){
+   const label=document.getElementById('launchstage');
+   if(label)label.textContent=auth?'正在重新讀取帳戶…':'正在重新連線…';
+   await new Promise(resolve=>setTimeout(resolve,500));
+  }
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),auth?11000:6000);
+  try{
+   const r=await fetch(auth?'/api/accounts':'/api/config',{
+    signal:controller.signal,cache:'no-store',redirect:'error',
+    headers:auth?{authorization:'Bearer '+idToken}:{}
+   });
+   if(r.ok){
+    const value=await r.json();
+    if(auth?Array.isArray(value):typeof value?.ready==='boolean')return {value};
+   }else if(attempt||(![408,429].includes(r.status)&&r.status<500)){
+    return {status:r.status};
+   }
+  }catch{
+   if(attempt)return {status:0};
+  }finally{clearTimeout(timeout)}
+ }
+ return {status:0};
+}
 // Only the public config can start before LINE completes authentication.
-const launchConfig=fetch('/api/config').then(r=>r.ok?r.json():null).catch(()=>null);
+const launchConfig=launchRead();
 </script>
 <style>
 /* Shared surfaces and controls */
@@ -95,7 +123,8 @@ select {text-overflow:ellipsis;-webkit-appearance:none;appearance:none;padding-r
 /* Paint a non-interactive overview while the SDK and account are loading. */
 #launchstage {display:flex;align-items:center;gap:10px;height:46px;margin:0 0 16px;color:var(--blue);font-size:14px}
 #launchstage::before {content:"";width:15px;height:15px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--action)}
-#launchretry {margin-bottom:16px}
+#launchretry,#launchline {margin-bottom:12px}
+#launchline {display:block;text-align:center;padding:12px 0;min-height:46px;border:1px solid var(--line);border-radius:11px;color:var(--text);text-decoration:none}
 #launchgrid {padding:var(--pad);gap:16px 12px}
 #launchgrid i {display:block;width:54%;height:11px;border-radius:5px;background:#81b6f31c}
 #launchgrid i::after {content:"";display:block;width:140%;height:17px;transform:translateY(20px);background:#81b6f32b;border-radius:5px}
@@ -420,13 +449,14 @@ body:has(#removeaccount[open]) {overflow:hidden}
 <div id="launch">
 <p id="launchstage" role="status">正在連線至 LINE…</p>
 <button id="launchretry" hidden type="button">重新載入</button>
+<a id="launchline" hidden rel="noreferrer" referrerpolicy="no-referrer">用 LINE 開啟</a>
 <div id="launchgrid" class="grid summary-grid" aria-hidden="true">
  <div class="wide"><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div>
 </div>
 </div>
 <script>
-document.getElementById('launchretry').onclick=()=>location.reload();
-const slowLaunch=setTimeout(()=>{document.getElementById('launchretry').hidden=false},10000);
+document.getElementById('launchretry').onclick=()=>location.replace('/');
+let slowLaunch=setTimeout(()=>{document.getElementById('launchretry').hidden=false},10000);
 </script>
 <div id="app" class="hidden">
 <section id="accountpanel">
@@ -781,6 +811,8 @@ function el(tag,text){const x=document.createElement(tag);if(text!==undefined)x.
 function table(target,headers,rows){target.replaceChildren();const wrap=el('div');wrap.className='scroll';const t=el('table'),head=el('tr');headers.forEach(x=>head.append(el('th',x)));t.append(head);rows.forEach(r=>{const tr=el('tr');r.forEach(x=>tr.append(el('td',String(x??'—'))));t.append(tr)});wrap.append(t);target.append(wrap)}
 async function api(path,method='GET',data,signal){const r=await fetch('/api/'+path,{method,signal,headers:{authorization:'Bearer '+token,'content-type':'application/json'},...(data?{body:JSON.stringify(data)}:{})});const j=await r.json();if(!r.ok)throw Error(j.error||'讀取失敗');return j}
 function friendlyError(e){const m=String(e?.message||'');
+ if(['invalid LINE session','invalid LINE identity','authentication required'].includes(m))return 'LINE 登入已失效，請重新開啟個人策略。';
+ if(m==='LINE verification unavailable')return 'LINE 驗證服務暫時無法使用，請稍後再試。';
  const messages={'account not found':'找不到此帳戶，請重新整理。','cash or principal invalid':'可用現金不足或融資本金有誤，請核對股數、價格與手續費。','oversell':'賣出股數超過當時持股，請核對日期與數量。','invalid costs':'請核對手續費與證交稅。','account changed; refresh':'帳戶已變更，請更新後重試。','invalid fill':'請核對股票代號、成交數量與成交價。'};
  if(Object.hasOwn(messages,m))return messages[m];
  return /[\u3400-\u9fff]/.test(m)?m:'暫時無法完成操作，請稍後重試或點選更新。'}
@@ -2285,8 +2317,7 @@ function entryFrom(search){
  if(!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==session)return false;
  return {view,session,ref};
 }
-async function openEntry(entry){
- const list=await api('accounts');
+async function openEntry(entry,list){
  // This tag is just a selector, never a credential. Resolve solely against
  // the authenticated account list, not a client-supplied account endpoint.
  if(entry?.ref){
@@ -2298,48 +2329,139 @@ async function openEntry(entry){
   }));
   const valid=matches.filter(Boolean);
   if(valid.length!==1||entry.view==='fill'&&valid[0].tracking!=='manual')entry=false;
-  else entry.id=valid[0].id;
+  else entry={...entry,id:valid[0].id};
  }
  if(entry===false)status('無法確認連結或推播帳戶，請核對 LINE 登入身分與帳戶。');
  await updateAccounts(list,entry);
 }
 
 show('overview');
+// Record only an attempt time. Do not persist credentials or the account or callback URL.
+const loginAttemptKey='m7.login.attempt';
+const launchParams=new URLSearchParams(location.search);
+const oauthReturn=['code','error','liffOAuth2Error','liffClientId'].some(key=>launchParams.has(key));
+let launchEntry=entryFrom(location.search);
+function launchTarget(){
+ const target=new URL('/',location.origin);
+ if(launchEntry)target.search=new URLSearchParams(launchEntry);
+ return target;
+}
+function retryLaunch(){
+ // An OAuth authorization code can only be used once.
+ try{sessionStorage.removeItem(loginAttemptKey)}catch{}
+ location.replace(launchTarget().href);
+}
+$('launchretry').onclick=retryLaunch;
+
+function launchFailure(message,login=false){
+ clearTimeout(slowLaunch);
+ $('launchgrid').hidden=true;
+ $('launchstage').hidden=true;
+ status(message);
+ const retry=$('launchretry');
+ retry.textContent=login?'重新以 LINE 登入':'重新載入';
+ retry.disabled=false;
+ retry.onclick=login?()=>startLogin(true):retryLaunch;
+ retry.hidden=false;
+ $('launchline').hidden=!$('launchline').hasAttribute('href');
+}
+async function startLogin(manual=false){
+ // LIFF in LINE manages its own session; login/logout are external-browser APIs.
+ if(liff.isInClient?.()){
+  launchFailure('LINE 驗證尚未完成，請關閉此頁，再從「功能選單」開啟。');
+  return;
+ }
+ let recent=false;
+ try{
+  const stamp=Number(sessionStorage.getItem(loginAttemptKey));
+  recent=stamp>0&&Math.abs(Date.now()-stamp)<120000;
+  if(manual||(!recent&&!oauthReturn))sessionStorage.setItem(loginAttemptKey,String(Date.now()));
+ }catch{
+  // Without tab storage, the callback check still prevents repeated redirects.
+ }
+ if(!manual&&(oauthReturn||recent)){
+  launchFailure('LINE 登入尚未完成，請再登入一次，或直接用 LINE 開啟。',true);
+  return;
+ }
+ status('');
+ $('launchretry').hidden=true;
+ $('launchstage').hidden=false;
+ $('launchstage').textContent='正在前往 LINE 登入…';
+ clearTimeout(slowLaunch);
+ slowLaunch=setTimeout(()=>launchFailure('尚未完成 LINE 登入，請重新登入或用 LINE 開啟。',true),12000);
+ try{
+  if(liff.isLoggedIn())await liff.logout();
+  await liff.login({redirectUri:launchTarget().href});
+ }catch{
+  launchFailure('無法前往 LINE 登入，請再試一次或用 LINE 開啟。',true);
+ }
+}
+async function initLine(liffId){
+ if(typeof liff==='undefined'){
+  // The deferred script has finished loading or already failed before this module runs.
+  $('launchstage').textContent='正在重新連線至 LINE…';
+  await new Promise((resolve,reject)=>{
+   const sdk=document.createElement('script');
+   sdk.src='https://static.line-scdn.net/liff/edge/2/sdk.js';
+   sdk.onload=resolve;
+   sdk.onerror=reject;
+   document.head.append(sdk);
+  });
+ }
+ for(let i=0;i<2;i++){
+  try{
+   await liff.init({liffId});
+   return;
+  }catch(e){
+   // Never replay a callback, or start a second init while the first is pending.
+   if(i||oauthReturn||!(e instanceof TypeError||/^(408|429|5\d\d)$/.test(e?.code)))throw e;
+   $('launchstage').textContent='正在重新連線至 LINE…';
+   await new Promise(resolve=>setTimeout(resolve,500));
+  }
+ }
+}
+
 setInterval(refreshPendingValue,90000);
 document.addEventListener('visibilitychange',refreshPendingValue);
 guarded(async()=>{
+ const {value:c}=await launchConfig;
+ if(!c)return launchFailure('無法讀取網站設定，請確認網路連線後重新載入。');
+ if(!c.ready||!c.liffId)return launchFailure('網站尚未完成 LINE 驗證設定，請稍後重試。');
+ const before=launchEntry;
+ const fallback=$('launchline');
+ function offerLine(){
+  fallback.href='https://liff.line.me/'+encodeURIComponent(c.liffId)+launchTarget().search;
+ }
  try{
-  const c=await launchConfig;
-  if(!c)throw Error('暫時無法連線，請重新載入。');
-  if(!c.ready)throw Error('服務尚未完成私人資料庫與 LINE 驗證設定。此頁不接收個人資料。');
-  if(typeof liff==='undefined')throw Error('無法連線至 LINE，請重新載入。');
-  const before=entryFrom(location.search);
-  await liff.init({liffId:c.liffId});
+  await initLine(c.liffId);
   const after=entryFrom(location.search);
-  const entry=before!==null&&after!==null&&JSON.stringify(before)!==JSON.stringify(after)?false:after??before;
-  if(!liff.isLoggedIn()){
-   $('launchstage').textContent='正在前往 LINE 登入…';
-   // Preserve only the checked parameters across an external LINE Login.
-   const redirect=new URL('/',location.origin);
-   if(entry)redirect.search=new URLSearchParams(entry);
-   liff.login({redirectUri:redirect.href});
-   return;
-  }
+  launchEntry=before!==null&&after!==null&&JSON.stringify(before)!==JSON.stringify(after)?false:after??before;
+  if(!liff.isInClient?.())offerLine();
+  if(!liff.isLoggedIn())return startLogin();
   token=liff.getIDToken();
-  if(!token)throw Error('LINE 身分驗證未完成');
-  pushReady=c.pushEnabled;
-  $('launchstage').textContent='正在讀取帳戶…';
-  if(entry===null)await load();
-  else await openEntry(entry);
+  if(!token)return startLogin();
+ }catch{
+  offerLine();
+  return launchFailure(oauthReturn?'LINE 登入未完成，請重新載入或用 LINE 開啟。':'無法連線至 LINE，請檢查網路或用 LINE 開啟。');
+ }
+ pushReady=c.pushEnabled;
+ $('launchstage').textContent='正在讀取帳戶…';
+ const result=await launchRead(token);
+ if(result.status===401){
+  token=null;
+  return startLogin();
+ }
+ if(!result.value)return launchFailure(result.status===503?
+  'LINE 驗證服務暫時無法使用，請稍後重新載入。':
+  '無法讀取帳戶，請確認網路連線後重新載入。');
+ try{sessionStorage.removeItem(loginAttemptKey)}catch{}
+ try{
+  await openEntry(launchEntry,result.value);
   clearTimeout(slowLaunch);
   $('launch').hidden=true;
   $('app').classList.remove('hidden');
- }catch(e){
-  clearTimeout(slowLaunch);
-  $('launchgrid').hidden=true;
-  $('launchstage').hidden=true;
-  $('launchretry').hidden=false;
-  throw e;
+ }catch{
+  launchFailure('帳戶資料顯示失敗，請重新載入。');
  }
 });
 </script></body></html>
