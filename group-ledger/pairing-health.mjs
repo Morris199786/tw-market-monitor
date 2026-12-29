@@ -20,7 +20,7 @@ export async function checkLine(env,full=false){
   if(!token)return 'TOKEN_MISSING';
   if(!/^[A-Za-z0-9._~+\/-]+=*$/.test(token))return 'BAD_TOKEN_FORMAT';
   const get=path=>fetch('https://api.line.me/v2/bot/'+path,{
-    headers:{Authorization:'Bearer '+token},method:'GET',redirect:'error',signal:AbortSignal.timeout(6000)
+    headers:{Authorization:'Bearer '+token},method:'GET',redirect:'manual',signal:AbortSignal.timeout(6000)
   });
   const status=(stage,r)=>{
     const result=stage+'_'+r.status;
@@ -36,7 +36,7 @@ export async function checkLine(env,full=false){
     }catch{return 'INFO_NETWORK'}
     try{
       const r=await fetch('https://api.line.me/v2/bot/message/validate/reply',{
-        method:'POST',redirect:'error',signal:AbortSignal.timeout(6000),
+        method:'POST',redirect:'manual',signal:AbortSignal.timeout(6000),
         headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
         body:JSON.stringify({messages:[{type:'text',text:'配對代碼 XXXXXXXX（10 分鐘有效）。待管理員核准，尚未開始記帳。'}]})
       });

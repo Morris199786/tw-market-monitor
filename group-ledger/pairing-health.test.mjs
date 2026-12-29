@@ -67,6 +67,7 @@ test('authenticated probe checks the token and reply format without addressing a
   let stage='';
   const requests=[];
   t.mock.method(globalThis,'fetch',async(url,init)=>{
+    assert.equal(init.redirect,'manual');
     const req=new Request(url,init);requests.push(req);
     if(url.endsWith('/info'))return stage==='info'?new Response('',{status:401}):Response.json({userId:'mock'});
     if(url.endsWith('/message/validate/reply'))return stage==='reply'?new Response('',{status:400}):Response.json({});

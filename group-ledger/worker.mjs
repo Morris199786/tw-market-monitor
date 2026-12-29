@@ -127,7 +127,7 @@ export default {
     const path=new URL(request.url).pathname;
     if(path==='/internal/dispatch')return dispatch(request,env);
     if(path.startsWith('/reports/'))return serveImage(env,request);
-    if(path==='/health'&&request.method==='GET')return Response.json({service:'ai-group-ledger',status:'ok',version:5},{headers:{'Cache-Control':'no-store'}});
+    if(path==='/health'&&request.method==='GET')return Response.json({service:'ai-group-ledger',status:'ok',version:6},{headers:{'Cache-Control':'no-store'}});
     if(path==='/webhook'&&request.method==='GET')return new Response('AI 印鈔機 · LINE Webhook 已部署。請在 LINE Developers 的 Messaging API 頁面按 Verify 驗證簽章。',{headers:{'content-type':'text/plain; charset=utf-8','Cache-Control':'no-store'}});
     if(path!=='/webhook'||request.method!=='POST')return new Response(null,{status:404});
     if(!request.headers.has('x-line-signature'))return new Response(null,{status:401});
@@ -151,11 +151,16 @@ export default {
     for(const e of events){
       const message=await handleEvent(env.DB,e,Date.now(),enabled(env.ENABLE_PAIRING),env);
       if(!message)continue;
-      const r=await fetch('https://api.line.me/v2/bot/message/reply',{
-        method:'POST',redirect:'error',signal:AbortSignal.timeout(8000),headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
-        body:JSON.stringify({replyToken:e.replyToken,messages:[message]})
-      });
-      if(!r.ok)return new Response(null,{status:502});
+      // Workers at this compatibility date only implement manual/follow.
+      // Never follow a redirect carrying the channel credential.
+      try{
+        const r=await fetch('https://api.line.me/v2/bot/message/reply',{
+          method:'POST',redirect:'manual',signal:AbortSignal.timeout(8000),
+          headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+          body:JSON.stringify({replyToken:e.replyToken,messages:[message]})
+        });
+        if(!r.ok)return new Response(null,{status:502});
+      }catch{return new Response(null,{status:502});}
     }
     return new Response('OK');
   }
