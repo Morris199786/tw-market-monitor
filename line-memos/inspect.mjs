@@ -39,3 +39,19 @@ console.log('MEMO_CAPS',JSON.stringify({
   user:/\.userId/.test(code),group:/\.groupId/.test(code),
   envKeys:[...new Set(Array.from(code.matchAll(/\benv\.([A-Z][A-Z0-9_]+)/g),m=>m[1]))]
 }));
+// Compatibility: count groups, never print IDs, message payloads or credentials.
+const groups=s=>new Set((s??'').match(/C[0-9a-f]{32}/ig)||[]);
+const values=Object.fromEntries(info.bindings.filter(b=>b.type==='plain_text').map(b=>[b.name,b.text]));
+const reports=groups(values.REPORT_GROUP_IDS), daily=groups(values.DAILY_REPORT_GROUP_ID);
+console.log('MEMO_GROUPS',JSON.stringify({reports:reports.size,daily:daily.size,
+  shared:[...reports].filter(x=>daily.has(x)).length,inline:groups(code).size}));
+const store=await get('/storage/kv/namespaces?per_page=1');
+console.log('MEMO_KV',store.status);
+console.log('MEMO_PDF_EVENTS',JSON.stringify({
+  fields:[...new Set(Array.from(code.matchAll(/\b(?:event|evt|message|source)\.(\w+)/g),m=>m[1]))],
+  handleFiles:/\b(fileName|fileSize)\b/.test(code),
+  groupUses:(code.match(/\.groupId\b/g)||[]).length,groupIds:(code.match(/\bREPORT_GROUP_IDS\b/g)||[]).length,
+  reply:/\/message\/reply/.test(code),logsBody:/console\.\w+\([^)]*\b(body|event|rawBody|text|payload)\b/.test(code),
+  split:/REPORT_GROUP_IDS[^;]{0,150}\.split/.test(code),
+  options:{hasObservability:!!info.observability?.enabled,tail:info.tail_consumers?.length,placement:info.placement?.mode}
+}));
