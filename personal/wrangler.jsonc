@@ -1,6 +1,9 @@
 {
   "name": "m7-personal",
   "main": "worker.mjs",
+  "services": [
+    {"binding":"BOOK_LINE","service":"ai-group-ledger","entrypoint":"BookLine"}
+  ],
   "compatibility_date": "2026-12-05",
   "assets": {
     "directory": "./public",
@@ -25,6 +28,7 @@
     ]
   },
   "vars": {
+    "ENABLE_BOOK_EXCEL": "true",
     "ENABLE_PUSH": "true",
     "PUSH_SLOT_VERSION": "2",
     "FILL_UI_VERSION": "6",

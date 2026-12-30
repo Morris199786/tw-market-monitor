@@ -270,15 +270,29 @@ export function excelError(error,standard){
  const message=error?.message;
  const detail=typeof message==='string'&&message.length<=150&&/[\u3400-\u9fff]/.test(message)?message:
   standard?'無法匯出標準版 Excel，請重新整理後再試。':'暫時無法匯出原格式，請稍後重試或下載標準版。';
- return `<span class="warnline" role="alert">${h(detail)}</span>${standard?'':act('standardFallback','下載標準版 Excel','ghost')}`;
+ return `<span class="warnline wide" role="alert">${h(detail)}</span>
+ ${act(standard?'retryStandard':'retryOriginal','重新下載','soft')}${standard?'':act('standardFallback','下載標準版 Excel','ghost')}`;
 }
 
-export async function openBook(api,exit){
+export async function excelLinkURL(api,linkToken){
+ if(typeof linkToken!=='string'||!/^[\x21-\x7e]{1,512}$/.test(linkToken))throw Error('連結無效');
+ const result=await api('books/excel-link','POST',{});
+ if(typeof result?.nonce!=='string'||!/^[0-9a-f]{64}$/.test(result.nonce))throw Error('驗證失敗');
+ const target=new URL('https://access.line.me/dialog/bot/accountLink');
+ target.search=new URLSearchParams({linkToken,nonce:result.nonce});
+ return target.href;
+}
+
+export async function openBook(api,exit,action){
  if(document.querySelector('#personal-book'))return;
  const request=(path='',data)=>api('books'+path,data?'POST':'GET',data);
- let d=await request(),page='home',group=-1,query='',tab='report',sheets,events=[],more=false,busy=false;
+ const requestedDay=action?.day,format=action?.excel;
+ let linkToken=action?.excelLink;
+ action=null;
+ let d=await request(requestedDay?'?day='+encodeURIComponent(requestedDay):''),page='home',group=-1,query='',tab='report',sheets,events=[],more=false,busy=false;
  let f={},pending=null,downloadURL,metric='daily';
  if(!d.active)throw Error('此 LINE 帳號沒有可開啟的投資帳本，請確認登入身分。');
+ if(format&&d.day!==(requestedDay||d.latest))throw Error('查無指定日期的帳本。');
  // The preceding Excel sheet is available for comparison only. Its own asOf
  // date must never become the lower bound when the reader changes reports.
  const opening=d.book.asOf;
@@ -418,20 +432,41 @@ export async function openBook(api,exit){
    }else bytes=await engine.exportOriginal(data,sheets);
    if(!current())return;
    const file=new File([bytes],'invest_'+snapshot.day+'.xlsx',{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
-   const link=document.createElement('a');
+   const link=document.createElement('a'),hint=document.createElement('strong');
    downloadURL=URL.createObjectURL(file);link.href=downloadURL;link.download=file.name;link.textContent=file.name;
-   target.replaceChildren(link);
-   if(navigator.canShare?.({files:[file]})){
+   hint.className='wide';hint.textContent=(standard?'標準版':'原格式')+' Excel 已備妥。若未自動下載，請點選檔名。';
+   link.className='wide big';
+   target.replaceChildren(hint,link);
+   let shareable=false;
+   try{shareable=!!navigator.share&&navigator.canShare?.({files:[file]})}catch{}
+   if(shareable){
     const share=document.createElement('button');
-    share.className='ghost';share.textContent='分享／儲存到檔案';
-    share.onclick=()=>navigator.share({files:[file],title:file.name}).catch(e=>{if(e.name!=='AbortError')note('請點選檔名下載。')});
+    share.className='soft wide';share.textContent='分享／儲存到檔案';
+    share.onclick=async()=>{try{await navigator.share({files:[file],title:file.name})}catch(e){if(e.name!=='AbortError'&&current())note('請點選檔名下載。')}};
     target.append(share);
    }
-   link.click();
+   // Some LINE webviews require a real gesture. Leave the file and share controls available.
+   try{link.click()}catch{}
   }catch(e){if(current())target.innerHTML=excelError(e,standard)}
  }
  async function click(b){
   const t=b.dataset,k=t.act||t.nav;
+  if(k==='cancelExcelLink'){
+   linkToken=null;render();return;
+  }
+  if(k==='acceptExcelLink'&&linkToken){
+   b.disabled=true;b.textContent='正在前往 LINE…';
+   try{
+    const target=await excelLinkURL(api,linkToken);
+    if(!b.isConnected)return;
+    window.location.assign(target);
+    linkToken=null;
+   }catch{
+    b.disabled=false;b.textContent='同意並前往 LINE';
+    note('暫時無法連結，請稍後再試。若連結已過期，請向「AI 印鈔機」重新申請。');
+   }
+   return;
+  }
   if(k==='tools'){const m=$('#commands');m.hidden=!m.hidden;b.setAttribute('aria-expanded',String(!m.hidden));return}
   if(k==='hide'){
    const mask=document.createElement('div');mask.id='cover';
@@ -449,8 +484,8 @@ export async function openBook(api,exit){
    if(d.day!==d.latest)await reload();
    return begin('buy',-1);
   }
-  if(k==='excel')return downloadExcel();
-  if(k==='standard'||k==='standardFallback')return downloadExcel(true);
+  if(k==='excel'||k==='retryOriginal')return downloadExcel();
+  if(k==='standard'||k==='standardFallback'||k==='retryStandard')return downloadExcel(true);
   if(k==='assets')return showTab('reserves');
   if(k==='transfer'){
    const to=page==='add'?f.group:-1;
@@ -547,6 +582,17 @@ export async function openBook(api,exit){
    $('#check').scrollIntoView({block:'start'});
   });
  });
- render();
+ if(linkToken){
+  $('#content').innerHTML=`<header class="top"><div class="brand"><span class="mark">${icon('library')}</span><h1>${h(d.label)}</h1></div></header>
+   <section class="hero" id="excel-link" aria-labelledby="excel-link-title">
+   <span class="tag">AI 印鈔機 · LINE 一對一私訊</span>
+   <h2 id="excel-link-title">要開啟每日 Excel 通知嗎？</h2>
+   <p>完成 LINE 帳號連結後，「AI 印鈔機」會在交易日收盤後私訊你這份帳本的 Excel 下載連結。開啟時仍需驗證 LINE 身分。</p>
+   <p class="muted">只同意你本人在「AI 印鈔機」私訊中申請的連結。若是他人轉傳，請取消。</p>
+   ${act('acceptExcelLink','同意並前往 LINE','primary')}${act('cancelExcelLink','取消','ghost wide')}
+   </section>`;
+ }else render();
  document.body.append(host);main.hidden=true;
+ // Only the authenticated launch passes this action. Re-renders and manual reopens do not replay it.
+ if(!linkToken&&(format==='original'||format==='standard'))await run(()=>downloadExcel(format==='standard'));
 }

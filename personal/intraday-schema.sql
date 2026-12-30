@@ -90,3 +90,22 @@ CREATE TABLE IF NOT EXISTS investment_templates (
 CREATE TABLE IF NOT EXISTS investment_attempts (
  bucket TEXT PRIMARY KEY, expires INTEGER NOT NULL, attempts INTEGER NOT NULL
 );
+
+-- Only a verified owner can opt in. The recipient is an opaque linking
+-- alias. The other provider's LINE identity stays with its own Worker.
+CREATE TABLE IF NOT EXISTS investment_excel_subscriptions (
+ book TEXT PRIMARY KEY REFERENCES investment_books(id) ON DELETE CASCADE,
+ owner TEXT NOT NULL,
+ recipient TEXT NOT NULL CHECK(length(recipient)=64 AND recipient NOT GLOB '*[^0-9a-f]*'),
+ enabled INTEGER NOT NULL DEFAULT 0 CHECK(enabled IN (0,1)),
+ changed_at INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS investment_excel_deliveries (
+ book TEXT NOT NULL REFERENCES investment_books(id) ON DELETE CASCADE,
+ day TEXT NOT NULL, owner TEXT NOT NULL,
+ recipient TEXT NOT NULL CHECK(length(recipient)=64 AND recipient NOT GLOB '*[^0-9a-f]*'),
+ retry_key TEXT NOT NULL UNIQUE,
+ status TEXT NOT NULL CHECK(status IN ('claimed','sent','uncertain','failed','inactive','quota_deferred')),
+ attempted_at INTEGER NOT NULL,
+ PRIMARY KEY(book,day)
+);

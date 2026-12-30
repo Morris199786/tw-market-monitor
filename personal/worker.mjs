@@ -1,4 +1,5 @@
 import {syncBookCloses} from './book-api.mjs';
+import {dispatchBookExcel} from './book-push.mjs';
 import {taipeiClock} from './settlement.mjs';
 import {publishMenu} from './line-menu.mjs';
 import {recoverMorning} from './morning-recovery.mjs';
@@ -71,8 +72,12 @@ export default {
    ctx.waitUntil(dispatchRank(env,options).then(r=>console.log('PERSONAL_RANK_PREVIEW',JSON.stringify(r))));
    return;
   }
-  // Statements are independent of settlement and never send notifications.
+  // Wait for the account snapshots, including late ESB marks. The group
+  // Worker alone holds the bot credentials and checks LINE consent and quota.
   if(task==='settlement'&&env.DB)ctx.waitUntil(syncBookCloses(env.DB,taipeiClock(new Date(event.scheduledTime)))
+   .then(()=>dispatchBookExcel(env,event.scheduledTime)
+    .then(r=>{if(r.status==='complete'||r.status==='quota_deferred'||r.errors)console.log('BOOK_EXCEL',JSON.stringify(r))})
+    .catch(()=>console.warn('BOOK_EXCEL_DEFERRED')))
    .catch(()=>console.warn('BOOK_REFRESH_DEFERRED')));
   ctx.waitUntil((async()=>{
    const r=await settlePending(env);
