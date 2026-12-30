@@ -1,32 +1,8 @@
 {
-  "updated_at": "2026-12-29T22:07:08+08:00",
-  "prediction_date": "2026-12-30",
-  "asof": "2026-12-29",
+  "updated_at": "2026-12-30T22:04:20+08:00",
+  "prediction_date": "2026-12-31",
+  "asof": "2026-12-30",
   "picks": [
-    {
-      "ticker": "9103",
-      "name": "美德醫療-DR",
-      "market": "twse",
-      "probability": null,
-      "reasons": [
-        "A規則：前一交易日有效注意至少1次；排除純第10～13款；近30日有自結即排除；依近5/3日注意次數排序",
-        "近3日注意2次、近5日注意3次",
-        "近30日未公布自結",
-        "2026-11 尚未公告單月 EPS／自結"
-      ]
-    },
-    {
-      "ticker": "3593",
-      "name": "力銘",
-      "market": "twse",
-      "probability": null,
-      "reasons": [
-        "A規則：前一交易日有效注意至少1次；排除純第10～13款；近30日有自結即排除；依近5/3日注意次數排序",
-        "近3日注意2次、近5日注意2次",
-        "近30日未公布自結",
-        "2026-11 尚未公告單月 EPS／自結"
-      ]
-    },
     {
       "ticker": "6416",
       "name": "瑞祺電通",
@@ -34,7 +10,7 @@
       "probability": null,
       "reasons": [
         "A規則：前一交易日有效注意至少1次；排除純第10～13款；近30日有自結即排除；依近5/3日注意次數排序",
-        "近3日注意1次、近5日注意1次",
+        "近3日注意2次、近5日注意2次",
         "近30日未公布自結",
         "2026-11 尚未公告單月 EPS／自結"
       ]
@@ -46,28 +22,28 @@
       "probability": null,
       "reasons": [
         "A規則：前一交易日有效注意至少1次；排除純第10～13款；近30日有自結即排除；依近5/3日注意次數排序",
+        "近3日注意2次、近5日注意2次",
+        "近30日未公布自結",
+        "2026-11 尚未公告單月 EPS／自結"
+      ]
+    },
+    {
+      "ticker": "6902",
+      "name": "GOGOLOOK",
+      "market": "twse",
+      "probability": null,
+      "reasons": [
+        "A規則：前一交易日有效注意至少1次；排除純第10～13款；近30日有自結即排除；依近5/3日注意次數排序",
         "近3日注意1次、近5日注意1次",
         "近30日未公布自結",
         "2026-11 尚未公告單月 EPS／自結"
       ]
     },
     {
-      "ticker": "3664",
-      "name": "安瑞-KY",
+      "ticker": "6470",
+      "name": "宇智",
       "market": "tpex",
-      "probability": 0.40162079670920015,
-      "reasons": [
-        "最近注意交易距今0交易日",
-        "近3日注意3次、近5日注意3次、近20日注意3次",
-        "保留原有前日注意、近5日注意3次及舊模型評分",
-        "2026-11 尚未公告單月 EPS／自結"
-      ]
-    },
-    {
-      "ticker": "5353",
-      "name": "台林",
-      "market": "tpex",
-      "probability": 0.40162079670920015,
+      "probability": 0.40685719178547824,
       "reasons": [
         "最近注意交易距今0交易日",
         "近3日注意3次、近5日注意3次、近20日注意3次",
@@ -76,28 +52,28 @@
       ]
     }
   ],
-  "announcement_asof": "2026-12-29",
+  "announcement_asof": "2026-12-30",
   "model_version": "2026-10-21-listed-rule-A-otc-original",
   "backtest": {
     "start": "2026-10-21",
-    "end": "2026-12-29",
+    "end": "2026-12-30",
     "twse": {
-      "predictions": 211,
-      "hits": 80,
-      "actual": 95,
-      "precision": 0.3791469194312796,
-      "recall": 0.8421052631578947,
-      "f1": 0.5228758169934641,
-      "settled_days": 45
+      "predictions": 215,
+      "hits": 81,
+      "actual": 96,
+      "precision": 0.3767441860465116,
+      "recall": 0.84375,
+      "f1": 0.5209003215434084,
+      "settled_days": 46
     },
     "tpex": {
-      "predictions": 93,
-      "hits": 79,
-      "actual": 107,
-      "precision": 0.8494623655913979,
-      "recall": 0.7383177570093458,
-      "f1": 0.79,
-      "settled_days": 45
+      "predictions": 95,
+      "hits": 81,
+      "actual": 111,
+      "precision": 0.8526315789473684,
+      "recall": 0.7297297297297297,
+      "f1": 0.7864077669902912,
+      "settled_days": 46
     }
   },
   "backtest_detail": {
@@ -105,22 +81,22 @@
     "start": "2026-10-21",
     "forward": {
       "twse": {
-        "predictions": 211,
-        "hits": 80,
-        "actual": 95,
-        "precision": 0.3791469194312796,
-        "recall": 0.8421052631578947,
-        "f1": 0.5228758169934641,
-        "settled_days": 45
+        "predictions": 215,
+        "hits": 81,
+        "actual": 96,
+        "precision": 0.3767441860465116,
+        "recall": 0.84375,
+        "f1": 0.5209003215434084,
+        "settled_days": 46
       },
       "tpex": {
-        "predictions": 93,
-        "hits": 79,
-        "actual": 107,
-        "precision": 0.8494623655913979,
-        "recall": 0.7383177570093458,
-        "f1": 0.79,
-        "settled_days": 45
+        "predictions": 95,
+        "hits": 81,
+        "actual": 111,
+        "precision": 0.8526315789473684,
+        "recall": 0.7297297297297297,
+        "f1": 0.7864077669902912,
+        "settled_days": 46
       }
     },
     "includes_provisional": true,
@@ -1473,7 +1449,7 @@
       },
       {
         "date": "2026-12-29",
-        "provisional": true,
+        "provisional": false,
         "twse": {
           "predictions": 4,
           "hits": 2,
@@ -1502,6 +1478,38 @@
             "6245"
           ]
         }
+      },
+      {
+        "date": "2026-12-30",
+        "provisional": true,
+        "twse": {
+          "predictions": 4,
+          "hits": 1,
+          "actual": 1,
+          "precision": 0.25,
+          "recall": 1.0,
+          "f1": 0.4,
+          "hit_tickers": [
+            "3593"
+          ],
+          "missed_tickers": []
+        },
+        "tpex": {
+          "predictions": 2,
+          "hits": 2,
+          "actual": 4,
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "hit_tickers": [
+            "3664",
+            "5353"
+          ],
+          "missed_tickers": [
+            "6865",
+            "8050"
+          ]
+        }
       }
     ]
   },
@@ -1510,7 +1518,7 @@
   ],
   "pending_dates": [
     "2026-12-23",
-    "2026-12-30"
+    "2026-12-31"
   ],
   "evaluation_policy": "固定使用當時的推薦名單。從截止日後至下一交易日（含休市日），同公司同月份只計首次公告，同一觀察窗每家公司計一次。命中以公司及觀察窗為準。",
   "forward_forecasts": {
@@ -5827,6 +5835,60 @@
           ]
         }
       ]
+    },
+    "2026-12-31": {
+      "asof": "2026-12-30",
+      "model_version": "2026-10-21-listed-rule-A-otc-original",
+      "picks": [
+        {
+          "ticker": "6416",
+          "name": "瑞祺電通",
+          "market": "twse",
+          "probability": null,
+          "reasons": [
+            "A規則：前一交易日有效注意至少1次；排除純第10～13款；近30日有自結即排除；依近5/3日注意次數排序",
+            "近3日注意2次、近5日注意2次",
+            "近30日未公布自結",
+            "2026-11 尚未公告單月 EPS／自結"
+          ]
+        },
+        {
+          "ticker": "6541",
+          "name": "泰福-KY",
+          "market": "twse",
+          "probability": null,
+          "reasons": [
+            "A規則：前一交易日有效注意至少1次；排除純第10～13款；近30日有自結即排除；依近5/3日注意次數排序",
+            "近3日注意2次、近5日注意2次",
+            "近30日未公布自結",
+            "2026-11 尚未公告單月 EPS／自結"
+          ]
+        },
+        {
+          "ticker": "6902",
+          "name": "GOGOLOOK",
+          "market": "twse",
+          "probability": null,
+          "reasons": [
+            "A規則：前一交易日有效注意至少1次；排除純第10～13款；近30日有自結即排除；依近5/3日注意次數排序",
+            "近3日注意1次、近5日注意1次",
+            "近30日未公布自結",
+            "2026-11 尚未公告單月 EPS／自結"
+          ]
+        },
+        {
+          "ticker": "6470",
+          "name": "宇智",
+          "market": "tpex",
+          "probability": 0.40685719178547824,
+          "reasons": [
+            "最近注意交易距今0交易日",
+            "近3日注意3次、近5日注意3次、近20日注意3次",
+            "保留原有前日注意、近5日注意3次及舊模型評分",
+            "2026-11 尚未公告單月 EPS／自結"
+          ]
+        }
+      ]
     }
   },
   "forward_settlements": {
@@ -7794,22 +7856,68 @@
           ]
         }
       },
+      "provisional": false,
+      "source": "site_history_signal_window_v2",
+      "verified_at": "2026-12-30T22:03:00+08:00"
+    },
+    "2026-12-30": {
+      "actuals": {
+        "twse": [
+          "3593"
+        ],
+        "tpex": [
+          "3664",
+          "5353",
+          "6865",
+          "8050"
+        ]
+      },
+      "metrics": {
+        "twse": {
+          "predictions": 4,
+          "hits": 1,
+          "actual": 1,
+          "precision": 0.25,
+          "recall": 1.0,
+          "f1": 0.4,
+          "hit_tickers": [
+            "3593"
+          ],
+          "missed_tickers": []
+        },
+        "tpex": {
+          "predictions": 2,
+          "hits": 2,
+          "actual": 4,
+          "precision": 1.0,
+          "recall": 0.5,
+          "f1": 0.6666666666666666,
+          "hit_tickers": [
+            "3664",
+            "5353"
+          ],
+          "missed_tickers": [
+            "6865",
+            "8050"
+          ]
+        }
+      },
       "provisional": true,
       "source": "site_history_signal_window_v2",
-      "verified_at": "2026-12-29T22:02:00+08:00"
+      "verified_at": "2026-12-30T22:03:00+08:00"
     }
   },
   "source_status": {
     "twse": {
       "ok": true,
-      "rows": 2137,
-      "source": "https://www.twse.com.tw/rwd/zh/announcement/notice?response=json&startDate=20260701&endDate=20261229",
+      "rows": 2146,
+      "source": "https://www.twse.com.tw/rwd/zh/announcement/notice?response=json&startDate=20260701&endDate=20261230",
       "offline": false
     },
     "tpex": {
       "ok": true,
-      "rows": 2192,
-      "source": "https://www.tpex.org.tw/www/zh-tw/bulletin/attention?startDate=2026/07/01&endDate=2026/12/29&response=json",
+      "rows": 2206,
+      "source": "https://www.tpex.org.tw/www/zh-tw/bulletin/attention?startDate=2026/07/01&endDate=2026/12/30&response=json",
       "offline": false
     }
   }
