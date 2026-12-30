@@ -1,4 +1,5 @@
 import {bookRequest} from './book-api.mjs';
+import {prepareBookLink} from './book-push.mjs';
 import {widgetTail,tailTagAllowed} from './widget-tail.mjs';
 import {widgetSettings,pairWidget,widgetAccount,widgetSummary,withWidgetOpenings,widgetInstaller} from './widget.mjs';
 import {sessionUnits} from './exchange-events.mjs';
@@ -142,6 +143,7 @@ export async function handle(req,env){
   }
   if(path.startsWith('/api/widget/'))throw fail('not found',404);
   const owner=await auth(req,env),db=env.DB;
+  if(path==='/api/books/excel-link')return json(await prepareBookLink(req,env,owner));
   if(path==='/api/books'||path.startsWith('/api/books/'))return json(await bookRequest(req,db,owner,taipeiClock()));
   if(path==='/api/notifications/test'&&m==='POST'){
    if(!env.LINE_CHANNEL_ACCESS_TOKEN)throw fail('尚未設定LINE Token',503);

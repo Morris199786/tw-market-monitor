@@ -62,7 +62,7 @@ test('ESB only runs on trading days from Taipei 15:10 and sends no account input
  const [[url,options]]=calls;
  assert.equal(url,'https://www.tpex.org.tw/openapi/v1/tpex_esb_latest_statistics');
  assert.ok(options.signal instanceof AbortSignal);
- assert.deepEqual(options,{redirect:'error',signal:options.signal});
+ assert.deepEqual(options,{redirect:'manual',signal:options.signal});
 });
 
 test('ESB concurrent inserts cannot replace a saved snapshot',async t=>{

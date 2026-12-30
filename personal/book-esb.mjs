@@ -45,7 +45,7 @@ export async function syncEsb(db,clock,fetcher=fetch){
  if(!isTradingDay(session)||!Number.isInteger(minute)||minute<910||minute>=1440)return 'skip';
  try{
   if(await db.prepare('SELECT session FROM investment_esb_closes WHERE session=?').bind(session).first())return 'existing';
-  const response=await fetcher(url,{redirect:'error',signal:AbortSignal.timeout(12000)});
+  const response=await fetcher(url,{redirect:'manual',signal:AbortSignal.timeout(12000)});
   if(!response.ok)return 'unavailable';
   const quotes=parseEsb(await response.json(),session);
   // Another cron or the GitHub sync may have supplied this session meanwhile.

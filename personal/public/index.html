@@ -1,4 +1,5 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0a111d"><title>個人策略｜LINE</title>
+<meta name="referrer" content="no-referrer">
 <script defer src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <script>
 // Keep startup retries separate from the general API: only these two GETs may be replayed.
@@ -846,30 +847,33 @@ function bookOption(){
   select.append(new Option(bookAccount.label+' · 投資帳本',bookChoice));
 }
 async function loadBookStatus(directBook){
+ const action=directBook&&(launchEntry?.excel||launchEntry?.excelLink)?launchEntry:null;
+ if(action?.excelLink)launchEntry={view:'book'};
  try{
   const info=await api('books/status');
   if(info.active){
    bookAccount=info;
    bookOption();
-   if(directBook||!current&&launchEntry!==false)await openBook();
+   if(directBook||!current&&launchEntry!==false)await openBook(action);
    return;
   }
   if(directBook)status('此 LINE 帳號沒有可開啟的投資帳本，請確認登入身分。');
  }catch{
-  if(directBook||!current)status('暫時無法讀取投資帳本，請稍後重新整理。');
+  if(directBook&&launchEntry.day)status('無法開啟 '+launchEntry.day+' 的投資帳本，請核對日期或稍後再試。');
+  else if(directBook||!current)status('暫時無法讀取投資帳本，請稍後重新整理。');
  }
  // A direct book link defers the strategy overview until the book is closed
  // or is known to be unavailable.
  if(directBook&&current)queuedNavigation=true;
 }
-async function openBook(){
+async function openBook(action){
  if(!bookAccount)return;
  const mod=await import('./book.js');
  await mod.openBook(api,()=>{
   window.scrollTo(0,0);
   if(current){show('overview');queuedNavigation=true;drainNavigation()}
   else show('new');
- });
+ },action);
 }
 document.querySelectorAll('[data-invest-book]').forEach(b=>b.onclick=()=>guarded(openBook));
 function accountMode(a){
@@ -2426,7 +2430,14 @@ function renderPerformance(p){
 // relative query, and never interpret it as an arbitrary navigation target.
 function entryFrom(search){
  const outer=new URLSearchParams(search);
- const fields=['view','session','ref'];
+ const fields=['view','session','ref','excel','day','excelLink'];
+ const hasOwner=params=>[...params.keys()].some(key=>/^(?:id|uid|(?:account|book|owner|user|lineuser)(?:id)?)$/i.test(key.replace(/[_-]/g,'')));
+ const validDay=value=>{
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
+  const date=new Date(value+'T00:00:00Z');
+  return Number.isFinite(date.getTime())&&date.toISOString().slice(0,10)===value;
+ };
+ if(hasOwner(outer))return false;
  const states=outer.getAll('liff.state');
  let q=outer;
  if(states.length){
@@ -2435,16 +2446,33 @@ function entryFrom(search){
   if(!state||state==='/')return null;
   if(!/^\/?\?/.test(state)||state.includes('#'))return false;
   q=new URLSearchParams(state.replace(/^\//,''));
+  if(q.has('liff.state')||hasOwner(q))return false;
  }
  if(!fields.some(key=>q.has(key)))return null;
- if(fields.some(key=>q.getAll(key).length>1)||q.has('account')||q.has('id')||q.has('accountId'))return false;
+ if(fields.some(key=>q.getAll(key).length>1))return false;
  const view=q.get('view'),session=q.get('session'),ref=q.get('ref');
+ if(q.has('excelLink')){
+  const excelLink=q.get('excelLink');
+  if(view!=='book'||!/^[\x21-\x7e]{1,512}$/.test(excelLink))return false;
+  // Only the outer URL may carry SDK or OAuth callback fields. Never copy
+  // them to the book action, the login target or LINE's linking dialog.
+  const route=['view','excelLink'];
+  const allowed=states.length?['liff.state']:route;
+  const sdk=['code','state','liffClientId','liffRedirectUri','liff.referrer'];
+  if([...outer.keys()].some(k=>outer.getAll(k).length!==1||!allowed.includes(k)&&!sdk.includes(k)))return false;
+  if(states.length&&[...q.keys()].some(k=>!route.includes(k)))return false;
+  return {view,excelLink};
+ }
+ if(q.has('excel')||q.has('day')){
+  const excel=q.get('excel'),day=q.get('day');
+  if(view!=='book'||session!==null||ref!==null||!['original','standard'].includes(excel))return false;
+  if(day!==null&&!validDay(day))return false;
+  return day?{view,excel,day}:{view,excel};
+ }
  if(view==='book'&&session===null&&ref===null)return {view};
  if(!['plan','fill','holding','performance'].includes(view))return false;
  if(session===null&&ref===null)return {view};
- if(!['plan','fill'].includes(view)||!/^\d{4}-\d{2}-\d{2}$/.test(session)||!/^[a-f0-9]{24}$/.test(ref))return false;
- const date=new Date(session+'T00:00:00Z');
- if(!Number.isFinite(date.getTime())||date.toISOString().slice(0,10)!==session)return false;
+ if(!['plan','fill'].includes(view)||!validDay(session)||!/^[a-f0-9]{24}$/.test(ref))return false;
  return {view,session,ref};
 }
 async function openEntry(entry,list){
@@ -2468,8 +2496,7 @@ async function openEntry(entry,list){
 show('overview');
 // Record only an attempt time. Do not persist credentials or the account or callback URL.
 const loginAttemptKey='m7.login.attempt';
-const launchParams=new URLSearchParams(location.search);
-const oauthReturn=['code','error','liffOAuth2Error','liffClientId'].some(key=>launchParams.has(key));
+const oauthReturn=['code','error','liffOAuth2Error','liffClientId'].some(key=>new URLSearchParams(location.search).has(key));
 let launchEntry=entryFrom(location.search);
 function launchTarget(){
  const target=new URL('/',location.origin);
@@ -2566,6 +2593,9 @@ guarded(async()=>{
   await initLine(c.liffId);
   const after=entryFrom(location.search);
   launchEntry=before!==null&&after!==null&&JSON.stringify(before)!==JSON.stringify(after)?false:after??before;
+  if(before?.excelLink||after?.excelLink){
+   try{history.replaceState(null,'','/?view=book')}catch{}
+  }
   if(!liff.isInClient?.())offerLine();
   if(!liff.isLoggedIn())return startLogin();
   token=liff.getIDToken();
@@ -2586,6 +2616,7 @@ guarded(async()=>{
   '無法讀取帳戶，請確認網路連線後重新載入。');
  try{sessionStorage.removeItem(loginAttemptKey)}catch{}
  try{
+  if(launchEntry?.excelLink)fallback.removeAttribute('href');
   await openEntry(launchEntry,result.value);
   clearTimeout(slowLaunch);
   $('launch').hidden=true;
