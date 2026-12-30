@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-30T18:05+08:00",
+  "updated_at": "2026-12-30T18:37+08:00",
   "monitor_start_date": "2026-09-26",
   "filter_version": "2026-12-21-v44-attention-reconciliation",
   "source_mode": "MOPS daily and rolling backscan + TWSE/TPEx announcement feeds + company rescue; attention disclosures only",
@@ -3742,7 +3742,7 @@
   "source_status": {
     "mops": {
       "ok": true,
-      "rows": 22,
+      "rows": 20,
       "self_reports": 8,
       "debug": [
         {
@@ -3752,9 +3752,20 @@
           "payload": 1,
           "keyword": "",
           "ticker": "",
-          "rows": 184,
-          "dated_rows": 179,
-          "hits": 10
+          "rows": 212,
+          "dated_rows": 207,
+          "hits": 11
+        },
+        {
+          "mode": "daily_broad",
+          "date": "2026-11-18",
+          "base": "https://mopsov.twse.com.tw",
+          "payload": 1,
+          "keyword": "",
+          "ticker": "",
+          "rows": 195,
+          "dated_rows": 191,
+          "hits": 4
         },
         {
           "mode": "daily_broad",
@@ -3766,17 +3777,6 @@
           "rows": 299,
           "dated_rows": 295,
           "hits": 7
-        },
-        {
-          "mode": "daily_broad",
-          "date": "2026-10-19",
-          "base": "https://mopsov.twse.com.tw",
-          "payload": 1,
-          "keyword": "",
-          "ticker": "",
-          "rows": 144,
-          "dated_rows": 143,
-          "hits": 11
         },
         {
           "mode": "daily_broad",
@@ -3796,20 +3796,29 @@
           "payload": 1,
           "keyword": "",
           "ticker": "",
-          "rows": 268,
-          "dated_rows": 264,
-          "hits": 5
+          "error": "HTTPError('502 Server Error: Bad Gateway for url: https://mopsov.twse.com.tw/mops/web/ajax_t05st01')"
         },
         {
           "mode": "daily_broad",
-          "date": "2026-11-25",
+          "date": "2026-12-28",
+          "base": "https://mops.twse.com.tw",
+          "payload": 1,
+          "keyword": "",
+          "ticker": "",
+          "rows": 0,
+          "dated_rows": 0,
+          "hits": 0
+        },
+        {
+          "mode": "daily_broad",
+          "date": "2026-11-26",
           "base": "https://mopsov.twse.com.tw",
           "payload": 1,
           "keyword": "",
           "ticker": "",
-          "rows": 215,
-          "dated_rows": 209,
-          "hits": 8
+          "rows": 196,
+          "dated_rows": 191,
+          "hits": 7
         },
         {
           "mode": "daily_broad",
@@ -3829,32 +3838,30 @@
             "2026-12-29",
             "2026-12-28",
             "2026-12-27",
-            "2026-11-25",
-            "2026-12-23",
-            "2026-10-19"
-          ],
-          "next_date": "2026-11-26",
-          "retry_dates": [
+            "2026-11-26",
             "2026-11-18",
-            "2026-12-23",
-            "2026-10-19"
+            "2026-12-23"
           ],
-          "unverified_dates": [],
+          "next_date": "2026-11-27",
+          "retry_dates": [
+            "2026-10-19",
+            "2026-11-18",
+            "2026-12-23"
+          ],
+          "unverified_dates": [
+            "2026-12-28"
+          ],
           "incomplete_details": [
+            "3593|2026-12-30|15:49:11",
+            "3664|2026-12-30|15:19:58",
             "8932|2026-12-23|15:25:37",
-            "7610|2026-10-19|16:26:58"
+            "7610|2026-11-18|16:08:55"
           ],
           "scan_budget_exhausted": false,
           "detail_budget_exhausted": false
         }
       ],
-      "rejected": [
-        {
-          "reason": "invalid_header",
-          "date": "2026-11-25",
-          "text": "911868 同方友友-DR 115/11/25 15:28:37 係因有價證券於集中交易市場達公布注意交易資訊標準，故公布基本資料及相關財務業務 等 重大訊息，以利投資人區別瞭解。"
-        }
-      ],
+      "rejected": [],
       "error": ""
     },
     "twse": {
@@ -3864,10 +3871,10 @@
       "error": ""
     },
     "tpex": {
-      "ok": true,
-      "rows": 85,
-      "self_reports": 4,
-      "error": ""
+      "ok": false,
+      "rows": 0,
+      "self_reports": 0,
+      "error": "RuntimeError(\"GET failed: https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap04_O: HTTPSConnectionPool(host='www.tpex.org.tw', port=443): Read timed out. (read timeout=12)\")"
     }
   },
   "items": [
