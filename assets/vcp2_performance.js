@@ -1,4 +1,4 @@
-import {summarize} from './vcp2_stats.mjs?v=1';
+import {summarize} from './vcp2_stats.mjs?v=2';
 
 const $ = id => document.getElementById(id);
 const periods = [3, 5];
@@ -12,7 +12,7 @@ const short = day => day ? day.slice(5).replace('-', '/') : '—';
 const full = day => day ? day.replaceAll('-', '/') : '—';
 const tone = n => n > 0 ? 'up' : n < 0 ? 'down' : '';
 const price = n => Number.isFinite(n) ? n.toLocaleString('zh-TW',{maximumFractionDigits:4}) : '—';
-const state = {unit:'stock', metric:'mean', matched:false, skipLimit:false};
+const state = {unit:'stock', metric:'mean', skipLimit:false};
 let report, stats, days, chartDays, selected, offset=0;
 
 function summary() {
@@ -28,7 +28,7 @@ function summary() {
       </div></article>`;
   }).join('');
   $('caption').textContent = (portfolio ? '每個進場日算一批，單檔各占 20%。' : '每次入榜各算一筆，次日開盤買進。') +
-    (state.matched ? '僅比較兩種持有期都到期的完整批次。' : '各自統計已到期樣本。') +
+    '3 日、5 日各自統計已到期樣本。' +
     '已扣買賣手續費、賣出稅，不計融資利息。' + (state.skipLimit ? '開盤漲停不買，該份保留現金。' : '');
 }
 
@@ -51,11 +51,11 @@ function ranking() {
       <div>${scores.map((v,j)=>`<b class="${colors[periods[j]]}">${pct(v,signed)}</b>`).join('')}</div></div>`;
   }).join('');
   $('rankTable').innerHTML = `<table aria-label="各名次淨報酬統計"><thead><tr><th>名次</th>
-    <th>持有</th><th>勝/總</th><th>勝率</th><th>中位數</th><th>平均</th></tr></thead>` +
+    <th class="holding">持有</th><th class="count">勝/總</th><th>勝率</th><th>中位數</th><th>平均</th></tr></thead>` +
     indices.map(i => '<tbody>' + periods.map(h => {
       const s = stats[h].ranks[i];
       return `<tr class="${colors[h]}">${h===3?`<td rowspan="2">第${i+1}名</td>`:''}
-        <td>${h} 日</td><td>${s.wins}/${s.n}</td>` + metrics.map(k =>
+        <td class="holding">${h} 日</td><td class="count">${s.wins}/${s.n}</td>` + metrics.map(k =>
         `<td class="${k===key?'focus':''} ${k==='winRate'?'':tone(s[k])}">${pct(s[k],k!=='winRate')}</td>`).join('')+'</tr>';
     }).join('')+'</tbody>').join('')+'</table>';
   const metricName = $('metric').querySelector('[aria-pressed=true]').textContent;
@@ -118,7 +118,6 @@ function detail() {
   $('detail').hidden = !b;
   if (!b) return;
   const tag = b.entry ? full(b.entry)+' 進場' : '等待進場';
-  const flag = !b.included ? ' · 未列入同日比較' : '';
   const pickCell = (p,h) => {
     if (state.skipLimit && p.limitUp === true) return '<td>跳過</td>';
     if (!b.exits[h]) return '<td>未到期</td>';
@@ -128,7 +127,7 @@ function detail() {
       <small>${price(r.price)}${r.limitDown?'<span class="alert">跌停</span>':''}</small></td>`;
   };
   $('detail').innerHTML = `<div class="detail-title"><div><h3>${tag}</h3>
-    <p class="note">${full(b.signal)} 收盤排名${flag}</p></div><div class="line">` +
+    <p class="note">${full(b.signal)} 收盤排名</p></div><div class="line">` +
     periods.map(h=>`<b class="${colors[h]}">${h} 日 ${resultLabel(b,h)}</b>`).join('')+'</div></div>' +
     (!b.picks.length ? `<p>${b.available?'當天沒有符合條件的股票。':'缺少可核對的開盤前排名，未列入統計。'}</p>` :
     `<table class="stock-list"><thead><tr><th>名次／股票</th><th>開盤價</th>` +
@@ -141,7 +140,7 @@ function detail() {
 function ledger() {
   $('dailyTable').innerHTML = '<div class="ledger-row"><span>進場日</span><span>3 日等權</span><span>5 日等權</span></div>' +
     [...days].reverse().map(b => `<button class="ledger-row" data-signal="${b.signal}" aria-pressed="${b.signal===selected}">
-      <span>${b.entry?full(b.entry):'等待進場'}<small>訊號 ${short(b.signal)}${b.included?'':' · 未納入'}</small></span>
+      <span>${b.entry?full(b.entry):'等待進場'}<small>訊號 ${short(b.signal)}</small></span>
       ${periods.map(h=>`<b class="${tone(b.returns[h])}">${resultLabel(b,h)}</b>`).join('')}</button>`).join('');
 }
 
@@ -153,7 +152,7 @@ function selectDay(signal) {
 
 function render() {
   ({days,stats} = summarize(report.batches,state));
-  chartDays = days.filter(b=>b.included && periods.some(h=>Number.isFinite(b.returns[h])));
+  chartDays = days.filter(b=>periods.some(h=>Number.isFinite(b.returns[h])));
   const pos = chartDays.findIndex(b=>b.signal===selected);
   if (pos < 0) selected = (chartDays.at(-1) || days.at(-1))?.signal;
   offset = pos < 0 ? 0 : Math.floor((chartDays.length-1-pos)/windowSize())*windowSize();
@@ -195,17 +194,16 @@ for (const id of ['unit','metric']) {
     if (id==='unit') summary(); else ranking();
   };
 }
-$('matched').onchange = e=>{state.matched=e.target.checked;render()};
 $('skip').onchange = e=>{state.skipLimit=e.target.checked;render()};
 
 $('export').onclick = ()=>{
   const rows = [['訊號日','進場日','名次','代號','股票','開盤價','開盤漲停','第3日','3日收盤價','3日淨報酬',
-    '第5日','5日收盤價','5日淨報酬','單邊手續費率','賣出稅率','同日比較','跳過漲停']];
-  for (const b of days.filter(day=>day.included)) for (const p of b.picks) {
+    '第5日','5日收盤價','5日淨報酬','單邊手續費率','賣出稅率','跳過漲停']];
+  for (const b of days) for (const p of b.picks) {
     if (state.skipLimit && p.limitUp!==false) continue;
     rows.push([b.signal,b.entry,p.rank,p.ticker,p.name,p.open,p.limitUp===null?'':p.limitUp?'是':'否',
       ...periods.flatMap(h=>[b.exits[h],p.results[h]?.price,p.results[h]?(p.results[h].net*100).toFixed(6)+'%':'']),
-      report.fee,report.tax,state.matched?'是':'否',state.skipLimit?'是':'否']);
+      report.fee,report.tax,state.skipLimit?'是':'否']);
   }
   const cell = v=>{
     let value = String(v??'');
@@ -251,7 +249,6 @@ async function load() {
       $('asof').textContent=full(data.batches[0].signal)+' – '+full(data.as_of_date)+' · 盤後自動更新';
       $('formula').textContent='單邊手續費 '+(100*report.fee).toFixed(4)+'%，賣出證交稅 '+(100*report.tax).toFixed(1)+
         '%。淨報酬 ＝ 收盤價 ×（1 − 手續費率 − 稅率）÷［開盤價 ×（1 ＋ 手續費率）］− 1。';
-      $('matched').checked=state.matched;
       $('skip').checked=state.skipLimit;
       render();
       $('export').disabled = $('report').hidden = false;
