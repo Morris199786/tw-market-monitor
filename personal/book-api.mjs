@@ -227,7 +227,14 @@ export async function bookRequest(req,db,owner,clock){
  const get=req.method==='GET',post=req.method==='POST';
  const b=post?await read(req,32000):null;
  let a=await find(db,owner);
- if(route==='/status'&&get)return a?.active?{active:true,label:a.label}:{active:false};
+ if(route==='/status'&&get){
+  // Recheck the LINE Login owner even if a download card was forwarded.
+  if(!a?.active)return {active:false};
+  if(url.searchParams.has('excel')&&!await db.prepare(
+   'SELECT 1 FROM investment_excel_permit WHERE singleton=1 AND book=? AND owner=?'
+  ).bind(a.id,owner).first())return {active:false};
+  return {active:true,label:a.label};
+ }
  if(route==='/create')reject('多帳戶投資帳本已停止開放建立。',410);
  if(!a?.active){
   if(!route&&get)return {active:false};

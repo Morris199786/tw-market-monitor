@@ -23,7 +23,7 @@ async function launch(active,hasStrategy,query=''){
   async path=>{requests.push(path);return {active,label:'測試帳本'}},
   action=>{opened++;download=action},message=>messages.push(message),hasStrategy?{id:'account'}:null,entry
  )();
- assert.deepEqual(requests,['books/status']);
+ assert.deepEqual(requests,[entry?.excel||entry?.excelLink?'books/status?excel=1':'books/status']);
  return {button,options,messages,opened,refresh,download};
 }
 

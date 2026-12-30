@@ -850,7 +850,7 @@ async function loadBookStatus(directBook){
  const action=directBook&&(launchEntry?.excel||launchEntry?.excelLink)?launchEntry:null;
  if(action?.excelLink)launchEntry={view:'book'};
  try{
-  const info=await api('books/status');
+  const info=await api(action?'books/status?excel=1':'books/status');
   if(info.active){
    bookAccount=info;
    bookOption();

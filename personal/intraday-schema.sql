@@ -109,3 +109,11 @@ CREATE TABLE IF NOT EXISTS investment_excel_deliveries (
  attempted_at INTEGER NOT NULL,
  PRIMARY KEY(book,day)
 );
+
+-- A deployment-only, immutable owner grant. No account, display name or
+-- chat command supplied at runtime can claim or reassign it.
+CREATE TABLE IF NOT EXISTS investment_excel_permit(
+ singleton INTEGER PRIMARY KEY CHECK(singleton=1),
+ book TEXT NOT NULL, owner TEXT NOT NULL,
+ recipient TEXT NOT NULL UNIQUE CHECK(length(recipient)=64 AND recipient NOT GLOB '*[^0-9a-f]*')
+);
