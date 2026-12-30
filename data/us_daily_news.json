@@ -2,6 +2,403 @@
   "reports": [
     {
       "date": "2026-12-30",
+      "session": "pre",
+      "updated_at": "2026-12-30T13:51:00Z",
+      "coverage": {
+        "verified_events": 5,
+        "limitations": "今天台灣日期10篇上限，盤後場已寫2篇，本場寫5篇，剩3篇。涵蓋美東12/29收盤後至12/30盤前（美東約8:50）。總經：12/30美東9:45公布12月芝加哥PMI（前值57.4），下午2點公布FOMC 12月會議紀要，本場執行時都尚未公布，不預填；富途引述CME FedWatch，市場預計1月升息1碼機率約85%；本場未另行核對BLS、BEA日程原文。富途自選股異動：盤前漲約3%的主要是資安股，CrowdStrike CRWD +3.2%、Palo Alto PANW +3.0%，延續Alphabet資安事件（12/30盤後場已收錄），未見新增原因；記憶體與光通訊股盤前小幅反彈約1%。未收錄：Meta、OpenAI、Google等執行長2月9日出席眾議院聽證（行程消息）；Burry轉持博通（社群與持股說法）；SpaceX申請605顆地月通訊衛星（找不到申請原文）；SK海力士2027年sHBM原型（媒體報導未證實）；高盛升美光、降安森美評等（12/3舊聞）。The Register原文、路透原文、Digitimes與韓國申報原文本場未直接讀取，改讀轉述。本場未逐檔查核108檔IR頁面與SEC申報。"
+      },
+      "events": [
+        {
+          "dedup_key": "2026-12-29-reuters-google-tpu-2027-match-nvidia-meta-crux",
+          "tickers": [
+            "GOOGL",
+            "AVGO",
+            "TSM",
+            "META",
+            "NVDA",
+            "AMD"
+          ],
+          "companies": [
+            {
+              "ticker": "GOOGL",
+              "name": "Google",
+              "role": "benefit",
+              "note": "TPU外售擴大，產量估追平輝達"
+            },
+            {
+              "ticker": "AVGO",
+              "name": "博通",
+              "role": "benefit",
+              "note": "TPU設計夥伴，推論隨量增受惠"
+            },
+            {
+              "ticker": "TSM",
+              "name": "台積電ADR",
+              "role": "benefit",
+              "note": "推論代工投片量增"
+            },
+            {
+              "ticker": "META",
+              "name": "Meta",
+              "role": "related",
+              "note": "承租Crux多數2027年TPU算力"
+            },
+            {
+              "ticker": "AMD",
+              "name": "超微",
+              "role": "related",
+              "note": "買家同列為輝達替代方案"
+            },
+            {
+              "ticker": "NVDA",
+              "name": "輝達",
+              "role": "hurt",
+              "note": "客戶公開評估替代、經銷商見取消"
+            }
+          ],
+          "sector": "AI 運算／AI 晶片",
+          "kind": "產能擴張",
+          "impact": "觀察",
+          "title": "更新：路透12/29引述兩位知情人士，Google預期2027年在代工廠生產的自研AI晶片TPU數量約與輝達相當；Meta已同意租用Google與黑石合資Crux AI多數2027年TPU算力（12/2彭博報導時還在洽談），八位人士稱買家已公開評估Google與超微晶片",
+          "analysis": "事件與發布日期：路透12/29（美東）報導，引述兩位了解Google計畫的人士；MLQ.ai、Tech Times 12/30轉述，台灣媒體與格隆匯12/30也有整理。重要新增事實：一、Google預期2027年在台積電等代工廠生產的TPU數量，大致與輝達同期產量相當，報導未給顆數或晶圓數。二、一位人士稱Meta已同意租用Crux AI多數2027年TPU算力；Crux是Google與黑石合資的基礎設施公司，黑石承諾50億美元股權、目標2027年上線500MW。12/2彭博報導Meta洽談約375MW、五年期，當時未簽約（本網站12/3已收錄）；這次仍未揭露價格、期限與MW數。三、八位人士稱，一年前怕影響GPU配貨而不願談替代方案的買家，現在公開評估Google與超微晶片；一位常與經銷商往來的業界主管稱，部分輝達經銷商近幾個月客戶取消訂單增加，路透歸因於輝達領導層變動、國會調查晶片轉運中國與融資收緊。四、Google開源TorchTPU專案替TPU加入PyTorch原生支援，降低離開輝達CUDA的轉換成本。數據：Tech Times整理TrendForce彙編的2027年外部預估，口徑不同：摩根大通估Google TPU出貨950萬顆、輝達GPU 1,030萬顆；瑞銀估Google TPU封裝約900萬顆、輝達AI GPU生產880萬顆；郭明錤估TPU出貨800萬至900萬顆。管理層說法：Google與Crux不予置評；輝達、Meta未回應；台積電稱不評論傳聞與個別客戶；輝達先前表示需求仍大於供給；微軟商務長Althoff 11月表示自研晶片是因為「不想受制於單一供應商」。基本面影響：Google TPU對外銷售擴大，Google雲端可多一條算力出租收入（直接受惠）；博通是TPU長期設計夥伴、台積電負責投片，產量放大對兩者有利（推論，路透本篇未提博通）。輝達面對的是議價力與市占壓力，不代表營收下滑；輝達仍預估下一財年營收增約75%、突破7,000億美元（MLQ.ai轉述）。Google自家雲端會用掉大量第八代TPU 8t、8i，產量相當不等於對外銷量或市占相當。供應鏈影響（推論）：TPU量增帶動HBM、CoWoS封裝與光通訊需求，但同一批產能在輝達與Google間重新分配，總需求不一定同步增加。股價（富途）：美東12/30盤前約8:50，輝達 NVDA +0.7%、博通 AVGO +1.2%、超微 AMD +1.0%，Google-C GOOG +0.1%；未見明顯反應。風險與未確認事項：產量說法來自匿名人士、未獲公司證實；Meta租約金額與規模未揭露、算力尚未交付；各機構預估口徑不一，不能直接比較。",
+          "sources": [
+            {
+              "title": "MLQ.ai｜路透：Google 2027年TPU代工產量追平輝達",
+              "url": "https://mlq.ai/news/google-expects-2027-tpu-production-at-contract-foundries-to-match-nvidia-reuters-reports/"
+            },
+            {
+              "title": "Tech Times｜Google TPU產量與Rubin規格比較",
+              "url": "https://www.techtimes.com/articles/333174/20261230/google-expects-2027-tpu-output-match-nvidia-rubin-chip-lists-nearly-triple-training-peak.htm"
+            },
+            {
+              "title": "富途｜美股前瞻：Google AI晶片產量明年或追平輝達",
+              "url": "https://news.futunn.com/post/1008584843"
+            }
+          ],
+          "charts": [
+            {
+              "type": "bar",
+              "orientation": "vertical",
+              "title": "2027年AI晶片產量外部預估（TrendForce彙編，Tech Times轉述；各機構口徑不同）",
+              "unit": "萬顆",
+              "points": [
+                {
+                  "label": "摩根大通：Google TPU出貨",
+                  "value": 950
+                },
+                {
+                  "label": "摩根大通：輝達GPU出貨",
+                  "value": 1030
+                },
+                {
+                  "label": "瑞銀：Google TPU封裝",
+                  "value": 900
+                },
+                {
+                  "label": "瑞銀：輝達AI GPU生產",
+                  "value": 880
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-29-oracle-broadcom-157b-loan-jalapeno",
+          "tickers": [
+            "AVGO",
+            "ORCL",
+            "NVDA"
+          ],
+          "companies": [
+            {
+              "ticker": "AVGO",
+              "name": "博通",
+              "role": "benefit",
+              "note": "以融資換Jalapeño晶片出貨"
+            },
+            {
+              "ticker": "ORCL",
+              "name": "甲骨文",
+              "role": "related",
+              "note": "取得設備融資，但負債增加"
+            },
+            {
+              "ticker": "NVDA",
+              "name": "輝達",
+              "role": "related",
+              "note": "OpenAI推論改用自研晶片"
+            }
+          ],
+          "sector": "AI 運算／AI 晶片",
+          "kind": "融資／訂單",
+          "impact": "觀察",
+          "title": "更新：The Information 12/29稱，甲骨文 ORCL 12/15季報揭露的最高157億美元供應商融資，出借方是博通 AVGO，用途是購買OpenAI與博通合作設計的推論晶片Jalapeño，甲骨文可能持有晶片再出租給OpenAI；博通12/16年報也揭露同額客戶貸款，三家公司都未回應",
+          "analysis": "事件與發布日期：The Information 12/29（美東）引述知情人士報導，路透同日轉述並表示無法立即證實。重要新增事實：一、甲骨文已安排向博通借款最高157億美元，購買OpenAI自行設計、代號Jalapeño的資料中心晶片；報導稱這是OpenAI晶片的第一筆此類融資，甲骨文可能直接持有晶片並出租給OpenAI，實際採購金額可能超過貸款額。二、Jalapeño由OpenAI工程師與博通合作設計，6月發表，用於AI推論（執行ChatGPT等應用的查詢）。三、申報文件（casrai.org整理）：甲骨文截至11/30季度的10-Q（12/15）把對方寫成「一家供應商」；博通截至11/1年度的10-K（12/16）寫成「一家客戶」，以AI機櫃擔保。條件：上限157億美元、甲骨文文件載固定年利率5.5%、可動用至2029年3月29日、五年分20季攤還，申報時都尚未動用。這筆融資本網站12/15已收錄（當時未知出借方），這次新增的是出借方與晶片用途。管理層說法：甲骨文、博通、OpenAI未回應；甲骨文12/14稱公司到2030財年資金無虞（不含舊債再融資），並列出250億美元已簽約供應商融資，未說明是否包含這筆。基本面影響：博通以自有資產負債表融資換取Jalapeño出貨，若全額動用，代表最多157億美元晶片與機櫃銷售有融資支撐（直接受惠），但這是融資額度上限，不是確定營收；博通也承擔甲骨文信用風險與資金占用。甲骨文以供應商融資買設備，在它的「淨現金支出」口徑中不計入當期資本支出，帳面負債仍增加。輝達：OpenAI推論工作負載部分改用自研晶片，屬長期替代壓力（推論）。股價（富途）：美東12/29正常時段博通 -1.5%、甲骨文 -2.1%；12/30盤前約8:50博通 +1.2%、甲骨文 +0.8%。風險與未確認事項：出借方與晶片用途只來自匿名消息，三方未證實；Jalapeño量產時程、價格與出貨量未公開；OpenAI本身燒錢與算力承諾規模（12/28 FT報導）仍是這類供應商融資的主要信用風險。",
+          "sources": [
+            {
+              "title": "MarketScreener（路透）｜甲骨文借近160億美元買OpenAI晶片",
+              "url": "https://www.marketscreener.com/news/oracle-borrowing-up-to-16-billion-to-buy-openai-s-jalape-o-chips-the-information-reports-ce7959d8dc8dff24"
+            },
+            {
+              "title": "CASRAI｜甲骨文與博通申報文件的貸款條件",
+              "url": "https://casrai.org/news/broadcom-loan-oracle-openai-chips-filings-2026"
+            },
+            {
+              "title": "Benzinga｜甲骨文向博通取得最高157億美元融資",
+              "url": "https://www.benzinga.com/markets/tech/26/12/64496991/oracle-taps-broadcom-for-up-to-15-7-billion-financing-for-openais-jalapeno-chips-potentially-boosting-chatgpt-makers-ai-computing-power-report"
+            }
+          ],
+          "charts": [
+            {
+              "type": "timeline",
+              "title": "甲骨文、博通157億美元融資已披露時程",
+              "points": [
+                {
+                  "label": "2026-06",
+                  "detail": "OpenAI發表與博通合作的Jalapeño推論晶片"
+                },
+                {
+                  "label": "2026-12-15",
+                  "detail": "甲骨文10-Q揭露向「供應商」最高157億美元融資"
+                },
+                {
+                  "label": "2026-12-16",
+                  "detail": "博通10-K揭露對「客戶」同額貸款"
+                },
+                {
+                  "label": "2026-12-29",
+                  "detail": "The Information稱出借方是博通、用途為Jalapeño"
+                },
+                {
+                  "label": "2029-03-29",
+                  "detail": "融資可動用截止日"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-30-skhynix-asml-duv-6-53b-eur",
+          "tickers": [
+            "ASML",
+            "SKHY",
+            "000660.KS",
+            "MU",
+            "005930.KS"
+          ],
+          "companies": [
+            {
+              "ticker": "ASML",
+              "name": "艾司摩爾",
+              "role": "benefit",
+              "note": "取得65.3億歐元DUV兩年訂單"
+            },
+            {
+              "ticker": "SKHY",
+              "name": "SK海力士ADR",
+              "role": "related",
+              "note": "擴產支出增加"
+            },
+            {
+              "ticker": "000660.KS",
+              "name": "SK海力士",
+              "role": "related",
+              "note": "龍仁、M15X新廠設備到位"
+            },
+            {
+              "ticker": "MU",
+              "name": "美光",
+              "role": "related",
+              "note": "同業擴產，2028年供給增加"
+            },
+            {
+              "ticker": "005930.KS",
+              "name": "三星電子",
+              "role": "related",
+              "note": "同業擴產，2028年供給增加"
+            }
+          ],
+          "sector": "半導體設備／測試",
+          "kind": "正式訂單",
+          "impact": "利多",
+          "title": "SK海力士12/30公告向艾司摩爾購買65.3億歐元（約9.31兆韓元）DUV深紫外光曝光機，2027年起至2028年底分批交機、按台付款，用於龍仁半導體聚落與清州M15X新廠；加上3月約11.95兆韓元EUV採購，今年決議的曝光設備合計約21.26兆韓元",
+          "analysis": "事件與發布日期：SK海力士12/30向韓國主管機關申報（首爾經濟日報12/30報導，Benzinga換算約69億美元）。重要新增事實：一、向艾司摩爾購買DUV曝光設備，金額65.3億歐元、約9.3135兆韓元，含安裝與改造費用。二、2027年起到2028年底分階段交機，付款依每台設備分期。三、設備預計用於京畿道龍仁興建中的半導體聚落與忠清北道清州M15X廠。四、3月已向艾司摩爾韓國購買11.9497兆韓元EUV設備，兩筆合計約21.26兆韓元。數據：業界人士估這筆約80至100台，DUV單價依機種約200億、500億、1,100億韓元，因合約含安裝改造費，實際台數可能不同（業界估計，非公司揭露）。管理層說法：SK海力士人士稱「這是為了及時供應記憶體而預先確保設備」。基本面影響：對艾司摩爾是已簽約的兩年設備訂單（直接受惠），可在2027至2028年認列，實際認列依交機進度；12/22艾司摩爾表示計畫2027年把浸潤式DUV產能提高30%（本網站12/22已收錄），韓國客戶大單有助填補中國受出口管制影響的需求（推論）。對SK海力士是擴產資本支出增加，主要支撐HBM與伺服器DRAM在2027至2028年的產能。供應鏈影響（推論）：DUV多用於非最關鍵層，搭配3月EUV採購，顯示龍仁與M15X新廠進入設備大量進駐期，蝕刻、沉積、量測設備商可能跟進受惠；記憶體同業同時擴產，2028年供給增加，可能壓縮價格上漲空間，與TrendForce 12/29預估DRAM漲幅收斂的看法方向一致。股價（富途，美東12/30盤前約8:50）：艾司摩爾 ASML +0.7%、SK海力士ADR SKHY +1.3%。風險與未確認事項：本場未直接讀到韓國申報原文；台數為業界估計；交機時程可能隨新廠進度調整；歐元計價，匯率影響韓元成本。",
+          "sources": [
+            {
+              "title": "首爾經濟日報｜SK海力士追加9.3兆韓元DUV設備",
+              "url": "https://en.sedaily.com/business/2026/12/30/sk-hynix-adds-93-trillion-won-in-duv-lithography-tools"
+            },
+            {
+              "title": "Benzinga｜SK海力士斥資69億美元購買艾司摩爾設備",
+              "url": "https://benzinga.com/trading-ideas/movers/26/12/64499236/sk-hynix-to-spend-6-9-billion-on-asml-equipment-as-ai-chip-demand-surges"
+            }
+          ],
+          "charts": [
+            {
+              "type": "bar",
+              "orientation": "vertical",
+              "title": "SK海力士2026年向艾司摩爾決議採購的曝光設備（兆韓元，含安裝改造）",
+              "unit": "兆韓元",
+              "points": [
+                {
+                  "label": "3月 EUV",
+                  "value": 11.95
+                },
+                {
+                  "label": "12月 DUV",
+                  "value": 9.31
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-29-aws-capacity-blocks-discount-exclusion",
+          "tickers": [
+            "AMZN",
+            "NVDA",
+            "CRWV",
+            "NBIS"
+          ],
+          "companies": [
+            {
+              "ticker": "AMZN",
+              "name": "亞馬遜",
+              "role": "benefit",
+              "note": "推論AI算力實收單價提高"
+            },
+            {
+              "ticker": "NVDA",
+              "name": "輝達",
+              "role": "related",
+              "note": "Rubin算力供不應求訊號"
+            },
+            {
+              "ticker": "CRWV",
+              "name": "CoreWeave",
+              "role": "related",
+              "note": "同業算力定價參考"
+            },
+            {
+              "ticker": "NBIS",
+              "name": "Nebius",
+              "role": "related",
+              "note": "同業算力定價參考"
+            }
+          ],
+          "sector": "CSP",
+          "kind": "產業價格",
+          "impact": "觀察",
+          "title": "The Register：AWS把12/1起推出的新「容量區塊」（預約AI晶片）與新彈性訓練方案列入不適用議定折扣清單，等於大客戶預約輝達Vera Rubin不再享有承諾消費折扣；72顆Rubin機櫃每小時2,082.96美元、約每週35萬美元，以15%折扣試算每套每週多付約5.25萬美元",
+          "analysis": "事件與發布日期：雲端成本顧問Corey Quinn在The Register專欄披露，The Next Web 12/29轉述。重要新增事實：一、AWS在公開的「不適用服務」清單加入兩項：2026年12月1日起推出的新Capacity Blocks（容量區塊，可固定期間預約AI晶片）與新Flexible Training Plans（彈性訓練方案）；清單上的服務不計入大客戶承諾消費折扣，舊方案不受影響。二、AWS 12/1開始透過容量區塊出租輝達Vera Rubin，這次修改在上線27天後。三、Quinn稱AWS是用監控軟體發現的頁面修改，AWS未發布公告或回應。數據：最大Vera Rubin系統72顆晶片，每小時2,082.96美元、約每週35萬美元；Quinn以15%折扣試算，每套系統每週少折約5.25萬美元（15%是他的假設，合約保密）。AWS今年1月已調漲GPU容量區塊價格約15%，7月再漲約20%。合約爭議：VTEX向SEC申報的合約寫明AWS只能在服務正式推出30天內把它加入清單；Quinn質疑Rubin上架是否算新服務，因容量區塊2023年就有。基本面影響：AWS AI算力實收單價提高，有利AI雲端營收與毛利（推論，直接受惠方是亞馬遜）；大企業AI訓練與推論成本上升，可能把部分需求推向其他雲端或新雲端業者，CoreWeave、Nebius的定價空間也可參考（推論）。對輝達是Rubin算力供不應求的訊號，但租價由雲端業者收取，不直接增加輝達營收。股價（富途）：亞馬遜 AMZN 12/29正常時段持平，12/30盤前約8:50 +0.3%。風險與未確認事項：消息來自第三方專欄，AWS未說明；實際受影響客戶與折扣幅度未知；若客戶以合約條款爭議，AWS可能調整。",
+          "sources": [
+            {
+              "title": "The Next Web｜AWS折扣不再適用輝達新晶片預約",
+              "url": "https://thenextweb.com/news/aws-discounts-new-ai-chip-bookings-capacity-blocks"
+            },
+            {
+              "title": "The Register｜AWS 1月調漲GPU價格15%",
+              "url": "https://www.theregister.com/2026/01/05/aws_price_increase/"
+            }
+          ],
+          "charts": [
+            {
+              "type": "bar",
+              "orientation": "vertical",
+              "title": "AWS 2026年GPU容量區塊調價幅度（The Next Web整理）",
+              "unit": "%",
+              "points": [
+                {
+                  "label": "1月調漲",
+                  "value": 15
+                },
+                {
+                  "label": "7月調漲（約）",
+                  "value": 20
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-29-white-house-national-space-security-strategy",
+          "tickers": [
+            "RKLB",
+            "SPCX",
+            "PL",
+            "KTOS"
+          ],
+          "companies": [
+            {
+              "ticker": "RKLB",
+              "name": "Rocket Lab",
+              "role": "related",
+              "note": "發射場擴建與機動發射"
+            },
+            {
+              "ticker": "SPCX",
+              "name": "SpaceX",
+              "role": "related",
+              "note": "發射與地月任務方向"
+            },
+            {
+              "ticker": "PL",
+              "name": "Planet Labs",
+              "role": "related",
+              "note": "AI太空感測網方向"
+            },
+            {
+              "ticker": "KTOS",
+              "name": "克瑞拓斯",
+              "role": "related",
+              "note": "國防太空與反太空能力"
+            }
+          ],
+          "sector": "太空／國防／無人系統",
+          "kind": "政府政策",
+          "impact": "觀察",
+          "title": "白宮12/29發布12頁《2026年國家太空安全戰略》：與2025年版不同，直接寫明必要時進行進攻性太空作戰、準備「摧毀」敵方太空威脅，國安任務延伸到地月空間並在地月拉格朗日點保持存在，要求國防部建AI自動化太空感測網、擴建發射場，各機關90天內提出執行計畫",
+          "analysis": "事件與發布日期：白宮美東12/29發布《2026年國家太空安全戰略》，Axios同日報導。重要新增事實：一、與2025年國家安全戰略不同，這份文件直接要求美國太空部隊能支援「進攻與防禦太空作戰」，準備「摧毀」敵方太空威脅。二、國安太空任務延伸到地月空間（地球大氣層到月面之間），要在地月拉格朗日點保持「主動存在」。三、國防部要建立AI自動化太空感測網，用於情報、偵察與通訊。四、更新並擴建美國發射場，支援機動發射與更快任務。五、擴大追蹤中俄太空武器的能力，從低軌一路到月球，包括可能部署的太空核武。六、各太空相關機關90天內提交執行計畫。文件點名中國與俄羅斯發展「干擾、削弱、摧毀」美國與盟友太空資產的技術。管理層說法：白宮科技政策辦公室主任Kratsios在X表示需要新技術來「預測、預警並辨識敵對太空活動」；Secure World Foundation的Samson稱文件意在影響對手對美國能力與意願的認知。基本面影響（推論）：戰略本身沒有預算數字或採購案，短期不直接帶來營收；若90天後的執行計畫轉成太空感測、發射場與地月任務預算，發射業者、衛星影像與感測業者、國防太空系統商可能受惠，但目前方向未定，全部列為連帶觀察。股價（富途，美東12/30盤前約8:50）：Rocket Lab RKLB +0.8%、SpaceX SPCX +0.5%、Planet Labs PL +0.2%、克瑞拓斯 KTOS +0.2%，未見明顯反應。風險與未確認事項：Axios報導未提商業太空、採購流程或特定公司；預算須經國會；進攻性太空作戰升高對手反制與太空碎片風險。",
+          "sources": [
+            {
+              "title": "Axios｜白宮：美國準備摧毀太空威脅",
+              "url": "https://www.axios.com/2026/12/29/white-house-space-national-security-strategy"
+            },
+            {
+              "title": "白宮｜2025年12月行政命令：確保美國太空優勢",
+              "url": "https://www.whitehouse.gov/presidential-actions/2025/12/ensuring-american-space-superiority/"
+            }
+          ],
+          "charts": [
+            {
+              "type": "timeline",
+              "title": "美國太空政策已披露時程",
+              "points": [
+                {
+                  "label": "2025-12",
+                  "detail": "行政命令《確保美國太空優勢》"
+                },
+                {
+                  "label": "2026-08",
+                  "detail": "國家太空運輸政策（NSPM-17）"
+                },
+                {
+                  "label": "2026-12-29",
+                  "detail": "發布《2026年國家太空安全戰略》"
+                },
+                {
+                  "label": "發布後90天內",
+                  "detail": "各機關提交執行計畫"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-30",
       "session": "post",
       "updated_at": "2026-12-30T00:06:09Z",
       "coverage": {
@@ -10999,6 +11396,11 @@
     "2026-12-29-mature-node-foundry-q1-price-up-20pct",
     "2026-12-28-dod-cxmt-1260h-delisting",
     "2026-12-29-trendforce-1q27-dram-up-nand-down",
-    "2026-12-29-alphabet-8k-gemini4-code-theft"
+    "2026-12-29-alphabet-8k-gemini4-code-theft",
+    "2026-12-29-reuters-google-tpu-2027-match-nvidia-meta-crux",
+    "2026-12-29-oracle-broadcom-157b-loan-jalapeno",
+    "2026-12-30-skhynix-asml-duv-6-53b-eur",
+    "2026-12-29-aws-capacity-blocks-discount-exclusion",
+    "2026-12-29-white-house-national-space-security-strategy"
   ]
 }
