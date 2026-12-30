@@ -15,7 +15,7 @@ function batch(...picks) {
 
 const empty = {n: 0, wins: 0, winRate: null, mean: null, median: null};
 
-test('counts each trade, rank and daily portfolio in its own sample', () => {
+test('counts trades separately across ranks and days with different sample sizes', () => {
   const first = batch(pick(2, 0, -.125), pick(1, .125, .25));
   const second = {...batch(pick(1, -.25, .125)), signal: '2026-12-09', entry: '2026-12-10'};
   const {stats, days} = summarize([first, second]);
@@ -25,11 +25,12 @@ test('counts each trade, rank and daily portfolio in its own sample', () => {
   assert.deepEqual(stats[3].ranks[4], empty);
   assert.equal(stats[3].stock.median, 0);
   assert.equal(stats[3].stock.winRate, 1 / 3);
-  assert.equal(stats[3].portfolio.winRate, .5);
+  assert.equal(stats[3].stock.mean, -.125 / 3);
   assert.equal(stats[5].stock.winRate, 2 / 3);
-  assert.equal(stats[5].portfolio.winRate, 1);
-  assert.deepEqual(days.map(day => day.returns), [{3: .025, 5: .025}, {3: -.05, 5: .025}]);
-  assert.equal('returns' in first, false);
+  assert.equal(stats[5].stock.mean, .25 / 3);
+  assert.deepEqual(days.map(d => d.daily[3].mean), [.0625, -.25]);
+  assert.deepEqual(days.map(d => d.daily[5].mean), [.0625, .125]);
+  assert.equal('daily' in first, false);
 });
 
 test('each horizon counts available returns independently and retains pending days', () => {
@@ -41,28 +42,41 @@ test('each horizon counts available returns independently and retains pending da
   const {stats, days} = summarize(dates);
   assert.equal(stats[3].stock.n, 4);
   assert.equal(stats[5].stock.n, 2);
-  assert.equal(stats[3].portfolio.n, 3);
-  assert.equal(stats[5].portfolio.n, 1);
+  assert.deepEqual(days.map(d => d.daily[3].n), [1, 1, 2]);
+  assert.deepEqual(days.map(d => d.daily[5].n), [1, 0, 1]);
   assert.deepEqual(stats[3].ranks.map(r => r.n), [3, 1, 0, 0, 0]);
   assert.deepEqual(stats[5].ranks.map(r => r.n), [2, 0, 0, 0, 0]);
-  assert.deepEqual(days[1].returns, {3: -.05, 5: null});
-  assert.deepEqual(days[2].returns, {3: .15, 5: null});
+  assert.equal(days[1].picks[0].results[5], null);
+  assert.equal(days[2].daily[3].mean, .375);
+  assert.equal(days[2].daily[5].mean, -.5);
 });
 
-test('skip open limits keeps 20% position sizes, omits skipped trades and preserves ranks', () => {
-  const traded = batch(pick(1, .5, .5, true), pick(2, .25, -.25));
-  const allCash = batch(pick(1, null, null, true));
+test('a full top five gives five trades and one open limit-up leaves four at original ranks', () => {
+  const full = batch(...[1,2,3,4,5].map(rank => pick(rank, .25, -.25)));
+  const partial = batch(pick(1, .5, .5, true), ...full.picks.slice(1));
+  const {stats, days} = summarize([full, partial]);
+  for (const h of [3,5]) {
+    assert.equal(stats[h].stock.n, 9);
+    assert.deepEqual(stats[h].ranks.map(s => s.n), [1,2,2,2,2]);
+    assert.deepEqual(days.map(d => d.daily[h].n), [5,4]);
+    assert.equal(days[1].daily[h].mean, h === 3 ? .25 : -.25);
+    assert.equal(days[1].picks[0].results[h], null);
+    assert.equal(partial.picks[0].results[h].net, .5);
+  }
+  assert.equal(stats[3].stock.winRate, 1);
+  assert.equal(stats[5].stock.winRate, 0);
+  assert.deepEqual(days[1].picks.filter(p => p.entered).map(p => p.rank), [2,3,4,5]);
+});
+
+test('limit-ups and unconfirmed opens count neither as trades nor zero returns', () => {
+  const allLimit = batch(pick(1, .5, .5, true), pick(2, -.5, -.5, true));
   const unknown = batch(pick(1, .5, -.5, null));
-  assert.equal(summarize([traded, unknown]).stats[3].stock.n, 3);
-  const {stats, days} = summarize([traded, allCash, unknown], {skipLimit: true});
-  assert.deepEqual(days.map(day => day.returns), [
-    {3: .05, 5: -.05}, {3: 0, 5: 0}, {3: null, 5: null}
-  ]);
-  assert.deepEqual(stats[3].ranks[0], empty);
-  assert.equal(stats[3].ranks[1].mean, .25);
-  assert.equal(stats[3].stock.n, 1);
-  assert.equal(stats[3].portfolio.winRate, .5);
-  assert.equal(stats[5].portfolio.winRate, 0);
+  const {stats, days} = summarize([allLimit, unknown]);
+  for (const h of [3,5]) {
+    assert.deepEqual(stats[h].stock, empty);
+    assert.ok(days.every(day => day.daily[h].mean === null));
+    assert.ok(days.every(day => day.picks.every(p => !p.entered && !p.results[h])));
+  }
 });
 
 test('empty, missing, invalid and pre-entry quotes never become zero-return samples', () => {
@@ -74,9 +88,8 @@ test('empty, missing, invalid and pre-entry quotes never become zero-return samp
   for (const input of [[], [batch(), bad, waiting]]) {
     const {stats, days} = summarize(input);
     for (const h of [3, 5]) {
-      assert.deepEqual(stats[h].portfolio, empty);
       assert.deepEqual(stats[h].stock, empty);
-      assert.ok(days.every(day => day.returns[h] === null));
+      assert.ok(days.every(day => day.daily[h].mean === null));
     }
   }
 });

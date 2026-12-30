@@ -1,4 +1,4 @@
-import {summarize} from './vcp2_stats.mjs?v=2';
+import {summarize} from './vcp2_stats.mjs?v=3';
 
 const $ = id => document.getElementById(id);
 const periods = [3, 5];
@@ -12,28 +12,24 @@ const short = day => day ? day.slice(5).replace('-', '/') : '—';
 const full = day => day ? day.replaceAll('-', '/') : '—';
 const tone = n => n > 0 ? 'up' : n < 0 ? 'down' : '';
 const price = n => Number.isFinite(n) ? n.toLocaleString('zh-TW',{maximumFractionDigits:4}) : '—';
-const state = {unit:'stock', metric:'mean', skipLimit:false};
+let metric = 'mean';
 let report, stats, days, chartDays, selected, offset=0;
 
 function summary() {
-  const portfolio = state.unit === 'portfolio';
   $('summary').innerHTML = periods.map(h => {
-    const s = stats[h][state.unit];
+    const s = stats[h].stock;
     return `<article class="period ${colors[h]}">
-      <h3>持有 ${h} 日 <small>${s.wins} 勝 / ${s.n} ${portfolio?'批':'筆'}</small></h3>
+      <h3>持有 ${h} 日 <small>${s.wins} 勝 / ${s.n} 筆</small></h3>
       <div class="kpis">
         <div><span>平均淨報酬</span><b class="${tone(s.mean)}">${pct(s.mean)}</b></div>
         <div><span>勝率</span><b>${pct(s.winRate,false)}</b></div>
         <div><span>中位數</span><b class="${tone(s.median)}">${pct(s.median)}</b></div>
       </div></article>`;
   }).join('');
-  $('caption').textContent = (portfolio ? '每個進場日算一批，單檔各占 20%。' : '每次入榜各算一筆，次日開盤買進。') +
-    '3 日、5 日各自統計已到期樣本。' +
-    '已扣買賣手續費、賣出稅，不計融資利息。' + (state.skipLimit ? '開盤漲停不買，該份保留現金。' : '');
 }
 
 function ranking() {
-  const key = state.metric, signed = key !== 'winRate';
+  const key = metric, signed = key !== 'winRate';
   const values = periods.flatMap(h => stats[h].ranks.map(s => s[key])).filter(Number.isFinite);
   const low = Math.min(0,...values);
   const high = signed ? Math.max(0,...values) : 1;
@@ -82,7 +78,7 @@ function showChart() {
     $('dayChart').innerHTML = '';
     return;
   }
-  const values = slice.flatMap(b=>Object.values(b.returns)).filter(Number.isFinite);
+  const values = slice.flatMap(b=>periods.map(h=>b.daily[h].mean)).filter(Number.isFinite);
   const min = Math.min(0,...values), max = Math.max(0,...values);
   const step = [1,2,5,10,20,25,50,100,200].map(n=>n/100).find(v=>v >= (max-min)/5) || Math.ceil((max-min)/5);
   const bottom = Math.floor(min/step), top = Math.ceil(max/step) || (bottom === 0 ? 1 : 0);
@@ -95,7 +91,7 @@ function showChart() {
   }
   $('dayChart').innerHTML = guides+'<div class="days">'+slice.map(b=>{
     const bars = periods.map(h=>{
-      const val = b.returns[h];
+      const val = b.daily[h].mean;
       if(!Number.isFinite(val)) return '';
       const height = Math.abs(val)*100/span;
       return `<i class="${colors[h]}" style="top:${val>0?zero-height:zero}%;height:max(1px,${height}%)"></i>`;
@@ -109,8 +105,16 @@ function showChart() {
 function resultLabel(b,h) {
   if (!b.available) return '缺排名';
   if (!b.picks.length) return '未入選';
+  if (!b.entry) return '待進場';
+  if (b.picks.every(p=>p.limitUp === true)) return '全數漲停';
+  if (!b.picks.some(p=>p.entered)) return '缺報價';
   if (!b.exits[h]) return '未到期';
-  return Number.isFinite(b.returns[h]) ? pct(b.returns[h]) : '缺報價';
+  return b.daily[h].n ? pct(b.daily[h].mean) : '缺報價';
+}
+
+function sampleCount(b,h) {
+  const n = b.daily[h].n;
+  return n ? `<small>${n} 筆</small>` : '';
 }
 
 function detail() {
@@ -119,16 +123,18 @@ function detail() {
   if (!b) return;
   const tag = b.entry ? full(b.entry)+' 進場' : '等待進場';
   const pickCell = (p,h) => {
-    if (state.skipLimit && p.limitUp === true) return '<td>跳過</td>';
+    if (!b.entry) return '<td>待進場</td>';
+    if (p.limitUp === true) return '<td>跳過</td>';
+    if (!p.entered) return '<td>缺報價</td>';
     if (!b.exits[h]) return '<td>未到期</td>';
     const r = p.results[h];
-    if (!r || (state.skipLimit && p.limitUp === null)) return '<td>缺報價</td>';
+    if (!r) return '<td>缺報價</td>';
     return `<td class="${tone(r.net)}">${pct(r.net)}
       <small>${price(r.price)}${r.limitDown?'<span class="alert">跌停</span>':''}</small></td>`;
   };
   $('detail').innerHTML = `<div class="detail-title"><div><h3>${tag}</h3>
     <p class="note">${full(b.signal)} 收盤排名</p></div><div class="line">` +
-    periods.map(h=>`<b class="${colors[h]}">${h} 日 ${resultLabel(b,h)}</b>`).join('')+'</div></div>' +
+    periods.map(h=>`<b class="${colors[h]}">${h} 日 ${resultLabel(b,h)}${sampleCount(b,h)}</b>`).join('')+'</div></div>' +
     (!b.picks.length ? `<p>${b.available?'當天沒有符合條件的股票。':'缺少可核對的開盤前排名，未列入統計。'}</p>` :
     `<table class="stock-list"><thead><tr><th>名次／股票</th><th>開盤價</th>` +
     periods.map(h=>`<th>${h} 日淨報酬<small>${b.exits[h]?short(b.exits[h])+' 收盤價':'未到期'}</small></th>`).join('')+
@@ -138,10 +144,10 @@ function detail() {
 }
 
 function ledger() {
-  $('dailyTable').innerHTML = '<div class="ledger-row"><span>進場日</span><span>3 日等權</span><span>5 日等權</span></div>' +
+  $('dailyTable').innerHTML = '<div class="ledger-row"><span>進場日</span><span>3 日平均</span><span>5 日平均</span></div>' +
     [...days].reverse().map(b => `<button class="ledger-row" data-signal="${b.signal}" aria-pressed="${b.signal===selected}">
       <span>${b.entry?full(b.entry):'等待進場'}<small>訊號 ${short(b.signal)}</small></span>
-      ${periods.map(h=>`<b class="${tone(b.returns[h])}">${resultLabel(b,h)}</b>`).join('')}</button>`).join('');
+      ${periods.map(h=>`<b class="${tone(b.daily[h].mean)}">${resultLabel(b,h)}${sampleCount(b,h)}</b>`).join('')}</button>`).join('');
 }
 
 function selectDay(signal) {
@@ -151,10 +157,12 @@ function selectDay(signal) {
 }
 
 function render() {
-  ({days,stats} = summarize(report.batches,state));
-  chartDays = days.filter(b=>periods.some(h=>Number.isFinite(b.returns[h])));
+  ({days,stats} = summarize(report.batches));
+  chartDays = days.filter(b=>periods.some(h=>b.daily[h].n));
   const pos = chartDays.findIndex(b=>b.signal===selected);
-  if (pos < 0) selected = (chartDays.at(-1) || days.at(-1))?.signal;
+  if (pos < 0 && !days.some(b=>b.signal===selected)) {
+    selected = (chartDays.at(-1) || days.at(-1))?.signal;
+  }
   offset = pos < 0 ? 0 : Math.floor((chartDays.length-1-pos)/windowSize())*windowSize();
   summary();
   ranking();
@@ -185,25 +193,23 @@ $('dailyTable').onclick = e=>{
   $('detail').scrollIntoView({block:'center'});
 };
 narrow.addEventListener('change',()=>{if(report) render()});
-for (const id of ['unit','metric']) {
-  $(id).onclick = e=>{
-    const button = e.target.closest('button');
-    if (!button) return;
-    state[id] = button.dataset.value;
-    $(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
-    if (id==='unit') summary(); else ranking();
-  };
-}
-$('skip').onchange = e=>{state.skipLimit=e.target.checked;render()};
+$('metric').onclick = e=>{
+  const button = e.target.closest('button');
+  if (!button) return;
+  metric = button.dataset.value;
+  $('metric').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+  ranking();
+};
 
 $('export').onclick = ()=>{
   const rows = [['訊號日','進場日','名次','代號','股票','開盤價','開盤漲停','第3日','3日收盤價','3日淨報酬',
     '第5日','5日收盤價','5日淨報酬','單邊手續費率','賣出稅率','跳過漲停']];
+  // Retain both CSV flags for existing spreadsheets. All exported entries passed the filter.
   for (const b of days) for (const p of b.picks) {
-    if (state.skipLimit && p.limitUp!==false) continue;
-    rows.push([b.signal,b.entry,p.rank,p.ticker,p.name,p.open,p.limitUp===null?'':p.limitUp?'是':'否',
+    if (!p.entered) continue;
+    rows.push([b.signal,b.entry,p.rank,p.ticker,p.name,p.open,'否',
       ...periods.flatMap(h=>[b.exits[h],p.results[h]?.price,p.results[h]?(p.results[h].net*100).toFixed(6)+'%':'']),
-      report.fee,report.tax,state.skipLimit?'是':'否']);
+      report.fee,report.tax,'是']);
   }
   const cell = v=>{
     let value = String(v??'');
@@ -249,7 +255,6 @@ async function load() {
       $('asof').textContent=full(data.batches[0].signal)+' – '+full(data.as_of_date)+' · 盤後自動更新';
       $('formula').textContent='單邊手續費 '+(100*report.fee).toFixed(4)+'%，賣出證交稅 '+(100*report.tax).toFixed(1)+
         '%。淨報酬 ＝ 收盤價 ×（1 − 手續費率 − 稅率）÷［開盤價 ×（1 ＋ 手續費率）］− 1。';
-      $('skip').checked=state.skipLimit;
       render();
       $('export').disabled = $('report').hidden = false;
     }

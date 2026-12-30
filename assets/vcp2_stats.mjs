@@ -15,48 +15,45 @@ function describe(values) {
 
 const positive = price => Number.isFinite(price) && price > 0;
 
-// Missing quotes invalidate the portfolio, while intentionally unused slots keep cash.
-function measure(batch, horizon, skipLimit) {
-  const exit = batch.exits[horizon];
-  const trades = [];
-  if (!batch.entry || !exit || exit <= batch.entry) return {trades, net: null};
-  let complete = batch.picks.length > 0;
-  let sum = 0;
-  for (const pick of batch.picks) {
-    if (skipLimit && pick.limitUp === true) continue;
-    const result = pick.results[horizon];
-    if ((skipLimit && pick.limitUp !== false) || !positive(pick.open) ||
-        !positive(result?.price) || !Number.isFinite(result.net)) {
-      complete = false;
-      continue;
-    }
-    sum += result.net;
-    trades.push({rank: pick.rank, net: result.net});
+// Keep the original ranking visible, but never expose a return for an unfilled trade.
+function trade(batch, pick) {
+  const entered = batch.available !== false && !!batch.entry &&
+    positive(pick.open) && pick.limitUp === false;
+  const results = {};
+  for (const h of horizons) {
+    const r = pick.results[h];
+    const valid = entered && batch.exits[h] > batch.entry &&
+      positive(r?.price) && Number.isFinite(r.net);
+    results[h] = valid ? r : null;
   }
-  return {trades, net: complete ? sum / slots : null};
+  return {...pick, entered, results};
 }
 
-export function summarize(batches, {skipLimit = false} = {}) {
+export function summarize(batches) {
   const samples = Object.fromEntries(horizons.map(h => [h, {
-    stock: [], portfolio: [], ranks: Array.from({length: slots}, () => [])
+    stock: [], ranks: Array.from({length: slots}, () => [])
   }]));
   const days = batches.map(batch => {
-    const returns = {};
+    const picks = batch.picks.map(pick => trade(batch, pick));
+    const daily = {};
     for (const h of horizons) {
-      const {trades, net} = measure(batch, h, skipLimit);
-      returns[h] = net;
-      if (net !== null) samples[h].portfolio.push(net);
-      for (const trade of trades) {
-        samples[h].stock.push(trade.net);
-        samples[h].ranks[trade.rank - 1].push(trade.net);
+      const values = [];
+      for (const pick of picks) {
+        const result = pick.results[h];
+        if (!result) continue;
+        values.push(result.net);
+        samples[h].ranks[pick.rank - 1].push(result.net);
       }
+      // Group by entry day only for the chart. Every trade counts once overall.
+      daily[h] = describe(values);
+      samples[h].stock.push(...values);
     }
-    return {...batch, returns};
+    return {...batch, picks, daily};
   });
   const stats = {};
   for (const h of horizons) {
-    const {stock, portfolio, ranks} = samples[h];
-    stats[h] = {stock: describe(stock), portfolio: describe(portfolio), ranks: ranks.map(describe)};
+    const {stock, ranks} = samples[h];
+    stats[h] = {stock: describe(stock), ranks: ranks.map(describe)};
   }
   return {days, stats};
 }
