@@ -44,6 +44,11 @@ const query=async (sql,params)=>{
 const tables=await query("SELECT name FROM sqlite_master WHERE type='table' AND name NOT GLOB '_cf_*' AND name NOT LIKE 'sqlite_%'");
 if(!current && tables.some(r=>!['binding','tickets','pair_requests','opening','reports','dispatch_grants'].includes(r.name)))throw Error('Unknown database, refusing migration');
 await query(read('schema.sql'));
+// Legacy disabled rows did not distinguish an unfollow from pausing push.
+// Seed a conservative manual-access cutoff once, before a permit is installed.
+await query(`INSERT OR IGNORE INTO excel_unfollows(recipient,changed_at)
+  SELECT recipient,max(changed_at) FROM excel_recipients
+  WHERE enabled=0 AND NOT EXISTS(SELECT 1 FROM excel_permit) GROUP BY recipient`);
 const verified=await query("SELECT count(*) AS n FROM sqlite_master WHERE type='table' AND name IN ('binding','tickets','pair_requests','opening','reports','dispatch_grants')");
 if(verified[0].n!==6) throw Error('D1 schema incomplete');
 await upgradePairRequests(query);
@@ -78,7 +83,7 @@ for(let i=0;i<14;i++){
   try{
     const probe=await fetch(origin+'/health',{redirect:'error',signal:AbortSignal.timeout(8000)});
     const health=probe.ok&&await probe.json();
-    if(health.service===name&&health.version===12){
+    if(health.service===name&&health.version===13){
       const bad=await fetch(origin+'/webhook',{method:'POST',body:'{"events":[]}',redirect:'error',signal:AbortSignal.timeout(8000)});
       if(bad.status===401){
         // Catch any v6 requests created while the Worker was switching over.

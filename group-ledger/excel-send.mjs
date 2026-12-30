@@ -67,7 +67,8 @@ export async function prepareExcel(env,alias,digest,now=Date.now()){
  const db=env.DB;
  const [,grant]=await db.batch([
   db.prepare('DELETE FROM excel_grants WHERE expires<=? OR alias=?').bind(now,alias),
-  db.prepare('INSERT INTO excel_grants(digest,alias,expires) VALUES(?,?,?)').bind(digest,alias,now+600000)
+  db.prepare('INSERT INTO excel_grants(digest,alias,expires) SELECT ?,alias,? FROM excel_permit WHERE singleton=1 AND alias=?')
+   .bind(digest,now+600000,alias)
  ]);
  return grant.meta.changes===1;
 }
@@ -75,10 +76,16 @@ export async function prepareExcel(env,alias,digest,now=Date.now()){
 export async function sendExcel(env,alias,day,key,now=Date.now()){
  const date=taipei(now),hour=date.getUTCHours(),minute=hour*60+date.getUTCMinutes();
  if(typeof alias!=='string'||!/^[a-f0-9]{64}$/.test(alias)||typeof key!=='string'||!validKey.test(key)||
-   day!==date.toISOString().slice(0,10)||minute<915||minute>1425||[6,0].includes(date.getUTCDay()))return 'failed';
+   day!==date.toISOString().slice(0,10)||minute<1080||minute>1425||[6,0].includes(date.getUTCDay()))return 'failed';
  const token=accessToken(env);
  if(!token||!enabled(env.ENABLE_REPLIES)||!env.AI_GROUP_CHANNEL_SECRET?.trim())return 'inactive';
- const link=await env.DB.prepare('SELECT recipient FROM excel_recipients WHERE alias=? AND enabled=1').bind(alias).first();
+ // Start the next session for subscriptions completed after today's six
+ // o'clock cutoff. Retry only for users already linked at the cutoff.
+ const cutoff=Date.parse(day+'T18:00:00+08:00');
+ const allowed=' FROM excel_recipients r JOIN excel_permit p ON p.singleton=1 AND p.alias=r.alias '+
+  'WHERE r.alias=? AND r.enabled=1 AND r.changed_at<=? AND NOT EXISTS ('+
+  'SELECT 1 FROM excel_unfollows u WHERE u.recipient=r.recipient AND u.changed_at>=r.changed_at) ';
+ const link=await env.DB.prepare('SELECT r.recipient,r.changed_at'+allowed).bind(alias,cutoff).first();
  if(!user.test(link?.recipient)||!link.recipient.startsWith('U'))return 'inactive';
  let funds;
  try{funds=await budget(env,token,now)}catch{}
@@ -86,11 +93,11 @@ export async function sendExcel(env,alias,day,key,now=Date.now()){
  // Serialize the last available slot and check for revocation after network
  // requests. Multiple links cannot spend two pushes on the same person/day.
  const claim=await env.DB.prepare('INSERT INTO excel_dispatches(recipient,day,retry_key,attempted_at) '+
-  'SELECT recipient,?,?,? FROM excel_recipients WHERE alias=? AND recipient=? AND enabled=1 '+
+  'SELECT r.recipient,?,?,?'+allowed+'AND r.recipient=? AND r.changed_at=? '+
   'AND (SELECT count(*) FROM excel_dispatches WHERE attempted_at>=? AND retry_key<>?)<? '+
   'ON CONFLICT(recipient,day) DO UPDATE SET attempted_at=excluded.attempted_at '+
   'WHERE retry_key=excluded.retry_key RETURNING recipient')
-  .bind(day,key,now,alias,link.recipient,now-600000,key,funds.left).first();
+  .bind(day,key,now,alias,cutoff,link.recipient,link.changed_at,now-600000,key,funds.left).first();
  if(!claim)return 'quota_deferred';
  try{
   const r=await fetch(api+'message/push',{method:'POST',redirect:'manual',signal:AbortSignal.timeout(10000),

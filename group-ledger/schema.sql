@@ -52,3 +52,13 @@ CREATE TABLE IF NOT EXISTS excel_grants(
   digest TEXT PRIMARY KEY, alias TEXT NOT NULL, expires INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS excel_grant_expiry ON excel_grants(expires);
+
+-- Only a deployment may designate the opaque account alias. This Worker
+-- receives neither the identity from LINE Login nor a copy of the book.
+CREATE TABLE IF NOT EXISTS excel_permit(
+  singleton INTEGER PRIMARY KEY CHECK(singleton=1),
+  alias TEXT NOT NULL UNIQUE CHECK(length(alias)=64 AND alias NOT GLOB '*[^0-9a-f]*')
+);
+CREATE TABLE IF NOT EXISTS excel_unfollows(
+  recipient TEXT PRIMARY KEY, changed_at INTEGER NOT NULL
+);
