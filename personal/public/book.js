@@ -258,6 +258,21 @@ function logs(events,more){
 }
 
 
+export function excelData(snapshot,check){
+ const i=snapshot.dates.findIndex(r=>r.day===snapshot.day);
+ const prior=i>0?check:null;
+ if(i<0||check.revision!==snapshot.revision||check.day!==snapshot.dates[Math.max(0,i-1)].day)
+  throw Error('帳本已更新，請重新整理後再下載。');
+ return {...snapshot,priorBook:prior?.book,priorSummary:prior?.summary,priorDaily:prior?.daily};
+}
+
+export function excelError(error,standard){
+ const message=error?.message;
+ const detail=typeof message==='string'&&message.length<=150&&/[\u3400-\u9fff]/.test(message)?message:
+  standard?'無法匯出標準版 Excel，請重新整理後再試。':'暫時無法匯出原格式，請稍後重試或下載標準版。';
+ return `<span class="warnline" role="alert">${h(detail)}</span>${standard?'':act('standardFallback','下載標準版 Excel','ghost')}`;
+}
+
 export async function openBook(api,exit){
  if(document.querySelector('#personal-book'))return;
  const request=(path='',data)=>api('books'+path,data?'POST':'GET',data);
@@ -302,7 +317,8 @@ export async function openBook(api,exit){
    <div class="brand"><span class="mark">${icon('library')}</span><h1>${h(d.label)}</h1></div>
    <div class="top-tools">${!fixed&&page!=='events'?act('excel',icon('download')+' Excel','excel'):''}
    <button aria-label="帳本選單" aria-controls="commands" aria-expanded="false" class="ghost tool" data-act="tools">${icon('more')}</button></div></header>
-   <div id="commands" hidden class="card">${act('refresh',icon('refresh')+'重新整理','ghost')}${act('exit','切換帳本','ghost')}</div>`;
+   <div id="commands" hidden class="card">${act('refresh',icon('refresh')+'重新整理','ghost')}${act('exit','切換帳本','ghost')}
+   ${!fixed&&page!=='events'?act('standard',icon('download')+'標準版 Excel（含交易明細）','ghost'):''}</div>`;
   const selector=!fixed&&page!=='events'?`<div class="dayline">
     <label>${icon('calendar')}${h(d.day.replaceAll('-','/'))}${icon('down')}
     <select id="day" aria-label="帳本日期">
@@ -373,25 +389,35 @@ export async function openBook(api,exit){
   const p=$('#check');if(p)p.remove();
   const form=$('#entry,#reserves');if(form)form.hidden=false;
  }
- async function downloadExcel(){
-  const target=$('#download');
-  target.hidden=false;target.textContent='正在整理持股與交易紀錄…';
+ async function downloadExcel(standard=false){
+  const target=$('#download'),snapshot=d;
+  const current=()=>target.isConnected&&target===$('#download')&&snapshot===d;
+  $('#commands').hidden=true;$('[data-act=tools]').setAttribute('aria-expanded','false');
+  target.hidden=false;target.textContent=standard?'正在整理持股與交易紀錄…':'正在準備原格式 Excel…';
   revoke();
   try{
-   const prev=d.dates[d.dates.findIndex(r=>r.day===d.day)-1];
-   const [{exportWorkbook},source,prior]=await Promise.all([
-    import('./book-export.js'),sheets?{sheets}:request('/source'),prev?request('?day='+prev.day):null
+   const prev=snapshot.dates[snapshot.dates.findIndex(r=>r.day===snapshot.day)-1];
+   const [engine,source,check]=await Promise.all([
+    standard?import('./book-export.js'):import('./book-template.js'),
+    sheets?{sheets}:request('/source'),request('?day='+(prev?.day||snapshot.day))
    ]);
+   if(!current())return;
    sheets=source.sheets;
-   const log=[];
-   let batch;
-   do{
-    batch=await request('/events'+(batch?'?before='+batch.events.at(-1).revision:''));
-    log.push(...batch.events.filter(e=>e.day<=d.day));
-   }while(batch.more);
-   if((prior&&prior.revision!==d.revision)||log.some(e=>e.revision>d.revision))throw Error('帳本已更新，請重新整理後再下載。');
-   const bytes=await exportWorkbook({...d,priorBook:prior?.book,priorSummary:prior?.summary},sheets,log);
-   const file=new File([bytes],'invest_'+d.day+'.xlsx',{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+   const data=excelData(snapshot,check);
+   let bytes;
+   if(standard){
+    const log=[];
+    let batch;
+    do{
+     batch=await request('/events'+(batch?'?before='+batch.events.at(-1).revision:''));
+     if(!current())return;
+     if(batch.events.some(e=>e.revision>snapshot.revision))throw Error('帳本已更新，請重新整理後再下載。');
+     log.push(...batch.events.filter(e=>e.day<=snapshot.day));
+    }while(batch.more);
+    bytes=await engine.exportWorkbook(data,sheets,log);
+   }else bytes=await engine.exportOriginal(data,sheets);
+   if(!current())return;
+   const file=new File([bytes],'invest_'+snapshot.day+'.xlsx',{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
    const link=document.createElement('a');
    downloadURL=URL.createObjectURL(file);link.href=downloadURL;link.download=file.name;link.textContent=file.name;
    target.replaceChildren(link);
@@ -402,7 +428,7 @@ export async function openBook(api,exit){
     target.append(share);
    }
    link.click();
-  }catch(e){target.hidden=true;throw e}
+  }catch(e){if(current())target.innerHTML=excelError(e,standard)}
  }
  async function click(b){
   const t=b.dataset,k=t.act||t.nav;
@@ -424,6 +450,7 @@ export async function openBook(api,exit){
    return begin('buy',-1);
   }
   if(k==='excel')return downloadExcel();
+  if(k==='standard'||k==='standardFallback')return downloadExcel(true);
   if(k==='assets')return showTab('reserves');
   if(k==='transfer'){
    const to=page==='add'?f.group:-1;
@@ -486,6 +513,7 @@ export async function openBook(api,exit){
  });
  root.addEventListener('change',ev=>{
   const x=ev.target;
+  if(x.id==='day'&&busy){x.value=d.day;return}
   if(x.id==='stock-accounts'){group=Number(x.value);render();return}
   if(x.id==='metric'){metric=x.value;render();return}
   if(x.name==='unit')calc();

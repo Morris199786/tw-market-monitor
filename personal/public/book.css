@@ -130,7 +130,8 @@ h1,h2{font-size:18px;letter-spacing:.02em}
 .tool{color:#c2d2e7;min-width:42px}.tool svg{width:20px}
 .top-tools .excel{color:#75e3cc;font-size:14px}.top-tools .excel svg{width:17px;height:17px}
 .top-tools .tool{margin-right:-7px}
-#commands{padding:2px;display:flex;justify-content:space-around}
+#commands{padding:2px;display:grid;grid-template-columns:1fr 1fr}
+#commands [data-act=standard]{grid-column:1/-1;border-radius:0;border-top:1px solid var(--edge);color:#75e3cc}
 .dayline{margin:0 0 7px;gap:10px}
 .dayline label,.accounts-filter,.matrix-title label{cursor:pointer;position:relative;min-height:38px;margin:0;color:#d0dff3;font-weight:500;font-size:14px}
 .dayline label{gap:6px}

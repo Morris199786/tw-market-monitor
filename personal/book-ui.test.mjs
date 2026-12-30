@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {entryFromForm,home,holdings,preview} from './public/book.js';
+import {entryFromForm,home,holdings,preview,excelData,excelError} from './public/book.js';
 
 const day='2026-11-30';
 const d={book:{groups:[{positions:[{ticker:'00123A'}]},{positions:[]}]}};
@@ -86,4 +86,27 @@ test('confirmation names the selected account and both ends of a transfer',()=>{
  assert.match(preview(example,buy,false),/確認記入 乙/);
  assert.match(preview(example,buy,true),/確認補登至 乙/);
  assert.match(preview(example,{type:'transfer',group:1,to:0,date:day},false),/確認從 乙 轉入 甲/);
+});
+
+test('original Excel uses the selected statement and the preceding day of the same revision',()=>{
+ const now={...multiAccount(),revision:3};
+ const prior={day:now.dates[0].day,book:{},summary:{},daily:-25,revision:3};
+ const data=excelData(now,prior);
+ assert.equal(data.priorDaily,-25);
+ assert.equal(data.priorBook,prior.book);
+ assert.equal(data.priorSummary,prior.summary);
+ assert.equal(now.priorDaily,undefined);
+ assert.throws(()=>excelData(now,{...prior,revision:4}),/重新整理/);
+ assert.throws(()=>excelData(now,now),/重新整理/);
+ const first=excelData({...now,day:prior.day},prior);
+ assert.equal(first.priorBook,undefined);
+ assert.equal(first.priorDaily,undefined);
+});
+
+test('failed original Excel offers an explicit standard export without exposing markup or raw errors',()=>{
+ const alert=excelError(Error('找不到 <x>'));
+ assert.match(alert,/role="alert">找不到 &lt;x&gt;/);
+ assert.match(alert,/data-act="standardFallback"/);
+ assert.doesNotMatch(excelError(Error('TypeError: technical detail')),/technical detail/);
+ assert.doesNotMatch(excelError(Error('匯出失敗'),true),/standardFallback/);
 });
