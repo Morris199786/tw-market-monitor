@@ -1,0 +1,49 @@
+name: LINE memo receipt check
+on:
+  push:
+    branches: ['checks/line-memo-receipt-20261230']
+    paths: ['.github/workflows/line-receipt-check.yml']
+permissions:
+  contents: read
+jobs:
+  receipt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: c8b0cdbdb7bee0b6abab64d9958944110493116e
+          sparse-checkout: line-memos
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify receipt without logging any message content
+        env:
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          node --input-type=module <<'JS'
+          import {fingerprint} from './line-memos/receive.mjs';
+          import {snapshot} from './line-memos/read.mjs';
+          import {namespace,api} from './line-memos/cloud.mjs';
+          const now = new Date(Date.now()+28800000).toISOString().slice(0,10);
+          const keys=(await api('/storage/kv/namespaces/'+await namespace()+'/keys?prefix=memo1%3A&limit=100')).result;
+          console.log('MEMO_KEY_COUNT',keys.length);
+          const rows=await snapshot(now);
+          console.log('MEMO_ACCEPTED',rows.length);
+          for (const r of rows) {
+            const original=r[20].trim();
+            const identity = await fingerprint([r[4],r[5],r[0],r[2]].join('|'));
+            const record=keys.find(k=>k.name==='memo1:'+r[19].slice(10));
+            const time=record?.expiration ? new Date(1000*(record.expiration-35*86400)).toISOString() : null;
+            console.log('MEMO_VALID',JSON.stringify({
+              receivedApproxUTC:time,
+              expected: identity==='fa771eccb06b9ae22e9c9d8d3f5bdd1be6601c5fa192e10e7a57ca35dbb3878e',
+              companyEvent:(await fingerprint([r[5],r[0],r[2]].join('|')))==='5244cccb2a5d63a7927fbf56c2ed7ed10c46987137eef54c8dfa21b8603c34d9',
+              chars:[...original].length,
+              lastQuestion:original.split(/\r?\n/).some(s=>/^15[.)、]/.test(s.trim())),
+              end:(await fingerprint(original.slice(-14)))==='01ed84b9e61d165f051c75513790e6e65ece8b3d020821ab90b7a4993b7f78e3'
+            }));
+          }
+          JS
