@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 import {handle} from './api.mjs';
-import {refreshBooks} from './book-api.mjs';
+import {refreshBooks,syncBookCloses} from './book-api.mjs';
 
 const prior='2026-12-15',opening='2026-12-16',next='2026-12-17',today='2026-12-18';
 const now=Date.parse(today+'T15:30:00+08:00');
@@ -476,6 +476,42 @@ test('late ESB only fills missing marks and never overwrites a manual close corr
  assert.deepEqual(updated.book,edited.book);
  assert.equal(updated.daily,50);
  assert.equal(count('investment_events'),1);
+});
+
+test('automatic ESB retry updates all accounts without an open app, respects manual prices for one session only',async t=>{
+ const {DB,sql,call,close,count}=fixture(t),request=sample();
+ for(const b of [request.data,request.data.previousBook]){
+  b.groups[0].positions[0].ticker='7788';
+  b.groups[1].positions[0].ticker='7799';
+ }
+ seal(sql,request.data);
+ await createBook(DB,owner,{label:request.label,password},{session:today});
+ await call(owner,'/entry',transaction(1,{type:'adjust',date:next,ticker:'7788',price:10,mark:17}));
+ const tick=(session,minute,fetcher)=>syncBookCloses(DB,{session,minute},fetcher);
+ const feed=(Date,a,b)=>async()=>Response.json(['7788','7799'].map((code,i)=>({
+  Date,Time:'151100',SecuritiesCompanyCode:code,CompanyName:['公司甲','公司乙'][i],
+  LatestPrice:String(i?b:a),TransactionVolume:'200',Average:'12'
+ })));
+ const marks=()=>JSON.parse(sql.prepare('SELECT state FROM investment_days ORDER BY day DESC LIMIT 1')
+  .get().state).groups.map(g=>[g.positions[0].mark,g.positions[0].markDate]);
+ close(next,opening,{});
+ assert.equal(await tick(next,915,feed('1151217',15,21)),'saved');
+ assert.deepEqual(marks(),[[17,next],[21,next]]);
+ close(today,next,{});
+ assert.equal(await tick(today,915,async()=>new Response('',{status:525})),'unavailable');
+ assert.equal(sql.prepare('SELECT closed FROM investment_books').get().closed,today);
+ assert.deepEqual(marks(),[[17,next],[21,next]]);
+ assert.equal(await tick(today,930,feed('1151217',15,21)),'unavailable');
+ assert.equal(await tick(today,945,feed('1151218',16,22)),'saved');
+ assert.deepEqual(marks(),[[16,today],[22,today]]);
+ const result=await call();
+ assert.equal(result.daily,-5);
+ assert.equal(result.pending,0);
+ assert.equal(await tick(today,960,feed('1151218',99,99)),'existing');
+ assert.deepEqual(await call(),result);
+ assert.equal(count('investment_esb_closes'),2);
+ assert.equal(count('investment_events'),1);
+ assert.equal(count('investment_days'),4);
 });
 
 async function confirmedBackfill(call,request){

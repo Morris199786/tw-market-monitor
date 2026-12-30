@@ -5,7 +5,7 @@ on:
     - cron: '45 8,10,13 * * 1-5'
   workflow_dispatch:
   workflow_run:
-    workflows: ['Deploy VC-P2 personal worker']
+    workflows: ['Deploy VC-P2 personal worker', 'Daily close update']
     types: [completed]
     branches: [main]
 permissions:
@@ -57,10 +57,17 @@ jobs:
         run: |
           PYTHONPATH=scripts python -B -m unittest discover -s scripts -p test_personal_esb.py
           PYTHONPATH=scripts python -B - <<'PY'
-          import json, os
+          import json, os, time
           from pathlib import Path
           from personal_esb import fetch_esb_quotes
-          quotes = fetch_esb_quotes(os.environ['SESSION'])
+          for attempt in range(3):
+              try:
+                  quotes = fetch_esb_quotes(os.environ['SESSION'])
+                  break
+              except (OSError, ValueError):
+                  if attempt == 2:
+                      raise
+                  time.sleep(5)
           Path('esb.json').write_text(json.dumps(quotes, ensure_ascii=False, sort_keys=True, allow_nan=False, separators=(',', ':')), encoding='utf-8')
           PY
       - name: Record only verified ESB executions in the book price table
@@ -73,6 +80,8 @@ jobs:
         run: |
           node --input-type=module <<'JS'
           import fs from 'node:fs';
+          import {isDeepStrictEqual} from 'node:util';
+          import {createHash} from 'node:crypto';
           const day = process.env.SESSION, now = new Date();
           if (day !== now.toLocaleDateString('sv-SE') || now.getHours() < 15) throw Error('ESB session changed');
           const payload = fs.readFileSync('esb.json','utf8'), quotes = Object.entries(JSON.parse(payload));
@@ -83,6 +92,8 @@ jobs:
           const {query} = await import('./personal/sync-db.mjs');
           await query('INSERT INTO investment_esb_closes(session,quotes) VALUES(?,?) ON CONFLICT(session) DO NOTHING', [day, payload]);
           const {results} = await query('SELECT quotes FROM investment_esb_closes WHERE session=?', [day]);
-          if (results.length !== 1 || results[0].quotes !== payload) throw Error('ESB immutable snapshot mismatch');
-          console.log('BOOK_ESB_VERIFIED', day, quotes.length);
+          // A Worker can capture the snapshot first. Compare values, since
+          // Python and JS serialize integral prices differently (10.0 vs 10).
+          if (results.length !== 1 || !isDeepStrictEqual(JSON.parse(results[0].quotes), JSON.parse(payload))) throw Error('ESB immutable snapshot mismatch');
+          console.log('BOOK_ESB_VERIFIED', day, quotes.length, createHash('sha256').update(payload).digest('hex'));
           JS
