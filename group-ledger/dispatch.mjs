@@ -1,5 +1,6 @@
 import {checkLine,healthCodes} from './pairing-health.mjs';
 import {daily} from './delivery.mjs';
+import {excelCheck} from './excel-send.mjs';
 
 // A runner can grant one invocation using the existing private D1 connection.
 // Nothing in the request specifies a recipient, a report, or a delivery time.
@@ -12,7 +13,11 @@ export async function dispatch(request,env,now=Date.now()){
     .bind(match[1],now).first();
   if(!grant)return denied();
   const headers={'Cache-Control':'no-store'};
-  if(grant.intent==='probe')headers['X-Line-Setup']=await checkLine(env,true);
+  if(grant.intent==='probe'){
+    const [line,excel]=await Promise.all([checkLine(env,true),excelCheck(env,now)]);
+    headers['X-Line-Setup']=line;
+    headers['X-Excel-Check']=excel;
+  }
   if(grant.intent==='daily')await daily(env,now);
   return new Response(null,{status:204,headers});
 }
@@ -27,6 +32,8 @@ export async function trigger(query,origin,intent,now=Date.now()){
     headers:{Authorization:'Bearer '+id},signal:AbortSignal.timeout(35000)});
   if(response.status!==204)throw Error('Dispatch unavailable');
   if(intent==='probe'){
+    const excel=response.headers.get('X-Excel-Check');
+    console.log('EXCEL_PRIVATE_VALIDATION',['DISABLED','CARD_INVALID','RESERVED','READY'].includes(excel)?excel:'UNKNOWN');
     const code=response.headers.get('X-Line-Setup');
     return healthCodes.includes(code)?code:'UNKNOWN';
   }

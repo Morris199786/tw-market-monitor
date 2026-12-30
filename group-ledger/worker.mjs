@@ -1,4 +1,5 @@
 import {menuCommand,menuReply} from './menu.mjs';
+import {privateExcel} from './excel-chat.mjs';
 import {holdingsReply} from './holdings.mjs';
 import {approvalCode,pairingMs,pairingText} from './pairing.mjs';
 import {accessToken,enabled} from './pairing-health.mjs';
@@ -145,7 +146,7 @@ export default {
     const path=new URL(request.url).pathname;
     if(path==='/internal/dispatch')return dispatch(request,env);
     if(path.startsWith('/reports/'))return serveImage(env,request);
-    if(path==='/health'&&request.method==='GET')return Response.json({service:'ai-group-ledger',status:'ok',version:10},{headers:{'Cache-Control':'no-store'}});
+    if(path==='/health'&&request.method==='GET')return Response.json({service:'ai-group-ledger',status:'ok',version:11},{headers:{'Cache-Control':'no-store'}});
     if(path==='/webhook'&&request.method==='GET')return new Response('AI 印鈔機 · LINE Webhook 已部署。請在 LINE Developers 的 Messaging API 頁面按 Verify 驗證簽章。',{headers:{'content-type':'text/plain; charset=utf-8','Cache-Control':'no-store'}});
     if(path!=='/webhook'||request.method!=='POST')return new Response(null,{status:404});
     if(!request.headers.has('x-line-signature'))return new Response(null,{status:401});
@@ -162,12 +163,14 @@ export default {
     if(!env.DB)return new Response(null,{status:503});
     // Revocation must still work when the reply token is being replaced.
     for(const e of json.events)if(e.type==='leave')await handleEvent(env.DB,e);
-    const events=json.events.filter(e=>e.type!=='leave');
+    for(const e of json.events)if(e.type==='unfollow'&&e.source?.type==='user')await privateExcel(env,e);
+    const events=json.events.filter(e=>e.type!=='leave'&&e.type!=='unfollow');
     if(!events.length)return new Response('OK');
     const token=accessToken(env);
     if(!token||!enabled(env.ENABLE_REPLIES))return new Response(null,{status:503});
     for(const e of events){
-      const message=await handleEvent(env.DB,e,Date.now(),enabled(env.ENABLE_PAIRING),env,json.destination);
+      const message=e.source?.type==='user'?await privateExcel(env,e):
+        await handleEvent(env.DB,e,Date.now(),enabled(env.ENABLE_PAIRING),env,json.destination);
       if(!message)continue;
       // Workers at this compatibility date only implement manual/follow.
       // Never follow a redirect carrying the channel credential.
