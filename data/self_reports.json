@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-30T16:04+08:00",
+  "updated_at": "2026-12-30T16:34+08:00",
   "monitor_start_date": "2026-09-26",
   "filter_version": "2026-12-21-v44-attention-reconciliation",
   "source_mode": "MOPS daily and rolling backscan + TWSE/TPEx announcement feeds + company rescue; attention disclosures only",
@@ -37,7 +37,7 @@
       }
     ],
     "attention_pending_count": 1,
-    "candidate_count": 608,
+    "candidate_count": 609,
     "parsed_count": 291,
     "parse_failed_count": 264,
     "parse_failed": [
@@ -3742,8 +3742,8 @@
   "source_status": {
     "mops": {
       "ok": true,
-      "rows": 15,
-      "self_reports": 6,
+      "rows": 19,
+      "self_reports": 8,
       "debug": [
         {
           "mode": "daily_broad",
@@ -3752,8 +3752,19 @@
           "payload": 1,
           "keyword": "",
           "ticker": "",
-          "rows": 107,
-          "dated_rows": 105,
+          "rows": 121,
+          "dated_rows": 119,
+          "hits": 9
+        },
+        {
+          "mode": "daily_broad",
+          "date": "2026-12-23",
+          "base": "https://mopsov.twse.com.tw",
+          "payload": 1,
+          "keyword": "",
+          "ticker": "",
+          "rows": 299,
+          "dated_rows": 295,
           "hits": 7
         },
         {
@@ -3766,26 +3777,6 @@
           "rows": 144,
           "dated_rows": 143,
           "hits": 11
-        },
-        {
-          "mode": "daily_broad",
-          "date": "2026-11-18",
-          "base": "https://mopsov.twse.com.tw",
-          "payload": 1,
-          "keyword": "",
-          "ticker": "",
-          "error": "ConnectionError(MaxRetryError('HTTPSConnectionPool(host=\\'mopsov.twse.com.tw\\', port=443): Max retries exceeded with url: /mops/web/ajax_t05st01 (Caused by NameResolutionError(\"HTTPSConnection(host=\\'mopsov.twse.com.tw\\', port=443): Failed to resolve \\'mopsov.twse.com.tw\\' ([Errno -5] No address associated with hostname)\"))'))"
-        },
-        {
-          "mode": "daily_broad",
-          "date": "2026-11-18",
-          "base": "https://mops.twse.com.tw",
-          "payload": 1,
-          "keyword": "",
-          "ticker": "",
-          "rows": 0,
-          "dated_rows": 0,
-          "hits": 0
         },
         {
           "mode": "daily_broad",
@@ -3822,13 +3813,13 @@
         },
         {
           "mode": "daily_broad",
-          "date": "2026-11-21",
+          "date": "2026-11-22",
           "base": "https://mopsov.twse.com.tw",
           "payload": 1,
           "keyword": "",
           "ticker": "",
-          "rows": 7,
-          "dated_rows": 6,
+          "rows": 5,
+          "dated_rows": 4,
           "hits": 0
         },
         {
@@ -3838,20 +3829,19 @@
             "2026-12-29",
             "2026-12-28",
             "2026-12-27",
-            "2026-11-21",
-            "2026-10-19",
-            "2026-11-18"
-          ],
-          "next_date": "2026-11-22",
-          "retry_dates": [
+            "2026-11-22",
             "2026-12-23",
-            "2026-10-19",
-            "2026-11-18"
+            "2026-10-19"
           ],
-          "unverified_dates": [
-            "2026-11-18"
+          "next_date": "2026-11-23",
+          "retry_dates": [
+            "2026-11-18",
+            "2026-12-23",
+            "2026-10-19"
           ],
+          "unverified_dates": [],
           "incomplete_details": [
+            "8932|2026-12-23|15:25:37",
             "7610|2026-10-19|16:26:58"
           ],
           "scan_budget_exhausted": false,
@@ -3875,6 +3865,35 @@
     }
   },
   "items": [
+    {
+      "ticker": "8050",
+      "name": "廣積",
+      "publish_date": "2026-12-30",
+      "publish_time": "16:16:40",
+      "subject": "8050 廣積 115/12/30 16:16:40 更正本公司有價證券近期多次達公布注意交易資訊標準， 故公告相關訊息，以利投資人區別暸解",
+      "detail": "公開資訊觀測站 本資料由 (上櫃公司) 8050 廣積 公司提供 序號 2 發言日期 115/12/30 發言時間 16:16:40 發言人 商志宏 發言人職稱 執行副總經理 發言人電話 26557588 主旨 更正本公司有價證券近期多次達公布注意交易資訊標準， 故公告相關訊息，以利投資人區別暸解 符合條款 第 53 款 事實發生日 115/12/30 說明 1.事實發生日:115/12/30 2.發生緣由:依據財團法人中華民國證券櫃檯買賣中心通知辦理 3.公司每股面額(元):10元 4.財務業務資訊（倘公司股票每股面額非10元，每股盈餘、每股淨值 及每股股利等，與其他每股面額10元之公司可能無法直接比較，建議 投資人參考公開資訊觀測站公佈之財務比率分析資料，包含股價淨值比 、股東權益報酬率、股利殖利率及本益比等，以保障自身權益）: 單月 最近一月單月 去年同月 (115年11月) (114年11月) 與去年同期增減% ------------------- ---------------------------------------------- 營業收入(百萬元) 799.870 238.570 235.28% 稅前淨利(百萬元) 37.895 (41.692) 190.89% 歸屬母公司業主稅 後純益(百萬元) 40.604 (21.818) 286.10% 每股盈餘(元) 0.27 0.15 280.00% 單季 最近一季單季 去年同期 115年第3季 114年第3季 與去年同期增減% ------------------- ---------------------------------------------- 營業收入(百萬元) 2,333.997 1,244.057 87.61% 稅前淨利(百萬元) 149.399 117.148 27.53% 歸屬母公司業主稅 後純益(百萬元) 192.321 125.419 53.34% 每股盈餘(元) 1.29 0.86 50.00% 最近四季累計 114年第4季至115年第3季 --------------------------------- -------------------------------- 營業收入(百萬元) 6,732.960 稅前淨利(百萬元) 494.101 歸屬母公司業主稅後純益(百萬元) 604.162 每股盈餘(元) 4.08 註：以上115年11月及去年同期比較數之財務資料係本公司採IFRS會計準則編製 之合併數，未經會計師查核(閱)，僅供投資人參考。 註：最近一季115年第3季係指單季數字，非為最近財務報告中之累計數字，且 係本公司採IFRS下編製之合併數，業經會計師核閱，僅供投資人參考。 註：最近四季累計係本公司114年第4季至115年第3季採IFRS編製之合併數， 業經會計師查核(閱)，僅供投資人參考。 5.有無「財團法人中華民國證券櫃檯買賣中心對有價證券上櫃公司 重大訊息之查證暨公開處理程序 」第4條所列重大訊息之情事（如 「有」，請說明）:無 6.有無「財團法人中華民國證券櫃檯買賣中心對有價證券上櫃公司 重大訊息之查證暨公開處理程序」第11條所列重大訊息說明記者會 之情事:無 7.其他應敘明事項: 原重訊單月、單季及最近四季累計之歸屬母公司業主稅後純益 （百萬元)誤植為稅後純益(百萬元)，其金額無誤，特此更正。 以上資料均由各公司依發言當時所屬市場別之規定申報後，由本系統對外公佈，資料如有虛偽不實，均由該公司負責.",
+      "market": "",
+      "source": "mops_ajax",
+      "source_url": "https://mopsov.twse.com.tw/mops/web/ajax_t05sr01_1?firstin=true&TYPEK=otc&step=1&COMPANY_ID=8050&SPOKE_DATE=20261230&SPOKE_TIME=161640&SEQ_NO=2&skey=8050202612302",
+      "source_error": "",
+      "match_reason": "attention_trading",
+      "eps": 0.27,
+      "monthly_eps": 0.27,
+      "monthly_eps_yoy": 280.0,
+      "monthly_period": "2026-11",
+      "quarter_eps": 1.29,
+      "quarter_eps_yoy": 50.0,
+      "quarter_period": "2026-Q3",
+      "monthly_eps_yoy_text": "+280%",
+      "quarter_eps_yoy_text": "+50%",
+      "monthly_eps_prior": null,
+      "quarter_eps_prior": 0.86,
+      "monthly_revenue_yoy": 235.28,
+      "eps_parse_status": "parsed",
+      "eps_parse_reason": "",
+      "_eps_parse_revision": "2026-12-25-attention-v6",
+      "_eps_parse_fingerprint": "343095e1d5fd257e9b709b4022d30325325c20ca42e0f591d4cf911e6686ef92"
+    },
     {
       "ticker": "3593",
       "name": "力銘",
@@ -3935,35 +3954,6 @@
       "eps_parse_reason": "",
       "_eps_parse_revision": "2026-12-25-attention-v6",
       "_eps_parse_fingerprint": "2415d83b577f4e60e9b8036b9ccac43d3979a198dd945831eef9d19e23ee5ec1"
-    },
-    {
-      "ticker": "8050",
-      "name": "廣積",
-      "publish_date": "2026-12-30",
-      "publish_time": "15:12:43",
-      "subject": "8050 廣積 115/12/30 15:12:43 本公司有價證券近期多次達公布注意交易資訊標準， 故公告相關訊息，以利投資人區別暸解",
-      "detail": "公開資訊觀測站 本資料由 (上櫃公司) 8050 廣積 公司提供 序號 1 發言日期 115/12/30 發言時間 15:12:43 發言人 商志宏 發言人職稱 執行副總經理 發言人電話 26557588 主旨 本公司有價證券近期多次達公布注意交易資訊標準， 故公告相關訊息，以利投資人區別暸解 符合條款 第 53 款 事實發生日 115/12/30 說明 1.事實發生日:115/12/30 2.發生緣由:依據財團法人中華民國證券櫃檯買賣中心通知辦理 3.公司每股面額(元):10元 4.財務業務資訊（倘公司股票每股面額非10元，每股盈餘、每股淨值 及每股股利等，與其他每股面額10元之公司可能無法直接比較，建議 投資人參考公開資訊觀測站公佈之財務比率分析資料，包含股價淨值比 、股東權益報酬率、股利殖利率及本益比等，以保障自身權益）: 單月 最近一月單月 去年同月 (115年11月) (114年11月) 與去年同期增減% ----------------------------------------------------------------- 營業收入(百萬元) 799.870 238.570 235.28% 稅前淨利(百萬元) 37.895 (41.692) 190.89% 稅後純益(百萬元) 40.604 (21.818) 286.10% 每股盈餘(元) 0.27 0.15 280.00% 單季 最近一季單季 去年同期 115年第3季 114年第3季 與去年同期增減% ----------------------------------------------------------------- 營業收入(百萬元) 2,333.997 1,244.057 87.61% 稅前淨利(百萬元) 149.399 117.148 27.53% 稅後純益(百萬元) 192.321 125.419 53.34% 每股盈餘(元) 1.29 0.86 50.00% 最近四季累計 114年第4季至115年第3季 ----------------------------------------------------------------- 營業收入(百萬元) 6,732.960 稅前淨利(百萬元) 494.101 稅後純益(百萬元) 604.162 每股盈餘(元) 4.08 註：以上115年11月及去年同期比較數之財務資料係本公司採IFRS會計準則編製 之合併數，未經會計師查核(閱)，僅供投資人參考。 註：最近一季115年第3季係指單季數字，非為最近財務報告中之累計數字，且 係本公司採IFRS下編製之合併數，業經會計師核閱，僅供投資人參考。 註：最近四季累計係本公司114年第4季至115年第3季採IFRS編製之合併數， 業經會計師查核(閱)，僅供投資人參考。 5.有無「財團法人中華民國證券櫃檯買賣中心對有價證券上櫃公司 重大訊息之查證暨公開處理程序 」第4條所列重大訊息之情事（如 「有」，請說明）:無 6.有無「財團法人中華民國證券櫃檯買賣中心對有價證券上櫃公司 重大訊息之查證暨公開處理程序」第11條所列重大訊息說明記者會 之情事:無 7.其他應敘明事項:無 以上資料均由各公司依發言當時所屬市場別之規定申報後，由本系統對外公佈，資料如有虛偽不實，均由該公司負責.",
-      "market": "",
-      "source": "mops_ajax",
-      "source_url": "https://mopsov.twse.com.tw/mops/web/ajax_t05sr01_1?firstin=true&TYPEK=otc&step=1&COMPANY_ID=8050&SPOKE_DATE=20261230&SPOKE_TIME=151243&SEQ_NO=1&skey=8050202612301",
-      "source_error": "",
-      "match_reason": "attention_trading",
-      "eps": 0.27,
-      "monthly_eps": 0.27,
-      "monthly_eps_yoy": 280.0,
-      "monthly_period": "2026-11",
-      "quarter_eps": 1.29,
-      "quarter_eps_yoy": 50.0,
-      "quarter_period": "2026-Q3",
-      "monthly_eps_yoy_text": "+280%",
-      "quarter_eps_yoy_text": "+50%",
-      "monthly_eps_prior": null,
-      "quarter_eps_prior": 0.86,
-      "monthly_revenue_yoy": 235.28,
-      "eps_parse_status": "parsed",
-      "eps_parse_reason": "",
-      "_eps_parse_revision": "2026-12-25-attention-v6",
-      "_eps_parse_fingerprint": "e70425e85d09898c63928e717728ca6d79252b01a29505e68d10dcaa900dbc8d"
     },
     {
       "ticker": "6865",
