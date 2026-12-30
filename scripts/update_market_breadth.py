@@ -7,6 +7,8 @@ ROOT = Path(__file__).resolve().parents[1]
 VERSION = 1
 TWSE = 'https://www.twse.com.tw/rwd/zh/'
 TPEX = 'https://www.tpex.org.tw/www/zh-tw/'
+TPEX_DAILY = TPEX+'afterTrading/dailyQuotes'
+TPEX_OPEN = 'https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes'
 def number(x):
     try:
         v = float(re.sub('<[^>]*>', '', str(x)).replace(',', '').replace('−', '-').strip())
@@ -22,14 +24,15 @@ def date_value(s):
 def save(path, obj):
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp=path.with_suffix('.tmp'); tmp.write_text(json.dumps(obj,ensure_ascii=False,separators=(',',':')),encoding='utf-8'); tmp.replace(path)
-def request(base, params, attempts=5):
-    url=base+'?'+urllib.parse.urlencode(dict(params,response='json'))
+def request(base, params, attempts=5, timeout=25):
+    url=base if params is None else base+'?'+urllib.parse.urlencode(dict(params,response='json'))
     error=None
     for attempt in range(attempts):
         try:
             req=urllib.request.Request(url,headers={'User-Agent':'Mozilla/5.0','Accept':'application/json'})
-            with urllib.request.urlopen(req,timeout=25) as r: j=json.load(r)
-            if str(j.get('stat','')).lower() not in ('ok','') : raise ValueError(str(j.get('stat'))[:160])
+            with urllib.request.urlopen(req,timeout=timeout) as r: j=json.load(r)
+            if isinstance(j,dict) and str(j.get('stat','')).lower() not in ('ok','') : raise ValueError(str(j.get('stat'))[:160])
+            if params is not None and not isinstance(j,dict): raise ValueError('expected official report')
             return j
         except Exception as e:
             error=e
@@ -87,6 +90,54 @@ def fetch_twse_quotes(date, previous=None):
             return q
         except Exception as e:
             failures.append(f'{endpoint}: {e}')
+    raise RuntimeError(' | '.join(failures))
+
+def parse_tpex_open(rows, date):
+    # The OpenAPI feed is a latest-only snapshot. Check every ROC date before
+    # mapping its fields to the same parser as the historical daily report.
+    day=dt.date.fromisoformat(date)
+    roc=f'{day.year-1911}{day:%m%d}'
+    if not isinstance(rows,list) or not rows or any(r.get('Date')!=roc for r in rows):
+        raise ValueError('TPEx OpenAPI quote date mismatch')
+    fields=['代號','收盤','漲跌','成交股數','次日參考價']
+    keys=['SecuritiesCompanyCode','Close','Change','TradingShares','NextReferencePrice']
+    table={'title':'上櫃股票行情','fields':fields,'data':[[r[k] for k in keys] for r in rows]}
+    return parse_quotes({'date':day.strftime('%Y%m%d'),'tables':[table]},'tpex',date)
+
+def validate_tpex(q, previous):
+    stocks=q['stocks']
+    def priced(s):
+        return [v for v in s.values() if (v['close'] or 0)>0 and (v['volume'] or 0)>0]
+    valid=priced(stocks)
+    if len(stocks)<500 or len(valid)<400:
+        raise ValueError('TPEx universe below safety threshold')
+    if previous:
+        prior=previous['stocks']
+        if len(stocks.keys() & prior.keys())<0.95*len(prior) or len(valid)<0.85*len(priced(prior)):
+            raise ValueError('TPEx coverage below safety threshold')
+    if sum(v['change'] is not None and (v['next_ref'] or 0)>0 for v in valid)<0.9*len(valid):
+        raise ValueError('TPEx changes or next reference prices missing')
+
+def fetch_tpex_quotes(date, previous, latest):
+    failures=[]
+    params={'date':date.replace('-','/')}
+    # Keep historical queries date-specific. Try the independent close feed
+    # before retrying a slow report on the most recent trading day.
+    sources=[(TPEX_DAILY,params)]
+    if latest:
+        sources.append((TPEX_OPEN,None))
+    sources.append((TPEX_DAILY,dict(params,id='')))
+    for endpoint,query in sources:
+        try:
+            raw=request(endpoint,query,attempts=2,timeout=45)
+            q=parse_tpex_open(raw,date) if endpoint==TPEX_OPEN else parse_quotes(raw,'tpex',date)
+            validate_tpex(q,previous)
+            q['source']=endpoint
+            print(f'TPEx verified {date}: {endpoint}; universe={len(q["stocks"])}',flush=True)
+            return q
+        except Exception as e:
+            failures.append(f'{endpoint}: {e}')
+            print(f'TPEx {date}: {failures[-1]}',flush=True)
     raise RuntimeError(' | '.join(failures))
 
 def calculate(days, cache, indices, actions, year):
@@ -203,8 +254,7 @@ def main():
                 if market=='twse':
                     j=fetch_twse_quotes(date, result.get(dates[i-1]) if i else None)
                 else:
-                    raw=request(TPEX+'afterTrading/dailyQuotes',{'date':date.replace('-','/')})
-                    j=parse_quotes(raw,market,date)
+                    j=fetch_tpex_quotes(date,result.get(dates[i-1]) if i else None,date==dates[-1])
                 save(path,j); result[date]=j
                 if i%10==0 or i==total-1: print(f'{market}: {i+1}/{total} {date}',flush=True)
             except Exception as e: failures.append(f'{market} {date}: {e}'); print(failures[-1],flush=True)
@@ -215,25 +265,42 @@ def main():
     series={m:calculate(dates,results[m][0],otc if m=='tpex' else {},actions if m=='twse' else {},args.year) for m in results}
     series['all']=combine(series['twse'],series['tpex'])
     missing={m:[d for d in dates if d not in results[m][0]] for m in results}
-    out={'schema':VERSION,'year':args.year,'updated_at':now.isoformat(timespec='seconds'),'as_of_date':dates[-1],'baseline':f'{args.year}-01-01 前一交易日設為 0','warmup_start':start.isoformat(),'complete':not any(missing.values()),'missing_dates':missing,'errors':errors+sum((r[1] for r in results.values()),[]),'sources':{'twse_quotes':TWSE+'afterTrading/MI_INDEX','twse_quotes_fallback':TWSE_LEGACY,'tpex_quotes':TPEX+'afterTrading/dailyQuotes','tpex_index':TPEX+'afterTrading/tradingIndex','corporate_actions':TWSE+'exRight/TWT49U'},'series':series,'quote_fallbacks':{m:{d:q['source'] for d,q in v[0].items() if q.get('source')==TWSE_LEGACY} for m,v in results.items()}}
-    latest_missing = [m for m, days_missing in missing.items() if dates[-1] in days_missing]
-    # Never overwrite a more complete publication with an incomplete collection.
-    old=read(Path(args.output))
-    if old:
-        old_good=sum(r.get('complete',False) for r in old.get('series',{}).get('all',[])); new_good=sum(r.get('complete',False) for r in series['all'])
-        old_dates={r['date'] for r in old.get('series',{}).get('all',[]) if r.get('complete')}
-        new_dates={r['date'] for r in series['all'] if r.get('complete')}
-        if old_dates-new_dates:
-            print('Historical backfill still in progress. Quotes cached; previous publication preserved.',flush=True)
-            if os.getenv('GITHUB_STEP_SUMMARY'):
-                with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f: f.write(f'歷史回補中，行情待補 {sum(map(len,missing.values()))} 日，保留上次公布資料。')
-            if latest_missing:
-                raise SystemExit('Latest trading day quotes missing: ' + dates[-1] + ' / ' + ', '.join(latest_missing))
-            return
-    save(Path(args.output),out)
+    out={
+        'schema':VERSION,'year':args.year,'updated_at':now.isoformat(timespec='seconds'),
+        'as_of_date':dates[-1],'baseline':f'{args.year}-01-01 前一交易日設為 0',
+        'warmup_start':start.isoformat(),'complete':not any(missing.values()),
+        'missing_dates':missing,'errors':errors+sum((r[1] for r in results.values()),[]),
+        'sources':{'twse_quotes':TWSE+'afterTrading/MI_INDEX','twse_quotes_fallback':TWSE_LEGACY,
+                   'tpex_quotes':TPEX_DAILY,'tpex_quotes_fallback':TPEX_OPEN,
+                   'tpex_index':TPEX+'afterTrading/tradingIndex','corporate_actions':TWSE+'exRight/TWT49U'},
+        'series':series,
+        'quote_fallbacks':{m:{d:q['source'] for d,q in v[0].items()
+                              if q.get('source') in (TWSE_LEGACY,TPEX_OPEN)} for m,v in results.items()}
+    }
+    publish(Path(args.output),out,cutoff.isoformat())
     print(f"Saved {args.output}; complete={out['complete']}; sessions={len(series['all'])}; missing quotes={sum(map(len,missing.values()))}",flush=True)
     if os.getenv('GITHUB_STEP_SUMMARY'):
         with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f: f.write(f"### 騰落線與市場寬度\n截至 {dates[-1]}；自 {args.year} 年起 {len(series['all'])} 個交易日；行情待補 {sum(map(len,missing.values()))} 日。\n")
-    if latest_missing:
-        raise SystemExit('Latest trading day quotes missing: ' + dates[-1] + ' / ' + ', '.join(latest_missing))
+
+def publish(path, out, cutoff):
+    # The workflow publishes other data even after a failed step. Keep all
+    # partial quotes in the download cache, never in the public JSON.
+    missing=out['missing_dates']
+    if any(missing.values()):
+        detail=', '.join(f'{m}: {len(days)} (last {days[-1]})' for m,days in missing.items() if days)
+        raise SystemExit('Missing quotes; previous publication preserved: '+detail)
+    old=read(path) or {}
+    expected={r['date'] for r in old.get('series',{}).get('all',[]) if r.get('complete')}
+    monitor=read(path.with_name('market_monitor.json')) or {}
+    expected.update(r['date'] for r in monitor.get('raw',[])
+                    if str(out['year'])<=r['date']<=cutoff and r.get('index') is not None)
+    expected.update(r['date'] for r in out['series']['all'])
+    expected.add(out['as_of_date'])
+    for market in ('twse','tpex','all'):
+        good={r['date'] for r in out['series'][market] if r.get('complete')
+              and all(r.get(k) is not None for k in ('ad','net','pct20','pct60'))}
+        if expected-good:
+            raise SystemExit(f'Incomplete {market} breadth; previous publication preserved: {sorted(expected-good)[:5]}')
+    save(path,out)
+
 if __name__=='__main__': main()
