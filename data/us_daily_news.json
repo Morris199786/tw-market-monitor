@@ -1,6 +1,303 @@
 {
   "reports": [
     {
+      "date": "2026-12-30",
+      "session": "post",
+      "updated_at": "2026-12-30T00:06:09Z",
+      "coverage": {
+        "verified_events": 2,
+        "limitations": "今天台灣日期10篇上限，本場是今天第一場，寫2篇，剩8篇。涵蓋美東12/29正常時段與盤後（台灣12/30 05:00收盤）。總經：12/29無BLS、BEA主要數據；10年期美債殖利率收漲4個基點至5.06%（盤中5.105%，華爾街見聞），標普500跌0.34%並跌破200日均線；FOMC 12月會議紀要預定美東12/30（週三）公布。本場未另行核對BLS、BEA日程原文。收盤後未見股票池成分公布財報或重大8-K。富途自選股異動：Aehr測試 AEHR -6.5%、Agility Robotics AGLT -7.3%（非股票池）、Galaxy Digital GLXY -6.3%（非股票池）、Ichor ICHR -5.4%、Astera Labs ALAB -5.3%、SiTime SITM -5.2%、Cerebras CBRS -4.5%，多隨半導體族群走弱，個股原因未核實；T1 Energy TE +10.7%（非股票池）原因未核實。未收錄：長鑫存儲移出1260H清單（12/29盤前場已收錄）；中國可能限制稀土出口帶動稀土股大漲（中方未宣布，屬傳聞）；摩根大通預期DRAM與NAND 2027上半年見頂（只讀到智通財經轉述，報告日期未載）；莫德納專利上訴勝訴、IonQ納入標普中型400（非股票池或已於12/29盤後場收錄）。Alphabet 8-K原文與CNBC原文本場未直接讀取。本場未逐檔查核108檔IR頁面與SEC申報。"
+      },
+      "events": [
+        {
+          "dedup_key": "2026-12-29-trendforce-1q27-dram-up-nand-down",
+          "tickers": [
+            "MU",
+            "SKHY",
+            "000660.KS",
+            "005930.KS",
+            "SNDK",
+            "WDC",
+            "SIMO",
+            "STX"
+          ],
+          "companies": [
+            {
+              "ticker": "SNDK",
+              "name": "SanDisk",
+              "role": "hurt",
+              "note": "NAND轉跌、消費類占比高"
+            },
+            {
+              "ticker": "SIMO",
+              "name": "慧榮",
+              "role": "hurt",
+              "note": "客戶端SSD與手機需求弱"
+            },
+            {
+              "ticker": "MU",
+              "name": "美光",
+              "role": "related",
+              "note": "DRAM續漲但漲幅收斂"
+            },
+            {
+              "ticker": "SKHY",
+              "name": "SK海力士ADR",
+              "role": "related",
+              "note": "DRAM漲幅收斂"
+            },
+            {
+              "ticker": "000660.KS",
+              "name": "SK海力士",
+              "role": "related",
+              "note": "DRAM漲幅收斂"
+            },
+            {
+              "ticker": "005930.KS",
+              "name": "三星電子",
+              "role": "related",
+              "note": "DRAM漲、NAND跌兩頭分歧"
+            },
+            {
+              "ticker": "WDC",
+              "name": "威騰電子",
+              "role": "related",
+              "note": "同族群隨記憶體股走弱"
+            },
+            {
+              "ticker": "STX",
+              "name": "希捷",
+              "role": "related",
+              "note": "儲存同業，報告未涉硬碟"
+            }
+          ],
+          "sector": "記憶體／儲存",
+          "kind": "產業價格",
+          "impact": "風險",
+          "title": "TrendForce 12/29預估2027年第一季一般型DRAM合約價季漲3%至8%、漲幅收斂，NAND快閃記憶體合約價轉為季跌3%至8%，只有企業級SSD持平；理由是美國出口管制收緊讓中國雲端業者與海外新雲端業者縮減伺服器採購、消費需求疲弱。美光 MU 收跌4.5%，SK海力士ADR SKHY 跌3.4%",
+          "analysis": "事件與發布日期：市調機構TrendForce（集邦科技）台灣時間12/29發布2027年第一季記憶體合約價預測。重要新增事實與數據（季增減，TrendForce原文）：一、一般型（Conventional）DRAM整體季漲3%至8%；伺服器DRAM、行動DRAM（LPDDR4X／LPDDR5X）續漲，PC DRAM與繪圖DRAM小漲，消費型DRAM大致持平，各項目未給個別數字。二、NAND快閃記憶體整體季跌3%至8%；企業級SSD持平，客戶端SSD、eMMC／UFS下跌，NAND晶圓跌幅最大（未給數字）。三、理由：美國商務部工業安全局（BIS）限制遠端取用算力與先進製程投片，亞洲伺服器採購動能明顯轉弱；中國雲端業者2026下半年因現金流保守，對大容量RDIMM採購謹慎，出口管制收緊後與海外新雲端業者都大幅縮減伺服器採購計畫，北美雲端業者吸收多出的供給；部分長約（LTA）設有價格條件，限制一般型與伺服器DRAM漲幅；DRAM原廠擴產HBM吸收產能、產能轉向伺服器；全球消費電子需求疲弱、PC品牌減少向DRAM原廠採購、手機品牌陸續下修2027年生產目標；輝達近期暫停部分GPU對中國出貨，可能影響後續GDDR7採購。背景：TrendForce 11/25已下修2027年營收預測，DRAM約1.15兆美元（年增69%）、NAND約4,193億美元（年增29%），並預期NAND在2027年進入供過於求。股價：美東12/29正常時段（富途收盤），美光 MU -4.54%、SK海力士ADR SKHY -3.42%、慧榮 SIMO -2.69%、威騰電子 WDC -2.12%、SanDisk SNDK -1.35%、希捷 STX -0.62%，同期半導體ETF SOXX -1.85%，美光比SOXX多跌約2.7個百分點。下跌原因各家說法不同：Motley Fool歸因記憶體漲價放緩；華爾街見聞稱市場傳出三星與SK海力士調整明年投資安排，加上閃存價格可能見頂的討論，未見公司證實；Stocktitan轉述Yahoo財經，歸因中國長鑫存儲（CXMT）競爭疑慮。管理層說法：美光執行長Mehrotra在12/17財報電話會議表示，預期2027與2028年NAND供給與2026年一樣吃緊（Benzinga引述），與TrendForce本次看法不同。基本面影響（推論）：DRAM價格仍在上漲，只是季增幅收斂，美光、SK海力士、三星的DRAM獲利仍增長，但市場對漲價周期近頂的疑慮升溫；NAND轉跌對消費類比重高的業者衝擊較大。Benzinga估算SanDisk上一季約56%營收來自TrendForce預期會跌價的產品，美光約6%（Benzinga自行計算，非公司揭露）；Benzinga稱SanDisk約939億美元長約涵蓋2027財年約一半產量、多數鎖定近期價格，可延後衝擊。供應鏈影響（推論）：NAND控制晶片的慧榮 SIMO 面臨客戶端SSD與手機儲存需求偏弱；企業級SSD持平代表AI資料中心需求仍撐住高階產品。風險與未確認事項：TrendForce是預測不是實際成交價，未提供各項目數字與HBM價格；出口管制實際執行範圍仍在變化，若中國以外雲端業者加大採購，可能抵消；長約價格條件內容未公開；三星、SK海力士調整投資的說法來源不明。",
+          "sources": [
+            {
+              "title": "TrendForce｜2027年第一季DRAM漲幅收斂、NAND轉跌",
+              "url": "https://www.trendforce.com/presscenter/news/20261229-13376.html"
+            },
+            {
+              "title": "I-Connect007｜TrendForce下修2027年記憶體營收預測",
+              "url": "https://iconnect007.com/article/152528/chinese-csp-demand-cuts-slow-memory-revenue-growth-outlook-for-2027/152525/ein"
+            },
+            {
+              "title": "富途（Benzinga）｜NAND下季恐跌8%，美光與SanDisk曝險比較",
+              "url": "https://news.futunn.com/post/1008499443"
+            },
+            {
+              "title": "富途（華爾街見聞）｜美股收盤：美光跌逾4%、網安股走強",
+              "url": "https://news.futunn.com/post/1008515568"
+            },
+            {
+              "title": "Stocktitan｜12/29美股個股動態（記憶體股與CXMT競爭）",
+              "url": "https://www.stocktitan.net/articles/stock-market-today-live-december-29-2026"
+            },
+            {
+              "title": "Motley Fool｜12/29美光領跌科技股",
+              "url": "https://www.fool.com/coverage/stock-market-today/2026/12/29/stock-market-today-dec-29-nasdaq-slides-as-micron-leads-tech-sell-off-and-treasury-yields-rise/"
+            }
+          ],
+          "charts": [
+            {
+              "type": "bar",
+              "orientation": "horizontal",
+              "title": "12/29正常時段收盤漲跌幅：記憶體股普遍走弱（富途收盤價）",
+              "unit": "%",
+              "points": [
+                {
+                  "label": "希捷 STX",
+                  "value": -0.62
+                },
+                {
+                  "label": "SanDisk SNDK",
+                  "value": -1.35
+                },
+                {
+                  "label": "半導體ETF SOXX",
+                  "value": -1.85
+                },
+                {
+                  "label": "威騰電子 WDC",
+                  "value": -2.12
+                },
+                {
+                  "label": "慧榮 SIMO",
+                  "value": -2.69
+                },
+                {
+                  "label": "SK海力士ADR SKHY",
+                  "value": -3.42
+                },
+                {
+                  "label": "美光 MU",
+                  "value": -4.54
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-29-alphabet-8k-gemini4-code-theft",
+          "tickers": [
+            "GOOGL",
+            "OKTA",
+            "S",
+            "FTNT",
+            "PANW",
+            "CRWD",
+            "ZS",
+            "NET",
+            "CSCO",
+            "RBRK"
+          ],
+          "companies": [
+            {
+              "ticker": "OKTA",
+              "name": "Okta",
+              "role": "benefit",
+              "note": "入侵經員工憑證，身分驗證受關注"
+            },
+            {
+              "ticker": "S",
+              "name": "SentinelOne",
+              "role": "benefit",
+              "note": "資安族群隨事件走強"
+            },
+            {
+              "ticker": "FTNT",
+              "name": "Fortinet",
+              "role": "benefit",
+              "note": "資安族群隨事件走強"
+            },
+            {
+              "ticker": "PANW",
+              "name": "Palo Alto",
+              "role": "benefit",
+              "note": "資安族群隨事件走強"
+            },
+            {
+              "ticker": "CRWD",
+              "name": "CrowdStrike",
+              "role": "benefit",
+              "note": "資安族群隨事件走強"
+            },
+            {
+              "ticker": "GOOGL",
+              "name": "Google",
+              "role": "hurt",
+              "note": "重大資安事件，模型碼外流"
+            },
+            {
+              "ticker": "ZS",
+              "name": "Zscaler",
+              "role": "related",
+              "note": "同族群，需求傳導待確認"
+            },
+            {
+              "ticker": "NET",
+              "name": "Cloudflare",
+              "role": "related",
+              "note": "同族群，需求傳導待確認"
+            },
+            {
+              "ticker": "CSCO",
+              "name": "思科",
+              "role": "related",
+              "note": "盤中創高，資安業務受關注"
+            },
+            {
+              "ticker": "RBRK",
+              "name": "Rubrik",
+              "role": "related",
+              "note": "資料安全同業，原因未核實"
+            }
+          ],
+          "sector": "資安／AI監管",
+          "kind": "資安事件／族群帶動",
+          "impact": "觀察",
+          "title": "Alphabet 12/29以8-K第1.05項申報重大資安事件：入侵者12/24至12/25利用員工憑證漏洞進入獨立的雲端測試環境，複製Gemini 4 Hydrogen與Carbon兩款模型的程式碼；公司稱未見客戶、使用者、訓練資料或未發表模型遭存取。Google GOOGL 收跌1.6%，Okta OKTA、SentinelOne S 各漲約5%",
+          "analysis": "事件與發布日期：Alphabet美東12/29向SEC提交8-K，依第1.05項（公司判定為重大的資安事件）揭露。重要新增事實：一、時間：入侵發生在12/24至12/25。二、方式：入侵者利用與一名員工憑證有關的漏洞，進入一個獨立的Google雲端測試環境。三、範圍：複製了已廣泛提供使用的Gemini 4 Hydrogen與Gemini 4 Carbon兩款模型版本的程式碼；公司稱未見模型遭竄改、未見內部人員參與，也未見客戶、使用者或訓練資料遭未授權存取，未見其他模型（包括未發表的模型）受影響，產品與營運正常。四、處置：已封鎖入侵者存取，與執法單位合作調查。申報未說明被複製的程式碼數量，也未估計財務影響（Yahoo財經、Unusual Whales整理；本場未直接讀到8-K原文）。資安研究者Juan Andres Guerrero-Saade（SentinelOne）受訪指出，若只涉及推論軟體或周邊系統，影響相對有限；若涉及模型權重，攻擊者可能複製模型能力或繞過安全限制（華爾街見聞引述）。申報未說明是否包含權重。數據：美東12/29正常時段（富途收盤），Google GOOGL -1.59%、Okta OKTA +4.99%、SentinelOne S +5.02%、Fortinet FTNT +2.57%、思科 CSCO +2.08%（盤中創歷史新高135.28美元）、Palo Alto PANW +1.52%、CrowdStrike CRWD +1.48%、Zscaler ZS +1.33%、Cloudflare NET +0.94%，同日那指-0.61%；富途自選股Rubrik RBRK +3.96%，個別原因未核實。CNBC把資安股上漲連結到AI加快網路攻擊的趨勢（Stocktitan轉述）。另外，OpenAI、Anthropic、Alphabet、Meta與SpaceX五家執行長預計2027年2月9日出席美國眾議院AI安全聽證會（華爾街見聞）。基本面影響（推論）：對Alphabet，公司判定事件重大但未量化影響，短期主要是信任與監管風險；Google雲端第三季營收307億美元、季末未認列合約560.8億美元（Yahoo財經引述），企業客戶是否因此延後採用仍待觀察。對資安業者，本次入侵途徑是員工憑證，身分驗證與特權存取管理（Okta等）最直接相關；但資安事件不自動等於所有資安公司訂單增加，目前只有股價反應，未見任何業者宣布相關合約。風險與未確認事項：8-K原文未直接讀到；被複製內容是否含權重未揭露；後續可能有更新申報、監管調查或訴訟；資安股漲幅是否延續取決於實際預算傳導。",
+          "sources": [
+            {
+              "title": "Unusual Whales｜Alphabet 8-K重大資安事件",
+              "url": "https://unusualwhales.com/news/alphabet-8-k-material-cybersecurity-incident-gemini-testing-environment-2026-12-29"
+            },
+            {
+              "title": "Yahoo財經｜Google稱攻擊者複製兩款Gemini 4模型程式碼",
+              "url": "https://finance.yahoo.com/technology/articles/google-says-attacker-copied-code-203230802.html"
+            },
+            {
+              "title": "Stocktitan｜12/29美股個股動態",
+              "url": "https://www.stocktitan.net/articles/stock-market-today-live-december-29-2026"
+            },
+            {
+              "title": "富途（華爾街見聞）｜美股收盤：Google受資安事件拖累、網安股走強",
+              "url": "https://news.futunn.com/post/1008515568"
+            }
+          ],
+          "charts": [
+            {
+              "type": "bar",
+              "orientation": "horizontal",
+              "title": "12/29正常時段收盤漲跌幅：資安股走強、Google收跌（富途收盤價）",
+              "unit": "%",
+              "points": [
+                {
+                  "label": "SentinelOne S",
+                  "value": 5.02
+                },
+                {
+                  "label": "Okta OKTA",
+                  "value": 4.99
+                },
+                {
+                  "label": "Rubrik RBRK",
+                  "value": 3.96
+                },
+                {
+                  "label": "Fortinet FTNT",
+                  "value": 2.57
+                },
+                {
+                  "label": "思科 CSCO",
+                  "value": 2.08
+                },
+                {
+                  "label": "Palo Alto PANW",
+                  "value": 1.52
+                },
+                {
+                  "label": "CrowdStrike CRWD",
+                  "value": 1.48
+                },
+                {
+                  "label": "Zscaler ZS",
+                  "value": 1.33
+                },
+                {
+                  "label": "Cloudflare NET",
+                  "value": 0.94
+                },
+                {
+                  "label": "那斯達克綜合指數",
+                  "value": -0.61
+                },
+                {
+                  "label": "Google GOOGL",
+                  "value": -1.59
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
       "date": "2026-12-29",
       "session": "pre",
       "updated_at": "2026-12-29T13:48:21Z",
@@ -10700,6 +10997,8 @@
     "2026-12-23-smci-authorized-shares-1-75b",
     "2026-12-28-spdji-axm-sp500-ionq-midcap",
     "2026-12-29-mature-node-foundry-q1-price-up-20pct",
-    "2026-12-28-dod-cxmt-1260h-delisting"
+    "2026-12-28-dod-cxmt-1260h-delisting",
+    "2026-12-29-trendforce-1q27-dram-up-nand-down",
+    "2026-12-29-alphabet-8k-gemini4-code-theft"
   ]
 }
