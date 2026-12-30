@@ -83,4 +83,12 @@ def backfill():
 if __name__=='__main__':
     import sys
     if '--backfill' in sys.argv: backfill()
-    else: live(read(ROOT/'data/stock_trend.json'))
+    else:
+        live(read(ROOT/'data/stock_trend.json'))
+        # Daily close already checks out full history and commits changed data files.
+        # Reporting errors must not interrupt the ranking/account publishers.
+        try:
+            from vcp2_performance import publish
+            publish()
+        except Exception as exc:
+            print(f'::warning::VC-P2 performance unchanged: {exc}', flush=True)

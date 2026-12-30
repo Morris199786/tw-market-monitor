@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#10233d">
+  <title>VC-P2 前五名績效｜台股市場監測</title>
+  <script>try { document.documentElement.dataset.theme = localStorage.getItem('tw-market-theme') || 'light' } catch {}</script>
+  <link rel="stylesheet" href="./assets/vcp2_performance.css?v=1">
+  <script type="module" src="./assets/vcp2_performance.js?v=1"></script>
+</head>
+<body>
+  <header>
+    <nav>
+      <a href="./?page=ai"><svg viewBox="0 0 24 24"><path d="M19 12H5m6-6-6 6 6 6"/></svg> AI選股</a>
+      <div class="tools">
+        <button id="refresh" aria-label="重新整理"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/></svg></button>
+        <button id="export" disabled><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>下載 CSV</button>
+      </div>
+    </nav>
+    <div class="title">
+      <h1><span>VC-P2</span> 前五名績效</h1>
+      <div id="asof" role="status">讀取收盤資料中…</div>
+    </div>
+  </header>
+  <main>
+    <p id="notice" role="alert" hidden></p>
+    <noscript>請開啟 JavaScript 檢視績效圖表。</noscript>
+    <div id="report" hidden>
+      <section class="overview">
+        <div class="controls">
+          <div class="segments" id="unit" role="group" aria-label="整體績效計算單位">
+            <button data-value="stock" aria-pressed="true">逐筆個股</button>
+            <button data-value="portfolio" aria-pressed="false">五檔等權</button>
+          </div>
+          <div class="options">
+            <label><input id="matched" type="checkbox">只比相同進場日</label>
+            <label><input id="skip" type="checkbox">跳過開盤漲停</label>
+          </div>
+        </div>
+        <div id="summary" aria-live="polite"></div>
+        <p id="caption" class="note"></p>
+      </section>
+      <section>
+        <div class="heading">
+          <div><h2>各名次表現</h2><p class="note">依訊號日收盤排名，逐筆計算</p></div>
+          <div class="segments" id="metric" role="group" aria-label="名次圖表指標">
+            <button data-value="mean" aria-pressed="true">平均淨報酬</button>
+            <button data-value="median" aria-pressed="false">中位數</button>
+            <button data-value="winRate" aria-pressed="false">勝率</button>
+          </div>
+        </div>
+        <div class="ranks">
+          <div class="comparison">
+            <div class="legend"><span class="three">持有 3 日</span><span class="five">持有 5 日</span></div>
+            <div id="rankChart" aria-hidden="true"></div>
+          </div>
+          <div id="rankTable"></div>
+        </div>
+        <p id="rankNote" class="note"></p>
+      </section>
+      <section>
+        <div class="heading">
+          <div><h2>每日五檔等權報酬</h2><p class="note">點選柱狀圖查看當日明細</p></div>
+          <div class="arrows">
+            <button id="older" aria-label="往前一組進場日">‹</button><span id="window"></span>
+            <button id="newer" aria-label="往後一組進場日">›</button>
+          </div>
+        </div>
+        <div class="legend"><span class="three">持有 3 日</span><span class="five">持有 5 日</span></div>
+        <div id="dayChart"></div>
+        <div id="detail" aria-live="polite"></div>
+        <details class="ledger" id="ledger">
+          <summary>所有進場日與待到期名單</summary>
+          <div id="dailyTable"></div>
+        </details>
+      </section>
+      <details class="methods">
+        <summary>計算方式與資料來源</summary>
+        <p>從 2026/12/08 收盤起追蹤全族群 VC-P2，12/09 收盤起納入 D500 補充股票池。每次入榜獨立計算，不受模擬帳戶的持股、停損或水位影響。13:20 盤中排名不納入。</p>
+        <p>以次一交易日開盤價買進，當天算第 1 日，第 3 或第 5 個交易日以收盤價賣出。採交易所未還原價格，未計股息、滑價、最低手續費與融資利息。遇除權息，價格變動可能與實際收益不同。</p>
+        <p id="formula"></p>
+        <p>淨報酬大於零才算勝。逐筆個股每檔算一筆，等權組合每個進場日算一筆，每檔配置 20%，不足五檔或跳過漲停時保留現金。未到期及缺報價不視為零報酬，組合缺任一必要報價時整批暫不計入。只比相同進場日時，限兩個期間都已到期且組合資料完整的批次。</p>
+        <p>資料取自本站留存的正式收盤排名、證交所交易日曆及上市櫃行情。每個交易日盤後隨正式資料更新。漲跌停可能無法成交，重複入榜和持有期重疊會使結果相關，各批報酬不能相加當成帳戶累積報酬。</p>
+      </details>
+    </div>
+  </main>
+</body>
+</html>
