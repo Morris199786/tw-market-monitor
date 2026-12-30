@@ -1,18 +1,25 @@
-name: LINE memo Worker compatibility
+name: LINE memo Worker release
 on:
   workflow_dispatch:
+    inputs:
+      activate:
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
       - '.github/workflows/line-memo-worker.yml'
-      - 'line-memos/inspect.mjs'
+      - 'line-memos/release.mjs'
 permissions:
   contents: read
+concurrency:
+  group: line-pdf-worker-memo-release
+  cancel-in-progress: false
 jobs:
-  check:
+  release:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
         with:
@@ -21,8 +28,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Inspect PDF Worker capabilities without logging code, values or user data
+      - name: Test signed text intake and PDF pass-through
+        run: node --test line-memos/*.test.mjs
+      - name: Stage and verify against the active LINE PDF Worker
         env:
           CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: node line-memos/inspect.mjs
+          ACTIVATE_MEMOS: ${{ inputs.activate && 'yes' || 'no' }}
+        run: node line-memos/release.mjs
