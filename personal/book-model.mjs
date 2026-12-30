@@ -245,7 +245,10 @@ export function markBook(book,session,quotes,{missingOnly=false}={}){
  const next=validateBook(book);
  if(day(session)<next.asOf)invalid('收盤日不可早於期初日');
  for(const g of next.groups)for(const p of g.positions){
-  if(!p.ticker||session<p.markDate||missingOnly&&p.markDate===session&&!p.estimated)continue;
+  if(!p.ticker||session<p.markDate)continue;
+  // A manual mark may precede even the first regular statement. A trade's
+  // provisional price, by contrast, still needs its same-session close.
+  if(p.markDate===session&&!p.estimated&&(missingOnly||p.checkedThrough===session))continue;
   const quote=quotes?.[p.ticker];
   if(quote?.session!==session)continue;
   if(quote.corporateAction===true&&(!p.checkedThrough||p.checkedThrough<session))p.review=true;

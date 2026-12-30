@@ -1,4 +1,4 @@
-import {refreshBooks} from './book-api.mjs';
+import {syncBookCloses} from './book-api.mjs';
 import {taipeiClock} from './settlement.mjs';
 import {publishMenu} from './line-menu.mjs';
 import {recoverMorning} from './morning-recovery.mjs';
@@ -72,7 +72,7 @@ export default {
    return;
   }
   // Statements are independent of settlement and never send notifications.
-  if(task==='settlement'&&env.DB)ctx.waitUntil(refreshBooks(env.DB,taipeiClock(new Date(event.scheduledTime)))
+  if(task==='settlement'&&env.DB)ctx.waitUntil(syncBookCloses(env.DB,taipeiClock(new Date(event.scheduledTime)))
    .catch(()=>console.warn('BOOK_REFRESH_DEFERRED')));
   ctx.waitUntil((async()=>{
    const r=await settlePending(env);

@@ -1,6 +1,7 @@
 // Only called after LIFF token verification. No ownership fields from clients,
 // strategy accounts, recommendations, broker connections or message delivery.
 import {isTradingDay,nextTradingDay} from './calendar.mjs';
+import {syncEsb} from './book-esb.mjs';
 import {replayBook} from './book-replay.mjs';
 import {applyEntry,markBook,summarize} from './book-model.mjs';
 
@@ -102,6 +103,16 @@ async function sync(db,a,clock){
    .bind(closed,closed,a.id,a.revision));
   await db.batch(changes);
  }
+}
+// The existing quarter-hour cron is independent of GitHub's scheduled jobs.
+// Fetch the public market once per session, even if no book is open. A late
+// or unavailable response must not prevent regular statements from closing.
+export async function syncBookCloses(db,clock,fetcher=fetch){
+ const status=await syncEsb(db,clock,fetcher);
+ if(status==='unavailable')console.warn('BOOK_ESB_DEFERRED',clock.session);
+ if(status==='saved')console.log('BOOK_ESB_SAVED',clock.session);
+ await refreshBooks(db,clock);
+ return status;
 }
 export async function refreshBooks(db,clock){
  if(clock.minute<840||!isTradingDay(clock.session))return;
