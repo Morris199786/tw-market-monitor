@@ -21,7 +21,7 @@ const active=async()=>{
 async function modules(){
   const data=await (await response(worker)).formData();
   const out=new Map();
-  for(const [key,file] of data) if(key!=='metadata')out.set(key,await file.text());
+  for(const [key,file] of data) if(key!=='metadata')out.set(key,typeof file==='string'?file:await file.text());
   if(!out.has('worker.js')||digest(out.get('worker.js'))!==originalDigest)
     throw Error('PDF worker has changed; review required');
   return out;
@@ -45,6 +45,9 @@ if(before===originalVersion && (current.size!==1 || info.bindings.length!==requi
 const kv=await namespace(true);
 const today=new Date(Date.now()+28800000).toISOString().slice(0,10);
 await snapshot(today);
+// Check the same private batch-read operation even before any memo arrives.
+const readProbe=await api('/storage/kv/namespaces/'+kv+'/bulk/get',{keys:['probe:empty'],type:'text'});
+if(!readProbe.result?.values)throw Error('KV batch read unavailable');
 console.log('MEMO_PRIVATE_STORAGE_OK');
 if(before!==originalVersion){
   checkBindings(info.bindings,kv);
