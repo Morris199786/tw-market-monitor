@@ -29,11 +29,10 @@ test('counts each trade, rank and daily portfolio in its own sample', () => {
   assert.equal(stats[5].stock.winRate, 2 / 3);
   assert.equal(stats[5].portfolio.winRate, 1);
   assert.deepEqual(days.map(day => day.returns), [{3: .025, 5: .025}, {3: -.05, 5: .025}]);
-  assert.ok(days.every(day => day.included));
   assert.equal('returns' in first, false);
 });
 
-test('matching requires both exits and full prices, retaining pending days for display', () => {
+test('each horizon counts available returns independently and retains pending days', () => {
   const complete = batch(pick(1, .25, -.5));
   const pending = batch(pick(1, -.25, .125));
   pending.exits[5] = null;
@@ -42,16 +41,12 @@ test('matching requires both exits and full prices, retaining pending days for d
   const {stats, days} = summarize(dates);
   assert.equal(stats[3].stock.n, 4);
   assert.equal(stats[5].stock.n, 2);
+  assert.equal(stats[3].portfolio.n, 3);
   assert.equal(stats[5].portfolio.n, 1);
+  assert.deepEqual(stats[3].ranks.map(r => r.n), [3, 1, 0, 0, 0]);
+  assert.deepEqual(stats[5].ranks.map(r => r.n), [2, 0, 0, 0, 0]);
+  assert.deepEqual(days[1].returns, {3: -.05, 5: null});
   assert.deepEqual(days[2].returns, {3: .15, 5: null});
-  const matched = summarize(dates, {matched: true});
-  assert.deepEqual(matched.days.map(day => day.included), [true, false, false]);
-  assert.deepEqual(matched.days[1].returns, {3: -.05, 5: null});
-  for (const h of [3, 5]) {
-    assert.equal(matched.stats[h].stock.n, 1);
-    assert.equal(matched.stats[h].portfolio.n, 1);
-    assert.equal(matched.stats[h].ranks[0].n, 1);
-  }
 });
 
 test('skip open limits keeps 20% position sizes, omits skipped trades and preserves ranks', () => {

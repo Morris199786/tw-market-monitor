@@ -36,25 +36,22 @@ function measure(batch, horizon, skipLimit) {
   return {trades, net: complete ? sum / slots : null};
 }
 
-export function summarize(batches, {matched = false, skipLimit = false} = {}) {
+export function summarize(batches, {skipLimit = false} = {}) {
   const samples = Object.fromEntries(horizons.map(h => [h, {
     stock: [], portfolio: [], ranks: Array.from({length: slots}, () => [])
   }]));
   const days = batches.map(batch => {
-    const results = horizons.map(h => measure(batch, h, skipLimit));
-    const included = !matched || results.every(result => result.net !== null);
     const returns = {};
-    horizons.forEach((h, i) => {
-      const {trades, net} = results[i];
+    for (const h of horizons) {
+      const {trades, net} = measure(batch, h, skipLimit);
       returns[h] = net;
-      if (!included) return;
       if (net !== null) samples[h].portfolio.push(net);
       for (const trade of trades) {
         samples[h].stock.push(trade.net);
         samples[h].ranks[trade.rank - 1].push(trade.net);
       }
-    });
-    return {...batch, returns, included};
+    }
+    return {...batch, returns};
   });
   const stats = {};
   for (const h of horizons) {

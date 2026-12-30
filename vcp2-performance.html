@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#10233d">
   <title>VC-P2 前五名績效｜台股市場監測</title>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem('tw-market-theme') || 'light' } catch {}</script>
-  <link rel="stylesheet" href="./assets/vcp2_performance.css?v=1">
-  <script type="module" src="./assets/vcp2_performance.js?v=1"></script>
+  <link rel="stylesheet" href="./assets/vcp2_performance.css?v=2">
+  <script type="module" src="./assets/vcp2_performance.js?v=2"></script>
 </head>
 <body>
   <header>
@@ -33,10 +33,7 @@
             <button data-value="stock" aria-pressed="true">逐筆個股</button>
             <button data-value="portfolio" aria-pressed="false">五檔等權</button>
           </div>
-          <div class="options">
-            <label><input id="matched" type="checkbox">只比相同進場日</label>
-            <label><input id="skip" type="checkbox">跳過開盤漲停</label>
-          </div>
+          <label><input id="skip" type="checkbox">跳過開盤漲停</label>
         </div>
         <div id="summary" aria-live="polite"></div>
         <p id="caption" class="note"></p>
@@ -80,7 +77,7 @@
         <p>從 2026/12/08 收盤起追蹤全族群 VC-P2，12/09 收盤起納入 D500 補充股票池。每次入榜獨立計算，不受模擬帳戶的持股、停損或水位影響。13:20 盤中排名不納入。</p>
         <p>以次一交易日開盤價買進，當天算第 1 日，第 3 或第 5 個交易日以收盤價賣出。採交易所未還原價格，未計股息、滑價、最低手續費與融資利息。遇除權息，價格變動可能與實際收益不同。</p>
         <p id="formula"></p>
-        <p>淨報酬大於零才算勝。逐筆個股每檔算一筆，等權組合每個進場日算一筆，每檔配置 20%，不足五檔或跳過漲停時保留現金。未到期及缺報價不視為零報酬，組合缺任一必要報價時整批暫不計入。只比相同進場日時，限兩個期間都已到期且組合資料完整的批次。</p>
+        <p>淨報酬大於零才算勝。逐筆個股每檔算一筆，等權組合每個進場日算一筆，每檔配置 20%，不足五檔或跳過漲停時保留現金。未到期及缺報價不視為零報酬，組合缺任一必要報價時整批暫不計入。</p>
         <p>資料取自本站留存的正式收盤排名、證交所交易日曆及上市櫃行情。每個交易日盤後隨正式資料更新。漲跌停可能無法成交，重複入榜和持有期重疊會使結果相關，各批報酬不能相加當成帳戶累積報酬。</p>
       </details>
     </div>
