@@ -1,4 +1,5 @@
 import {installMenu} from './install-line-menu.mjs';
+import {installExcelPermit} from './book-permit.mjs';
 import fs from 'node:fs';
 import {spawnSync} from 'node:child_process';
 const {CLOUDFLARE_ACCOUNT_ID:account,CLOUDFLARE_API_TOKEN:token}=process.env;
@@ -76,6 +77,22 @@ try{
 
 wr('deploy');
 console.log('PERSONAL_DEPLOY_OK push='+cfg.vars.ENABLE_PUSH);
+
+// Provision the private transport after the owner check is deployed. Keep
+// the two Worker DB bindings isolated, using only existing deployment access.
+{
+ const other=(await cf('/d1/database?name=ai-group-ledger&per_page=100')).result.filter(r=>r.name==='ai-group-ledger');
+ if(other.length!==1||!/^[-0-9a-f]{36}$/i.test(other[0].uuid)||other[0].uuid===db.uuid)
+  throw Error('EXCEL_TRANSPORT_MISSING');
+ const query=id=>async(sql,params=[])=>{
+  const [r]=(await cf('/d1/database/'+id+'/query','POST',{sql,params})).result;
+  if(!r?.success)throw Error('EXCEL_PERMISSION_CHECK_FAILED');
+  return r.results;
+ };
+ const status=await installExcelPermit(query(db.uuid),query(other[0].uuid));
+ console.log('EXCEL_PERMIT',status);
+ if(!['READY','LINKED'].includes(status))throw Error('EXCEL_PERMISSION_NOT_CONFIRMED');
+}
 
 await installMenu(async(sql,params=[])=>{
  const [result]=(await cf('/d1/database/'+db.uuid+'/query','POST',{sql,params})).result;

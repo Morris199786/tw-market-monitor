@@ -1,11 +1,15 @@
-// One private notification per subscribed book and session. The card only
+// One private notification per permitted book and session. The card only
 // identifies a date. Actual figures still require the owner's LIFF login.
 import {isTradingDay,nextTradingDay} from './calendar.mjs';
 import {taipeiClock} from './settlement.mjs';
 
 const lease=120_000;
 const isUser=id=>typeof id==='string'&&/^U[0-9a-fA-F]{32}$/.test(id);
-const inWindow=({minute})=>minute>=15*60+15&&minute<=23*60+45;
+const inWindow=({minute})=>minute>=18*60&&minute<=23*60+45;
+// The permit is pinned by deployment. Neither a matching account name nor
+// a subscription or group membership can authorize a personal download.
+const permitJoin=`JOIN investment_excel_permit p ON p.singleton=1 AND p.book=b.id
+  AND p.owner=b.owner AND p.recipient=s.recipient`;
 function validNow(day){
  const clock=taipeiClock();
  return clock.session===day&&inWindow(clock);
@@ -35,6 +39,7 @@ async function claim(db,row,day,now){
   (book,day,owner,recipient,retry_key,status,attempted_at)
   SELECT b.id,b.closed,b.owner,s.recipient,?,'claimed',?
   FROM investment_books b JOIN investment_excel_subscriptions s ON s.book=b.id AND s.owner=b.owner
+  ${permitJoin}
   WHERE b.id=? AND b.owner=? AND b.active=1 AND b.revision=? AND b.latest=b.closed AND b.closed=?
     AND s.enabled=1 AND s.recipient=? AND s.changed_at=?
   ON CONFLICT(book,day) DO UPDATE SET
@@ -66,6 +71,7 @@ export async function dispatchBookExcel(env,scheduledTime=Date.now()){
  const {results}=await db.prepare(`SELECT b.id,b.owner,b.revision,s.recipient,s.changed_at,d.state,d.summary,
    json_extract(c.payload,'$.previousSession') prev,e.quotes esb
   FROM investment_books b JOIN investment_excel_subscriptions s ON s.book=b.id AND s.owner=b.owner
+  ${permitJoin}
   JOIN investment_days d ON d.book=b.id AND d.day=b.closed
   JOIN close_evidence c ON c.session=d.day AND json_extract(c.payload,'$.session')=d.day
   LEFT JOIN investment_esb_closes e ON e.session=d.day
@@ -106,11 +112,12 @@ export async function prepareBookLink(req,env,owner){
  const unavailable=()=>fail(503,'目前無法連結 AI 印鈔機，請稍後重試。');
  if(env.ENABLE_BOOK_EXCEL!=='true'||typeof env.BOOK_LINE?.prepareExcel!=='function')unavailable();
  const row=await env.DB.prepare(`INSERT INTO investment_excel_subscriptions(book,owner,recipient,enabled,changed_at)
-  SELECT id,owner,?,1,? FROM investment_books WHERE active=1 AND owner=?
-  ON CONFLICT(book) DO UPDATE SET
-   recipient=CASE WHEN owner=excluded.owner THEN recipient ELSE excluded.recipient END,
-   owner=excluded.owner,enabled=1,changed_at=excluded.changed_at
-  RETURNING recipient`).bind(random(),Date.now(),owner).first();
+  SELECT b.id,b.owner,p.recipient,1,? FROM investment_books b
+  JOIN investment_excel_permit p ON p.singleton=1 AND p.book=b.id AND p.owner=b.owner
+  WHERE b.active=1 AND b.owner=? AND length(p.recipient)=64 AND p.recipient NOT GLOB '*[^0-9a-f]*'
+  ON CONFLICT(book) DO UPDATE SET enabled=1,changed_at=excluded.changed_at
+  WHERE owner=excluded.owner AND recipient=excluded.recipient
+  RETURNING recipient`).bind(Date.now(),owner).first();
  if(!row)fail(403,'請使用開通帳本的 LINE 帳號。');
  const nonce=random(),digest=hex(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(nonce))));
  let ready;

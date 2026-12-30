@@ -9,8 +9,8 @@ import {validateBook,summarize} from './book-model.mjs';
 const config=JSON.parse(readFileSync(new URL('./wrangler.jsonc',import.meta.url),'utf8'));
 const day='2026-12-30',prev='2026-12-29',owner='U'+'c'.repeat(32);
 const base='https://example.test/api/';
-test('real worker route and cron: consent, late TPEx closes, one card, owner-only authenticated download',async t=>{
- t.mock.timers.enable({apis:['Date'],now:Date.parse(day+'T15:15:00+08:00')});
+test('real worker route and cron: pinned consent, late TPEx closes after 18:00, owner-only download',async t=>{
+ t.mock.timers.enable({apis:['Date'],now:Date.parse(day+'T17:45:00+08:00')});
  const sql=new DatabaseSync(':memory:');
  t.after(()=>sql.close());
  for(const file of ['schema.sql','intraday-schema.sql'])sql.exec(readFileSync(new URL(file,import.meta.url),'utf8'));
@@ -57,13 +57,33 @@ test('real worker route and cron: consent, late TPEx closes, one card, owner-onl
  assert.equal((await link(null)).status,401);
  assert.equal((await link('U'+'d'.repeat(32))).status,403);
  assert.equal((await link(owner,'{"owner":"wrong"}')).status,400);
+ assert.equal((await link()).status,403);
+ const permitted='ab'.repeat(32),other='U'+'e'.repeat(32);
+ sql.prepare("INSERT INTO investment_excel_permit(singleton,book,owner,recipient) VALUES(1,'A',?,?)").run(owner,permitted);
+ sql.prepare("INSERT INTO investment_books(id,owner,label,active,sheets,latest,closed) VALUES('B',?,'private',1,'[]',?,?)").run(other,day,day);
+ const status=async who=>(await worker.fetch(new Request(base+'books/status?excel=1',{headers:{authorization:'Bearer '+who}}),env)).json();
+ assert.equal((await status(owner)).active,true);
+ assert.deepEqual(await status(other),{active:false});
+ assert.equal((await link(other)).status,403);
+ sql.exec("UPDATE investment_books SET active=0 WHERE id='A'");
+ assert.equal((await link()).status,403);
+ sql.exec("UPDATE investment_books SET active=1 WHERE id='A'");
+ const replacement='U'+'a'.repeat(32);
+ sql.prepare("UPDATE investment_books SET owner=? WHERE id='A'").run(replacement);
+ assert.equal((await link(replacement)).status,403);
+ sql.prepare("UPDATE investment_books SET owner=? WHERE id='A'").run(owner);
+ assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM investment_excel_subscriptions').get().n,0);
+ sql.prepare("INSERT INTO investment_excel_subscriptions(book,owner,recipient,enabled) VALUES('A',?,?,0)").run(owner,'cc'.repeat(32));
+ assert.equal((await link()).status,403);
+ assert.equal(sql.prepare('SELECT enabled FROM investment_excel_subscriptions').get().enabled,0);
+ sql.exec('DELETE FROM investment_excel_subscriptions');
  assert.equal(grants.length,0);
  const first=await link();
  assert.equal(first.status,200);
  assert.match(first.headers.get('cache-control'),/no-store/);
  const {nonce}=await first.json();
  const alias=grants[0].alias;
- assert.match(alias,/^[0-9a-f]{64}$/);
+ assert.equal(alias,permitted);
  assert.match(nonce,/^[0-9a-f]{64}$/);
  assert.notEqual(alias,nonce);
  assert.equal(grants[0].digest,createHash('sha256').update(nonce).digest('hex'));
@@ -79,10 +99,13 @@ test('real worker route and cron: consent, late TPEx closes, one card, owner-onl
   await Promise.all(jobs);
   t.mock.timers.tick(900000);
  }
- await run();
+ await run(); // 17:45, regular market closes only
+ assert.equal(pushes.length,0);
+ await run(); // 18:00, still awaiting TPEx
  assert.equal(pushes.length,0);
  ready=true;
- await run();
+ await run(); // 18:15, late TPEx snapshot
+ assert.equal(pushes.length,1);
  await run();
  assert.equal(pushes.length,1);
  assert.equal(pushes[0].length,3);

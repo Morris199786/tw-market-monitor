@@ -587,7 +587,7 @@ export async function openBook(api,exit,action){
    <section class="hero" id="excel-link" aria-labelledby="excel-link-title">
    <span class="tag">AI 印鈔機 · LINE 一對一私訊</span>
    <h2 id="excel-link-title">要開啟每日 Excel 通知嗎？</h2>
-   <p>完成 LINE 帳號連結後，「AI 印鈔機」會在交易日收盤後私訊你這份帳本的 Excel 下載連結。開啟時仍需驗證 LINE 身分。</p>
+   <p>完成連結後，「AI 印鈔機」會在每個台股交易日晚上 6 點（台灣時間）私訊 Excel 下載連結。當天沒有買賣也會發送。若收盤價尚未齊全，會等補齊後再傳。</p>
    <p class="muted">只同意你本人在「AI 印鈔機」私訊中申請的連結。若是他人轉傳，請取消。</p>
    ${act('acceptExcelLink','同意並前往 LINE','primary')}${act('cancelExcelLink','取消','ghost wide')}
    </section>`;
