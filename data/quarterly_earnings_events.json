@@ -5578,7 +5578,7 @@
   "universe_scope": "上市上櫃科技普通股＋熱力圖成分股",
   "universe_count": 998,
   "version": "2026-11-09-official-ytd-margin-recovery",
-  "updated_at": "2026-12-30T14:37+08:00",
+  "updated_at": "2026-12-30T15:05+08:00",
   "upcoming": [],
   "reports": [
     {
@@ -12655,12 +12655,13 @@
       "released_metrics": {},
       "eps": 0.41,
       "gross_margin": 24.757483,
-      "eps_basis": "cumulative_difference",
+      "eps_basis": "attention_single_quarter",
       "prev_period": "2026-Q2",
       "prev_eps": 0.45,
       "prev_gross_margin": 23.729205,
       "prev_eps_basis": "cumulative_difference",
-      "data_status": "complete"
+      "data_status": "complete",
+      "eps_source_url": "https://mopsov.twse.com.tw/mops/web/ajax_t05sr01_1?firstin=true&TYPEK=otc&step=1&COMPANY_ID=5353&SPOKE_DATE=20261230&SPOKE_TIME=144213&SEQ_NO=1&skey=5353202612301"
     },
     {
       "ticker": "5465",
@@ -12777,7 +12778,7 @@
       "prev_gross_margin": 50.798887,
       "prev_eps_basis": "cumulative_difference",
       "data_status": "complete",
-      "eps_source_url": "https://mopsov.twse.com.tw/mops/web/ajax_t05sr01_1?firstin=true&TYPEK=all&step=1&COMPANY_ID=6865&SPOKE_DATE=20261210&SPOKE_TIME=150129&SEQ_NO=3&skey=6865202612103"
+      "eps_source_url": "https://mopsov.twse.com.tw/mops/web/ajax_t05sr01_1?firstin=true&TYPEK=otc&step=1&COMPANY_ID=6865&SPOKE_DATE=20261230&SPOKE_TIME=144320&SEQ_NO=1&skey=6865202612301"
     },
     {
       "ticker": "3093",
@@ -28262,12 +28263,16 @@
     "source_errors": [
       "planned_date/4583/2026-10-27:unavailable",
       "planned_date/8131/2026-10-27:unavailable",
+      "detail/6994/2026-11-05",
       "planned_date/6994/2026-11-05:unavailable",
       "planned_date/3149/2026-11-05:unavailable",
+      "detail/2067/2026-12-09",
       "planned_date/2067/2026-12-09:unavailable",
       "planned_date/2067/2026-12-10:unavailable"
     ],
-    "historical_errors": [],
+    "historical_errors": [
+      "twse/2026-Q2: ValueError"
+    ],
     "coverage": {
       "2026-10-24~2026-10-31": "ok",
       "2026-11-01~2026-11-30": "ok",
@@ -28275,23 +28280,10 @@
     },
     "calendar_errors": [],
     "missing_field_backup": {
-      "attempted": 4,
+      "attempted": 0,
       "fields_filled": 0,
       "targets": 12,
-      "errors": [
-        {
-          "key": "8291|2026-Q3",
-          "notes": [
-            "ConnectTimeout:HTTPSConnectionPool(host='www.shinemore.com.tw', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutEr"
-          ]
-        },
-        {
-          "key": "3718|2026-Q2",
-          "notes": [
-            "HTTPError:403 Client Error: Forbidden for url: https://www.coreintelligence.com.tw/"
-          ]
-        }
-      ]
+      "errors": []
     }
   },
   "retention_note": "依季度保留：1–3月前一年Q4；4–6月Q1；7–9月Q2；10–12月Q3"
