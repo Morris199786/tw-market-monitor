@@ -510,7 +510,13 @@ def main():
         if restoration['restored'] and not args.dry_run:
             checkpoint(cache)  # durable remote save before any new paid requests
     from meeting_identity import event_index, event_key
-    all_rows = [r for shard in manifest['shards'] for r in load(ROOT / 'data/research_shards' / shard['file'], {}).get('items', [])]
+    # Include the private runner snapshot in the very same meeting index and
+    # selection loop. It is never added to the site's manifest.
+    sources = [ROOT / 'data/research_shards' / s['file'] for s in manifest['shards']]
+    if os.getenv('LINE_MEMO_PENDING'):
+        sources.append(Path(os.environ['LINE_MEMO_PENDING']))
+    batches = [load(path, {}).get('items', []) for path in sources]
+    all_rows = [r for rows in batches for r in rows]
     events = event_index(ROOT, cache, all_rows)
     # Keep the full event index for deduplication. Only the automatic Sheet
     # batch is bounded; explicit targets and recovery modes retain their scope.
@@ -524,9 +530,8 @@ def main():
     stats = {'shard_rows':0,'line_rows':0,'required':0,'duplicate_text':0,
              'cached':0,'eligible':0,'by_category':{},'by_route':{},
              'missing_category':0,'missing_api_route':0}
-    for shard in manifest['shards']:
-        path = ROOT / 'data/research_shards' / shard['file']
-        for row in load(path, {}).get('items', []):
+    for rows in batches:
+        for row in rows:
             stats['shard_rows'] += 1
             if row.get('source_kind') != 'line' or not allowed_row(row):
                 continue
@@ -664,8 +669,9 @@ def main():
             run['results'].append({'id':rid,'status':status,'completed_at':completed_at,'audit':check,'usage':usage,
                                    'promoted':trial and status == 'success'})
         except Exception as exc:
-            cache[key].update({'status':'failed','error':str(exc)[:1000]})
-            run['results'].append({'id':rid,'status':'failed','error':str(exc)[:300]})
+            detail = type(exc).__name__ if row.get('line_memo') else str(exc)
+            cache[key].update({'status':'failed','error':detail[:1000]})
+            run['results'].append({'id':rid,'status':'failed','error':detail[:300]})
         if args.mode == 'failed' and cache[key]['status'] != 'success':
             cache[key]['retry_exhausted'] = True
             cache[rid] = {**cache[key], 'previous_version':previous}

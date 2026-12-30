@@ -319,9 +319,12 @@ def python_us_research(row):
     return {'version':'source-only-v1','method':'python','sections':sections}
 
 
-def transform(values, brokers, today, *, history=()):
+def transform(values, brokers, today, *, history=(), memos=()):
     if not values or not values[0]:
         raise ValueError('Empty sheet; refuse to overwrite existing data')
+    sheet_size = len(values)
+    if memos:
+        values = [*values, *memos]
     items, seen, seen_recordings = [], set(), set()
     start = cutoff_date(today)
     invalid = identical = excluded_type = 0
@@ -353,6 +356,10 @@ def transform(values, brokers, today, *, history=()):
         if rec_key:
             seen_recordings.add(rec_key)
         row['id'] = 'line-' + digest[:20]
+        if sheet_row_number > sheet_size:
+            # Preserve every Excel row number and its precedence for ties.
+            row['line_memo'] = True
+            row['sheet_row_number'] = sheet_size - sheet_row_number
         row['original_type'] = row['type']
         row['category'] = classify(row)
         row['market'] = 'US' if is_us_research(row) else 'TW'
@@ -383,7 +390,7 @@ def transform(values, brokers, today, *, history=()):
     current_ids = {r['id'] for r in items}
     for saved in history:
         day = parse_date(saved.get('sheet_date') or saved.get('date'))
-        if (day and start <= day <= today) or saved['id'] in current_ids:
+        if saved['id'] in current_ids or (not saved.get('line_memo') and day and start <= day <= today):
             continue
         key = saved.get('recording_key') or recording_content_key(saved)
         if key and key in seen_recordings:
@@ -613,7 +620,9 @@ def main():
         return
     line_history = []
     brokers = load_all_brokers(line_history=line_history)
-    data, stats = transform(values, brokers, today, history=line_history)
+    inbox = os.getenv('LINE_MEMO_FIXTURE')
+    memos = load_json(Path(inbox)) if inbox and Path(inbox).is_file() else []
+    data, stats = transform(values, brokers, today, history=line_history, memos=memos)
     # Exclude morning digests from website publication and AI candidates.
     # The original Google Sheet and existing paid AI cache remain untouched.
     morning_count = sum(r.get('category') == '早報' for r in data['items'])
@@ -628,6 +637,10 @@ def main():
     # Full text publication is explicitly authorized by the owner of this website.
     # Keep original broker reports unchanged; broker cards link back to the legacy renderer.
     cache=load_json(ROOT / 'data/research_ai_cache.json')
+    # Preserve the Sheet's existing precedence, even when a later unpublished
+    # memo repeats its content. No changes to event keys or matching rules.
+    if memos:
+        data['items'].sort(key=lambda r: bool(r.get('line_memo')))
     from meeting_identity import reuse_and_select
     data['items'] = reuse_and_select(ROOT, cache, data['items'])
     # Reused historical records must not reintroduce a morning report.
@@ -695,6 +708,21 @@ def main():
         if key: seen_content[key]=item['id']
         if doc: seen_documents[doc]=item['id']
         kept.append(attach_ai(item,cache))
+    # Only after the normal Excel/meeting checks, stage unpublished bot memos
+    # in runner temp. Never include pending text in public shards or search.
+    private = []
+    if any(r.get('line_memo') for r in kept):
+        from export_research_metrics import successful_results
+        successes = successful_results(cache)
+        private = [r for r in kept if r.get('line_memo') and r['id'] not in successes]
+        private_ids = {r['id'] for r in private}
+        kept = [r for r in kept if r['id'] not in private_ids]
+        data['items'] = [r for r in data['items'] if r['id'] not in private_ids]
+    pending_path = os.getenv('LINE_MEMO_PENDING')
+    if pending_path and os.getenv('LINE_SYNC_DRY_RUN') != '1':
+        write_json_atomic(Path(pending_path), {'items':private})
+        Path(pending_path).chmod(0o600)
+        print(f'LINE_MEMO_PRIVATE_PENDING count={len(private)}')
     broker_items=broker_records(brokers)
     broker_lookup={str(r.get('id')):r for r in broker_items}
     # Preserve an already-paid Excel AI result on the surviving PDF card.

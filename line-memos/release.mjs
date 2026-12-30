@@ -64,7 +64,10 @@ const form=new FormData();
 form.set('metadata',JSON.stringify(metadata));
 for(const [name,code] of [...current,...local])
   form.set(name,new Blob([code],{type:'application/javascript+module'}),name);
-const candidate=(await api(worker+'/versions',form)).result.id;
+const activate=process.env.ACTIVATE_MEMOS==='yes';
+const candidate=activate
+  ? (await readFile(new URL('./approved-version.txt',import.meta.url),'utf8')).trim()
+  : (await api(worker+'/versions',form)).result.id;
 if(!/^[a-f0-9-]{36}$/.test(candidate))throw Error('No candidate version');
 const version=(await api(worker+'/versions/'+candidate)).result;
 checkBindings(version.resources.bindings,kv);
@@ -74,7 +77,7 @@ for(const item of info.bindings){
     throw Error('Existing binding mismatch');
 }
 console.log('MEMO_STAGED',candidate);
-if (process.env.ACTIVATE_MEMOS!=='yes') process.exit(0);
+if (!activate) process.exit(0);
 if(await active()!==before) throw Error('Concurrent deployment; no changes');
 await deploy(candidate);
 try{

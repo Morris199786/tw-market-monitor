@@ -8,8 +8,7 @@ on:
   push:
     branches: [main]
     paths:
-      - '.github/workflows/line-memo-worker.yml'
-      - 'line-memos/release.mjs'
+      - 'line-memos/approved-version.txt'
 permissions:
   contents: read
 concurrency:
@@ -34,5 +33,5 @@ jobs:
         env:
           CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          ACTIVATE_MEMOS: ${{ inputs.activate && 'yes' || 'no' }}
+          ACTIVATE_MEMOS: ${{ (github.event_name == 'push' || inputs.activate) && 'yes' || 'no' }}
         run: node line-memos/release.mjs

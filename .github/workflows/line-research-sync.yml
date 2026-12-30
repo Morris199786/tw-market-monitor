@@ -159,6 +159,15 @@ jobs:
           with open(os.environ['GITHUB_ENV'],'a') as f:
               f.write(f'LINE_SYNC_FIXTURE={p}\nLINE_SYNC_TODAY={today}\n')
           PYCODE
+      - name: Read only classified company memos into private runner storage
+        env:
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          export LINE_MEMO_FIXTURE="$RUNNER_TEMP/line-memos.json"
+          node line-memos/read.mjs
+          echo "LINE_MEMO_FIXTURE=$LINE_MEMO_FIXTURE" >> "$GITHUB_ENV"
+          echo "LINE_MEMO_PENDING=$RUNNER_TEMP/line-memo-pending.json" >> "$GITHUB_ENV"
       - name: Check B-column selection and API routing without publishing
         if: ${{ inputs.run_mode == 'check' }}
         env:
