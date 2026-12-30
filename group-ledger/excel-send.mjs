@@ -1,0 +1,96 @@
+import {accessToken,enabled} from './pairing-health.mjs';
+import {excelCard} from './excel-card.mjs';
+import {linkCard} from './excel-chat.mjs';
+
+const api='https://api.line.me/v2/bot/';
+const taipei=now=>new Date(now+28800000);
+const user=/^U[0-9a-f]{32}$/i;
+const validKey=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+// Reserve one group push per weekday through month end. Keeping holidays
+// in the estimate also covers delays in LINE's approximate usage counter.
+function weekdays(now){
+ const d=taipei(now),month=d.getUTCMonth();
+ let n=0;
+ while(d.getUTCMonth()===month){
+  if(![0,6].includes(d.getUTCDay()))n++;
+  d.setUTCDate(d.getUTCDate()+1);
+ }
+ return n;
+}
+async function budget(env,token,now){
+ const day=taipei(now).toISOString().slice(0,10);
+ const binding=await env.DB.prepare('SELECT b.group_id,r.sent FROM binding b LEFT JOIN reports r ON r.generation=b.generation AND r.day=? WHERE b.singleton=1').bind(day).first();
+ if(!binding?.group_id)return null;
+ async function get(path){
+  const r=await fetch(api+path,{headers:{Authorization:'Bearer '+token},redirect:'manual',signal:AbortSignal.timeout(6000)});
+  if(!r.ok){await r.body?.cancel();throw Error('LINE unavailable')}
+  return r.json();
+ }
+ const [group,quota,usage]=await Promise.all([get('group/'+encodeURIComponent(binding.group_id)+'/members/count'),
+  get('message/quota'),get('message/quota/consumption')]);
+ if(quota?.type!=='limited'||![group?.count,quota.value,usage?.totalUsage].every(Number.isSafeInteger)||
+   group.count<=0||quota.value<0||usage.totalUsage<0)return null;
+ const days=weekdays(now);
+ const reserved=group.count*(days-(binding.sent&&binding.sent<=now-600000?1:0));
+ return {left:Math.max(0,quota.value-usage.totalUsage-reserved),days};
+}
+
+// Only called from the existing single-use deployment probe. Never specify a
+// recipient, post to push/reply, or expose raw LINE responses or identifiers.
+export async function excelCheck(env,now=Date.now()){
+ const token=accessToken(env);
+ if(!token||!enabled(env.ENABLE_REPLIES))return 'DISABLED';
+ try{
+  for(const [type,messages] of [['push',[excelCard('2026-12-30')]],['reply',[excelCard(),linkCard('test')]]]){
+   const r=await fetch(api+'message/validate/'+type,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
+    body:JSON.stringify({messages}),redirect:'manual',signal:AbortSignal.timeout(5000)});
+   await r.body?.cancel();
+   if(!r.ok)return 'CARD_INVALID';
+  }
+  const funds=await budget(env,token,now);
+  if(!funds)return 'UNKNOWN';
+  return funds.left>=Math.max(1,funds.days)?'READY':'RESERVED';
+ }catch{return 'UNKNOWN'}
+}
+
+export async function prepareExcel(env,alias,digest,now=Date.now()){
+ if(!accessToken(env)||!enabled(env.ENABLE_REPLIES)||!env.AI_GROUP_CHANNEL_SECRET?.trim()||
+    ![alias,digest].every(v=>typeof v==='string'&&/^[a-f0-9]{64}$/.test(v))||alias===digest)return false;
+ const db=env.DB;
+ const [,grant]=await db.batch([
+  db.prepare('DELETE FROM excel_grants WHERE expires<=? OR alias=?').bind(now,alias),
+  db.prepare('INSERT INTO excel_grants(digest,alias,expires) VALUES(?,?,?)').bind(digest,alias,now+600000)
+ ]);
+ return grant.meta.changes===1;
+}
+
+export async function sendExcel(env,alias,day,key,now=Date.now()){
+ const date=taipei(now),hour=date.getUTCHours(),minute=hour*60+date.getUTCMinutes();
+ if(typeof alias!=='string'||!/^[a-f0-9]{64}$/.test(alias)||typeof key!=='string'||!validKey.test(key)||
+   day!==date.toISOString().slice(0,10)||minute<915||minute>1425||[6,0].includes(date.getUTCDay()))return 'failed';
+ const token=accessToken(env);
+ if(!token||!enabled(env.ENABLE_REPLIES)||!env.AI_GROUP_CHANNEL_SECRET?.trim())return 'inactive';
+ const link=await env.DB.prepare('SELECT recipient FROM excel_recipients WHERE alias=? AND enabled=1').bind(alias).first();
+ if(!user.test(link?.recipient)||!link.recipient.startsWith('U'))return 'inactive';
+ let funds;
+ try{funds=await budget(env,token,now)}catch{}
+ if(!funds?.left)return 'quota_deferred';
+ // Serialize the last available slot and check for revocation after network
+ // requests. Multiple links cannot spend two pushes on the same person/day.
+ const claim=await env.DB.prepare('INSERT INTO excel_dispatches(recipient,day,retry_key,attempted_at) '+
+  'SELECT recipient,?,?,? FROM excel_recipients WHERE alias=? AND recipient=? AND enabled=1 '+
+  'AND (SELECT count(*) FROM excel_dispatches WHERE attempted_at>=? AND retry_key<>?)<? '+
+  'ON CONFLICT(recipient,day) DO UPDATE SET attempted_at=excluded.attempted_at '+
+  'WHERE retry_key=excluded.retry_key RETURNING recipient')
+  .bind(day,key,now,alias,link.recipient,now-600000,key,funds.left).first();
+ if(!claim)return 'quota_deferred';
+ try{
+  const r=await fetch(api+'message/push',{method:'POST',redirect:'manual',signal:AbortSignal.timeout(10000),
+   headers:{Authorization:'Bearer '+token,'Content-Type':'application/json','X-Line-Retry-Key':key},
+   body:JSON.stringify({to:claim.recipient,messages:[excelCard(day)]})});
+  const accepted=r.ok||r.status===409&&r.headers.get('x-line-accepted-request-id');
+  await r.body?.cancel().catch(()=>{});
+  if(accepted)return 'sent';
+  return r.status>=400&&r.status<500&&![408,429].includes(r.status)?'failed':'uncertain';
+ }catch{return 'uncertain'}
+}

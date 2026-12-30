@@ -32,3 +32,23 @@ CREATE TABLE IF NOT EXISTS dispatch_grants(
   id TEXT PRIMARY KEY, expires INTEGER NOT NULL,
   intent TEXT NOT NULL CHECK(intent IN ('probe','daily'))
 );
+
+-- Only a LINE Account Link event can activate a recipient. No portfolio
+-- data, LIFF user identifier, link token or raw nonce belongs in this DB.
+CREATE TABLE IF NOT EXISTS excel_recipients(
+  alias TEXT PRIMARY KEY, recipient TEXT NOT NULL,
+  enabled INTEGER NOT NULL CHECK(enabled IN (0,1)), changed_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS excel_recipients_user ON excel_recipients(recipient);
+CREATE TABLE IF NOT EXISTS excel_recipient_stops(
+  recipient TEXT PRIMARY KEY, changed_at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS excel_dispatches(
+  recipient TEXT NOT NULL, day TEXT NOT NULL, retry_key TEXT NOT NULL UNIQUE,
+  attempted_at INTEGER NOT NULL, PRIMARY KEY(recipient,day)
+);
+CREATE INDEX IF NOT EXISTS excel_dispatch_time ON excel_dispatches(attempted_at);
+CREATE TABLE IF NOT EXISTS excel_grants(
+  digest TEXT PRIMARY KEY, alias TEXT NOT NULL, expires INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS excel_grant_expiry ON excel_grants(expires);
