@@ -40,9 +40,16 @@ const local=new Map();
 for(const file of files)local.set(file,await readFile(new URL(file,import.meta.url),'utf8'));
 const same=src=>Array.from(local).every(([k,v])=>src.get(k)===v);
 if(before!==originalVersion && !same(current))throw Error('Different release active; refusing overwrite');
-if(before===originalVersion && (current.size!==1 || info.bindings.length!==required.length))
+// The script and settings endpoints may return the most recently uploaded
+// version even while the deployments endpoint still routes to the original.
+console.log('MEMO_PREFLIGHT',current.size,info.bindings.length,same(current),before);
+if(current.size!==1 && !(current.size===1+files.length && same(current)))
+  throw Error('Unexpected PDF Worker modules');
+if(info.bindings.length!==required.length &&
+   !(info.bindings.length===required.length+1 && info.bindings.some(b=>b.name==='COMPANY_MEMOS')))
   throw Error('Unexpected PDF Worker configuration');
 const kv=await namespace(true);
+if(info.bindings.length>required.length)checkBindings(info.bindings,kv);
 const today=new Date(Date.now()+28800000).toISOString().slice(0,10);
 await snapshot(today);
 // Check the same private batch-read operation even before any memo arrives.
