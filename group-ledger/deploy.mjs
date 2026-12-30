@@ -78,12 +78,20 @@ for(let i=0;i<14;i++){
   try{
     const probe=await fetch(origin+'/health',{redirect:'error',signal:AbortSignal.timeout(8000)});
     const health=probe.ok&&await probe.json();
-    if(health.service===name&&health.version===11){
+    if(health.service===name&&health.version===12){
       const bad=await fetch(origin+'/webhook',{method:'POST',body:'{"events":[]}',redirect:'error',signal:AbortSignal.timeout(8000)});
       if(bad.status===401){
         // Catch any v6 requests created while the Worker was switching over.
         await upgradePairRequests(query);
-        const setup=await trigger(query,origin,'probe');
+        // A probe can reach the preceding deployment while the new version
+        // propagates. Reissue a fresh single-use grant on transient failures.
+        let setup,excel;
+        for(let i=0;i<3;i++){
+          setup=await trigger(query,origin,'probe',Date.now(),value=>{excel=value});
+          console.log('EXCEL_PRIVATE_VALIDATION',excel);
+          if(!/UNCONFIRMED|NETWORK|_5[0-9]{2}$/.test(excel))break;
+          await wait(2500);
+        }
         // Aggregate checks only. Never read out the request or any identities.
         const [state]=await query(`SELECT EXISTS(SELECT 1 FROM binding) AS linked,
           EXISTS(SELECT 1 FROM pair_requests WHERE expires>unixepoch()*1000) AS pending,

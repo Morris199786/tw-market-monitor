@@ -20,16 +20,22 @@ function weekdays(now){
 async function budget(env,token,now){
  const day=taipei(now).toISOString().slice(0,10);
  const binding=await env.DB.prepare('SELECT b.group_id,r.sent FROM binding b LEFT JOIN reports r ON r.generation=b.generation AND r.day=? WHERE b.singleton=1').bind(day).first();
- if(!binding?.group_id)return null;
- async function get(path){
-  const r=await fetch(api+path,{headers:{Authorization:'Bearer '+token},redirect:'manual',signal:AbortSignal.timeout(6000)});
-  if(!r.ok){await r.body?.cancel();throw Error('LINE unavailable')}
-  return r.json();
+ if(!binding?.group_id)return {error:'NO_GROUP'};
+ async function get(path,label){
+  try{
+   const r=await fetch(api+path,{headers:{Authorization:'Bearer '+token},redirect:'manual',signal:AbortSignal.timeout(6000)});
+   if(!r.ok){await r.body?.cancel().catch(()=>{});return {error:label+'_'+r.status}}
+   return {data:await r.json()};
+  }catch{return {error:label+'_NETWORK'}}
  }
- const [group,quota,usage]=await Promise.all([get('group/'+encodeURIComponent(binding.group_id)+'/members/count'),
-  get('message/quota'),get('message/quota/consumption')]);
- if(quota?.type!=='limited'||![group?.count,quota.value,usage?.totalUsage].every(Number.isSafeInteger)||
-   group.count<=0||quota.value<0||usage.totalUsage<0)return null;
+ const results=await Promise.all([get('group/'+encodeURIComponent(binding.group_id)+'/members/count','MEMBERS'),
+  get('message/quota','QUOTA'),get('message/quota/consumption','USAGE')]);
+ const failed=results.find(r=>r.error);
+ if(failed)return failed;
+ const [group,quota,usage]=results.map(r=>r.data);
+ if(!Number.isSafeInteger(group?.count)||group.count<=0)return {error:'MEMBERS_INVALID'};
+ if(quota?.type!=='limited'||!Number.isSafeInteger(quota.value)||quota.value<0)return {error:'QUOTA_INVALID'};
+ if(!Number.isSafeInteger(usage?.totalUsage)||usage.totalUsage<0)return {error:'USAGE_INVALID'};
  const days=weekdays(now);
  const reserved=group.count*(days-(binding.sent&&binding.sent<=now-600000?1:0));
  return {left:Math.max(0,quota.value-usage.totalUsage-reserved),days};
@@ -40,17 +46,19 @@ async function budget(env,token,now){
 export async function excelCheck(env,now=Date.now()){
  const token=accessToken(env);
  if(!token||!enabled(env.ENABLE_REPLIES))return 'DISABLED';
- try{
-  for(const [type,messages] of [['push',[excelCard('2026-12-30')]],['reply',[excelCard(),linkCard('test')]]]){
+ for(const [type,messages] of [['push',[excelCard('2026-12-30')]],['reply',[excelCard(),linkCard('test')]]]){
+  try{
    const r=await fetch(api+'message/validate/'+type,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
     body:JSON.stringify({messages}),redirect:'manual',signal:AbortSignal.timeout(5000)});
-   await r.body?.cancel();
-   if(!r.ok)return 'CARD_INVALID';
-  }
+   await r.body?.cancel().catch(()=>{});
+   if(!r.ok)return type.toUpperCase()+'_'+r.status;
+  }catch{return type.toUpperCase()+'_NETWORK'}
+ }
+ try{
   const funds=await budget(env,token,now);
-  if(!funds)return 'UNKNOWN';
+  if(funds.error)return funds.error;
   return funds.left>=Math.max(1,funds.days)?'READY':'RESERVED';
- }catch{return 'UNKNOWN'}
+ }catch{return 'BINDING_FAILED'}
 }
 
 export async function prepareExcel(env,alias,digest,now=Date.now()){

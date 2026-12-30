@@ -22,7 +22,7 @@ export async function dispatch(request,env,now=Date.now()){
   return new Response(null,{status:204,headers});
 }
 
-export async function trigger(query,origin,intent,now=Date.now()){
+export async function trigger(query,origin,intent,now=Date.now(),onCheck=()=>{}){
   if(!/^https:\/\/ai-group-ledger\.[a-z0-9-]+\.workers\.dev$/.test(origin)||!['probe','daily'].includes(intent))
     throw Error('Invalid dispatch target');
   const id=crypto.randomUUID();
@@ -33,7 +33,9 @@ export async function trigger(query,origin,intent,now=Date.now()){
   if(response.status!==204)throw Error('Dispatch unavailable');
   if(intent==='probe'){
     const excel=response.headers.get('X-Excel-Check');
-    console.log('EXCEL_PRIVATE_VALIDATION',['DISABLED','CARD_INVALID','RESERVED','READY'].includes(excel)?excel:'UNKNOWN');
+    // Never copy a raw remote header to the log.
+    const valid=/^(?:DISABLED|RESERVED|READY|BINDING_FAILED|NO_GROUP|(?:MEMBERS|QUOTA|USAGE|PUSH|REPLY)_(?:[345]\d{2}|INVALID|NETWORK))$/;
+    onCheck(excel&&valid.test(excel)?excel:'UNCONFIRMED');
     const code=response.headers.get('X-Line-Setup');
     return healthCodes.includes(code)?code:'UNKNOWN';
   }

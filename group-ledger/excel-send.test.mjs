@@ -124,3 +124,14 @@ test('worker requires a signed accountLink and a private service grant, never re
  assert.equal(api.pushes[0].body.to,id);
  assert.equal((await worker.fetch(new Request('https://example.test/sendExcel',{method:'POST'}),env)).status,404);
 });
+
+test('deployment probe separates LINE validation errors, missing members and a bad usage counter',async t=>{
+ const {env,api,sql}=fixture(t);
+ api.used='not an integer';
+ assert.equal(await excelCheck(env,now),'USAGE_INVALID');
+ sql.exec('DELETE FROM binding');
+ assert.equal(await excelCheck(env,now),'NO_GROUP');
+ assert.equal(api.pushes.length+api.replies.length,0);
+ t.mock.method(globalThis,'fetch',async()=>new Response('private detail',{status:403}));
+ assert.equal(await excelCheck(env,now),'PUSH_403');
+});
