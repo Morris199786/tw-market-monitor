@@ -40,29 +40,39 @@ async function link(db,user,nonce,stamp,now){
   // Consume the grant atomically, even when a prior stop or mismatch blocks it.
   const [result]=await db.batch([
     db.prepare('INSERT INTO excel_recipients(alias,recipient,enabled,changed_at) '+
-      'SELECT alias,?,1,? FROM excel_grants WHERE digest=? AND expires>? '+
+      'SELECT g.alias,?,1,? FROM excel_grants g JOIN excel_permit p ON p.singleton=1 AND p.alias=g.alias '+
+      'WHERE g.digest=? AND g.expires>? '+
       'AND NOT EXISTS (SELECT 1 FROM excel_recipient_stops WHERE recipient=? AND changed_at>=?) '+
+      'AND NOT EXISTS (SELECT 1 FROM excel_unfollows WHERE recipient=? AND changed_at>=?) '+
       'ON CONFLICT(alias) DO UPDATE SET enabled=1,changed_at=excluded.changed_at '+
       'WHERE recipient=excluded.recipient AND changed_at<excluded.changed_at')
-      .bind(user,stamp,digest,now,user,stamp),
+      .bind(user,stamp,digest,now,user,stamp,user,stamp),
     db.prepare('DELETE FROM excel_grants WHERE digest=?').bind(digest)
   ]);
   return result.meta.changes===1;
 }
 
-async function revoke(db,user,stamp){
+// The recipient comes exclusively from the signed LINE event. Only the
+// currently permitted alias can authorize a private reply. Turning off daily
+// notifications keeps on-demand downloads; an unfollow requires a new link.
+const authorized='SELECT 1 FROM excel_recipients r JOIN excel_permit p ON p.singleton=1 AND p.alias=r.alias '+
+  'WHERE r.recipient=? AND r.changed_at<=? '+
+  'AND NOT EXISTS (SELECT 1 FROM excel_unfollows f WHERE f.recipient=r.recipient AND f.changed_at>=r.changed_at)';
+
+async function revoke(db,user,stamp,unfollow=false){
   // The marker also protects against a delayed, previously unseen accountLink.
-  // Revocation wins ties, but an older stop cannot revoke a newer consent.
-  const [marker,,newer]=await db.batch([
+  // Preserve the original link timestamp so a later stop cannot undo a block.
+  const [marker,,allowed]=await db.batch([
     db.prepare('INSERT INTO excel_recipient_stops(recipient,changed_at) VALUES(?,?) '+
       'ON CONFLICT(recipient) DO UPDATE SET changed_at=excluded.changed_at WHERE changed_at<excluded.changed_at')
       .bind(user,stamp),
-    db.prepare('UPDATE excel_recipients SET enabled=0,changed_at=? WHERE recipient=? AND enabled=1 AND changed_at<=?')
-      .bind(stamp,user,stamp),
-    db.prepare('SELECT 1 FROM excel_recipients WHERE recipient=? AND enabled=1 AND changed_at>? LIMIT 1')
-      .bind(user,stamp)
+    db.prepare('UPDATE excel_recipients SET enabled=0 WHERE recipient=? AND enabled=1 AND changed_at<=?')
+      .bind(user,stamp),
+    unfollow?db.prepare('INSERT INTO excel_unfollows(recipient,changed_at) VALUES(?,?) '+
+      'ON CONFLICT(recipient) DO UPDATE SET changed_at=excluded.changed_at WHERE changed_at<excluded.changed_at')
+      .bind(user,stamp):db.prepare(authorized).bind(user,stamp)
   ]);
-  return marker.meta.changes===1&&!newer.results.length;
+  return !unfollow&&marker.meta.changes===1&&allowed.results.length>0;
 }
 
 export async function privateExcel(env,e,now=Date.now()){
@@ -71,14 +81,14 @@ export async function privateExcel(env,e,now=Date.now()){
      typeof user!=='string'||!/^U[0-9a-fA-F]{32}$/.test(user)||
      !Number.isSafeInteger(stamp)||stamp<=0||stamp>now+5000)return;
   // Unfollow has no reply token. Honor a delayed revocation without replying.
-  if(e.type==='unfollow'){await revoke(env.DB,user,stamp);return}
+  if(e.type==='unfollow'){await revoke(env.DB,user,stamp,true);return}
   if(now-stamp>=60000)return;
   if(e.type==='accountLink'){
     const nonce=e.link?.nonce;
     if(e.link?.result!=='ok'||typeof nonce!=='string'||!/^[0-9a-f]{64}$/.test(nonce))return;
     const linked=await link(env.DB,user,nonce,stamp,now);
     if(canReply(e))return text(linked?
-      '已連結帳本並開啟每日 Excel 收盤通知。輸入「'+stop+'」可取消。':
+      '已連結帳本，台股交易日晚上 6 點會私訊 Excel，若缺價會延後。輸入「'+stop+'」可取消。':
       '這次連結未完成，請重新輸入「'+start+'」並用自己的帳號確認。');
     return;
   }
@@ -90,8 +100,13 @@ export async function privateExcel(env,e,now=Date.now()){
     return;
   }
   if(!canReply(e))return;
-  if(value==='excel')return {...excelCard(),quickReply:{items:[start,stop].map(label=>({
+  if(value==='excel'&&await env.DB.prepare(authorized).bind(user,stamp).first())
+    return {...excelCard(),quickReply:{items:[start,stop].map(label=>({
     type:'action',action:{type:'message',label,text:label}
   }))}};
-  if(compact===start.toLowerCase())return issueLink(env,user);
+  if(compact===start.toLowerCase()){
+    const mayStart=await env.DB.prepare('SELECT 1 FROM excel_permit p LEFT JOIN excel_recipients r ON r.alias=p.alias '+
+      'WHERE p.singleton=1 AND (r.alias IS NULL OR r.recipient=?)').bind(user).first();
+    if(mayStart)return issueLink(env,user);
+  }
 }

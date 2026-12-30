@@ -7,7 +7,7 @@ import {excelCard} from './excel-card.mjs';
 import {prepareExcel,sendExcel,excelCheck} from './excel-send.mjs';
 import worker from './worker.mjs';
 
-const day='2026-12-30',now=Date.parse(day+'T15:15:00+08:00');
+const day='2026-12-30',now=Date.parse(day+'T18:00:00+08:00');
 const alias='a'.repeat(64),nonce='b'.repeat(64),id='U'+'f'.repeat(32);
 const digest=createHash('sha256').update(nonce).digest('hex');
 const key=crypto.randomUUID();
@@ -15,6 +15,7 @@ function fixture(t){
  const sql=new DatabaseSync(':memory:');
  sql.exec(readFileSync(new URL('schema.sql',import.meta.url),'utf8'));
  sql.exec("INSERT INTO binding VALUES(1,'group','admin','generation')");
+ sql.prepare('INSERT INTO excel_permit VALUES(1,?)').run(alias);
  t.after(()=>sql.close());
  const DB={prepare(query){
   const s=sql.prepare(query);
@@ -112,13 +113,18 @@ test('worker requires a signed accountLink and a private service grant, never re
  await webhook({...input,source:{...source,type:'group',groupId:'group'}});
  assert.equal(api.replies.length,0);
  await webhook(input);
- assert.equal(api.replies[0].messages[0].type,'flex');
+ assert.equal(api.replies.length,0);
  await webhook(callback);
  assert.equal(await send(),'inactive');
  assert.equal(await prepareExcel(env,alias,digest,now),true);
  assert.equal((await webhook(callback,'invalid')).status,401);
  assert.equal(await send(),'inactive');
  assert.equal((await webhook(callback)).status,200);
+ await webhook(input);
+ assert.equal(api.replies.at(-1).messages[0].type,'flex');
+ const total=api.replies.length;
+ await webhook({...input,source:{...source,userId:'U'+'e'.repeat(32)}});
+ assert.equal(api.replies.length,total);
  assert.equal(await send(),'sent');
  assert.equal(api.pushes.length,1);
  assert.equal(api.pushes[0].body.to,id);
@@ -134,4 +140,27 @@ test('deployment probe separates LINE validation errors, missing members and a b
  assert.equal(api.pushes.length+api.replies.length,0);
  t.mock.method(globalThis,'fetch',async()=>new Response('private detail',{status:403}));
  assert.equal(await excelCheck(env,now),'PUSH_403');
+});
+
+test('18:00 Taipei boundary applies to the approved, already linked owner only',async t=>{
+ const {env,sql,api,activate,send}=fixture(t);
+ activate();
+ assert.equal(await sendExcel(env,alias,day,key,now-60000),'failed');
+ sql.prepare('UPDATE excel_recipients SET changed_at=?').run(now+1);
+ assert.equal(await sendExcel(env,alias,day,key,now+900000),'inactive');
+ sql.prepare('UPDATE excel_recipients SET changed_at=?').run(now-5000);
+ sql.prepare('INSERT INTO excel_unfollows VALUES(?,?)').run(id,now-1000);
+ assert.equal(await send(),'inactive');
+ sql.exec('DELETE FROM excel_unfollows');
+ sql.prepare('UPDATE excel_permit SET alias=?').run('e'.repeat(64));
+ assert.equal(await prepareExcel(env,alias,digest,now),false);
+ assert.equal(await send(),'inactive');
+ sql.exec('DELETE FROM excel_permit');
+ assert.equal(await prepareExcel(env,alias,digest,now),false);
+ assert.equal(await send(),'inactive');
+ assert.deepEqual(api.requests,[]);
+ sql.prepare('INSERT INTO excel_permit VALUES(1,?)').run(alias);
+ api.onQuota=()=>sql.exec('DELETE FROM excel_permit');
+ await send();
+ assert.equal(api.pushes.length,0);
 });

@@ -17,10 +17,12 @@ function fixture(t){
   const sql=new DatabaseSync(':memory:');
   t.after(()=>sql.close());
   sql.exec(readFileSync(new URL('./schema.sql',import.meta.url),'utf8'));
+  sql.prepare('INSERT INTO excel_permit(singleton,alias) VALUES(1,?)').run(aliasFor(first));
   const DB={
     prepare(query){
       const stmt=sql.prepare(query);
-      return {bind:(...args)=>({execute:()=>query.startsWith('SELECT ')?{results:stmt.all(...args)}:{meta:stmt.run(...args)}})};
+      return {bind:(...args)=>({first:()=>stmt.get(...args)??null,
+        execute:()=>query.startsWith('SELECT ')?{results:stmt.all(...args)}:{meta:stmt.run(...args)}})};
     },
     batch(statements){
       sql.exec('BEGIN');
@@ -47,8 +49,10 @@ function fixture(t){
   return {send,link,network,env,sql,recipients,recipient,grant,pending};
 }
 
-test('private Excel card has no recipient and its actions request linking or stop notifications',async t=>{
-  const {send,network,recipients}=fixture(t);
+test('only the linked recipient obtains the card, including when daily notifications are paused',async t=>{
+  const {send,network,recipient,link,grant}=fixture(t);
+  grant(first);
+  await link(first);
   const card=await send(' ＥｘＣｅＬ ');
   const actions=['開啟每日Excel','停止每日Excel'];
   assert.deepEqual(card,{...excelCard(),quickReply:{items:actions.map(label=>({
@@ -69,9 +73,48 @@ test('private Excel card has no recipient and its actions request linking or sto
   assert.ok(options.signal instanceof AbortSignal);
   assert.equal(options.headers.Authorization,'Bearer group-token');
   assert.equal(options.body,undefined);
-  assert.deepEqual(recipients(),[]);
+  assert.equal(recipient(first).enabled,1);
   assert.match((await send(card.quickReply.items[1].action.text)).text,/已停止/);
+  assert.equal(recipient(first).enabled,0);
+  assert.deepEqual(await send('Excel'),card);
   assert.equal(network.calls.length,1);
+});
+
+test('private Excel is silent until linked; a first-time start offers authentication only',async t=>{
+  const {send,network,sql,link,grant,pending}=fixture(t);
+  for(const user of [owner,other]){
+    for(const value of ['Excel','ｅＸｃＥｌ',' EXCEL '])assert.equal(await send(value,{source:source(user)}),undefined);
+  }
+  assert.deepEqual(network.calls,[]);
+  assert.deepEqual(await send('開啟每日Excel'),linkCard('test+/=&'));
+  assert.equal(await send('Excel'),undefined);
+  sql.exec('DELETE FROM excel_permit');
+  assert.equal(await send('開啟每日Excel'),undefined);
+  assert.equal(network.calls.length,1);
+  grant(first);
+  assert.match((await link(first)).text,/未完成/);
+  assert.equal(pending(),0);
+  assert.equal(await send('Excel'),undefined);
+});
+
+test('legacy recipients and unapproved grants cannot read, start a takeover, or interrupt the permitted link',async t=>{
+  const {send,link,network,sql,grant,pending,recipient}=fixture(t);
+  sql.prepare('INSERT INTO excel_recipients VALUES(?,?,1,?)').run(aliasFor(second),other,now-10000);
+  grant(third,second);
+  assert.match((await link(third,{source:source(other)})).text,/未完成/);
+  assert.equal(pending(),0);
+  assert.equal(await send('Excel',{source:source(other)}),undefined);
+  grant(first);
+  await link(first);
+  for(const value of ['Excel','開啟每日Excel','停止每日Excel']){
+    assert.equal(await send(value,{source:source(other)}),undefined);
+  }
+  assert.deepEqual(network.calls,[]);
+  assert.equal(recipient(first).enabled,1);
+  assert.equal((await send('Excel')).type,'flex');
+  sql.exec('DELETE FROM excel_permit');
+  assert.equal(await send('Excel'),undefined);
+  assert.equal(await send('開啟每日Excel'),undefined);
 });
 
 test('only active direct commands from fresh LINE users are eligible',async t=>{
@@ -154,30 +197,48 @@ test('a cancelled re-link leaves the original subscription in place and only fre
   assert.equal(pending(),1);
 });
 
-test('stop and unfollow revoke all aliases for that recipient only, regardless of delivery order',async t=>{
-  const {send,link,recipient,network,grant}=fixture(t);
-  grant(first);grant(second);grant(third);
+test('unfollow revokes both channels until re-linked and a subsequent stop cannot restore access',async t=>{
+  const {send,link,recipient,network,grant,sql}=fixture(t);
+  grant(first);
   await link(first);
-  await link(second);
-  await link(third,{source:source(other)});
+  const old=sql.prepare('INSERT INTO excel_recipients VALUES(?,?,1,?)');
+  old.run(aliasFor(second),owner,now-5000);
+  old.run(aliasFor(third),other,now-5000);
   const revoked=now-4000;
   assert.equal(await send('',{type:'unfollow',replyToken:undefined,timestamp:revoked}),undefined);
   assert.equal(recipient(first).enabled,0);assert.equal(recipient(second).enabled,0);
   assert.equal(recipient(third).enabled,1);
+  assert.equal(await send('Excel',{timestamp:revoked+1}),undefined);
+  assert.equal(await send('停止每日Excel',{timestamp:revoked+2}),undefined);
+  assert.equal(await send('Excel',{timestamp:revoked+3}),undefined);
+  assert.equal(await send('開啟每日Excel',{source:source(other),timestamp:revoked+3}),undefined);
   const next='ee'.repeat(32);
-  grant(next);
+  grant(next,first);
   assert.match((await link(next,{timestamp:revoked})).text,/未完成/);
   assert.equal(await link(next,{timestamp:revoked-10,deliveryContext:{isRedelivery:true}}),undefined);
-  assert.equal(recipient(next),undefined);
+  assert.equal(recipient(first).enabled,0);
   const latest='ef'.repeat(32);
-  grant(latest,next);
+  grant(latest,first);
   await link(latest,{timestamp:revoked+1000});
   await send('停止每日Excel',{timestamp:revoked-10});
-  assert.equal(recipient(next).enabled,1);
+  await send('',{type:'unfollow',replyToken:undefined,timestamp:revoked+500});
+  assert.equal(recipient(first).enabled,1);
   await send(' 停止 每日 EXCEL ',{timestamp:revoked+1000});
-  assert.equal(recipient(next).enabled,0);
+  assert.equal(recipient(first).enabled,0);
   assert.equal(recipient(third).enabled,1);
+  assert.equal((await send('Excel',{timestamp:now})).type,'flex');
   assert.deepEqual(network.calls,[]);
+});
+
+test('a late unfollow between the link and stop blocks manual downloads even when daily was already disabled',async t=>{
+  const {send,link,recipient,grant}=fixture(t);
+  grant(first);
+  await link(first);
+  await send('停止每日Excel',{timestamp:now-1000});
+  assert.equal(recipient(first).enabled,0);
+  await send('',{type:'unfollow',replyToken:undefined,timestamp:now-2000});
+  assert.equal(await send('Excel',{timestamp:now}),undefined);
+  assert.deepEqual(await send('開啟每日Excel',{timestamp:now}),linkCard('test+/=&'));
 });
 
 test('only the signed Worker route replies, and unfollow still revokes without a channel access token',async t=>{
@@ -191,6 +252,9 @@ test('only the signed Worker route replies, and unfollow still revokes without a
     const headers={'x-line-signature':createHmac('sha256',secret).update(body).digest('base64')};
     return worker.fetch(new Request('https://example.invalid/webhook',{method:'POST',body,headers}),env);
   };
+  const request={...linked,type:'message',message:text('Excel')};
+  assert.equal((await send(request)).status,200);
+  assert.equal(network.calls.length,0);
   grant(first,first,Date.now()+600000);
   assert.equal((await send(linked,'not-the-key')).status,401);
   assert.equal(recipient(first),undefined);assert.deepEqual(network.calls,[]);
@@ -202,8 +266,12 @@ test('only the signed Worker route replies, and unfollow still revokes without a
   const reply=JSON.parse(options.body);
   assert.equal(reply.replyToken,linked.replyToken);
   assert.match(reply.messages[0].text,/已連結/);
+  assert.equal((await send({...request,source:source(other)})).status,200);
+  assert.equal(network.calls.length,1);
+  assert.equal((await send(request)).status,200);
+  assert.equal(JSON.parse(network.calls[1].options.body).messages[0].type,'flex');
   delete env.AI_GROUP_CHANNEL_ACCESS_TOKEN;
   assert.equal((await send({type:'unfollow',mode:'active',timestamp:Date.now(),source:source(owner)})).status,200);
   assert.equal(recipient(first).enabled,0);
-  assert.equal(network.calls.length,1);
+  assert.equal(network.calls.length,2);
 });
