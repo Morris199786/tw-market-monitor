@@ -5,7 +5,7 @@ const main='http://schemas.openxmlformats.org/spreadsheetml/2006/main',rel='http
 const col=i=>i<26?String.fromCharCode(65+i):col(Math.floor(i/26)-1)+col(i%26);
 const day=d=>Math.round(Date.parse(d)/86400000)+25569;
 const sum=rows=>rows.reduce((s,v)=>s+v,0);
-function archive(files){
+export function archive(files){
  const utf=new TextEncoder(),parts=[],index=[];
  const le=(n,size=4)=>Uint8Array.from({length:size},(_,i)=>n>>>(i*8)&255);
  const pair=n=>le(n,2);
