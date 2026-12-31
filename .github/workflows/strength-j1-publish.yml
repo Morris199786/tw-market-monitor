@@ -1,6 +1,11 @@
 name: Publish M7 strength ranking
 on:
   workflow_dispatch:
+    inputs:
+      wait_for_year_end:
+        description: Wait for the official year-end share report and republish the close and performance
+        type: boolean
+        default: false
   repository_dispatch:
     types: [strength_preview, strength_close]
   push:
@@ -11,12 +16,69 @@ on:
       - 'data/vcp2_d500_pool.json'
 permissions:
   contents: write
-concurrency:
-  group: tw-market-data-writer
-  cancel-in-progress: false
-  queue: max
 jobs:
+  wait_for_shares:
+    if: github.event_name == 'workflow_dispatch' && inputs.wait_for_year_end && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 335
+    permissions:
+      contents: read
+    concurrency:
+      group: vcp2-year-end-wait
+      cancel-in-progress: false
+    outputs:
+      session: ${{ steps.check.outputs.session }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/vcp2_d500_pool.py
+            /scripts/sources.py
+            /scripts/stock_trend_history.py
+            /data/stock_trend.json
+            /data/history/stock-trend-market/
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install requests
+      - name: Wait for dated TWSE issued shares without holding the data writer
+        id: check
+        run: |
+          PYTHONPATH=scripts python -u - <<'PY'
+          import json, os, time
+          from pathlib import Path
+          from vcp2_d500_pool import YEAR_END, dated_shares, positive
+          day=json.loads(Path('data/stock_trend.json').read_text())['as_of_date']
+          if day not in YEAR_END.values():
+              raise SystemExit('Expected a verified year-end session')
+          row=json.loads(Path('data/history/stock-trend-market',day+'.json').read_text())
+          if row.get('date')!=day or row.get('source')!='date-verified official TWSE + TPEx close':
+              raise SystemExit('Unverified close')
+          prices={k:positive(v.get('price')) for k,v in row['stocks'].items()
+                  if len(k)==4 and k.isdigit() and k[0]!='0' and v.get('market')=='twse' and positive(v.get('price'))}
+          if len(prices)<500:
+              raise SystemExit('Insufficient TWSE closes')
+          deadline=time.monotonic()+315*60
+          while True:
+              try:
+                  shares,url=dated_shares('twse',day,prices)
+                  print('TWSE_SHARES_READY',day,len(prices),url)
+                  with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+                      print('session='+day,file=f)
+                  break
+              except RuntimeError as exc:
+                  print('TWSE_SHARES_PENDING',day,str(exc))
+                  if time.monotonic()>=deadline:raise
+                  time.sleep(300)
+          PY
   preview:
+    concurrency:
+      group: tw-market-data-writer
+      cancel-in-progress: false
+      queue: max
     if: github.event_name == 'repository_dispatch' && github.event.action == 'strength_preview'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -39,7 +101,17 @@ jobs:
           git pull --rebase origin main
           git push origin HEAD:main
   refresh:
-    if: (github.event_name == 'repository_dispatch' && github.event.action == 'strength_close') || github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    needs: wait_for_shares
+    if: >-
+      !cancelled() &&
+      ((github.event_name == 'repository_dispatch' && github.event.action == 'strength_close') ||
+       github.event_name == 'push' ||
+       (github.event_name == 'workflow_dispatch' &&
+        (!inputs.wait_for_year_end || needs.wait_for_shares.result == 'success')))
+    concurrency:
+      group: tw-market-data-writer
+      cancel-in-progress: false
+      queue: max
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -48,6 +120,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+          fetch-depth: ${{ inputs.wait_for_year_end && '0' || '1' }}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -103,7 +176,32 @@ jobs:
           assert len(r)==m['eligible'] and all(0<=v<=100 for k,v in r)
           print('M7_PUBLISHED',t['as_of_date'],m,'TOP30',r[:30])
           PY
-      - name: Commit trend only
+      - name: Replace the provisional widget and reconcile forward returns
+        if: needs.wait_for_shares.result == 'success'
+        env:
+          SESSION: ${{ needs.wait_for_shares.outputs.session }}
+        run: |
+          set -euo pipefail
+          python scripts/export_vcp2_top5.py
+          python scripts/vcp2_performance.py
+          PYTHONPATH=scripts python - <<'PY'
+          import json,os
+          from pathlib import Path
+          from export_vcp2_top5 import snapshot
+          from vcp2_d500_pool import signal_year
+          def read(key):return json.loads(Path('data',key+'.json').read_text())
+          t=read('stock_trend');w=read('vcp2_top5');p=read('vcp2_performance')
+          d=os.environ['SESSION'];m=t['margin_strength_model']
+          assert d==t['as_of_date']==m['cap_as_of']==w['as_of_date']==p['as_of_date']
+          assert m['pool_year']==signal_year(d) and m['ready']
+          assert not w.get('provisional') and w==snapshot(t,read('stock_trend_status'))
+          last=p['batches'][-1]
+          assert last['signal']==d and last['available']
+          assert [x['ticker'] for x in last['picks']]==[x['ticker'] for x in w['top5']]
+          print('VC_P2_FINAL_VERIFIED',d,m['pool_year'],m['universe'])
+          PY
+          git add data/vcp2_top5.json data/vcp2_performance.json
+      - name: Commit verified ranking
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
