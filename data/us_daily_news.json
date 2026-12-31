@@ -2,6 +2,366 @@
   "reports": [
     {
       "date": "2026-12-31",
+      "session": "pre",
+      "updated_at": "2026-12-31T13:49:54Z",
+      "coverage": {
+        "verified_events": 3,
+        "limitations": "今天台灣日期10篇上限，盤後場已寫4篇，本場寫3篇，剩3篇。涵蓋美東12/30收盤後至12/31盤前（美東約8:45）。總經：初領失業金已公布並寫在油價那篇；12/31債市提前收盤、1/1元旦休市；本場未另行核對BLS、BEA日程原文。富途自選股異動（盤前相對12/30收盤）：自由港麥克莫蘭不在自選股，村田製作所ADR MRAAY 盤前+4.0%（東京休市、成交少，原因未核實）、Rubrik RBRK +4.0%與資安股續漲（Yahoo Finance稱與多家公司揭露資安事件有關，延續本站12/31盤後場已收錄內容，未見新增原因）、高塔半導體 TSEM -2.8%（原因未核實）、禾賽 HSAI +3.7%。未收錄：加州青少年社群媒體法1/1如期生效，谷歌、Meta盤前跌逾1%（非供應鏈議題）；Snap和解最多5億美元（非股票池）；Caris納入標普小型600（非股票池）；紐時稱SpaceX限制工程師使用Anthropic模型（只見Zacks一句轉述，未讀到原文）；美銀Vivek Arya估費半再跌10%至15%（Invezz轉述，未讀到報告原文）。CNBC原文無法讀取，紐時與Bloomberg原文未讀，Digitimes無法連線。本場未逐檔查核108檔IR頁面與SEC申報。"
+      },
+      "events": [
+        {
+          "dedup_key": "2026-12-30-us-refined-copper-232-tariff-15-30",
+          "tickers": [
+            "FCX",
+            "SCCO",
+            "APH",
+            "VRT",
+            "GEV",
+            "CAT"
+          ],
+          "companies": [
+            {
+              "ticker": "FCX",
+              "name": "自由港麥克莫蘭",
+              "role": "benefit",
+              "note": "擁美國冶煉廠，盤前漲約10%"
+            },
+            {
+              "ticker": "SCCO",
+              "name": "南方銅業",
+              "role": "related",
+              "note": "銅價走高，但對美出口要課稅"
+            },
+            {
+              "ticker": "APH",
+              "name": "安費諾",
+              "role": "hurt",
+              "note": "連接器、線纜用銅，成本可能升"
+            },
+            {
+              "ticker": "VRT",
+              "name": "維諦技術",
+              "role": "hurt",
+              "note": "配電散熱設備用銅，成本可能升"
+            },
+            {
+              "ticker": "GEV",
+              "name": "GE Vernova",
+              "role": "hurt",
+              "note": "變壓器、電網設備用銅多"
+            },
+            {
+              "ticker": "CAT",
+              "name": "開拓重工",
+              "role": "related",
+              "note": "發電機組用銅，影響待觀察"
+            }
+          ],
+          "sector": "電力／儲能／資料中心能源",
+          "kind": "政策／關稅",
+          "impact": "觀察",
+          "title": "川普12/30簽署232條款公告：精煉銅（含銅合金）進口2027年1月1日起課15%關稅、2028年1月1日起提高到30%；白宮把銅列為AI基礎設施與電網擴建最重要的原料之一，商務部數週內還會提出更多銅衍生品清單。美東12/31盤前自由港麥克莫蘭 FCX 漲約10%，倫敦銅一度大漲9%",
+          "analysis": "事件與發布日期：川普12/30簽署公告「進一步強化調整美國銅進口的措施」，白宮網站12/31刊出全文與說明，本篇依白宮原文整理，市場數據來自路透轉載與富途。重要新增事實：一、依《1962年貿易擴張法》第232條，對精煉銅產品（白宮說明寫明含銅合金）加徵15%從價關稅，美東2027年1月1日凌晨12:01生效、實施到2027年底；2028年1月1日起提高到30%。適用品項列在附件，公告本文未列稅號，由商務部另行公告。二、新關稅疊加在其他關稅之上；英國、歐盟、日本、韓國、墨西哥、加拿大等「貿易協定夥伴」只在退稅條件上有特別處理，公告本文沒有國家豁免；商務部可會同貿易代表署，對在2028年1月1日前完成貿易協定的國家暫停或調整措施，180天內談不成總統可採其他行動。三、進口商須向海關申報銅的冶煉與鑄造國。四、白宮說明稱銅是「建設AI基礎設施與電網最重要的商品之一」（原文誤植為SI），國內精煉產業外移、冶煉廠數量崩落，去年進口增加；商務部將在「未來幾週」提出更多銅衍生品加入關稅。背景：2025年7月的公告只對半成品銅課50%，礦砂、精礦與陰極銅未課稅，這次把精煉銅納入，分階段稅率與2025年6月商務部建議相同（白宮說明、Political.org）。數據：智利占美國精煉銅進口46%，其次是加拿大、剛果、秘魯、墨西哥；美國每年約一半銅需求靠進口，境內只有兩座運轉中的冶煉廠，分屬自由港麥克莫蘭與力拓；今年前10個月進口創紀錄，CRU分析師估美國精煉銅供應約170萬公噸，足夠國內一年用量（路透）。2024年美國精煉銅消費約162萬公噸、產量約90.8萬公噸（Political.org引述Market Intelligence估計）。市場反應：倫敦銅一度大漲9.02%、上海銅漲停9%（路透）；Yahoo Finance稱倫敦銅後來回到漲2.6%、每公噸12,321美元。富途美東12/31約8:48盤前：自由港麥克莫蘭 FCX +10.5%、南方銅業 SCCO +5.5%；資料中心電力設備股小跌，GE Vernova GEV -0.95%、維諦技術 VRT -0.78%、安費諾 APH -0.33%、開拓重工 CAT -0.20%，同時受大盤走弱影響，不能全部歸因於銅關稅。管理層說法：本篇未見相關公司回應。基本面影響：一、直接受惠是美國境內有冶煉產能的業者，自由港麥克莫蘭在美國有冶煉廠，進口銅課稅後國內銅價可望維持溢價（推論，公司未說明對獲利的影響）。二、南方銅業銅價受惠，但其秘魯、墨西哥產品輸美也要課稅，方向未定。三、資料中心與電網供應鏈是銅的大用戶：連接器與線纜（安費諾）、配電與散熱設備（維諦技術）、變壓器與電網設備（GE Vernova）在美國採購銅的成本可能上升，能否轉嫁給客戶要看合約條款（推論）。這也呼應聯準會12月紀要點名資料中心投入品漲價推升通膨（本站12/31盤後場已收錄）。供應鏈影響（推論）：智利等出口國可能爭取豁免；美國以外市場的銅可能變得較寬鬆，但前提是美國實際減少進口，而路透引述CRU估美國現有供應約一年用量，短期進口可能放緩。風險與未確認事項：附件稅號範圍、銅衍生品清單尚未公布；貿易協定國家能否降稅未定；個股盤前價格成交量偏小、開盤後可能變動。",
+          "sources": [
+            {
+              "title": "白宮｜進一步強化調整美國銅進口措施公告",
+              "url": "https://www.whitehouse.gov/presidential-actions/2026/12/further-strengthening-actions-taken-to-adjust-imports-of-copper-into-the-united-states/"
+            },
+            {
+              "title": "白宮｜保護美國銅精煉產業說明",
+              "url": "https://www.whitehouse.gov/fact-sheets/2026/12/fact-sheet-president-donald-j-trump-addresses-national-security-risks-by-protecting-the-american-copper-refining-industry/"
+            },
+            {
+              "title": "Reuters via Yahoo｜川普對精煉銅課15%關稅",
+              "url": "https://finance.yahoo.com/economy/policy/articles/trump-signs-proclamation-imposing-15-025544416.html"
+            },
+            {
+              "title": "Yahoo Finance｜12/31盤前：銅礦股、資安股走強",
+              "url": "https://finance.yahoo.com/markets/stocks/articles/premarket-movers-copper-miners-cybersecurity-123023558.html"
+            },
+            {
+              "title": "Political.org｜精煉銅關稅背景與美國供需",
+              "url": "https://political.org/2026/12/30/trump-signs-proclamation-imposing-15-tariff-on-refined-copper-from-jan-1/"
+            }
+          ],
+          "charts": [
+            {
+              "type": "bar",
+              "orientation": "horizontal",
+              "title": "美東12/31盤前漲跌幅（相對12/30收盤，富途美東約8:48）",
+              "unit": "%",
+              "points": [
+                {
+                  "label": "自由港麥克莫蘭 FCX",
+                  "value": 10.51
+                },
+                {
+                  "label": "南方銅業 SCCO",
+                  "value": 5.51
+                },
+                {
+                  "label": "開拓重工 CAT",
+                  "value": -0.2
+                },
+                {
+                  "label": "安費諾 APH",
+                  "value": -0.33
+                },
+                {
+                  "label": "維諦技術 VRT",
+                  "value": -0.78
+                },
+                {
+                  "label": "GE Vernova GEV",
+                  "value": -0.95
+                }
+              ]
+            },
+            {
+              "type": "timeline",
+              "title": "美國精煉銅關稅時程（公告已披露日期）",
+              "points": [
+                {
+                  "label": "2026-12-30",
+                  "detail": "川普簽署公告"
+                },
+                {
+                  "label": "2027-01-01",
+                  "detail": "精煉銅課15%"
+                },
+                {
+                  "label": "2028-01-01",
+                  "detail": "提高到30%；貿易協定國家可在此前調整"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-31-oil-jump-nyt-iran-strikes-claims-188k",
+          "tickers": [
+            "XOM",
+            "COP",
+            "CVX",
+            "SLB",
+            "UAL",
+            "AAL",
+            "NVDA",
+            "MU"
+          ],
+          "companies": [
+            {
+              "ticker": "COP",
+              "name": "康菲石油",
+              "role": "benefit",
+              "note": "油價跳漲，盤前漲約2.2%"
+            },
+            {
+              "ticker": "XOM",
+              "name": "埃克森美孚",
+              "role": "benefit",
+              "note": "油價跳漲，盤前漲約1.7%"
+            },
+            {
+              "ticker": "CVX",
+              "name": "雪佛龍",
+              "role": "benefit",
+              "note": "油價跳漲，盤前漲約1.7%"
+            },
+            {
+              "ticker": "SLB",
+              "name": "斯倫貝謝",
+              "role": "related",
+              "note": "油服，盤前小漲1.4%"
+            },
+            {
+              "ticker": "UAL",
+              "name": "聯合航空",
+              "role": "hurt",
+              "note": "燃油成本上升，盤前跌2.8%"
+            },
+            {
+              "ticker": "AAL",
+              "name": "美國航空",
+              "role": "hurt",
+              "note": "燃油成本上升，盤前跌2.5%"
+            },
+            {
+              "ticker": "NVDA",
+              "name": "輝達",
+              "role": "related",
+              "note": "升息與油價壓力下盤前續跌"
+            },
+            {
+              "ticker": "MU",
+              "name": "美光",
+              "role": "related",
+              "note": "晶片股盤前跌約1.8%"
+            }
+          ],
+          "sector": "總經",
+          "kind": "地緣政治／總經",
+          "impact": "風險",
+          "title": "《紐約時報》12/30晚間報導川普認真考慮恢復對伊朗大規模空襲（尚未決定），布蘭特原油12/31清晨漲5.6%至89.03美元；同日初領失業金18.8萬人、符合預期，10年期美債殖利率升破5.14%，美股年底最後一個交易日指數期貨約跌0.4%，晶片股盤前續弱",
+          "analysis": "事件與發布日期：《紐約時報》報導，川普正認真考慮對伊朗發動新一輪大規模軍事打擊，尚未做最後決定，規模與時間不明（StockAnalysis轉述，本篇未讀到紐時原文）。格隆匯引述稱以色列軍方進入高度戒備，伊朗稱荷莫茲海峽以東連續兩晚共13艘油輪觸雷起火（伊朗說法，未獲美方證實）。數據：一、油價：美東12/31清晨4:37布蘭特3月期貨漲5.6%至每桶89.03美元、西德州原油漲5.7%至80.69美元；前一天西德州原油才因美國原油庫存意外增加500萬桶跌3.3%至76.36美元。美國戰略石油儲備降到2.557億桶，是1982年有週資料以來最低（StockAnalysis引述EIA）。EIA 12月展望預估2027年布蘭特均價85美元，低於2026年的96美元。二、就業：勞工部12/31公布截至12/26當週初領失業金18.8萬人，預期18.9萬、前值上修為18.2萬，四週均值18.625萬；續領失業金163.7萬人，前值163.8萬（ActionForex）。三、利率：Invezz稱10年期美債殖利率12/31升破5.14%；聯準會12月紀要偏鷹（本站12/31盤後場已收錄）。四、指數：S&P 500期貨約跌0.4%、那指100期貨跌0.4%（Yahoo Finance，美東清晨）。富途美東約8:48盤前（相對12/30收盤）：康菲石油 COP +2.17%、埃克森美孚 XOM +1.71%、雪佛龍 CVX +1.66%、斯倫貝謝 SLB +1.38%；聯合航空 UAL -2.76%、美國航空 AAL -2.50%；晶片股續跌，美光 MU -1.84%、輝達 NVDA -1.11%、科林研發 LRCX -0.49%。基本面影響：一、油價上漲直接受惠上游油氣公司，康菲石油這類純上游業者對油價較敏感（推論）。二、航空業燃油成本上升，聯合航空 UAL、美國航空 AAL 盤前都跌逾2%。三、油價、銅關稅與升息預期同時出現，對通膨預期不利；聯準會紀要已點名能源價格與資料中心投入品推升通膨，油價若持續走高，1月再升息的壓力增加（推論）。四、晶片與AI算力股面對殖利率上升，估值與融資成本承壓；Invezz也提到1月1日生效的出口管制法（本站12/28已收錄）。供應鏈影響（推論）：中東若再爆衝突，波灣地區的AI資料中心與能源供應也受關注，伊朗革命衛隊12/25曾威脅美國在波灣的AI設施（本站12/26已收錄）。風險與未確認事項：川普尚未做決定，若不出手油價可能回吐，一週前他稱沒有立即行動計畫時布蘭特曾跌3.3%；油輪觸雷是伊朗說法；12/31債市提前收盤，1月1日休市，交易量偏低。",
+          "sources": [
+            {
+              "title": "StockAnalysis｜紐時報導川普考慮再空襲伊朗，油價漲逾5%",
+              "url": "https://stockanalysis.com/news/oil-jumps-trump-weighs-iran-strikes/"
+            },
+            {
+              "title": "格隆匯via富途｜石油股盤前走強",
+              "url": "https://news.futunn.com/post/1008671400"
+            },
+            {
+              "title": "ActionForex｜初領失業金18.8萬人",
+              "url": "https://www.actionforex.com/live-comments/665501-us-initial-jobless-claims-rise-to-188k-but-continuing-claims-extend-decline/"
+            },
+            {
+              "title": "Invezz｜輝達、超微、英特爾盤前下跌原因",
+              "url": "https://invezz.com/news/2026/12/31/why-nvidia-amd-and-intel-stocks-are-falling-in-premarket-today/"
+            }
+          ],
+          "charts": [
+            {
+              "type": "bar",
+              "orientation": "horizontal",
+              "title": "美東12/31盤前漲跌幅（相對12/30收盤，富途美東約8:48）",
+              "unit": "%",
+              "points": [
+                {
+                  "label": "康菲石油 COP",
+                  "value": 2.17
+                },
+                {
+                  "label": "埃克森美孚 XOM",
+                  "value": 1.71
+                },
+                {
+                  "label": "雪佛龍 CVX",
+                  "value": 1.66
+                },
+                {
+                  "label": "斯倫貝謝 SLB",
+                  "value": 1.38
+                },
+                {
+                  "label": "科林研發 LRCX",
+                  "value": -0.49
+                },
+                {
+                  "label": "輝達 NVDA",
+                  "value": -1.11
+                },
+                {
+                  "label": "美光 MU",
+                  "value": -1.84
+                },
+                {
+                  "label": "美國航空 AAL",
+                  "value": -2.5
+                },
+                {
+                  "label": "聯合航空 UAL",
+                  "value": -2.76
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-31-samsung-skhynix-nand-upgrade-not-capacity-2027",
+          "tickers": [
+            "LRCX",
+            "AMAT",
+            "SNDK",
+            "WDC",
+            "000660.KS",
+            "005930.KS",
+            "MU"
+          ],
+          "companies": [
+            {
+              "ticker": "LRCX",
+              "name": "科林研發",
+              "role": "benefit",
+              "note": "NAND升級製程需蝕刻設備"
+            },
+            {
+              "ticker": "AMAT",
+              "name": "應用材料",
+              "role": "benefit",
+              "note": "升級轉換帶動沉積設備"
+            },
+            {
+              "ticker": "SNDK",
+              "name": "SanDisk",
+              "role": "related",
+              "note": "韓廠不擴產，供給增速受控"
+            },
+            {
+              "ticker": "WDC",
+              "name": "威騰電子",
+              "role": "related",
+              "note": "NAND供需變化連帶觀察"
+            },
+            {
+              "ticker": "000660.KS",
+              "name": "SK海力士",
+              "role": "related",
+              "note": "M15升級V10、停新投128層"
+            },
+            {
+              "ticker": "005930.KS",
+              "name": "三星電子",
+              "role": "related",
+              "note": "西安、平澤轉V9"
+            },
+            {
+              "ticker": "MU",
+              "name": "美光",
+              "role": "related",
+              "note": "NAND同業，價格趨勢連動"
+            }
+          ],
+          "sector": "記憶體／儲存",
+          "kind": "產業供需",
+          "impact": "觀察",
+          "title": "TrendForce 12/31彙整韓媒：三星與SK海力士2027年NAND傾向升級既有產線、不新增產能，三星西安X2廠約每月4.5萬片轉V9（約280層）、平澤P2與P3合計每月7萬至8萬片跟進，SK海力士清州M15約每月2萬片升級V10（約370層）；同時長江存儲武漢三廠2027年上線，月產能可能突破20萬片",
+          "analysis": "事件與發布日期：TrendForce 12/31發布新聞整理，引述ZDNet Korea（12/29）、Digital Today（12/28）、The Bell（12/21）、每日經濟新聞引述時事通信社報導；公司未證實，下列多為媒體轉述。重要新增事實：一、三星與SK海力士2027年NAND以升級韓國既有產線為主，不新增產能，目的是提高AI相關NAND的獲利（ZDNet）。二、三星：西安X2廠轉換到V9（約280層），涵蓋約每月4.5萬片晶圓；之後2027年把V9延伸到平澤P2、P3廠，合計每月7萬至8萬片。設備商DI 12/28公告與三星（中國）半導體簽約210億韓元（約1,570萬美元）測試設備，到2027年6月（本站12/31盤後場曾判斷三星向DI訂購金額小而未收錄，這裡僅作背景）。三、SK海力士：計畫2027年把清州M15廠升級到V10（約370層），約每月2萬片，規模與時程仍在討論，正在洽談2027上半年交機的設備；The Bell稱M15正建置375層產線，初期產能有限，是SK海力士首次在NAND採用晶圓鍵合；另據報導已停止128層（第6代）NAND新投片，公司稱128層仍在生產。四、長江存儲：武漢第三座廠預計2027年上線，月產能可能從目前16萬至17萬片增加到20萬片以上，另計畫再建四座廠；先進設備出口管制可能讓擴產變複雜。數據：TrendForce 12/29預估2027年NAND供過於求，第一季整體合約價季跌3%至8%，只有企業級SSD持平（本站12/30盤後場已收錄）。基本面影響：一、韓廠選擇升級而不擴產，代表2027年NAND晶圓產能增加有限，但升級到更高層數會提高每片晶圓的位元產出，位元供給仍會成長，對價格的支撐要看升級規模（推論）。二、升級轉換需要蝕刻與沉積設備，科林研發 LRCX、應用材料 AMAT 是NAND高層數蝕刻與沉積的主要供應商，可能受惠於升級投資，但具體訂單未見公告（推論）。三、對SanDisk SNDK、美光 MU 等NAND業者，韓廠節制產能有利於供需，但長江存儲擴產與TrendForce預估第一季跌價是反方向因素，方向未定。供應鏈影響：SK海力士M15在2027上半年交機的設備訂單仍在洽談；長江存儲擴產可能受先進設備取得限制（報導說法）。股價（富途美東約8:48盤前，相對12/30收盤）：科林研發 LRCX -0.49%、應用材料 AMAT -0.54%、SanDisk SNDK -0.96%，與晶片股整體走弱一致，未見與本消息直接相關的反應。風險與未確認事項：數字來自韓國與日本媒體，三星、SK海力士未公開確認；SK海力士M15升級規模與時程仍在討論；長江存儲新廠進度受出口管制影響。",
+          "sources": [
+            {
+              "title": "TrendForce｜三星、SK海力士2027年NAND傾向升級而非擴產",
+              "url": "https://www.trendforce.com/news/2026/12/31/news-samsung-sk-hynix-reportedly-favor-nand-upgrades-over-new-capacity-in-2027-amid-oversupply-risks"
+            }
+          ],
+          "charts": [
+            {
+              "type": "bar",
+              "orientation": "vertical",
+              "title": "2027年韓廠NAND升級規模（媒體報導，每月晶圓片數，取區間中點）",
+              "unit": "萬片／月",
+              "points": [
+                {
+                  "label": "三星西安X2（V9）",
+                  "value": 4.5
+                },
+                {
+                  "label": "三星平澤P2+P3（V9）",
+                  "value": 7.5
+                },
+                {
+                  "label": "SK海力士清州M15（V10）",
+                  "value": 2.0
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "date": "2026-12-31",
       "session": "post",
       "updated_at": "2026-12-31T00:14:04Z",
       "coverage": {
@@ -11810,6 +12170,9 @@
     "2026-12-30-fomc-dec-minutes-hike-bias",
     "2026-12-30-nrg-1gw-hyperscaler-ppa-atlas-328mw",
     "2026-12-30-cyber-rally-wyoming-emergency-rbrk",
-    "2026-12-30-adi-buys-eugene-hynix-fab-28m"
+    "2026-12-30-adi-buys-eugene-hynix-fab-28m",
+    "2026-12-30-us-refined-copper-232-tariff-15-30",
+    "2026-12-31-oil-jump-nyt-iran-strikes-claims-188k",
+    "2026-12-31-samsung-skhynix-nand-upgrade-not-capacity-2027"
   ]
 }
