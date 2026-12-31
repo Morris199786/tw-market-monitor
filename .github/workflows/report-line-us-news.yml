@@ -62,6 +62,7 @@ jobs:
           RESEND: ${{ inputs.resend }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPORT_PUSH_SECRET: ${{ secrets.REPORT_PUSH_SECRET }}
-          LINE_PUSH: ${{ (github.event_name == 'push' && vars.LINE_REPORT_PUSH == 'on') || (github.event_name == 'workflow_dispatch' && inputs.send_line) }}
+          # 2026-12-31: LINE group push turned off at Morris's request. PDF build/publish still runs (dry run).
+          LINE_PUSH: 'false'
           SOURCE_DATE_EPOCH: '1700000000'
         run: python scripts/report_line/run.py us-news
