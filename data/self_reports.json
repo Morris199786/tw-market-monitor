@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31T17:07+08:00",
+  "updated_at": "2026-12-31T17:34+08:00",
   "monitor_start_date": "2026-09-26",
   "filter_version": "2026-12-21-v44-attention-reconciliation",
   "source_mode": "MOPS daily and rolling backscan + TWSE/TPEx announcement feeds + company rescue; attention disclosures only",
@@ -3841,7 +3841,7 @@
   "source_status": {
     "mops": {
       "ok": true,
-      "rows": 20,
+      "rows": 23,
       "self_reports": 6,
       "debug": [
         {
@@ -3851,9 +3851,20 @@
           "payload": 1,
           "keyword": "",
           "ticker": "",
-          "rows": 208,
-          "dated_rows": 203,
-          "hits": 9
+          "rows": 226,
+          "dated_rows": 221,
+          "hits": 10
+        },
+        {
+          "mode": "daily_broad",
+          "date": "2026-12-23",
+          "base": "https://mopsov.twse.com.tw",
+          "payload": 1,
+          "keyword": "",
+          "ticker": "",
+          "rows": 299,
+          "dated_rows": 295,
+          "hits": 7
         },
         {
           "mode": "daily_broad",
@@ -3865,17 +3876,6 @@
           "rows": 144,
           "dated_rows": 143,
           "hits": 11
-        },
-        {
-          "mode": "daily_broad",
-          "date": "2026-11-18",
-          "base": "https://mopsov.twse.com.tw",
-          "payload": 1,
-          "keyword": "",
-          "ticker": "",
-          "rows": 195,
-          "dated_rows": 191,
-          "hits": 4
         },
         {
           "mode": "daily_broad",
@@ -3912,14 +3912,14 @@
         },
         {
           "mode": "daily_broad",
-          "date": "2026-12-15",
+          "date": "2026-12-16",
           "base": "https://mopsov.twse.com.tw",
           "payload": 1,
           "keyword": "",
           "ticker": "",
-          "rows": 282,
-          "dated_rows": 277,
-          "hits": 14
+          "rows": 319,
+          "dated_rows": 313,
+          "hits": 5
         },
         {
           "mode": "backscan",
@@ -3928,19 +3928,19 @@
             "2026-12-30",
             "2026-12-29",
             "2026-12-28",
-            "2026-12-15",
-            "2026-10-19",
-            "2026-11-18"
-          ],
-          "next_date": "2026-12-16",
-          "retry_dates": [
+            "2026-12-16",
             "2026-12-23",
-            "2026-10-19",
-            "2026-11-18"
+            "2026-10-19"
+          ],
+          "next_date": "2026-12-17",
+          "retry_dates": [
+            "2026-11-18",
+            "2026-12-23",
+            "2026-10-19"
           ],
           "unverified_dates": [],
           "incomplete_details": [
-            "7610|2026-11-18|16:08:55",
+            "8932|2026-12-23|15:25:37",
             "7610|2026-10-19|16:26:58"
           ],
           "scan_budget_exhausted": false,
