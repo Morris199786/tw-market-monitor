@@ -94,12 +94,39 @@ class RankBaseTests(unittest.TestCase):
         self.assertEqual(counts['5483'], 4)
         self.assertEqual(counts['2330'], 9)
 
-    def test_future_year_end_membership_is_not_known_intraday(self):
+    def test_year_end_preview_uses_prior_close_live_and_on_replay(self):
         rows, index = sample('2026-12-30')
-        with patch.object(base, 'read_pool', return_value=POOL), patch('builtins.print'):
-            pool, counts = base.prior_ranks(rows, index, {'2330'}, '2026-12-31')
+        live = {'years': {'2026': POOL['years']['2026']}}
+        for cfg in (live, POOL):
+            with self.subTest(years=list(cfg['years'])), patch.object(base, 'read_pool', return_value=cfg):
+                pool, counts = base.prior_ranks(rows, index, {'2330'}, '2026-12-31')
+                self.assertEqual(pool, {'2330', '3008'})
+                self.assertEqual(counts, {'2330': 9, '3008': 9})
+
+    def test_first_session_needs_new_year_pool_and_year_end_close(self):
+        rows, index = sample('2026-12-31')
+        with patch.object(base, 'read_pool', return_value=POOL):
+            pool, counts = base.prior_ranks(rows, index, {'2330'}, '2027-01-04')
+        self.assertEqual(pool, {'2330', '5483'})
+        self.assertEqual(counts, {'2330': 9, '3008': 8, '5483': 1})
+        old = {'years': {'2026': POOL['years']['2026']}}
+        for previous in ('2026-12-30', '2026-12-31'):
+            with self.subTest(previous=previous), patch.object(base, 'read_pool', return_value=old), \
+                    patch('builtins.print'):
+                rows, index = sample(previous)
+                pool, counts = base.prior_ranks(rows, index, {'2330'}, '2027-01-04')
+                self.assertFalse(pool)
+                self.assertFalse(counts)
+
+    def test_reject_cap_table_dated_after_verified_close(self):
+        # 2027 ends trading on Dec 30. A Dec 31 cap table is still future data.
+        rows, index = sample('2027-12-30')
+        cfg = {'years': {**POOL['years'], '2028': {'date': '2027-12-31', 'market_caps': {'3008': 1}}}}
+        with patch.object(base, 'read_pool', return_value=cfg), patch('builtins.print') as log:
+            pool, counts = base.prior_ranks(rows, index, {'2330'}, '2028-01-03')
         self.assertFalse(pool)
         self.assertFalse(counts)
+        log.assert_called_once_with('RANK_MARGIN_UNAVAILABLE', 'D500 market caps not known at prior close')
 
     def test_no_pool_never_means_margin_equals_cash(self):
         with patch.object(base, 'history', return_value=sample()), \

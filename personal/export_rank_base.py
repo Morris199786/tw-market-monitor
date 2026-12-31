@@ -39,13 +39,17 @@ def prior_ranks(rows, benchmark, heat, target):
     # Reuse the exact daily J1 calculation and that session's D500 pool.
     try:
         cfg = read_pool()
-        margin = pool_for_day(target, heat, cfg)
-        # On a year-end replay, that day's future closing cap table must not
-        # leak into the 13:20 preview. Keep cash ranking available on its own.
-        cap_day = cfg['years'][str(signal_year(target))]['date']
-        if date.fromisoformat(cap_day) > date.fromisoformat(rows[-1]['date']):
-            raise ValueError('D500 market caps not known at prior close')
+        # The annual change takes effect at the year-end close. The 13:20
+        # preview still uses the last verified close's pool, even on replay.
+        previous = rows[-1]['date']
+        year = signal_year(previous)
+        if year != date.fromisoformat(target).year:
+            raise ValueError('D500 prior close does not cover target year')
         pools = [pool_for_day(r['date'], heat, cfg) for r in rows[-9:]]
+        cap_day = cfg['years'][str(year)]['date']
+        if date.fromisoformat(cap_day) > date.fromisoformat(previous):
+            raise ValueError('D500 market caps not known at prior close')
+        margin = pools[-1]
     except (RuntimeError, ValueError, KeyError, TypeError) as exc:
         print('RANK_MARGIN_UNAVAILABLE', str(exc))
         return set(), Counter()

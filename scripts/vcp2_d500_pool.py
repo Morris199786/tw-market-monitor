@@ -6,6 +6,7 @@ from stock_trend_history import parse_date, ensure_close_history
 PATH=ROOT/'data/vcp2_d500_pool.json'
 YEAR_END={2024:'2024-12-31',2025:'2025-12-31',2026:'2026-12-31',2027:'2027-12-30'}
 TECH={str(i) for i in range(24,33)}
+TPEX_CLOSE='https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes'
 def signal_year(day):
     y=int(day[:4])
     if day[5:]>='12-24' and y not in YEAR_END:
@@ -34,7 +35,8 @@ def pool_for_day(day,heat=None,cfg=None):
 def fetch_json(url,params):
     for attempt in range(3):
         try:
-            req=urllib.request.Request(url+'?'+urllib.parse.urlencode(params),headers={'User-Agent':'Mozilla/5.0','Accept':'application/json'})
+            target=url+'?'+urllib.parse.urlencode(params) if params else url
+            req=urllib.request.Request(target,headers={'User-Agent':'Mozilla/5.0','Accept':'application/json'})
             with urllib.request.urlopen(req,timeout=45) as r:return json.load(r)
         except Exception as e:
             print('D500_SOURCE_RETRY',url,str(e)[:150],flush=True)
@@ -47,12 +49,56 @@ def issued_shares(payload,day):
         if day not in dates or any(x and x!=day for x in dates):continue
         fields=[re.sub(r'\s+','',str(x)) for x in t.get('fields',t.get('aaFields',[]))]
         code=next((i for i,x in enumerate(fields) if x in ('證券代號','股票代號','代號')),None)
-        count=next((i for i,x in enumerate(fields) if x in ('發行股數','發行股數(股)','上市股數','上櫃股數','已發行股數','發行股份總數')),None)
+        count=next((i for i,x in enumerate(fields) if x in ('發行股數','發行股數(股)','發行股數(A)','上市股數','上櫃股數','已發行股數','發行股份總數')),None)
         if code is None or count is None:continue
         for r in t.get('data',t.get('aaData',[])):
             v=positive(r[count])
-            if v:out[str(r[code]).strip()]=v
+            if v and v.is_integer():out[str(r[code]).strip()]=v
     return out
+
+def tpex_close_shares(rows,day,prices):
+    """TPEx OpenAPI Capitals is the issued share count in dailyQuotes."""
+    if not isinstance(rows,list) or not rows:
+        raise ValueError('Missing TPEx closing quotes')
+    out={}
+    for row in rows:
+        if parse_date(row.get('Date'))!=day:
+            raise ValueError('TPEx close snapshot date mismatch')
+        code=str(row['SecuritiesCompanyCode']).strip()
+        if code not in prices:continue
+        count=positive(row.get('Capitals'))
+        if code in out or not count or not count.is_integer() or positive(row.get('Close'))!=prices[code]:
+            raise ValueError('TPEx share count or close mismatch: '+code)
+        out[code]=count
+    return out
+
+def dated_shares(market,cutoff,prices):
+    if market=='twse':
+        params=dict(date=cutoff.replace('-',''),selectType='ALLBUT0999',response='json')
+        sources=[('https://www.twse.com.tw/rwd/zh/fund/MI_QFIIS',params),
+                 ('https://www.twse.com.tw/fund/MI_QFIIS',params)]
+    else:
+        params=dict(date=cutoff.replace('-','/'),response='json')
+        sources=[('https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes',params),
+                 (TPEX_CLOSE,{}),('https://www.tpex.org.tw/www/zh-tw/insti/qfii',params)]
+    missing=len(prices)
+    for url,params in sources:
+        try:
+            payload=fetch_json(url,params)
+            if url==TPEX_CLOSE:
+                shares=tpex_close_shares(payload,cutoff,prices)
+            else:
+                if payload.get('stat') not in ('OK','ok',None,''):
+                    raise ValueError(str(payload['stat'])[:150])
+                shares=issued_shares(payload,cutoff)
+            gap=len(prices.keys()-shares.keys())
+            if not gap:return shares,url
+            missing=min(missing,gap)
+            print('D500_SHARES_PARTIAL',url,cutoff,gap,flush=True)
+        except Exception as e:
+            print('D500_SHARES_ERROR',url,cutoff,str(e),flush=True)
+    raise RuntimeError(f'D500 incomplete dated shares {market} {missing} on {cutoff}')
+
 def refresh_if_needed(day):
     cfg=read_pool(); y=signal_year(day)
     if str(y) in cfg['years']:return cfg
@@ -65,15 +111,7 @@ def refresh_if_needed(day):
         prices={k:positive(v.get('price')) for k,v in row['stocks'].items() if len(k)==4 and k.isdigit() and k[0]!='0' and v.get('market')==market}
         prices={k:v for k,v in prices.items() if v}
         if len(prices)<(500 if market=='twse' else 300):raise RuntimeError('D500 market close coverage')
-        sources=([('https://www.twse.com.tw/rwd/zh/fund/MI_QFIIS',dict(date=cutoff.replace('-',''),selectType='ALLBUT0999',response='json')),('https://www.twse.com.tw/fund/MI_QFIIS',dict(date=cutoff.replace('-',''),selectType='ALLBUT0999',response='json'))] if market=='twse' else [('https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes',dict(date=cutoff.replace('-','/'),response='json')),('https://www.tpex.org.tw/www/zh-tw/insti/qfii',dict(date=cutoff.replace('-','/'),response='json'))])
-        best={};used=None
-        for url,params in sources:
-            try:
-                s=issued_shares(fetch_json(url,params),cutoff)
-                if len(set(s)&set(prices))>len(set(best)&set(prices)):best=s;used=url
-                if set(prices)<=set(best):break
-            except Exception as e:print('D500_SHARES_ERROR',market,str(e),flush=True)
-        if set(prices)-set(best):raise RuntimeError('D500 incomplete dated shares '+market+' '+str(len(set(prices)-set(best))))
+        best,used=dated_shares(market,cutoff,prices)
         for k,v in prices.items():
             if k in caps:raise RuntimeError('D500 duplicate market code '+k)
             caps[k]=v*best[k]

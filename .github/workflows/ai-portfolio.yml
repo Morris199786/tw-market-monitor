@@ -89,6 +89,40 @@ jobs:
             git pull --rebase origin main
             git push origin HEAD:main
           fi
+      - name: Retry delayed year-end VC-P2 membership before selection
+        run: |
+          set -euo pipefail
+          PYTHONPATH=scripts python - <<'PY'
+          import json, subprocess, sys
+          from pathlib import Path
+          from vcp2_d500_pool import YEAR_END, signal_year
+          from export_vcp2_top5 import snapshot
+          def read(name):
+              return json.loads(Path('data',name+'.json').read_text())
+          t=read('stock_trend')
+          day=t.get('as_of_date')
+          if day not in YEAR_END.values() or t.get('price_mode')!='completed_close':
+              sys.exit(0)
+          if t.get('margin_strength_model',{}).get('ready') is True:
+              sys.exit(0)
+          if read('market_monitor').get('as_of_date')!=day:
+              sys.exit(0)
+          print('D500_RETRY',day,flush=True)
+          subprocess.run([sys.executable,'scripts/update_stock_trend.py'],check=True)
+          t=read('stock_trend')
+          model=t.get('margin_strength_model',{})
+          if (t.get('as_of_date')!=day or model.get('pool_year')!=signal_year(day)
+                  or model.get('cap_as_of')!=day or snapshot(t,read('stock_trend_status')) is None):
+              raise SystemExit('D500 year-end data still pending: '+str(model.get('error',day)))
+          PY
+          git add data/vcp2_d500_pool.json data/stock_trend.json data/stock_trend_status.json
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m 'data: publish verified year-end VC-P2 pool and ranking'
+            git -c rebase.autoStash=true pull --rebase origin main
+            git push origin HEAD:main
+          fi
       - name: Check official close and complete FZ14 before running selection
         id: ready
         run: |
