@@ -1,22 +1,11 @@
 {
-  "as_of_date": "2026-12-30",
-  "updated_at": "2026-12-31T07:38+08:00",
+  "as_of_date": "2026-12-31",
+  "updated_at": "2026-12-31T21:37+08:00",
   "unit": {
     "yi": "億元 (1e8 TWD)",
     "futures": "contracts"
   },
   "days": [
-    {
-      "date": "2026-12-02",
-      "maintenance_ratio": 180.56,
-      "margin_change_yi": 3.61,
-      "margin_balance_yi": 5654.3,
-      "foreign_spot_yi": -2.67,
-      "futures_net": -108075,
-      "futures_change": 2509,
-      "futures_long": 7260,
-      "futures_short": 115335
-    },
     {
       "date": "2026-12-03",
       "maintenance_ratio": 187.64,
@@ -225,32 +214,43 @@
       "futures_change": -2558,
       "futures_long": 4192,
       "futures_short": 108744
+    },
+    {
+      "date": "2026-12-31",
+      "maintenance_ratio": 172.27,
+      "margin_change_yi": 19.04,
+      "margin_balance_yi": 5556.1,
+      "foreign_spot_yi": -214.71,
+      "futures_net": -102910,
+      "futures_change": 1642,
+      "futures_long": 5063,
+      "futures_short": 107973
     }
   ],
   "credit": {
-    "date": "2026-12-30",
-    "call_accounts": 97,
-    "call_amount": 0.02168,
-    "notified_call_accounts": 5,
-    "disposal_accounts": 5,
-    "disposal_amount": 0.019593,
-    "credit_accounts": 40582
+    "date": "2026-12-31",
+    "call_accounts": 103,
+    "call_amount": 0.82794,
+    "notified_call_accounts": 11,
+    "disposal_accounts": 13,
+    "disposal_amount": 0.020993,
+    "credit_accounts": 43507
   },
   "risk": {
-    "date": "2026-12-30",
+    "date": "2026-12-31",
     "level": 0,
     "name": "綠燈",
-    "score": 28.3,
-    "chg1": -3.9,
-    "chg5": -16.7,
+    "score": 26,
+    "chg1": -2.3,
+    "chg5": -19.1,
     "futures_ready": true,
-    "tags": [],
-    "history": [
+    "tags": [
       {
-        "date": "2026-12-02",
-        "score": 70.9,
-        "level": 3
-      },
+        "name": "廣度改善",
+        "kind": "positive"
+      }
+    ],
+    "history": [
       {
         "date": "2026-12-03",
         "score": 61.7,
@@ -344,6 +344,11 @@
       {
         "date": "2026-12-30",
         "score": 28.3,
+        "level": 0
+      },
+      {
+        "date": "2026-12-31",
+        "score": 26,
         "level": 0
       }
     ]
