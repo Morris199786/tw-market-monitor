@@ -5578,7 +5578,7 @@
   "universe_scope": "上市上櫃科技普通股＋熱力圖成分股",
   "universe_count": 998,
   "version": "2026-11-09-official-ytd-margin-recovery",
-  "updated_at": "2026-12-31T14:05+08:00",
+  "updated_at": "2026-12-31T14:37+08:00",
   "upcoming": [],
   "reports": [
     {
@@ -28269,13 +28269,7 @@
       "planned_date/3149/2026-11-05:unavailable",
       "planned_date/2067/2026-12-09:unavailable",
       "planned_date/2067/2026-12-10:unavailable",
-      "detail/5364/2026-12-18",
-      "detail/2347/2026-12-23",
-      "detail/7742/2026-12-24",
-      "detail/4609/2026-12-25",
-      "detail/1343/2026-12-28",
-      "detail/3576/2026-12-30",
-      "daily_mops:ConnectTimeout"
+      "financial/tpex:RuntimeError"
     ],
     "historical_errors": [],
     "coverage": {
@@ -28285,28 +28279,20 @@
     },
     "calendar_errors": [],
     "missing_field_backup": {
-      "attempted": 8,
+      "attempted": 4,
       "fields_filled": 0,
       "targets": 12,
       "errors": [
         {
-          "key": "6405|2026-Q2",
+          "key": "8291|2026-Q3",
           "notes": [
-            "ConnectTimeout:HTTPSConnectionPool(host='www.onano-nm.com', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError("
+            "ConnectTimeout:HTTPSConnectionPool(host='www.shinemore.com.tw', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutEr"
           ]
         },
         {
-          "key": "6405|2026-Q3",
+          "key": "3718|2026-Q2",
           "notes": [
-            "ConnectTimeout:HTTPSConnectionPool(host='www.onano-nm.com', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutError("
-          ]
-        },
-        {
-          "key": "8291|2026-Q2",
-          "notes": [
-            "ConnectTimeout:HTTPSConnectionPool(host='www.shinemore.com.tw', port=443): Max retries exceeded with url: / (Caused by ConnectTimeoutEr",
-            "TimeoutError:financial_news_discovery",
-            "TimeoutError:news_discovery"
+            "HTTPError:403 Client Error: Forbidden for url: https://www.coreintelligence.com.tw/"
           ]
         }
       ]
