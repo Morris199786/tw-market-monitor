@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31T08:05+08:00",
+  "updated_at": "2026-12-31T08:36+08:00",
   "monitor_start_date": "2026-09-26",
   "filter_version": "2026-12-21-v44-attention-reconciliation",
   "source_mode": "MOPS daily and rolling backscan + TWSE/TPEx announcement feeds + company rescue; attention disclosures only",
@@ -3743,7 +3743,7 @@
   "source_status": {
     "mops": {
       "ok": true,
-      "rows": 12,
+      "rows": 14,
       "self_reports": 2,
       "debug": [
         {
@@ -3759,6 +3759,17 @@
         },
         {
           "mode": "daily_broad",
+          "date": "2026-10-19",
+          "base": "https://mopsov.twse.com.tw",
+          "payload": 1,
+          "keyword": "",
+          "ticker": "",
+          "rows": 144,
+          "dated_rows": 143,
+          "hits": 11
+        },
+        {
+          "mode": "daily_broad",
           "date": "2026-11-18",
           "base": "https://mopsov.twse.com.tw",
           "payload": 1,
@@ -3767,17 +3778,6 @@
           "rows": 195,
           "dated_rows": 191,
           "hits": 4
-        },
-        {
-          "mode": "daily_broad",
-          "date": "2026-12-23",
-          "base": "https://mopsov.twse.com.tw",
-          "payload": 1,
-          "keyword": "",
-          "ticker": "",
-          "rows": 299,
-          "dated_rows": 295,
-          "hits": 7
         },
         {
           "mode": "daily_broad",
@@ -3814,13 +3814,13 @@
         },
         {
           "mode": "daily_broad",
-          "date": "2026-12-05",
+          "date": "2026-12-06",
           "base": "https://mopsov.twse.com.tw",
           "payload": 1,
           "keyword": "",
           "ticker": "",
-          "rows": 6,
-          "dated_rows": 5,
+          "rows": 8,
+          "dated_rows": 7,
           "hits": 0
         },
         {
@@ -3830,20 +3830,20 @@
             "2026-12-30",
             "2026-12-29",
             "2026-12-28",
-            "2026-12-05",
-            "2026-11-18",
-            "2026-12-23"
-          ],
-          "next_date": "2026-12-06",
-          "retry_dates": [
+            "2026-12-06",
             "2026-10-19",
-            "2026-11-18",
-            "2026-12-23"
+            "2026-11-18"
+          ],
+          "next_date": "2026-12-07",
+          "retry_dates": [
+            "2026-12-23",
+            "2026-10-19",
+            "2026-11-18"
           ],
           "unverified_dates": [],
           "incomplete_details": [
-            "8932|2026-12-23|15:25:37",
-            "7610|2026-11-18|16:08:55"
+            "7610|2026-11-18|16:08:55",
+            "7610|2026-10-19|16:26:58"
           ],
           "scan_budget_exhausted": false,
           "detail_budget_exhausted": false
@@ -3859,10 +3859,10 @@
       "error": ""
     },
     "tpex": {
-      "ok": true,
-      "rows": 85,
-      "self_reports": 4,
-      "error": ""
+      "ok": false,
+      "rows": 0,
+      "self_reports": 0,
+      "error": "RuntimeError(\"GET failed: https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap04_O: HTTPSConnectionPool(host='www.tpex.org.tw', port=443): Read timed out.\")"
     }
   },
   "items": [
