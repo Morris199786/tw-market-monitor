@@ -114,8 +114,11 @@ jobs:
           if (t.get('as_of_date')!=day or model.get('pool_year')!=signal_year(day)
                   or model.get('cap_as_of')!=day or snapshot(t,read('stock_trend_status')) is None):
               raise SystemExit('D500 year-end data still pending: '+str(model.get('error',day)))
+          # The daily publisher may already have finished before shares arrived.
+          # Use this full-history checkout for the original pre-open rankings.
+          subprocess.run([sys.executable,'scripts/vcp2_performance.py'],check=True)
           PY
-          git add data/vcp2_d500_pool.json data/stock_trend.json data/stock_trend_status.json
+          git add data/vcp2_d500_pool.json data/stock_trend.json data/stock_trend_status.json data/vcp2_performance.json
           if ! git diff --cached --quiet; then
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

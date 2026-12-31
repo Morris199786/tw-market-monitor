@@ -43,7 +43,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+      # A queued refresh may start after the daily task has published newer
+      # close files. Build on those inputs instead of the triggering commit.
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -60,11 +64,19 @@ jobs:
           import json
           from datetime import datetime,time
           from zoneinfo import ZoneInfo
+          from vcp2_d500_pool import YEAR_END, signal_year
+          from export_vcp2_top5 import snapshot
           h=json.load(open('data/heatmap.json')); t=json.load(open('data/stock_trend.json'))
           now=datetime.now(ZoneInfo('Asia/Taipei')); today=now.date().isoformat()
           ix=(h.get('indices') or {}).get('twse') or {}
           same=str(ix.get('date','')).replace('/','').replace('-','')==today.replace('-','')
           if now.time()>=time(14,0) and same: assert t['as_of_date']==today, ('Official close not yet published',t['as_of_date'],today)
+          day=t['as_of_date']
+          if day in YEAR_END.values():
+              model=t.get('margin_strength_model',{})
+              if (model.get('pool_year')!=signal_year(day) or model.get('cap_as_of')!=day or
+                      snapshot(t,json.load(open('data/stock_trend_status.json'))) is None):
+                  raise SystemExit('Waiting for year-end VC-P2 ranking: '+str(model.get('error',day)))
           PY
             then exit 0; fi
             echo "Official close readiness attempt $attempt failed"
