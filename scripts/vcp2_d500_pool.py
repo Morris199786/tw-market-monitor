@@ -36,7 +36,10 @@ def fetch_json(url,params):
     for attempt in range(3):
         try:
             target=url+'?'+urllib.parse.urlencode(params) if params else url
-            req=urllib.request.Request(target,headers={'User-Agent':'Mozilla/5.0','Accept':'application/json'})
+            headers={'User-Agent':'Mozilla/5.0','Accept':'application/json'}
+            if '_' in params:
+                headers['Cache-Control']='no-cache'
+            req=urllib.request.Request(target,headers=headers)
             with urllib.request.urlopen(req,timeout=45) as r:return json.load(r)
         except Exception as e:
             print('D500_SOURCE_RETRY',url,str(e)[:150],flush=True)
@@ -75,8 +78,13 @@ def tpex_close_shares(rows,day,prices):
 def dated_shares(market,cutoff,prices):
     if market=='twse':
         params=dict(date=cutoff.replace('-',''),selectType='ALLBUT0999',response='json')
+        # A cached "date not yet available" can outlive publication. Request
+        # a fresh copy only after both dated URLs fail. Share a cache key
+        # across retries in one five-minute polling interval.
+        fresh=dict(selectType=params['selectType'],response='json',date=params['date'],_=int(time.time()//300))
         sources=[('https://www.twse.com.tw/rwd/zh/fund/MI_QFIIS',params),
-                 ('https://www.twse.com.tw/fund/MI_QFIIS',params)]
+                 ('https://www.twse.com.tw/fund/MI_QFIIS',params),
+                 ('https://www.twse.com.tw/fund/MI_QFIIS',fresh)]
     else:
         params=dict(date=cutoff.replace('-','/'),response='json')
         sources=[('https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes',params),

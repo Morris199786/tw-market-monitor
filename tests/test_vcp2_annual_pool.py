@@ -19,9 +19,28 @@ class AnnualPoolTest(unittest.TestCase):
 
     def test_delayed_twse_does_not_use_previous_session(self):
         old = dict(date='20261230', fields=['證券代號','發行股數'], data=[['2330','1,000']])
-        with patch.object(pool,'fetch_json',side_effect=[{'stat':'查詢日期大於可查詢最大日期'},old]):
+        with patch.object(pool,'fetch_json',side_effect=[{'stat':'查詢日期大於可查詢最大日期'},old,old]):
             with self.assertRaisesRegex(RuntimeError,'incomplete dated shares twse'):
                 pool.dated_shares('twse', self.day, {'2330': 100.0})
+
+    def test_cached_twse_negative_rechecks_same_report_and_all_tickers(self):
+        pending = {'stat':'查詢日期大於可查詢最大日期'}
+        report = dict(date='20261231',fields=['證券代號','發行股數'],
+                      data=[['2330','1,000'],['2317','2,000']])
+        prices = {'2330':100.0, '2317':50.0}
+        with patch.object(pool,'fetch_json',side_effect=[pending,pending,report]) as get:
+            counts,url = pool.dated_shares('twse',self.day,prices)
+            self.assertEqual(counts,{'2330':1000,'2317':2000})
+            first,second,fresh = get.call_args_list
+            self.assertEqual(second.args[0],url)
+            self.assertIn('_',fresh.args[1])
+            self.assertEqual({k:v for k,v in fresh.args[1].items() if k!='_'},first.args[1])
+        with patch.object(pool,'fetch_json',side_effect=[pending,pending,dict(report,data=report['data'][:1])]):
+            with self.assertRaisesRegex(RuntimeError,'incomplete dated shares twse 1'):
+                pool.dated_shares('twse',self.day,prices)
+        with patch.object(pool,'fetch_json',return_value=report) as get:
+            pool.dated_shares('twse',self.day,prices)
+            self.assertEqual(get.call_count,1)
 
     def test_tpex_fallback_validates_dates_and_closes(self):
         with patch.object(pool,'fetch_json',side_effect=[TimeoutError(), [self.quote]]):
