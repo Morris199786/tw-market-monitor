@@ -1,6 +1,411 @@
 {
   "reports": [
     {
+      "date": "2026-12-31",
+      "session": "post",
+      "updated_at": "2026-12-31T00:14:04Z",
+      "coverage": {
+        "verified_events": 4,
+        "limitations": "今天台灣日期10篇上限，本場是今天第一場，寫4篇，剩6篇。涵蓋美東12/30正常時段與盤後（台灣12/31 05:00收盤）。總經：FOMC 12月會議紀要已收錄；12月芝加哥PMI 53.9（前值57.4、預期56.6），寫在紀要那篇；本場未另行核對BLS、BEA日程原文。收盤後未見股票池成分公布財報或重大8-K，富途自選股盤後未見漲跌3%以上個股。富途自選股異動：Agility Robotics AGLT -9.6%、T1 Energy TE -8.8%、Galaxy Digital GLXY -5.8%、FuelCell FCEL -6.1%、Applied Digital APLD -6.4%（以上非股票池）、Eos能源 EOSE -6.2%、AST SpaceMobile ASTS -4.8%、CoreWeave CRWV -4.7%、Cerebras CBRS -4.0%、Oklo OKLO -3.9%，個股原因未核實，CRWV與APLD只見大盤風險偏好轉弱的評論；Wolfspeed WOLF +6.3% 原因未核實（美光入股12/23前已公布）。未收錄：印尼經濟統籌部長稱輝達晶片只供國內資料中心、不轉出口（路透，無新數據）；三星向D.I.訂購約1,600萬美元測試設備給西安廠（12/29，規模小）；黑莓 BB +11.7%（非股票池，原因未核實）；摩爾線程新推論晶片（未揭露規格）；Hut 8 AI資料中心租約（12/1舊聞）。Digitimes原文無法讀取，CNBC個股異動頁無法擷取，Atlas能源8-K本文只讀到新聞稿附件。本場未逐檔查核108檔IR頁面與SEC申報。"
+      },
+      "events": [
+        {
+          "dedup_key": "2026-12-30-fomc-dec-minutes-hike-bias",
+          "tickers": [
+            "VRT",
+            "NVDA",
+            "CRWV",
+            "ORCL"
+          ],
+          "companies": [
+            {
+              "ticker": "VRT",
+              "name": "維諦技術",
+              "role": "related",
+              "note": "紀要點名資料中心投入品漲價"
+            },
+            {
+              "ticker": "NVDA",
+              "name": "輝達",
+              "role": "related",
+              "note": "紀要公布後費半跌幅一度擴大"
+            },
+            {
+              "ticker": "CRWV",
+              "name": "CoreWeave",
+              "role": "hurt",
+              "note": "高負債擴張，升息推高融資成本"
+            },
+            {
+              "ticker": "ORCL",
+              "name": "甲骨文",
+              "role": "hurt",
+              "note": "舉債蓋機房，利率上升壓力"
+            }
+          ],
+          "sector": "總經",
+          "kind": "央行政策",
+          "impact": "風險",
+          "title": "聯準會12/30公布12月會議紀要：12位委員全數支持升息1碼至4.00%至4.25%，「幾乎所有」與會官員認為還要再升，約兩位曾考慮升2碼；紀要直接點名資料中心建設推升相關商品與服務價格，幕僚預估這股通膨壓力與關稅效果將大部分消退",
+          "analysis": "事件與發布日期：聯準會12/30（美東下午2點，台灣12/31凌晨3點）公布12/8至12/9會議紀要，本篇依聯準會官網紀要原文整理。重要新增事實：一、決策：全體委員支持把聯邦基金利率目標區間調高1碼至4.00%至4.25%（12/9已公布，紀要補充討論內容）。二、後續路徑：紀要寫「幾乎所有與會者認為，在其基本情境下需要進一步緊縮政策」；約兩位（a couple）與會者認為升2碼有其道理，但最後支持1碼；另有約兩位與會者表示，若通膨未能令人信服地朝2%前進，「大於1碼的升息可能變得適當」（紀要未說明是否為同兩位）。三、通膨來源：與會者普遍認為「資料中心建設所需投入品的需求推升了相關商品與服務價格」；少數人提到先前的關稅仍在轉嫁到價格，與會者也把會議間新宣布的關稅列入考量；多數人認為能源價格仍推升通膨，但燃料與大宗商品價格10月以來已回落；多數人認為通膨面廣，不含住房的核心服務通膨偏高。四、幕僚展望：上調通膨預測，預期2027年整體通膨隨能源價格降溫而「大幅下降」，關稅與資料中心建設對通膨的推升將「大部分消退」，2029年通膨約2%；通膨風險偏上行。五、資產負債表：準備金管理購債已連續四期為零，紐約聯準會改為安排100億美元，用來把準備金維持在充足區間中段、並緩衝年底資金壓力，屬操作性安排而非寬鬆。數據：12月點陣圖（12/9已公布）2027年底利率中位數由9月的4.1%上調至4.6%。同日芝加哥PMI 12月53.9，低於11月57.4與預期56.6，仍高於50；新訂單連四月增加，物價支付分項大跌11點至3月以來最低（Trading Economics）。市場反應：標普500收跌0.84%、那斯達克跌0.83%（Motley Fool、富途）；費城半導體指數紀要公布前約跌1.55%、下午2:41擴大至約2.23%（CTOL整理），富途收盤跌1.49%，紀要的衝擊收盤前已回吐；CTOL引述市場預估1月再升1碼機率約85%，2027年還反映約60個基點升幅；10年期美債殖利率各家口徑不一：華爾街日報美東下午3:42為5.055%、跌0.8個基點（CTOL引述），Motley Fool稱收漲2個基點至5.07%。基本面影響：一、聯準會把資料中心建設列為通膨來源之一，代表AI基礎設施投資熱度已大到影響總體物價，電力設備、建材與散熱等投入品漲價對維諦技術 VRT 這類供應商是需求旺盛的佐證，但也意味客戶建置成本上升（推論）。二、升息延續對高負債擴張的算力與雲端業者壓力最直接：CoreWeave CRWV 12/30收跌4.7%、甲骨文 ORCL 跌1.6%，輝達 NVDA 跌2.5%；兩家利息負擔隨利率上升屬推論，當日跌勢也同時受大盤風險偏好轉弱影響，不能全部歸因於紀要。供應鏈影響（推論）：融資成本上升可能讓靠舉債建機房的新雲業者放慢擴張節奏，間接影響伺服器與GPU下單時點。風險與未確認事項：紀要只寫「a couple」「a few」，沒有點名委員；下次會議1月26至27日，1月升息機率是期貨市場定價，不是聯準會承諾；12/31仍有初領失業金等數據，本篇未預填。",
+          "sources": [
+            {
+              "title": "聯準會｜2026年12月8至9日FOMC會議紀要",
+              "url": "https://www.federalreserve.gov/monetarypolicy/fomcminutes20261209.htm"
+            },
+            {
+              "title": "CTOL｜聯準會紀要討論升2碼與市場反應",
+              "url": "https://www.ctol.digital/news/hawkish-fed-minutes-2027-rate-hikes-chip-stocks-dollar-treasury-yields/"
+            },
+            {
+              "title": "Motley Fool｜12/30美股收盤：大盤跌、資安股漲",
+              "url": "https://www.fool.com/coverage/stock-market-today/2026/12/30/stock-market-today-dec-30-markets-slide-but-cybersecurity-stocks-gain/"
+            },
+            {
+              "title": "Trading Economics｜12月芝加哥PMI 53.9",
+              "url": "https://tradingeconomics.com/united-states/chicago-pmi"
+            }
+          ],
+          "charts": [
+            {
+              "type": "bar",
+              "orientation": "horizontal",
+              "title": "12/30正常時段收盤漲跌幅：紀要公布日指數與AI基礎設施股（富途收盤價）",
+              "unit": "%",
+              "points": [
+                {
+                  "label": "那斯達克指數",
+                  "value": -0.83
+                },
+                {
+                  "label": "標普500指數",
+                  "value": -0.84
+                },
+                {
+                  "label": "費城半導體指數",
+                  "value": -1.49
+                },
+                {
+                  "label": "甲骨文 ORCL",
+                  "value": -1.6
+                },
+                {
+                  "label": "維諦技術 VRT",
+                  "value": -1.56
+                },
+                {
+                  "label": "輝達 NVDA",
+                  "value": -2.46
+                },
+                {
+                  "label": "CoreWeave CRWV",
+                  "value": -4.68
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-30-nrg-1gw-hyperscaler-ppa-atlas-328mw",
+          "tickers": [
+            "NRG",
+            "AESI",
+            "CAT",
+            "GEV",
+            "VST"
+          ],
+          "companies": [
+            {
+              "ticker": "NRG",
+              "name": "NRG Energy",
+              "role": "benefit",
+              "note": "正式簽15年1GW超大規模客戶合約"
+            },
+            {
+              "ticker": "AESI",
+              "name": "Atlas能源",
+              "role": "benefit",
+              "note": "AI實驗室新增328MW、融資擴大"
+            },
+            {
+              "ticker": "CAT",
+              "name": "開拓重工",
+              "role": "benefit",
+              "note": "Atlas 2027年配額全數有融資"
+            },
+            {
+              "ticker": "GEV",
+              "name": "GE Vernova",
+              "role": "related",
+              "note": "本案設備來自其與NRG合資產能"
+            },
+            {
+              "ticker": "VST",
+              "name": "Vistra能源",
+              "role": "related",
+              "note": "德州同業，同搶資料中心電力"
+            }
+          ],
+          "sector": "電力／儲能／資料中心能源",
+          "kind": "重大訂單",
+          "impact": "利多",
+          "title": "NRG Energy NRG 12/30宣布與一家投資級雲端AI超大規模業者正式簽下15年購電合約，自建1.2GW天然氣電廠供應約1GW資料中心負載、投資約32億美元，另與同一客戶洽談另一處2.4GW；同日Atlas能源 AESI 申報再替一家前沿AI實驗室加開328MW、過橋融資擴大至5.49億美元",
+          "analysis": "事件與發布日期：NRG Energy NRG 12/30以8-K附件新聞稿宣布；Atlas能源同日以8-K附件新聞稿公告，兩份都讀了SEC原文。重要新增事實（NRG）：一、與一家投資級雲端與AI超大規模業者簽長期購電合約，服務約1GW新資料中心負載；公司在德州Donie附近開發、持有並營運一座1.2GW、兩部複循環機組的共址天然氣電廠，多出的200MW供ERCOT電網。二、合約期15年，自商轉起算；第一部機組2029年底上線，2030年初達到全部合約容量。三、8月4日公司公布第二季財報時只說與客戶「主要商業條款已一致」、條款未定案（mgrid、Utility Dive 8月報導），這次是正式簽約。四、新增：公司正與同一客戶洽談另一處德州廠址約2.4GW的潛在專案。數據：投資約32億美元（約每kW 2,670美元）；全面運轉後預估每年調整後EBITDA約5億美元、成長投資前自由現金流約3.75億美元；稅前無槓桿IRR落在公司12%至15%目標區間；採乾式冷卻，用水最多可少96%。公司維持2026至2027年共30億美元庫藏股（含10億美元加速回購）。重要新增事實（Atlas）：修訂與一家未具名「領先前沿AI實驗室」的成本補償協議，再增加328MW，公司稱這是它在與開拓重工 CAT 全球框架協議下2027年全部交貨量；高盛與巴克萊主導的過橋融資額度由4.24億美元提高到5.49億美元，用於兩個資料中心專案的發電機組與相關設備。管理層說法：Atlas執行長John Turner稱這次修訂「讓我們在開拓重工全球框架協議下的整個2027年配額都有成本補償協議支持的融資」。基本面影響：NRG這筆是確定合約，但收入要到2029年底後才開始，5億美元EBITDA是公司對全面運轉後的估計，不是保證；2.4GW仍在洽談、不可視為訂單（直接受惠、尚未入帳）。Atlas的328MW有AI實驗室成本補償協議支撐，降低設備採購風險（直接受惠）。開拓重工：Atlas稱328MW是其2027年框架下全部交貨量，代表這批發電機組有買方與融資（推論受惠；新聞稿未寫設備品牌）。GE Vernova GEV：新聞稿稱本案使用NRG透過與GE Vernova、Kiewit旗下TIC合資所鎖定的設備、施工與人力產能（8月報導指該合資到2032年共5.4GW燃機與EPC產能），但未寫明燃機型號與金額（連帶受惠、未量化）。股價（富途）：NRG開盤漲約2.8%、盤中最高約+4.4%，收跌0.8%；Atlas收跌3.5%；開拓重工跌1.7%；GE Vernova跌0.3%；Vistra能源 VST 跌2.9%，當天整個市場走弱。供應鏈影響（推論）：大型雲端業者改走「自備電源」模式，帶動燃氣機組、柴油／燃氣發電機與電網設備需求，但德州8月起曾暫停新資料中心併網審查，政策風險仍在。風險與未確認事項：客戶名稱未揭露；電廠要到2029年底才商轉，期間有建造成本、燃機交期與德州併網審查風險；secwatch整理的8-K摘要稱過橋融資增額中7,500萬美元已可動用，其餘5,000萬美元要等開拓重工金融服務公司加入成為貸款人才能動用；本篇未讀到8-K本文細節。",
+          "sources": [
+            {
+              "title": "SEC｜NRG Energy 8-K新聞稿：1GW超大規模客戶購電合約",
+              "url": "https://www.sec.gov/Archives/edgar/data/1013871/000110465926141492/tm2632852d1_ex99-1.htm"
+            },
+            {
+              "title": "SEC｜Atlas能源8-K新聞稿：前沿AI實驗室新增328MW",
+              "url": "https://www.sec.gov/Archives/edgar/data/0001984060/000110465926141707/tm2632217d1_ex99-1.htm"
+            },
+            {
+              "title": "mgrid｜NRG 8月僅談妥主要條款",
+              "url": "https://mgrid.org/2026/08/04/nrg-lines-up-a-3-2-billion-1-2-gw-texas-gas-plant-paid-by-capacity-not-by-data-center-output/"
+            },
+            {
+              "title": "secwatch｜12/30 8-K摘要",
+              "url": "https://secwatch.observer/daily/2026-12-30"
+            }
+          ],
+          "charts": [
+            {
+              "type": "bar",
+              "orientation": "vertical",
+              "title": "12/30兩份申報涉及的發電容量（2.4GW為洽談中，非訂單）",
+              "unit": "MW",
+              "points": [
+                {
+                  "label": "NRG Energy電廠容量",
+                  "value": 1200
+                },
+                {
+                  "label": "NRG Energy合約負載",
+                  "value": 1000
+                },
+                {
+                  "label": "NRG Energy另洽談（潛在）",
+                  "value": 2400
+                },
+                {
+                  "label": "Atlas新增容量",
+                  "value": 328
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-30-cyber-rally-wyoming-emergency-rbrk",
+          "tickers": [
+            "RBRK",
+            "S",
+            "NET",
+            "OKTA",
+            "ZS",
+            "CRWD",
+            "FTNT",
+            "PANW"
+          ],
+          "companies": [
+            {
+              "ticker": "RBRK",
+              "name": "Rubrik",
+              "role": "related",
+              "note": "收漲10.2%，連漲11天，無公司公告"
+            },
+            {
+              "ticker": "S",
+              "name": "SentinelOne",
+              "role": "related",
+              "note": "收漲7.7%，原因未見公司公告"
+            },
+            {
+              "ticker": "NET",
+              "name": "Cloudflare",
+              "role": "related",
+              "note": "收漲4.9%，隨族群走強"
+            },
+            {
+              "ticker": "OKTA",
+              "name": "Okta",
+              "role": "related",
+              "note": "收漲4.8%，隨族群走強"
+            },
+            {
+              "ticker": "ZS",
+              "name": "Zscaler",
+              "role": "related",
+              "note": "收漲3.6%，隨族群走強"
+            },
+            {
+              "ticker": "CRWD",
+              "name": "CrowdStrike",
+              "role": "related",
+              "note": "12/9曾向懷俄明州示警"
+            },
+            {
+              "ticker": "FTNT",
+              "name": "Fortinet",
+              "role": "related",
+              "note": "收漲3.3%，隨族群走強"
+            },
+            {
+              "ticker": "PANW",
+              "name": "Palo Alto",
+              "role": "related",
+              "note": "收漲3.0%，隨族群走強"
+            }
+          ],
+          "sector": "資安",
+          "kind": "股價異動",
+          "impact": "觀察",
+          "title": "更新：資安股12/30逆勢續漲，Rubrik RBRK 收漲10.2%、連漲11天、創52週新高，SentinelOne S 漲7.7%，股票池8檔資安股中位數漲約4.2%，費半同日跌1.5%；背景是懷俄明州長12/28因州政府伺服器遭多次網攻宣布緊急狀態、動用國民兵，加上Alphabet事件後業界示警，但各家都沒有新增訂單或財測",
+          "analysis": "事件與發布日期：美東12/30正常時段，富途收盤價。重要新增事實：一、股價：Rubrik RBRK +10.2%、SentinelOne S +7.7%、Cloudflare NET +4.9%、Okta OKTA +4.8%、Zscaler ZS +3.6%、CrowdStrike CRWD +3.4%、Fortinet FTNT +3.3%、Palo Alto PANW +3.0%；8檔中位數約+4.2%，同日費城半導體指數跌1.49%、那斯達克跌0.83%，資安族群相對大盤強約5個百分點；Rubrik比族群中位數再多約6個百分點。富途日K顯示Rubrik自12/15起連漲11個交易日，12/30收164.62美元，較12/14收盤99.55美元累計漲約65%，盤中高點167.15美元創52週新高（Benzinga 12/30盤前稱前一個52週高點為150.64美元）。二、懷俄明州：州長Mark Gordon 12/28以第2026-0013號行政命令宣布網路攻擊緊急狀態，授權調動國民兵協助資安；時間線：12/8州政府薪資與財務系統委外業者CGI的資料中心出現可疑活動而停機，12/9 CrowdStrike通報州科技部門有針對州伺服器的大規模漏洞利用，12/20偵測到州網站伺服器遭未授權存取並下線，12/25再遭攻擊，12/28州務卿等網站仍未恢復（Cowboy State Daily、RuntimeWire）；州長辦公室12/20曾稱當時沒有個資被取走的跡象，Cowboy State Daily之後更新稱州長已表示有個人資料在攻擊中遭竊，遭竊範圍未公開。Benzinga另稱12月還有馬里蘭、密蘇里、堪薩斯州宣布與資安相關的緊急狀態，本篇未逐一核對原文。三、市場說法：Benzinga整理，Pershing Square的Bill Ackman在X發文稱AI讓個人駭客具備國家級攻擊能力；微軟AI執行長Mustafa Suleyman 12/29示警AI驅動的網攻；美銀預估資安市場由2025年2,090億美元增至2030年4,120億美元。這些屬評論與研究預估，不是新訂單。基本面影響：州政府與企業接連遭攻擊，理論上會帶動事件應變、資料備份還原（Rubrik）、端點防護與身分驗證支出（推論）；但截至收盤，8家公司都沒有發布新合約、新財測或升評理由，懷俄明州也未公布採購哪家方案，資安事件不等於所有資安公司營收增加。Rubrik的大漲找不到公司本身的新消息，原因未核實，可能與連漲動能有關（推論）。股價面：Rubrik 12/30收164.62美元，較12/1收盤100.85美元漲約63%，短線漲幅大，估值風險升高。風險與未確認事項：漲勢以題材與資金輪動為主，一旦沒有後續訂單或財測上修，回檔風險大；懷俄明事件的攻擊手法、受影響系統數量與是否波及聯邦系統都未公開；CISA本篇未查到相關公告。",
+          "sources": [
+            {
+              "title": "Cowboy State Daily｜懷俄明州宣布網攻緊急狀態",
+              "url": "https://cowboystatedaily.com/2026/12/28/wyoming-declares-state-of-emergency-over-cyberattacks-puts-national-guard-on-call/"
+            },
+            {
+              "title": "RuntimeWire｜CrowdStrike曾向懷俄明州示警",
+              "url": "https://runtimewire.com/article/wyoming-declares-cyber-emergency-after-crowdstrike-alerted-state-to-mass"
+            },
+            {
+              "title": "Benzinga｜Rubrik再創52週新高原因",
+              "url": "https://www.benzinga.com/trading-ideas/movers/26/12/64498882/rubrik-stock-breaks-another-52-week-high-whats-going-on"
+            },
+            {
+              "title": "Motley Fool｜12/30大盤跌、資安股漲",
+              "url": "https://www.fool.com/coverage/stock-market-today/2026/12/30/stock-market-today-dec-30-markets-slide-but-cybersecurity-stocks-gain/"
+            }
+          ],
+          "charts": [
+            {
+              "type": "bar",
+              "orientation": "horizontal",
+              "title": "12/30正常時段收盤漲跌幅：資安股與基準（富途收盤價）",
+              "unit": "%",
+              "points": [
+                {
+                  "label": "Rubrik RBRK",
+                  "value": 10.17
+                },
+                {
+                  "label": "SentinelOne S",
+                  "value": 7.74
+                },
+                {
+                  "label": "Cloudflare NET",
+                  "value": 4.9
+                },
+                {
+                  "label": "Okta OKTA",
+                  "value": 4.76
+                },
+                {
+                  "label": "Zscaler ZS",
+                  "value": 3.64
+                },
+                {
+                  "label": "CrowdStrike CRWD",
+                  "value": 3.41
+                },
+                {
+                  "label": "Fortinet FTNT",
+                  "value": 3.27
+                },
+                {
+                  "label": "Palo Alto PANW",
+                  "value": 3.0
+                },
+                {
+                  "label": "那斯達克指數",
+                  "value": -0.83
+                },
+                {
+                  "label": "費城半導體指數",
+                  "value": -1.49
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-30-adi-buys-eugene-hynix-fab-28m",
+          "tickers": [
+            "ADI",
+            "TXN",
+            "MCHP"
+          ],
+          "companies": [
+            {
+              "ticker": "ADI",
+              "name": "亞德諾",
+              "role": "benefit",
+              "note": "2,800萬美元購入現成晶圓廠區"
+            },
+            {
+              "ticker": "TXN",
+              "name": "德州儀器",
+              "role": "related",
+              "note": "類比同業，產能競爭"
+            },
+            {
+              "ticker": "MCHP",
+              "name": "微芯",
+              "role": "related",
+              "note": "類比／MCU同業，產能競爭"
+            }
+          ],
+          "sector": "類比／電源／功率／RF",
+          "kind": "產能擴張",
+          "impact": "觀察",
+          "title": "亞德諾 ADI 12/30完成收購美國奧勒岡州尤金市前Hynix晶圓廠：成交價2,800萬美元（地契），含約17萬平方呎潔淨室、120萬平方呎廠房；亞德諾未說明用途，公司12月初已把2027財年資本支出指引拉高到16億至19億美元",
+          "analysis": "事件與發布日期：賣方顧問ATREG於12/30（美西下午3:40）經Business Wire發布完成出售新聞稿；Eugene Weekly同日取得12/30登記的地契。重要新增事實：一、標的：Hynix於1998年啟用、約十年後關閉的記憶體晶圓廠，200英畝園區、約120萬平方呎建物、約17萬平方呎潔淨室與完整公用設施；Eugene Weekly另稱Hynix當年投入15億美元建廠、園區還有逾100英畝工業用空地。二、價格：地契載明2,800萬美元；賣方Stratacache 2020年以630萬美元買入，原計畫做micro-LED量產，執行長Chris Riegel稱技術尚未能大規模量產，因而改變策略。三、亞德諾 ADI 沒有發表聲明，用途、晶圓尺寸與投產時程都未揭露。背景數據：據The Inference 12/4整理，亞德諾2027財年資本支出指引16億至19億美元，2026財年為7.3億美元，多出約10億美元用於既有廠房的潔淨室與設備，首批新產能最快在2028年1月結束的季度到位；財務長Richard Puccio 12/1在瑞銀會議上表示加碼是因為需求，資料中心設計導入（design-in）年增逾一倍，除消費外各終端市場訂單出貨比都大於1。管理層說法：本次收購無亞德諾說法。基本面影響（推論）：以2,800萬美元取得已有潔淨室與公用設施的廠區，比新建晶圓廠便宜且省時間，可作為2028年後擴產的備用空間；但舊記憶體廠設備與製程已過時，實際要投入多少改造資本支出未知，短期對營收沒有貢獻。對德州儀器 TXN、微芯 MCHP 等類比同業，代表亞德諾持續擴充美國本土產能，長期可能加劇成熟製程類比產能競爭（推論）。股價（富途）：12/30亞德諾收跌1.1%，德州儀器跌1.7%、微芯跌2.2%，交易時段內消息尚未公布，未見反應。風險與未確認事項：用途未定；是否另有設備或政府補助未知；收購金額小，對亞德諾財務影響有限。",
+          "sources": [
+            {
+              "title": "Business Wire（FinancialContent）｜Stratacache尤金晶圓廠售予亞德諾",
+              "url": "https://www.financialcontent.com/article/bizwire-2026-12-30-atreg-announces-completion-of-stratacaches-eugene-oregon-fab-sale-to-analog-devices"
+            },
+            {
+              "title": "Eugene Weekly｜亞德諾買下前Hynix廠，地契2,800萬美元",
+              "url": "https://eugeneweekly.com/2026/12/30/massachusetts-company-buys-former-hynix-plant/"
+            },
+            {
+              "title": "The Inference｜亞德諾2027財年資本支出加碼",
+              "url": "https://theinference.org/article/at-36-times-earnings-analog-devices-shifts-an-extra-1-billion-of-factory-spending-into-fiscal-2027"
+            }
+          ],
+          "charts": [
+            {
+              "type": "timeline",
+              "title": "尤金市前Hynix晶圓廠已披露時程",
+              "points": [
+                {
+                  "label": "1998",
+                  "detail": "Hynix啟用記憶體晶圓廠"
+                },
+                {
+                  "label": "2020",
+                  "detail": "Stratacache以630萬美元買入"
+                },
+                {
+                  "label": "2026-12-04",
+                  "detail": "亞德諾2027財年資本支出指引16億至19億美元（The Inference）"
+                },
+                {
+                  "label": "2026-12-30",
+                  "detail": "售予亞德諾的地契登記，成交價2,800萬美元"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
       "date": "2026-12-30",
       "session": "pre",
       "updated_at": "2026-12-30T13:51:00Z",
@@ -11401,6 +11806,10 @@
     "2026-12-29-oracle-broadcom-157b-loan-jalapeno",
     "2026-12-30-skhynix-asml-duv-6-53b-eur",
     "2026-12-29-aws-capacity-blocks-discount-exclusion",
-    "2026-12-29-white-house-national-space-security-strategy"
+    "2026-12-29-white-house-national-space-security-strategy",
+    "2026-12-30-fomc-dec-minutes-hike-bias",
+    "2026-12-30-nrg-1gw-hyperscaler-ppa-atlas-328mw",
+    "2026-12-30-cyber-rally-wyoming-emergency-rbrk",
+    "2026-12-30-adi-buys-eugene-hynix-fab-28m"
   ]
 }
