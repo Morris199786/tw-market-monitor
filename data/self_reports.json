@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-31T22:02+08:00",
+  "updated_at": "2026-12-31T22:06+08:00",
   "monitor_start_date": "2026-09-26",
   "filter_version": "2026-12-21-v44-attention-reconciliation",
   "source_mode": "MOPS daily and rolling backscan + TWSE/TPEx announcement feeds + company rescue; attention disclosures only",
@@ -3971,10 +3971,10 @@
       "error": ""
     },
     "tpex": {
-      "ok": true,
-      "rows": 66,
-      "self_reports": 10,
-      "error": ""
+      "ok": false,
+      "rows": 0,
+      "self_reports": 0,
+      "error": "RuntimeError(\"GET failed: https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap04_O: HTTPSConnectionPool(host='www.tpex.org.tw', port=443): Max retries exceeded with url: /openapi/v1/mopsfin_t187ap04_O (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.tpex.org.tw', port=443) at 0x7fc9c50e5c40>, 'Connection to www.tpex.org.tw timed out. (connect timeout=4)'))\")"
     }
   },
   "items": [
