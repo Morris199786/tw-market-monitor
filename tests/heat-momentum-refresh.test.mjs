@@ -18,7 +18,7 @@ function trend(as_of_date, name, preview=false) {
     margin_strength_model:{...model,model:"VC-P2",ready:true}};
 }
 
-async function ui(preview=null) {
+async function ui(preview=null,initial={}) {
   const nodes = {};
   class Element extends EventTarget {
     classList = new class extends Set {remove(name){this.delete(name)} contains(name){return this.has(name)}}();
@@ -34,11 +34,12 @@ async function ui(preview=null) {
   const document = Object.assign(new Element(),{
     getElementById:id=>nodes[id],createElement:()=>new Element()
   });
-  const data={close:trend(prev,"舊名單"),status:prev,checks:0,loads:0};
+  const data={close:trend(prev,"舊名單"),status:prev,checks:0,loads:0,...initial};
   const window=Object.assign(new Element(),{
     async J(path){
       if(path.endsWith("/heatmap.json"))return {sectors:[{name:"網通",stocks:[{ticker:"5388",name:"中磊"}]}]};
       if(path.endsWith("/strength_preview.json"))return preview;
+      if(path.endsWith("/vcp2_top5.json"))return data.widget;
       assert.equal(path,"./data/stock_trend.json");
       data.loads++;
       return data.close;
@@ -166,4 +167,36 @@ test("no remote request for a current local close",async()=>{
   install(window,async()=>{calls++});
   assert.equal(await window.latestOfficialStrength(local,day),local);
   assert.equal(calls,0);
+});
+
+function pendingClose() {
+  const close=trend(day,"現金排名");
+  close.margin_stocks={};
+  Object.assign(close.margin_strength_model,{ready:false,error:"D500 annual membership unavailable: 2027"});
+  return close;
+}
+const widget={model:"VC-P2",pool_year:2026,as_of_date:day,provisional:true,
+  top5:Array.from({length:5},(_,i)=>({rank:i+1,stock_name:"試算股"+i,ticker:String(2000+i),score:95-i}))};
+test("year-end margin wait shows only matching temporary picks, then switches to official close",async()=>{
+  const {data,nodes,html,poll}=await ui(null,{close:pendingClose(),status:day,widget});
+  assert.match(html(),/等待 2027 年股票池/);
+  assert.match(html(),/暫用 2026 年股票池/);
+  assert.match(html(),/2004 試算股4/);
+  assert.doesNotMatch(html(),/0 \/ 0 檔|收盤正式/);
+  nodes.hmSort.fire("change","cash");
+  assert.doesNotMatch(html(),/試算股|等待 2027/);
+  nodes.hmSort.fire("change","margin");
+  data.close=trend(day,"正式股票");
+  await poll();
+  assert.match(html(),/正式股票/);
+  assert.match(html(),/收盤正式/);
+  assert.doesNotMatch(html(),/試算股|2026 年股票池/);
+});
+test("an unavailable margin pool never displays a fake zero or stale widget",async()=>{
+  for(const patch of [null,{as_of_date:prev},{pool_year:2025},{provisional:false},
+                      {top5:[]},{top5:Array(5).fill(widget.top5[0])},{model:"M7"}]){
+    const {html}=await ui(null,{close:pendingClose(),widget:patch&&{...widget,...patch}});
+    assert.match(html(),/正式排名待更新/);
+    assert.doesNotMatch(html(),/試算股|Top 0|收盤正式/);
+  }
 });
