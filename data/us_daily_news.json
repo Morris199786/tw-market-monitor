@@ -1,6 +1,395 @@
 {
   "reports": [
     {
+      "date": "2027-01-01",
+      "session": "post",
+      "updated_at": "2027-01-01T00:10:36Z",
+      "coverage": {
+        "verified_events": 4,
+        "limitations": "今天台灣日期10篇上限，本場是今天第一場，寫4篇，剩6篇。涵蓋美東12/31正常時段與盤後（台灣1/1 05:00收盤），1/1元旦美股休市。總經：12/31盤前公布的初領失業金、精煉銅關稅與油價已在本站12/31盤前場收錄，本場未見新的官方總經數據；韓國12月出口全月數據本場搜尋時尚未查到。富途自選股異動（12/31正常時段）：Wolfspeed WOLF -6.35%、AXT AXTI -5.14%（寫在光通訊那篇，原因未核實）、Eos能源 EOSE -4.19%、CoreWeave CRWV -4.18%（只見SEC 144擬議出售申報與大盤風險偏好轉弱，原因未核實）、T1 Energy TE -7.33%與Agility Robotics AGLT +5.04%（非股票池，原因未核實）；盤後未見漲跌3%以上個股。未收錄：輝達經銷商取消訂單（路透12/29、單一不具名消息來源，舊聞）；國防部12/31合約（股票池公司未見大額合約）；Sandisk長約888億美元（10月財報舊資料）。紐時原文、CNBC個股異動頁、Bloomberg初領失業金原文未讀到；本場未逐檔查核108檔IR頁面與SEC申報。"
+      },
+      "events": [
+        {
+          "dedup_key": "2026-12-31-trendforce-optical-shortage-inp-dsp-msap",
+          "tickers": [
+            "AXTI",
+            "LITE",
+            "AVGO",
+            "MRVL",
+            "3037.TW",
+            "MXL",
+            "AAOI",
+            "COHR",
+            "FN"
+          ],
+          "companies": [
+            {
+              "ticker": "AXTI",
+              "name": "AXT",
+              "role": "benefit",
+              "note": "InP基板價漲3.56倍、缺貨"
+            },
+            {
+              "ticker": "LITE",
+              "name": "Lumentum",
+              "role": "benefit",
+              "note": "已調漲雷射價格"
+            },
+            {
+              "ticker": "AVGO",
+              "name": "博通",
+              "role": "benefit",
+              "note": "調漲雷射價、供應1.6T DSP"
+            },
+            {
+              "ticker": "MRVL",
+              "name": "邁威爾",
+              "role": "benefit",
+              "note": "1.6T DSP交期逾一年"
+            },
+            {
+              "ticker": "3037.TW",
+              "name": "欣興",
+              "role": "benefit",
+              "note": "mSAP板今年累計漲近50%"
+            },
+            {
+              "ticker": "FN",
+              "name": "Fabrinet",
+              "role": "hurt",
+              "note": "代工毛利薄，零件漲價壓力"
+            },
+            {
+              "ticker": "MXL",
+              "name": "邁凌",
+              "role": "related",
+              "note": "2027年才切入1.6T DSP"
+            },
+            {
+              "ticker": "AAOI",
+              "name": "應用光電",
+              "role": "related",
+              "note": "預期2027初DSP供應改善"
+            },
+            {
+              "ticker": "COHR",
+              "name": "Coherent",
+              "role": "related",
+              "note": "雷射同業，影響待觀察"
+            }
+          ],
+          "sector": "光通訊／網通",
+          "kind": "產業價格",
+          "impact": "利多",
+          "title": "TrendForce 12/31：磷化銦（InP）基板、雷射、DSP晶片與mSAP板同時缺貨，推高1.6T光模組成本；3吋InP基板第四季每片1,600美元、是去年同期3.56倍，約三分之二需求無法滿足，博通 AVGO 與 Lumentum LITE 已調漲雷射價格，1.6T DSP交期超過一年",
+          "analysis": "事件與發布日期：TrendForce 12/31發布新聞稿〈光通訊零組件全面缺貨推高1.6T光模組成本〉，本篇依TrendForce原文整理，並參考The Inference同日整理的公司財報數字。重要新增事實與數據：一、InP基板：受強勁需求與中國出口許可制度影響，約三分之二的InP基板需求無法滿足；3吋InP基板價格在2026年第四季達每片1,600美元，約為2025年第四季的3.56倍。二、雷射：100mW以上中高階InP雷射供不應求，日本古河電工一座光半導體廠12月發生火災讓供給更緊；博通 AVGO 與 Lumentum LITE 已調漲雷射價格，中高階InP雷射漲8%至9%，100mW雷射每顆約4.4至5美元，部分客戶反映400mW雷射漲幅超過10%。三、DSP：目前只有博通 AVGO 與邁威爾 MRVL 能穩定供應高階1.6T DSP，交期超過一年、部分客戶要等兩年，DSP價格2026年約漲10%；邁凌 MXL 預計2027年進入1.6T DSP供應鏈，後續漲幅很大程度取決於台積電先進製程報價。四、mSAP板：1.6T光模組已全面採用mSAP製程，欣興、臻鼎、華通已量產出貨，mSAP板2026年累計漲近50%。五、價格傳導：中國市場年底急單現貨價800G約漲10%、1.6T約漲25%至30%，廠商優先供貨大客戶，主要衝擊小量買家；但雲端大廠採購量大且簽有長約，模組代工廠目前「難以大幅調漲合約價」，漲價較可能反映在NPO、XPO、USFP等新一代產品的新訂單；800G以下中低階產品受中國擴產競爭影響，漲價空間有限。背景（TrendForce 12/29新聞）：中國證券網稱高階DSP邁威爾 MRVL 市占約60%至70%、博通 AVGO 約20%至30%。公司數字（The Inference引述財報，本篇未逐一回查原始申報）：AXT AXTI 是全球第二大InP基板廠，2026年第三季營收7,341萬美元創新高（第二季4,759萬美元）、毛利率56%；AXT與住友電工合計供應全球近八成InP基板，新建廠要兩到三年；Lumentum LITE 已同意支付4,350萬美元訂金保留AXT基板產能到2031年；Fabrinet FN 毛利率約12%。市場反應：美東12/31正常時段（富途收盤價）AXT AXTI -5.14%、邁凌 MXL -3.74%、應用光電 AAOI -3.22%、Lumentum LITE -2.41%、Coherent COHR -2.07%、博通 AVGO -1.74%、邁威爾 MRVL -1.53%、Fabrinet FN -1.39%，同日iShares半導體ETF SOXX -1.56%、大盤因油價與銅關稅走弱，個股下跌原因未核實，不能解讀為對報告的反應。管理層說法：本篇未見相關公司針對報告回應；The Inference引述Lumentum LITE 管理層9月稱雷射產出兩年內難追上需求。基本面影響：一、直接受惠是掌握瓶頸零件的上游：InP基板（AXT AXTI）、雷射（Lumentum LITE、博通 AVGO）、高階DSP（博通 AVGO、邁威爾 MRVL）與mSAP板（欣興等），量價同時受支撐（推論，TrendForce未估各公司獲利影響）。二、模組組裝與代工端（Fabrinet FN 等）零件成本上升但合約價難調，毛利可能受壓（推論）。三、應用光電 AAOI 自製雷射、同時做模組，方向未定；Coherent COHR 同為雷射大廠，但報告未點名調價，列連帶觀察。供應鏈影響：InP基板新產能要兩到三年、中國出口許可持續，瓶頸短期難解；DSP的替代供應要等邁凌 MXL 2027年量產，台積電3奈米／5奈米報價是DSP成本關鍵（推論）。風險與未確認事項：TrendForce未給1.6T模組整體成本增幅；現貨急單漲價不等於合約價全面上調；古河電工火災影響規模與復工時程未公布；AXT AXTI 工廠在中國，出口許可政策變動是其供貨風險。",
+          "sources": [
+            {
+              "title": "TrendForce｜光通訊零組件缺貨推高1.6T光模組成本",
+              "url": "https://www.trendforce.com/presscenter/news/20261231-13382.html"
+            },
+            {
+              "title": "TrendForce News｜DSP吃緊、1.6T模組急單漲至30%",
+              "url": "https://www.trendforce.com/news/2026/12/29/news-optical-transceiver-prices-climb-as-dsp-supply-tightens-with-1-6t-modules-reportedly-up-to-30-higher/"
+            },
+            {
+              "title": "The Inference｜InP基板每片1,600美元、AXT財報數字",
+              "url": "https://theinference.org/article/inp-wafer-prices-hit-1-600-3-56-times-last-year-s-level-trendforce-says"
+            }
+          ],
+          "charts": [
+            {
+              "type": "bar",
+              "orientation": "horizontal",
+              "title": "美東12/31正常時段收盤漲跌幅：光通訊相關股（富途收盤價）",
+              "unit": "%",
+              "points": [
+                {
+                  "label": "Fabrinet FN",
+                  "value": -1.39
+                },
+                {
+                  "label": "邁威爾 MRVL",
+                  "value": -1.53
+                },
+                {
+                  "label": "iShares半導體ETF SOXX",
+                  "value": -1.56
+                },
+                {
+                  "label": "博通 AVGO",
+                  "value": -1.74
+                },
+                {
+                  "label": "Coherent COHR",
+                  "value": -2.07
+                },
+                {
+                  "label": "Lumentum LITE",
+                  "value": -2.41
+                },
+                {
+                  "label": "應用光電 AAOI",
+                  "value": -3.22
+                },
+                {
+                  "label": "邁凌 MXL",
+                  "value": -3.74
+                },
+                {
+                  "label": "AXT AXTI",
+                  "value": -5.14
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-31-hankyung-nvda-semco-9tn-fcbga",
+          "tickers": [
+            "009150.KS",
+            "NVDA",
+            "AMD",
+            "AVGO",
+            "3037.TW"
+          ],
+          "companies": [
+            {
+              "ticker": "009150.KS",
+              "name": "三星電機",
+              "role": "benefit",
+              "note": "輝達出資擴建FC-BGA產線"
+            },
+            {
+              "ticker": "NVDA",
+              "name": "輝達",
+              "role": "benefit",
+              "note": "提前鎖定AI晶片基板產能"
+            },
+            {
+              "ticker": "AMD",
+              "name": "超微",
+              "role": "related",
+              "note": "基板產能競爭，影響待觀察"
+            },
+            {
+              "ticker": "AVGO",
+              "name": "博通",
+              "role": "related",
+              "note": "基板產能競爭，影響待觀察"
+            },
+            {
+              "ticker": "3037.TW",
+              "name": "欣興",
+              "role": "related",
+              "note": "ABF載板同業，方向未定"
+            }
+          ],
+          "sector": "AI 運算／AI 晶片",
+          "kind": "產能擴張",
+          "impact": "觀察",
+          "title": "《韓國經濟日報》12/31獨家：輝達 NVDA 將出資約9兆韓元（約61億美元）擴建三星電機 AI晶片用FC-BGA載板產線，世宗廠約7兆、釜山廠約2兆韓元，最快1月簽約、新廠目標2029年投產；兩家公司尚未證實",
+          "analysis": "事件與發布日期：《韓國經濟日報》（韓經）12/31韓國時間14:14刊出獨家報導，消息來源為不具名業界人士，輝達與三星電機均未在報導中回應；Wccftech、456X等同日轉述，不算獨立證據。重要新增事實：一、輝達將投資約9兆韓元（Wccftech換算約61億美元），用於擴建三星電機的AI晶片用FC-BGA（覆晶球柵陣列）載板產線，其中世宗廠約7兆、釜山廠約2兆韓元。二、目的是在AI晶片載板供給短缺加劇下提前確保供貨。三、時程：報導稱投資在明年執行、1月簽約，三星電機最快第一季動工新廠、2029年開始營運。韓經原文的時間用語（「去年11月」「今年第一季」）與12/31刊出日不完全對得上，本篇依文意解讀為2026年11月與2027年第一季，確切時程要等正式公告。四、投資形式（股權、預付款或由輝達出資購置設備）與產能規模，報導都沒有說明。背景：輝達10/21在柏林GTC宣布與三星電機建立策略合作，三星電機將從世宗、釜山的輝達專用產線多年供應下一代GPU與網通交換器用FC-BGA載板（MarketInk報導，當時只稱「數兆韓元規模」）；11/18三星電機宣布擴大合作，輝達將為其兩座韓國廠擴產提供追加資金（韓國中央日報），韓經所稱雙方11月承諾共同投資應即指此；12/18三星電機公告輝達高層參訪世宗廠新廠工地，並舉行Rubin GPU用ABF載板樣品裝載儀式，Rubin載板預計2027年下半年在世宗廠量產（三星電機新聞稿）。數據：本篇只有上述金額拆分，無產能數字。市場反應：韓國股市12/31休市，三星電機股價反應要等新年開盤；輝達 NVDA 12/31收跌1.33%，與大盤同步，不能歸因於這則報導。管理層說法：無。基本面影響：一、三星電機是直接受惠者，若由輝達出資擴產，等於客戶分擔資本支出、鎖定長期訂單（推論，正式合約條款未公布，不能當作確定營收）。二、輝達以資金換取載板產能，延續其向供應鏈預付、投資鎖產能的做法（推論）。三、Wccftech評論稱此舉會讓超微 AMD、博通 AVGO 等只能爭取剩餘產能，這是媒體推論，本篇只列連帶觀察。四、欣興等台灣ABF載板廠：一方面輝達訂單可能部分流向三星電機，另一方面產業缺貨顯示載板價格與稼動率有支撐，方向未定。供應鏈影響：FC-BGA載板是AI GPU與交換器封裝的關鍵材料，新廠2029年才投產，代表2027年至2028年載板仍偏緊（推論）。風險與未確認事項：這是單一媒體引述業界消息，金額、形式、時程都待雙方公告；若只是合作意向，不應視為正式訂單。",
+          "sources": [
+            {
+              "title": "韓國經濟日報｜輝達投資三星電機基板設備9兆韓元（獨家）",
+              "url": "https://www.hankyung.com/article/202612313542i"
+            },
+            {
+              "title": "Wccftech｜輝達出資61億美元給三星電機FC-BGA產線",
+              "url": "https://wccftech.com/nvidia-taps-jensen-huangs-supply-chain-playbook-again-by-throwing-6-1-billion-at-samsung-for-dedicated-ai-chip-fc-bga-lines-leaving-amd-broadcom-searching-for-scraps/"
+            },
+            {
+              "title": "MarketInk｜輝達10月宣布三星電機為正式載板夥伴",
+              "url": "https://www.market-ink.co.kr/news/articleView.html?idxno=13837"
+            },
+            {
+              "title": "韓國中央日報｜三星電機與輝達11月擴大載板合作",
+              "url": "https://www.koreajoongangdaily.com/business/samsung-electromechanics-nvidia-expand-agreement-to-increase-substrate-capacity-production-capabilities/12978634"
+            },
+            {
+              "title": "三星電機新聞稿｜輝達高層12/18參訪世宗廠",
+              "url": "https://m.samsungsem.com/global/newsroom/news/view.do?id=10782"
+            }
+          ],
+          "charts": [
+            {
+              "type": "donut",
+              "title": "報導中輝達對三星電機FC-BGA投資的廠區拆分（兆韓元，韓經報導）",
+              "unit": "兆韓元",
+              "points": [
+                {
+                  "label": "世宗廠",
+                  "value": 7
+                },
+                {
+                  "label": "釜山廠",
+                  "value": 2
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-31-anthropic-security-shift-nyt-spacex-claude",
+          "tickers": [
+            "ANT",
+            "SPCX",
+            "TSLA",
+            "GOOGL"
+          ],
+          "companies": [
+            {
+              "ticker": "ANT",
+              "name": "Anthropic",
+              "role": "hurt",
+              "note": "資安優先恐放慢模型開發"
+            },
+            {
+              "ticker": "SPCX",
+              "name": "SpaceX",
+              "role": "related",
+              "note": "紐時稱用Claude訓練Grok"
+            },
+            {
+              "ticker": "TSLA",
+              "name": "特斯拉",
+              "role": "related",
+              "note": "馬斯克稱已簽長期使用協議"
+            },
+            {
+              "ticker": "GOOGL",
+              "name": "Google",
+              "role": "related",
+              "note": "Gemini程式碼遭竊引發警覺"
+            }
+          ],
+          "sector": "AI模型／雲端算力",
+          "kind": "公司催化",
+          "impact": "風險",
+          "title": "Anthropic ANT 12/31收跌5.65%：執行長Amodei表示1月起調派更多研究人員做資安，「即使會放慢模型開發」；同時《紐約時報》報導SpaceX SPCX 工程師曾用Claude協助訓練Grok，馬斯克否認規模並稱特斯拉 TSLA 上週與Anthropic簽了長期使用協議；Anthropic 1/5起有約3億股解除閉鎖",
+          "analysis": "事件與發布日期：一、Amodei 12/30晚間在X發文，稱Anthropic本週沒有遭網路攻擊入侵，並表示1月會投入更多研究人員在資安上，「即使這會放慢模型開發」；背景是Google 12/29揭露駭客竊取兩個Gemini模型的程式碼（Alphabet 12/29以8-K申報，本站12/30盤後場已收錄）。二、同日晚間馬斯克稱SpaceX已向部分用戶開放Grok 5測試版，並稱在特斯拉與SpaceX內部工程基準上勝過公開的前沿模型，但未公布分數與全面推出時間。三、《紐約時報》12/30報導：SpaceX工程師一年多來用Claude協助訓練Grok，其中一個專案原本要收集100萬筆Claude解程式題的範例，做到10萬筆停止；Anthropic 11月抗議後，SpaceX切斷相關員工權限，特斯拉與部分SpaceX工程師數天內恢復使用，但訓練Grok的人員持續被切斷，Anthropic取得稽核SpaceX使用情況的權利。Anthropic拒絕評論，其服務條款禁止用輸出訓練競爭模型。馬斯克回應是他自己切斷存取、起因是「受汙染資料」爭議，Claude資料占Grok約130兆token訓練量「微乎其微」，並稱特斯拉「上週」與Anthropic簽了長期使用協議、雙方關係「非常正面」；截至報導時兩家公司都沒有正式公告這份協議（TNW、Electric Vehicles）。本篇未讀到紐時原文，以上紐時內容來自轉述。數據：Anthropic向SpaceX資料中心租用算力，TNW稱每月帳單預計約30億美元；Anthropic上市申報（S-1修正版）揭露到2029年最高1,205億美元的算力支出，初始不可取消期在2027年1月與3月結束後，任一方可提前90天通知解約（Crypto Briefing）；TNW引述彭博稱Anthropic是SpaceX第三季最大客戶。閉鎖期：最多3.03億股1/5可賣，1/19與2/2各最多3.53億股，合計約10億股（Yahoo Finance）。市場反應（富途）：Anthropic ANT 12/31收144.70美元、跌5.65%，盤中低點141.97美元，成交約1.08億股，盤後報143.57美元、再跌0.78%（富途，台灣1/1上午8時許）；SpaceX SPCX +0.89%、特斯拉 TSLA +0.63%、Google GOOG -0.26%。Yahoo Finance稱股價仍較83美元IPO價高約75%。基本面影響：一、資安投入增加可能延後新模型推出節奏，對Anthropic營收成長預期形成壓力（推論，公司未說明人數與對下一代模型時程的影響）。二、SpaceX是Anthropic主要算力供應商，紐時報導的爭議若升高，可能牽動這份最高1,205億美元的算力合約，但目前雙方都稱已解決（推論）。三、特斯拉長期協議只有馬斯克口頭說法，金額、期限不明，不能當作確定收入。四、對AI資安需求是連帶訊號，但不自動等於資安公司受惠。風險與未確認事項：協議條款未公告；紐時原文未讀；1/5、1/19、2/2解禁股數是上限，實際賣壓未知。",
+          "sources": [
+            {
+              "title": "Yahoo Finance｜Anthropic股價因資安優先與Grok 5下跌",
+              "url": "https://finance.yahoo.com/technology/article/anthropic-stock-sinks-as-ceo-prioritizes-security-and-musk-releases-grok-5-beta-155117857.html"
+            },
+            {
+              "title": "TNW｜馬斯克駁紐時SpaceX用Claude訓練Grok報導",
+              "url": "https://thenextweb.com/news/spacex-grok-training-claude-anthropic-distillation"
+            },
+            {
+              "title": "Electric Vehicles｜馬斯克稱特斯拉簽Anthropic長期協議",
+              "url": "https://eletric-vehicles.com/tesla/musk-slams-nyt-report-says-tesla-signed-long-term-anthropic-deal/"
+            },
+            {
+              "title": "Crypto Briefing｜Anthropic與SpaceX算力合約最高1,205億美元",
+              "url": "https://cryptobriefing.com/anthropic-spacex-compute-deal-120-billion/"
+            }
+          ],
+          "charts": [
+            {
+              "type": "bar",
+              "orientation": "horizontal",
+              "title": "美東12/31正常時段收盤漲跌幅（富途收盤價）",
+              "unit": "%",
+              "points": [
+                {
+                  "label": "SpaceX SPCX",
+                  "value": 0.89
+                },
+                {
+                  "label": "特斯拉 TSLA",
+                  "value": 0.63
+                },
+                {
+                  "label": "Google GOOG",
+                  "value": -0.26
+                },
+                {
+                  "label": "Anthropic ANT",
+                  "value": -5.65
+                }
+              ]
+            },
+            {
+              "type": "timeline",
+              "title": "Anthropic IPO閉鎖期解除時程（已披露日期）",
+              "points": [
+                {
+                  "label": "2026-12-15",
+                  "detail": "第一批解禁"
+                },
+                {
+                  "label": "2027-01-05",
+                  "detail": "最多3.03億股可賣"
+                },
+                {
+                  "label": "2027-01-19",
+                  "detail": "最多3.53億股可賣"
+                },
+                {
+                  "label": "2027-02-02",
+                  "detail": "最多3.53億股可賣"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "dedup_key": "2026-12-30-trendforce-mlcc-1q27-divergence",
+          "tickers": [
+            "2327.TW",
+            "6981.T",
+            "009150.KS",
+            "6976.T"
+          ],
+          "companies": [
+            {
+              "ticker": "2327.TW",
+              "name": "國巨",
+              "role": "benefit",
+              "note": "台陸廠續漲價、承接轉單"
+            },
+            {
+              "ticker": "6981.T",
+              "name": "村田製作所",
+              "role": "related",
+              "note": "日韓龍頭多維持第四季價"
+            },
+            {
+              "ticker": "009150.KS",
+              "name": "三星電機",
+              "role": "related",
+              "note": "日韓龍頭多維持第四季價"
+            },
+            {
+              "ticker": "6976.T",
+              "name": "太陽誘電",
+              "role": "related",
+              "note": "AI級缺貨、消費級轉弱"
+            }
+          ],
+          "sector": "AI 供應鏈",
+          "kind": "產業價格",
+          "impact": "觀察",
+          "title": "TrendForce 12/30：2027年第一季MLCC合約價談判大致底定、漲幅從持平到逾30%分化；日韓龍頭多維持第四季報價、優先分配貨源，台陸廠續漲價；AI級MLCC部分ODM庫存不到兩週，消費級現貨價12月已吐回第三季一半以上漲幅，第二季合約價可能轉跌",
+          "analysis": "事件與發布日期：TrendForce 12/30發布新聞稿〈2027年第一季MLCC合約價分化〉，本篇依原文整理；TrendForce未點名個別公司，以下公司對應屬推論。重要新增事實：一、第一季合約價談判大致完成，漲幅從季持平到超過30%不等，TrendForce稱談判重點已從「漲多少」轉為「買方能拿到多少量」。二、日韓龍頭供應商對多數ODM客戶維持2026年第四季報價、以分配貨源為優先；其他日系廠選擇性漲價控管訂單；台灣與中國供應商持續調漲報價，並承接日韓廠轉出的中高容值消費級訂單。三、消費級：部分筆電ODM 12月採購量年減10%至20%，2027年1月需求可能低於一般季節性低點；深圳低中容值現貨價下跌，12月跌幅已吐回第三季一半以上漲幅，若回補庫存持續疲弱，合約價可能在第二季開始下滑。四、AI級：部分ODM庫存不到兩週、每天催貨，持續缺貨支撐價格；TrendForce預估2027年全球AI伺服器出貨年增28%至29%，每台伺服器MLCC用量增加；日韓廠新產能2028年前不太可能開出。五、2027年全球MLCC需求量約年減1%，但產值年增超過10%。市場反應：東京、韓國股市12/31休市；村田製作所ADR MRAAY 12/31收跌1.13%（富途），成交清淡，不能歸因於報告。基本面影響（推論）：一、產值成長主要來自AI級產品組合與價格，AI伺服器用高容值MLCC比重高的業者受惠較多；日韓龍頭（一般指村田製作所、三星電機、太陽誘電）維持報價，代表優先確保大客戶供貨，價格彈性暫時讓給台陸廠。二、國巨等台灣廠持續調漲報價並承接轉單，短期量價兩利，但消費級現貨價已走跌，第二季合約價有轉跌風險。供應鏈影響：MLCC分成AI級偏緊、消費級轉鬆兩條路，筆電與手機ODM拉貨保守（推論）。風險與未確認事項：TrendForce未提供各公司價格數字；第二季是否轉跌取決於消費性電子回補庫存力道；AI伺服器出貨預估已在12/23由TrendForce下修到28%至29%。",
+          "sources": [
+            {
+              "title": "TrendForce｜2027年第一季MLCC合約價分化",
+              "url": "https://www.trendforce.com/presscenter/news/20261230-13378.html"
+            },
+            {
+              "title": "TrendForce｜2027年AI伺服器出貨成長預估下修至28%至29%",
+              "url": "https://www.trendforce.com/presscenter/news/20261223-13370.html"
+            }
+          ],
+          "charts": []
+        }
+      ]
+    },
+    {
       "date": "2026-12-31",
       "session": "pre",
       "updated_at": "2026-12-31T13:49:54Z",
@@ -12173,6 +12562,10 @@
     "2026-12-30-adi-buys-eugene-hynix-fab-28m",
     "2026-12-30-us-refined-copper-232-tariff-15-30",
     "2026-12-31-oil-jump-nyt-iran-strikes-claims-188k",
-    "2026-12-31-samsung-skhynix-nand-upgrade-not-capacity-2027"
+    "2026-12-31-samsung-skhynix-nand-upgrade-not-capacity-2027",
+    "2026-12-31-trendforce-optical-shortage-inp-dsp-msap",
+    "2026-12-31-hankyung-nvda-semco-9tn-fcbga",
+    "2026-12-31-anthropic-security-shift-nyt-spacex-claude",
+    "2026-12-30-trendforce-mlcc-1q27-divergence"
   ]
 }
