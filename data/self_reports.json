@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01T14:06+08:00",
+  "updated_at": "2027-01-01T14:36+08:00",
   "monitor_start_date": "2026-09-26",
   "filter_version": "2026-12-21-v44-attention-reconciliation",
   "source_mode": "MOPS daily and rolling backscan + TWSE/TPEx announcement feeds + company rescue; attention disclosures only",
@@ -39,10 +39,38 @@
       }
     ],
     "attention_pending_count": 1,
-    "candidate_count": 621,
+    "candidate_count": 628,
     "parsed_count": 293,
-    "parse_failed_count": 272,
+    "parse_failed_count": 279,
     "parse_failed": [
+      {
+        "ticker": "3522",
+        "name": "御嵿",
+        "publish_date": "2026-12-31",
+        "publish_time": "21:17:03",
+        "subject": "公告本公司115年11月自結合併財務報告之負債比率、 流動比率及速動比率。",
+        "source": "tpex_openapi",
+        "match_reason": "direct_self_report",
+        "source_error": "",
+        "eps_parse_status": "unrecognized_layout",
+        "eps_parse_reason": "eps_label_not_found",
+        "monthly_eps": null,
+        "quarter_eps": null
+      },
+      {
+        "ticker": "5321",
+        "name": "美而快",
+        "publish_date": "2026-12-31",
+        "publish_time": "17:58:25",
+        "subject": "公告本公司115年11月份自結合併財務報表之負債比率、 流動比率及速動比率",
+        "source": "tpex_openapi",
+        "match_reason": "direct_self_report",
+        "source_error": "",
+        "eps_parse_status": "unrecognized_layout",
+        "eps_parse_reason": "eps_label_not_found",
+        "monthly_eps": null,
+        "quarter_eps": null
+      },
       {
         "ticker": "8171",
         "name": "天宇",
@@ -52,6 +80,48 @@
         "source": "mops_ajax",
         "match_reason": "direct_self_report",
         "source_error": "https://mopsov.twse.com.tw:detail_validation_failed;https://mops.twse.com.tw:detail_validation_failed",
+        "eps_parse_status": "unrecognized_layout",
+        "eps_parse_reason": "eps_label_not_found",
+        "monthly_eps": null,
+        "quarter_eps": null
+      },
+      {
+        "ticker": "6264",
+        "name": "富裔",
+        "publish_date": "2026-12-31",
+        "publish_time": "17:12:21",
+        "subject": "公告本公司115年11月自結合併財務報告之負債比率 、流動比率及速動比率",
+        "source": "tpex_openapi",
+        "match_reason": "direct_self_report",
+        "source_error": "",
+        "eps_parse_status": "unrecognized_layout",
+        "eps_parse_reason": "eps_label_not_found",
+        "monthly_eps": null,
+        "quarter_eps": null
+      },
+      {
+        "ticker": "3521",
+        "name": "台鋼建設",
+        "publish_date": "2026-12-31",
+        "publish_time": "15:36:30",
+        "subject": "公告本公司115年11月份自結合併財務報表 之流動比率、速動比率及負債比率",
+        "source": "tpex_openapi",
+        "match_reason": "direct_self_report",
+        "source_error": "",
+        "eps_parse_status": "unrecognized_layout",
+        "eps_parse_reason": "eps_label_not_found",
+        "monthly_eps": null,
+        "quarter_eps": null
+      },
+      {
+        "ticker": "3710",
+        "name": "連展投控",
+        "publish_date": "2026-12-31",
+        "publish_time": "15:21:16",
+        "subject": "公告115年11月份自結合併財務報告之 負債比率、流動比率及速動比率",
+        "source": "tpex_openapi",
+        "match_reason": "direct_self_report",
+        "source_error": "",
         "eps_parse_status": "unrecognized_layout",
         "eps_parse_reason": "eps_label_not_found",
         "monthly_eps": null,
@@ -80,6 +150,34 @@
         "source": "mops_ajax",
         "match_reason": "direct_self_report",
         "source_error": "https://mopsov.twse.com.tw:ConnectTimeout;https://mops.twse.com.tw:detail_validation_failed",
+        "eps_parse_status": "unrecognized_layout",
+        "eps_parse_reason": "eps_label_not_found",
+        "monthly_eps": null,
+        "quarter_eps": null
+      },
+      {
+        "ticker": "8472",
+        "name": "納維康",
+        "publish_date": "2026-12-31",
+        "publish_time": "14:36:13",
+        "subject": "公告115年11月自結合併財務報告負債比率.流動比率.速動比率",
+        "source": "tpex_openapi",
+        "match_reason": "direct_self_report",
+        "source_error": "",
+        "eps_parse_status": "unrecognized_layout",
+        "eps_parse_reason": "eps_label_not_found",
+        "monthly_eps": null,
+        "quarter_eps": null
+      },
+      {
+        "ticker": "3064",
+        "name": "泰偉",
+        "publish_date": "2026-12-31",
+        "publish_time": "14:02:27",
+        "subject": "公告本公司115年11月份自結合併財務報表之流動比率、速動 比率及負債比率",
+        "source": "tpex_openapi",
+        "match_reason": "direct_self_report",
+        "source_error": "",
         "eps_parse_status": "unrecognized_layout",
         "eps_parse_reason": "eps_label_not_found",
         "monthly_eps": null,
@@ -3856,7 +3954,7 @@
   "source_status": {
     "mops": {
       "ok": true,
-      "rows": 13,
+      "rows": 19,
       "self_reports": 2,
       "debug": [
         {
@@ -3866,9 +3964,20 @@
           "payload": 1,
           "keyword": "",
           "ticker": "",
-          "rows": 11,
-          "dated_rows": 10,
+          "rows": 12,
+          "dated_rows": 11,
           "hits": 0
+        },
+        {
+          "mode": "daily_broad",
+          "date": "2026-10-19",
+          "base": "https://mopsov.twse.com.tw",
+          "payload": 1,
+          "keyword": "",
+          "ticker": "",
+          "rows": 144,
+          "dated_rows": 143,
+          "hits": 11
         },
         {
           "mode": "daily_broad",
@@ -3880,17 +3989,6 @@
           "rows": 299,
           "dated_rows": 295,
           "hits": 7
-        },
-        {
-          "mode": "daily_broad",
-          "date": "2026-11-18",
-          "base": "https://mopsov.twse.com.tw",
-          "payload": 1,
-          "keyword": "",
-          "ticker": "",
-          "rows": 195,
-          "dated_rows": 191,
-          "hits": 4
         },
         {
           "mode": "daily_broad",
@@ -3927,14 +4025,14 @@
         },
         {
           "mode": "daily_broad",
-          "date": "2026-09-28",
+          "date": "2026-09-29",
           "base": "https://mopsov.twse.com.tw",
           "payload": 1,
           "keyword": "",
           "ticker": "",
-          "rows": 22,
-          "dated_rows": 21,
-          "hits": 0
+          "rows": 204,
+          "dated_rows": 200,
+          "hits": 14
         },
         {
           "mode": "backscan",
@@ -3943,20 +4041,20 @@
             "2026-12-31",
             "2026-12-30",
             "2026-12-29",
-            "2026-09-28",
-            "2026-12-23",
-            "2026-11-18"
-          ],
-          "next_date": "2026-09-29",
-          "retry_dates": [
+            "2026-09-29",
             "2026-10-19",
-            "2026-12-23",
-            "2026-11-18"
+            "2026-12-23"
+          ],
+          "next_date": "2026-09-30",
+          "retry_dates": [
+            "2026-11-18",
+            "2026-10-19",
+            "2026-12-23"
           ],
           "unverified_dates": [],
           "incomplete_details": [
             "8932|2026-12-23|15:25:37",
-            "7610|2026-11-18|16:08:55"
+            "7610|2026-10-19|16:26:58"
           ],
           "scan_budget_exhausted": false,
           "detail_budget_exhausted": false
@@ -3972,10 +4070,10 @@
       "error": ""
     },
     "tpex": {
-      "ok": false,
-      "rows": 0,
-      "self_reports": 0,
-      "error": "RuntimeError(\"GET failed: https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap04_O: HTTPSConnectionPool(host='www.tpex.org.tw', port=443): Read timed out. (read timeout=12)\")"
+      "ok": true,
+      "rows": 75,
+      "self_reports": 10,
+      "error": ""
     }
   },
   "items": [
@@ -4015,7 +4113,7 @@
       "publish_time": "15:00:54",
       "subject": "6470 宇智 115/12/31 15:00:54 本公司有價證券近期多次達公布注意交易資訊標準，故公告 相關訊息，以利投資人區別暸解。",
       "detail": "公開資訊觀測站 本資料由 (上櫃公司) 6470 宇智 公司提供 序號 1 發言日期 115/12/31 發言時間 15:00:54 發言人 江鴻翔 發言人職稱 總經理 發言人電話 03-5797969 主旨 本公司有價證券近期多次達公布注意交易資訊標準，故公告 相關訊息，以利投資人區別暸解。 符合條款 第 53 款 事實發生日 115/12/31 說明 1.事實發生日:115/12/31 2.發生緣由:依財團法人中華民國證券櫃檯買賣中心通知辦理。 3.公司每股面額(元):10元 4.財務業務資訊（倘公司股票每股面額非10元，每股盈餘、每股淨值 及每股股利等，與其他每股面額10元之公司可能無法直接比較，建議 投資人參考公開資訊觀測站公佈之財務比率分析資料，包含股價淨值比 、股東權益報酬率、股利殖利率及本益比等，以保障自身權益）: (1)單月 最近一月單月 去年同月 與去年同期增減% 期間 (115/11) (114/11) --------------------- ----------------- ------------ ---------------- 營業收入（百萬元） 272.03 140.13 94.13% 稅前淨利（百萬元） 42.29 43.36 (2.47%) 歸屬母公司業主淨利（百萬元） 37.40 34.81 7.44% 每股盈餘（元） 0.99 0.92 7.61% (2)單季 最近一季單季 去年同期 與去年同期增減% 期間 (115第3季) (114第3季) ------------------------- ---------------- ------------- ----------------- 營業收入（百萬元） 419.71 495.32 (15.26%) 稅前淨利（百萬元） 17.79 83.80 (78.77%) 歸屬母公司業主淨利（百萬元） 31.56 80.77 (60.92%) 每股盈餘（元） 0.84 2.14 (60.75%) (3)最近四季累計 期間 (114年第4季至115年第3季) ------------------------- --------------------------------------- 營業收入（百萬元） 1,360.13 稅前淨利（百萬元） 120.94 歸屬母公司業主淨利（百萬元） 131.83 每股盈餘（元） 3.50 5.有無「財團法人中華民國證券櫃檯買賣中心對有價證券上櫃公司 重大訊息之查證暨公開處理程序 」第4條所列重大訊息之情事（如 「有」，請說明）:無 6.有無「財團法人中華民國證券櫃檯買賣中心對有價證券上櫃公司 重大訊息之查證暨公開處理程序」第11條所列重大訊息說明記者會 之情事:無 7.其他應敘明事項: (1)115年11月及去年同期比較數之財務資料係本公司採IFRS會計準則編製之合併數 ，未經會計師查核(閱)，僅供投資人參考。 (2)最近一季115年第3季係指單季數字，非為最近財務報告中之累計數字，且係本 公司採IFRS下編製之合併數，業經會計師查核(閱)，僅供投資人參考。 (3)最近四季累計係本公司114年第4季至115年第3季採IFRS編製之合併數，業經會 計師查核(閱)，僅供投資人參考。 以上資料均由各公司依發言當時所屬市場別之規定申報後，由本系統對外公佈，資料如有虛偽不實，均由該公司負責.",
-      "market": "",
+      "market": "tpex",
       "source": "mops_ajax",
       "source_url": "https://mopsov.twse.com.tw/mops/web/ajax_t05sr01_1?firstin=true&TYPEK=otc&step=1&COMPANY_ID=6470&SPOKE_DATE=20261231&SPOKE_TIME=150054&SEQ_NO=1&skey=6470202612311",
       "source_error": "",
