@@ -36583,7 +36583,7 @@ function createStatelessMcpHandler(factory, options = {}) {
 }
 __name(createStatelessMcpHandler, "createStatelessMcpHandler");
 import {searchOriginals as searchPrivateOriginals,fillPage as fillSearchPage} from "./search-index.mjs";
-var VERSION = "market-research-reader-v5.2-indexed";
+var VERSION = "market-research-reader-v5.3-indexed";
 var STATIC_FILES = /* @__PURE__ */ new Set(["master.json", "heatmap.json", "stock_detail.json", "stock_trend.json", "market_latest.json", "market_monitor.json", "institutional.json", "holders.json", "quarterly_earnings.json", "quarterly_earnings_history.json", "quarterly_opm.json", "self_reports.json", "monthly_revenue.json", "reports.json", "business_reports.json", "business_report_text/index.json", "business_report_text/sheet-index.json", "research_meta.json", "research_manifest.json", "research_ai_render.json", "etf-flow-v2/manifest.json", "etf-flow-v2/market-prices.json", "ai_portfolio.json"]);
 var n = /* @__PURE__ */ __name((v) => typeof v === "number" && Number.isFinite(v) ? v : null, "n");
 var norm = /* @__PURE__ */ __name((v) => String(v ?? "").normalize("NFKC").toLowerCase().replace(/\s+/g, " ").trim(), "norm");
@@ -36928,6 +36928,64 @@ ${v}`).join("\n\n") : parts[section];
     return this.result({ datasets: counts }, ["read_at\u662F\u672C\u6B21\u8B80\u53D6\u6642\u9593\uFF0C\u4E0D\u662F\u8CC7\u6599\u7684\u767C\u5E03\u65E5\uFF1B\u4EE5sources\u5167updated_at\u53CAas_of\u5224\u65B7\u6642\u6548\u3002"]);
   }
 };
+// Internal-only execution for validated read tools. The public MCP handler
+// checks the token, membership and schema first. No tokens or member data
+// are forwarded. This class never stores results or writes to DO storage.
+const readOperations = new Map([
+  ["search","search"], ["fetch","document"], ["get_company","company"],
+  ["get_market","market"], ["get_flows","flows"], ["get_financials","financials"],
+  ["get_etf","etf"], ["get_data_status","status"]
+]);
+class ResearchReader {
+  constructor(ctx, env) {
+    this.env = env;
+    this.idle = Promise.resolve();
+  }
+  async fetch(request) {
+    if (request.method !== "POST" || new URL(request.url).pathname !== "/read")
+      return new Response(null,{status:404});
+    const {name,args}=await request.json();
+    const operation=readOperations.get(name);
+    if (!operation) return new Response(null,{status:400});
+    // Bound per-instance working memory; a second query waits for the first
+    // but does not share its Reader, source snapshot or response.
+    const previous=this.idle;
+    let release;
+    this.idle=new Promise(resolve=>{release=resolve;});
+    try {
+      await previous;
+      const reader=new Reader(this.env);
+      const data=await reader[operation](args);
+      return Response.json(data);
+    } catch (e) {
+      return Response.json({name:e.name,message:e.message},{status:422});
+    } finally {
+      release();
+    }
+  }
+}
+async function runRead(binding, name, args) {
+  const lane=name==="search" && args.full_text!==false ? "originals-v1" : "snapshots-v1";
+  const id=binding.idFromName(lane);
+  const body=JSON.stringify({name,args});
+  for(let attempt=0;attempt<2;attempt++) {
+    let response;
+    try {
+      response=await binding.get(id).fetch("https://reader.internal/read",{
+        method:"POST",headers:{"Content-Type":"application/json"},body
+      });
+    } catch (e) {
+      if (!attempt && e.retryable && !e.overloaded) continue;
+      throw new Error("研究資料服務暫時無法讀取，請稍後重試。");
+    }
+    if (response.ok) return response.json();
+    if (response.status===422) {
+      const error=await response.json();
+      throw Object.assign(new Error(error.message),{name:error.name});
+    }
+    throw new Error("研究資料查詢未完成，請稍後重試。");
+  }
+}
 var INSTRUCTIONS = `完整Google Sheet來源包含所有B欄類型，sheet:文件保留每欄原值。小作文標示unverified，不可視為公司正式公告。不同管道可能是相同文件，不能重複計票。\n報價以stock.quote內price_kind與日期判讀：order_book_reference是委買賣盤參考價，不能稱為最新成交價；official_close_quote是有日期的官方收盤價。盤中快照與區間報酬使用不同截止時間，period_as_of只能用於區間報酬。\n業務報告即使analysis_pending=true，若has_original_text=true仍可用fetch(section=original)讀取PDF原文分析，不需等待AI解析。原文帶頁碼；original_text_partial=true時必須說明文字不完整，圖表與掃描頁未經OCR不得臆測。\n\u4F60\u662F\u4F7F\u7528\u8005\u7684\u53F0\u80A1\u7814\u7A76\u52A9\u7406\u3002\u5148\u8B80\u7DB2\u7AD9\u5DF2\u4FDD\u5B58\u8CC7\u6599\u518D\u5206\u6790\uFF1B\u6BCF\u6B21\u65B0\u554F\u984C\u91CD\u65B0\u67E5\u8A62\uFF0C\u4E0D\u80FD\u628A\u4E0A\u6B21\u8B80\u53D6\u7576\u6700\u65B0\u3002
 \u512A\u5148search\u641C\u5C0B\u5238\u5546\uFF0F\u7522\u696D\u5831\u544A\u3001\u6CD5\u8AAA\uFF0F\u8A2A\u8AC7\uFF0C\u518Dfetch\u8B80\u5DF2\u4FDD\u5B58\u539F\u6587\u3001\u8A73\u7D30AI\u89E3\u6790\u53CA\u8868\u683C\uFF0C\u4E0D\u53EA\u6191\u6A19\u984C\u3001\u8A55\u7B49\u6216\u76EE\u6A19\u50F9\u4E0B\u7D50\u8AD6\u3002\u6BD4\u8F03\u5404\u5238\u5546\u6700\u65B0\u89C0\u9EDE\u8207\u65E5\u671F\uFF1B\u8F49\u8F09\u4E0D\u91CD\u8907\u8A08\u7968\u3002
 \u7D50\u5408get_market\u3001get_flows\u3001get_etf\u3001get_financials\u6838\u5C0D\u50F9\u91CF\u3001\u76F8\u5C0D\u5927\u76E4\uFF0F\u65CF\u7FA4\u3001\u6CD5\u4EBA\u3001ETF\u3001\u5927\u6236\u53CA\u8CA1\u5831\uFF0F\u81EA\u7D50\u3002\u55AE\u5B63\u8207\u7D2F\u8A08\u4E0D\u53EF\u6DF7\u7528\uFF0CEPS\u642D\u914DGM\u3001OPM\u53CA\u696D\u5916\u4EA4\u53C9\u5224\u65B7\uFF0C\u6CE8\u610F\u8667\u8F49\u76C8\uFF0F\u76C8\u8F49\u8667\u3002
@@ -36940,7 +36998,7 @@ function createServer(env = {}, options = {}) {
   const page2 = { limit: external_exports.number().int().min(1).max(40).default(15), offset: external_exports.number().int().min(0).max(1e5).default(0) };
   const register2 = /* @__PURE__ */ __name((name, title, description, schema, fn) => server.registerTool(name, { title, description, inputSchema: external_exports.object(schema), annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }, _meta: { securitySchemes: [{ type: "oauth2", scopes: ["market:read"] }] } }, async (args) => {
     try {
-      const data = await fn(args);
+      const data = env.RESEARCH_READER ? await runRead(env.RESEARCH_READER,name,args) : await fn(args);
       return { content: [{ type: "text", text: JSON.stringify(data) }], structuredContent: data };
     } catch (e) {
       return { isError: true, content: [{ type: "text", text: JSON.stringify({ error: e.name, message: e.message, reader_version: VERSION, note: "\u67E5\u8A62\u5931\u6557\u4E0D\u4EE3\u8868\u6C92\u6709\u8CC7\u6599\uFF0C\u4E0D\u53EF\u634F\u9020\u6578\u5B57\u3002" }) }] };
@@ -37264,6 +37322,7 @@ var index_default = {
   }
 };
 export {
+  ResearchReader,
   MemberRegistry,
   index_default as default
 };

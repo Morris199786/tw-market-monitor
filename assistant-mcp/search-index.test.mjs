@@ -10,8 +10,8 @@ const source = await readFile(new URL("./market_reader_worker.js",import.meta.ur
 const start=source.indexOf('var VERSION = "market-research-reader-');
 const end=source.indexOf("var INSTRUCTIONS =",start);
 assert.ok(start>0 && end>start);
-const Reader=new Function("__name","searchPrivateOriginals","fillSearchPage",
-  source.slice(start,end)+"\nreturn Reader;")(v=>v,engine.searchOriginals,engine.fillPage);
+const {Reader,ResearchReader,runRead}=new Function("__name","searchPrivateOriginals","fillSearchPage",
+  source.slice(start,end)+"\nreturn {Reader,ResearchReader,runRead};")(v=>v,engine.searchOriginals,engine.fillPage);
 const sha="a".repeat(64), pdf="shards/"+sha+".json", sheet="sheet-shards/"+sha+".json";
 const file="2026-12-000-v1.json", raw="research_shards/"+file;
 const date="2026-12-21";
@@ -131,4 +131,37 @@ test("verified hits reuse their originals and release bulk data", async()=>{
   assert.equal(reads.filter(s=>s==="pdf-text:"+pdf).length,1);
   assert.equal(res.data.results[0].has_saved_ai_analysis,true);
   assert.equal((await session.document({id:res.data.results[0].id})).data.has_original_text,true);
+});
+
+test("internal query worker separates lanes, keeps per-request state and denies non-read methods",async()=>{
+  const {kv,files}=await fixture();
+  const originalFetch=globalThis.fetch;
+  const lanes=new Map();
+  let active=0,maxActive=0;
+  globalThis.fetch=async url=>{
+    active++; maxActive=Math.max(maxActive,active);
+    const file=new URL(url).pathname.split("/data/")[1];
+    await new Promise(resolve=>setTimeout(resolve,3));
+    active--;
+    return Response.json(files[file]||null,{status:files[file]?200:404});
+  };
+  const env={OAUTH_KV:{get:async(k,t)=>{
+    const v=kv.get(k);
+    return !v ? null : t==="json"?v:t==="arrayBuffer"?new Uint8Array(v).buffer:JSON.stringify(v);
+  }}};
+  const binding={idFromName:x=>x,get:id=>{
+    if(!lanes.has(id))lanes.set(id,new ResearchReader({},env));
+    return {fetch:(url,opts)=>lanes.get(id).fetch(new Request(url,opts))};
+  }};
+  try {
+    const requests=await Promise.all(["金益鼎","台積電","無此報告"].map(query=>runRead(binding,"search",{query})));
+    assert.deepEqual(requests.map(v=>v.data.total),[2,EXPAND+3,0]);
+    assert.ok(maxActive<=5);
+    const doc=await runRead(binding,"fetch",{id:requests[0].data.results[0].id,section:"original"});
+    assert.ok(doc.data.text.includes("金益鼎"));
+    assert.equal(lanes.size,2);
+    await assert.rejects(runRead(binding,"delete",{}));
+    await assert.rejects(runRead(binding,"fetch",{id:"invalid"}),/Unknown document/);
+    assert.equal((await runRead(binding,"search",{query:"金益鼎",full_text:false})).data.total,0);
+  } finally {globalThis.fetch=originalFetch;}
 });
