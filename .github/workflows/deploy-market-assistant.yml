@@ -2,6 +2,9 @@ name: Deploy market research connection
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/deploy-market-assistant.yml']
 
 permissions:
   contents: read
@@ -11,7 +14,28 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  check:
+    if: github.event_name == 'push' && github.event.head_commit.message == 'Check aggregate MCP Worker outcomes once without deploying'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Identify worker error categories without request data
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          node --input-type=module <<'NODE'
+          const now=Date.now();
+          const variables={id:process.env.CLOUDFLARE_ACCOUNT_ID.trim(),start:new Date(now-17*60000).toISOString(),end:new Date(now-30000).toISOString()};
+          const query='query WorkerCheck($id: string!, $start: Time!, $end: Time!) { viewer { accounts(filter:{accountTag:$id}) { workersInvocationsAdaptive(limit:30,filter:{scriptName:"tw-market-research",datetime_geq:$start,datetime_leq:$end}) { dimensions { status } sum { requests errors } } } } }';
+          const res=await fetch("https://api.cloudflare.com/client/v4/graphql",{method:"POST",redirect:"error",headers:{Authorization:"Bearer "+process.env.CLOUDFLARE_API_TOKEN.trim(),"Content-Type":"application/json"},body:JSON.stringify({query,variables})});
+          const payload=await res.json();
+          const rows=payload.data?.viewer?.accounts?.[0]?.workersInvocationsAdaptive;
+          if (!rows) console.log("Worker check unavailable",res.status,payload.errors?.some(e=>/not auth|permission|forbidden|access/i.test(e.message))?"no analytics access":"no metrics");
+          else console.log("Worker check outcomes",rows.filter(x=>x.sum.requests>0).map(x=>String(x.dimensions.status).replace(/[^a-zA-Z_]/g,"")).join(",")||"no data");
+          NODE
   deploy:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
