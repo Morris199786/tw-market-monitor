@@ -119,3 +119,16 @@ test("mixed date separators, long snippets, multi-chunk decoding", async()=>{
   const page=await query({query:"金益鼎"});
   assert.equal(page.total,2); assert.equal(page.full_text_index.mode,"indexed");
 });
+
+test("verified hits reuse their originals and release bulk data", async()=>{
+  const {reader,reads}=await fixture();
+  const session=reader();
+  const res=await session.search({query:"金益鼎"});
+  assert.equal(res.data.total,2);
+  assert.ok(!session.cache.has("reports.json"));
+  assert.ok(!session.cache.has("research_ai_render.json"));
+  assert.equal(reads.filter(s=>s==="pdf-text:"+sheet).length,1);
+  assert.equal(reads.filter(s=>s==="pdf-text:"+pdf).length,1);
+  assert.equal(res.data.results[0].has_saved_ai_analysis,true);
+  assert.equal((await session.document({id:res.data.results[0].id})).data.has_original_text,true);
+});

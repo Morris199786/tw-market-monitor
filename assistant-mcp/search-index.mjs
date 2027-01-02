@@ -123,32 +123,71 @@ async function visit(reader, tasks, visitRow) {
     if (entry[0].startsWith("business_report_text/")) privateFiles.push(entry);
     else await group(entry);
   }
-  for(let i=0;i<privateFiles.length;i+=3) await Promise.all(privateFiles.slice(i,i+3).map(group));
+  for(let i=0;i<privateFiles.length;i+=2) await Promise.all(privateFiles.slice(i,i+2).map(group));
+}
+
+// Retain only match flags and a small snippet before loading the next
+// large source. Do not keep broker reports, rendered AI and originals
+// in memory together.
+function consider(row,text,priority,terms,hay) {
+  if (!text || row.score<=priority) return;
+  let at = terms.length ? text.indexOf(terms[0]) : 0;
+  if (at<0 && (hay===undefined || hay.includes(terms[0]))) {
+    const compact = text.normalize("NFKC").replace(/\s+/g," ").trim();
+    const folded = compact.toLowerCase();
+    at = folded.indexOf(terms[0]);
+    if(at>=0) text = compact.length===folded.length ? compact : folded;
+  }
+  const score = priority + (at < 0 ? 10 : 0);
+  if (row.score<=score) return;
+  row.score=score;
+  const snippet=text.slice(Math.max(0,at-100),Math.max(0,at-100)+650);
+  row.excerpt=new TextDecoder().decode(new TextEncoder().encode(snippet));
+}
+function scan(s,text,priority,ctx) {
+  if(!text) return;
+  const hay=canonical(text);
+  for (const q of s.need) if(hay.includes(q)) s.need.delete(q);
+  if(!s.ticker && ((ctx.company && hay.includes(ctx.company)) || ctx.codePattern.test(text))) s.ticker=true;
+  consider(s.d,text,priority,ctx.snippet,hay);
+}
+
+async function liveFields(reader,states,ctx) {
+  for (const s of states) {
+    const d=s.d;
+    if (!d.sheet_file && !d.source_path.startsWith("research_shards/")) scan(s,flatten(d.parsed),0,ctx);
+    d.hasParsedAnalysis=!!(d.parsed?.detail || d.parsed?.research_sections);
+    d.parsed=null;
+  }
+  const rendered=await reader.optional("research_ai_render.json");
+  reader.cache.delete("research_ai_render.json");
+  for (const s of states) {
+    const content=rendered?.items?.[s.d.source_id]?.content;
+    s.d.analysis=!!content;
+    if(content) scan(s,flatten(content),1,ctx);
+  }
 }
 
 export async function searchOriginals(reader, docs, terms, ticker, company, codePattern) {
   if (!docs.length || (!terms.length && !ticker)) return {docs};
+  const ctx={company,codePattern,snippet:terms.length?terms:[company||ticker]};
+  const states=docs.map(d=>{
+    const subject=canonical([d.title,d.company,d.ticker,d.broker].join(" "));
+    return {d,need:new Set(terms.filter(q=>!subject.includes(q))),ticker:!ticker || ticker===d.ticker};
+  });
+  await liveFields(reader,states,ctx);
   const probes = [...new Set([...terms,company,canonical(ticker)].filter(Boolean))];
-  // A suffix check cuts down false candidates on long or rare phrases.
   const suffix = q=>q.length>2 ? q.slice(-2) : q;
   let index;
   for(let attempt=0;attempt<2;attempt++) {
     try { index = await lookup(reader.textStore, probes.concat(probes.map(suffix))); break; }
     catch { /* Retry a transient KV read before scanning the originals. */ }
   }
-  const rendered = await reader.optional("research_ai_render.json");
-  const tasks = [], states = [];
-  let dirty = 0;
-  for (const d of docs) {
-    d.analysis = rendered?.items?.[d.source_id]?.content || null;
-    const refs = originals(d);
-    const subject = canonical([d.title,d.company,d.ticker,d.broker].join(" "));
-    const live = flatten([refs.some(x=>!x.pdf) ? "" : d.parsed, d.analysis || ""]);
-    const hay = canonical(live);
-    const state = {d, need:new Set(terms.filter(q=>!subject.includes(q)&&!hay.includes(q))),
-      ticker: !ticker || ticker===d.ticker || (company && hay.includes(company)) || codePattern.test(live)};
-    states.push(state);
-    for (const ref of refs) {
+  const tasks=[];
+  let dirty=0;
+  for (const state of states) {
+    const d=state.d;
+    for (const ref of originals(d)) {
       if (!state.need.size && state.ticker) break;
       const entry = index?.head.docs[ref.key];
       if (!entry || entry[1] !== ref.rev) { dirty++; tasks.push({state,d,ref}); continue; }
@@ -175,50 +214,38 @@ export async function searchOriginals(reader, docs, terms, ticker, company, code
   const pending = tasks.filter(({state:s})=>s.need.size || !s.ticker);
   await visit(reader,pending,({state:s,ref},r)=>{
     const text = ref.pdf ? r.full_text || "" : flatten(r);
-    const hay = canonical(text);
-    for (const q of s.need) if (hay.includes(q)) s.need.delete(q);
-    if (!s.ticker && ((company && hay.includes(company)) || codePattern.test(text))) s.ticker=true;
+    scan(s,text,ref.pdf?2:0,ctx);
+    record(s.d,ref,r);
   });
   return {docs:states.filter(s=>!s.need.size && s.ticker).map(s=>s.d),
     stats:{mode:index?"indexed":"stream",generation:index?.head.built_at || null,
       checked_originals:pending.length,unindexed_originals:dirty}};
 }
+function record(d,ref,r) {
+  if (ref.pdf) d.verifiedPDF=true;
+  else d.raw={full_text:!!(r.full_text || r.full_text_2 || r.full_text_3),ai_research:!!r.ai_research};
+}
 
-// Build excerpts after sorting and pagination. Never retain raw documents for
-// the whole result set. Excerpt priority matches the original field ordering.
-export async function fillPage(reader, rows, terms) {
-  if(!rows.length) return;
-  const rendered = rows.some(x=>x.d.analysis===undefined) ? await reader.optional("research_ai_render.json") : null;
-  const tasks = [];
-  function consider(row,text,priority) {
-    // Locate the match and take the snippet from the same representation.
-    // NFKC and whitespace folding can shift offsets by thousands of characters.
-    let at = terms.length ? text.indexOf(terms[0]) : 0;
-    if (at<0) {
-      const compact = text.normalize("NFKC").replace(/\s+/g," ").trim();
-      const folded = compact.toLowerCase();
-      at = folded.indexOf(terms[0]);
-      if(at>=0) text = compact.length===folded.length ? compact : folded;
-    }
-    const score = priority + (at < 0 ? 10 : 0);
-    if (!text || (row.score !== undefined && row.score <= score)) return;
-    row.score=score;
-    const snippet=text.slice(Math.max(0,at-100),Math.max(0,at-100)+650);
-    // Detach the small result from the original multi-page source string.
-    row.excerpt=new TextDecoder().decode(new TextEncoder().encode(snippet));
-  }
-  for (const row of rows) {
-    const d=row.d;
-    if (d.analysis===undefined) d.analysis=rendered?.items?.[d.source_id]?.content || null;
+export async function fillPage(reader,rows,terms) {
+  if (!rows.length) return;
+  const unfiltered=rows.some(x=>x.d.analysis===undefined);
+  const rendered=unfiltered ? await reader.optional("research_ai_render.json") : null;
+  const tasks=[];
+  for(const {d} of rows) {
     const refs=originals(d);
-    if (!refs.some(x=>!x.pdf)) consider(row,flatten(d.parsed),0);
-    if (d.analysis) consider(row,flatten(d.analysis),1);
-    for (const ref of refs) tasks.push({d,ref,row});
+    if (unfiltered) {
+      d.analysis=rendered?.items?.[d.source_id]?.content || null;
+      if(!refs.some(x=>!x.pdf)) consider(d,flatten(d.parsed),0,terms);
+      if(d.analysis) consider(d,flatten(d.analysis),1,terms);
+    }
+    for (const ref of refs) {
+      if(ref.pdf ? (d.verifiedPDF || d.score<=1) : d.raw) continue;
+      tasks.push({d,ref});
+    }
   }
-  await visit(reader,tasks,({d,ref,row},r)=>{
-    if (!ref.pdf) {
-      d.raw={full_text:!!(r.full_text || r.full_text_2 || r.full_text_3), ai_research:!!r.ai_research};
-      consider(row,flatten(r),0);
-    } else consider(row,r.full_text || "",2);
+  await visit(reader,tasks,({d,ref},r)=>{
+    record(d,ref,r);
+    consider(d,ref.pdf?r.full_text:flatten(r),ref.pdf?2:0,terms);
   });
+  for(const row of rows) row.excerpt=row.d.excerpt;
 }

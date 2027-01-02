@@ -36583,7 +36583,7 @@ function createStatelessMcpHandler(factory, options = {}) {
 }
 __name(createStatelessMcpHandler, "createStatelessMcpHandler");
 import {searchOriginals as searchPrivateOriginals,fillPage as fillSearchPage} from "./search-index.mjs";
-var VERSION = "market-research-reader-v5.1-indexed";
+var VERSION = "market-research-reader-v5.2-indexed";
 var STATIC_FILES = /* @__PURE__ */ new Set(["master.json", "heatmap.json", "stock_detail.json", "stock_trend.json", "market_latest.json", "market_monitor.json", "institutional.json", "holders.json", "quarterly_earnings.json", "quarterly_earnings_history.json", "quarterly_opm.json", "self_reports.json", "monthly_revenue.json", "reports.json", "business_reports.json", "business_report_text/index.json", "business_report_text/sheet-index.json", "research_meta.json", "research_manifest.json", "research_ai_render.json", "etf-flow-v2/manifest.json", "etf-flow-v2/market-prices.json", "ai_portfolio.json"]);
 var n = /* @__PURE__ */ __name((v) => typeof v === "number" && Number.isFinite(v) ? v : null, "n");
 var norm = /* @__PURE__ */ __name((v) => String(v ?? "").normalize("NFKC").toLowerCase().replace(/\s+/g, " ").trim(), "norm");
@@ -36626,7 +36626,7 @@ var Reader = class {
   async json(path) {
     if (!allowedPath(path)) throw new SourceError(path, "path not allowed");
     if (!this.cache.has(path)) this.cache.set(path, (async () => {
-      let text, sourceURL;
+      let text, sourceURL, bytes;
       if (path.startsWith("business_report_text/")) {
         if (!this.textStore) throw new SourceError(path, "private text store not configured");
         text = await this.textStore.get("pdf-text:" + path.slice("business_report_text/".length));
@@ -36640,9 +36640,15 @@ var Reader = class {
         const r = await this.fetcher(url2.toString(), { headers, cache: "no-store", redirect: "manual", signal: AbortSignal.timeout(15e3) });
         if (!r.ok) throw new SourceError(path, `HTTP ${r.status}`);
         if (Number(r.headers.get("content-length")) > 1e7) throw new SourceError(path, "file exceeds 10 MB limit");
-        text = await r.text();
+        if (this.fullSearch) bytes = await r.arrayBuffer();
+        else text = await r.text();
         sourceURL = new URL("data/" + path, this.base).toString();
       }
+      if (bytes && bytes.byteLength > 1e7) throw new SourceError(path, "file exceeds 10 MB limit");
+      // Hash response bytes before parsing. Avoid holding a second UTF-8
+      // encoding of every large JSON response alongside its parsed graph.
+      const digest2 = [...new Uint8Array(await crypto.subtle.digest("SHA-256", bytes || new TextEncoder().encode(text)))].map((x) => x.toString(16).padStart(2, "0")).join("");
+      if (bytes) { text=new TextDecoder().decode(bytes); bytes=null; }
       if (text.length > 1e7) throw new SourceError(path, "file exceeds 10 MB limit");
       let d;
       try {
@@ -36650,7 +36656,7 @@ var Reader = class {
       } catch {
         throw new SourceError(path, "source did not return JSON");
       }
-      const digest2 = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)))].map((x) => x.toString(16).padStart(2, "0")).join("");
+      text=null;
       this.sources.set(path, { path, url: sourceURL, read_at: this.now.toISOString(), updated_at: d.updated_at ?? d.sourceUpdated ?? d.meta?.generatedAt ?? d.generated ?? null, as_of: dateOnly(d.as_of_date ?? d.date ?? d.meta?.latestDate ?? d.month ?? "") || null, latest_record_date: newest(arr(Array.isArray(d) ? d : d.items || d.reports))[0]?.date || newest(arr(d.items || d.reports))[0]?.publish_date || null, sha256: digest2 });
       return d;
     })());
@@ -36717,6 +36723,7 @@ var Reader = class {
     return flattenText([d.raw || d.parsed, d.analysis || "", d.pdf_original?.full_text || ""]);
   }
   async search({ query = "", ticker = "", category = "all", broker = "", date_from = "", date_to = "", latest_per_broker = false, limit = 15, offset = 0, full_text = true } = {}) {
+    this.fullSearch = full_text;
     const docs = await this.catalog();
     const terms = norm(query).split(" ").filter(Boolean);
     const t = codeOf(ticker);
@@ -36727,6 +36734,11 @@ var Reader = class {
     const codePattern = new RegExp(String.raw`(?:[（(]${t}[)）]|${t}\.(?:TW|TWO)|(?:ticker|code|股票代號|代號):?\s*${t}(?![0-9]))`, "i");
     let searchStats;
     if (full_text) {
+      this.cache.clear();
+      if (terms.length || t) {
+        const eligible = new Set(rows);
+        for (const d of docs) if (!eligible.has(d)) d.parsed = null;
+      }
       const matches = await searchPrivateOriginals(this,rows,terms,t,companyName,codePattern);
       rows = matches.docs;
       searchStats = matches.stats;
@@ -36751,7 +36763,7 @@ var Reader = class {
     if (full_text) await fillSearchPage(this,currentPage,terms.length || !t ? terms : [companyName || t]);
     const result = currentPage.map(({ d, text, hay, excerpt }) => {
       const pos = !full_text && terms.length ? Math.max(0, hay.indexOf(terms[0]) - 100) : 0;
-      return { id: d.id, title: d.title, url: this.docURL(d), date: d.date, meeting_date: d.meeting_date, category: d.category, company: d.company, ticker: d.ticker, broker: d.broker, match_scope: t && d.ticker !== t ? "mentioned_in_content" : "primary_subject_or_keyword", original_url: d.source_url || null, text_status: d.text_info?.status || null, original_page_count: d.text_info?.page_count || null, original_text_partial: d.text_info?.status === "partial", has_original_text: d.text_info?.characters > 0 || (d.raw ? !!(d.raw.full_text || d.raw.full_text_2 || d.raw.full_text_3) : d.source_path.startsWith("research_shards/") ? null : false), has_saved_ai_analysis: !!(d.analysis || d.raw?.ai_research || d.parsed?.detail || d.parsed?.research_sections), analysis_pending: !!d.analysis_pending, excerpt: full_text ? excerpt || "" : text.slice(pos, pos + 650) };
+      return { id: d.id, title: d.title, url: this.docURL(d), date: d.date, meeting_date: d.meeting_date, category: d.category, company: d.company, ticker: d.ticker, broker: d.broker, match_scope: t && d.ticker !== t ? "mentioned_in_content" : "primary_subject_or_keyword", original_url: d.source_url || null, text_status: d.text_info?.status || null, original_page_count: d.text_info?.page_count || null, original_text_partial: d.text_info?.status === "partial", has_original_text: d.text_info?.characters > 0 || (d.raw ? !!(d.raw.full_text || d.raw.full_text_2 || d.raw.full_text_3) : d.source_path.startsWith("research_shards/") ? null : false), has_saved_ai_analysis: !!(d.hasParsedAnalysis || d.analysis || d.raw?.ai_research || d.parsed?.detail || d.parsed?.research_sections), analysis_pending: !!d.analysis_pending, excerpt: full_text ? excerpt || "" : text.slice(pos, pos + 650) };
     });
     return this.result({ results: result, total: rows.length, offset, next_offset: offset + limit < rows.length ? offset + limit : null, search_scope: full_text ? "\u5DF2\u4FDD\u5B58\u5831\u544A\u8207\u539F\u6587\u5168\u6587\u95DC\u9375\u5B57" : "\u5831\u544A\u7D22\u5F15\u53CA\u5DF2\u4FDD\u5B58\u5238\u5546\u89E3\u6790", catalog_documents: docs.length, ...(searchStats ? { full_text_index: searchStats } : {}) }, ["\u4E0D\u540C\u7BA1\u9053\u53EF\u80FD\u4FDD\u5B58\u540C\u4E00\u4EFD\u5831\u544A\uFF1B\u6BD4\u8F03\u5238\u5546\u5171\u8B58\u524D\u9700\u4F9D\u4F86\u6E90\u3001\u65E5\u671F\u53CA\u5167\u5BB9\u53BB\u91CD\u3002"]);
   }
