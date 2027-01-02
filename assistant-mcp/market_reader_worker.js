@@ -36583,7 +36583,7 @@ function createStatelessMcpHandler(factory, options = {}) {
 }
 __name(createStatelessMcpHandler, "createStatelessMcpHandler");
 import {searchOriginals as searchPrivateOriginals,fillPage as fillSearchPage} from "./search-index.mjs";
-var VERSION = "market-research-reader-v5-indexed";
+var VERSION = "market-research-reader-v5.1-indexed";
 var STATIC_FILES = /* @__PURE__ */ new Set(["master.json", "heatmap.json", "stock_detail.json", "stock_trend.json", "market_latest.json", "market_monitor.json", "institutional.json", "holders.json", "quarterly_earnings.json", "quarterly_earnings_history.json", "quarterly_opm.json", "self_reports.json", "monthly_revenue.json", "reports.json", "business_reports.json", "business_report_text/index.json", "business_report_text/sheet-index.json", "research_meta.json", "research_manifest.json", "research_ai_render.json", "etf-flow-v2/manifest.json", "etf-flow-v2/market-prices.json", "ai_portfolio.json"]);
 var n = /* @__PURE__ */ __name((v) => typeof v === "number" && Number.isFinite(v) ? v : null, "n");
 var norm = /* @__PURE__ */ __name((v) => String(v ?? "").normalize("NFKC").toLowerCase().replace(/\s+/g, " ").trim(), "norm");
@@ -36722,7 +36722,8 @@ var Reader = class {
     const t = codeOf(ticker);
     const master = t ? await this.optional("master.json") : null;
     const companyName = norm(master?.stocks?.[t]?.name).replace(/-ky|\*/g, "");
-    let rows = docs.filter((d) => category === "all" || d.category === category).filter((d) => !broker || norm(d.broker).includes(norm(broker))).filter((d) => !date_from || d.date >= date_from).filter((d) => !date_to || d.date <= date_to);
+    const searchDate = d => full_text ? dateOnly(d.date) : d.date;
+    let rows = docs.filter((d) => category === "all" || d.category === category).filter((d) => !broker || norm(d.broker).includes(norm(broker))).filter((d) => !date_from || searchDate(d) >= date_from).filter((d) => !date_to || searchDate(d) <= date_to);
     const codePattern = new RegExp(String.raw`(?:[（(]${t}[)）]|${t}\.(?:TW|TWO)|(?:ticker|code|股票代號|代號):?\s*${t}(?![0-9]))`, "i");
     let searchStats;
     if (full_text) {
@@ -36736,7 +36737,7 @@ var Reader = class {
       const text = this.docText(d), hay = norm(text);
       return (!t || d.ticker === t || companyName && hay.includes(companyName) || codePattern.test(text)) && terms.every(q=>hay.includes(q)||subject.includes(q)) ? [{ d, text, hay, subject }] : [];
     });
-    rows.sort((a, b) => String(b.d.date).localeCompare(String(a.d.date)) || terms.reduce((s, q) => s + (b.subject.includes(q) ? 1 : 0) - (a.subject.includes(q) ? 1 : 0), 0));
+    rows.sort((a, b) => String(searchDate(b.d)).localeCompare(String(searchDate(a.d))) || terms.reduce((s, q) => s + (b.subject.includes(q) ? 1 : 0) - (a.subject.includes(q) ? 1 : 0), 0));
     if (latest_per_broker) {
       const seen = /* @__PURE__ */ new Set();
       rows = rows.filter((x) => {
@@ -36747,7 +36748,7 @@ var Reader = class {
       });
     }
     const currentPage = rows.slice(offset,offset+limit);
-    if (full_text) await fillSearchPage(this,currentPage,terms);
+    if (full_text) await fillSearchPage(this,currentPage,terms.length || !t ? terms : [companyName || t]);
     const result = currentPage.map(({ d, text, hay, excerpt }) => {
       const pos = !full_text && terms.length ? Math.max(0, hay.indexOf(terms[0]) - 100) : 0;
       return { id: d.id, title: d.title, url: this.docURL(d), date: d.date, meeting_date: d.meeting_date, category: d.category, company: d.company, ticker: d.ticker, broker: d.broker, match_scope: t && d.ticker !== t ? "mentioned_in_content" : "primary_subject_or_keyword", original_url: d.source_url || null, text_status: d.text_info?.status || null, original_page_count: d.text_info?.page_count || null, original_text_partial: d.text_info?.status === "partial", has_original_text: d.text_info?.characters > 0 || (d.raw ? !!(d.raw.full_text || d.raw.full_text_2 || d.raw.full_text_3) : d.source_path.startsWith("research_shards/") ? null : false), has_saved_ai_analysis: !!(d.analysis || d.raw?.ai_research || d.parsed?.detail || d.parsed?.research_sections), analysis_pending: !!d.analysis_pending, excerpt: full_text ? excerpt || "" : text.slice(pos, pos + 650) };

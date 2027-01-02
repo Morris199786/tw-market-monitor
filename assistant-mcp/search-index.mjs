@@ -51,13 +51,39 @@ async function lookup(kv, terms) {
       const bytes = await kv.get(ROOT+":"+head.slot+":"+n,"arrayBuffer");
       if (!bytes || await digest(bytes) !== head.parts[n]) throw Error("index in transit");
       const stream = new Response(bytes).body.pipeThrough(new DecompressionStream("gzip"));
-      const table = await new Response(stream).text();
+      // Scan complete posting lines as they arrive. A decoded bucket can be
+      // tens of MB in UTF-16, so never buffer multiple decompressed tables.
+      const needles = new Map();
+      for (const term of keys) {
+        for (let len=Math.min(2,term.length);len<=Math.min(DEPTH,term.length);len++) {
+          const tag = "\n"+JSON.stringify(term.slice(0,len))+"\t";
+          needles.set(tag,null);
+        }
+      }
+      const reader=stream.getReader(), decoder=new TextDecoder();
+      let tail="";
+      while (true) {
+        const {value,done}=await reader.read();
+        const chunk=tail+decoder.decode(value,{stream:!done});
+        const last=chunk.lastIndexOf("\n");
+        if(last>0) {
+          for (const [tag,found] of needles) {
+            if(found) continue;
+            const start=chunk.indexOf(tag);
+            if(start<0 || start>=last) continue;
+            const end=chunk.indexOf("\n",start+1);
+            needles.set(tag,chunk.slice(start+tag.length,end).split(",").map(Number));
+          }
+          tail=chunk.slice(last);
+        } else tail=chunk;
+        if (done) break;
+      }
+      if(tail!=="\n") throw Error("incomplete index");
       for (const term of keys) {
         let len = Math.min(2,term.length);
         while (true) {
           const tag = "\n"+JSON.stringify(term.slice(0,len))+"\t";
-          const start = table.indexOf(tag);
-          const hits = start < 0 ? [] : table.slice(start+tag.length,table.indexOf("\n",start+1)).split(",").map(Number);
+          const hits=needles.get(tag)||[];
           if (len < term.length && len < DEPTH && hits.length > EXPAND) { len++; continue; }
           found.set(term,{hits:new Set(hits),exact:len===term.length});
           break;
@@ -106,8 +132,10 @@ export async function searchOriginals(reader, docs, terms, ticker, company, code
   // A suffix check cuts down false candidates on long or rare phrases.
   const suffix = q=>q.length>2 ? q.slice(-2) : q;
   let index;
-  try { index = await lookup(reader.textStore, probes.concat(probes.map(suffix))); }
-  catch { /* A missing or propagating index must never mean zero hits. */ }
+  for(let attempt=0;attempt<2;attempt++) {
+    try { index = await lookup(reader.textStore, probes.concat(probes.map(suffix))); break; }
+    catch { /* Retry a transient KV read before scanning the originals. */ }
+  }
   const rendered = await reader.optional("research_ai_render.json");
   const tasks = [], states = [];
   let dirty = 0;
@@ -163,11 +191,21 @@ export async function fillPage(reader, rows, terms) {
   const rendered = rows.some(x=>x.d.analysis===undefined) ? await reader.optional("research_ai_render.json") : null;
   const tasks = [];
   function consider(row,text,priority) {
-    const at = terms.length ? canonical(text).indexOf(terms[0]) : 0;
+    // Locate the match and take the snippet from the same representation.
+    // NFKC and whitespace folding can shift offsets by thousands of characters.
+    let at = terms.length ? text.indexOf(terms[0]) : 0;
+    if (at<0) {
+      const compact = text.normalize("NFKC").replace(/\s+/g," ").trim();
+      const folded = compact.toLowerCase();
+      at = folded.indexOf(terms[0]);
+      if(at>=0) text = compact.length===folded.length ? compact : folded;
+    }
     const score = priority + (at < 0 ? 10 : 0);
     if (!text || (row.score !== undefined && row.score <= score)) return;
     row.score=score;
-    row.excerpt=text.slice(Math.max(0,at-100),Math.max(0,at-100)+650);
+    const snippet=text.slice(Math.max(0,at-100),Math.max(0,at-100)+650);
+    // Detach the small result from the original multi-page source string.
+    row.excerpt=new TextDecoder().decode(new TextEncoder().encode(snippet));
   }
   for (const row of rows) {
     const d=row.d;

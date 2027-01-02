@@ -17,7 +17,7 @@ const file="2026-12-000-v1.json", raw="research_shards/"+file;
 const date="2026-12-21";
 async function fixture() {
   const papers=Array.from({length:EXPAND+3},(_,i)=>({id:"s"+i,date,broker:"同券商",ticker:"2330",title:"市場觀察",
-    full_text:"台積電供應鏈報告 "+i+(i===2?" 金益鼎 （8390）":"")+ (i===1?" 甲乙國際子丙丁":"")}));
+    full_text:"台積電供應鏈報告 "+i+(i===2?" 次日      報價\n".repeat(850)+" 金益鼎 （8390）":"")+ (i===1?" 甲乙國際子丙丁":"")}));
   const kv=new Map([
     ["pdf-text:index.json",{documents:{p:{file:"business_report_text/"+pdf,source_fingerprint:"1",characters:10,status:"ready"}}}],
     ["pdf-text:sheet-index.json",{items:papers.map(({full_text,...m})=>({...m,file:sheet,original_type:"法說"}))}],
@@ -58,6 +58,7 @@ test("full-text source union, NFKC, cross-field AND and stable pagination",async
   assert.equal(a.total,2);assert.equal(a.next_offset,1);assert.equal(a.results[0].id,"broker:x");
   assert.match(a.results[0].excerpt,/金益鼎/);
   assert.equal(a.full_text_index.mode,"indexed");
+  assert.match((await query({query:"金益鼎",offset:1})).results[0].excerpt,/金益鼎/);
   assert.equal((await query({query:"金益鼎",offset:1})).results[0].id,"sheet:s2");
   assert.equal((await query({query:"金益鼎",full_text:false})).total,0);
   assert.equal((await query({query:"回收 pqc",category:"broker"})).total,1);
@@ -99,4 +100,22 @@ test("empty keywords, metadata-only and filters preserve fast paths",async()=>{
   assert.equal((await query({limit:1})).total,EXPAND+7);
   assert.equal((await query({category:"memo",date_to:"2020-01-01"})).total,0);
   assert.ok(!reads.includes(ROOT));
+});
+
+test("mixed date separators, long snippets, multi-chunk decoding", async()=>{
+  const {query,files,kv}=await fixture();
+  files["reports.json"].items[0].date="2026/10/16";
+  assert.equal((await query({query:"金益鼎",date_from:"2026-12-01"})).total,1);
+  assert.equal((await query({query:"金益鼎"})).results[0].id,"sheet:s2");
+  assert.match((await query({ticker:"8390"})).results.find(x=>x.id==="sheet:s2").excerpt,/金益鼎/);
+  const {gzipSync,gunzipSync}=await import("node:zlib");
+  const key=ROOT+":0:"+part("金益");
+  const data=gunzipSync(kv.get(key)).toString();
+  const offset=data.indexOf('\n"金益"');
+  assert.ok(offset>=0);
+  const pad="\n\"A\"\t0".repeat(Math.floor((16384*3-Buffer.byteLength(data.slice(0,offset))%16384-2)/6));
+  kv.set(key,gzipSync(pad+data));
+  kv.get(ROOT).parts[part("金益")]=await engine.digest(kv.get(key));
+  const page=await query({query:"金益鼎"});
+  assert.equal(page.total,2); assert.equal(page.full_text_index.mode,"indexed");
 });
