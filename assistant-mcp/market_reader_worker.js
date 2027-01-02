@@ -36582,7 +36582,8 @@ function createStatelessMcpHandler(factory, options = {}) {
   });
 }
 __name(createStatelessMcpHandler, "createStatelessMcpHandler");
-var VERSION = "market-research-reader-v4-full-sheet";
+import {searchOriginals as searchPrivateOriginals,fillPage as fillSearchPage} from "./search-index.mjs";
+var VERSION = "market-research-reader-v5-indexed";
 var STATIC_FILES = /* @__PURE__ */ new Set(["master.json", "heatmap.json", "stock_detail.json", "stock_trend.json", "market_latest.json", "market_monitor.json", "institutional.json", "holders.json", "quarterly_earnings.json", "quarterly_earnings_history.json", "quarterly_opm.json", "self_reports.json", "monthly_revenue.json", "reports.json", "business_reports.json", "business_report_text/index.json", "business_report_text/sheet-index.json", "research_meta.json", "research_manifest.json", "research_ai_render.json", "etf-flow-v2/manifest.json", "etf-flow-v2/market-prices.json", "ai_portfolio.json"]);
 var n = /* @__PURE__ */ __name((v) => typeof v === "number" && Number.isFinite(v) ? v : null, "n");
 var norm = /* @__PURE__ */ __name((v) => String(v ?? "").normalize("NFKC").toLowerCase().replace(/\s+/g, " ").trim(), "norm");
@@ -36683,7 +36684,7 @@ var Reader = class {
     if (matches.length !== 1) return { status: matches.length ? "ambiguous" : "not_found", matches: matches.slice(0, 20).map((x) => pick2(x, ["ticker", "name", "market"])) };
     return { status: "found", ...matches[0] };
   }
-  async catalog({ full = false } = {}) {
+  async catalog() {
     const [meta3, brokers, manifest, business, businessTextIndex] = await Promise.all([this.optional("research_meta.json"), this.optional("reports.json"), this.optional("research_manifest.json"), this.optional("business_reports.json"), this.optional("business_report_text/index.json")]);
     const docs = /* @__PURE__ */ new Map();
     for (const r of arr(brokers?.items)) {
@@ -36702,32 +36703,10 @@ var Reader = class {
       const category = /法說|call\s*memo|訪談/i.test(r.original_type) ? "memo" : /產業/.test(r.original_type) ? "industry" : "other";
       docs.set("sheet:"+r.id, {id:"sheet:"+r.id,source_id:r.id,date:r.date,category,title:r.title,company:r.company,ticker:codeOf(r.ticker),broker:r.broker,source_url:r.source_url,source_path:"business_report_text/sheet-index.json",parsed:r,raw:null,sheet_file:r.file});
     }
-    if(full) for(const path of [...new Set([...docs.values()].map(d=>d.sheet_file).filter(Boolean))]) {
-      const shard=await this.optional("business_report_text/"+path);
-      for(const r of arr(shard?.items)) if(docs.has("sheet:"+r.id)) docs.get("sheet:"+r.id).raw=r;
-    }
     for (const d of docs.values()) {
       const ids = [d.source_id, d.parsed?.source_file_id];
       d.text_info = ids.map(id => businessTextIndex?.documents?.[id]).find(Boolean) || null;
       d.text_id = ids.find(id => businessTextIndex?.documents?.[id]) || null;
-    }
-    if (full) {
-      const paths = [...new Set([...docs.values()].filter(d => d.text_info?.characters > 0).map(d => d.text_info.file))];
-      for (let i = 0; i < paths.length; i += 2) {
-        const chunks = await Promise.all(paths.slice(i, i + 2).map(path => this.optional(path)));
-        for (const chunk of chunks) for (const r of arr(chunk?.items)) {
-          for (const d of docs.values()) if (d.text_id === r.id && d.text_info.source_fingerprint === r.source_fingerprint) d.pdf_original = r;
-        }
-      }
-    }
-    if (full && manifest) {
-      const rendered = await this.optional("research_ai_render.json");
-      for (const d of docs.values()) d.analysis = rendered?.items?.[d.source_id]?.content || null;
-      const files = arr(manifest.shards).map((s) => s.file).filter((f) => /^[\w-]+\.json$/.test(f));
-      for (let i = 0; i < files.length; i += 2) {
-        const chunk = await Promise.all(files.slice(i, i + 2).map((f) => this.optional("research_shards/" + f)));
-        for (const d of chunk) for (const r of arr(d?.items)) if (docs.has("research:" + r.id)) docs.get("research:" + r.id).raw = r;
-      }
     }
     return [...docs.values()];
   }
@@ -36738,17 +36717,25 @@ var Reader = class {
     return flattenText([d.raw || d.parsed, d.analysis || "", d.pdf_original?.full_text || ""]);
   }
   async search({ query = "", ticker = "", category = "all", broker = "", date_from = "", date_to = "", latest_per_broker = false, limit = 15, offset = 0, full_text = true } = {}) {
-    const docs = await this.catalog({ full: full_text });
+    const docs = await this.catalog();
     const terms = norm(query).split(" ").filter(Boolean);
     const t = codeOf(ticker);
     const master = t ? await this.optional("master.json") : null;
     const companyName = norm(master?.stocks?.[t]?.name).replace(/-ky|\*/g, "");
     let rows = docs.filter((d) => category === "all" || d.category === category).filter((d) => !broker || norm(d.broker).includes(norm(broker))).filter((d) => !date_from || d.date >= date_from).filter((d) => !date_to || d.date <= date_to);
-    rows = rows.map((d) => {
-      const text = this.docText(d), hay = norm(text);
+    const codePattern = new RegExp(String.raw`(?:[（(]${t}[)）]|${t}\.(?:TW|TWO)|(?:ticker|code|股票代號|代號):?\s*${t}(?![0-9]))`, "i");
+    let searchStats;
+    if (full_text) {
+      const matches = await searchPrivateOriginals(this,rows,terms,t,companyName,codePattern);
+      rows = matches.docs;
+      searchStats = matches.stats;
+    }
+    rows = rows.flatMap((d) => {
       const subject = norm(`${d.title} ${d.company} ${d.ticker} ${d.broker}`);
-      return { d, text, hay, subject };
-    }).filter((x) => (!t || x.d.ticker === t || companyName && x.hay.includes(companyName) || new RegExp(String.raw`(?:[（(]${t}[)）]|${t}\\.(?:TW|TWO)|(?:ticker|code|股票代號|代號):?\\s*${t}(?![0-9]))`, "i").test(x.text)) && terms.every((q) => x.hay.includes(q) || x.subject.includes(q)));
+      if (full_text) return [{ d, subject }];
+      const text = this.docText(d), hay = norm(text);
+      return (!t || d.ticker === t || companyName && hay.includes(companyName) || codePattern.test(text)) && terms.every(q=>hay.includes(q)||subject.includes(q)) ? [{ d, text, hay, subject }] : [];
+    });
     rows.sort((a, b) => String(b.d.date).localeCompare(String(a.d.date)) || terms.reduce((s, q) => s + (b.subject.includes(q) ? 1 : 0) - (a.subject.includes(q) ? 1 : 0), 0));
     if (latest_per_broker) {
       const seen = /* @__PURE__ */ new Set();
@@ -36759,11 +36746,13 @@ var Reader = class {
         return true;
       });
     }
-    const result = rows.slice(offset, offset + limit).map(({ d, text, hay }) => {
-      const pos = terms.length ? Math.max(0, hay.indexOf(terms[0]) - 100) : 0;
-      return { id: d.id, title: d.title, url: this.docURL(d), date: d.date, meeting_date: d.meeting_date, category: d.category, company: d.company, ticker: d.ticker, broker: d.broker, match_scope: t && d.ticker !== t ? "mentioned_in_content" : "primary_subject_or_keyword", original_url: d.source_url || null, text_status: d.text_info?.status || null, original_page_count: d.text_info?.page_count || null, original_text_partial: d.text_info?.status === "partial", has_original_text: d.text_info?.characters > 0 || (d.raw ? !!(d.raw.full_text || d.raw.full_text_2 || d.raw.full_text_3) : d.source_path.startsWith("research_shards/") ? null : false), has_saved_ai_analysis: !!(d.analysis || d.raw?.ai_research || d.parsed?.detail || d.parsed?.research_sections), analysis_pending: !!d.analysis_pending, excerpt: text.slice(pos, pos + 650) };
+    const currentPage = rows.slice(offset,offset+limit);
+    if (full_text) await fillSearchPage(this,currentPage,terms);
+    const result = currentPage.map(({ d, text, hay, excerpt }) => {
+      const pos = !full_text && terms.length ? Math.max(0, hay.indexOf(terms[0]) - 100) : 0;
+      return { id: d.id, title: d.title, url: this.docURL(d), date: d.date, meeting_date: d.meeting_date, category: d.category, company: d.company, ticker: d.ticker, broker: d.broker, match_scope: t && d.ticker !== t ? "mentioned_in_content" : "primary_subject_or_keyword", original_url: d.source_url || null, text_status: d.text_info?.status || null, original_page_count: d.text_info?.page_count || null, original_text_partial: d.text_info?.status === "partial", has_original_text: d.text_info?.characters > 0 || (d.raw ? !!(d.raw.full_text || d.raw.full_text_2 || d.raw.full_text_3) : d.source_path.startsWith("research_shards/") ? null : false), has_saved_ai_analysis: !!(d.analysis || d.raw?.ai_research || d.parsed?.detail || d.parsed?.research_sections), analysis_pending: !!d.analysis_pending, excerpt: full_text ? excerpt || "" : text.slice(pos, pos + 650) };
     });
-    return this.result({ results: result, total: rows.length, offset, next_offset: offset + limit < rows.length ? offset + limit : null, search_scope: full_text ? "\u5DF2\u4FDD\u5B58\u5831\u544A\u8207\u539F\u6587\u5168\u6587\u95DC\u9375\u5B57" : "\u5831\u544A\u7D22\u5F15\u53CA\u5DF2\u4FDD\u5B58\u5238\u5546\u89E3\u6790", catalog_documents: docs.length }, ["\u4E0D\u540C\u7BA1\u9053\u53EF\u80FD\u4FDD\u5B58\u540C\u4E00\u4EFD\u5831\u544A\uFF1B\u6BD4\u8F03\u5238\u5546\u5171\u8B58\u524D\u9700\u4F9D\u4F86\u6E90\u3001\u65E5\u671F\u53CA\u5167\u5BB9\u53BB\u91CD\u3002"]);
+    return this.result({ results: result, total: rows.length, offset, next_offset: offset + limit < rows.length ? offset + limit : null, search_scope: full_text ? "\u5DF2\u4FDD\u5B58\u5831\u544A\u8207\u539F\u6587\u5168\u6587\u95DC\u9375\u5B57" : "\u5831\u544A\u7D22\u5F15\u53CA\u5DF2\u4FDD\u5B58\u5238\u5546\u89E3\u6790", catalog_documents: docs.length, ...(searchStats ? { full_text_index: searchStats } : {}) }, ["\u4E0D\u540C\u7BA1\u9053\u53EF\u80FD\u4FDD\u5B58\u540C\u4E00\u4EFD\u5831\u544A\uFF1B\u6BD4\u8F03\u5238\u5546\u5171\u8B58\u524D\u9700\u4F9D\u4F86\u6E90\u3001\u65E5\u671F\u53CA\u5167\u5BB9\u53BB\u91CD\u3002"]);
   }
   async document({ id, offset = 0, limit = 16e3, section = "all" }) {
     const docs = await this.catalog();

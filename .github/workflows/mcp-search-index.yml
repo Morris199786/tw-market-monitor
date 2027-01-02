@@ -1,0 +1,38 @@
+name: Refresh private MCP full-text index
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Sync full Sheet for MCP", "Sync business reports index and Codex analysis"]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: market-research-search-index
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout: |
+            assistant-mcp
+            data/research_shards
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test assistant-mcp/search-index.test.mjs
+      - name: Refresh derived postings only
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          REBUILD_SEARCH: ${{ github.event_name == 'workflow_dispatch' }}
+        run: node --max-old-space-size=5120 assistant-mcp/build-search.mjs

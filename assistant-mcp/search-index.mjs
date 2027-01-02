@@ -1,0 +1,186 @@
+// Exact substring search for the read-only MCP. Index only immutable original
+// text. Company metadata, broker analysis and rendered AI stay live at query time.
+export const ROOT = "mcp-search:prefix-v1";
+export const PARTS = 64;
+export const EXPAND = 64;
+export const DEPTH = 6;
+export const canonical = v => String(v ?? "").normalize("NFKC").toLowerCase().replace(/\s+/g, " ").trim();
+export function flatten(v) {
+  return typeof v === "string" ? v : Array.isArray(v) ? v.map(flatten).join("\n") :
+    v && typeof v === "object" ? Object.entries(v).map(([k,x]) => k + ": " + flatten(x)).join("\n") :
+    v == null ? "" : String(v);
+}
+export function part(term) {
+  return (term.charCodeAt(0) * 31 + (term.charCodeAt(1) || 0)) % PARTS;
+}
+export function pdfRevision(m) {
+  return JSON.stringify([m.source_fingerprint, m.extracted_at, m.characters, m.extractor_version]);
+}
+export function originals(d) {
+  const a = [];
+  if (d.sheet_file) a.push({key:d.id, rev:d.sheet_file, path:"business_report_text/"+d.sheet_file});
+  else if (d.source_path.startsWith("research_shards/"))
+    a.push({key:d.id, rev:d.source_path, path:d.source_path});
+  if (d.text_info?.characters > 0) a.push({key:"pdf:"+d.text_id, rev:pdfRevision(d.text_info), path:d.text_info.file, pdf:true});
+  return a;
+}
+
+export async function digest(buffer) {
+  const bytes = new Uint8Array(await crypto.subtle.digest("SHA-256",buffer));
+  return Array.from(bytes,x=>x.toString(16).padStart(2,"0")).join("");
+}
+
+// A short posting is only a candidate when its prefix is shorter than the
+// keyword. Verify these candidates against the original, including stale rows.
+async function lookup(kv, terms) {
+  const head = await kv.get(ROOT, "json");
+  if (head?.schema !== 1 || !head.docs || !head.parts || ![0,1,2].includes(head.slot))
+    throw Error("index unavailable");
+  const buckets = new Map(), found = new Map();
+  for (const term of new Set(terms)) {
+    if (!term) continue;
+    const n = part(term);
+    if (!buckets.has(n)) buckets.set(n, []);
+    buckets.get(n).push(term);
+  }
+  // Limit peak memory even for unusually long multi-word queries.
+  const pending = Array.from(buckets);
+  async function read() {
+    while (pending.length) {
+      const [n, keys] = pending.pop();
+      const bytes = await kv.get(ROOT+":"+head.slot+":"+n,"arrayBuffer");
+      if (!bytes || await digest(bytes) !== head.parts[n]) throw Error("index in transit");
+      const stream = new Response(bytes).body.pipeThrough(new DecompressionStream("gzip"));
+      const table = await new Response(stream).text();
+      for (const term of keys) {
+        let len = Math.min(2,term.length);
+        while (true) {
+          const tag = "\n"+JSON.stringify(term.slice(0,len))+"\t";
+          const start = table.indexOf(tag);
+          const hits = start < 0 ? [] : table.slice(start+tag.length,table.indexOf("\n",start+1)).split(",").map(Number);
+          if (len < term.length && len < DEPTH && hits.length > EXPAND) { len++; continue; }
+          found.set(term,{hits:new Set(hits),exact:len===term.length});
+          break;
+        }
+      }
+    }
+  }
+  await Promise.all([read(),read()]);
+  return {head,found};
+}
+
+// Read only the necessary shards, group repeated references, and never keep
+// a parsed shard in the request cache while moving to the next batch.
+async function visit(reader, tasks, visitRow) {
+  const groups = new Map();
+  for (const task of tasks) {
+    if (!groups.has(task.ref.path)) groups.set(task.ref.path,[]);
+    groups.get(task.ref.path).push(task);
+  }
+  async function group([path, batch]) {
+    const data = await reader.optional(path);
+    reader.cache.delete(path);
+    if (!data) return;
+    const items = new Map((data.items || []).map(x=>[x.id,x]));
+    for (const task of batch) {
+      const {d,ref} = task;
+      const r = items.get(ref.pdf ? d.text_id : d.source_id);
+      if (!r || (ref.pdf && r.source_fingerprint !== d.text_info.source_fingerprint)) {
+        reader.errors.push({path,message:"Original changed or missing. Retry the search."});
+        continue;
+      }
+      visitRow(task,r);
+    }
+  }
+  const privateFiles = [];
+  for (const entry of groups) {
+    if (entry[0].startsWith("business_report_text/")) privateFiles.push(entry);
+    else await group(entry);
+  }
+  for(let i=0;i<privateFiles.length;i+=3) await Promise.all(privateFiles.slice(i,i+3).map(group));
+}
+
+export async function searchOriginals(reader, docs, terms, ticker, company, codePattern) {
+  if (!docs.length || (!terms.length && !ticker)) return {docs};
+  const probes = [...new Set([...terms,company,canonical(ticker)].filter(Boolean))];
+  // A suffix check cuts down false candidates on long or rare phrases.
+  const suffix = q=>q.length>2 ? q.slice(-2) : q;
+  let index;
+  try { index = await lookup(reader.textStore, probes.concat(probes.map(suffix))); }
+  catch { /* A missing or propagating index must never mean zero hits. */ }
+  const rendered = await reader.optional("research_ai_render.json");
+  const tasks = [], states = [];
+  let dirty = 0;
+  for (const d of docs) {
+    d.analysis = rendered?.items?.[d.source_id]?.content || null;
+    const refs = originals(d);
+    const subject = canonical([d.title,d.company,d.ticker,d.broker].join(" "));
+    const live = flatten([refs.some(x=>!x.pdf) ? "" : d.parsed, d.analysis || ""]);
+    const hay = canonical(live);
+    const state = {d, need:new Set(terms.filter(q=>!subject.includes(q)&&!hay.includes(q))),
+      ticker: !ticker || ticker===d.ticker || (company && hay.includes(company)) || codePattern.test(live)};
+    states.push(state);
+    for (const ref of refs) {
+      if (!state.need.size && state.ticker) break;
+      const entry = index?.head.docs[ref.key];
+      if (!entry || entry[1] !== ref.rev) { dirty++; tasks.push({state,d,ref}); continue; }
+      const id = entry[0];
+      function match(q) {
+        const list = index.found.get(q);
+        if (!list.hits.has(id) || !index.found.get(suffix(q)).hits.has(id)) return 0;
+        return list.exact ? 2 : 1;
+      }
+      let verify = false;
+      for (const q of state.need) {
+        const m = match(q);
+        if (m===2) state.need.delete(q);
+        if (m===1) verify = true;
+      }
+      if (!state.ticker) {
+        const name = company ? match(company) : 0;
+        if (name===2) state.ticker=true;
+        else if (name || match(canonical(ticker))) verify=true;
+      }
+      if (verify) tasks.push({state,d,ref});
+    }
+  }
+  const pending = tasks.filter(({state:s})=>s.need.size || !s.ticker);
+  await visit(reader,pending,({state:s,ref},r)=>{
+    const text = ref.pdf ? r.full_text || "" : flatten(r);
+    const hay = canonical(text);
+    for (const q of s.need) if (hay.includes(q)) s.need.delete(q);
+    if (!s.ticker && ((company && hay.includes(company)) || codePattern.test(text))) s.ticker=true;
+  });
+  return {docs:states.filter(s=>!s.need.size && s.ticker).map(s=>s.d),
+    stats:{mode:index?"indexed":"stream",generation:index?.head.built_at || null,
+      checked_originals:pending.length,unindexed_originals:dirty}};
+}
+
+// Build excerpts after sorting and pagination. Never retain raw documents for
+// the whole result set. Excerpt priority matches the original field ordering.
+export async function fillPage(reader, rows, terms) {
+  if(!rows.length) return;
+  const rendered = rows.some(x=>x.d.analysis===undefined) ? await reader.optional("research_ai_render.json") : null;
+  const tasks = [];
+  function consider(row,text,priority) {
+    const at = terms.length ? canonical(text).indexOf(terms[0]) : 0;
+    const score = priority + (at < 0 ? 10 : 0);
+    if (!text || (row.score !== undefined && row.score <= score)) return;
+    row.score=score;
+    row.excerpt=text.slice(Math.max(0,at-100),Math.max(0,at-100)+650);
+  }
+  for (const row of rows) {
+    const d=row.d;
+    if (d.analysis===undefined) d.analysis=rendered?.items?.[d.source_id]?.content || null;
+    const refs=originals(d);
+    if (!refs.some(x=>!x.pdf)) consider(row,flatten(d.parsed),0);
+    if (d.analysis) consider(row,flatten(d.analysis),1);
+    for (const ref of refs) tasks.push({d,ref,row});
+  }
+  await visit(reader,tasks,({d,ref,row},r)=>{
+    if (!ref.pdf) {
+      d.raw={full_text:!!(r.full_text || r.full_text_2 || r.full_text_3), ai_research:!!r.ai_research};
+      consider(row,flatten(r),0);
+    } else consider(row,r.full_text || "",2);
+  });
+}
