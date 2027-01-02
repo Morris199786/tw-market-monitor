@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   deploy:
-    if: github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'Deploy verified MCP search 6172378996 once'
+    if: github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'Deploy verified MCP search 57ca30d71d once'
     concurrency:
       group: market-research-search-index
       cancel-in-progress: false
@@ -24,8 +24,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event_name == 'push' && '61723789963238eec9f08ab7f22fa49a8a87d714' || github.sha }}
+          ref: ${{ github.event_name == 'push' && '57ca30d71d00f48cd8294dfe82b0161964eea52e' || github.sha }}
           persist-credentials: false
+          sparse-checkout: |
+            assistant-mcp
+            data/research_shards
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
