@@ -1,6 +1,164 @@
 {
   "reports": [
     {
+      "date": "2027-01-02",
+      "session": "post",
+      "updated_at": "2027-01-02T00:05:57Z",
+      "coverage": {
+        "verified_events": 1,
+        "limitations": "今天台灣日期10篇上限，本場是今天第一場，寫1篇，剩9篇。涵蓋美東12/31收盤後至1/1（台灣1/2早上）；1/1元旦美股休市，沒有正常時段與盤後交易。總經：1/1無BLS、BEA數據與Fed會議，12月ISM製造業指數等下週數據不預填；韓國12月出口已在1/1盤前場收錄。12月記憶體合約價月報是12/31公布、先前場次漏收，本場補寫。富途自選股異動：1/1沒有新交易，12/31正常時段異動已在1/1盤後場說明。未收錄：《出口管制現代化法案》1/1是否正式生效（本站12/28已收錄，未見正式公告或中方具體反制）；中國稀土出口管制暫停1/10到期（尚無新公告）；Fermi與超大規模業者605MW轉租（12/30舊聞、非股票池）；AWS B200容量區塊1/7起漲價10%（12/29報導、未見AWS公告原文）；美超微股東訴訟（12/22修訂起訴，舊聞）；輝達收購Hugging Face（9月舊聞）。韓聯社原文無法連線、TrendForce付費全文未讀；本場未逐檔查核108檔IR頁面與SEC申報。"
+      },
+      "events": [
+        {
+          "dedup_key": "2026-12-31-trendforce-dec-contract-ddr5-chip-down-9-8",
+          "tickers": [
+            "MU",
+            "SNDK",
+            "000660.KS",
+            "005930.KS",
+            "SKHY",
+            "WDC",
+            "SIMO",
+            "DELL",
+            "HPE"
+          ],
+          "companies": [
+            {
+              "ticker": "DELL",
+              "name": "戴爾",
+              "role": "benefit",
+              "note": "記憶體合約價停漲，成本壓力減輕"
+            },
+            {
+              "ticker": "HPE",
+              "name": "慧與",
+              "role": "benefit",
+              "note": "記憶體合約價停漲，成本壓力減輕"
+            },
+            {
+              "ticker": "MU",
+              "name": "美光",
+              "role": "hurt",
+              "note": "DDR5顆粒合約價首度回落"
+            },
+            {
+              "ticker": "SNDK",
+              "name": "SanDisk",
+              "role": "hurt",
+              "note": "NAND兩個月累計跌20.8%"
+            },
+            {
+              "ticker": "000660.KS",
+              "name": "SK海力士",
+              "role": "hurt",
+              "note": "DRAM與NAND報價同步轉弱"
+            },
+            {
+              "ticker": "005930.KS",
+              "name": "三星電子",
+              "role": "hurt",
+              "note": "DRAM與NAND報價同步轉弱"
+            },
+            {
+              "ticker": "SKHY",
+              "name": "SK海力士ADR",
+              "role": "hurt",
+              "note": "同SK海力士本業"
+            },
+            {
+              "ticker": "WDC",
+              "name": "威騰電子",
+              "role": "related",
+              "note": "同屬儲存族群，NAND報價轉弱"
+            },
+            {
+              "ticker": "SIMO",
+              "name": "慧榮",
+              "role": "related",
+              "note": "NAND控制晶片，客戶或降庫存"
+            }
+          ],
+          "sector": "記憶體／儲存",
+          "kind": "產業報價",
+          "impact": "風險",
+          "title": "TrendForce 12/31公布12月合約價：16Gb DDR5顆粒合約均價從11月51美元降到46美元、月減9.8%，是2025年第二季以來首度回落；128Gb MLC NAND顆粒月減13.9%，NAND兩個月累計跌20.8%；PC DRAM模組持平，2027年第一季PC DRAM合約價預估從季漲3%至8%下修為0%至5%",
+          "analysis": "事件與發布日期：TrendForce旗下DRAMeXchange於2026年12月31日（台韓時間）更新12月DRAM與NAND合約價，韓聯社同日引述報導；本篇依TrendForce報告頁摘要、Wccftech（美東12/31 07:45發布）與ArabHardware轉述韓聯社的數字整理，TrendForce完整付費報告與韓聯社原文都沒有讀到（韓聯社網站無法連線），個別數字以轉述為準。本站12/31盤前、盤後與1/1兩場都未收錄這份月報，因1/1美股休市，市場要到美東1/4才會對這份報告完整反應。重要新增事實與數據：一、DRAM顆粒：16Gb DDR5顆粒12月平均合約價46美元，較11月51美元下跌9.8%，結束2025年第二季開始的漲勢；8Gb DDR4顆粒維持28美元，是今年3月以來首次停止上漲（先前連八個月上漲，從13美元漲到28美元；一年前約9.3美元）。二、PC DRAM模組：16GB DDR5模組合約均價持平在280美元，轉述說明是PC廠第四季價格已在10至11月議定，12月只有零星成交；TrendForce報告頁摘要稱12月PC DRAM合約價「大致持平」，買賣雙方已轉向談2027年的量。三、NAND：128Gb MLC顆粒合約均價從11月28.17美元降到24.25美元、月減13.9%（一年前約5.74美元）；這款NAND顆粒合約價兩個月累計下跌20.8%，降到4月以來最低；此前曾連續21個月上漲（ArabHardware轉述為漲到9月為止，Wccftech寫「近21個月」）；轉述的原因是網通設備廠降庫存減少採購、客戶改用較便宜的替代品。四、庫存與需求：PC廠DRAM庫存從第四季初的7至10週升到12月的12至15週，筆電出貨轉弱；TrendForce報告頁稱PC品牌壓低2027年需求量、並用重新植球的DDR4取代部分DDR5，現貨價持續下跌且普遍低於合約價。五、展望：韓聯社引述TrendForce把2027年第一季PC DRAM合約價預估從季漲3%至8%下修到0%至5%；TrendForce報告頁只寫「持平到小漲、且有再低於預期的風險」，原因是美國的限制措施與PC廠去化庫存（ArabHardware轉述為美國限制壓抑伺服器需求）。本站12/30盤後場已收錄TrendForce 12/29的季度預估（第一季一般型DRAM季漲幅收斂、NAND轉跌3%至8%），這份12月實際成交月報是新的數據，顯示報價轉弱已從預估落到實際合約價。基本面影響：一、可能受衝擊：美光 MU、SK海力士、三星電子、SanDisk SNDK 的DRAM與NAND平均售價進入高檔回落階段（推論）；DDR5顆粒是模組廠買來自組的零件，價格先跌，PC模組與伺服器長約價格是否跟進要看1至2月議價。要注意這是PC與消費端報價，HBM與伺服器DRAM多採年度或長約，這份月報沒有涵蓋，不能直接推到HBM。二、受惠：戴爾 DELL、慧與 HPE 等系統廠記憶體成本不再快速上升（推論），但本站1/1盤前場收錄的韓國12月半導體出口仍年增258.5%，代表過去幾季的高價仍在本季出貨金額裡。三、連帶觀察：威騰電子 WDC 屬同一儲存族群、慧榮 SIMO 的NAND控制晶片出貨可能受客戶降庫存影響（推論，公司未說明）。市場反應：美東12/31正常時段，美光 MU 收680.03美元、跌2.6%，五個交易日累計跌約11.8%；SanDisk SNDK 跌2.1%、威騰電子 WDC 跌1.9%、希捷 STX 跌1.1%、SK海力士ADR SKHY 跌0.7%，同期iShares半導體ETF SOXX 跌1.6%（富途收盤價；這份報價月報是否為股價下跌主因未核實）。供應鏈影響：PC端DRAM庫存升到12至15週，加上重新植球的DDR4被拿來替代DDR5，表示2027年上半年PC記憶體拉貨可能偏保守；NAND報價轉跌對企業級SSD、記憶卡與隨身碟模組廠的庫存價值有壓力。風險與未確認事項：數字來自轉述而非TrendForce付費全文，NAND除MLC顆粒外的各類晶圓價格沒有拿到；PC DRAM第一季預估的精確區間只有韓聯社轉述；月報不含HBM與伺服器長約；1月議價結果可能和預估不同。",
+          "sources": [
+            {
+              "title": "TrendForce｜DRAM Contract Price Dec. 2026 報告摘要",
+              "url": "https://www.trendforce.com/research/download/RP261231CP"
+            },
+            {
+              "title": "Wccftech｜DDR5合約價月減9.8%、NAND兩月跌20.8%",
+              "url": "https://wccftech.com/ddr5-contract-price-drops-by-9-8-the-first-ever-drop-in-months/"
+            },
+            {
+              "title": "ArabHardware｜12月DRAM與NAND合約價（引述韓聯社）",
+              "url": "https://arabhardware.net/en/news/dram-contract-prices-december"
+            }
+          ],
+          "charts": [
+            {
+              "type": "bar",
+              "orientation": "horizontal",
+              "title": "12月記憶體合約均價月變動（%，TrendForce／DRAMeXchange，韓聯社轉述）",
+              "unit": "%",
+              "points": [
+                {
+                  "label": "8Gb DDR4顆粒",
+                  "value": 0
+                },
+                {
+                  "label": "16GB DDR5模組",
+                  "value": 0
+                },
+                {
+                  "label": "16Gb DDR5顆粒",
+                  "value": -9.8
+                },
+                {
+                  "label": "128Gb MLC NAND顆粒",
+                  "value": -13.9
+                }
+              ]
+            },
+            {
+              "type": "bar",
+              "orientation": "horizontal",
+              "title": "美東12/31正常時段收盤漲跌幅：記憶體／儲存股（富途收盤價）",
+              "unit": "%",
+              "points": [
+                {
+                  "label": "SK海力士ADR SKHY",
+                  "value": -0.72
+                },
+                {
+                  "label": "希捷 STX",
+                  "value": -1.1
+                },
+                {
+                  "label": "iShares半導體ETF SOXX",
+                  "value": -1.56
+                },
+                {
+                  "label": "威騰電子 WDC",
+                  "value": -1.92
+                },
+                {
+                  "label": "SanDisk SNDK",
+                  "value": -2.08
+                },
+                {
+                  "label": "美光 MU",
+                  "value": -2.61
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
       "date": "2027-01-01",
       "session": "pre",
       "updated_at": "2027-01-01T13:50:21Z",
@@ -12763,6 +12921,7 @@
     "2026-12-31-anthropic-security-shift-nyt-spacex-claude",
     "2026-12-30-trendforce-mlcc-1q27-divergence",
     "2027-01-01-korea-dec-exports-chips-74b",
-    "2026-12-31-xcel-hyperscaler-20yr-4400mw-8b"
+    "2026-12-31-xcel-hyperscaler-20yr-4400mw-8b",
+    "2026-12-31-trendforce-dec-contract-ddr5-chip-down-9-8"
   ]
 }
